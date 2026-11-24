@@ -22,8 +22,9 @@ simple, direct and obvious.
 6. **Works offline, owns its data.** Runs on the layout's own computer
    without any cloud account. Online features (like AT Protocol) are opt-in
    extras.
-7. **GPL-3.0-or-later**, like the rest of the free model railroad
-   ecosystem.
+7. **Permissive license (MIT or Apache-2.0)**, so the hobby can reuse any
+   piece, such as a protocol crate, anywhere. JMRI compatibility comes from
+   matching its file formats and behavior, never from copying its code.
 
 ## What a railroader should be able to do
 

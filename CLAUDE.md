@@ -14,22 +14,23 @@ The first command station to support is **DCC-EX**.
   accepting a small performance cost) before even proposing unsafe. If you are
   truly stuck, stop and ask the owner; never add it on your own. Dependencies may use
   unsafe internally.
-- **License: GPL-3.0-or-later.** New dependencies must be GPL-3-compatible
-  (MIT, Apache-2.0, BSD, MPL-2.0, LGPL, GPL-3 are fine; GPL-2.0-*only* and
-  proprietary are not).
+- **License: `MIT OR Apache-2.0`** (Rust-standard dual license). Dependencies
+  must be permissive: MIT, Apache-2.0, BSD, ISC, Zlib, Unicode, CC0 are fine;
+  MPL-2.0 is acceptable if unmodified. No GPL, LGPL, AGPL or proprietary
+  dependencies. Ask the owner if a must-have crate doesn't fit.
 - **JMRI compatibility is a goal; JMRI code is off limits.** Dispatch-R
   should read and write JMRI's files (roster, panels, operations, decoder
   definitions), speak the same protocols (WiThrottle, JSON server) and match
   JMRI's behavior where that helps users. All of that is fine: file formats,
   protocols, algorithms and behavior are not copyrightable.
-  What is not fine: JMRI is GPL-2.0-only, which can't be combined with this
-  repo's GPL-3. So never translate JMRI source line by line or copy its
-  structure, comments or text. Read JMRI to understand *what* it does, then
+  What is not fine: JMRI is GPL-2.0-only and this repo is permissively
+  licensed, so never translate JMRI source line by line or copy its
+  structure, comments or text. The same applies to DCC-EX firmware (GPL-3)
+  and any other copyleft project. Read JMRI to understand *what* it does, then
   write idiomatic Rust from that understanding. Prefer primary specs (DCC-EX
   docs, LocoNet PE spec, NMRA standards) and JMRI's own sample files and test
   data as the source of truth. Read JMRI data files (e.g. `xml/decoders`) at
   runtime as external data; don't vendor them into this repo.
-  (Pending the owner's final call on licensing, see "Open decisions".)
 - **No real hardware by default.** Tests and examples use simulated command
   stations. Never send commands to a real layout unless the owner asks.
 - No panics in library code: no `unwrap()`/`expect()` outside tests (clippy
@@ -85,8 +86,5 @@ message examples.
 
 ## Open decisions
 
-- Licensing: keep GPL-3.0-or-later with clean reimplementation (current
-  rule), or relicense to GPL-2.0-only to allow direct ports of JMRI code.
-  The owner is deciding.
 - The architecture (server + web UI, desktop shell, crate split) is decided in
   a decision record before the code. Don't pre-empt it.

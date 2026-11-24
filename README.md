@@ -31,7 +31,20 @@ cargo clippy --workspace --all-targets
 
 Contributions are welcome. Open an issue to discuss larger changes first.
 
+Please don't copy or translate code from JMRI, DCC-EX firmware or other
+GPL-licensed projects. Compatibility with their file formats and protocols
+is welcome; their source code can't be relicensed here.
+
 ## License
 
-Dispatch-R is released under the GNU General Public License, version 3 or
-(at your option) any later version. See [LICENSE](LICENSE).
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- MIT license ([LICENSE-MIT](LICENSE-MIT))
+
+at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally
+submitted for inclusion in the work by you, as defined in the Apache-2.0
+license, shall be dual licensed as above, without any additional terms or
+conditions.
