@@ -15,5 +15,7 @@ target/
 **/*.iml
 **/.idea
 
-# Frontend doesn't want Cargo.lock
-src-frontend/Cargo.lock
+
+# Local-only agent/editor config
+.claude/settings.local.json
+CLAUDE.local.md

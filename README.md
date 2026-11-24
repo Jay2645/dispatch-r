@@ -1,43 +1,37 @@
 # Dispatch-R
 
-Dispatch-R is a model railroad automation software, similar to JMRI.
+Dispatch-R is model railroad control and operations software written in
+Rust. It aims to do everything [JMRI](https://www.jmri.org/) does, with an
+interface designed around the railroader: run trains, program decoders,
+control the layout, manage rolling stock and car forwarding, and let friends
+drive from their phones.
 
-Note that this software is currently unfinished! There is no guarantee that things will work at all. For the time being - [stick with JMRI](https://www.jmri.org/).
+> **Status: early development.** Nothing is usable yet. For running a
+> layout today, [use JMRI](https://www.jmri.org/).
 
-## What it does
+See [docs/VISION.md](docs/VISION.md) for goals and planned features.
 
-Dispatch-R is planned to be able to manage several aspects of your model railroad:
+## Building
 
-* Locomotive rosters, including indicating which locomotives are consisted together. (**Not made yet**)
+Requires a recent stable Rust (installed via [rustup](https://rustup.rs/));
+`rust-toolchain.toml` pins the channel and components.
 
-* Programming decoders, similar to JMRI. (**Not made yet**)
+```sh
+cargo build --workspace
+cargo test --workspace
+cargo clippy --workspace --all-targets
+```
 
-* Layout control, including throttles, switches, etc. (**Not made yet**)
+## Project rules
 
-* CTC control built-in. (**Not made yet**)
+- No `unsafe` code in this repository (`unsafe_code = "forbid"` workspace-wide).
+- Formatting with `cargo fmt`; CI rejects clippy warnings.
 
-* Automatic train manifest generation, with support for add-ons such as RFID chips inside the train cars. (**Not made yet**)
+## Contributing [![contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg?style=flat)](https://github.com/Jay2645/dispatch-r/issues)
 
-* WiThrottle support. (**Not made yet**)
-
-* Connections to your smart home and IOT devices via software like [Home Assistant](https://www.home-assistant.io/) or protocols like MQTT. (**Not made yet**)
-
-## Building from Source [![contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg?style=flat)](https://github.com/Jay2645/dispatch-r/issues)
-
-Contributions to the project are always welcome. This program is broken into 2 parts:
-
-1. The frontend is a web application using Yew. This serves content on a webpage.
-
-2. The backend is a Tauri application, which starts a webserver and renders it inside the window.
-
-To set up your dev environment, [follow the Tauri documentation to make sure you can develop a Tauri app.](https://tauri.app/v1/guides/getting-started/prerequisites) This will also walk you through installing Rust.
-
-[You should also set up Yew](https://yew.rs/docs/getting-started/introduction) and [Node.js](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) This is necessary for running the frontend. Once both are installed, go to `src-frontend` and run `npm install` to install all required Node.js modules.
-
-In debug mode, Yew will start a server on localhost:8080, which Tauri connects to. Yew supports "live editing", so you can make changes to the frontend, save, and your changes will be compiled/automatically pushed to what you see in the window.
-
-In release mode, the frontend is "baked" into the backend - you cannot do live updates. However, you can still connect to Tauri itself and see the output of the program on other machines.
+Contributions are welcome. Open an issue to discuss larger changes first.
 
 ## License
 
-This program is released under the terms of the GNU General Public License (GPL) v3.
+Dispatch-R is released under the GNU General Public License, version 3 or
+(at your option) any later version. See [LICENSE](LICENSE).
