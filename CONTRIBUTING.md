@@ -11,6 +11,7 @@ out here, and nothing depends on a tool or a note you do not have.
 | [README.md](README.md) | What the project is |
 | [docs/VISION.md](docs/VISION.md) | Where it is going, in plain words |
 | [docs/requirements.md](docs/requirements.md) | What it must do. Every requirement has an ID. This is the yardstick. |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | The order it is being built in, and where each piece stands |
 | [docs/architecture/](docs/architecture/README.md) | Decision records: how it is built, and why |
 | [docs/process/review.md](docs/process/review.md) | How a change is reviewed before it is committed |
 | [docs/reference/](docs/reference/README.md) | Descriptions of what JMRI and the protocols do, which matching code is written from |
@@ -61,8 +62,21 @@ sh scripts/check-crate-lints.sh
 cargo deny check licenses
 ```
 
-(`cargo fmt --all`, without `--check`, fixes the formatting for you. The last
-check needs [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), which
+The workspace also promises to build with an older Rust: the version named by
+`rust-version` in `Cargo.toml`. Check that with exactly that version, putting
+the number from `Cargo.toml` in place of `1.85` below:
+
+```sh
+rustup toolchain install 1.85 --profile minimal
+cargo +1.85 build --workspace --all-targets --locked
+cargo +1.85 test --workspace --locked
+```
+
+If a change needs a newer Rust than that, raise `rust-version` in the same
+change and say why in the commit message.
+
+(`cargo fmt --all`, without `--check`, fixes the formatting for you. The
+`cargo deny` check needs [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), which
 `cargo install cargo-deny` installs. The commands are written for a POSIX
 shell; on Windows, run them in Git Bash or WSL.)
 
@@ -269,11 +283,15 @@ reviewer.
      your own fork of it. If that is not you, do not commit it, and say so
      where they will see it.
 4. **Commit** with an imperative summary line and a short body saying why.
-5. **Publishing is the owner's job.** Do not push to the project's
-   repositories. Before anything is published, the commits about to go out are
-   checked the same way as the files, messages included: no personal details
-   and no private references. (`git log -p` over the unpublished commits shows
-   them.)
+5. **Publishing is in the owner's hands.** Do not push to the project's
+   repositories unless the owner has asked you to. Before anything is
+   published, the commits about to go out are checked the same way as the
+   files, messages included: no personal details and no private references.
+   (`git log -p` over the unpublished commits shows them.) Whoever pushes for
+   the owner pushes the main branch only, as a fast-forward, and never forces
+   a push. The repository is mirrored on Tangled, so the same branch is
+   pushed there too. If the automatic checks then fail on what was pushed, fix it with
+   a new commit.
 
 When the project's direction changes,
 [docs/requirements.md](docs/requirements.md) and

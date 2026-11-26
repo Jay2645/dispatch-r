@@ -74,7 +74,16 @@ What follows from the difference:
   been reviewed. Otherwise commit only when asked. A commit message says what
   changed and why, and carries no link to a session or to anything else
   outside the repository.
-- **Never push.** Publishing is done by a person, never by you.
+- **Pushing.** Push only if the project's owner has told you that you may;
+  `CLAUDE.local.md` says so where that is the case. Then push the main branch
+  only, to the project's repository and to its Tangled mirror, as a
+  fast-forward, once the review rounds are finished, every check
+  in CONTRIBUTING.md has passed, and the commits about to go out, messages
+  included, are clear of personal details and private references. Never
+  force a push, and push no other branch or tag. Afterwards, make sure the
+  automatic checks on the pushed commits pass; if they fail, fix it with a
+  new commit and push that the same way. Without that permission, leave the
+  commits ready for the person you are working for to publish.
 - **When the project's owner changes the project's direction,** update
   `docs/requirements.md` and `docs/VISION.md` before the session ends, and
   show them the changed requirement lines, old and new.

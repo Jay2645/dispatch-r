@@ -22,3 +22,4 @@ what follows from it.
 | # | Record | Status |
 |---|---|---|
 | 0001 | [Architecture outline](0001-architecture-outline.md) | Accepted |
+| 0002 | [Translation](0002-translation.md) | Proposed |

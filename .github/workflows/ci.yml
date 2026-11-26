@@ -56,3 +56,26 @@ jobs:
         uses: EmbarkStudios/cargo-deny-action@v2
         with:
           command: check licenses
+
+  # The workspace says in Cargo.toml (`rust-version`) which is the oldest Rust
+  # it builds with. This job builds and tests with exactly that version, so the
+  # promise cannot quietly go stale. When a change needs a newer Rust, raise
+  # `rust-version` in the same change.
+  oldest-rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the oldest supported Rust version
+        id: msrv
+        run: |
+          version=$(sed -n 's/^rust-version *= *"\(.*\)"/\1/p' Cargo.toml)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # rust-toolchain.toml asks for the current stable, so the version is
+      # named on every cargo command with "+".
+      - run: rustup toolchain install ${{ steps.msrv.outputs.version }} --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: oldest-rust
+      - run: cargo +${{ steps.msrv.outputs.version }} build --workspace --all-targets --locked
+      - run: cargo +${{ steps.msrv.outputs.version }} test --workspace --locked

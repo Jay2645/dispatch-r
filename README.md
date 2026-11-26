@@ -10,7 +10,8 @@ drive from their phones.
 > layout today, [use JMRI](https://www.jmri.org/).
 
 See [docs/VISION.md](docs/VISION.md) for where the project is going,
-[docs/requirements.md](docs/requirements.md) for what it must do, and
+[docs/requirements.md](docs/requirements.md) for what it must do,
+[docs/ROADMAP.md](docs/ROADMAP.md) for what is being built now, and
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to work on it.
 
 ## Building
@@ -62,6 +63,6 @@ conditions.
 Dispatch-R is written with heavy help from AI coding tools (large language
 models). A change is reviewed before it becomes part of the project by a
 reviewer that did not write it: for work an AI tool wrote, that is normally
-another AI reviewer that starts fresh, and the project's owner looks the work
-over before publishing it. The documents in this repository are written so
+another AI reviewer that starts fresh. The project's owner sets its direction
+and decides who may publish the work. The documents in this repository are written so
 that people can carry the work on without any such tool.
