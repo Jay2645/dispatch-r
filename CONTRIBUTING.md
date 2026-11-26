@@ -167,8 +167,7 @@ shell; on Windows, run them in Git Bash or WSL.)
   program's list of what to include, and the program still builds and runs
   with them left out.
 - How the crates fit together is set out in
-  [the architecture outline](docs/architecture/0001-architecture-outline.md),
-  which is a proposal until its status line says "Accepted".
+  [the architecture outline](docs/architecture/0001-architecture-outline.md).
 
 ### Comments
 

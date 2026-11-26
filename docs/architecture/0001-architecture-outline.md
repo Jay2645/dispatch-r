@@ -1,6 +1,6 @@
 # 0001. Architecture outline
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## What this record is for
 
