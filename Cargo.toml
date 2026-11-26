@@ -13,8 +13,11 @@ categories = ["science::robotics", "games"]
 
 [workspace.lints.rust]
 # Project rule: no `unsafe`. Exhaust every safe alternative first. If a
-# dependency needs unsafe internally that is fine; our crates may not.
+# dependency needs unsafe internally that is fine; our crates may not, apart
+# from the two exceptions named under "Safe Rust" in CONTRIBUTING.md.
 unsafe_code = "forbid"
+# Every public item says what it is for. See "Comments" in CONTRIBUTING.md.
+missing_docs = "warn"
 missing_debug_implementations = "warn"
 rust_2018_idioms = { level = "warn", priority = -1 }
 
@@ -23,8 +26,12 @@ all = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
 # Pedantic lints that are more noise than signal for this project.
 module_name_repetitions = "allow"
-missing_errors_doc = "allow"
 must_use_candidate = "allow"
 # Crashing a layout controller is worse than handling the error.
 unwrap_used = "warn"
 expect_used = "warn"
+panic = "warn"
+unreachable = "warn"
+todo = "warn"
+unimplemented = "warn"
+indexing_slicing = "warn"

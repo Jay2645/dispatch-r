@@ -1,0 +1,608 @@
+# Dispatch-R requirements
+
+What Dispatch-R is meant to be, as the project's owner has set it out. Every
+design and every change is measured against this file.
+
+## How this file is kept
+
+- **It states the current position only.** When the owner changes or adds
+  something, this file and [VISION.md](VISION.md) are updated together. The
+  text carries no dates, no "previously" and no mention of reviews.
+- **The owner sees every change to this file,** old line and new, so that a
+  misheard requirement is caught by the one person who can catch it.
+- **Each requirement has an ID** such as `INV-3`. IDs are never renumbered or
+  reused. New ones go at the end of their section. A withdrawn one is deleted.
+- **This file says what is wanted.** How it is built is in the decision
+  records under [architecture/](architecture/README.md).
+- **These are the project's goals, and only its owner changes them.** The
+  owner is whoever maintains the repository that changes are finally meant
+  for. Someone working in their own copy may want something different there,
+  but a change sent back to the project is measured against this file.
+- **It stands on its own.** Nothing here depends on a document that is not in
+  this repository. Section 17 lists the design decisions already made, so they
+  are not reopened by accident.
+- **Nothing personal is in it,** or in any other committed file: no names, no
+  addresses, nothing about anyone's home, network, layout, collection or club.
+  PROJ-5 lists the three places where a name may appear. Whoever runs a copy
+  of this project keeps such details in files named `*.local.md`, which are
+  never committed.
+
+## 1. The goal
+
+- **GOAL-1.** Dispatch-R does everything [JMRI](https://www.jmri.org/) does,
+  over time, with a much better interface. JMRI is hard to find your way
+  around: many panels and tabs, and things tucked away in odd places.
+- **GOAL-2.** The railroader comes first. All of these should be simple,
+  straightforward and obvious:
+  - picking a train to run;
+  - "programming a new train", which means setting up a new locomotive's
+    decoder;
+  - managing track switches, and talking to command stations such as DCC-EX
+    and Digitrax;
+  - getting new rolling stock: categorizing it, storing it on or off the
+    layout, recording which industries it serves;
+  - generating manifests and doing "real" railroading;
+  - syncing smart lights to the fast clock;
+  - managing accessories;
+  - connecting to Home Assistant and MQTT;
+  - managing signals;
+  - acting like a real train dispatcher;
+  - automating trains;
+  - having a friend drive a train from their own phone, or by visiting a
+    website.
+- **GOAL-3.** This is a fresh start. Nothing from the earlier prototype has to
+  be kept.
+- **GOAL-4. Lean on what already exists.** This is a standing principle. If
+  something already built does a job better than Dispatch-R would, and has a
+  workable interface, Dispatch-R connects to it and does not rebuild it.
+  Node-RED for automation is one case; a photo library for photos is another.
+  The same goes for crates: if a published crate already does most of what is
+  wanted, Dispatch-R adopts it, and if need be adds a helper crate of its own
+  on top for the rest.
+
+## 2. Order of work
+
+- **ORD-1.** Inventory comes first, before driving trains. The rest of
+  operations does not have to come with it.
+- **ORD-2.** The first usable thing is a read-only inventory screen.
+- **ORD-3.** The two riskiest bets are tested early, before much is built on
+  them: that a web page written in Rust works well on a phone, and that real
+  JMRI accepts files Dispatch-R has written.
+- **ORD-4.** After inventory: the basics (roster, throttle, phone throttle,
+  turnouts, power), then operations, then decoder programming, then smart
+  home, then dispatching with automation.
+
+## 3. Hard rules
+
+- **RULE-1. No `unsafe`.** In the owner's words: "any API we provide and any
+  code we control does not use `unsafe`, and we avoid `unsafe` functions
+  whenever possible elsewhere." Try everything else before writing unsafe
+  code. Two carve-outs are allowed, because the user switches each on
+  deliberately: loading plugins, and running user scripts.
+- **RULE-2. License.** The project is `MIT OR Apache-2.0`. The license can be
+  changed as needed, for the whole project or for one crate. A change is made
+  with the owner's agreement, and keeps to the terms under which anyone else
+  has contributed.
+- **RULE-3. JMRI's code is off limits; JMRI compatibility is wanted.** JMRI is
+  licensed under version 2 of the GPL only (with a linking exception), so its
+  source is never copied or translated. Reading and
+  writing JMRI's files, speaking its protocols and matching its behavior are
+  all part of the project. Licensing must not come back later as "we can't do
+  this, it is too close to JMRI".
+- **RULE-4. While developing and testing: no real hardware, and no live data,
+  by default.** Tests and development use simulated command stations. Nothing
+  under development writes to a railroad folder that someone actually uses
+  until its owner says so; it is tried on a copy first. Reading such a folder
+  is fine.
+- **RULE-5. The screens are written in Rust,** not in a JavaScript framework.
+  Section 17 lists the pieces that other people's rules force into another
+  language.
+
+## 4. JMRI compatibility
+
+- **JMRI-1.** A new Dispatch-R project does not depend on JMRI in any way.
+- **JMRI-2.** Someone can close Dispatch-R and switch to JMRI with no
+  friction. There is no "export" button.
+- **JMRI-3.** Someone can open an existing JMRI folder and it just works.
+- **JMRI-4.** How the internals achieve that is open. Dispatch-R may keep
+  extra data that JMRI does not read.
+- **JMRI-5.** Dispatch-R runs from a folder hosted on a network share (SMB)
+  without issues.
+- **JMRI-6.** JMRI's decoder library should be usable with as little friction
+  as possible, including at a show with no internet. If a license change, or a
+  different license for one crate, would make that easier, the owner is open
+  to it.
+- **JMRI-7.** Where a JMRI feature is left out, the documents say in plain
+  words what a user loses.
+- **JMRI-8. Work with JMRI.** As a guiding rule, look at how JMRI will
+  interpret the data, and always provide it in the way that makes the most
+  sense to JMRI. Conventions that help JMRI, such as carrying a box code in a
+  car's road number, are fair game. What is not: renaming the road names or
+  numbers a person entered, behind their back, to steer JMRI.
+
+## 5. Screens
+
+- **UI-1.** Each screen emulates the real-world railroad job it stands for,
+  wherever that is possible.
+- **UI-2.** Where a screen stands for a real-world job, it has a realistic
+  version and a user-friendly version, and the user can switch between them.
+- **UI-3.** The dispatcher is the model case. If trains are automated and you
+  are the dispatcher, you see a screen that looks like a real dispatcher's and
+  you do what a real dispatcher does.
+- **UI-4.** The engineer's screen is the exception to full realism: a throttle
+  is easy to understand as it is. It may look like a locomotive's controls,
+  but this is not a remake of the game Train Simulator: no full 3D model of a
+  train or its cab.
+- **UI-5.** A cab view would be nice to have: someone remote, in another city
+  or just hidden away somewhere, sees only the camera feed from the locomotive
+  and their controls.
+- **UI-6.** The conductor is harder to make realistic. It is worth
+  investigating before it is designed.
+- **UI-7.** Realistic screens follow North American practice first. There is a
+  setting, or hook, so another region (British practice, for example) can be
+  added later.
+- **UI-8.** Displays for onlookers, such as an arrivals board, are wanted at
+  shows and at home when showing the layout to friends.
+- **UI-9.** Localization is easy, and is thought about from the first moment,
+  not added later.
+
+## 6. Phones, browsers and reach
+
+- **ACC-1.** A friend can drive a train from their own phone, or by visiting a
+  website.
+- **ACC-2.** Documents say plainly what "phone" means each time: a web page,
+  an existing throttle app such as Engine Driver, or something new. (Section
+  17 records the answer.)
+- **ACC-3.** Dispatch-R may be reachable from the internet. Because of that,
+  security is built early, not added late.
+- **ACC-4.** Dispatch-R works properly over HTTPS behind a user's own reverse
+  proxy.
+- **ACC-5.** Using Dispatch-R never requires an account with an outside
+  service. Optional extras a user brings, such as an AT Protocol account or an
+  AI assistant, are theirs to choose.
+- **ACC-6.** Programs connect with classic API tokens: each can be revoked,
+  and each has its own set of permissions.
+- **ACC-7.** Worth having, if it works out: a way for the assistant interface
+  (MCP) to authorize API tokens, so that an AI agent can set up other
+  connections by itself, such as connecting Dispatch-R to Home Assistant with
+  no one stepping in.
+- **ACC-8.** The WiThrottle server can run from startup when wanted, as
+  JMRI's can.
+- **ACC-9.** A password can be typed on the local network, not only over
+  HTTPS.
+
+## 7. Inventory and the shop
+
+- **INV-1.** New rolling stock is easy to record: categorize it, say where it
+  is stored (on or off the layout), and record which industries it serves.
+- **INV-2.** The digital record of a locomotive or car maps to where the thing
+  is in physical space. Finding a car that is stored in a box is easy.
+- **INV-3.** Moving something is easy: for example, taking a car out of its
+  box and putting it in the bag that goes to a show.
+- **INV-4.** Bad orders are handled. When something breaks at a show, logging
+  what broke takes no effort, because the show is running and must go on.
+- **INV-5.** Bad-order reasons come as presets, and the user can add new ones.
+- **INV-6.** A short code identifies each box (its box code), and the user can
+  always type it. A code may be nothing more than handwriting on a piece of
+  removable tape.
+- **INV-7.** Nothing is applied to a model or its packaging in a way that
+  hurts resale. Labels are non-destructive.
+- **INV-8.** A railroad's own numbering scheme is used as it is. The first one
+  supported:
+  - The box code on the label is the unique thing. A road number is not:
+    several cars can carry the same one, and the box code, with an item number
+    where needed, is what tells them apart.
+  - In JMRI the box code is stored after the road number. A car numbered 12345
+    in box 0042 has the JMRI road number `12345-0042`, and a label reading
+    "0042" with the road and type.
+  - A box code names a box, not always one item. A box can hold a set. An item
+    in a set may carry an item number after the code, as in `12345-0042-1`;
+    not every item in a set has one.
+- **INV-9.** "I want to grab all my boxcars" (or any other kind) answers with
+  the box codes to grab and where they are.
+- **INV-10.** The next box code to use is easy to see. Box codes are unique
+  across the whole railroad and short enough to write by hand.
+- **INV-11.** A car that arrives in the mail, or is bought at a show, can be
+  inventoried quickly.
+- **INV-12.** The system can suggest a place to put a new item, provided that
+  place has room.
+- **INV-13.** The shop has stages of work as well as faults. The stages are:
+  - *Intake*: received, but not yet categorized. Something just bought goes
+    here (INV-17);
+  - *Needs programming*: the locomotive has a decoder that is not programmed;
+  - *Needs test*: the locomotive is programmed but has not been run yet.
+- **INV-14.** An item with no box code yet is one that has not yet been boxed
+  and labeled: not yet found, or just bought and still in intake. That is a
+  normal state, not an error.
+- **INV-15.** Equipment kept in storage can be marked out of service in JMRI,
+  locomotives as well as cars.
+- **INV-16.** "Show me all photos of this locomotive" should work. This is not
+  about Dispatch-R managing photos. It is about an integration that works
+  nicely with an outside photo library, such as Immich, which already does
+  that job well (GOAL-4).
+- **INV-17.** There is a way to say "I bought this at a show" without placing
+  it anywhere yet. That is what intake is (INV-13): the thing is recorded as
+  received, with no place and no box code, and waits there until it is
+  categorized and placed.
+- **INV-18.** A car moved to another box in JMRI is recognised as the same
+  car, and its record is updated without asking. This has to work although
+  road numbers repeat. The user is asked only where two cars are alike in
+  everything JMRI records, so that nothing can tell which one moved.
+
+## 8. Running trains and hardware
+
+- **HW-1.** DCC-EX and Digitrax (LocoNet) are the first command stations.
+- **HW-2.** Native compatibility with the IoTT Stick is wanted: as a way onto
+  LocoNet over the network, and for its PurpleHat's speed readings.
+- **HW-3.** LocoNet over USB is supported as well as over the network,
+  starting with the LocoBuffer-USB.
+- **HW-4.** The documents acknowledge the ways a train can be reached without
+  going through Dispatch-R at all, including a Digitrax throttle talking
+  straight to the command station.
+- **HW-5.** Programming includes an easy way to speed match locomotives. The
+  PurpleHat has a method for this that needs a special car; it is worth
+  investigating.
+- **HW-6.** Automatic updates and unattended reboots are allowed, with
+  safeguards (section 17).
+- **HW-7.** Dispatch-R runs on Linux (a PC or a Raspberry Pi), on Windows, and
+  as a container. It may well build on a Mac, but it is not tested there.
+- **HW-8.** LocoNet is built without waiting on Digitrax's say-so. It follows
+  the pattern that other open projects which speak LocoNet already follow,
+  such as DCC-EX and the IoTT RedHat, if that is possible.
+- **HW-9.** Everything specific to one manufacturer is kept isolated from the
+  rest of the project: Digitrax's, and equally NCE's or anyone else's. If a
+  manufacturer ever sends a cease-and-desist, it takes out that one part and
+  the rest of the project lives on.
+- **HW-10.** An emergency stop is a button on a throttle that sets the speed
+  of all trains to zero. The dispatcher's desk has the button too. It raises
+  an event, and it ends the hold that programs have on their locomotives: an
+  automation cannot simply carry on afterwards with its next speed change, it
+  has to ask for the locomotive again. It gets one only once the stop has been
+  cleared. Clearing is a deliberate act, by a person or a program that has
+  been given the permission to clear it: a script that stopped everything
+  because it detected a derailment can clear the stop once the derailment is
+  dealt with, and an engineer can clear it with a spoken command. The stop
+  does nothing else. In particular it leaves track power as it was, wherever
+  the command station allows, and a person at a throttle can still drive.
+- **HW-11.** A long address of 0 is refused in ordinary use, because a zero is
+  nearly always a missing number. It can still be set on purpose, from an
+  advanced setting.
+
+## 9. The friction to remove
+
+- **SETUP-1.** Inventory, the roster and planning work with the layout
+  switched off. Nobody should need a second copy of the software, and a shared
+  folder between the two, just to do inventory.
+
+## 10. Clubs and shows
+
+- **CLUB-1.** "Easy operation for train clubs at shows" is a design goal.
+- **CLUB-2.** A show cannot be counted on to have internet or venue Wi-Fi.
+  Clubs run JMRI at shows today.
+- **CLUB-3.** It has to work for club members who skip signing in altogether
+  and rely on the club's own Digitrax system.
+- **CLUB-4.** A club may meet over video calls and keep a calendar. Dispatch-R
+  should tie in with club life somehow; how far to take it is open.
+- **CLUB-5.** When a file or a record has to pass from one person to another
+  (a breakage slip going to a car's owner, for example), the design says
+  exactly how it gets there.
+
+## 11. Home Assistant and smart home
+
+- **HA-1.** Dispatch-R connects to Home Assistant and MQTT, and smart lights
+  can follow the fast clock.
+- **HA-2.** The Home Assistant integration should be explored fully and may go
+  maximalist.
+- **HA-3.** Every kind of thing Dispatch-R puts into Home Assistant can be
+  switched off individually, so it never clutters to-do lists and the like.
+- **HA-4.** Home Assistant automations can run the railroad too: manage
+  trains, timetables, schedules and dispatching. Whether that goes through the
+  API or more directly is open.
+- **HA-5.** Dispatch-R always assumes the operator may have no smart home at
+  all, as at a show. Nothing outside the Home Assistant work depends on one.
+
+## 12. Automation and scripting
+
+- **AUTO-1.** Trains can be automated.
+- **AUTO-2.** Visual automation uses Node-RED itself. Do not reinvent it.
+  Dispatch-R ships it alongside, or makes running it locally easy.
+- **AUTO-3.** If it can be done, Dispatch-R works with the Node-RED that Home
+  Assistant already runs.
+- **AUTO-4.** The IoTT Stick author's LoconetToolbox is prior art worth
+  staying compatible with.
+- **AUTO-5.** A scripting language in the spirit of JMRI's Jython would be
+  good to have, and if possible existing Jython scripts can be read, so that
+  they can be converted.
+- **AUTO-6.** Timetables are in scope, as part of operations or automation.
+
+## 13. AI assistant
+
+- **AI-1.** The assistant interface (MCP) allows everything a person can do:
+  setting Dispatch-R up, running Dispatch-R itself, and running a train. An
+  LLM can do the things people can, such as installing a plugin or confirming
+  a decoder write (it might check the result through a camera). "Set the Super
+  Chief to 50" sets that train's throttle to 50%, and "send the Super Chief to
+  Chicago" starts an automated run there, exactly as either would from a
+  screen. Neither ends when the conversation does.
+
+## 14. AT Protocol
+
+- **AT-1.** AT Protocol integration is a fun extra. It is never required, and
+  Dispatch-R never needs an account to work.
+- **AT-2.** It is more than a sign-in button. Dispatch-R actively creates
+  records on the user's PDS.
+- **AT-3.** Not everything it publishes has to be public. AT Protocol's
+  permissioned data is used where it fits.
+- **AT-4.** Clubs can be part of it: sessions, crews, a club's calendar.
+
+## 15. Shape of the software
+
+- **ARCH-1.** Functionality is built as reusable crates wherever possible, to
+  share with the community. The whole is modular.
+- **ARCH-2.** The software is put together by composition: every piece has a
+  list of the pieces it depends on, and can be published independently with
+  those dependencies. A "helper" piece that is not part of the core can be
+  used by several others. The owner floated this, a small base with
+  everything else plugging in, and "everything should be a container", as
+  ideas. Where a different arrangement is better Rust practice, best practice
+  wins. ("Container" means a self-contained package with its own list of
+  dependencies, which in Rust is a crate: one crate per piece.)
+- **ARCH-3.** One key per thing, kept consistent everywhere. No double keys.
+  Build for the most constrained use case.
+- **ARCH-4.** The owner expects the project to grow to the size of a small
+  community project, not to the size of JMRI. Designs are sized for that.
+- **ARCH-5.** Crates that are specific to Dispatch-R are named with the prefix
+  `dispatchrr-`, to avoid clashing with other people's crates: `dispatch` and
+  `dispatchr` both belong to someone else. A stand-alone crate, which knows
+  nothing of Dispatch-R, needs no prefix.
+- **ARCH-6.** Dispatch-R is an open book to be built on. It does not limit
+  what people can do with it according to what its authors think best practice
+  should be. People can extend it, and make things beyond what it made
+  possible, and that should be easy. A script, for one, is ordinary Python
+  with ordinary Python's reach.
+
+## 16. The project in public
+
+- **PROJ-1.** The repository is set up so that AI coding agents can work in
+  it, and equally so that people can.
+- **PROJ-2.** The repository is mirrored to Tangled, sooner rather than later.
+- **PROJ-3.** The README ends with a clear statement that the project is
+  LLM-assisted. There are contribution rules.
+- **PROJ-4.** [VISION.md](VISION.md) reflects everything that has been agreed
+  and is kept up to date.
+- **PROJ-5. Nothing personal is committed.** Anything committed is scrubbed of
+  personal details, and no committed file refers to the owner by name. Anyone
+  should be able to fork the project and work with it. Three things identify
+  whoever runs a repository and are allowed: the copyright line in the
+  license, the repository's own address, and the name and address the owner's
+  commits are recorded under.
+- **PROJ-6. Everything is reviewed before it is committed.** Every design
+  document and every change, code included, gets an adversarial review by
+  someone unbiased, who did not do the work. Keeping personal details out is
+  part of the reviewer's job. If there is truly nobody else to review a
+  change, whoever owns the repository it is being committed to decides whether
+  it goes in unreviewed: the project's owner, or the owner of a fork.
+  - Work done by an AI agent gets three rounds. Each has a fresh reviewer who
+    is not given the author's account of what changed or why, and each is on
+    the work as the round before left it. They end early only when a reviewer
+    says nothing needs changing, and they start again from zero whenever the
+    person the work is for overrules a decision the author made on a finding,
+    or volunteers guidance that changes the work under review. Their agreement
+    with what the author did restarts nothing. After the third round the work
+    goes to that person, whose input on it starts three fresh rounds. More
+    rounds never hurt.
+  - A person's change is reviewed by at least one other person. A change sent
+    in from outside is reviewed that way by the owner, who reviews and merges
+    every pull request.
+- **PROJ-7. Nothing committed depends on something outside the repository.** A
+  committed file never points at a plan, a phase number, a work-package ID or
+  the contents of any other private working note. It never carries a to-do
+  that says "implement in" some numbered phase, or calls something "planned
+  for" one. It says in plain English what the goal is, so that a person who
+  forks the project can pick the work up. Reviewers check this, and an
+  automatic check helps.
+- **PROJ-8. Written for people.** Everything committed assumes that every LLM
+  disappeared tomorrow and people had to carry the work on. There are clear
+  instructions for humans to do things.
+- **PROJ-9.** AI coding agents never push. Publishing the work is the owner's
+  to do.
+- **PROJ-10. Say what is done, not what is not.** The documents describe what
+  the project does. They do not record things it is not doing, unless a reader
+  would otherwise be left wondering why.
+- **PROJ-11.** There is a comment policy. Comments are as detailed as the code
+  needs and no more, so the project does not fill up with comments that say
+  nothing. As much of the policy as a program can judge is checked
+  automatically.
+
+## 17. Design decisions already made
+
+The owner has approved these. They are not requirements, and the owner can
+change any of them, but nobody reopens one without asking.
+
+**The program**
+
+- One always-on server program with a web interface. No desktop-app shell.
+- The phone side is a web page in the phone's browser. There is no Dispatch-R
+  phone app and no change to Engine Driver; existing throttle apps simply
+  connect.
+- The screens are built with Dioxus, compiled to WebAssembly. Leptos is the
+  fallback. Three pieces are not Rust, each because someone else's rules
+  require it: the Node-RED node package (JavaScript); the Home Assistant
+  integration (Python), which is a real project of its own and needs upkeep as
+  Home Assistant changes; and the few lines of JavaScript a browser needs for
+  the phone's offline queue.
+- A tiny core; modules, each made of a few crates (one for each of its parts),
+  that list the modules they build on; a program that is a list of modules.
+  Modules are normally built in. A plugin is the same thing delivered while
+  the program runs, as an opt-in that comes later (ARCH-2). A plugin runs for
+  the whole install, not for one person. A module or a plugin that has been
+  switched on stays part of the program until someone switches it off, whoever
+  switched it on.
+- One permanent ID per thing, used everywhere a key is needed, in the
+  strictest form a key will ever have to take: the TID, which is the format AT
+  Protocol gives to record keys it generates (ARCH-3). The code a person
+  writes on a box is a label for people, not a key, and JMRI's own identifiers
+  stay JMRI's.
+- Home Assistant gets a real integration. Everything in it can be switched
+  off, and to-do lists, calendar entries and notifications start off.
+- Node-RED for visual flows, Python for scripts.
+- Dispatch-R has no AI of its own; the user brings an assistant.
+- AT Protocol records have an audience: everyone, a group, or only you.
+
+**JMRI**
+
+- The project folder is always a JMRI-compatible folder. Dispatch-R's own
+  extras sit in a subfolder that JMRI ignores.
+- Dispatch-R keeps rolling backups of every file it writes.
+- A folder stays in the JMRI file-format version it was found in. Dispatch-R
+  never upgrades it silently.
+- JMRI's decoder library is meant to ship beside Dispatch-R as a separate,
+  unmodified data pack, never compiled in. Whether its license allows that has
+  to be checked before the first installer is made. If it does not, the
+  fallback is a one-time download.
+- Code that matches JMRI is written from a description of what JMRI does, put
+  in our own words first, never with JMRI's source open beside it (RULE-3).
+  The review looks hardest for structure that mirrors JMRI's in the three
+  places it is likeliest: building trains, programming decoders, dispatching.
+- Whether Dispatch-R's scripting interface may use the same names and calls as
+  JMRI's is a license question, to be settled before that interface is
+  designed (AUTO-5).
+- Before any LocoNet code is written, the project looks at how the open
+  projects that already speak LocoNet handle its published specification and
+  Digitrax's trademark, and follows the same pattern (HW-8). The LocoNet
+  protocol crate and its connection are separate pieces. Nothing outside them
+  depends on them, and the program builds and runs with them left out
+  (HW-9).
+
+**Inventory**
+
+- Inventory is built before the rest of operations. It covers physical places,
+  boxes, bad orders and work stages, read from the way a railroad already
+  keeps them in JMRI.
+- The read-only inventory screen opens a live JMRI folder, read-only, so its
+  owner can look things up while still doing inventory in JMRI.
+- The next box code offered is one past the highest in use. A lower number
+  that happens to be unused is not handed out unless the user says it may be,
+  because it may already be written on a box.
+- Whether stored equipment is marked out of service (INV-15) is a setting for
+  each railroad. It is offered, never assumed: some railroads keep cars in
+  off-layout staging that trains are meant to pull from.
+
+**Order**
+
+- Two changes to the order in ORD-4, both built just ahead of decoder
+  programming: the second hardware connection, and the part of the Home
+  Assistant work that lets a layout already run through JMRI switch over
+  without losing what it has there (its locomotives, track power, switches,
+  sensors and fast clock as Home Assistant entities, with the commands that go
+  with them). LocoNet is the first hardware connection, and DCC-EX's own
+  protocol the second. LocoNet is a shared bus: the command station and every
+  program on it see the same messages, so Dispatch-R can drive a train beside
+  a JMRI that is still in use. The first AT Protocol records can also come
+  earlier if the owner wants.
+
+**Security**
+
+- Secrets belong to the install, not to the railroad: passwords, sign-in
+  sessions, the one-time setup code, and the keys for Home Assistant, MQTT and
+  AT Protocol are kept outside the railroad folder. They are never copied by a
+  check-out, never carried along with the folder, and never handed to JMRI
+  with it.
+- Wherever the railroad folder is one someone uses, the read-only inventory
+  screen is given it read-only by whatever serves the folder to the program (a
+  read-only mount, file permissions or the file share), so that "cannot change
+  anything" does not rest on the code being right.
+- The server may face the internet. Every web address asks for sign-in or an
+  invite. The exceptions are a short fixed list (the sign-in and invite pages,
+  the web page's own files, which carry nothing about any railroad, the page
+  where a one-time setup code creates the first sign-in, which is never
+  offered over the internet, an unguessable calendar link that is served on
+  the local network only unless the user opens it up, roster pictures for
+  throttle apps on the local network, and the files AT Protocol sign-in needs)
+  and, until sign-in is built, the read-only inventory screen. That screen is
+  offered on the local network only, never through a reverse proxy or a
+  tunnel. The exception ends with the first version that has sign-in.
+- The open throttle protocols (WiThrottle and the like) have no sign-in of
+  their own. They are offered on the local network only, never through a
+  proxy.
+  The role a throttle app is given is a convenience, not a lock: any app can
+  copy another's name. So a limited throttle for the public is offered as a
+  web page only.
+- Never offered over the internet, whatever the sign-in: the Node-RED editor,
+  editing a script, saying that a script may run, the setting that lets every
+  script run, installing plugins, and the open throttle protocols.
+- A script runs once someone who may allow it has said that it may, and one
+  that has changed or arrived from elsewhere needs that word again. An install
+  can instead be set to let every script run without asking. A script is not
+  fenced in (ARCH-6), and what it goes on to start is its own affair.
+- A token that may create other tokens (ACC-7) can pass on only what it holds
+  itself.
+- A security review comes before each step that exposes more.
+
+**Safety**
+
+- Moving a train is a permission. A person, a guest, a token, an automation or
+  a Home Assistant install can move trains only if it has been given that
+  permission.
+- Switching track power on needs the same permission as moving trains, because
+  a command station can start trains again when it powers up.
+- Stopping is never refused for lack of permission to move trains. Anyone who
+  has a throttle, however limited, or who is dispatching can stop a train and
+  can make the emergency stop.
+- Emergency stop is on every throttle that works through Dispatch-R (HW-10):
+  its own throttle pages, and a throttle app's own emergency-stop button,
+  which is carried out as the same stop of every train. The dispatcher's desk
+  has it as well.
+- A person's controller whose connection goes away, such as a phone that drops
+  off the network, has its trains stopped. Whether that stops only those
+  trains or every train is a setting. It starts at only those trains, because
+  someone in the room knows where their train stopped and can say so. For a
+  remote operator, who is not in the room, it starts at every train. Remote
+  means reaching Dispatch-R over the internet at the time; someone out of
+  sight but on the local network counts as in the room. A speed set over MQTT,
+  from Home Assistant or by an assistant holds for as long as that way in to
+  Dispatch-R is up; by default it has no time limit of its own. For an
+  assistant, that does not end with the conversation: a train it set moving
+  keeps running afterwards. So a flow or a script behind MQTT or Home
+  Assistant that dies while that link stays up, or an assistant that has gone,
+  is not noticed, and its train keeps its last speed. A time limit can be set
+  on such a way in by those who want that caught.
+- Paths that reach the track without going through Dispatch-R are outside its
+  control.
+- An assistant or a Home Assistant automation can do whatever a person with
+  the same permissions can do (AI-1, HA-4). What it may do is set by the
+  permissions it was given, and nobody can give anyone more permission than
+  they hold themselves.
+- Dispatch-R never chooses to update or restart itself while a train is
+  moving, whether one it is driving or one it can see being driven. Whenever
+  Dispatch-R itself has to stop a train, other than one person's whose
+  controller dropped off, it makes an emergency stop: every train on the
+  layout is set to zero, not only that one. A train stopped where nobody can
+  see it is there for one that kept running to hit. This covers a program
+  losing its hold on a train it was driving (not the hold an emergency stop
+  has just ended, since nothing is moving by then), a module that is driving
+  trains being switched off, Dispatch-R being told from outside to stop or
+  restart while it is driving any train (by the operating system, a container
+  or a person), and Dispatch-R coming back from a crash to find it had been
+  driving trains. If it is driving nothing, it stops nothing. After any
+  restart it never turns track power on or resumes a train by itself (HW-6).
+
+**Where Dispatch-R parts ways with JMRI**
+
+Someone coming from JMRI will expect these, so the documents say plainly what
+they lose (JMRI-7). Each can be revisited if the owner asks.
+
+- JMRI's Logix and LogixNG rules, and its Jython scripts, do not run in
+  Dispatch-R. They stay in the folder untouched and still run in JMRI. So
+  anything a JMRI setup does through them, a script run at startup for
+  instance, stops while Dispatch-R has the layout. LogixNG is one of the
+  largest pieces of JMRI; Dispatch-R offers its own recipes, Node-RED and
+  Python for the same jobs. A simple script may be convertible to Dispatch-R's
+  Python; one that builds Java windows is not.
+- A track diagram edited in Dispatch-R does not show those edits in JMRI's
+  Layout Editor. The tables behind it (blocks, signals) are written back; the
+  drawing is not, because that format is the hardest in JMRI to write.
+- Programs that talk to JMRI's own web and JSON interface need JMRI. Existing
+  throttle apps are not affected: they use the WiThrottle protocol, which
+  Dispatch-R speaks.
+- Command stations other than DCC-EX and LocoNet come later, as people ask.

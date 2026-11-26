@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "dispatch-core"
+name = "dispatchrr-core"
 version = "0.0.1"

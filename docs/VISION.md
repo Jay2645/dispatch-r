@@ -2,59 +2,344 @@
 
 Dispatch-R aims to do everything [JMRI](https://www.jmri.org/) does, with an
 interface built around the railroader instead of around the software's
-internals. JMRI is powerful but hard to navigate: many windows, tabs and
-settings in places nobody would think to look. Dispatch-R should feel
+internals. JMRI is powerful but hard to find your way around: many windows,
+tabs and settings in places nobody would think to look. Dispatch-R should feel
 simple, direct and obvious.
+
+This file is the picture of where the project is going. The exact
+requirements are in [requirements.md](requirements.md). Both are kept current:
+when the direction changes, they change with it.
+
+## The idea in brief
+
+- **One program, always on, that you use from a web browser.** It holds your
+  railroad's data, talks to the layout, and serves every screen as a web page:
+  on the PC, on your phone, on a guest's phone. Nothing has to be installed on
+  a phone.
+- **Your railroad is always there, even when the layout is off.** Inventory,
+  the roster and operations planning work with no command station connected.
+  When the layout powers up, Dispatch-R reconnects by itself.
+- **Your folder is a JMRI folder.** Open an existing JMRI folder and it just
+  works, and you can stop Dispatch-R and carry on in JMRI with nothing to
+  export.
+- **It runs where you run trains:** a Linux PC, a Raspberry Pi, a Windows
+  laptop at a show, or a container on a home server. It may well build on a
+  Mac, but it is not tested there.
 
 ## Guiding principles
 
-1. **Railroader first.** Organize the UI around what someone wants to *do*
-   ("run a train", "add a new car"), not around subsystems ("LocoNet
-   monitor", "Operations > Tools > ...").
-2. **Obvious over configurable.** Good defaults, progressive disclosure.
-   Advanced settings exist, but never block the common path.
-3. **Any device.** A friend should be able to run a train from their own
-   phone, either through an existing throttle app (WiThrottle protocol) or
-   by opening a web page. No install for guests.
-4. **Hardware-agnostic core.** Command stations (DCC-EX, Digitrax LocoNet,
-   and more later) plug in behind one common interface.
-5. **Safe Rust only.** No `unsafe` in our code. Try every alternative first.
-6. **Works offline, owns its data.** Runs on the layout's own computer
-   without any cloud account. Online features (like AT Protocol) are opt-in
-   extras.
-7. **Permissive license (MIT or Apache-2.0)**, so the hobby can reuse any
-   piece, such as a protocol crate, anywhere. JMRI compatibility comes from
-   matching its file formats and behavior, never from copying its code.
+1. **Railroader first.** The app is organized around what someone wants to do
+   ("run a train", "find that boxcar"), not around subsystems.
+2. **Screens match real railroad jobs.** Each job has a Realistic look, modeled
+   on what the real job uses, and a simplified Friendly look. Both drive the
+   same controls, and you can switch between them at any time.
+3. **Obvious over configurable.** The defaults are chosen so that the common
+   task needs no setup, and the advanced settings stay out of its way.
+4. **Any device, no install for guests.** A friend drives from their own phone
+   by opening a web page or scanning a code. Throttle apps people already use
+   keep working.
+5. **Works offline and owns its data.** It needs no cloud account and no
+   internet, at home or at a show, and every online feature is an opt-in
+   extra.
+6. **Safe by default.** There is an emergency stop on every throttle, and one
+   set of permissions covers every way of moving a train through Dispatch-R,
+   so that nothing moves a train without having been given the permission to.
+   "Safety", below, says where that protection ends.
+7. **Hardware plugs in.** DCC-EX and Digitrax LocoNet first, behind one common
+   interface, with a built-in simulated command station for trying things out.
+8. **Built from small pieces.** A tiny core, and everything else a module that
+   lists what it builds on: each feature, each hardware connection, each
+   integration. Any of them can be switched off or left out. The protocol and
+   file-format pieces are stand-alone Rust crates the hobby can reuse. Other
+   people can add their own modules, built in or loaded as plugins.
+9. **Lean on what already exists.** Where something already built does a job
+   better than we would, and has a workable interface, Dispatch-R connects to
+   it and does not rebuild it: Node-RED for visual automation, a photo library
+   for photos, Home Assistant for the smart home. The same goes for code: a
+   published Rust crate that does most of a job is used, not rewritten.
+10. **Work with JMRI.** Dispatch-R writes a JMRI folder the way JMRI will read
+    it best, so the two can share a railroad.
+11. **Every word can be translated.** Language and regional railroad practice
+    are settings, thought about from the first screen.
+12. **Safe Rust.** No `unsafe` in any code we control or any interface we
+    provide, and we avoid it wherever possible elsewhere. The only carve-outs
+    are two things you turn on deliberately: loadable plugins and user
+    scripts.
+13. **Permissive license (MIT or Apache-2.0).** JMRI compatibility comes from
+    matching its file formats, protocols and behavior, never from copying its
+    code.
+14. **An open book to build on.** Dispatch-R does not decide what you may do
+    with it. A script is ordinary Python, the interface covers everything a
+    person can do, and extending it beyond what we thought of should be easy.
 
-## What a railroader should be able to do
+## The jobs
 
-| Goal | Notes |
-|---|---|
-| Pick a train and run it | Roster with photos, one tap to a throttle |
-| Program a new locomotive | Decoder programming (service mode and on main), decoder definitions, friendly CV editing |
-| Control the layout | Turnouts, sensors, routes; talk to DCC-EX and Digitrax LocoNet first |
-| Add rolling stock | Categorize, store on or off layout, record which industries a car serves |
-| Real railroading | Car forwarding, switch lists and manifests, like JMRI Operations |
-| Fast clock | Model-time clock that can drive smart lights (sunrise/sunset on the layout) |
-| Accessories | Lights, sound, animations, anything with a DCC or network address |
-| Smart home | Home Assistant and MQTT integration, both directions |
-| Signals | Signal masts, aspects, signal logic |
-| Be a dispatcher | CTC-style panel, track warrants or train orders, block occupancy |
-| Automation | Automated trains, from simple back-and-forth to full dispatching |
-| Guest operators | Friends drive from their phone: WiThrottle compatibility plus a web throttle |
+The app is navigated by job. Realistic looks follow North American practice
+first; a region setting is there from the start so other practice (British,
+for example) can be added later.
 
-## Nice to have: AT Protocol
+| Job | What you do there | The Realistic look |
+|---|---|---|
+| **Engineer** | Drive a train | A throttle that can resemble a locomotive's control stand. Also a **cab view**: the locomotive's camera feed with your controls, for someone hidden away or in another city. It is a throttle, not a 3D train simulator. |
+| **Conductor** | Work the train: its paperwork, its switch list, reporting in | To be designed after looking at how real conductors work |
+| **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. It is the model case for the realistic screens. |
+| **Yardmaster** | Sort cars and make up trains | Yard lists and track boards |
+| **Tower operator** | Throw switches and set routes at one location | An interlocking panel |
+| **The shop** | Inventory, repairs, the locomotive roster, decoder programming, speed matching | A railroad's own paperwork: bad-order cards, repair-track lists |
+| **The office** | Run the company: set up connections, people and integrations | The railroad's general office, where management and the bookkeepers sit, which in practice means forms and ledgers. |
 
-Optional [AT Protocol](https://atproto.com/) (Bluesky) integration. It
-should never be required and never need an account to use Dispatch-R. Ideas
-to evaluate:
+Displays for onlookers, such as an arrivals board, work at a show and at home
+when showing the layout to friends.
 
-- Sign in with a Bluesky/AT handle to share a layout, roster or session.
-- Publish operating-session logs or "train sheets" as AT records.
-- Share decoder setups or rolling-stock records between modelers.
+## What a railroader will be able to do
 
-## Hardware context
+In the order it is being built:
 
-- First command station: **DCC-EX**.
-- First-class targets: DCC-EX and Digitrax LocoNet.
-- JMRI supports many more systems; port them as demand appears.
+| | Goal | Notes |
+|---|---|---|
+| 1 | **Know what you own and where it is** | Every locomotive and car has a place: on the layout, a shelf, a numbered box, a bag packed for a show. Find it by its box code, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
+| 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle, on PC and phone. |
+| 3 | **Control the layout and share it** | Switches, sensors, lights and simple routes, and a code you can hand a friend so that they can drive. |
+| 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock. |
+| 5 | **Program a locomotive** | Read and write decoder settings, with the handful people change first up front, and an easy way to speed match two locomotives. |
+| 6 | **Tie into the smart home** | Home Assistant and MQTT in both directions; lights that follow the fast clock; accessories of every kind. |
+| 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, and the dispatcher's desk. |
+| 8 | **Automation** | Trains that run themselves, visual flows, scripts. |
+| 9 | **Share the hobby** | Optional AT Protocol records, and friends operating from afar. |
+
+The order is the broad one, not a strict queue. Two things come earlier than
+the table suggests: the second hardware connection (DCC-EX's own protocol,
+after LocoNet), and the first slice of the Home Assistant work, are both built
+just before decoder programming. The first AT Protocol records can also come
+earlier if wanted.
+
+## Inventory tracks the physical thing
+
+- **Places nest:** room, shelf, box. A place can say how much it holds, so
+  Dispatch-R can suggest where a new car fits.
+- **A short code names a box.** You write it on a piece of removable tape; you
+  can always type it. Printed QR labels are an optional shortcut. Nothing has
+  to be stuck to a model or its original packaging, so resale value is safe.
+- **Where a thing is and what is wrong with it are separate facts.** A car can
+  be bad-ordered and still have a home box.
+- **Logging a bad order is quick enough to do in the middle of a show:** pick
+  a preset reason, to which you can add your own, and attach a photo or a note
+  if you want one.
+- **Something you have just bought can be recorded before you decide where it
+  goes.** It waits in intake, the shop's stage for things received and not yet
+  sorted out, until you place it.
+- **The shop has stages as well as faults:** intake, needs programming, needs
+  a test run.
+- **Photos:** ask for every photo of a locomotive or car. The pictures live in
+  a photo library that already does that job well, Immich first. Dispatch-R
+  links to it and lets you tag an item in the pictures there.
+- **Away from home,** your phone can still log a breakage or a new purchase,
+  and hand it to your railroad when it is back in reach. This needs the page
+  saved to the phone beforehand, which in turn needs your railroad to have an
+  HTTPS address.
+
+## Living with JMRI
+
+- Anything JMRI has a concept for is saved in JMRI's own files, where JMRI
+  expects them, all the time. The one exception is the drawing of a track
+  diagram (see "If you are coming from JMRI"). Dispatch-R's extras live in a
+  subfolder JMRI ignores. Anything in the files Dispatch-R does not understand
+  is left alone.
+- The folder can sit on a network share.
+- JMRI's decoder library is read as it is. Dispatch-R is meant to ship it
+  alongside as a separate data pack, so it is there at a show with no
+  download; that waits on a license check, and the fallback is a one-time
+  download.
+- When Dispatch-R opens a folder holding something it will not run or show,
+  it says so at once. "If you are coming from JMRI", below, lists what that
+  can be.
+- **Where changes can be lost,** stated plainly:
+  - Running both programs on the same folder at the same moment. Dispatch-R
+    watches for it, stops writing, and tells you what to redo. It looks again
+    just before every save, but a save by the other program in the instant
+    between that look and the write can still be lost.
+  - After JMRI has had the folder, JMRI's files win for everything JMRI can
+    represent.
+  - A railroad checked out to a show laptop replaces the home copy when it is
+    checked back in, and the home copy is read-only in the meantime. If the
+    laptop is lost, taking the check-out back gives up what was changed on it.
+    JMRI knows nothing of a check-out, so if the home copy was changed in JMRI
+    while the railroad was away, Dispatch-R warns before the check-in replaces
+    it.
+
+## Hardware
+
+- **DCC-EX** and **Digitrax LocoNet** come first, over the network and over
+  USB.
+- The **IoTT Stick** is a named target: found on the network, used as a way
+  onto LocoNet, and its PurpleHat read for speed measurement.
+- Dispatch-R is a **polite guest on LocoNet.** It shows trains run from
+  handheld throttles and does not take a locomotive away from one.
+- **Each manufacturer's system is a separate piece.** LocoNet support is
+  written independently, the way other open projects that speak LocoNet do it,
+  and the rest of Dispatch-R builds and runs without it. The same goes for any
+  other manufacturer's protocol. If one ever had to be withdrawn, the rest
+  would be untouched.
+- Other command stations follow as people ask for them.
+
+## Safety
+
+- Emergency stop is on every throttle that works through Dispatch-R, and on
+  the dispatcher's desk: one button that sets the speed of every train to
+  zero. A throttle app's own emergency-stop button does the same. A handheld
+  throttle that talks straight to the command station does whatever that
+  command station makes of its stop button. Everything is told that it
+  happened, and an automation that was driving a train has to ask for that
+  locomotive again before it can move it. It gets it back only once the stop
+  has been cleared, by a person or a program you have given the permission to
+  clear it.
+- Every way of moving a train through Dispatch-R, whether a screen, a throttle
+  app, Home Assistant, a flow, a script or an assistant, goes through the same
+  permission check.
+- A throttle app cannot prove who it is, so the role it is given is a
+  convenience, not a lock: on the local network, any throttle app can do
+  whatever you allow any device to do, because it can take another device's
+  name. A limited throttle for the public, with a speed cap and a time limit,
+  is therefore offered as a web page only.
+- **Moving trains is a permission, and nothing has it until you give it:** to
+  a person, a guest, a program or an automation.
+- **Switching track power on needs that same permission,** because a command
+  station can start trains again when it powers up.
+- A person's controller that drops off, such as a phone leaving Wi-Fi, has its
+  trains stopped. A setting makes that a stop of every train, and for a remote
+  operator, who is not in the room to say where their train stopped, that is
+  what it starts at. A remote operator is one reaching Dispatch-R over the
+  internet at the time.
+- **When Dispatch-R itself has to stop a train, it stops every train,** unless
+  it is one person's whose controller dropped off. Not every part of a layout
+  can be seen, and a train stopped out of sight is there for one that kept
+  running to hit. This covers a program losing its hold on a train it was
+  driving, a module that is driving trains being switched off, Dispatch-R
+  being told from outside to stop or restart while it is driving trains (by
+  the operating system, a container or a person), and Dispatch-R coming back
+  from a crash. If it was driving nothing, it does nothing.
+- After a restart Dispatch-R never turns track power back on or resumes a
+  train by itself.
+- **What Dispatch-R cannot police:** anything that reaches the track without
+  going through it. A handheld throttle that talks straight to the command
+  station, the command station's own network port, an IoTT Stick's own
+  servers, and anyone who can publish LocoNet messages to an MQTT broker are
+  all outside its rules. Dispatch-R points out the ones it can see, such as a
+  command station or a Stick that answers on the network, and says how to
+  close them.
+- If Dispatch-R itself crashes, trains keep their last speed. So every layout
+  needs a stop within reach that does not depend on Dispatch-R: a button on
+  the command station, a handheld throttle or the power switch.
+
+## Phones and guests
+
+- A phone opens the Dispatch-R web page. There is no Dispatch-R phone app.
+- Engine Driver and WiThrottle apps connect unchanged, and the server they
+  connect to can start by itself whenever Dispatch-R starts. Those apps have
+  no sign-in of their own, so Dispatch-R offers them on the local network
+  only.
+- Everything essential works over plain Wi-Fi with no internet and no
+  certificates, because that is what a show is like.
+- If you want to reach your railroad over the internet, you can put it behind
+  your own HTTPS address. Apart from a short, stated list (the sign-in
+  page itself, for one), every address asks for sign-in or an invite, and
+  nobody needs an account anywhere else.
+
+## Clubs and shows
+
+Easy operation for train clubs at shows is a design goal.
+
+- No internet and no venue Wi-Fi needed: a travel router and a laptop.
+- The railroad goes to the show as one folder, checked out to the laptop and
+  checked back in afterwards. While it is out, the home copy is read-only.
+- Members check a locomotive in for the day, keep the throttle apps they know,
+  or skip signing in altogether and use the club's own throttles.
+- The public can get a supervised "drive this train" throttle with a speed cap
+  and a time limit.
+- When a visiting member's car breaks, the bad order follows it home to its
+  owner: as a slip they collect from the show laptop on their own phone before
+  they leave, or on paper.
+- Show and session dates work with the calendar a club already keeps.
+
+## Home Assistant and the smart home
+
+Dispatch-R and Home Assistant are two-way partners, and the integration aims
+high. None of it is needed: everything else works with no smart home at all,
+as at a show.
+
+- **Your railroad in Home Assistant:** every locomotive as a device, track
+  power and current, switches and sensors, the fast clock and a "layout sun",
+  trains and their status.
+- **Your home in Dispatch-R:** any Home Assistant light, plug, sensor, speaker
+  or camera can be a layout accessory. Room lights follow the layout's day and
+  night; a speaker announces arrivals; a camera feeds the cab view.
+- **Home Assistant can run the railroad too.** Its automations can manage
+  trains, timetables, schedules and dispatching, under the same permissions
+  and safety rules as a person.
+- **Everything is switchable.** Each kind of thing Dispatch-R puts into Home
+  Assistant has its own toggle, and the ones that could clutter your day
+  (to-do lists, calendar entries, notifications) start off.
+
+## Automation
+
+- **Built in:** ready-made recipes (shuttle, loop, station stops) and trains
+  the dispatcher runs automatically. Anything that keeps trains from colliding
+  lives here.
+- **Visual flows are Node-RED itself,** with a set of Dispatch-R nodes. Use the
+  Node-RED you already have, Home Assistant's, or let Dispatch-R set one up.
+- **Flows built for LocoNet should keep working.** Dispatch-R speaks LocoNet
+  over MQTT, which existing Node-RED flows for LocoNet layouts use. A flow
+  that sends LocoNet messages straight to the broker reaches the track without
+  passing Dispatch-R's permission check, so the broker needs access rules of
+  its own.
+- **Scripts are Python.** The aim, if a check of the licensing allows it, is a
+  scripting interface that follows the calls JMRI scripts commonly use, so
+  that simple JMRI scripts can be converted. Ones that build Java windows
+  cannot.
+
+## An AI assistant, if you bring one
+
+Dispatch-R has no AI of its own. It offers an interface through which an
+assistant can do anything a person can: set Dispatch-R up, run it, act as
+dispatcher or crew, run a train, help program a decoder. How much a given
+assistant may actually do is set by the permissions you give it, and it obeys
+the same safety rules as everyone else. "Set the Super Chief to 50" sets that
+train's throttle to 50%, and "send the Super Chief to Chicago" starts an
+automated run there, just as from a screen, and neither ends when the
+conversation does.
+
+The same interface is open to your own programs, each with its own revocable
+token and its own permissions. An assistant you trust can be allowed to issue
+tokens itself, so it can, for example, connect Dispatch-R to Home Assistant
+for you.
+
+## AT Protocol, if you want it
+
+AT Protocol support is optional, switched on per kind of record, and never
+needed to use Dispatch-R. Where it is on, Dispatch-R does more than sign you
+in: it writes records to your own PDS.
+
+- **Each kind of record has an audience:** everyone, a group, or only you.
+  Records for a group or for yourself need a server that supports AT
+  Protocol's permissioned data. Where a server lacks it, those records are
+  simply not published; they are never made public as a fallback.
+- **Public, if you choose:** a railroad profile, your roster with its
+  pictures, a log of trains run.
+- **For a club or crew:** sessions, crew lists, RSVPs, show dates.
+- **Between railroads:** a car forwarded off your layout arrives on a
+  friend's.
+
+## If you are coming from JMRI
+
+A few things JMRI does are done differently here, or left to JMRI:
+
+- JMRI's Logix and LogixNG rules, and its Jython scripts, do not run in
+  Dispatch-R. They stay in your folder and still run in JMRI, but whatever
+  they did for your layout (a script run at startup, say) stops while
+  Dispatch-R is in charge. For the same jobs Dispatch-R offers its own
+  recipes, Node-RED and Python, and a simple script may be convertible.
+- A track diagram you edit in Dispatch-R does not change the drawing in JMRI's
+  Layout Editor, though the blocks and signals behind it are written back.
+- A program that talks to JMRI's own web or JSON interface still needs JMRI.
+  Throttle apps are not affected.
+- Command stations other than DCC-EX and LocoNet come later, as people ask.

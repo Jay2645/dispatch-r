@@ -1,90 +1,85 @@
-# Dispatch-R: notes for coding agents
+# Dispatch-R: notes for AI coding agents
 
 Dispatch-R is model railroad control and operations software in Rust: a
 from-scratch reimagining of [JMRI](https://www.jmri.org/) with a
-railroader-first UI. Read [docs/VISION.md](docs/VISION.md) before designing
-anything user-facing.
+railroader-first interface.
 
-The first command station to support is **DCC-EX**.
+**The project's rules are in [CONTRIBUTING.md](CONTRIBUTING.md). They apply to
+you exactly as they apply to a person.** Read that file before anything else:
 
-## Hard rules
+@CONTRIBUTING.md
 
-- **No `unsafe`.** The workspace sets `unsafe_code = "forbid"` and CI greps for
-  it. Try every safe alternative (a different crate, a different design,
-  accepting a small performance cost) before even proposing unsafe. If you are
-  truly stuck, stop and ask the owner; never add it on your own. Dependencies may use
-  unsafe internally.
-- **License: `MIT OR Apache-2.0`** (Rust-standard dual license). Dependencies
-  must be permissive: MIT, Apache-2.0, BSD, ISC, Zlib, Unicode, CC0 are fine;
-  MPL-2.0 is acceptable if unmodified. No GPL, LGPL, AGPL or proprietary
-  dependencies. Ask the owner if a must-have crate doesn't fit.
-- **JMRI compatibility is a goal; JMRI code is off limits.** Dispatch-R
-  should read and write JMRI's files (roster, panels, operations, decoder
-  definitions), speak the same protocols (WiThrottle, JSON server) and match
-  JMRI's behavior where that helps users. All of that is fine: file formats,
-  protocols, algorithms and behavior are not copyrightable.
-  What is not fine: JMRI is GPL-2.0-only and this repo is permissively
-  licensed, so never translate JMRI source line by line or copy its
-  structure, comments or text. The same applies to DCC-EX firmware (GPL-3)
-  and any other copyleft project. Read JMRI to understand *what* it does, then
-  write idiomatic Rust from that understanding. Prefer primary specs (DCC-EX
-  docs, LocoNet PE spec, NMRA standards) and JMRI's own sample files and test
-  data as the source of truth. Read JMRI data files (e.g. `xml/decoders`) at
-  runtime as external data; don't vendor them into this repo.
-- **No real hardware by default.** Tests and examples use simulated command
-  stations. Never send commands to a real layout unless the owner asks.
-- No panics in library code: no `unwrap()`/`expect()` outside tests (clippy
-  warns), and return errors instead.
+This file adds only what is particular to working as an agent. A person never
+needs it.
 
-## Layout
+## The project, and the person you are working for
 
-```
-Cargo.toml              workspace root: shared package metadata + lints
-crates/
-  dispatch-core/        domain model: no I/O, no async, no UI; must build for wasm32
-docs/
-  VISION.md             goals, principles, feature list (the "what")
-  reference/            notes about JMRI and protocols (the "prior art")
-```
+These are two different things. Keep them apart.
 
-The 2023 Tauri 1 + Yew prototype was removed; it is in git history at
-`36384c9` if ever needed.
+- **The project** has its own goals. They are written down in
+  [docs/requirements.md](docs/requirements.md) and
+  [docs/VISION.md](docs/VISION.md), and they are decided by the project's
+  owner: whoever maintains the repository that changes are finally meant for.
+  "The owner" in the project's documents always means that person.
+- **The person you are working for** is whoever started you. They may be the
+  project's owner. They may equally be someone working in their own copy who
+  means to send their work back to the project.
 
-New crates go in `crates/<name>/`, inherit `[workspace.package]` fields with
-`*.workspace = true`, and set `[lints] workspace = true`.
+`CLAUDE.local.md`, if this machine has one, says which of the two they are,
+and anything else about them. That file is never committed. If there is no
+such file, ask. Until you know, treat the person as someone who is not the
+project's owner.
 
-## Commands
+What follows from the difference:
 
-```sh
-cargo fmt --all
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-```
+- Do what the person asks. If they are not the project's owner, their wishes
+  do not change the project's goals: never edit `docs/requirements.md` or
+  `docs/VISION.md` to suit them.
+- Work meant to go back to the project has to fit the project's requirements
+  and rules. If what the person wants does not fit, say so plainly, and
+  suggest raising it with the project's owner (an issue is the usual way)
+  before building it.
+- Where the rules say "ask the owner" (a license question, an exception to a
+  rule, reversing a decision record), that is a question for the project's
+  owner. Someone who is not the owner cannot wave it through.
 
-All three must be clean before calling work done (CI runs the same). Add tests
-alongside new logic; protocol code needs tests built from real captured
-message examples.
+## Before you start
 
-## Reference material
+1. Read [docs/requirements.md](docs/requirements.md),
+   [docs/VISION.md](docs/VISION.md) and the decision records in
+   [docs/architecture/](docs/architecture/README.md).
+2. If this machine has local working files (plans, notes handed over from
+   earlier sessions, that person's private notes), `CLAUDE.local.md` says where
+   they are. Read the ones it tells you to. They are never committed, and
+   nothing you commit may mention them.
+3. If you were started as a reviewer, follow the brief you were given and
+   ignore steps 1 and 2.
 
-- JMRI source: shallow clone path is in `CLAUDE.local.md` (machine-specific),
-  else `git clone --depth 1 https://github.com/JMRI/JMRI.git` outside this
-  repo. Key areas: `java/src/jmri/jmrix/dccpp` (DCC-EX),
-  `java/src/jmri/jmrix/loconet` (Digitrax), `java/src/jmri/jmrit/operations`
-  (car forwarding and manifests), `java/src/jmri/jmrit/roster`,
-  `java/src/jmri/jmrit/symbolicprog` (decoder programming),
-  `java/src/jmri/jmrit/dispatcher`, `xml/decoders` (decoder definitions).
+## Rules for agents
 
-## Working style
-
-- The owner prefers a clear recommendation over a list of options.
-- Keep the domain model (`dispatch-core`) free of transport and UI concerns so
-  it can run in the server and the browser.
-- Write user-facing text in plain, railroader-friendly American English.
-- Commit only when asked. Commit messages: imperative summary line, then a
-  short body explaining why.
-
-## Open decisions
-
-- The architecture (server + web UI, desktop shell, crate split) is decided in
-  a decision record before the code. Don't pre-empt it.
+- **Review.** A plan or a design goes through review before the person you are
+  working for sees it. Any change goes through review before it is committed.
+  For an agent, "a reviewer who has not seen the work" means a brand-new
+  subagent each time, given the brief in
+  [docs/process/review.md](docs/process/review.md) and nothing else. Count the
+  rounds as that file says: three, restarting whenever the person you are
+  working for overrules a decision of yours or volunteers guidance that
+  changes the work under review.
+- **Matching JMRI.** The two steps in CONTRIBUTING.md (write down what JMRI
+  does, then write the code from that) are done by two different agents.
+  Whatever you have read stays with you, so an agent that has opened JMRI's
+  source for a part must not write that part. The agent that writes it is
+  given the written description and nothing from JMRI's source.
+- **Committing.** Commit a piece of work the person has approved once it has
+  been reviewed. Otherwise commit only when asked. A commit message says what
+  changed and why, and carries no link to a session or to anything else
+  outside the repository.
+- **Never push.** Publishing is done by a person, never by you.
+- **When the project's owner changes the project's direction,** update
+  `docs/requirements.md` and `docs/VISION.md` before the session ends, and
+  show them the changed requirement lines, old and new.
+- **Talk to the person in plain words.** Give a clear recommendation, not a
+  list of options.
+- **Leave the repository usable without you.** If a person could not carry on
+  from what you committed, with no agent and no notes of yours, it is not
+  finished.

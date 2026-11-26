@@ -1,0 +1,30 @@
+# Which licenses a dependency may carry. The rule is in CONTRIBUTING.md, under
+# "Licenses"; this file is that list in a form a program can check. Run it
+# with:
+#
+#     cargo deny check licenses
+#
+# A crate under any other license fails the check. Ask the owner before
+# adding to the list.
+
+# Check every optional feature too, so that a dependency reached only through
+# one cannot slip past.
+[graph]
+all-features = true
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "CC0-1.0",
+    # Acceptable only while the crate is used unmodified.
+    "MPL-2.0",
+]
+# Most of the list is unused until the first dependencies arrive.
+unused-allowed-license = "allow"

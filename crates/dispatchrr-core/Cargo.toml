@@ -1,6 +1,6 @@
 [package]
-name = "dispatch-core"
-description = "Core domain model for Dispatch-R: locomotives, addresses, and layout concepts, independent of any command station or UI."
+name = "dispatchrr-core"
+description = "The small core that Dispatch-R's modules build on: no I/O, no async, and it builds for the browser."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -19,3 +19,13 @@ target/
 # Local-only agent/editor config
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Local-only notes: the owner's home, layout and club details never go in the repo
+*.local.md
+
+# Working files that only make sense on the machine where the work is planned:
+# plans, handoff notes between work sessions, and agents' scratch notes.
+# Nothing committed may depend on them.
+docs/plans/
+docs/handoffs/
+.agent/
