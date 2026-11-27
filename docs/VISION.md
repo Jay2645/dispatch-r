@@ -160,8 +160,8 @@ earlier if wanted.
   a test run.
 - **Photos:** ask for every photo of a locomotive or car. The pictures live in
   a photo library that already does that job well, Immich first. Dispatch-R
-  shows them with the item's record, links to the library, and lets you tag
-  an item in the pictures there.
+  shows them with the item's record and links to them in the library; the
+  photos stay there.
 - **Pick lists narrow down easily:** by type, road and model maker, and for
   locomotives by steam or diesel and the real locomotive's builder.
 - **A new car takes a minute to record:** its length is filled in from its
