@@ -1011,14 +1011,17 @@ design and every change is measured against this file.
   out in full. Two allowances fit model layouts. On track with no detection, a
   person's own tap or route made from the local network counts as their word
   that the track is clear, and a route there ends when the dispatcher or the
-  crew reports the train clear of it; one from farther away, or from a
-  program, waits for someone on the local network to confirm, unless the
-  layout's setup lets that program act there. A switch without feedback counts
-  as lined once the command station accepts the command, and is shown as not
-  proven. Someone with the permission can, from the local network, release a
-  lock held by a false occupancy reading for a limited time. Paths that reach
-  the track without going through Dispatch-R (HW-4) are outside this, and a
-  switch moved that way is shown as it is.
+  crew reports the train clear of it; one from farther away waits for someone
+  on the local network to confirm. A program's own route there counts as its
+  word that the track is clear, as its author set it to, since a simple loop
+  needs no detection: a flow or script once approved (AUTO-8), any other
+  program once the layout's setup lets it act there. All the other rules above
+  still apply. A switch without feedback counts as lined once the command
+  station accepts the command, and is shown as not proven. Someone with the
+  permission can, from the local network, release a lock held by a false
+  occupancy reading for a limited time. Paths that reach the track without
+  going through Dispatch-R (HW-4) are outside this, and a switch moved that
+  way is shown as it is.
 
 ## 9. The friction to remove
 
@@ -1353,9 +1356,10 @@ change any of them, but nobody reopens one without asking.
 - Never offered over the internet, whatever the sign-in: the Node-RED editor,
   editing a script, saying that a script may run, the setting that lets every
   script run, approving a flow or a script (AUTO-8), releasing an interlocking
-  lock, confirming a block clear and letting a program act on track with no
-  detection without confirmation (HW-18), installing plugins, installing or
-  updating extensions from the catalog, and the open throttle protocols.
+  lock, confirming a block clear, and letting a program other than an approved
+  flow or script act on track with no detection (HW-18), installing plugins,
+  installing or updating extensions from the catalog, and the open throttle
+  protocols.
 - A script runs once someone who may allow it has said that it may, and one
   that has changed or arrived from elsewhere needs that word again. An install
   can instead be set to let every script run without asking. A script is not
