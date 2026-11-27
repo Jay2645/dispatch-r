@@ -8,9 +8,10 @@ briefed as docs/process/review.md says ends its report with a line such as
 
 ("only minor findings", "judgment call recorded" or "owner approved as it
 stands" also pass), where <tree> is the staged tree it reviewed
-(`git write-tree`) and <base> the commit or tree the reviewed diff starts
-from (`git diff <base> <tree>`). When the reviewer stops, a Claude Code hook
-(.claude/settings.json) reads that line from the reviewer's own transcript
+(`git write-tree`) and <base> the full hash of the commit the reviewed diff
+starts from (`git diff <base> <tree>`; a tree's hash works too). When the
+reviewer stops, a Claude Code hook (.claude/settings.json) reads that line
+from the reviewer's own transcript
 and records a fingerprint of that diff. The pre-commit framework's pre-commit
 and pre-push hooks (.pre-commit-config.yaml) then refuse any commit whose
 change, measured from the commit it goes on, has no record. The commit
