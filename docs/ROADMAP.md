@@ -29,12 +29,12 @@ it, and this file changes with it.
 | Experiment: a web page written in Rust, loaded on a real phone over a home network with no internet. Is it small and quick enough? (ORD-3) | next |
 | Experiment: does real [JMRI](https://www.jmri.org/) accept a layout's folder that Dispatch-R has changed and saved? Tried on a copy. (ORD-3) | next |
 | The inventory record: the inventory model, drawn from real JMRI folders | next |
-| **Read-only inventory screen.** Opens a JMRI folder strictly read-only: find an item or set by its label code and the case it is in, pick lists ("all my hoppers"), the next label code, the list of things still to find and label, what is bad-ordered or at a work stage. Changes are still made in JMRI. Ships with an install guide. (ORD-2) | next |
+| **Read-only inventory screen.** Opens a JMRI folder strictly read-only: find an item or set by its label code or its road and number, and the case it is in, pick lists ("all my hoppers"), the next label code, the list of things still to find and label (for a folder that carries label codes in its road numbers or comment fields: its items with no code), what is bad-ordered or at a work stage. Changes are still made in JMRI. Ships with an install guide. (ORD-2) | next |
 | Writing to a layout's folder: the storage record, sign-in, the permission check, entry points, and a guide to setting Dispatch-R up on a computer or in a container | later |
-| Inventory you can change, recording and moving: record a new car with the next label code, move things and their cases, bad-order them, groups and pick lists, all written back so JMRI sees it (INV-1 to INV-11, INV-13 to INV-26, INV-32, INV-33, INV-36 to INV-40, INV-42) | later |
-| Inventory you can change, collection views and imports: the collection by railroad and country, for sale, at a glance, an insurance report, and spreadsheets in and out (INV-28, INV-29, INV-31, INV-35) | later |
+| Inventory you can change, recording and moving: record a new car with the next label code, move things and their cases, bad-order them, groups and pick lists, parts and supplies, move history, a trash for deleted records, rotation hints and a train builder, all written back so JMRI sees it (INV-1 to INV-11, INV-13 to INV-26, INV-32, INV-33, INV-36 to INV-40, INV-42, INV-46 to INV-48, INV-50, INV-51) | later |
+| Inventory you can change, collection views and imports: the collection by road and country, for sale, at a glance, an insurance report, spreadsheets in and out, tables with saved views, duplicates and equipment standards (INV-28, INV-29, INV-31, INV-35, INV-43 to INV-45) | later |
 | Inventory you can change, storage planning: how full places are, what fits where, and a planner for setting up or reorganizing (INV-12, INV-41) | later |
-| Inventory away from home: log a breakage or a purchase on a phone with no connection and send it when back in reach; a read-only copy of the collection and the wish list on the phone, so "do I already own this?" works offline (INV-27, INV-30); printed labels; photos through a photo library | later |
+| Inventory away from home: mark something bad-ordered, on the layout or moved, or log a purchase, on a phone with no connection, and send it when back in reach; a read-only copy of the collection and the wish list on the phone, so "do I already own this?" works offline (INV-27, INV-30, INV-49); printed labels; photos through a photo library | later |
 
 ## Pick a train and run it
 
@@ -50,7 +50,7 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Switches, sensors, lights and track power; locations from tag readers (INV-34) | later |
+| Switches, sensors, lights and track power; locations from tag readers, with their moves kept in the history (INV-34, INV-46) | later |
 | Guests driving from their own phones; people and permissions | later |
 
 ## Real railroading

@@ -38,7 +38,8 @@ design and every change is measured against this file.
   its own name, herald, paperwork, region and era. A layout models one
   railroad or several (UI-15).
 - **Case:** the packaging one item or set came in, such as a jewel case or
-  the box a locomotive was sold in. Its label shows the item's or set's code.
+  the box a locomotive was sold in. A code on its label is that of the item
+  or set it belongs to.
 - **Container:** anything that holds cases or loose models for storage or
   travel, such as a tote, a drawer or a foam carry box. Any container
   kept for storage, carry boxes included, may have a container code of its
@@ -420,11 +421,13 @@ design and every change is measured against this file.
   The presets follow the kind of equipment: a locomotive's (it stalls, needs
   programming) are not offered for a car, nor a car's (a coupler, too light)
   for a locomotive.
-- **INV-6.** A short code (its label code) identifies each item or set and is
-  kept in its record. The code belongs to the item or set, not to its case:
-  a case's label shows the code of the item or set it belongs to, and the
-  user can always type it. A label can be handwriting on something
-  removable.
+- **INV-6.** Where label codes are used, a short code (its label code)
+  identifies each item or set and is kept in its record. The code belongs to
+  the item or set, not to its case: a code on a case's label is the code of
+  the item or set it belongs to, and the user can always type it. A label can
+  be handwriting on something removable. Whether to label at all, and whether
+  to use label codes, for the whole layout or for some places, is the person's
+  choice, and so is what a label shows.
 - **INV-7.** Nothing is applied to a model or its packaging in a way that
   hurts resale. Labels are non-destructive.
 - **INV-8.** A layout's own numbering scheme is used as it is. The first one
@@ -439,37 +442,65 @@ design and every change is measured against this file.
     case share the set's code. An item in a set may carry an item number
     after the code, as in `12345-0042-1`; not every item in a set has one.
 - **INV-9.** "I want to grab all my boxcars" (or any other kind) answers with
-  the label codes to grab and where they are. A pick list can be narrowed by
-  type, road, and the maker of the model, and for locomotives by steam or
-  diesel and by the builder of the real locomotive, by place (a place
-  includes everything inside it), as well as by typing, which also matches
-  place names.
-- **INV-10.** The next label code to use is easy to see. Label codes are
-  unique across everything kept in one layout's folder, since one layout can
-  model several railroads that share the same cases, and short enough to
-  write by hand.
+  what to grab (by label code, or where there is none, by road and number,
+  name or box marking) and where it is. A pick list can be narrowed by type,
+  road, and the maker of the model, and for locomotives by steam or diesel and
+  by the builder of the real locomotive, by place (a place includes everything
+  inside it), as well as by typing, which also matches place names.
+- **INV-10.** The next label code to use is easy to see. A label code given
+  out or typed is unique across everything kept in one layout's folder
+  (repeats that come in from elsewhere are kept and pointed out, INV-44),
+  since one layout can model several railroads that share the same cases, and
+  short enough to write by hand.
 - **INV-11.** A car that arrives in the mail, or is bought at a show, can be
-  inventoried quickly.
+  inventoried quickly. A record can be copied to start a new one, and several
+  alike items (a run of numbered cars, a set) can be recorded in one step,
+  each with its own number, and, where label codes are used, its own code
+  unless they are one set sharing the set's code (INV-8).
 - **INV-12.** The system can suggest a place to put a new item, provided that
-  place has room. A place can say how much it holds, as a number of cases or
-  a length of shelf space, and shows how full it is. Given a container's
-  inside measurements, it estimates how many things fit, from the sizes of
-  what goes in (a case, or a car's length at its scale), and the person can
-  correct the number. Because real contents come in many shapes (single
-  cases, set cases, loose loads), how full a container is comes from the
-  space its actual contents take, each by its own size where known, and is
-  always shown as an estimate. It also says whether one particular thing
-  fits at all, by its longest side and not only by volume (a long set case
-  does not fit a shorter tub however empty it is), and how long the room
-  left will last at the rate things have been arriving.
+  place has room. A place can say how much it holds, as a number of cases or a
+  length of shelf space, and shows how full it is. Given a container's inside
+  measurements, it estimates how many things fit, from the sizes of what goes
+  in (a case, or a car's length at its scale), and the person can correct the
+  number. Common storage products (a hobby tote, a drawer unit, a divided box)
+  can be picked by name with their sizes already filled in, from a list that
+  comes with Dispatch-R and that a person can add to. Because real contents
+  come in many shapes (single cases, set cases, loose loads), how full a
+  container is comes from the space its actual contents take, each by its own
+  size where known, and is always shown as an estimate. It also says whether
+  one particular thing fits at all, by its longest side and not only by volume
+  (a long set case does not fit a shorter tub however empty it is), and how
+  long the room left will last at the rate things have been arriving.
 - **INV-13.** The shop has stages of work as well as faults. The stages are:
   - *Intake*: received, but not yet categorized. Something just bought goes
     here (INV-17);
   - *Needs programming*: the locomotive has a decoder that is not programmed;
   - *Needs test*: the locomotive is programmed but has not been run yet.
-- **INV-14.** An item with no label code yet is one that has not been given
-  one: not yet found, or just bought and still in intake. That is a normal
-  state, not an error.
+- **INV-14.** An item with no label code is a normal state, not an error. For
+  someone who uses label codes it is one not given a code yet: not yet found,
+  or just bought and still in intake. Someone who does not use them, for the
+  whole layout or for some places, never sees those items as waiting for a
+  code, and finds them by road and number, name, or their own box marking.
+  JMRI's operations keys each car and locomotive by its road and number and
+  keeps only one of any that repeat. Whatever numbering a layout uses, coded
+  or not, in some places or all, a car or locomotive that is in JMRI's
+  operations, or that Dispatch-R puts there, carries a number JMRI takes as
+  its own; whether a locomotive known only from the roster is also put there
+  is settled in the inventory record. By default, copies are numbered the way
+  JMRI's own guide suggests for cars (3150-1, 3150-2); this is a visible
+  setting of the layout (JMRI-8). Dispatch-R records which suffixes are copy
+  numbers and which are label codes, and where a layout's codes could look
+  like copy numbers, the copy form is set to differ from them while staying
+  one that JMRI leaves off printed paperwork. No number already in JMRI
+  changes unless the person accepts the change, JMRI's own data for an item is
+  never lost short of emptying the trash (INV-48), and a locomotive's roster
+  entry stays in JMRI's roster (apart from a record in the trash, INV-48). An
+  item with no road number yet is shown as not seen by JMRI's operations until
+  it has one, unless the person lets its name stand in. Before Dispatch-R
+  reads what follows a hyphen as a copy number or a label code, the person
+  confirms how the folder's numbers are read, place by place where they
+  differ; on the read-only screen that answer only changes what is shown. How
+  all this is written is settled in the inventory record.
 - **INV-15.** Equipment kept in storage can be marked out of service in JMRI,
   locomotives as well as cars.
 - **INV-16.** "Show me all photos of this locomotive" should work. This is not
@@ -511,23 +542,28 @@ design and every change is measured against this file.
   person's own choice of units, inches or centimeters, set in their personal
   menu and starting from their language's usual units.
 - **INV-23.** Containers nest as deep as a person keeps them (a tote holding
-  storage boxes holding the cases items come in). A storage container (a
-  tote, a storage box, a drawer, a carry box) can carry a label of its own,
-  with a container code in a different scheme from item codes (for example,
-  letters where items use numbers). A case never gets a code of its own: its
-  label shows the code of the item or set it belongs to (INV-6). A container
-  can be away from its usual place for a while, such as a storage box taken
-  out to be worked on, and still shows where it belongs. A case sits inside a
-  container or on a shelf, and a model in its case is at that place; a model
-  out of its case has its own place, and its case stays where it is (INV-36).
-  Places of every kind (a room, a shelf, a drawer, a tote, a storage box, a
-  case) are one tree of any depth, and the screens show them as that tree: a
-  place can be added at any level, inside any other place or at the top, and
-  moving a place moves everything inside it.
+  storage boxes holding the cases items come in). A storage container (a tote,
+  a storage box, a drawer, a carry box) can carry a label of its own, with a
+  container code in a different scheme from item codes (for example, letters
+  where items use numbers). A case never gets a code of its own: a code on its
+  label is that of the item or set it belongs to (INV-6). A container can be
+  away from its usual place for a while, such as a storage box taken out to be
+  worked on, and still shows where it belongs. A case sits inside a container
+  or on a shelf, and a model in its case is at that place; a model out of its
+  case has its own place, and its case stays where it is (INV-36). Places of
+  every kind (a room, a shelf, a drawer, a tote, a storage box, a case) are
+  one tree of any depth, and the screens show them as that tree: a place can
+  be added at any level, inside any other place or at the top, and moving a
+  place moves everything inside it. A place can carry a note on its
+  conditions, such as an unheated shed.
 - **INV-24.** Things that are not rolling stock, such as piggyback trailers,
-  shipping containers (as models) and loads, can be inventoried like anything
-  else: given a label code, a place and a record, without being entered as
-  cars.
+  shipping containers (as models), loads, structures, signals and other
+  accessories, can be inventoried like anything else: given a label code, a
+  place and a record, without being entered as cars. A load can be recorded as
+  on a car, moving with it, and be moved from one car to another; how that is
+  kept, and whether it also sets the car's load in JMRI, is settled in the
+  inventory record, and the record of which car carries a load is never
+  changed behind the person's back.
 - **INV-25.** Every way people keep a collection works, not just one: cars in
   their original boxes on a shelf, loose in lined drawers, one per cell in
   divided storage boxes, in foam carry boxes, parked in a staging yard, lined
@@ -539,20 +575,36 @@ design and every change is measured against this file.
   whole trains together (a tray or case per train, "tray 1 of 2"), so a place
   can be tied to a train and pulling it brings out the whole train; others
   keep each stored car's card or waybill in a pocket at its slot, so a slot
-  can carry the car's paperwork too. A place and a label code are optional;
+  can carry the car's paperwork too. A place can also hold things in no order
+  at all, such as a carry bag whose contents get shuffled at a show: what is
+  in it is known, without positions. A place and a label code are optional;
   nothing refuses to save without them. Labels are gently encouraged: the app
   suggests a label code, prints a label for whatever the person chooses to
-  label, and shows what still has no label code, and finding a labeled item is
-  the reward.
+  label, showing what they choose (the label code, the road and number, or a
+  list of everything a box holds, such as a bin of one train's empty cases),
+  and shows what still has no label code (leaving out wherever the person has
+  chosen not to use codes), and finding a labeled item is the reward. Using no
+  labels at all is a complete way of working, and a box marked in the person's
+  own way (a sticky note, writing on its end) can have that marking recorded,
+  so a search finds it.
 - **INV-26.** A record starts small and grows. Beyond the basics, a person can
   switch on groups of fields as they need them: purchase and sale (where,
-  when, price, original box kept, for sale, sold); the prototype (builder,
-  class, wheel arrangement, era, paint scheme, AAR car type, capacity, load
-  limit, light weight, reweigh date, special markings) apart from the model;
-  equipment (couplers, wheels, weight, lighting, sound, weathering, kit or
-  ready to run, build status, the work done and still to do); and operation
-  (home road, foreign or interchange, minimum curve radius, how many cars it
-  can haul, service class, consist and position). They can add fields of their
+  when, price, condition when bought, the condition of the model, who owns it
+  where a collection is shared, previous owners, original box kept, special
+  run or limited edition and the series it belongs to (a club's car of the
+  year), what it is worth now, for sale, sold, when and for how much); the
+  prototype (builder, class, wheel arrangement, era, paint scheme, AAR car
+  type, capacity, load limit, light weight, reweigh date, special markings,
+  and a name for a car that carries one, such as a sleeper) apart from the
+  model; equipment (couplers, wheels, a resistor axle for detection, weight
+  (with its removable load and without it), lighting, sound, paint (painted
+  and lettered, painted but not lettered, or undecorated, where road and
+  number can stay empty), weathering, kit or ready to run, build status, the
+  work done and still to do, when a decoder was fitted, when it was last
+  inspected); how it must be stored (on its side, or upright on its wheels, as
+  for a crane or a car with a loose load); and operation (home road, foreign
+  or interchange, minimum curve radius, how many cars it can haul, service
+  class, consist, position and direction in it). They can add fields of their
   own, and link a record to outside catalogs and pages.
 - **INV-27.** "Do I already own this?" answers fast on a phone, offline, at a
   show or a shop, by road and number or by maker and catalog number, and
@@ -569,20 +621,44 @@ design and every change is measured against this file.
   layout and what is stored, for people who rotate equipment.
 - **INV-29.** People can bring in a collection they keep in a spreadsheet and
   take it out again as one, so no one's records are trapped in Dispatch-R.
-- **INV-30.** A wish list sits beside the collection: wanted (now or
-  someday), not sure it exists, owned, sold. It is what the "do I already
-  own this?" check shows at a show.
+  Bringing one in drops nothing without showing it first: each tab can become
+  a kind of thing, each column maps to a field or becomes a field of the
+  person's own (INV-26), a count on a row ("(2x)") becomes that many items
+  (INV-11), a location column becomes places (INV-23), the person says what
+  their placeholders and combined values mean ("--", "Yes, Kit"), a row or
+  cell color can be given a meaning (sold, to be sold), a tab that adds to
+  another tab's rows (a locomotive's speed curve) can be joined to them, and
+  any column or formatting left unused is shown before anything is saved.
+  Taking it out again gives back the same columns (prices only for someone who
+  may see them, INV-31).
+- **INV-30.** A wish list sits beside the collection: wanted (now or someday),
+  not sure it exists, owned, sold. It is what the "do I already own this?"
+  check shows at a show. A wish can be tied to a group (INV-37), and a group
+  can have a target size ("autoracks: 25"), so what it still needs shows
+  beside it.
 - **INV-31.** The collection can be summed up at a glance: how many cars of
-  each type, from each maker, of each road, as simple charts and counts.
+  each type, from each maker, of each road, or by any other field, as simple
+  charts, counts and shares, with totals where a field holds an amount (such
+  as what was paid), the way people use pivot tables on their spreadsheets
+  today. Records with no value in a field are counted too, not left out.
+  Amounts are kept in the layout's own currency, a purchase price as what was
+  actually paid; a note can keep the original price in another currency
+  ("£85") for reference. Prices and values in tables, totals, charts, prints
+  and exports are left out for people who may not see them, as in INV-27.
 - **INV-32.** Things beside the trains can be kept too, such as reference
   books, timetables and railroad documents, with their own simple fields
-  (title, author, year, publisher, kind) and a place, like anything else.
+  (title, author, year, publisher, kind, price) and a place, like anything
+  else.
 - **INV-33.** Labels can carry a printed QR or bar code as well as the label
   code. Pointing a phone's camera at one opens that record (for a case's
   label, the item or set it belongs to). Scanning a case's label and then a
   place moves the case, and with it each model recorded as in it; if a model
   is recorded elsewhere, the scan asks whether the model moved too. Scanning a
-  container and then a place moves the container and everything in it.
+  container and then a place moves the container and everything in it. The
+  maker's own bar code on a box can be scanned too: it lists every record
+  carrying that bar code, opening it directly when there is only one (such a
+  scan never moves anything), and a new record keeps the bar code, so the next
+  box carrying it starts with the maker and catalog number filled in.
 - **INV-34.** An optional module takes locations from tag readers: an RFID or
   NFC tag on a car, read as it passes a reader on the layout or sits on a
   shelf, updates where the car is without anyone typing it. It only reads tags
@@ -609,13 +685,15 @@ design and every change is measured against this file.
   members are already out, in the go bag, on the layout or in the shop, and
   lists only what is left to grab.
 - **INV-38.** A bad order says how bad it is. "Runs, but needs a tweak" (speed
-  matching, a car that is a little light) is kept apart from "out of
-  service", so the quick fixes are easy to find and the equipment can still
-  be used with care. Loose parts that belong with a bad order, such as a
-  screw that fell out, can be noted with it and where they are kept.
+  matching, a car that is a little light) is kept apart from "out of service",
+  so the quick fixes are easy to find and the equipment can still be used with
+  care. The work still to do can be listed quickest first, so a spare half
+  hour clears a few. Loose parts that belong with a bad order, such as a screw
+  that fell out, can be noted with it and where they are kept.
 - **INV-39.** A carry box (a container) can show roughly how heavy it is from
   the weights of what is in it, where those are known, so packing for a show
-  can aim at a weight as well as a count.
+  can aim at a weight as well as a count. While packing, it shows the total so
+  far and how much room is left in each carry box.
 - **INV-40.** Collections already kept in JMRI keep their own conventions. A
   folder that uses JMRI locations for storage places, tracks for spots or
   bad-order reasons, or label codes and notes written into the comment field,
@@ -639,6 +717,84 @@ design and every change is measured against this file.
   beside HOn3, including dual-gauge track that carries both: each item has its
   gauge, each track says which gauges it carries, and operations never send a
   car onto track it cannot run on.
+- **INV-43.** Any list of the collection can also be shown as a table, like
+  the spreadsheets many people keep today: a column per field, with the
+  columns, their order, sorting and filters chosen by the person and kept as
+  named views (an "operations prep" view, a "work to do" view), for any kind
+  of thing kept (locomotives, passenger cars, books, cars of one scale or one
+  road) or for everything. A view can group rows by any fields in turn
+  (diesel, then builder, then model), show a small photo on each row, mark
+  rows and cells by rules the person sets (for sale or sold, work still to do,
+  a yes or a no), and be printed or exported. A list of recently opened
+  records sits beside it.
+- **INV-44.** Possible duplicates are pointed out: two items or sets with the
+  same label code (other than the members of one set, INV-8), two items with
+  the same road and name (a named sleeper or locomotive), and two locomotives
+  on one layout with the same decoder address of the same kind (short or
+  long), which would answer the same commands. Sharing an address on purpose,
+  to run locomotives together, is a normal setup: that notice is marked once
+  as "these run together" and stays quiet after. Taking any of those
+  locomotives on a throttle still shows which others will answer and where
+  each one is. A locomotive's decoder address and its road (cab) number are
+  separate; neither is ever taken to be the other, though the address may be
+  suggested from the number and changed. Two items with the same road and
+  number are pointed out as well, and the notice stays quiet once the person
+  marks them as intended copies; copies the person numbered or coded apart
+  themselves count as marked, while copies Dispatch-R numbered stay pointed
+  out until the person marks them. Items with no road number are never pointed
+  out as repeats; those not recorded as undecorated or named can be listed as
+  still needing one. No notice stops a save, with one exception: a label code
+  typed or offered for a record, new or edited, is refused if it is already
+  taken (INV-10), unless the record joins the set that holds that code
+  (INV-8). Repeated codes that come in from a spreadsheet or a JMRI folder are
+  kept and pointed out, and are settled by giving one of them a new code or by
+  making them one set (INV-8); a record keeping a code it already had is never
+  refused for it; any other notice leads to renumbering or to marking the pair
+  as intended.
+- **INV-45.** A layout or a club can choose to set standards its equipment
+  must meet, such as a coupler type, metal wheels, a resistor axle so
+  detection sees the car, or a recommended weight for the car's length. Where
+  a published recommendation covers the car's scale (the NMRA's RP-20.1 gives
+  one for some scales), it can be picked; otherwise the layout enters its own.
+  Each car's record then shows its recommended weight next to its own, and
+  Dispatch-R lists what falls short of the standards, and any of it can be
+  added to the work still to do in one step, so that a club's rules can be
+  checked before a show. With no standards set, nothing is checked.
+- **INV-46.** Every change of where an item is kept (stored, on display, on
+  the layout) is kept as history: where it has been, when, and how it was
+  moved (by a person, by scanning a label, or by a tag reader such as RFID). A
+  tag read again where the item already is only updates when it was last seen
+  there, which is current state and adds no history entry, and passes over
+  readers while a train runs are not moves: at most they are summed up in the
+  one entry its run may get
+  ([0001](architecture/0001-architecture-outline.md), section 4). A list of
+  the latest moves updates as they happen.
+- **INV-47.** Parts and supplies are kept by quantity: couplers, wheelsets,
+  decoders, weights, track and the like, each with a count and a place.
+- **INV-48.** A deleted record is kept where it can be restored from, until
+  the person empties it. While it waits there, its JMRI entries, roster file
+  included, are kept as they were but left out of JMRI's files. Restoring it
+  writes them back unchanged, unless that would repeat a road and number,
+  which is handled as in INV-14. Because the record was deleted in Dispatch-R,
+  not in JMRI, it is never paired with a new JMRI entry by any rule (a road
+  and number made again, as [0001](architecture/0001-architecture-outline.md)
+  section 5 allows for an entry deleted in JMRI, or a relabel): any possible
+  match is shown to the person, who chooses whether to restore the record onto
+  it or treat it as a new item. Emptying the trash, after asking, removes
+  those JMRI entries for good and keeps the record's history.
+- **INV-49.** A phone at a show with no connection can still record what
+  happens: mark something bad-ordered, on the layout or moved, and log a
+  purchase. The changes wait on the phone and are sent when it is back in
+  touch with Dispatch-R, and anything that changed meanwhile on both sides is
+  shown to the person to settle, never overwritten silently.
+- **INV-50.** Dispatch-R can suggest what to rotate in: what has not been to a
+  show or on the layout for a while, and groups (INV-37) that are short of a
+  member, whether one is bad-ordered, missing or sold, or the group is below
+  its target size (INV-30).
+- **INV-51.** From what is packed, or in any place, Dispatch-R shows which
+  trains can be made up and how long each would be, by group or by counting
+  cars of chosen kinds, so a person can see before leaving whether what they
+  have packed makes up a train of a given length.
 
 ## 8. Running trains and hardware
 
@@ -653,9 +809,12 @@ design and every change is measured against this file.
 - **HW-4.** The documents acknowledge the ways a train can be reached without
   going through Dispatch-R at all, including a Digitrax throttle talking
   straight to the command station.
-- **HW-5.** Programming includes an easy way to speed match locomotives. The
-  PurpleHat has a method for this that needs a special car; it is worth
-  investigating.
+- **HW-5.** Programming includes an easy way to speed match locomotives,
+  including against a chosen reference locomotive that others are matched to.
+  Each locomotive's speed curve and momentum settings are kept with its
+  record, and earlier settings, the first settings Dispatch-R read among them,
+  are kept so a change can be compared with or taken back. The PurpleHat has a
+  method for this that needs a special car; it is worth investigating.
 - **HW-6.** Automatic updates and unattended reboots are allowed, with
   safeguards (section 17).
 - **HW-7.** Dispatch-R runs on Linux (a PC or a
@@ -1015,6 +1174,9 @@ change any of them, but nobody reopens one without asking.
   that happens to be unused is not handed out unless the user says it may be,
   because it may already be written on a label. Each scheme (item codes,
   container codes) counts on its own.
+- Labels and label codes are optional (INV-6, INV-14, INV-25), copies that
+  share a road and number are numbered as INV-14 says, and amounts are kept
+  in one currency per layout (INV-31).
 - Whether stored equipment is marked out of service (INV-15) is a setting for
   each layout. It is offered, never assumed: some layouts keep cars in
   off-layout staging that trains are meant to pull from.

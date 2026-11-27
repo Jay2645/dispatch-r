@@ -5,10 +5,13 @@
 ## The decision
 
 1. **A label code belongs to an item or a set, never to its case.** The code
-   is kept in the item's or set's record, and the label on its case shows it.
-   A model need not carry a label; whether it does is the choice of whoever
-   owns it. A storage container (a tote, a storage box, a drawer, a carry box)
-   may carry a container code, in a scheme of its own.
+   is kept in the item's or set's record, and a label that carries a code
+   shows that one. Whether to use label codes at all, for the whole layout or
+   for some places, and what a label shows, is the person's choice; using no
+   labels at all is a complete, supported way of working. Whether a model
+   itself carries a label is its owner's choice. A storage container (a tote,
+   a storage box, a drawer, a carry box) may carry a container code, in a
+   scheme of its own.
 2. **A layout is one folder, and it may model several railroads.** The folder
    is laid out as [JMRI](https://www.jmri.org/) lays out a profile. Each
    railroad the layout models has its own name, herald, paperwork, region and
@@ -23,8 +26,8 @@
    formats and shipped under the project's license, with credit to JMRI.**
 
 The project's owner has decided each point, and the requirements record them
-(INV-6, INV-8, INV-10, INV-23 and INV-36; UI-15, UI-21, INV-22 and INV-42;
-HW-8; JMRI-6 and section 17).
+(INV-6, INV-8, INV-10, INV-14, INV-23, INV-25 and INV-36; UI-15, UI-21, INV-22
+and INV-42; HW-8; JMRI-6 and section 17).
 
 ## 1. Label codes
 
@@ -39,12 +42,13 @@ a different model.
 ### How it works
 
 - **The short code on a label ("0042") is the user's own unique code for an
-  item or a set.** It is kept in that item's or set's record. It is what a
-  person reads, types and searches by. The permanent ID works behind the
-  scenes, as 0001 says.
-- **The label goes on the case.** A case's label shows the code of the item
-  or set it belongs to. A set and its case share the set's code, and an item
-  in a set may carry an item number after it, as in `12345-0042-1`.
+  item or a set** (repeats that arrive from a spreadsheet or a JMRI folder are
+  kept and pointed out, INV-44). It is kept in that item's or set's record. It
+  is what a person reads, types and searches by. The permanent ID works behind
+  the scenes, as 0001 says.
+- **A case may carry a label.** A code on a case's label is the code of the
+  item or set it belongs to. A set and its case share the set's code, and an
+  item in a set may carry an item number after it, as in `12345-0042-1`.
 - **A case is a place in the tree of places,** with its own permanent ID.
   It sits inside a container or on a shelf, and a model in its case is at
   that place. A model out of its case (in the go bag, on the layout, in the
@@ -62,8 +66,12 @@ a different model.
   device working offline. A lower one that happens to be unused is not handed
   out unless the user says it may be, because it may already be written on a
   label. Item codes and container codes each count on their own.
-- **An item with no label code yet is an ordinary state:** it has not been
-  found yet, or has just been bought and waits in intake.
+- **An item with no label code is an ordinary state.** For someone who uses
+  label codes it has not been found or coded yet, or has just been bought and
+  waits in intake; someone who does not use them, for the whole layout or for
+  some places, never sees those items as waiting for a code (INV-14).
+- **Copies that share a road and number in JMRI's files, coded or not,**
+  are kept apart there as INV-14 sets out.
 
 ## 2. Layouts and railroads
 

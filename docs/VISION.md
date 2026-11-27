@@ -137,7 +137,7 @@ In the order it is being built:
 
 | | Goal | Notes |
 |---|---|---|
-| 1 | **Know what you own and where it is** | Every locomotive and car has a place: on the layout, a shelf, a labeled box, a bag packed for a show. Find it by its label code, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
+| 1 | **Know what you own and where it is** | Every locomotive and car can have a place: on the layout, a shelf, a box, a bag packed for a show. Find it by its label code or its road and number, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
 | 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle, on PC and phone. |
 | 3 | **Control the layout and share it** | Switches, sensors, lights and simple routes, and a code you can hand a friend so that they can drive. |
 | 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal or fuel along the way. |
@@ -160,9 +160,10 @@ earlier if wanted.
   stays where it is. A place can say how much it holds, so Dispatch-R can
   suggest where a new car fits, and can have a short name for tight spaces
   such as an arrivals board.
-- **A short label code names each item or set; the label on its box shows
-  it.** You write it on a removable label; you can always type it. Printed QR
-  labels are an optional shortcut. Nothing has to be stuck to a model or its
+- **An item or set can have a short label code,** and you can always type
+  it. Labels are recommended, not required: write the code on a removable
+  label, add the road and number, or use no labels at all. Printed QR labels
+  are an optional shortcut. Nothing has to be stuck to a model or its
   original packaging, so resale value is safe.
 - **Where a thing is and what is wrong with it are separate facts.** A car can
   be bad-ordered and still have a home.
@@ -186,10 +187,22 @@ earlier if wanted.
 - **Packing for a show is a list you work through:** tick what you take, then
   move everything taken to the go bag in one step, and put it all back
   afterwards the same way.
+- **Any list can be a table** with the columns you choose, saved as your own
+  views, with charts and counts by any field. Repeated label codes, road
+  numbers and decoder addresses are flagged, and a layout or club that sets
+  standards (couplers, wheels, weight) sees what still falls short.
+- **Packing for a show shows what you can run:** the weight so far and the
+  room left in each carry box, which trains you can make up from what is
+  packed, and what has not been out in a while. A group of cars can have a
+  target size on the wish list ("autoracks: 25").
+- **Nothing is lost by accident:** every move is kept as history, and a
+  deleted record waits in a trash until you empty it. Spare parts are counted
+  too, and prices are kept in your layout's own currency, as you paid them.
 - **Search knows other names:** "Santa Fe" finds ATSF, and you can add your
   own aliases. Every search works the same way.
-- **Away from home,** your phone can still log a breakage or a new purchase,
-  and hand it to Dispatch-R when it is back in reach. This needs the page
+- **Away from home,** your phone can still mark something bad-ordered, on
+  the layout or moved, and log a new purchase, and hand it all to Dispatch-R
+  when it is back in reach. This needs the page
   saved to the phone beforehand, which in turn needs your layout to have an
   HTTPS address. A read-only copy of your collection and wish list is saved
   with the page, so "do I already own this?" works with no connection, and
