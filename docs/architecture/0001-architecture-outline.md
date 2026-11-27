@@ -733,7 +733,8 @@ about trains, cars or track either:
 - **the web shell:** navigation by job, the office, the look switch, language,
   and the emergency stop control, which every screen that can move a train
   places, and, as a compact key beside the power switch while track power is
-  on, every other screen that can switch track power on.
+  on or its state is unknown, every other screen that can switch track power
+  on.
 
 ### Modules build on one another
 

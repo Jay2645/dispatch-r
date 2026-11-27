@@ -687,8 +687,9 @@ design and every change is measured against this file.
   it is closed or handed to someone else); then it is the largest control
   there too. Any other screen whose top bar can switch track power on shows a
   compact stop key beside the power switch whenever track power is on or its
-  state is unknown, and anyone who may switch track power on can press it. The
-  stop raises an event, and it ends the hold that programs have on their
+  state is unknown, and anyone who may switch track power on can press it; on
+  a phone the key stays in view even when the top bar slides away. The stop
+  raises an event, and it ends the hold that programs have on their
   locomotives: an automation cannot simply carry on afterwards with its next
   speed change, it has to ask for the locomotive again. It gets one only once
   the stop has been cleared. Clearing is a deliberate act, by a person or a

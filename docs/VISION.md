@@ -252,12 +252,12 @@ earlier if wanted.
   sending an automated train: one button that sets the speed of every train to
   zero. A throttle app's own emergency-stop button does the same. Any other
   screen that can switch track power on has a compact stop key beside the
-  power switch while power is on. A handheld throttle that talks straight to
-  the command station does whatever that command station makes of its stop
-  button. Everything is told that it happened, and an automation that was
-  driving a train has to ask for that locomotive again before it can move it.
-  It gets it back only once the stop has been cleared, by a person or a
-  program you have given the permission to clear it.
+  power switch while power is on or its state is unknown. A handheld throttle
+  that talks straight to the command station does whatever that command
+  station makes of its stop button. Everything is told that it happened, and
+  an automation that was driving a train has to ask for that locomotive again
+  before it can move it. It gets it back only once the stop has been cleared,
+  by a person or a program you have given the permission to clear it.
 - Every way of moving a train through Dispatch-R, whether a screen, a throttle
   app, Home Assistant, a flow, a script or an assistant, goes through the same
   permission check.
