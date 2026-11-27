@@ -29,7 +29,7 @@ the automatic checks. Fluent, which Mozilla designed and translates
   a language needs (plural forms, grammatical gender) written inside the
   message by the translator, not in our code. English can say "1 item" and
   "3 items"; a language with four plural forms writes four.
-- **Terms.** A message can refer to a term (`{ -case }`). Changing the term in
+- **Terms.** A message can refer to a term (`{ -box }`). Changing the term in
   one place changes every message that uses it. That is how a region renames
   railroad things without rewriting every sentence (below). A term can carry
   attributes, such as its grammatical gender, that a language's sentences
@@ -97,7 +97,7 @@ crates/dispatchrr-web-shell/
   `en-GB`). American English is the source language and is always complete.
 - A crate's messages file is named after the crate and holds messages only.
   Every key starts with its area, so two crates' keys never collide.
-- **`dispatchrr-railroad-terms` defines the terms many modules share** (case,
+- **`dispatchrr-railroad-terms` defines the terms many modules share** (box,
   bad order, yard, switch list), once per language, with that language's
   ordinary word and any attributes its grammar needs. It is a small shared
   crate of text files and nothing else, so a server part and a screens part

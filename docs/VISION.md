@@ -192,7 +192,7 @@ earlier if wanted.
   numbers and decoder addresses are flagged, and a layout or club that sets
   standards (couplers, wheels, weight) sees what still falls short.
 - **Packing for a show shows what you can run:** the weight so far and the
-  room left in each carry box, which trains you can make up from what is
+  room left in each carry case, which trains you can make up from what is
   packed, and what has not been out in a while. A group of cars can have a
   target size on the wish list ("autoracks: 25").
 - **Nothing is lost by accident:** every move is kept as history, and a
