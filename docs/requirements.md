@@ -37,13 +37,13 @@ design and every change is measured against this file.
 - **Railroad:** one of the railroads a layout models, real or made up, with
   its own name, herald, paperwork, region and era. A layout models one
   railroad or several (UI-15).
-- **Case:** the packaging one item or set came in, such as a jewel case or
-  the box a locomotive was sold in. A code on its label is that of the item
-  or set it belongs to.
-- **Container:** anything that holds cases or loose models for storage or
-  travel, such as a tote, a drawer or a foam carry box. Any container
-  kept for storage, carry boxes included, may have a container code of its
-  own (INV-23).
+- **Box:** the packaging one item or set came in, such as the box a locomotive
+  was sold in. N scale calls it a jewel case, and screens say so for N-scale
+  items (UI-9). A code on its label is that of the item or set it belongs to.
+- **Container:** anything that holds boxes or loose models for storage or
+  travel, such as a tote, a tub, a drawer or a foam carry case. Any container
+  kept for storage, carry cases included, may have a container code of its own
+  (INV-23).
 
 ## 1. The goal
 
@@ -236,7 +236,10 @@ design and every change is measured against this file.
   happens, such as a board's flaps turning over once when a train's status
   changes.
 - **UI-9.** Localization is easy, and is thought about from the first moment,
-  not added later.
+  not added later. Where a scale has its own word for something on screen,
+  screens use it for items of that scale, such as N scale's "jewel case" for a
+  box. Each item's scale chooses the word for it; a word not tied to one item,
+  such as a heading, uses the layout's scale.
 - **UI-10.** The Realistic look is skeuomorphic: it is drawn as the real
   objects of the job look, such as paper forms on a clipboard, a tag on a
   string, a control stand or a dispatcher's panel. Every element on a
@@ -473,9 +476,9 @@ design and every change is measured against this file.
 - **INV-1.** New rolling stock is easy to record: categorize it, say where it
   is stored (on or off the layout), and record which industries it serves.
 - **INV-2.** The digital record of a locomotive or car maps to where the thing
-  is in physical space. Finding a car that is stored in a case is easy.
+  is in physical space. Finding a car that is stored in a box is easy.
 - **INV-3.** Moving something is easy: for example, taking a car out of its
-  case and putting it in the bag that goes to a show.
+  box and putting it in the bag that goes to a show.
 - **INV-4.** Bad orders are handled. When something breaks at a show, logging
   what broke takes no effort, because the show is running and must go on.
   Anything can be bad-ordered in a couple of taps from the throttle as well
@@ -490,10 +493,10 @@ design and every change is measured against this file.
   for a locomotive.
 - **INV-6.** Where label codes are used, a short code (its label code)
   identifies each item or set and is kept in its record. The code belongs to
-  the item or set, not to its case: a code on a case's label is the code of
-  the item or set it belongs to, and the user can always type it. A label can
-  be handwriting on something removable. Whether to label at all, and whether
-  to use label codes, for the whole layout or for some places, is the person's
+  the item or set, not to its box: a code on a box's label is the code of the
+  item or set it belongs to, and the user can always type it. A label can be
+  handwriting on something removable. Whether to label at all, and whether to
+  use label codes, for the whole layout or for some places, is the person's
   choice, and so is what a label shows.
 - **INV-7.** Nothing is applied to a model or its packaging in a way that
   hurts resale. Labels are non-destructive.
@@ -506,8 +509,8 @@ design and every change is measured against this file.
     12345 with label code 0042 has the JMRI road number `12345-0042`, and its
     label reads "0042" with the road and type.
   - A label code names an item or a set, not always one item; a set and its
-    case share the set's code. An item in a set may carry an item number
-    after the code, as in `12345-0042-1`; not every item in a set has one.
+    box share the set's code. An item in a set may carry an item number after
+    the code, as in `12345-0042-1`; not every item in a set has one.
 - **INV-9.** "I want to grab all my boxcars" (or any other kind) answers with
   what to grab (by label code, or where there is none, by road and number,
   name or box marking) and where it is. A pick list can be narrowed by type,
@@ -517,27 +520,29 @@ design and every change is measured against this file.
 - **INV-10.** The next label code to use is easy to see. A label code given
   out or typed is unique across everything kept in one layout's folder
   (repeats that come in from elsewhere are kept and pointed out, INV-44),
-  since one layout can model several railroads that share the same cases, and
-  short enough to write by hand.
+  since one layout can model several railroads that share the same boxes, and
+  short enough to write by hand. Where label codes are used, looking up a code
+  that no item carries says so, and shows the next code to use, and the codes
+  given out most recently are listed with what each is on.
 - **INV-11.** A car that arrives in the mail, or is bought at a show, can be
   inventoried quickly. A record can be copied to start a new one, and several
   alike items (a run of numbered cars, a set) can be recorded in one step,
   each with its own number, and, where label codes are used, its own code
   unless they are one set sharing the set's code (INV-8).
 - **INV-12.** The system can suggest a place to put a new item, provided that
-  place has room. A place can say how much it holds, as a number of cases or a
+  place has room. A place can say how much it holds, as a number of boxes or a
   length of shelf space, and shows how full it is. Given a container's inside
   measurements, it estimates how many things fit, from the sizes of what goes
-  in (a case, or a car's length at its scale), and the person can correct the
-  number. Common storage products (a hobby tote, a drawer unit, a divided box)
-  can be picked by name with their sizes already filled in, from a list that
-  comes with Dispatch-R and that a person can add to. Because real contents
-  come in many shapes (single cases, set cases, loose loads), how full a
-  container is comes from the space its actual contents take, each by its own
-  size where known, and is always shown as an estimate. It also says whether
-  one particular thing fits at all, by its longest side and not only by volume
-  (a long set case does not fit a shorter tub however empty it is), and how
-  long the room left will last at the rate things have been arriving.
+  in (a box, or a car's length at its scale), and the person can correct the
+  number. Common storage products (a hobby tote, a drawer unit, a divided
+  tray) can be picked by name with their sizes already filled in, from a list
+  that comes with Dispatch-R and that a person can add to. Because real
+  contents come in many shapes (single boxes, set boxes, loose loads), how
+  full a container is comes from the space its actual contents take, each by
+  its own size where known, and is always shown as an estimate. It also says
+  whether one particular thing fits at all, by its longest side and not only
+  by volume (a long set box does not fit a shorter tub however empty it is),
+  and how long the room left will last at the rate things have been arriving.
 - **INV-13.** The shop has stages of work as well as faults. The stages are:
   - *Intake*: received, but not yet categorized. Something just bought goes
     here (INV-17);
@@ -593,11 +598,11 @@ design and every change is measured against this file.
   wherever space is tight: an arrivals board, a column of printed paperwork, a
   phone screen. It is optional, and is offered already filled in with an
   abbreviation of the full name, which the user can change.
-- **INV-20.** A pick list tells apart what is still to grab from what has
-  been taken, and lists what has been taken. Everything taken can be moved to
-  a place in one step, such as the go bag for a show, and back again: a place
-  can produce the list that puts everything in it back where it lives,
-  showing for each item the case it goes into and where that case is kept.
+- **INV-20.** A pick list tells apart what is still to grab from what has been
+  taken, and lists what has been taken. Everything taken can be moved to a
+  place in one step, such as the go bag for a show, and back again: a place
+  can produce the list that puts everything in it back where it lives, showing
+  for each item the box it goes into and where that box is kept.
 - **INV-21.** An item's record carries who made the model and its catalog
   number. A locomotive's record also carries its decoder: maker and model,
   whether it has sound, and its address, or that it has none.
@@ -609,20 +614,20 @@ design and every change is measured against this file.
   person's own choice of units, inches or centimeters, set in their personal
   menu and starting from their language's usual units.
 - **INV-23.** Containers nest as deep as a person keeps them (a tote holding
-  storage boxes holding the cases items come in). A storage container (a tote,
-  a storage box, a drawer, a carry box) can carry a label of its own, with a
+  tubs and totes holding the boxes items come in). A storage container (a
+  tote, a tub, a drawer, a carry case) can carry a label of its own, with a
   container code in a different scheme from item codes (for example, letters
-  where items use numbers). A case never gets a code of its own: a code on its
+  where items use numbers). A box never gets a code of its own: a code on its
   label is that of the item or set it belongs to (INV-6). A container can be
-  away from its usual place for a while, such as a storage box taken out to be
-  worked on, and still shows where it belongs. A case sits inside a container
-  or on a shelf, and a model in its case is at that place; a model out of its
-  case has its own place, and its case stays where it is (INV-36). Places of
-  every kind (a room, a shelf, a drawer, a tote, a storage box, a case) are
-  one tree of any depth, and the screens show them as that tree: a place can
-  be added at any level, inside any other place or at the top, and moving a
-  place moves everything inside it. A place can carry a note on its
-  conditions, such as an unheated shed.
+  away from its usual place for a while, such as a tub taken out to be worked
+  on, and still shows where it belongs. A box sits inside a container or on a
+  shelf, and a model in its box is at that place; a model out of its box has
+  its own place, and its box stays where it is (INV-36). Places of every kind
+  (a room, a shelf, a drawer, a tote, a tub, a box) are one tree of any depth,
+  and the screens show them as that tree: a place can be added at any level,
+  inside any other place or at the top, and moving a place moves everything
+  inside it. A place can carry a note on its conditions, such as an unheated
+  shed.
 - **INV-24.** Things that are not rolling stock, such as piggyback trailers,
   shipping containers (as models), loads, structures, signals and other
   accessories, can be inventoried like anything else: given a label code, a
@@ -633,7 +638,7 @@ design and every change is measured against this file.
   changed behind the person's back.
 - **INV-25.** Every way people keep a collection works, not just one: cars in
   their original boxes on a shelf, loose in lined drawers, one per cell in
-  divided storage boxes, in foam carry boxes, parked in a staging yard, lined
+  divided storage tubs, in foam carry cases, parked in a staging yard, lined
   up on display shelves or on racks of storage track, standing on top of a
   cabinet, or no system at all. A row of track on a shelf or rack is a place
   with an order and a length, like a yard track: it shows how full it is in
@@ -648,12 +653,12 @@ design and every change is measured against this file.
   nothing refuses to save without them. Labels are gently encouraged: the app
   suggests a label code, prints a label for whatever the person chooses to
   label, showing what they choose (the label code, the road and number, or a
-  list of everything a box holds, such as a bin of one train's empty cases),
-  and shows what still has no label code (leaving out wherever the person has
-  chosen not to use codes), and finding a labeled item is the reward. Using no
-  labels at all is a complete way of working, and a box marked in the person's
-  own way (a sticky note, writing on its end) can have that marking recorded,
-  so a search finds it.
+  list of everything a container holds, such as a bin of one train's empty
+  boxes), and shows what still has no label code (leaving out wherever the
+  person has chosen not to use codes), and finding a labeled item is the
+  reward. Using no labels at all is a complete way of working, and a box
+  marked in the person's own way (a sticky note, writing on its end) can have
+  that marking recorded, so a search finds it.
 - **INV-26.** A record starts small and grows. Beyond the basics, a person can
   switch on groups of fields as they need them: purchase and sale (where,
   when, price, condition when bought, the condition of the model, who owns it
@@ -717,10 +722,10 @@ design and every change is measured against this file.
   (title, author, year, publisher, kind, price) and a place, like anything
   else.
 - **INV-33.** Labels can carry a printed QR or bar code as well as the label
-  code. Pointing a phone's camera at one opens that record (for a case's
-  label, the item or set it belongs to). Scanning a case's label and then a
-  place moves the case, and with it each model recorded as in it; if a model
-  is recorded elsewhere, the scan asks whether the model moved too. Scanning a
+  code. Pointing a phone's camera at one opens that record (for a box's label,
+  the item or set it belongs to). Scanning a box's label and then a place
+  moves the box, and with it each model recorded as in it; if a model is
+  recorded elsewhere, the scan asks whether the model moved too. Scanning a
   container and then a place moves the container and everything in it. The
   maker's own bar code on a box can be scanned too: it lists every record
   carrying that bar code, opening it directly when there is only one (such a
@@ -734,17 +739,17 @@ design and every change is measured against this file.
 - **INV-35.** An insurance report lists the collection with what each piece
   cost and is worth, its condition and photos, in a form a person can hand
   to an insurer.
-- **INV-36.** A model and the case it came in are tracked apart. While a car
-  is out (in the go bag, on the layout, in the shop), its empty case stays in
-  storage, and the app knows where. Full cases and empty ones can be kept in
-  different places, and the put-back list shows where each model's empty case
-  is. A model keeps its label code in its record, whether or not it has a
-  case. Dispatch-R never asks anyone to label or modify a model. Whether a
-  model carries a label of its own is the choice of whoever owns it, and tag
-  reading (INV-34) reads only tags whoever owns the model has chosen to fit. A
-  model sitting in another case (many cases are very similar) is still the
-  same model, with its own label code, and the case is marked as mismatched
-  until the two are swapped back.
+- **INV-36.** A model and the box it came in are tracked apart. While a car is
+  out (in the go bag, on the layout, in the shop), its empty box stays in
+  storage, and the app knows where. Full boxes and empty ones can be kept in
+  different places, and the put-back list shows where each model's empty box
+  is. A model keeps its label code in its record, whether or not it has a box.
+  Dispatch-R never asks anyone to label or modify a model. Whether a model
+  carries a label of its own is the choice of whoever owns it, and tag reading
+  (INV-34) reads only tags whoever owns the model has chosen to fit. A model
+  sitting in another box (many boxes are very similar) is still the same
+  model, with its own label code, and the box is marked as mismatched until
+  the two are swapped back.
 - **INV-37.** People group equipment the way they run it: a named train or
   theme, such as a passenger train with its own power, an intermodal train,
   or a mixed freight. A car can belong to several groups (the same car in
@@ -756,29 +761,34 @@ design and every change is measured against this file.
   so the quick fixes are easy to find and the equipment can still be used with
   care. The work still to do can be listed quickest first, so a spare half
   hour clears a few. Loose parts that belong with a bad order, such as a screw
-  that fell out, can be noted with it and where they are kept.
-- **INV-39.** A carry box (a container) can show roughly how heavy it is from
+  that fell out, can be noted with it and where they are kept. Raising a bad
+  order from an item's record can also say where the item now waits, such as a
+  repair tray; where the folder keeps the bad order as a track named for its
+  reason (INV-40), that stays what JMRI sees and the waiting place is kept in
+  Dispatch-R's own part of the folder; the quick bad order (INV-4) needs no
+  place.
+- **INV-39.** A carry case (a container) can show roughly how heavy it is from
   the weights of what is in it, where those are known, so packing for a show
   can aim at a weight as well as a count. While packing, it shows the total so
-  far and how much room is left in each carry box.
+  far and how much room is left in each carry case.
 - **INV-40.** Collections already kept in JMRI keep their own conventions. A
   folder that uses JMRI locations for storage places, tracks for spots or
   bad-order reasons, or label codes and notes written into the comment field,
   is understood as it is, and saving keeps those conventions so JMRI still
   reads the folder the same way.
-- **INV-41.** A storage planner helps someone set up or reorganize. Given
-  the containers they have and their sizes, and what they own, it proposes
-  what goes where: full cases apart from empty ones, a home for new
-  arrivals, room for bad orders to grow, oversized sets where they fit, and
-  which containers are left unused. Each suggestion shows the arithmetic
-  behind it, and the person can change any of it before accepting.
+- **INV-41.** A storage planner helps someone set up or reorganize. Given the
+  containers they have and their sizes, and what they own, it proposes what
+  goes where: full boxes apart from empty ones, a home for new arrivals, room
+  for bad orders to grow, oversized sets where they fit, and which containers
+  are left unused. Each suggestion shows the arithmetic behind it, and the
+  person can change any of it before accepting.
 - **INV-42.** Every scale works, not only N. The range runs from the smallest
   scales to garden railways and ride-on (live steam) scales: Z, N, TT, HO, S,
   O, large scale and the ride-on scales, and narrow-gauge variants such as
   HOn3 and On30. The layout's scale applies to everything in it; an item may
   carry its own, because many people own equipment in more than one scale. The
   scale is what turns scale feet into real inches or centimeters, sets the
-  usual case sizes used to estimate how much a container holds, and fills in
+  usual box sizes used to estimate how much a container holds, and fills in
   usual lengths when recording. A scale that is not listed can be added by
   giving its ratio. One layout can mix gauges, such as HO standard gauge
   beside HOn3, including dual-gauge track that carries both: each item has its
@@ -862,6 +872,13 @@ design and every change is measured against this file.
   trains can be made up and how long each would be, by group or by counting
   cars of chosen kinds, so a person can see before leaving whether what they
   have packed makes up a train of a given length.
+- **INV-52.** An item's record keeps its repair history: each bad order, what
+  it was, when it was raised and when it was repaired.
+- **INV-53.** Marking a bad order repaired offers to return the item to where
+  it lives, to put it somewhere else, or to leave it where it is, and adds the
+  entry to its repair history. In a folder that keeps bad orders as tracks
+  named for their reason (INV-40), marking one repaired always takes the item
+  off that track in what JMRI sees.
 
 ## 8. Running trains and hardware
 
@@ -1277,7 +1294,7 @@ change any of them, but nobody reopens one without asking.
 **Inventory**
 
 - Inventory is built before the rest of operations. It covers physical places,
-  cases and containers, bad orders and work stages, read from the way a
+  boxes and containers, bad orders and work stages, read from the way a
   layout's folder already keeps them in JMRI.
 - The read-only inventory screen opens a live JMRI folder, read-only, so its
   owner can look things up while still doing inventory in JMRI.
