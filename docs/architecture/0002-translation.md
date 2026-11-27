@@ -30,11 +30,11 @@ the automatic checks. Fluent, which Mozilla designed and translates
   message by the translator, not in our code. English can say "1 item" and
   "3 items"; a language with four plural forms writes four.
 - **Terms.** A message can refer to a term (`{ -box }`). Changing the term in
-  one place changes every message that uses it. That is how a region renames
-  railroad things without rewriting every sentence (below). A term can carry
-  attributes, such as its grammatical gender, that a language's sentences
-  choose their articles and endings by, so swapping a term keeps the grammar
-  right.
+  one place changes every message that uses it. That is how a region or a
+  scale renames railroad things without rewriting every sentence (below). A
+  term can carry attributes, such as its grammatical gender, that a language's
+  sentences choose their articles and endings by, so swapping a term keeps the
+  grammar right.
 - **The crates are the reference implementation.** `fluent-bundle` and
   `fluent-pseudo` come from the Project Fluent organization and are licensed
   `Apache-2.0 OR MIT`. They are pure Rust, build for the browser
@@ -83,6 +83,7 @@ crates/dispatchrr-railroad-terms/
     en-US/
       terms.ftl                            the shared railroad terms, in ordinary words
       region-north-america.ftl             what North American practice calls them
+      scale-n.ftl                          what N scale modelers call them
 crates/dispatchrr-inventory-screens/
   i18n/
     en-US/
@@ -110,6 +111,10 @@ crates/dispatchrr-web-shell/
   whose terms they rename, and hold only the terms the region calls something
   other than the language's ordinary word. They override; they never add a
   term that `terms.ftl` lacks.
+- Scale files are named `scale-<scale>.ftl` and follow the same rules: they
+  sit beside the `terms.ftl` whose terms they rename, hold only the terms that
+  scale's modelers call something else, with the attributes their grammar
+  needs, and never add a term.
 
 ### How the files are put together
 
@@ -119,6 +124,11 @@ crates/dispatchrr-web-shell/
 - The Realistic look uses a second set: the same files, with the railroad's
   region files loaded over the `terms.ftl` files. The Friendly look uses the
   first set and so always reads in everyday words.
+- A scale's words are everyday words to the people who use that scale, so
+  they apply in both looks. Each set has a variant for each scale that has a
+  file: the scale file is loaded last, over `terms.ftl` and over any region
+  file. Text about one item comes from the variant for the item's scale; text
+  not tied to one item, such as a heading, from the layout's scale.
 
 ### Language and region
 
@@ -135,6 +145,9 @@ crates/dispatchrr-web-shell/
   sentence.
 - A region with no file in the person's language shows that language's
   ordinary terms.
+- **A scale can have words of its own** (UI-9), such as N scale's "jewel
+  case" for a box. Unlike a region, a scale's words apply in both looks, and
+  win over the region's for the terms they define (above).
 - North American practice, in American English, is the only region built at
   first. Adding one means adding one region file for each language that has
   words of its own for it; no code changes for the words.
@@ -151,10 +164,11 @@ crates/dispatchrr-web-shell/
   English message does not have. (Leaving a gap out is allowed: some
   languages need to.)
 - A test over the whole program loads each language's assembled set, in both
-  looks, and fails on a message that refers to a term the set does not
-  define, and on a region file that defines a term its `terms.ftl` lacks. A second test fails on a key used in the code that
-  the American English file lacks; that needs the screens to name their keys
-  in one recognizable way, which is settled with the first screen.
+  looks, and fails on a message that refers to a term the set does not define,
+  and on a region or scale file that defines a term its `terms.ftl` lacks. A
+  second test fails on a key used in the code that the American English file
+  lacks; that needs the screens to name their keys in one recognizable way,
+  which is settled with the first screen.
 
 ### The make-believe language
 
