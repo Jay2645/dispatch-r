@@ -1,0 +1,7 @@
+# Link check settings (lychee). On changes only links inside the repository
+# are checked (--offline); the nightly run also checks links to other sites.
+
+# A link to a heading ("#section") must name a heading that exists.
+include_fragments = "anchor-only"
+# Slow or rate-limited sites answer 429 now and then; that is not a broken link.
+accept = ["200..=299", "429"]

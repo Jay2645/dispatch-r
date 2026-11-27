@@ -1,0 +1,129 @@
+# The fast checks, run by the pre-commit framework (https://pre-commit.com) on
+# what is staged. Run them all by hand with:
+#
+#     pre-commit run --all-files
+#
+# and have git run them before every commit and push with
+# (default_install_hook_types below names both):
+#
+#     pre-commit install
+#
+# Outside hooks are pinned by commit, with the release beside it;
+# `pre-commit autoupdate --freeze` moves them on. The slower checks (tests,
+# clippy, the screen check) run in the automatic checks only.
+
+minimum_pre_commit_version: "4.4.0"
+default_install_hook_types: [pre-commit, pre-push]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        # --enforce-all checks every file it is given, not only newly added
+        # ones, so `pre-commit run --all-files` checks the whole tree.
+        args: [--maxkb=100, --enforce-all]
+        # Files allowed over 100 KB, each with its reason: the clickable
+        # mockups are single self-contained pages, and npm writes the lockfile.
+        exclude: ^(docs/design/mockups/(inventory|shell)\.html|tools/screen-check/lint/package-lock\.json)$
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: a6564f5d57444e123433a5c9af733e3975c77229 # frozen: v0.11.0.1-1
+    hooks:
+      - id: shellcheck
+        files: ^scripts/.*\.sh$
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # frozen: v0.17.6
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+        args: [--check]
+
+  - repo: local
+    hooks:
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt --all --check
+        language: unsupported
+        types: [rust]
+        pass_filenames: false
+
+      - id: check-plain-text
+        name: no private references or personal details
+        entry: sh scripts/check-plain-text.sh
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+
+      - id: check-comments
+        name: comment policy
+        entry: sh scripts/check-comments.sh
+        language: unsupported
+        files: \.(rs|py|js|mjs)$
+
+      - id: check-suppressions
+        name: every noqa has a reason
+        entry: sh scripts/check-suppressions.sh
+        language: unsupported
+        types: [python]
+
+      - id: check-doc-paths
+        name: named paths and headings exist
+        entry: python3 scripts/check-doc-paths.py
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+
+      - id: check-architecture
+        name: stand-alone crates stay stand-alone
+        entry: python3 scripts/check-architecture.py
+        language: unsupported
+        pass_filenames: false
+        files: (^|/)Cargo\.(toml|lock)$
+
+      - id: check-crate-lints
+        name: every crate takes the workspace lints
+        entry: sh scripts/check-crate-lints.sh
+        language: unsupported
+        pass_filenames: false
+        files: (^|/)Cargo\.toml$
+
+      - id: script-tests
+        name: the check scripts' own tests
+        entry: sh -c 'status=0; for test in scripts/tests/test-*.sh; do sh "$test" || status=1; done; exit $status'
+        language: unsupported
+        pass_filenames: false
+        files: ^scripts/
+
+      # The review gate (docs/process/review.md). The CI run skips the first
+      # two: it holds no review records.
+      - id: review-gate-commit
+        name: review gate (staged tree reviewed)
+        entry: sh -c 'w=$(git -C "$0" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C "$0" show :scripts/run-review-gate.sh) && exec sh -c "$w" "$0/scripts/run-review-gate.sh" "$@"' . check-commit
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: review-gate-push
+        name: review gate (pushed commits reviewed)
+        entry: sh -c 'w=$(git -C "$0" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C "$0" show :scripts/run-review-gate.sh) && exec sh -c "$w" "$0/scripts/run-review-gate.sh" "$@"' . check-push
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: review-gate-tests
+        name: review gate tests
+        entry: python3 scripts/tests/test-review-gate.py
+        language: unsupported
+        pass_filenames: false
+        files: ^scripts/(review-gate\.py|run-review-gate\.sh|tests/test-review-gate\.py)$
+
+      - id: review-gate-callers
+        name: review gate callers still parse
+        entry: python3 scripts/tests/test-review-gate-callers.py
+        language: unsupported
+        pass_filenames: false
+        files: ^(scripts/review-gate\.py|scripts/run-review-gate\.sh|scripts/tests/(review-gate-callers\.txt|test-review-gate-callers\.py)|\.claude/settings\.json|\.pre-commit-config\.yaml)$

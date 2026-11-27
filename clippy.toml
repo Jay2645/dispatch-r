@@ -4,3 +4,17 @@ allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-panic-in-tests = true
 allow-indexing-slicing-in-tests = true
+
+# Long or tangled functions are hard to read and change. Pedantic's
+# too_many_lines and the nursery lint cognitive_complexity (both on in
+# Cargo.toml) use these limits.
+too-many-lines-threshold = 60
+cognitive-complexity-threshold = 15
+
+# Code is kept shallow: a bad condition is an early exit, and the success path
+# runs down the left edge (CODE-QUALITY.md, "Write for people"). The lint
+# excessive_nesting (named in Cargo.toml) uses this limit. It counts every
+# block, the surrounding `impl` or `mod tests` included, so 4 allows a method
+# or a test holding one loop with one `if` inside it (a free function, with
+# no surrounding block, one level more), and flags anything deeper.
+excessive-nesting-threshold = 4

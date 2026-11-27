@@ -1,0 +1,14 @@
+# Spelling check settings (typos). American English. Add words only where the
+# project uses a name or term that looks like a typo.
+
+[default]
+# A pattern in a script that looks like a misspelling.
+extend-ignore-re = ["\\[Pp\\]hases\\?"]
+
+[default.extend-words]
+# NCE is a command-station maker.
+NCE = "NCE"
+
+[files]
+# The clickable mockups hold sample text and long generated markup.
+extend-exclude = ["docs/design/mockups"]

@@ -1,0 +1,9 @@
+{
+  "path": ["crates", "tools", "scripts"],
+  "format": ["rust", "python", "javascript"],
+  "minTokens": 70,
+  "threshold": 0,
+  "gitignore": true,
+  "ignore": ["**/target/**", "**/node_modules/**"],
+  "reporters": ["console"]
+}

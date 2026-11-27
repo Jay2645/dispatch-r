@@ -1,8 +1,9 @@
-# Which licenses a dependency may carry. The rule is in CONTRIBUTING.md, under
-# "Licenses"; this file is that list in a form a program can check. Run it
-# with:
+# What a dependency may be: which licenses it may carry (the rule is in
+# CONTRIBUTING.md, under "Licenses"), whether it has a known security problem,
+# whether we depend on two versions of it, and where it comes from. Run it with:
 #
-#     cargo deny check licenses
+#     cargo deny check bans sources licenses
+#     cargo deny check advisories    (security advisories, also run nightly)
 #
 # A crate under any other license fails the check. Ask the owner before
 # adding to the list.
@@ -14,17 +15,35 @@ all-features = true
 
 [licenses]
 allow = [
-    "MIT",
-    "Apache-2.0",
-    "BSD-2-Clause",
-    "BSD-3-Clause",
-    "ISC",
-    "Zlib",
-    "Unicode-3.0",
-    "Unicode-DFS-2016",
-    "CC0-1.0",
-    # Acceptable only while the crate is used unmodified.
-    "MPL-2.0",
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "CC0-1.0",
+  # Acceptable only while the crate is used unmodified.
+  "MPL-2.0",
 ]
 # Most of the list is unused until the first dependencies arrive.
 unused-allowed-license = "allow"
+
+[advisories]
+# Known security problems (the RustSec database) always fail the check. A
+# crate its maintainers have abandoned fails it only when we depend on it
+# directly; a yanked release only warns.
+unmaintained = "workspace"
+yanked = "warn"
+
+[bans]
+# Two versions of one crate make the program bigger and slower to build; this
+# only warns, since a dependency we do not control may force it.
+multiple-versions = "warn"
+
+[sources]
+# Crates come from crates.io and nowhere else.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

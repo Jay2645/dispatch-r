@@ -5,7 +5,9 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.0.1"
 edition = "2024"
-rust-version = "1.85"
+# 1.86 so that quick-xml 0.42 or later, the likely reader for JMRI's XML
+# files, can be used.
+rust-version = "1.86"
 authors = ["The Dispatch-R contributors"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Jay2645/dispatch-r"
@@ -16,7 +18,7 @@ categories = ["science::robotics", "games"]
 # dependency needs unsafe internally that is fine; our crates may not, apart
 # from the two exceptions named under "Safe Rust" in CONTRIBUTING.md.
 unsafe_code = "forbid"
-# Every public item says what it is for. See "Comments" in CONTRIBUTING.md.
+# Every public item says what it is for. See "Comments" in CODE-QUALITY.md.
 missing_docs = "warn"
 missing_debug_implementations = "warn"
 rust_2018_idioms = { level = "warn", priority = -1 }
@@ -35,3 +37,17 @@ unreachable = "warn"
 todo = "warn"
 unimplemented = "warn"
 indexing_slicing = "warn"
+# A nursery lint, so named here; the limit is in clippy.toml. Pedantic already
+# warns about functions with too many lines.
+cognitive_complexity = "warn"
+# Deeply nested blocks hide the main path; use early returns.
+excessive_nesting = "warn"
+# Debugging leftovers do not belong in library code. A program that prints on
+# purpose marks where it prints with `#[expect(clippy::print_stdout, reason = "...")]`.
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+# A switched-off lint says why: `#[expect(lint, reason = "...")]`, never a
+# bare `#[allow]`. An expect also warns once the lint no longer fires.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"

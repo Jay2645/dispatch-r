@@ -1,0 +1,41 @@
+# Ruff settings for all the project's Python. Run from the repository root:
+#   ruff check . && ruff format --check .
+line-length = 120
+target-version = "py310"
+
+[lint]
+# PLR1702 is still a preview rule; only the preview rules named below are on.
+preview = true
+explicit-preview-rules = true
+# The default rules, plus the ones that keep functions small and errors handled.
+extend-select = [
+  "C901",    # a function with too many branches
+  "PLR0915", # a function with too many statements
+  "PLR0913", # a function with too many arguments
+  "BLE001",  # catching every exception without saying which
+  "UP",      # outdated syntax
+  "RET505",  # an else after a return: the bad case should exit early instead
+  "RET506",  # an else after a raise
+  "RET507",  # an else after a continue
+  "RET508",  # an else after a break
+  "PLR1702", # blocks nested more than max-nested-blocks deep
+  "T201",    # a print() left in code; the screen check prints through screencheck/output.py
+  "B006",    # a mutable default argument
+  "S",       # security problems (bandit)
+  "PLC0415", # an import inside a function
+  "PLR2004", # a bare number in a comparison, instead of a named constant
+  "PGH004",  # a "# noqa" that names no rule code
+]
+
+[lint.per-file-ignores]
+# The check scripts are command-line programs: printing their findings is
+# their job, and they run git and cargo by fixed argument lists.
+"scripts/*.py" = ["T201", "S603", "S607"]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.pylint]
+max-statements = 50
+max-args = 6
+max-nested-blocks = 3

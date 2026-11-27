@@ -1,0 +1,63 @@
+# Dependabot proposes updates for the actions in the workflows, the Rust
+# crates (Cargo.lock), the hook revisions in .pre-commit-config.yaml, the
+# Python requirements files in tools/ and the screen check's Node packages.
+# A release is only proposed once it is a week old, so a version that is
+# pulled soon after publishing is never picked up.
+#
+# The Node packages include the checks' own tools (prettier, jscpd,
+# licensee, ESLint), pinned in tools/screen-check/lint/package.json.
+#
+# Dependabot cannot see the other pins, all in .github/workflows/ci.yml, so
+# they are bumped by hand: the install-action `tool:` versions, aislop's npx
+# version, and the fetch-tool.sh URLs with their checksums (most of them in
+# the workflow's env).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      hooks:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directories:
+      - /tools
+      - /tools/screen-check
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      python-tools:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /tools/screen-check/lint
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      screen-check-lint:
+        patterns: ["*"]
