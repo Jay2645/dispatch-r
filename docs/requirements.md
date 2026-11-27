@@ -661,19 +661,22 @@ design and every change is measured against this file.
   manufacturer ever sends a cease-and-desist, it takes out that one part and
   the rest of the project lives on.
 - **HW-10.** An emergency stop is a button that sets the speed of all trains
-  to zero. Every screen that can move a train has it, such as a throttle,
-  the dispatcher's desk, a local panel, speed matching, running a locomotive
-  and sending an automated train. On the dispatcher's desk it is easy to
-  find, while most of the space serves the dispatcher's job. It raises
-  an event, and it ends the hold that programs have on their locomotives: an
-  automation cannot simply carry on afterwards with its next speed change, it
-  has to ask for the locomotive again. It gets one only once the stop has been
-  cleared. Clearing is a deliberate act, by a person or a program that has
-  been given the permission to clear it: a script that stopped everything
-  because it detected a derailment can clear the stop once the derailment is
-  dealt with, and an engineer can clear it with a spoken command. The stop
-  does nothing else. In particular it leaves track power as it was, wherever
-  the command station allows, and a person at a throttle can still drive.
+  to zero. Every screen that can move a train has it, such as a throttle, the
+  dispatcher's desk, a local panel, speed matching, running a locomotive and
+  sending an automated train. On a throttle it is the largest control, and so
+  it is on every other such screen except the dispatcher's desk and a local
+  panel. There it is easy to find, while most of the space serves the job,
+  unless a throttle is open on the same screen; then it is the largest control
+  there too. It raises an event, and it ends the hold that programs have on
+  their locomotives: an automation cannot simply carry on afterwards with its
+  next speed change, it has to ask for the locomotive again. It gets one only
+  once the stop has been cleared. Clearing is a deliberate act, by a person or
+  a program that has been given the permission to clear it: a script that
+  stopped everything because it detected a derailment can clear the stop once
+  the derailment is dealt with, and an engineer can clear it with a spoken
+  command. The stop does nothing else. In particular it leaves track power as
+  it was, wherever the command station allows, and a person at a throttle can
+  still drive.
 - **HW-11.** A long address of 0 is refused in ordinary use, because a zero is
   nearly always a missing number. It can still be set on purpose, from an
   advanced setting.
