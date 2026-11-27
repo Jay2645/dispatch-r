@@ -244,6 +244,10 @@ the goal is.
 - In code: a comment that only repeats the code, tells the story of a change,
   or is no longer true; and anything odd-looking that has no comment saying
   why.
+- In a document: a passage that contradicts another, in the same document
+  or a different one, or old text kept beside a note that something later
+  replaced it. When something changes, the text that states it is edited
+  in place; git history keeps the old text.
 - In code: a bug, a missing test, `unsafe`, a panic in library code, structure
   copied from JMRI's source, words a user reads written into the code where
   they cannot be translated, a dependency whose license the project does not

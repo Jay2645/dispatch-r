@@ -380,6 +380,10 @@ used to check files we write in JMRI's formats.
 - The one exception: if a reader would expect something and be left wondering
   why it is missing, say so in a sentence, with the reason. A JMRI feature
   that Dispatch-R leaves out is the usual case.
+- **One current answer.** When something changes, edit the text that states
+  it, in every document that states it, so that no two passages disagree.
+  Never keep the old text beside a note that it was replaced: git history
+  keeps it. A pre-commit check catches the usual wording of such notes.
 
 ## How a change gets in
 

@@ -82,6 +82,15 @@ repos:
         pass_filenames: false
         always_run: true
 
+      # A changed decision is edited where it is stated, never left beside a
+      # note that it was replaced (CONTRIBUTING.md, "Say what the project
+      # does").
+      - id: no-replaced-notes
+        name: no notes that text was replaced
+        entry: (?i)supersed|superced|what it replaces in
+        language: pygrep
+        files: \.md$
+
       - id: check-architecture
         name: stand-alone crates stay stand-alone
         entry: python3 scripts/check-architecture.py
