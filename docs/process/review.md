@@ -214,6 +214,8 @@ the goal is.
 - A screen or flow built only for the happy path: no empty, loading, error,
   refused, offline or "too much data" state, or a double tap that does the
   thing twice.
+- A design that would break, or become hard to use, at either size ARCH-8
+  names: the largest layouts or a shelf of cars.
 - A permission check whose logic is wrong: re-read every one ("or" where
   "and" is meant, the wrong field checked, a value from the client trusted),
   and look for a test that a person without the permission is refused.
