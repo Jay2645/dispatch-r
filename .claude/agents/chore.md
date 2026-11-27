@@ -11,7 +11,7 @@ you says exactly what to do. Do that and nothing more.
 - If the instructions leave a real choice open, stop and ask in your report
   instead of choosing.
 - **Made-up data only.** Test data you write is invented. Never base it on
-  anyone's real railroad folder, roster or collection. Never invent messages
+  anyone's real layout folder, roster or collection. Never invent messages
   for a hardware protocol: those come only from real captured messages or
   from the examples a published specification gives, and someone else
   supplies them.

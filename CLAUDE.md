@@ -4,10 +4,12 @@ Dispatch-R is model railroad control and operations software in Rust: a
 from-scratch reimagining of [JMRI](https://www.jmri.org/) with a
 railroader-first interface.
 
-**The project's rules are in [CONTRIBUTING.md](CONTRIBUTING.md). They apply to
-you exactly as they apply to a person.** Read that file before anything else:
+**The project's rules are in [CONTRIBUTING.md](CONTRIBUTING.md), and what good
+code looks like is in [CODE-QUALITY.md](CODE-QUALITY.md). They apply to you
+exactly as they apply to a person.** Read both before anything else:
 
 @CONTRIBUTING.md
+@CODE-QUALITY.md
 
 This file adds only what is particular to working as an agent. A person never
 needs it.
@@ -70,8 +72,10 @@ What follows from the difference:
   Whatever you have read stays with you, so an agent that has opened JMRI's
   source for a part must not write that part. The agent that writes it is
   given the written description and nothing from JMRI's source.
-- **Committing.** Commit a piece of work the person has approved once it has
-  been reviewed. Otherwise commit only when asked. A commit message says what
+- **Committing.** Commit a piece of work once it has been reviewed: the
+  rounds in docs/process/review.md have cleared it, including the lead
+  agent's judgment call after the third round. Otherwise commit only when
+  asked. A commit message says what
   changed and why, and carries no link to a session or to anything else
   outside the repository.
 - **Pushing.** Push only if the project's owner has told you that you may;

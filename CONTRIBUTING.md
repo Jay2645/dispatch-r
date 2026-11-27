@@ -59,17 +59,119 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 sh scripts/check-comments.sh
 sh scripts/check-plain-text.sh
 sh scripts/check-crate-lints.sh
-cargo deny check licenses
+cargo deny check bans sources licenses
+SKIP=review-gate-commit,review-gate-push pre-commit run --all-files
 ```
+
+The two skipped hooks are the review gate (below), which only works where
+AI agents do the work; CI skips them the same way.
+
+If you change a screen, also run the screen check (it needs Python and a
+Chromium-family browser; `tools/screen-check/README.md` says how). The
+automatic checks run it on the mockups in `docs/design/mockups/`.
+
+The automatic checks also keep the code easy to read. Each of these can be run
+on its own from the repository root:
+
+- Rust: `cargo clippy --workspace --all-targets` also warns about functions
+  that are too long, too tangled or nested too deeply (limits in `clippy.toml`),
+  and about leftover `dbg!` and `println!` in library code.
+- Python, everywhere in the repository: `pip install -r tools/requirements-dev.txt`,
+  then `pre-commit run ruff-check --all-files` and
+  `pre-commit run ruff-format --all-files` (limits and rules in `ruff.toml`,
+  including early-exit style, print and security rules) and
+  `vulture tools/ scripts/ --min-confidence 80 --exclude node_modules` (unused code).
+- JavaScript in `tools/`: after `npm ci --prefix tools/screen-check/lint`,
+  `npx --prefix tools/screen-check/lint eslint --config tools/screen-check/lint/eslint.config.mjs tools/screen-check/js`
+  and `npx --prefix tools/screen-check/lint prettier --check "tools/screen-check/js/*.js" "tools/screen-check/js/init/*.js" "tools/screen-check/lint/*.mjs"` (formatting).
+- Copy and paste: `npx --prefix tools/screen-check/lint jscpd` fails if any block is duplicated.
+- Node package licenses: `(cd tools/screen-check/lint && npx --no-install licensee --errors-only)`
+  checks them against `tools/screen-check/lint/.licensee.json`.
+- Warnings switched off: in Rust, clippy wants `#[expect(lint, reason = "...")]`
+  rather than `#[allow]`; `sh scripts/check-suppressions.sh` wants a reason of
+  three or more words beside every `# noqa`, after its codes or on the line
+  just above; `sh scripts/check-comments.sh` also rejects emoji and decorative
+  symbols in comments.
+- Crate direction: `python3 scripts/check-architecture.py` fails if a
+  stand-alone crate depends on a `dispatchrr-` crate.
+- Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
+  `CLAUDE.md`, this file, `CODE-QUALITY.md` or a workflow is not tracked by git,
+  or if a heading named beside a Markdown file's name does not exist.
+- Source lint: `npm ci --prefix tools/screen-check/lint` once; the screen check then runs html-validate and stylelint on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
+- The screen check's other outside tools come with the same `npm ci`: Lighthouse, Siteimprove Alfa, odiff, reg-cli and pseudo-localization (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up; Alfa runs `node` from the path).
+- Large and stray files: the commit hooks refuse a file over 100 KB (the few
+  allowed ones are listed in `.pre-commit-config.yaml`) and backup files
+  (`*.bak`, `*.orig` and the like); `.gitignore` keeps caches out.
+- Secrets: `gitleaks git --redact --no-banner .` (install [gitleaks](https://github.com/gitleaks/gitleaks))
+  looks for passwords, tokens and keys, in the history too.
+- Dependencies and features: `cargo machete` ([cargo-machete](https://github.com/bnjbvr/cargo-machete))
+  finds unused dependencies, and `cargo hack --each-feature --no-dev-deps check --workspace`
+  ([cargo-hack](https://github.com/taiki-e/cargo-hack)) builds each feature on its own, so a
+  module can be switched off.
+- Words, TOML and links: `typos` (American English; project words in `_typos.toml`),
+  `taplo fmt --check` for TOML formatting, and `git ls-files -z -- '*.md' | xargs -0 lychee --offline --no-progress` for links
+  to files in the repository (the nightly run also follows links to other sites).
+- Tests: `cargo nextest run --workspace` ([cargo-nextest](https://nexte.st)) runs the
+  tests, and `cargo test --doc --workspace` the doctests, which nextest does not run.
+- Workflow files: `zizmor --offline .github/workflows` and `actionlint` check them for
+  mistakes and security weaknesses; every action is pinned by commit.
+- The screen check's own tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
+- The check scripts' own tests, each on a throwaway repository: every
+  `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-review-gate.py`
+  and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
+  known caller of the review gate (`.claude/settings.json`,
+  `.pre-commit-config.yaml` and `scripts/tests/review-gate-callers.txt`) uses
+  an option the gate no longer has.
+- Editors: `.editorconfig` sets encoding, line ends and indentation.
+- Before a commit: the [pre-commit](https://pre-commit.com) framework runs
+  the fast checks on what is staged (`.pre-commit-config.yaml`).
+  `pre-commit run --all-files` runs them on everything, and
+  `pre-commit install` makes git run them for you, before each commit and
+  push and after each commit (add `-f` to replace hooks installed some other
+  way). If you are not working through AI agents, set
+  `SKIP=review-gate-commit,review-gate-push` in your shell so the review
+  gate below stays out of your way.
+- Review gate, for AI agents: once installed as above, git refuses a commit
+  whose exact tree no reviewer has passed (`docs/process/review.md`), and a
+  push of any commit not already on a remote that lacks such a pass (this
+  also catches commits made by merge, cherry-pick or rebase, which skip the
+  commit check).
+  The hooks go through `scripts/run-review-gate.sh`, which runs the gate as
+  last committed, not the working copy. A reviewer subagent's closing verdict
+  line is recorded by a Claude Code hook (`.claude/settings.json`), so the
+  gate only makes sense where agents do the work. If the gate cannot run, the
+  Claude Code hook refuses only commands that mention a commit or a push. After any change
+  to the gate or its hooks, try the installed guard before finishing: an
+  ordinary command must go through and an unreviewed commit must be refused.
+  A change sent in from outside is reviewed
+  as a pull request instead, by the owner (step 4 below). Branch
+  protection, Gerrit's review labels and git-appraise all record reviews on a
+  server or in git notes, after a change is committed; none of them can stop
+  an agent from committing an unreviewed tree on its own machine, which is
+  the one thing the gate is for.
+- On a pull request: `git diff origin/main... > changes.diff` then
+  `cargo mutants --in-diff changes.diff` mutates only the changed code.
+- Nightly only: `cargo mutants --workspace` (needs
+  [cargo-mutants](https://mutants.rs)) changes the code to see whether a test
+  notices, `cargo llvm-cov --workspace --lcov --output-path lcov.info`
+  followed by `cargo crap --workspace --lcov lcov.info --fail-above --threshold 30`
+  ([cargo-crap](https://github.com/minikin/cargo-crap)) fails on complicated,
+  poorly tested functions, and `cargo deny check advisories` looks for newly
+  published security advisories.
+- Advisory only: the automatic checks also run the `aislop`
+  detector and put what it finds in the job summary; it never fails a run.
+- On a pull request, the automatic checks add a note listing test assertions
+  that were changed or removed next to a code change; `.github/pull_request_template.md`
+  has the checklist.
 
 The workspace also promises to build with an older Rust: the version named by
 `rust-version` in `Cargo.toml`. Check that with exactly that version, putting
-the number from `Cargo.toml` in place of `1.85` below:
+the number from `Cargo.toml` in place of `1.86` below:
 
 ```sh
-rustup toolchain install 1.85 --profile minimal
-cargo +1.85 build --workspace --all-targets --locked
-cargo +1.85 test --workspace --locked
+rustup toolchain install 1.86 --profile minimal
+cargo +1.86 build --workspace --all-targets --locked
+cargo +1.86 test --workspace --locked
 ```
 
 If a change needs a newer Rust than that, raise `rust-version` in the same
@@ -81,6 +183,22 @@ change and say why in the commit message.
 shell; on Windows, run them in Git Bash or WSL.)
 
 ## The rules
+
+How the code itself should read, be tested and be commented is in
+[CODE-QUALITY.md](CODE-QUALITY.md). The rules below are about safety,
+licenses and what may be committed.
+
+### Protected code
+
+Three kinds of code are protected: the emergency stop's path from button to
+command station, the code allowed to use `unsafe` (see below), and the
+checks that decide who may do what. A change to protected code is made only
+for a task that names it, and is tested against the case that must be
+refused as well as the one that must work. The emergency stop, sign-in and
+permission checks, and either exception to the no-unsafe rule get the
+closest reading of all in review. AI coding agents may not edit protected
+files unless their task names them. When that code exists, its paths are
+added as deny rules to `.claude/settings.json` and listed there.
 
 ### Safe Rust
 
@@ -116,8 +234,32 @@ shell; on Windows, run them in Git Bash or WSL.)
   including the ones a dependency pulls in: `deny.toml` holds it, and
   `cargo deny check licenses` fails on anything else. Whoever reviews a change
   looks at any change to `deny.toml`.
+- Tools used only while developing, never shipped or linked into
+  Dispatch-R (the screen check's Node packages, for example), may carry any
+  open-source license. One exception is named: the `sentry` package, under
+  the source-available FSL-1.1-Apache-2.0 license, which Lighthouse brings
+  in for its crash reports. The CI checks the Node packages' licenses
+  against the list in `tools/screen-check/lint/.licensee.json` and fails on
+  anything else.
+- A new dependency needs a reason in the change's description, and a look
+  at the crate itself: that it really exists under that exact name (not a
+  look-alike), is maintained, and is widely used. `cargo deny` also checks
+  known security advisories and where crates come from.
 
 ### JMRI: match it, never copy it
+
+JMRI's code is GPL version 2 (with a linking exception, which does not
+apply to us because we never link JMRI), and its website and documentation
+are CC BY-SA 4.0. Neither is copied: descriptions of how JMRI behaves are
+written in our own words.
+
+JMRI's maintainers have said that its decoder definitions and signal system
+definitions may be converted into Dispatch-R's own formats and shipped under
+this project's license, with credit. So every file whose content comes from
+JMRI starts with a short comment, in that file's own comment form, saying
+that the original content comes from JMRI (jmri.org), and the documentation
+credits JMRI® next to the licensing information. JMRI's XML schemas may be
+used to check files we write in JMRI's formats.
 
 - Dispatch-R reads and writes JMRI's files, speaks its protocols and matches
   its behavior where that helps users. File formats, protocols, algorithms and
@@ -138,8 +280,9 @@ shell; on Windows, run them in Git Bash or WSL.)
   It helps if one person does the first step and another the second. One
   person alone does them at different times. Either way, the code is never
   written with JMRI's source open beside it.
-- JMRI's data files, such as its decoder definitions, are read while the
-  program runs, as outside data. They are never copied into this repository.
+- JMRI's original files, such as its decoder definitions, are never copied
+  into this repository. Definitions converted from them follow the credit
+  rule above.
 - **Work with JMRI.** Before deciding how to save something, look at how JMRI
   will read it, and save it the way that makes the most sense to JMRI.
 - To consult JMRI for the first step, clone it somewhere outside this
@@ -155,8 +298,23 @@ shell; on Windows, run them in Git Bash or WSL.)
 
 - Tests and examples use a simulated command station. Never send a command to
   a real layout unless its owner has asked you to.
-- Never write to a railroad folder that someone actually uses. Work on a copy
+- Never write to a layout folder that someone actually uses. Work on a copy
   until its owner says otherwise. Reading it is fine.
+- Never lose work. Before deleting, overwriting or moving anything, make sure
+  it is committed or backed up, and know how to undo the step. A script or
+  command that changes files or settings offers a dry run (`--dry-run`) that
+  shows what it would do, and the dry run goes first. Check that a change
+  did what it should before calling it done.
+- Backups go outside the repository, in the folder beside it named after it
+  with "-backups" on the end, so they can
+  never be committed. After every commit, a hook removes backups older than
+  14 days, but only while no tracked file has an uncommitted change and every
+  commit made before the backup is already on a remote; `sh scripts/clean-backups.sh`
+  lists what it would remove. Copies of files git never tracks are not kept
+  past 14 days, so those rely on the computer's own backups. Each backup is
+  a new folder of its own, named for the date and what it protects; adding
+  to an old folder keeps it alive, and a file left loose in the backups
+  folder is never removed.
 
 ### Lean on what already exists
 
@@ -175,55 +333,16 @@ shell; on Windows, run them in Git Bash or WSL.)
 - A protocol or a file format gets a stand-alone crate of its own, which knows
   nothing about Dispatch-R and does no I/O, so that anyone can reuse it. It
   has a plain name with no prefix; check that the name is free before you use
-  it.
+  it. A name never uses another project's trademark as if it were our own
+  brand: no crate, module, file or screen named after JMRI or DecoderPro.
+  Saying what something works with ("reads and writes JMRI folders") is
+  fine.
 - Anything specific to one manufacturer stays in crates of its own. Nothing
   outside that manufacturer's crates depends on them, apart from the
   program's list of what to include, and the program still builds and runs
   with them left out.
 - How the crates fit together is set out in
   [the architecture outline](docs/architecture/0001-architecture-outline.md).
-
-### Comments
-
-The test for any comment: would a competent Rust programmer who knows nothing
-about model railroads or JMRI be surprised by this line? If so, say why it is
-the way it is. If not, say nothing.
-
-- **Say why, not what.** The code already says what it does. A comment earns
-  its place by giving a reason, a limit, a trap, or the unit and range of a
-  number.
-- **Explain what looks arbitrary.** Much of this code matches the behavior of
-  something else: a protocol, a decoder, JMRI. Where a line is odd because the
-  outside world is odd, say so and name the source: the section of the
-  specification, or what JMRI was seen to do. These are the comments most
-  worth writing.
-- **Every public item gets a doc comment** (`///`): one sentence on what it is
-  for, in the caller's terms. Add what errors it returns, and an example where
-  the use is not obvious. Every crate, and every Rust module in it, opens with
-  a short paragraph (`//!`) saying what it is for.
-- **A private item gets a comment only if it passes the test above.**
-- **Keep it short.** If an explanation runs past a dozen lines, it belongs in
-  the crate's README or a decision record, with a pointer to it from the code.
-- **A test's name says what it proves.** Comment a test only to say where its
-  expected values came from, such as a captured message.
-- **Leave these out:**
-  - a comment that repeats the name or the code in other words;
-  - a running commentary of steps ("first we...", "now we...");
-  - what the code used to do, who changed it or why it was changed. The
-    commit message is the place for that;
-  - banners and dividers;
-  - code that has been commented out. Delete it;
-  - anything copied from JMRI's comments.
-- **A comment that is wrong is worse than none.** When you change code, fix or
-  delete the comments beside it in the same change.
-
-What is checked for you: a public item with no doc comment, a public function
-that can fail with no "Errors" section, a broken link between doc comments
-(the compiler, clippy and `cargo doc`), and banners, running commentary,
-change stories, commented-out code, empty to-dos and over-long comments
-(`scripts/check-comments.sh`, which reads `//` comments only). Whether a
-comment says anything useful, and whether it is still true, is for the
-reviewer.
 
 ### Words a user reads
 
@@ -266,11 +385,34 @@ reviewer.
 
 ## How a change gets in
 
-1. **Add tests with new logic.** Code for a protocol needs tests built from
+1. **Try every screen you change on a phone-sized screen, a desktop one and
+   the tablet and narrow-window sizes in between** (at least 320, 360, 390,
+   412, 600, 768, 1024, 1280 and 1920 pixels wide), in both looks and in
+   light and dark (a browser's device toolbar is enough), with every menu,
+   list, picker and dialog on it opened and every hover and selected state
+   tried. Nothing may be cut off, scroll sideways,
+   sit on top of something else, or be hard to read, at any of those sizes.
+   `tools/screen-check` runs these checks, and more, on a page for you; its
+   README says how. When a person finds a screen problem the checker missed,
+   the fix includes a new check, or a sharper one, that would have caught
+   it, so the same mistake cannot come back unnoticed.
+2. **Add tests with new logic.** Code for a protocol needs tests built from
    real messages: ones captured from the hardware, or the examples a published
-   specification gives.
-2. **Run the checks** listed under "Getting set up".
-3. **Get it reviewed.** The review is done by someone who did not do the work
+   specification gives. Every bug fixed comes with a test that fails
+   without the fix; a screen problem gets its check in `tools/screen-check`.
+   `CODE-QUALITY.md` says what makes a test worth having.
+3. **Run the checks** listed under "Getting set up". Checks earn their
+   keep: the ones run on every change finish in about 20 minutes, slower
+   ones run nightly, and a check that has caught nothing in about 50
+   changes is reviewed and dropped unless it guards safety. So that catches
+   can be counted, each one is noted where the fix is recorded: in the pull
+   request, or, for work committed directly, in one line of the commit
+   message ("Caught by: check-comments"). That line is a note about a tool,
+   not a review result.
+   Where an established, maintained checker already does a job (axe for
+   accessibility, clippy and ruff for code), use it rather than writing our
+   own; our own checks cover only what is particular to this project.
+4. **Get it reviewed.** The review is done by someone who did not do the work
    and has not been told what to expect. How to do that, and what the reviewer
    looks for, is in [docs/process/review.md](docs/process/review.md). This
    applies to documents as much as to code.
@@ -282,16 +424,23 @@ reviewer.
      whoever owns the repository you are committing to: the project's own, or
      your own fork of it. If that is not you, do not commit it, and say so
      where they will see it.
-4. **Commit** with an imperative summary line and a short body saying why.
-5. **Publishing is in the owner's hands.** Do not push to the project's
+5. **Commit** with an imperative summary line and a short body saying why.
+   Keep each change small and about one thing, as a rule under about 400
+   changed lines; a change much larger than its purpose needs is a warning
+   sign, and is split or trimmed before it goes in. Whoever makes a change
+   must be able to explain every line of it, and must be able to say the
+   change leaves the code better than before, not merely no worse. "Done"
+   means the thing was run and used the way a person would use it, not only
+   that the checks pass.
+6. **Publishing is in the owner's hands.** Do not push to the project's
    repositories unless the owner has asked you to. Before anything is
    published, the commits about to go out are checked the same way as the
    files, messages included: no personal details and no private references.
    (`git log -p` over the unpublished commits shows them.) Whoever pushes for
    the owner pushes the main branch only, as a fast-forward, and never forces
    a push. The repository is mirrored on Tangled, so the same branch is
-   pushed there too. If the automatic checks then fail on what was pushed, fix it with
-   a new commit.
+   pushed there too. If the automatic checks then fail on what was pushed,
+   fix it with a new commit.
 
 When the project's direction changes,
 [docs/requirements.md](docs/requirements.md) and

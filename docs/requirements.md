@@ -763,9 +763,12 @@ design and every change is measured against this file.
     says nothing needs changing, and they start again from zero whenever the
     person the work is for overrules a decision the author made on a finding,
     or volunteers guidance that changes the work under review. Their agreement
-    with what the author did restarts nothing. After the third round the work
-    goes to that person, whose input on it starts three fresh rounds. More
-    rounds never hurt.
+    with what the author did restarts nothing. After the third round the lead
+    agent (the agent that did the work and runs the rounds) judges whether the
+    findings still open are genuine, and gets more rounds or commits the
+    change as it stands. It tells the person, who can object; their input on
+    the work starts three fresh rounds. A finding that would change one of the
+    person's own decisions waits for them. More rounds never hurt.
   - A person's change is reviewed by at least one other person. A change sent
     in from outside is reviewed that way by the owner, who reviews and merges
     every pull request.

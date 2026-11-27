@@ -27,7 +27,8 @@ the yardstick to measure it against, and nothing else.
    meaningfully changes the work. You may overrule a finding you disagree
    with, and drop one that causes no real new work. Tell the person the work
    is for, in a line or two, what you overruled or dropped, so they can
-   disagree.
+   disagree. Every problem that is fixed also gets the test that would have
+   caught it, in the same change, wherever one can be written.
 5. **How many rounds.** For a person's change, one reviewer is enough. Work
    done by an AI agent gets three rounds; see below.
 6. **Nothing about the review goes into the repository:** no "reviewed" line
@@ -44,13 +45,27 @@ the yardstick to measure it against, and nothing else.
   cheap. If they agree, or say nothing, the count carries on. If they overrule
   one of your decisions, or volunteer guidance of their own that changes the
   work under review, the count starts again from zero. Guidance that leaves
-  that work untouched does not restart it. After the third round, hand the
-  work to them. Their input on the work starts three fresh rounds. More rounds
-  than three never hurt.
+  that work untouched does not restart it. After the third round, you make
+  the judgment call on what is still open: whether the remaining findings
+  are genuine, and whether to get more reviews or commit the change as it
+  stands (see "After the last round"). Tell the person what you decided;
+  they can still object, and their input on the work starts three fresh
+  rounds. A finding that would change one of the person's own decisions
+  waits for them. More rounds than three never hurt.
+- Several changes can be under review at once. Stage each one on top of the
+  one before it (a separate index file, so its tree is fixed before the
+  earlier one is committed), review each on its own, and commit them in
+  order. Nothing else waits while one change waits for the person; only
+  that change and the ones stacked on it are held.
 - The reviewer is a brand-new subagent every time, with read-only tools. Never
   resume or message an earlier reviewer.
 - Paste the brief and add nothing. Do not give the reviewer your notes, a
   summary of your work, or a list of what you changed.
+- Where the work rests on what the person said, give the reviewer their own
+  words, quoted exactly, never your summary of them. Read those words again
+  yourself before deciding what to do about a finding that touches them; a
+  summary loses the detail that decided the point. Never turn one person's
+  own setup into a rule for everyone.
 - A security review of code works the same way: a fresh reviewer that did not
   write the code and is not told what to expect.
 
@@ -69,6 +84,10 @@ it stands.
 **What is under review:** [which files, or which git commands show the
 changes about to be committed. No description of what was changed.]
 
+**The staged tree:** [the tree's hash, and the command that prints it: `git
+write-tree`, or `GIT_INDEX_FILE=… git write-tree` for a change staged in its
+own index file on top of another]
+
 **What kind of work it is:** [one line, for example "a decision record on
 storage" or "code: the first reader for JMRI's files"]
 
@@ -80,6 +99,7 @@ storage" or "code: the first reader for JMRI's files"]
 - The accepted records in `docs/architecture/`. The work must fit inside them
   or say plainly that it wants to change one.
 - `CONTRIBUTING.md`: the project's rules.
+- `CODE-QUALITY.md`: what good code looks like.
 - [any private notes or plan the work was done from, if the reviewer is
   working where those exist, and where they are]
 - [any further primary sources specific to this work: a specification, a data
@@ -93,7 +113,7 @@ below, without reading them for anything else.
 **Check claims against the real thing.** Where the work states a fact about
 JMRI, a protocol, someone's files or this repository's code, look it up. For
 code, read it and run whatever checks you can without changing anything.
-Reference material and anyone's railroad folder are read-only: do not change,
+Reference material and anyone's layout folder are read-only: do not change,
 create or delete anything anywhere.
 
 **Keeping personal details out is your job.** No file that is committed, or
@@ -101,9 +121,10 @@ about to be, may name the owner or carry anything personal: a name, an e-mail
 or network address, a host name, a path from someone's computer, anything
 about a home, a club or a collection. Search every such file. [If the owner
 keeps a private list of words to search for, where it is.] The copyright line
-in the license and the repository's own address are allowed. Also report what
-name and address the not-yet-published commits were recorded under, so the
-owner can see what publishing would make public.
+in the license and the repository's own address are allowed. The name and
+address that commits are recorded under (author and committer) are the
+owner's choice and are never a finding; the search covers file contents and
+commit messages, not those fields.
 
 **Keeping private references out is your job too.** A committed file must make
 sense to someone who has only the repository. Report anything that points
@@ -113,6 +134,12 @@ the goal is.
 
 **Look for:**
 
+- For a change that adds or edits requirements: each new or changed
+  requirement checked against working with JMRI (JMRI-8) and against how
+  things are kept in a layout's folder (`docs/architecture/0001-architecture-outline.md`,
+  section 5, "The model in outline"). Report any requirement that would
+  stop JMRI from reading the folder as it does today, or that conflicts
+  with how identity, places and the folder are kept there.
 - Something the requirements ask for that is missing, weakened or
   contradicted.
 - Something presented as the owner's wish that the owner did not ask for, or
@@ -132,6 +159,84 @@ the goal is.
 - Wording that could not be followed, or could be misread.
 - A statement about something the project does not do, or once considered,
   where no reader would have expected it. The documents say what is done.
+- In code, anything against [CODE-QUALITY.md](../../CODE-QUALITY.md), and
+  anything a person working without an AI agent would struggle to
+  read, follow or change: functions that are too long, unclear names,
+  repetition where a shared piece would do, clever tricks, generated bulk,
+  or code bent out of shape to satisfy a test or check (then the test is
+  what should change); a new way of doing something the project already
+  does another way; a longer solution where a much shorter one would do;
+  tests that repeat the code's steps instead of checking what it should do.
+  Code that touches the emergency stop, sign-in and permission checks, and
+  either exception to the no-unsafe rule gets the closest reading of all.
+- A change too big to review well (as a rule, over about 400 changed lines
+  or about more than one thing): ask for it to be split, unless the reason
+  it cannot be is given.
+- A new setting, option or environment variable where an existing one
+  could have been extended; a fallback that keeps old behavior of the
+  project's own around.
+- Work that does more than was asked, or is much larger than its purpose
+  needs: unused code, options nobody asked for, a second copy of an
+  existing helper. Judge it against the request, not only the diff.
+- Machinery of the project's own where a standard path exists: a custom
+  launcher, wrapper, parser, check or workaround that a mainstream tool or
+  the platform already provides, above all a workaround that exists only to
+  suit one person's machine. The test is whether a newcomer would say
+  "it should have been that way from the start". For anything the work
+  builds itself, name two or three established alternatives it could use
+  instead; research them on the web if you do not know the field. The work
+  must argue why its own version is better; with no argument, the finding
+  stands.
+- Abstraction that earns nothing: a trait or interface with one
+  implementation, a factory that builds one type, a layer that only passes
+  calls along, defensive branches for cases that cannot happen.
+- The same concern handled a different way from the rest of the project
+  (errors, logging, configuration, naming).
+- Errors hidden instead of handled: a failure swallowed, a catch-all
+  handler, a fallback that makes a real fault look like success, logging in
+  place of reporting the error to the caller.
+- A retry, timeout or other safety pattern copied in where it does not fit.
+  A command that moves a train or writes to a decoder is never repeated
+  automatically unless repeating it is known to be harmless.
+- A call to something that does not exist in the version the project uses,
+  or that is deprecated there.
+- A test weakened, deleted or rewritten so that changed code passes; a mock
+  standing in for the very code under test (most of all for sign-in,
+  permissions and the emergency stop); a feature removed where it should
+  have been fixed.
+- Shared state changed in two steps (read, change, write back) where
+  another request or thread could step in between; it must change in one
+  step.
+- A permission enforced only by hiding a button: every entry point checks
+  the requester's permission itself.
+- A screen or flow built only for the happy path: no empty, loading, error,
+  refused, offline or "too much data" state, or a double tap that does the
+  thing twice.
+- A permission check whose logic is wrong: re-read every one ("or" where
+  "and" is meant, the wrong field checked, a value from the client trusted),
+  and look for a test that a person without the permission is refused.
+- A setting with no real second value, or an unexplained number in the code
+  (a timeout of 37, a sleep of 1.5): inline the one, name the other.
+- A function whose success path is buried in nested branches instead of
+  running down the left margin with early exits for each bad condition.
+- A fix made where the problem showed up instead of where it starts (the
+  same patch at every caller); the same knowledge written in two places
+  (one pattern or rule copied into two modules) that will drift apart.
+- Names that say nothing (`data`, `data2`, `temp`, `result` for a whole
+  value), stub functions, and debug output left in.
+- A constant or helper used once whose name adds nothing, and a wrapper
+  that only rewords an error: delete them.
+- Code in the wrong layer: logic that belongs in a shared crate written
+  into a screen or a single module, or the old version of something left
+  behind after it was replaced.
+- A dependency between crates that the architecture says must not exist
+  (a protocol crate reaching into the rest of Dispatch-R).
+- A test that nothing could break: ask what would have to go wrong for it
+  to fail.
+- A warning silenced instead of fixed (`#[allow]`, `# noqa`, `type: ignore`
+  with no reason given), or a sleep or timeout added to paper over a race.
+- Tests that would pass even if the code were wrong (assertions that only
+  check something exists or ran).
 - In code: a comment that only repeats the code, tells the story of a change,
   or is no longer true; and anything odd-looking that has no comment saying
   why.
@@ -140,6 +245,16 @@ the goal is.
   they cannot be translated, a dependency whose license the project does not
   allow, or a crate written from scratch where a published one would have
   done.
+
+**What counts as a finding.** Each finding names a concrete harm to someone:
+a user, an operator, a maintainer or the owner. It does the wrong thing,
+loses data, confuses a reader in a way that would lead them astray, breaks
+the build, or breaks a rule the project or its owner has set. Leave out pure
+wording preferences, edge cases nobody would realistically hit, and
+readings that only a deliberately literal reader would take (for example,
+"this sentence is unconditional" when the context makes the scope plain).
+If you want to mention one anyway, put it under minor findings in one line;
+minor findings never hold a change.
 
 **Do not** rewrite the work, praise it, or pad your list. "Nothing needs
 changing" is a good result, and a welcome one. Do not make findings up in
@@ -159,9 +274,51 @@ should change, leave it out, and if nothing is left, say so plainly.
      *worth fixing*;
    - what is wrong, quoting the work;
    - why it matters, citing the requirement ID or the source you checked;
-   - the smallest change that would fix it.
+   - the smallest change that would fix it;
+   - the test that would have caught it, new or sharpened, or "none" where no
+     sensible test exists (often so for documents): an automated test
+     for code, or a check in `tools/screen-check` for a screen.
 2. **Minor findings** (at most 6, one line each).
+2a. **Proposed checks** (optional, at most 3): a new lint, CI step or
+   screen check that would catch a kind of problem automatically from now
+   on, with what it would catch and roughly how to build it. Proposed checks
+   follow the same rule as all checks: a check that has caught nothing in
+   about 50 changes is reviewed and dropped unless it guards safety; catches
+   are noted where the fix is recorded (the pull request, or a "Caught by:"
+   line in the commit message), so they can be counted.
 3. **Personal details and private references:** every hit, or "none found",
    and how you searched.
 4. **Claims checked:** what you verified and how, and what you could not
    check.
+5. **Gate line**, as the last line of your reply, only when the work is a
+   staged change you were given the tree of, and you checked at the start
+   and at the end that the command given above still prints that same tree:
+   - "Review verdict: nothing needs changing (tree TREE)" when you found
+     nothing at all;
+   - "Review verdict: only minor findings (tree TREE)" when everything you
+     found is minor: those are listed for the owner and do not hold the
+     change;
+   - no gate line at all when any finding matters.
+
+   Where the review gate is installed (see CONTRIBUTING.md), a commit is
+   refused unless its exact tree has such a line from a reviewer, so never
+   write one for a tree you did not read in full. When the work changes the
+   gate or its hooks, check that its author tried the installed guard
+   afterward (an ordinary command goes through, an unreviewed commit is
+   refused) and that every known caller still parses
+   (`python3 scripts/tests/test-review-gate-callers.py`).
+
+**After the last round.** When findings that matter are still open after
+the third round of an agent's work, the lead agent (the agent that did the
+work and runs the review rounds) judges whether they are
+genuine and whether the change gets more rounds or goes in as it stands.
+To go in as it stands, the lead writes down, for each open finding, why it
+is not genuine or not worth another round. A fresh reviewer is given this
+brief, the third round's report, the tree the third round reviewed, that
+written call and the staged tree. It
+reads in full whatever changed since the third round, and checks that the
+call answers every open finding and that nothing else changed; it does not
+judge the rest of the work again. Then it ends with "Review verdict: judgment call recorded (tree
+TREE)". Where the owner approved the change instead, the reviewer is given
+the owner's own words and checks that they approve exactly this change,
+then ends with "Review verdict: owner approved as it stands (tree TREE)".
