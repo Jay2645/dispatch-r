@@ -66,8 +66,6 @@ design and every change is measured against this file.
   - automating trains;
   - having a friend drive a train from their own phone, or by visiting a
     website.
-- **GOAL-3.** This is a fresh start. Nothing from the earlier prototype has to
-  be kept.
 - **GOAL-4. Lean on what already exists.** This is a standing principle. If
   something already built does a job better than Dispatch-R would, and has a
   workable interface, Dispatch-R connects to it and does not rebuild it.
@@ -204,12 +202,17 @@ design and every change is measured against this file.
 - **UI-8.** Displays for onlookers, such as an arrivals board, are wanted at
   shows and at home when showing the layout to friends. They stand on their
   own, apart from any job's screens. A display shows no controls: its look is
-  chosen when it is opened. Closing it takes a deliberate act that a passing
-  touch will not trigger: a press and hold, a corner, or Escape on a keyboard.
-  A display opened for onlookers can be locked; a locked display ignores all
-  of these until whoever opened it, or anyone with the permission to manage
-  displays, unlocks it from their own device. A short hint saying how to close
-  it shows as it opens, then fades away; it is also read to screen readers.
+  chosen when it is opened. A tap anywhere, or Escape, closes it; a short
+  hint saying so shows as it opens, then fades away, and is also read to
+  screen readers. A display opened for onlookers can be locked, so that
+  neither closes it, until whoever opened it, or anyone with the
+  permission to manage displays, unlocks it from their own device. Among the
+  displays are an arrivals board (time, train, where it comes from, track and
+  status, using places' short names where space is tight, one station to a
+  board, paging through more rows than fit) and, with the fast clock on, a
+  layout clock (its time and the model date). A display shows a change as it
+  happens, such as a board's flaps turning over once when a train's status
+  changes.
 - **UI-9.** Localization is easy, and is thought about from the first moment,
   not added later.
 - **UI-10.** The Realistic look is skeuomorphic: it is drawn as the real
@@ -264,9 +267,17 @@ design and every change is measured against this file.
 - **UI-20.** The fast clock keeps a model date as well as a model time, and it
   need not be today: a layout set in another era runs on its own calendar. The
   layout has one fast clock and one model date, shared by every railroad it
-  models. Paperwork for running trains (train sheets, timetables, the arrivals
-  board) shows the model date and time; paperwork about the real collection
-  (pick lists, repairs) shows the real date.
+  models. While the fast clock is on, paperwork for running trains (train
+  sheets, timetables, the arrivals board) shows the model date and time;
+  paperwork about the real collection (pick lists, repairs) shows the real
+  date. Wherever a date matters, its
+  weekday is shown with it. The office sets the fast clock's speed and the
+  model date and time. Anyone with the permission to can stop the clock,
+  with a stop and run knob on the dispatcher's clock and in the office.
+  Starting it again, changing its speed, date or time, or switching the fast
+  clock module on, while trains run by it needs the permission to move
+  trains, since trains on the timetable may set off. After any restart the
+  fast clock comes back stopped.
 - **UI-21.** A Realistic look belongs to a region and an era: a railroad of
   the 1950s gets the paper and machines of the 1950s, a modern one a modern
   dispatch screen. Both region and era can be swapped by installing a
@@ -290,7 +301,12 @@ design and every change is measured against this file.
   device's forced colors. Nothing depends on telling colors apart: signal
   aspects, track occupancy and status lamps also differ by word, letter,
   shape or position, and the checks run every screen through simulated
-  red-green and blue-yellow color blindness.
+  red-green and blue-yellow color blindness. An animation always plays to its
+  end before the thing it animates goes away, as a bad-order tag stays until
+  its stub has torn off, while a newer state takes over an animation still
+  running, so only the latest is drawn; with reduced motion there is no
+  animation to wait for. An animation holds back only what is drawn, never
+  a command or a stop.
 - **UI-23.** Anything that can be filtered offers only choices that match
   something in the records, and each filter narrows the others. When the
   choices narrow to one record, that record is shown. Entering a new record
@@ -833,7 +849,12 @@ change any of them, but nobody reopens one without asking.
   entry in the office's list of modules, where it can be switched back on:
   no screen shows any other button, menu entry, empty space or setting for
   it, and the program otherwise looks and works as if it had never been
-  built in.
+  built in. The fast clock and the Node-RED automations are optional modules
+  like the rest. With the fast clock off, nothing that runs by it is
+  offered: no model date or time, no trains run on their timetable and
+  nothing follows the clock; paperwork for running trains shows the real
+  date and time. Trains can still be automated in other ways, such as from
+  Home Assistant.
 - One permanent ID per thing, used everywhere a key is needed, in the
   strictest form a key will ever have to take: the TID, which is the format AT
   Protocol gives to record keys it generates (ARCH-3). The label code a
