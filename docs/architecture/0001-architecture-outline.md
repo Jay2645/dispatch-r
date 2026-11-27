@@ -526,18 +526,18 @@ other way it is the opposite.
   record for it. Only its owner does, from the layout it belongs to.
 - One consequence to know: this kind of ID shows when a thing was first
   recorded. A record published publicly therefore shows that too.
-- **The code on a label is something else.** The short code on a label
-  ("0042") is the user's own unique code for an item or a set, kept in that
-  item's or set's record. It is what a person reads, types and searches by.
-  The permanent ID works behind the scenes and is never something a person has
-  to see. How label codes are given out, and what a label shows, is set out in
+- **The code on a label is something else.** The short code on a label ("0042")
+  is the user's own unique code for an item or a set, kept in that item's or
+  set's record. It is what a person reads, types and searches by. The permanent
+  ID works behind the scenes and is never something a person has to see. How
+  label codes are given out, and what a label shows, is set out in
   [0003](0003-label-codes-layouts-and-licenses.md). (How JMRI treats the
-  convention of putting a code after the road number: when it prints a road number, it drops everything after the first
-  hyphen if the piece that follows is a whole number or begins with a left
-  parenthesis. So a road number with a hyphen of its own is cut at that hyphen
-  if a number follows it, and printed whole, code included, if anything else
-  does.) How a code is carried in JMRI's fields is a setting of the layout,
-  not built in.
+  convention of putting a code after the road number: when it prints a road
+  number, it drops everything after the first hyphen if the piece that follows
+  is a whole number or begins with a left parenthesis. So a road number with a
+  hyphen of its own is cut at that hyphen if a number follows it, and printed
+  whole, code included, if anything else does.) How a code is carried in JMRI's
+  fields is a setting of the layout, not built in.
 - **It is not JMRI's identifier either.** JMRI names a car by its road and
   number, which change when a car is renumbered. Dispatch-R keeps, in its
   extras, which of its IDs goes with which JMRI entry, and matches them up
@@ -566,7 +566,7 @@ other way it is the opposite.
   base number. Where several fit at once, the item number and the other things
   JMRI holds for a car (its color, length, owner, date built and the like)
   tell them apart. Only when two entries are alike in everything JMRI records
-  is the user asked. The inventory record sets the rules out.
+  is the user asked (INV-18). The inventory record sets the rules out.
 - A check-out is a deliberate, marked copy that shares the layout's ID. Any
   other copy of a folder, such as one made to try something out, must not be
   mistaken for the original by a phone's queue or a check-in; the storage
@@ -597,11 +597,11 @@ other way it is the opposite.
   section 1 describes.
 - **Places.** One tree of any depth: a room, a shelf, a drawer, a tote, a
   storage box, a case; or a yard and its tracks. A case is a place like any
-  other ([0003](0003-label-codes-layouts-and-licenses.md)). JMRI has two
-  levels (location, track). Deeper levels are kept in the extras. An item need
-  not have a place or a label code. One that has just been acquired can be recorded
-  as it is, and waits in intake, the shop stage for things received and not
-  yet categorized, until someone places it.
+  other ([0003](0003-label-codes-layouts-and-licenses.md)). JMRI has two levels
+  (location, track). Deeper levels are kept in the extras. An item need not
+  have a place or a label code. One that has just been acquired can be recorded
+  as it is, and waits in intake, the shop stage for things received and not yet
+  categorized, until someone places it.
 - **Shop state.** A bad order with its reason and history, and a work stage.
   It is a separate fact from the place.
 - **People.** Owners of equipment, club members, crew. Names only; no
@@ -819,10 +819,11 @@ How a module's data is saved and what it may touch:
 - **Switching a module off that is driving trains makes an emergency stop
   first.** Every lease held by an automation the module runs, or by one that
   goes off with it, is ended, and every train on the layout is stopped
-  (section 11 says why) while the connections that reach them are still on. A
-  connection module that is carrying commands for trains Dispatch-R is driving
-  counts as one that is driving them: the stop is sent before the connection
-  goes. The office says so before it happens.
+  (section 11 says why) while the connections that reach them are still on.
+  The office says so before it happens. Switching a connection module off
+  while Dispatch-R is driving any train is disconnecting it (HW-14): it asks
+  first, and the stop is sent through every connection, that one included,
+  before the connection goes.
 
 ### The program is a list of modules
 
@@ -962,8 +963,7 @@ rules above are the contract.
   reads, and belongs to the person or the device: the web page on a guest's
   phone can show their own language. Region is which railroad practice a
   railroad follows, and belongs to each railroad the layout models, so one
-  layout can follow more than one region; era is the same. Language still
-  belongs to the person or the device.
+  layout can follow more than one region; era is the same.
 - **A region is a set of Realistic presentations plus its own terms:** how a
   signal is drawn, what the paperwork looks like, what the dispatcher's desk
   is modeled on, what things are called. Only North American practice in
@@ -1139,7 +1139,11 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   network, nothing of ours has to be installed on a computer at the layout, so
   the server can live wherever it is always on.
 - Several connections run at once, and two can lead to the same command
-  station (LocoNet through a bridge, and the station's own protocol).
+  station (LocoNet through a bridge, and the station's own protocol). A large
+  layout can use many command-station and bus connections, some reached
+  through helper machines on the network, such as a small computer beside a
+  section of the layout, while one server keeps the layout. The event stream
+  keeps up with about 1,300 trains reporting where they are (HW-17).
 - **A locomotive is not tied to a connection.** The same locomotive runs at
   home on one system and at a show on another with nothing to change in its
   record.
@@ -1147,9 +1151,13 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   locomotives** on each command station it can reach. Where two connections
   lead to the same command station, only the named one sends throttle
   commands, so the two never give a locomotive conflicting orders; the other
-  still listens. A computer with more than one command station is rare, and
-  there the person taking a throttle says which. Choosing by where the
-  locomotive is standing is a refinement for when the track model exists.
+  still listens. Where a layout has several command stations, each
+  locomotive is driven through exactly one, which the computer's connection
+  settings give or the person taking a throttle picks; a command is never
+  sent to every station (UI-26). Who holds a locomotive belongs to its address
+  on its command station, whichever roster entry or typed address reaches it.
+  Choosing by where the locomotive is standing is a refinement for when the
+  track model exists.
 - **An accessory or a sensor is tied to a named system,** the way JMRI's own
   tables name them. Each computer's connection settings say which of its
   connections serves that name.
@@ -1210,7 +1218,16 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   trains. A lease ends when the controller's connection goes away, or when the
   requester loses the permission to drive: a token is taken away or runs out,
   its parent token is taken away, or the person behind a token or an
-  automation loses that permission. A train whose lease has ended is stopped.
+  automation loses that permission. A train whose lease has ended is stopped,
+  unless it was taken over.
+- **A locomotive can be taken over.** One held on another of Dispatch-R's
+  throttles (a throttle page or a throttle app) can be taken over by the
+  dispatcher or stolen by another throttle. It keeps the speed and direction
+  it had and answers the new throttle from then on; whoever held it is told,
+  and nothing else on the old throttle changes. The takeover ends the old
+  lease without stopping the train. One held on a handheld throttle of the
+  command station stays with it, and one a program holds cannot be taken:
+  the automation is stopped first by someone allowed to (UI-26).
 - **How much is stopped depends on who was driving.** Driving a train means
   having last commanded it through Dispatch-R, until it is next seen at zero,
   however it came to stop, or is seen to have been taken over by a handheld
@@ -1227,9 +1244,11 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   the local network counts as in the room.
 - **A connection that drops while Dispatch-R is driving trains through it
   leaves them running where no throttle and no stop button can reach them.**
-  Every screen says so at once. When the connection comes back, Dispatch-R
-  makes the emergency stop before that connection accepts anything else, as it
-  does after a crash (section 4).
+  When any connection or helper machine, a command station's included, is
+  lost while Dispatch-R is driving any train, every screen says so at once,
+  and the emergency stop is made at once through every connection still
+  reached, and through the lost one as soon as it is back, before it accepts
+  anything else, as after a crash (section 4; HW-17).
 - **A command that was waiting when a link came up is never acted on.** A
   broker can hold a message and hand it over the moment Dispatch-R connects,
   and such a message has no time on it. So an adapter acts on a movement or
@@ -1255,14 +1274,19 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 - **When Dispatch-R itself has to stop a train, it stops every train,** unless
   the train is one person's whose controller dropped off (above). Not every
   part of a layout can be seen, and a train stopped out of sight is there for
-  one that kept running to hit. So in each of these cases it makes an
-  emergency stop, and every train on the layout is set to zero, trains run
-  from handheld throttles included: a program's lease ends; a module that is
-  driving trains is switched off; Dispatch-R is told to shut down or restart
-  while it is driving any train; or it comes back from a crash and finds that
-  it had been (section 4). Its own trains are those last commanded through it,
-  by whatever way in. If it is driving nothing, it stops nothing, and a
-  shutdown or a crash leaves the layout as it was.
+  one that kept running to hit. So in each of these cases it makes an emergency
+  stop, and every train on the layout is set to zero, trains run from handheld
+  throttles included: a program's lease ends; a module that is driving trains
+  is switched off; a connection is lost while Dispatch-R is driving any train
+  (above); someone disconnects a command station, or switches a connection
+  module off, while Dispatch-R is driving any train, which asks first and sends
+  the stop through every connection, that one included, before letting go
+  (HW-14); track power goes off while a program is driving a train on that
+  track (below); Dispatch-R is told to shut down or restart while it is driving
+  any train; or it comes back from a crash and finds that it had been (section
+  4). Its own trains are those last commanded through it, by whatever way in.
+  If it is driving nothing, it stops nothing, and a shutdown or a crash leaves
+  the layout as it was.
 - **Dispatch-R does not update or restart itself while a train is moving:**
   any train it knows to be moving, whether one of its own or one it can see
   being run from a handheld throttle. When something outside it tells it to
@@ -1270,6 +1294,22 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   person), it makes that emergency stop first.
 - **Switching track power on needs the same permission as moving trains,**
   because a command station can start trains again when it powers up.
+- **Starting the fast clock needs it too:** starting it, changing its speed,
+  date or time, or switching its module on while trains run by it, because
+  trains on the timetable may set off. After a restart the fast clock comes
+  back stopped (UI-20).
+- **When track power goes off, every locomotive Dispatch-R drives on that
+  track is set to zero,** so that power coming back on starts none of them.
+  Where a program was driving one, that is the emergency stop above (HW-15).
+- **Bad-ordering a locomotive that is being driven never takes it off its
+  throttle.** The bad order is recorded at once, and the locomotive stays on
+  the throttle until it has stopped; then it can be released, and no other
+  locomotive is put on the throttle unless the person picks one (HW-16).
+- **A throttle's brake has an emergency position of its own,** which stops at
+  once every locomotive the throttle drives together as this train and sets
+  this throttle's speed to zero, so moving the handle out of it starts
+  nothing. It stops that train only; the emergency stop of every train is the
+  button above (UI-4).
 
 The rules themselves (who may do what, speed caps, time limits) belong to the
 safety record, which is written before the first code that
@@ -1376,11 +1416,11 @@ layout's folder someone uses, works inside these:
   start by itself, which is how the WiThrottle server and the hardware
   connections come up without anyone opening a screen. Dispatch-R itself can
   be set to start when the computer does.
-- **One server runs one layout.** A second layout on the same computer is
-  a second copy of the program with its own two folders. The railroads one
-  layout models share its server. This keeps sign-ins,
-  entry points and hardware connections unambiguous, and nothing in the ID
-  scheme prevents lifting the limit later.
+- **One server runs one layout.** A second layout on the same computer is a
+  second copy of the program with its own two folders. The railroads one
+  layout models share its server. This keeps sign-ins, entry points and
+  hardware connections unambiguous, and nothing in the ID scheme prevents
+  lifting the limit later.
 
 ## 15. What the first pieces of work need from this
 
@@ -1426,9 +1466,9 @@ depends on it.
 | **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster locations lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out and check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts | The first release that runs a train, which is the first to offer the interface to other programs |
-| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot. How LocoNet is written, licensed and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
+| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; which clock leads when a command station also broadcasts one. How LocoNet is written, licensed and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
 | **The interface record.** The public interface as other programs see it: how requests, answers and conflicts are carried, the event stream and catching up after a gap, and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
-| **The safety record.** Permissions and safety rules for trains and track power, including who may stop a train besides those whose permissions open a screen that can move a train or who hold a throttle, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, what is done when a hardware connection is lost or comes back while trains it carries are being driven, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT | The first code that moves a train |
+| **The safety record.** Permissions and safety rules for trains and track power, including who may stop a train besides those whose permissions open a screen that can move a train or who hold a throttle, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
 | **The dispatching record.** Route reservation, signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
