@@ -3,7 +3,7 @@
 How Dispatch-R's screens are organized and how every screen behaves. Each
 screen is designed inside this frame, so that someone who has learned one part
 of the program can find their way around the rest. The goals behind it are in
-[requirements.md](../requirements.md) section 5 (`UI-1` to `UI-9`) and in
+[requirements.md](../requirements.md) section 5 and in
 [VISION.md](../VISION.md) ("The jobs"); how the screens are built is in
 [record 0001](../architecture/0001-architecture-outline.md), section 8.
 
@@ -17,7 +17,7 @@ Friendly look each job also goes by a plain name (`UI-18`).
 
 | Job | Friendly name | What it holds |
 |---|---|---|
-| **Engineer** | Drive | The throttle, with the locomotive's camera view on the same screen where it has one |
+| **The cab** | Drive | The throttle, with the locomotive's camera view on the same screen where it has one |
 | **Conductor** | Train paperwork | A train's paperwork: its switch list, its work, reporting in |
 | **Dispatcher** | Dispatch | The railroad as a whole: lining routes, clearing signals, track warrants, the train sheet, the emergency stop |
 | **Yardmaster** | Yard | Yards: what is on each track, making up and breaking down trains |
@@ -38,17 +38,17 @@ Friendly look each job also goes by a plain name (`UI-18`).
   finds it and says where it lives. Below that it offers the jobs, and above
   them the few things the person does most often, as plain actions: "Find
   rolling stock", "Run a train", "Log a bad order". An action opens the job
-  that owns it.
+  that owns it. The search's hint shows a different example task each
+  time Home opens.
 - **Home is one tap away on every screen except a display,** on a control
   that says "Home", at every size, and tapping the layout's name goes there
   too. The
   phone's or browser's Back button steps back through the screens the person
   visited, so no one gets stranded in a job they wandered into.
 - **A person sees the jobs their permissions allow,** and can hide the others.
-  A guest with a throttle sees only the engineer's screens.
-- **A job a module adds** (an arrivals board, for example) takes its place in
-  the same list. A module says which job its screens belong to; it does not add
-  a menu of its own.
+  A guest with a throttle sees only the cab's screens.
+- **A job a module adds** takes its place in the same list. A module says
+  which job its screens belong to; it does not add a menu of its own.
 - **Displays for onlookers,** such as an arrivals board, are full-screen views
   with no navigation and no controls at all. They are not a job: the home
   screen lists them in a group of their own, and each opens in the look the
@@ -70,7 +70,11 @@ varied, made-up examples, never one person's setup.
   many as fit and "+N"; each herald's accessible name is its railroad's
   name), a status line for the
   layout's connections, and the person's own menu (their look, language,
-  units, theme and sign-in). There is no drop-down for jobs.
+  units, theme and sign-in). There is no drop-down for jobs. On a phone, the
+  top bar slides away while the page scrolls down and returns when it
+  scrolls up, when anything in it has focus, or when track power or a
+  connection changes; with reduced motion it hides and returns without
+  sliding.
 - **On a phone,** a bar along the bottom, reachable with one thumb, goes to
   Home and to the jobs: the person's most used jobs each have their own
   place on it, and "More jobs" opens the full list. The views of the current
@@ -85,11 +89,13 @@ varied, made-up examples, never one person's setup.
 - **Track power shows in the top bar** as a lamp, lit or dark. Switching
   power is a tap on the switch, for people with the permission to switch
   power; a second tap that would switch it back on within a short time is
-  ignored, switching it off always works, and connecting the
-  command station never switches power on by itself. Disconnecting while
-  trains are moving stops them first, after asking. The same switch is also on the throttle and
-  dispatcher screens. With no command station connected the top bar says
-  so instead.
+  ignored, switching it off always works, and connecting the command station
+  never switches power on by itself. Disconnecting while Dispatch-R is
+  driving trains makes the emergency stop first, after asking (`HW-14`).
+  The same switch is also on the throttle and dispatcher screens. On a
+  screen without the emergency stop bar, a compact stop key sits beside the
+  switch (section 5). With no command station connected the top bar says so
+  instead.
 - **The layout being off is normal.** The status line says which connections
   are up ("Command station: not connected"); it is never shown as an error,
   and every screen that does not need the layout keeps working.
@@ -127,8 +133,9 @@ match.
 - **Realistic does not mean hard to use on a phone.** Paperwork is drawn at a
   readable size, a panel too large for the screen scrolls inside its own frame,
   and controls keep the touch size below.
-- **The engineer's screen is a throttle in both looks** (`UI-4`). The
-  Realistic one may resemble a control stand, but there is no 3D cab.
+- **The cab's screen is a throttle in both looks** (`UI-4`). The
+  Realistic one may resemble a control stand or a steam backhead, but there
+  is no 3D cab.
 - **Where a job has no real-world counterpart** (most of the office's set-up
   screens), the two looks may be the same.
 
@@ -160,7 +167,14 @@ Two separate settings (record 0001, "Translation, from the first screen";
 - It is on every screen from which a train can be set moving: throttles,
   the dispatcher's screens and local panels, speed matching and running on
   the main, and sending an automated train (`HW-10`).
-- Where it is, it is a bar pinned to the bottom of the screen across the
+- **On a screen without the full bar,** a compact red stop key sits beside
+  the power switch in the top bar while power is on or its state is unknown,
+  so any screen that can switch track power on can also stop everything.
+  Anyone who may switch power on can press it. With no command station
+  connected, neither the switch nor the key shows. On a phone the key stays
+  pinned at the top edge while the rest of the top bar slides away, and the
+  page leaves room for it.
+- Where the full bar is, it is pinned to the bottom of the screen across the
   content, at every size, drawn in that look's style (a key on the Friendly
   throttle, a button on the control stand or the dispatcher's panel): always
   visible, always in the same place, never behind a menu or a scroll. On the
@@ -182,6 +196,9 @@ Two separate settings (record 0001, "Translation, from the first screen";
 - **When it is cleared,** the notice on every affected screen changes to say
   it has been cleared, and by whom, then goes away. Clearing starts no
   train: each stays stopped until it is driven again.
+- **A throttle's own brake** has an emergency position that stops only
+  that train; the Friendly look labels it "Stop this train", so it is never
+  mistaken for the emergency stop.
 
 ## 6. Built for the hand and the eye
 
@@ -247,19 +264,20 @@ translation files.
 | **Job** | One of the eight areas in section 1, each with its Friendly name there | |
 | **Look** | Realistic or Friendly | |
 | **Place** | Anywhere a thing can be: a room, a shelf, a drawer, a bag, a track on the layout. Places nest, and a place is shown as its path ("Storage cabinet › Shelf A1"). A storage spot is never called a track. | A location, or a track within it |
-| **Case** | The packaging one item or a set lives in, such as the box it came in, and carries a label | Not a separate thing: in the first supported numbering scheme the label code rides in the road number (`INV-8`) |
-| **Label** | The label on a case or a container | |
-| **Label code** | The short code written on a label, such as `0042`, or a container's letters. Unique across the layout, and always typeable. Never called a box number, since a box can be any container, such as a tub. | In the first supported scheme, the part of the road number after the hyphen (`INV-8`) |
-| **Item number** | Tells apart items in one case that share a road number, as in `-2` | The last part of the road number |
+| **Box** (N scale: **Jewel case**) | The packaging one item or a set lives in, such as the box it came in, and carries a label; the item's scale chooses the word | Not a separate thing: in the first supported numbering scheme the label code rides in the road number (`INV-8`) |
+| **Label** | The label on a box or a container | |
+| **Label code** | The short code written on a label, such as `0042`, or a container's letters. Unique across the layout, and always typeable. Never called a box number, since the code belongs to the item, not its box. | In the first supported scheme, the part of the road number after the hyphen (`INV-8`) |
+| **Item number** | Tells apart items in one box that share a road number, as in `-2` | The last part of the road number |
 | **Road name, road number** | What is painted on the model. Road numbers can repeat. | The same |
 | **Intake** | The shop stage for something received but not yet sorted out. It may have no place and no label code yet. | However the folder records it (`INV-40`); one common convention is a track for each stage at a location set aside for the shop |
 | **Bad order** | A fault recorded against a thing, with its reason and how bad it is: it runs but needs a tweak, or it is out of service until fixed (`INV-38`) | However the folder records it (`INV-40`); one common convention is a track named for the reason |
 | **Work stage** | Where a thing is in the shop's work: intake, needs programming, needs test | However the folder records it (`INV-40`) |
 | **Out of service** | Left out when trains are built | The out-of-service flag |
-| **Pick list** | The cases to grab for a purpose, grouped by where they are | |
+| **Pick list** | The items to grab for a purpose, grouped by where they are | |
+| **Manufacturer** | Who made the model | For a locomotive, the roster's manufacturer; otherwise however the folder records it |
 | **Still to find and label** | Things recorded in the layout that have no label code yet | |
 | **Roster** | The locomotives that can be driven, with their decoder settings | The roster |
-| **Throttle** | The control that drives one locomotive or consist | The same |
+| **Throttle** | The control that drives one or more locomotives or consists | The same |
 | **Emergency stop** | Sets the speed of every train to zero | |
 
 ## 8. How a screen is designed
@@ -268,11 +286,13 @@ translation files.
   out how the real job is done in the region: its forms, its displays, its
   terms.
 - **Design both looks together,** at phone and desktop sizes, so that
-  neither gains information or a change the other lacks.
+  neither gains information, a function or a change the other lacks.
 - **Take every word from the translation files,** from the first version.
-- **Two clocks.** Screens about running trains show the layout's model
-  date and time from the fast clock, which may be in another era; screens
-  about the real collection show the real date.
+- **Two clocks.** While the fast clock is on, screens about running trains
+  show the layout's model date and time from it, which may be in another era;
+  with it off they show the real date and time; screens about the real
+  collection show the real date. Wherever a date matters, its weekday is
+  shown with it.
 - **Controls send real commands.** A control exists only for something the
   system can really do, and has only the states it can really be in. A gauge
   for something no hardware reports (steam or brake pressure) is optional,
@@ -286,6 +306,10 @@ translation files.
   flat. Every action is the real act on the real object: a stamp marks the
   paper it lies on, a new record comes off a pad of blank forms, a lever
   turns.
+- **Things belong where they are.** Being a real object is not enough: each
+  Realistic object is something a railroader would really find in that
+  place, beside the things around it: a corkboard holds pinned paper (forms,
+  cards, tags, notes), never a metal plate.
 - **Act on the thing itself.** Where a screen draws something that can be
   changed (a switch or signal on a track diagram, a route), tapping it
   changes it. Separate controls may also exist, but are never the only way.
@@ -293,21 +317,23 @@ translation files.
   (a route's first tap lights every place the train can go).
 - **A value looks like what it is, everywhere.** A label code looks like the
   label on a box: a plain printed label, the same for items and containers,
-  since every layout labels its boxes its own way; a road number looks like
+  since every layout labels its containers its own way; a road number looks like
   the number on a car; a type is plain text. Both looks
   use the same cues, so nobody has to guess which number is which.
 - **Hint text looks like a hint:** faint, italic, ending with "…", so it reads
   as something to replace, never as a value already filled in.
 - **A list is never empty-handed.** Before anything is typed, a search shows
-  the whole list, which typing narrows. A blank space with nothing to do in
-  it is not obvious to anyone.
+  the whole list a page at a time, and typing narrows it. A blank space
+  with nothing to do in it is not obvious to anyone.
 - **One job, one control.** Things that do the same job are the same
   control: every on/off setting is one switch that works and reads the same
   way, from a locomotive's horn to a module in the office. The switch can
   wear variants where the setting calls for them, such as a pull cord in a
   steam cab or a lever on a dispatcher's panel, as long as each variant
-  shows its name and whether it is on in the same way. A new control is
-  added only for a job no existing one does.
+  shows its name and whether it is on in the same way. Every searchable
+  list is the same list too: one piece that searches, narrows and pages,
+  which each screen fills with its own rows and dresses in its own look. A
+  new control is added only for a job no existing one does.
 - **Content first.** On a phone, what the screen is for starts in its top
   third. A job's views fit in one row of tabs, so fold views together
   rather than add rows, and put no examples or repeated actions above the
