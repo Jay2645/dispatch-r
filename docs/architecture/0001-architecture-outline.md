@@ -937,8 +937,56 @@ rules above are the contract.
   [WebAssembly](https://webassembly.org/) and served, with everything it
   needs, from the Dispatch-R computer itself. Nothing is fetched from the
   internet.
-- **The Realistic and Friendly looks are two presentations of the same screen
-  state and the same requests.** A look never has abilities the other lacks.
+- **The Realistic and Friendly looks show the same information, offer the same
+  functions and allow the same changes.** A look never has abilities the other
+  lacks. Beyond presentation, how a change is made may differ where that fits
+  the look's purpose: the Friendly look works like a model railroad's panel,
+  where pressing a button makes it happen, and the Realistic look like a real
+  railroad, where things are set up and then sent (UI-2). A throttle's
+  controls, the emergency stop, a signal set to stop, any request whose only
+  effect is to stop a train or bring its speed to zero, and turning track
+  power off act at once in both. A stop made at once also discards the
+  person's own staged changes that would undo it, such as a clear of that
+  signal or turning that power back on, and the person is shown that it did.
+  Any other staged change that would undo a stop made since it was set up, by
+  anyone, is shown as a conflict when sent, even if the thing looks as it did
+  then.
+- A Realistic screen can hold changes that are set up but not yet sent. They
+  belong to the person who set them up and are sent as ordinary requests,
+  checked like any other. They are kept on that person's device, never in the
+  layout's folder, with the offline queue's protections (section 1) as far as
+  the browser allows; they survive a reload or a look switch, and closing the
+  screen or signing out with them unsent asks first; if the session ends
+  without asking, they are kept and shown at the person's next sign-in on that
+  device. Nobody else signed in on the same device is shown them or can send
+  them; this is not a privacy guarantee against someone reading the browser's
+  storage. Switching looks never sends them: the look switched to shows them
+  and lets the person send or discard them, and if the Realistic look is
+  switched off, the remaining look shows them in the same way, since the list
+  of staged changes belongs to the screens rather than to any look.
+- A staged change records what the person saw when they set it up. If the
+  thing has changed since, sending it shows the conflict instead of applying
+  it ("Safe to send twice is not the same as safe to send late", section 1).
+  Layout changes staged together are sent as one request, all or none, the way
+  work that spreads across modules is one change (section 1). Live control
+  staged with them is sent only after those are saved. Within it, a signal is
+  cleared only once every switch in its route is lined (UI-2, HW-18), and
+  track power is never turned on after a switch in the group has been refused
+  or has failed. Whether power or the switches go first depends on how the
+  layout's switches are wired (some take their commands from the track
+  itself), and the safety record sets that order. If any switch is refused or
+  fails, the signals that depend on it stay at stop and the person is shown
+  exactly which parts went through. Offline, layout changes staged together
+  join the offline queue as one change, all or none; a group with live control
+  in it cannot be sent; it stays staged, and the person sends it once the
+  device is back in reach. The interface record says how a group is carried. A
+  staged change past a set age, a short one for live control, is shown again
+  for the person to confirm, not sent with one press. Staged live control,
+  such as a route, is checked the same way; if it still matches, it is sent as
+  fresh live control against the layout as it stands, never queued.
+- A screen's list of views and controls (UI-21) may mark a control as one that
+  only some looks have, such as a CTC machine's Code button, as long as the
+  function behind it is reachable in every look.
 - An early experiment on a real phone settles two things: that a Rust page
   compiled this way is small and quick enough there, and whether the server
   also renders the first view of a page, to make a phone's first load faster.
@@ -1469,8 +1517,8 @@ depends on it.
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; which clock leads when a command station also broadcasts one. How LocoNet is written, licensed and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
-| **The interface record.** The public interface as other programs see it: how requests, answers and conflicts are carried, the event stream and catching up after a gap, and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
-| **The safety record.** Permissions and safety rules for trains and track power, including who may stop a train besides those whose permissions open a screen that can move a train, who hold a throttle or who may switch track power on, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT | The first code that moves a train |
+| **The interface record.** The public interface as other programs see it: how requests, answers and conflicts are carried (including changes sent together as a group), the event stream and catching up after a gap, and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
+| **The safety record.** Permissions and safety rules for trains and track power, including who may stop a train besides those whose permissions open a screen that can move a train, who hold a throttle or who may switch track power on, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
 | **The dispatching record.** Route reservation, signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |

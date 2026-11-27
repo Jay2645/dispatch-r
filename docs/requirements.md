@@ -153,9 +153,22 @@ design and every change is measured against this file.
 - **UI-2.** Where a screen stands for a real-world job, it has a realistic
   version and a user-friendly version, among the looks that are switched on:
   with the Realistic module switched off, there is no Realistic look. Which
-  one a person sees is their own setting, kept in their personal menu. The
-  two always show the same information and offer the same functions; only
-  the presentation differs.
+  one a person sees is their own setting, kept in their personal menu. The two
+  always show the same information, offer the same functions and allow the
+  same changes. Beyond presentation, how a change is made may differ where
+  that fits the look's purpose: the Friendly look works like a model
+  railroad's panel (press a button and it happens), the Realistic look like a
+  real railroad (set things up, then send). A throttle's controls, the
+  emergency stop, a signal set to stop, any request whose only effect is to
+  stop a train or bring its speed to zero, and turning track power off act at
+  once in both. A stop discards the person's own staged changes that would
+  undo it, and any other staged change that would undo a stop made since it
+  was set up, whoever made the stop, is shown as a conflict when sent. A
+  signal sent with other changes set up together is never cleared until every
+  switch in its route is lined, as HW-18 counts it. Changes set up and sent
+  together are never partly carried out without the person being shown exactly
+  which parts went through, and switching looks never sends them; how is set
+  out in [0001](architecture/0001-architecture-outline.md) section 8.
 - **UI-3.** The dispatcher is the model case. If trains are automated and you
   are the dispatcher, you see a screen that looks like a real dispatcher's and
   you do what a real dispatcher does.
@@ -305,17 +318,20 @@ design and every change is measured against this file.
   fast clock comes back stopped.
 - **UI-21.** A Realistic look belongs to a region and an era: a railroad of
   the 1950s gets the paper and machines of the 1950s, a modern one a modern
-  dispatch screen. Both region and era can be swapped by installing a
-  module or a user's plugin, without changing the rest of the program. The
-  first built is North American practice of the 1990s. Every look,
-  Friendly included, is a module of its own built on the same list of
-  views and controls, which belongs to the screens and not to any look. So
-  the first two looks prove the arrangement, and a later one (German
-  practice of the 1910s, say) works by being installed. Every look module
-  must pass the same automated screen checks before it is accepted, and the
-  checks compare each look against that shared list. Light and dark are not
-  separate modules: every look supplies both, plus high contrast, and the
-  checks run each look in each. At least one look always stays switched on.
+  dispatch screen. Both region and era can be swapped by installing a module
+  or a user's plugin, without changing the rest of the program. The first
+  built is North American practice of the 1990s. Every look, Friendly
+  included, is a module of its own built on the same list of views and
+  controls, which belongs to the screens and not to any look. So the first two
+  looks prove the arrangement, and a later one (German practice of the 1910s,
+  say) works by being installed. Every look module must pass the same
+  automated screen checks before it is accepted, and the checks compare each
+  look against that shared list. The list may mark a control as one that only
+  some looks have, such as a CTC machine's Code button, as long as the
+  function behind it is reachable in every look, and the checks verify that it
+  is. Light and dark are not separate modules: every look supplies both, plus
+  high contrast, and the checks run each look in each. At least one look
+  always stays switched on.
 - **UI-22.** Every screen, in both looks, meets the [Web Content Accessibility
   Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (WCAG) 2.2
   at level AA: it works with a screen reader, a keyboard alone, enlarged text
@@ -424,9 +440,9 @@ design and every change is measured against this file.
   the way it faces and what it protects, for a sensor what it detects and
   where it is wired. In layout setup, tapping one on the track plan opens it;
   on the dispatcher's diagram, tapping a switch or signal sets it, sent at
-  once in the Friendly look and with that look's send step in the Realistic
-  one, such as a CTC machine's Code button (UI-2). A list that can be searched
-  and filtered finds any of them.
+  once in the Friendly look and, apart from setting a signal to stop, with
+  that look's send step in the Realistic one, such as a CTC machine's Code
+  button (UI-2). A list that can be searched and filtered finds any of them.
 - **UI-37.** The office sets the layout's default language, used on shared
   screens and displays, which have no person or device language of their
   own.

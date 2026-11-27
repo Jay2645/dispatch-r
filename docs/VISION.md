@@ -34,10 +34,11 @@ when the direction changes, they change with it.
 2. **Screens match real railroad jobs.** Each job has a Realistic look,
    modeled on what the real job uses and drawn as those real objects look
    (every element of the job's working surface is something that exists in
-   real life), and a simplified Friendly look. Both drive the same controls,
-   and while both are switched on you can switch between them at any time. The
-   realism is selectively compressed, as modelers compress scenery: jobs a
-   model railroad does not need apart are merged.
+   real life), and a simplified Friendly look. Both do the same things, each
+   in a way that fits its own world, and while both are switched on you can
+   switch between them at any time. The realism is selectively compressed, as
+   modelers compress scenery: jobs a model railroad does not need apart are
+   merged.
 3. **Obvious over configurable.** The defaults are chosen so that the common
    task needs no setup, and the advanced settings stay out of its way. Every
    screen is plain and obvious to someone who is not at home with computers:
