@@ -368,6 +368,73 @@ design and every change is measured against this file.
   sent to every station. These states belong to the address on its command
   station, whichever roster entry or typed address reaches it. A locomotive in
   a consist is shown as part of it and is taken only with its whole consist.
+- **UI-27.** The layout can be split among any number of dispatchers, each
+  with an area of any size, from most of the railroad down to one spot such
+  as a yard or a junction. One person can hold several areas, side by side
+  or across several windows or screens. Each switch and signal belongs to
+  one area at a time, and is changed only by whoever holds that area or by
+  someone with the permission to work every area; the holder, or the area's
+  setup, can let others change them too, such as a crew within its warrant
+  or an approved automation, all still under HW-18. Areas are set up by
+  someone with the permission to manage them, and an area nobody holds can
+  be taken by anyone allowed to dispatch. Handing someone a local panel for
+  one place is the same thing.
+- **UI-28.** The dispatcher's diagram shows each train where it is, by number
+  and direction, and can be zoomed, moved and searched to jump to a switch,
+  a signal or a train. Picking a train on the diagram, the train sheet or the
+  radio log picks it out in all three. An overview shows every area as a
+  small diagram with its occupancy and trouble shown by more than color;
+  tapping one opens that area. It doubles as each desk's map of where it
+  is, and can open as a display across several screens. Where a camera
+  integration gives feeds, the overview can show them too.
+- **UI-29.** A status strip sums up the whole layout: track power,
+  connections, stopped trains and alarms.
+- **UI-30.** The dispatcher's train sheet lists the trains in that area with
+  their engine, where each is, what it is waiting for and its status, and a
+  route a train is waiting for can be set or cleared from its row. The
+  dispatcher records when each train passes each station. A
+  long sheet scrolls inside itself, not the page. Times are model time while
+  the fast clock is on, otherwise real time.
+- **UI-31.** Where the railroad's region and era use them, the dispatcher
+  issues track warrants: written permission for a train to occupy a stretch of
+  track, filled in on that era's form. A warrant that overlaps one still in
+  force, or a route set, locked or signaled for another train, or track where
+  detection shows another train or has lost its reading, is refused, and its
+  track stays held until it is released: no route, signal or train is sent
+  into it (HW-18).
+- **UI-32.** The yardmaster's job shows what is on each yard track and makes
+  up and breaks down trains.
+- **UI-33.** A change that has been sent shows that it is on its way until
+  the layout answers, as a CTC machine's Code lamp stays lit.
+- **UI-34.** Every train has a kind (such as passenger, freight, local or
+  mixed), shown by a word and a small symbol beside its number on the
+  superintendent's map and timetable and on the dispatcher's train sheet.
+- **UI-35.** The superintendent's office shows a system map with each
+  train's run, a card for each train (kind, where from and to, days while
+  the fast clock is on, engine, its work, whether it runs itself), the
+  employee timetable with mileposts, and the railroad's named routes with
+  their lengths. The map and timetable
+  can be narrowed by route, direction and kind, and a large timetable is
+  shown a route or subdivision at a time, as real employee timetables are.
+- **UI-36.** Every switch, signal and sensor has a record: its address and
+  hardware, and for a switch its motor and feedback, for a signal its heads,
+  the way it faces and what it protects, for a sensor what it detects and
+  where it is wired. In layout setup, tapping one on the track plan opens it;
+  on the dispatcher's diagram, tapping a switch or signal sets it, sent at
+  once in the Friendly look and with that look's send step in the Realistic
+  one, such as a CTC machine's Code button (UI-2). A list that can be searched
+  and filtered finds any of them.
+- **UI-37.** The office sets the layout's default language, used on shared
+  screens and displays, which have no person or device language of their
+  own.
+- **UI-38.** A list that has grown long, of locomotives, trains, places,
+  connections, modules or anything else, starts from search, recent and the
+  person's own, then filters and pages; it never lays out every record at
+  once. A working list scoped to one area, such as a train sheet or a yard's
+  tracks, holds every row and scrolls, drawing only the rows on screen. A
+  screen showing a whole area, or the overview of every area, of a layout of
+  the largest size the project aims at (ARCH-8) still opens promptly on a
+  mid-range phone, within a time the screen checks hold it to.
 
 ## 6. Phones, browsers and reach
 
@@ -880,8 +947,14 @@ design and every change is measured against this file.
   operating from afar. It can play made-up traffic for fun, such as a
   trackside defect detector calling out a hot box, which a railroad may answer
   by setting out the car. Setting out a car in answer to made-up traffic is
-  part of the operating session (the car leaves the train), never a bad
-  order on the model.
+  part of the operating session (the car leaves the train), never a bad order
+  on the model. When the dispatcher of that area (UI-27), signed in to
+  Dispatch-R, grants a crew's request for clearance, the route they asked for
+  is lined as if set from the panel, and the crew hears the grant only once it
+  is lined; if it cannot be lined, both are told and nothing is granted. A
+  message read from AT Protocol never counts as a grant, a release or a report
+  that a train is clear. The log can be narrowed to one train, and each
+  dispatcher's area can have its own channel.
 - **HW-14.** A command station can be connected and disconnected from the
   top bar's status line by a person with the permission to manage
   connections. Connecting takes one tap and leaves track power as it was,
@@ -907,6 +980,28 @@ design and every change is measured against this file.
   is lost while Dispatch-R is driving any train, every screen says so and
   the emergency stop is made at once through every connection still
   reached, and through the lost one as soon as it is back.
+- **HW-18.** Dispatch-R interlocks the switches and signals it controls the
+  way real railways do: a switch does not move under a train, in a locked
+  route or inside a track warrant in force (other than for the crew holding
+  it); a signal clears only over a route that is lined, clear and free of any
+  conflicting or opposing route or warrant; a route a train has been given
+  stays locked ahead of it until the train has cleared it, and only a route no
+  train has yet entered is released after a set time. A block whose occupancy
+  is not known counts as occupied. This holds for every change Dispatch-R
+  makes, whether asked for (a tap on a diagram, a lever, a route from the
+  train sheet, a radio grant, a local panel, an automation or another program)
+  or made by a module or plugin on its own; the safety record sets the rules
+  out in full. Two allowances fit model layouts. On track with no detection, a
+  person's own tap or route made from the local network counts as their word
+  that the track is clear, and a route there ends when the dispatcher or the
+  crew reports the train clear of it; one from farther away, or from a
+  program, waits for someone on the local network to confirm, unless the
+  layout's setup lets that program act there. A switch without feedback counts
+  as lined once the command station accepts the command, and is shown as not
+  proven. Someone with the permission can, from the local network, release a
+  lock held by a false occupancy reading for a limited time. Paths that reach
+  the track without going through Dispatch-R (HW-4) are outside this, and a
+  switch moved that way is shown as it is.
 
 ## 9. The friction to remove
 
@@ -955,6 +1050,23 @@ design and every change is measured against this file.
   [Jython](https://www.jython.org/) would be good to have, and if possible
   existing Jython scripts can be read, so that they can be converted.
 - **AUTO-6.** Timetables are in scope, as part of operations or automation.
+- **AUTO-7.** With the fast clock on, a scheduled train runs on chosen days
+  of the week, and on the model date's weekday trains that do not run that
+  day are shown as not running today.
+- **AUTO-8.** Layout setup lists the layout's automations, Node-RED flows and
+  Python scripts alike, each with a switch to turn it on or off, what it
+  says it works on, and a way to open it in Node-RED or the script editor. A
+  new flow is started in Node-RED. Turning a flow or a script on is
+  approving it to act through Dispatch-R, as section 17 says for scripts,
+  and is never offered over the internet. Turning one off withdraws that
+  approval, so whatever it sends to Dispatch-R is refused, even where the
+  flow itself keeps running in Node-RED, except a stop, which is never
+  refused. Turning off one that is driving a train ends its hold with the
+  emergency stop, as section 17 says for a program losing its hold. Each
+  approved flow or script acts with a token of its own, and turning one off
+  revokes that token; flows in one Node-RED, and scripts, can still reach
+  whatever else they can reach (section 17), and where another flow in the
+  same Node-RED is still on, the list says so beside the one turned off.
 
 ## 13. AI assistant
 
@@ -1223,8 +1335,10 @@ change any of them, but nobody reopens one without asking.
   web page only.
 - Never offered over the internet, whatever the sign-in: the Node-RED editor,
   editing a script, saying that a script may run, the setting that lets every
-  script run, installing plugins, installing or updating extensions from the
-  catalog, and the open throttle protocols.
+  script run, approving a flow or a script (AUTO-8), releasing an interlocking
+  lock, confirming a block clear and letting a program act on track with no
+  detection without confirmation (HW-18), installing plugins, installing or
+  updating extensions from the catalog, and the open throttle protocols.
 - A script runs once someone who may allow it has said that it may, and one
   that has changed or arrived from elsewhere needs that word again. An install
   can instead be set to let every script run without asking. A script is not
