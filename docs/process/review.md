@@ -156,7 +156,8 @@ the goal is.
   be done by an AI agent.
 - A review status, or an account of what changed and why, written into the
   work itself. Neither belongs there.
-- Wording that could not be followed, or could be misread.
+- Wording that could not be followed, or that would mislead (as "What
+  counts as a finding" says).
 - A statement about something the project does not do, or once considered,
   where no reader would have expected it. The documents say what is done.
 - In code, anything against [CODE-QUALITY.md](../../CODE-QUALITY.md), and
@@ -250,11 +251,21 @@ the goal is.
 a user, an operator, a maintainer or the owner. It does the wrong thing,
 loses data, confuses a reader in a way that would lead them astray, breaks
 the build, or breaks a rule the project or its owner has set. Leave out pure
-wording preferences, edge cases nobody would realistically hit, and
-readings that only a deliberately literal reader would take (for example,
-"this sentence is unconditional" when the context makes the scope plain).
-If you want to mention one anyway, put it under minor findings in one line;
-minor findings never hold a change.
+wording preferences, edge cases nobody would realistically hit, and readings
+that only a deliberately literal reader would take (for example, "this
+sentence is unconditional" when the context makes the scope plain). If you
+want to mention one anyway, put it under minor findings in one line; minor
+findings never hold a change. Wording a person reads (on a screen, in the
+translation files or in a document) is a finding only when it is wrong,
+misleading, or breaks a stated rule (such as saying only what needs saying),
+never for being less precise than it could be. Wording is misleading only if
+a typical reader would believe something false, or do the wrong thing,
+because of it; name that false belief or wrong action. Leaving out something
+implied, obvious or said in the same place is never a finding. Wording
+already committed, or that the owner's own words call accepted, is not
+reworded to answer a review or to be more precise; it changes when it is
+wrong, misleading in that sense or breaks a stated rule, or when the owner
+or the work in hand calls for it.
 
 **Do not** rewrite the work, praise it, or pad your list. "Nothing needs
 changing" is a good result, and a welcome one. Do not make findings up in

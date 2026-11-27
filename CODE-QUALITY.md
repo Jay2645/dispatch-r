@@ -13,6 +13,17 @@ problem, no clever tricks, no generated bulk, and no copy-and-paste where a
 shared piece would do. If a person would struggle to maintain it, it is not
 done, however well it works or however many checks it passes.
 
+**Words stay plain.** Text a person reads (on a screen, in the translation
+files or in a document) is not rewritten to be more precise or to answer a
+reviewer in advance: no qualifiers, hedges or caveats added only to be safe,
+and nothing spelled out that is already implied or said in the same place.
+Change wording when it is wrong, when a typical reader would be led to
+believe something false or do the wrong thing, or when it breaks a stated
+rule. Wording already committed, or that the owner's own words call
+accepted, is not reworded to answer a review or to be more precise; it
+changes when it is wrong, misleading in that sense or breaks a stated rule,
+or when the owner or the work in hand calls for it.
+
 **The happy path runs down the left margin.** In a function, each bad
 condition is checked first and leaves early (return, `?`, `continue`); the
 work that follows stays at the outermost level, and the last statement is
