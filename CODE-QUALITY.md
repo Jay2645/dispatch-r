@@ -61,8 +61,9 @@ returns, and no pyramid of conditions.
   the reason it cannot share an existing one.
 - **No fallbacks to old behavior of our own.** Until the first release there
   is nothing of ours to stay compatible with: when behavior changes, the old
-  path goes. Matching JMRI's files is a requirement, not a fallback, and
-  once a release is out, files people saved with it stay readable.
+  path goes. Matching [JMRI](https://www.jmri.org/)'s files is a requirement,
+  not a fallback, and once a release is out, files people saved with it stay
+  readable.
 - **Delete what you replace.** No dead code, no commented-out code, no
   second copy kept "just in case".
 - **Fix the cause where it starts,** not each place it shows up. No sleep or
@@ -116,9 +117,9 @@ returns, and no pyramid of conditions.
 
 ## Comments
 
-The test for any comment: would a competent Rust programmer who knows nothing
-about model railroads or JMRI be surprised by this line? If so, say why it is
-the way it is. If not, say nothing.
+The test for any comment: would a competent [Rust](https://www.rust-lang.org/)
+programmer who knows nothing about model railroads or JMRI be surprised by
+this line? If so, say why it is the way it is. If not, say nothing.
 
 - **Say why, not what.** The code already says what it does. A comment earns
   its place by giving a reason, a limit, a trap, or the unit and range of a
@@ -150,10 +151,10 @@ the way it is. If not, say nothing.
 
 What is checked for you: a public item with no doc comment, a public function
 that can fail with no "Errors" section, a broken link between doc comments
-(the compiler, clippy and `cargo doc`), and banners, running commentary,
-change stories, commented-out code, empty to-dos and over-long comments
-(`scripts/check-comments.sh`, which reads the `//` comments in Rust, and
-looks for emoji and decorative symbols in Python and JavaScript comments
-too). Whether a
+(the compiler, [clippy](https://github.com/rust-lang/rust-clippy) and
+`cargo doc`), and banners, running commentary, change stories, commented-out
+code, empty to-dos and over-long comments (`scripts/check-comments.sh`, which
+reads the `//` comments in Rust, and looks for emoji and decorative symbols in
+[Python](https://www.python.org/) and JavaScript comments too). Whether a
 comment says anything useful, and whether it is still true, is for the
 reviewer.

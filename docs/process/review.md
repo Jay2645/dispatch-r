@@ -96,7 +96,7 @@ own index file on top of another; and the base, the commit or tree the diff
 under review starts from]
 
 **What kind of work it is:** [one line, for example "a decision record on
-storage" or "code: the first reader for JMRI's files"]
+storage" or "code: the first reader for [JMRI](https://www.jmri.org/)'s files"]
 
 **Read these first. They are the yardstick:**
 
@@ -118,10 +118,10 @@ file tells you. You may search such files for personal details, as described
 below, without reading them for anything else.
 
 **Check claims against the real thing.** Where the work states a fact about
-JMRI, a protocol, someone's files or this repository's code, look it up. For
-code, read it and run whatever checks you can without changing anything.
-Reference material and anyone's layout folder are read-only: do not change,
-create or delete anything anywhere.
+JMRI, a protocol, someone's files or this
+repository's code, look it up. For code, read it and run whatever checks you
+can without changing anything. Reference material and anyone's layout folder
+are read-only: do not change, create or delete anything anywhere.
 
 **Keeping personal details out is your job.** No file that is committed, or
 about to be, may name the owner or carry anything personal: a name, an e-mail
@@ -171,6 +171,8 @@ the goal is.
   counts as a finding" says).
 - A statement about something the project does not do, or once considered,
   where no reader would have expected it. The documents say what is done.
+- A document that names another project for the first time without linking
+  to it.
 - In code, anything against [CODE-QUALITY.md](../../CODE-QUALITY.md), and
   anything a person working without an AI agent would struggle to
   read, follow or change: functions that are too long, unclear names,

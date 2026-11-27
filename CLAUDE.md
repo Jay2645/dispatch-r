@@ -1,8 +1,8 @@
 # Dispatch-R: notes for AI coding agents
 
-Dispatch-R is model railroad control and operations software in Rust: a
-from-scratch reimagining of [JMRI](https://www.jmri.org/) with a
-railroader-first interface.
+Dispatch-R is model railroad control and operations software in
+[Rust](https://www.rust-lang.org/): a from-scratch reimagining of
+[JMRI](https://www.jmri.org/) with a railroader-first interface.
 
 **The project's rules are in [CONTRIBUTING.md](CONTRIBUTING.md), and what good
 code looks like is in [CODE-QUALITY.md](CODE-QUALITY.md). They apply to you
@@ -80,8 +80,8 @@ What follows from the difference:
   outside the repository.
 - **Pushing.** Push only if the project's owner has told you that you may;
   `CLAUDE.local.md` says so where that is the case. Then push the main branch
-  only, to the project's repository and to its Tangled mirror, as a
-  fast-forward, once the review rounds are finished, every check
+  only, to the project's repository and to its [Tangled](https://tangled.org/)
+  mirror, as a fast-forward, once the review rounds are finished, every check
   in CONTRIBUTING.md has passed, and the commits about to go out, messages
   included, are clear of personal details and private references. Never
   force a push, and push no other branch or tag. Afterwards, make sure the

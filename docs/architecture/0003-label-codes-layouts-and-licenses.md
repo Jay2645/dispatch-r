@@ -10,13 +10,15 @@
    owns it. A storage container (a tote, a storage box, a drawer, a carry box)
    may carry a container code, in a scheme of its own.
 2. **A layout is one folder, and it may model several railroads.** The folder
-   is laid out as JMRI lays out a profile. Each railroad the layout models has
-   its own name, herald, paperwork, region and era. IDs are unique within the
-   layout, and the layout's own ID makes them unique in the world. The scale
-   belongs to the layout, and an item may carry its own.
-3. **LocoNet is published under the project's license, as other open-source
-   LocoNet projects are.** The license question has been put to Digitrax, and
-   only the LocoNet crates change if Digitrax answers.
+   is laid out as [JMRI](https://www.jmri.org/) lays out a profile. Each
+   railroad the layout models has its own name, herald, paperwork, region and
+   era. IDs are unique within the layout, and the layout's own ID makes them
+   unique in the world. The scale belongs to the layout, and an item may carry
+   its own.
+3. **[LocoNet](https://www.digitrax.com/support/loconet/home/) is published
+   under the project's license, as other open-source LocoNet projects are.**
+   The license question has been put to [Digitrax](https://www.digitrax.com/),
+   and only the LocoNet crates change if Digitrax answers.
 4. **JMRI's decoder and signal definitions are converted into Dispatch-R's own
    formats and shipped under the project's license, with credit to JMRI.**
 

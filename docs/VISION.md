@@ -22,9 +22,10 @@ when the direction changes, they change with it.
 - **Your folder is a JMRI folder.** Open an existing JMRI folder and it just
   works, and you can stop Dispatch-R and carry on in JMRI with nothing to
   export.
-- **It runs where you run trains:** a Linux PC, a Raspberry Pi, a Windows
-  laptop at a show, or a container on a home server. It may well build on a
-  Mac, but it is not tested there.
+- **It runs where you run trains:** a Linux PC, a
+  [Raspberry Pi](https://www.raspberrypi.com/), a Windows laptop at a show, or
+  a container on a home server. It may well build on a Mac, but it is not
+  tested there.
 
 ## Guiding principles
 
@@ -44,7 +45,8 @@ when the direction changes, they change with it.
 4. **Made for everyone.** Model railroading is for everyone, and many model
    railroaders are older or have a disability. Every screen, in every look,
    works with a screen reader, a keyboard alone, large text, high contrast,
-   reduced motion and any kind of color vision, to the WCAG 2.2 AA standard,
+   reduced motion and any kind of color vision, to the
+   [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) 2.2 AA standard,
    and automated checks hold every change to as much of it as a program can
    judge.
 5. **Any device, no install for guests.** A friend drives from their own phone
@@ -59,21 +61,27 @@ when the direction changes, they change with it.
    through Dispatch-R,
    so that nothing moves a train without having been given the permission to.
    "Safety", below, says where that protection ends.
-8. **Hardware plugs in.** DCC-EX and Digitrax LocoNet first, behind one common
-   interface, with a built-in simulated command station for trying things out.
+8. **Hardware plugs in.** [DCC-EX](https://dcc-ex.com/) and
+   [Digitrax](https://www.digitrax.com/)
+   [LocoNet](https://www.digitrax.com/support/loconet/home/) first, behind one
+   common interface, with a built-in simulated command station for trying
+   things out.
 9. **Built from small pieces.** A tiny core, and everything else a module that
    lists what it builds on: each feature, each hardware connection, each
    integration. Any of them can be switched off or left out, and a module
    switched off in settings leaves no trace on any screen except its own
    entry in the list of modules, where it can be switched back on. Switching
    off the Realistic module means no Realistic look. The protocol and
-   file-format pieces are stand-alone Rust crates the hobby can reuse. Other
-   people can add their own modules, built in or loaded as plugins.
+   file-format pieces are stand-alone [Rust](https://www.rust-lang.org/)
+   crates the hobby can reuse. Other people can add their own modules, built
+   in or loaded as plugins.
 10. **Lean on what already exists.** Where something already built does a job
    better than we would, and has a workable interface, Dispatch-R connects to
-   it and does not rebuild it: Node-RED for visual automation, a photo library
-   for photos, Home Assistant for the smart home. The same goes for code: a
-   published Rust crate that does most of a job is used, not rewritten.
+   it and does not rebuild it: [Node-RED](https://nodered.org/) for visual
+   automation, a photo library for photos,
+   [Home Assistant](https://www.home-assistant.io/) for the smart home. The
+   same goes for code: a published Rust crate that does most of a job is used,
+   not rewritten.
 11. **Work with JMRI.** Dispatch-R writes a JMRI folder the way JMRI will read
     it best, so the two can share a layout's folder.
 12. **Every word can be translated.** Language and regional railroad practice
@@ -88,16 +96,17 @@ when the direction changes, they change with it.
     matching its file formats, protocols and behavior, never from copying its
     code.
 15. **An open book to build on.** Dispatch-R does not decide what you may do
-    with it. A script is ordinary Python, the interface covers everything a
-    person can do, and extending it beyond what we thought of should be easy.
-    Extensions other people make can be found and installed from inside
-    Dispatch-R, at the installer's own risk.
+    with it. A script is ordinary [Python](https://www.python.org/), the
+    interface covers everything a person can do, and extending it beyond what
+    we thought of should be easy. Extensions other people make can be found
+    and installed from inside Dispatch-R, at the installer's own risk.
 16. **Using it is fun.** Small details make the software a pleasure to use,
     such as the pull cords for the bell and whistle overhead in a steam
     locomotive's cab. None is taken out unless something requires it.
 17. **Built for every size.** Every design is tried against the largest
-    layouts, such as Miniatur Wunderland's, as well as against a shelf of
-    cars.
+    layouts, such as
+    [Miniatur Wunderland](https://www.miniatur-wunderland.com/)'s, as well as
+    against a shelf of cars.
 
 ## The jobs
 
@@ -133,10 +142,10 @@ In the order it is being built:
 | 3 | **Control the layout and share it** | Switches, sensors, lights and simple routes, and a code you can hand a friend so that they can drive. |
 | 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal or fuel along the way. |
 | 5 | **Program a locomotive** | Read and write decoder settings, with the handful people change first up front, and an easy way to speed match two locomotives. |
-| 6 | **Tie into the smart home** | Home Assistant and MQTT in both directions; lights that follow the fast clock; accessories of every kind. |
+| 6 | **Tie into the smart home** | Home Assistant and [MQTT](https://mqtt.org/) in both directions; lights that follow the fast clock; accessories of every kind. |
 | 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, the dispatcher's desk, and a radio between crews, the dispatcher and automated trains. |
 | 8 | **Automation** | Trains that run themselves, visual flows, scripts. |
-| 9 | **Share the hobby** | Optional AT Protocol records, and friends operating from afar. |
+| 9 | **Share the hobby** | Optional [AT Protocol](https://atproto.com/) records, and friends operating from afar. |
 
 The order is the broad one, not a strict queue. Two things come earlier than
 the table suggests: the second hardware connection (DCC-EX's own protocol,
@@ -166,9 +175,9 @@ earlier if wanted.
 - **The shop has stages as well as faults:** intake, needs programming, needs
   a test run.
 - **Photos:** ask for every photo of a locomotive or car. The pictures live in
-  a photo library that already does that job well, Immich first. Dispatch-R
-  shows them with the item's record and links to them in the library; the
-  photos stay there.
+  a photo library that already does that job well,
+  [Immich](https://immich.app/) first. Dispatch-R shows them with the item's
+  record and links to them in the library; the photos stay there.
 - **Pick lists narrow down easily:** by type, road and model maker, and for
   locomotives by steam or diesel and the real locomotive's builder.
 - **A new car takes a minute to record:** its length is filled in from its
@@ -222,8 +231,9 @@ earlier if wanted.
 
 - **DCC-EX** and **Digitrax LocoNet** come first, over the network and over
   USB.
-- The **IoTT Stick** is a named target: found on the network, used as a way
-  onto LocoNet, and its PurpleHat read for speed measurement.
+- The **[IoTT](https://myiott.org/) Stick** is a named target: found on the
+  network, used as a way onto LocoNet, and its [PurpleHat](https://myiott.org/) read for speed
+  measurement.
 - Dispatch-R is a **polite guest on LocoNet.** It shows trains run from
   handheld throttles and does not take a locomotive away from one.
 - **Each manufacturer's system is a separate piece.** LocoNet support is
@@ -291,9 +301,10 @@ earlier if wanted.
 ## Phones and guests
 
 - A phone opens the Dispatch-R web page. There is no Dispatch-R phone app.
-- Engine Driver and WiThrottle apps connect unchanged, and the server they
-  connect to can start by itself whenever Dispatch-R starts. Those apps have
-  no sign-in of their own, so Dispatch-R offers them on the local network
+- [Engine Driver](https://enginedriver.mstevetodd.com/) and
+  [WiThrottle](https://withrottle.com/) apps connect unchanged, and the server
+  they connect to can start by itself whenever Dispatch-R starts. Those apps
+  have no sign-in of their own, so Dispatch-R offers them on the local network
   only.
 - Everything essential works over plain Wi-Fi with no internet and no
   certificates, because that is what a show is like.
@@ -390,11 +401,11 @@ in: it writes records to your own PDS.
 
 A few things JMRI does are done differently here, or left to JMRI:
 
-- JMRI's Logix and LogixNG rules, and its Jython scripts, do not run in
-  Dispatch-R. They stay in your folder and still run in JMRI, but whatever
-  they did for your layout (a script run at startup, say) stops while
-  Dispatch-R is in charge. For the same jobs Dispatch-R offers its own
-  recipes, Node-RED and Python, and a simple script may be convertible.
+- JMRI's Logix and LogixNG rules, and its [Jython](https://www.jython.org/)
+  scripts, do not run in Dispatch-R. They stay in your folder and still run in
+  JMRI, but whatever they did for your layout (a script run at startup, say)
+  stops while Dispatch-R is in charge. For the same jobs Dispatch-R offers its
+  own recipes, Node-RED and Python, and a simple script may be convertible.
 - A track diagram you edit in Dispatch-R does not change the drawing in JMRI's
   Layout Editor, though the blocks and signals behind it are written back.
 - A program that talks to JMRI's own web or JSON interface still needs JMRI.

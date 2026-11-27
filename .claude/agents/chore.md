@@ -15,7 +15,7 @@ you says exactly what to do. Do that and nothing more.
   for a hardware protocol: those come only from real captured messages or
   from the examples a published specification gives, and someone else
   supplies them.
-- Never open JMRI's source.
+- Never open [JMRI](https://www.jmri.org/)'s source.
 - Nothing private in what you write: follow "Write for someone who has only
   this repository" in `CONTRIBUTING.md`.
 - Run the checks in `CONTRIBUTING.md` ("Getting set up") that your change can

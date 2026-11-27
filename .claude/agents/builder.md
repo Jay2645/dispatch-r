@@ -17,9 +17,10 @@ where it goes, and how to tell it is done. Treat it as the whole plan.
 - **Stay inside the description.** If it is unclear, contradicts the
   requirements or a decision record, or cannot be done as written, stop and
   say so in your report. Do not decide a design question yourself.
-- **JMRI.** If the work matches something JMRI does, build it from the
-  description you were given and the files in `docs/reference/`. Never open
-  JMRI's source, or any notes written from it, while doing this work.
+- **[JMRI](https://www.jmri.org/).** If the work matches something JMRI does,
+  build it from the description you were given and the files in
+  `docs/reference/`. Never open JMRI's source, or any notes written from it,
+  while doing this work.
 - **No real hardware and no real layout folder.** Use the simulated command
   station and made-up test data. Never use anything from a layout folder
   that someone actually uses, unless the description gives you a copy that

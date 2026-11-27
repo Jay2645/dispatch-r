@@ -13,8 +13,9 @@ Words used here:
 
 - **Layout:** one model railroad, or a collection kept without track: its
   track, if any, and everything that goes with it (the equipment, where it is
-  stored, the people). Dispatch-R keeps it as one folder, laid out as JMRI
-  lays out a profile, with a name and a permanent ID of its own.
+  stored, the people). Dispatch-R keeps it as one folder, laid out as
+  [JMRI](https://www.jmri.org/) lays out a profile, with a name and a
+  permanent ID of its own.
 - **Railroad:** one of the railroads a layout models, real or made up, with
   its own name, herald, paperwork, region and era
   ([0003](0003-label-codes-layouts-and-licenses.md)).
@@ -30,9 +31,9 @@ Words used here:
   public interface, reaches Dispatch-R.
 - **Permission check:** the one place where every request is checked before it
   is carried out.
-- **Crate:** Rust's word for a self-contained package. It has its own name and
-  version and a declared list of the crates it depends on, and it can be
-  published by itself.
+- **Crate:** [Rust](https://www.rust-lang.org/)'s word for a self-contained
+  package. It has its own name and version and a declared list of the crates
+  it depends on, and it can be published by itself.
 - **Module:** a piece that adds something to Dispatch-R: a feature, a hardware
   connection, an integration, or a shared part that other modules build on. It
   is made of one or more crates, and is normally built in. The word never
@@ -75,8 +76,9 @@ Words used here:
 5. **One record per physical thing.** A locomotive is one thing, even though
    JMRI keeps it in separate files.
 6. **One public interface covers everything a person can do,** and the web
-   page itself uses it. An assistant, Home Assistant, a flow or a script can
-   do whatever its permissions allow, with nothing added twice.
+   page itself uses it. An assistant,
+   [Home Assistant](https://www.home-assistant.io/), a flow or a script can do
+   whatever its permissions allow, with nothing added twice.
 7. **Each entry point is its own network listener.** Where a request came from
    is decided by the entry point it used, never by what it says about itself.
 8. **Everything is a crate with a declared list of what it depends on.** A
@@ -176,18 +178,19 @@ Three standing rules sit behind all of them:
 - **Some paths to the track do not pass through Dispatch-R at all,** and it
   cannot police them: a handheld throttle that talks straight to the command
   station, by cable or by radio, the command station's own network port, a
-  network bridge's own servers, and anything that can publish to an MQTT
-  broker that carries LocoNet. What comes in that way is seen only afterwards,
-  as an observation. A broker used as a transport needs access rules of its
-  own, and Dispatch-R warns, where it can tell, when one of these paths is
-  open to guests.
+  network bridge's own servers, and anything that can publish to an
+  [MQTT](https://mqtt.org/) broker that carries
+  [LocoNet](https://www.digitrax.com/support/loconet/home/). What comes in
+  that way is seen only afterwards, as an observation. A broker used as a
+  transport needs access rules of its own, and Dispatch-R warns, where it can
+  tell, when one of these paths is open to guests.
 - **A script is one more such path, and that is by design.** A script is
-  ordinary Python, and Python can do whatever the computer lets the program
-  do: open the layout's files, open a command station's port, start other
-  scripts. Dispatch-R does not fence scripts in. It is meant to be built on,
-  beyond what its authors thought of, and that should be easy. What it asks is
-  that someone has said a script may run (below), and the office says in plain
-  words what reach a script has.
+  ordinary [Python](https://www.python.org/), and Python can do whatever the
+  computer lets the program do: open the layout's files, open a command
+  station's port, start other scripts. Dispatch-R does not fence scripts in.
+  It is meant to be built on, beyond what its authors thought of, and that
+  should be easy. What it asks is that someone has said a script may run
+  (below), and the office says in plain words what reach a script has.
 - **An observation is never put to the permission check.** If a member starts
   a train from a handheld throttle, and Dispatch-R would not have allowed that
   person to, the train is moving all the same, and every screen must show it
@@ -348,7 +351,8 @@ other way it is the opposite.
 ## 2. Events tell everyone what happened
 
 - After a change, the layout publishes events. Screens, integrations (MQTT,
-  Home Assistant, AT Protocol) and automations all listen to the same stream.
+  Home Assistant, [AT Protocol](https://atproto.com/)) and automations all
+  listen to the same stream.
 - **A listener hears only what its requester may see.** The same permission
   rules that answer questions decide which events reach whom, so a guest's
   throttle does not receive every change to the inventory.
@@ -700,7 +704,7 @@ in the core; it becomes a module that those modules list as a dependency.
 Crates that are specific to Dispatch-R carry the prefix `dispatchrr-`, so
 they cannot be confused with anyone else's. The existing `dispatchrr-core`
 crate becomes this tiny core. The DCC address type it holds moves out to the
-NMRA basics crate when that crate exists.
+[NMRA](https://www.nmra.org/) basics crate when that crate exists.
 
 Around the core sit two shells, which run the modules. They know nothing
 about trains, cars or track either:
@@ -832,11 +836,12 @@ How a module's data is saved and what it may touch:
 - Anyone can write a module as a crate of their own, publish it, and build a
   Dispatch-R that includes it.
 - **Anything specific to one manufacturer lives in crates of its own:** its
-  protocol crate and its connection module. That covers Digitrax's LocoNet,
-  and would cover NCE or anyone else. Nothing depends on them except their
-  one line in the program's list. If a manufacturer ever objected, taking that
-  line out removes it completely, and everything else builds and runs as
-  before.
+  protocol crate and its connection module. That covers
+  [Digitrax](https://www.digitrax.com/)'s LocoNet, and would cover
+  [NCE](https://www.ncedcc.com/) or anyone else. Nothing depends on them
+  except their one line in the program's list. If a manufacturer ever
+  objected, taking that line out removes it completely, and everything else
+  builds and runs as before.
 - The build proves that regularly: a program with each manufacturer's modules
   left out is built and tested as part of the automatic checks.
 
@@ -885,10 +890,11 @@ rules above are the contract.
 - **A stand-alone crate is pulled in only where it is needed.** The JMRI files
   crate is used by the server shell's storage service and by the modules whose
   data lives in JMRI's files. Each crate that speaks a command station's or a
-  throttle's protocol (DCC-EX, LocoNet, WiThrottle) is used by its own
-  connection or adapter module and never reaches the browser. The NMRA basics
-  crate is different: it holds plain types such as an address, does no
-  encoding for any one system, and is used on both sides.
+  throttle's protocol ([DCC-EX](https://dcc-ex.com/), LocoNet,
+  [WiThrottle](https://withrottle.com/)) is used by its own connection or
+  adapter module and never reaches the browser. The NMRA basics crate is
+  different: it holds plain types such as an address, does no encoding for any
+  one system, and is used on both sides.
 
 ## 7. The public interface
 
@@ -898,13 +904,15 @@ rules above are the contract.
 - **The interface is produced from what the modules declare.** Each request
   and each question comes with its name, the shape of its data, a description
   and the permission it needs. From those descriptions come the interface
-  itself, its documentation, and the assistant interface (MCP). Nothing has to
-  be added a second time for an assistant to reach it, so the assistant
-  interface can never lag behind the screens.
-- **The same reach is there for Home Assistant, Node-RED and scripts.** A Home
-  Assistant automation can manage trains, timetables, schedules and
-  dispatching through the interface. The devices and controls Home Assistant
-  shows are chosen by hand on top of that.
+  itself, its documentation, and the assistant interface
+  ([MCP](https://modelcontextprotocol.io/)). Nothing has to be added a second
+  time for an assistant to reach it, so the assistant interface can never lag
+  behind the screens.
+- **The same reach is there for Home Assistant,
+  [Node-RED](https://nodered.org/) and scripts.** A Home Assistant automation
+  can manage trains, timetables, schedules and dispatching through the
+  interface. The devices and controls Home Assistant shows are chosen by hand
+  on top of that.
 - Reach is not permission. What a program may actually do is set by its token
   (section 9), and the safety rules in section 11 apply to it as to everyone.
 - It is JSON over ordinary HTTP, with a WebSocket for the event stream. JSON
@@ -922,9 +930,10 @@ rules above are the contract.
 
 ## 8. The screens
 
-- The web page is a Rust program compiled to WebAssembly and served, with
-  everything it needs, from the Dispatch-R computer itself. Nothing is fetched
-  from the internet.
+- The web page is a Rust program compiled to
+  [WebAssembly](https://webassembly.org/) and served, with everything it
+  needs, from the Dispatch-R computer itself. Nothing is fetched from the
+  internet.
 - **The Realistic and Friendly looks are two presentations of the same screen
   state and the same requests.** A look never has abilities the other lacks.
 - An early experiment on a real phone settles two things: that a Rust page

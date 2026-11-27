@@ -222,9 +222,10 @@ Two separate settings (record 0001, "Translation, from the first screen";
   cannot tell red from green reads it as easily as anyone.
 - **Text has enough contrast** to read on a phone in a bright room, and to read
   the Realistic paperwork at arm's length.
-- **Every screen meets WCAG 2.2 level AA** (`UI-22`), in both looks. The
-  automated screen check (`tools/screen-check`) enforces as much of this as
-  it can, on every change.
+- **Every screen meets
+  [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) 2.2 level AA**
+  (`UI-22`), in both looks. The automated screen check (`tools/screen-check`)
+  enforces as much of this as it can, on every change.
 - **Every control can be reached and worked from a keyboard,** has a name a
   screen reader can read, and shows clearly when it has focus. Changes a
   person must notice, such as track power going off or an emergency stop,
@@ -239,7 +240,7 @@ Screens use these words, in both looks, with the meaning given here. A
 region's Realistic look may use its own term in its place, through the
 translation files.
 
-| Word | Means | In JMRI |
+| Word | Means | In [JMRI](https://www.jmri.org/) |
 |---|---|---|
 | **Layout** | The model railroad as Dispatch-R knows it: one folder, with its track and hardware | A profile |
 | **Railroad** | A railroad the layout models, with its own name, herald and paperwork. A layout can model several. Region and era belong to each railroad (`UI-21`). | |
@@ -326,5 +327,6 @@ translation files.
   matter to the person are shown, such as how full a place is or "tray 1 of
   2". No label that repeats the control or heading beside it; no paragraph
   explaining the screen; no reassurance that a state is normal.
-- **Name JMRI only where a person needs it,** such as when opening or
-  handing over a folder. A screen shows the railroad, not how it is stored.
+- **Name JMRI only where a person needs it,** such as
+  when opening or handing over a folder. A screen shows the railroad, not how
+  it is stored.

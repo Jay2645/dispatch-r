@@ -14,7 +14,7 @@ out here, and nothing depends on a tool or a note you do not have.
 | [docs/ROADMAP.md](docs/ROADMAP.md) | The order it is being built in, and where each piece stands |
 | [docs/architecture/](docs/architecture/README.md) | Decision records: how it is built, and why |
 | [docs/process/review.md](docs/process/review.md) | How a change is reviewed before it is committed |
-| [docs/reference/](docs/reference/README.md) | Descriptions of what JMRI and the protocols do, which matching code is written from |
+| [docs/reference/](docs/reference/README.md) | Descriptions of what [JMRI](https://www.jmri.org/) and the protocols do, which matching code is written from |
 | `crates/` | The code. One folder per crate. |
 
 Read the vision and the requirements before designing anything a user will
@@ -36,9 +36,9 @@ do not edit the requirements as part of your change.
 
 ## Getting set up
 
-You need a recent stable Rust, installed with [rustup](https://rustup.rs/).
-The file `rust-toolchain.toml` picks the toolchain and the extra components
-by itself.
+You need a recent stable [Rust](https://www.rust-lang.org/), installed with
+[rustup](https://rustup.rs/). The file `rust-toolchain.toml` picks the
+toolchain and the extra components by itself.
 
 ```sh
 cargo build --workspace
@@ -66,8 +66,9 @@ SKIP=review-gate-commit,review-gate-push pre-commit run --all-files
 The two skipped hooks are the review gate (below), which only works where
 AI agents do the work; CI skips them the same way.
 
-If you change a screen, also run the screen check (it needs Python and a
-Chromium-family browser; `tools/screen-check/README.md` says how).
+If you change a screen, also run the screen check (it needs
+[Python](https://www.python.org/) and a [Chromium](https://www.chromium.org/)-family browser;
+`tools/screen-check/README.md` says how).
 
 The automatic checks also keep the code easy to read. Each of these can be run
 on its own from the repository root:
@@ -79,14 +80,17 @@ on its own from the repository root:
   then `pre-commit run ruff-check --all-files` and
   `pre-commit run ruff-format --all-files` (limits and rules in `ruff.toml`,
   including early-exit style, print and security rules) and
-  `vulture tools/ scripts/ --min-confidence 80 --exclude node_modules` (unused code).
+  `vulture tools/ scripts/ --min-confidence 80 --exclude node_modules` (unused code,
+  [vulture](https://github.com/jendrikseipp/vulture)).
 - JavaScript in `tools/`: after `npm ci --prefix tools/screen-check/lint`,
   `npx --prefix tools/screen-check/lint eslint --config tools/screen-check/lint/eslint.config.mjs tools/screen-check/js`
-  and `npx --prefix tools/screen-check/lint prettier --check "tools/screen-check/js/*.js" "tools/screen-check/js/init/*.js" "tools/screen-check/lint/*.mjs"` (formatting).
-- Copy and paste: `npx --prefix tools/screen-check/lint jscpd` fails if any block is duplicated.
-- Node package licenses: `(cd tools/screen-check/lint && npx --no-install licensee --errors-only)`
-  checks them against `tools/screen-check/lint/.licensee.json`.
-- Warnings switched off: in Rust, clippy wants `#[expect(lint, reason = "...")]`
+  and `npx --prefix tools/screen-check/lint prettier --check "tools/screen-check/js/*.js" "tools/screen-check/js/init/*.js" "tools/screen-check/lint/*.mjs"` (formatting)
+  ([ESLint](https://eslint.org/), [Prettier](https://prettier.io/)).
+- Copy and paste: `npx --prefix tools/screen-check/lint jscpd` ([jscpd](https://github.com/kucherenko/jscpd)) fails if any block is duplicated.
+- [Node](https://nodejs.org/) package licenses: `(cd tools/screen-check/lint && npx --no-install licensee --errors-only)`
+  ([licensee](https://github.com/jslicense/licensee.js)) checks them against
+  `tools/screen-check/lint/.licensee.json`.
+- Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) wants `#[expect(lint, reason = "...")]`
   rather than `#[allow]`; `sh scripts/check-suppressions.sh` wants a reason of
   three or more words beside every `# noqa`, after its codes or on the line
   just above; `sh scripts/check-comments.sh` also rejects emoji and decorative
@@ -96,8 +100,8 @@ on its own from the repository root:
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
   `CLAUDE.md`, this file, `CODE-QUALITY.md` or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.
-- Source lint: `npm ci --prefix tools/screen-check/lint` once; the screen check then runs html-validate and stylelint on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
-- The screen check's other outside tools come with the same `npm ci`: Lighthouse, Siteimprove Alfa, odiff, reg-cli and pseudo-localization (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up; Alfa runs `node` from the path).
+- Source lint: `npm ci --prefix tools/screen-check/lint` once; the screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
+- The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli) and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up; Alfa runs `node` from the path).
 - Large and stray files: the commit hooks refuse a file over 100 KB (the few
   allowed ones are listed in `.pre-commit-config.yaml`) and backup files
   (`*.bak`, `*.orig` and the like); `.gitignore` keeps caches out.
@@ -107,12 +111,14 @@ on its own from the repository root:
   finds unused dependencies, and `cargo hack --each-feature --no-dev-deps check --workspace`
   ([cargo-hack](https://github.com/taiki-e/cargo-hack)) builds each feature on its own, so a
   module can be switched off.
-- Words, TOML and links: `typos` (American English; project words in `_typos.toml`),
-  `taplo fmt --check` for TOML formatting, and `git ls-files -z -- '*.md' | xargs -0 lychee --offline --no-progress` for links
+- Words, TOML and links: `typos` ([typos](https://github.com/crate-ci/typos); American English; project words in `_typos.toml`),
+  `taplo fmt --check` ([Taplo](https://taplo.tamasfe.dev/)) for TOML formatting, and `git ls-files -z -- '*.md' | xargs -0 lychee --offline --no-progress`
+  ([lychee](https://lychee.cli.rs/)) for links
   to files in the repository (the nightly run also follows links to other sites).
 - Tests: `cargo nextest run --workspace` ([cargo-nextest](https://nexte.st)) runs the
   tests, and `cargo test --doc --workspace` the doctests, which nextest does not run.
-- Workflow files: `zizmor --offline .github/workflows` and `actionlint` check them for
+- Workflow files: `zizmor --offline .github/workflows` ([zizmor](https://docs.zizmor.sh/)) and
+  `actionlint` ([actionlint](https://github.com/rhysd/actionlint)) check them for
   mistakes and security weaknesses; every action is pinned by commit.
 - The screen check's own tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
 - The check scripts' own tests, each on a throwaway repository: every
@@ -139,15 +145,17 @@ on its own from the repository root:
   `git reset --soft HEAD~1` and commit again, not `git commit --amend`.
   The hooks go through `scripts/run-review-gate.sh`, which runs the gate as
   last committed, not the working copy. A reviewer subagent's closing verdict
-  line is recorded by a Claude Code hook (`.claude/settings.json`), so the
-  gate only makes sense where agents do the work. If the gate cannot run, the
+  line is recorded by a [Claude Code](https://claude.com/product/claude-code)
+  hook (`.claude/settings.json`), so the gate only makes sense where agents do
+  the work. If the gate cannot run, the
   Claude Code hook refuses only commands that mention a commit or a push. After any change
   to the gate or its hooks, try the installed guard before finishing: an
   ordinary command must go through and an unreviewed commit must be refused.
   A change sent in from outside is reviewed
   as a pull request instead, by the owner (step 4 below). Branch
-  protection, Gerrit's review labels and git-appraise all record reviews on a
-  server or in git notes, after a change is committed; none of them can stop
+  protection, [Gerrit](https://www.gerritcodereview.com/)'s review labels and
+  [git-appraise](https://github.com/google/git-appraise) all record reviews on
+  a server or in git notes, after a change is committed; none of them can stop
   an agent from committing an unreviewed tree on its own machine, which is
   the one thing the gate is for.
 - On a pull request: `git diff origin/main... > changes.diff` then
@@ -268,7 +276,8 @@ used to check files we write in JMRI's formats.
 - JMRI's source is under version 2 of the GPL only (with a linking
   exception) and this project is not. So never translate
   JMRI's code line by line, and never copy its structure, comments or text.
-  The same goes for DCC-EX's firmware and any other copyleft project.
+  The same goes for [DCC-EX](https://dcc-ex.com/)'s firmware and any other
+  copyleft project.
 - The way to work, in two separate steps:
   1. Write down what JMRI does, in your own words: a short specification.
      Draw it from JMRI's help pages, its sample files, its file-format
@@ -290,10 +299,10 @@ used to check files we write in JMRI's formats.
   repository:
   `git clone --depth 1 https://github.com/JMRI/JMRI.git`. The areas that
   matter most: `java/src/jmri/jmrix/dccpp` (DCC-EX),
-  `java/src/jmri/jmrix/loconet` (Digitrax), `java/src/jmri/jmrit/operations`
-  (cars, trains, paperwork), `java/src/jmri/jmrit/roster`,
-  `java/src/jmri/jmrit/symbolicprog` (decoder programming),
-  `java/src/jmri/jmrit/dispatcher`, and `xml/decoders`.
+  `java/src/jmri/jmrix/loconet` ([Digitrax](https://www.digitrax.com/)),
+  `java/src/jmri/jmrit/operations` (cars, trains, paperwork),
+  `java/src/jmri/jmrit/roster`, `java/src/jmri/jmrit/symbolicprog` (decoder
+  programming), `java/src/jmri/jmrit/dispatcher`, and `xml/decoders`.
 
 ### Real layouts and real data
 
@@ -324,7 +333,8 @@ used to check files we write in JMRI's formats.
   whatever it lacks in a small helper crate on top.
 - The same goes for whole features. If an existing program does a job better
   than we would, and has a workable interface, connect to it. Visual
-  automation is Node-RED's job, and photos are a photo library's.
+  automation is [Node-RED](https://nodered.org/)'s job, and photos are a photo
+  library's.
 
 ### Crates
 
@@ -335,7 +345,8 @@ used to check files we write in JMRI's formats.
   nothing about Dispatch-R and does no I/O, so that anyone can reuse it. It
   has a plain name with no prefix; check that the name is free before you use
   it. A name never uses another project's trademark as if it were our own
-  brand: no crate, module, file or screen named after JMRI or DecoderPro.
+  brand: no crate, module, file or screen named after JMRI or
+  [DecoderPro](https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml).
   Saying what something works with ("reads and writes JMRI folders") is
   fine.
 - Anything specific to one manufacturer stays in crates of its own. Nothing
@@ -366,6 +377,8 @@ used to check files we write in JMRI's formats.
 - **A note about unfinished work says what the goal is.** Not a to-do that
   names some later stage of a plan, but "Not done yet: reading the roster. It
   is needed before a locomotive can be picked from a list."
+- **Link other projects.** The first time a document names another project,
+  it links to that project's website or its GitHub repository, or both.
 - **No personal details.** No names of people, no e-mail or network addresses,
   no host names or file paths from someone's computer, nothing about anyone's
   home, club or collection. Use made-up examples.
@@ -413,9 +426,10 @@ used to check files we write in JMRI's formats.
    request, or, for work committed directly, in one line of the commit
    message ("Caught by: check-comments"). That line is a note about a tool,
    not a review result.
-   Where an established, maintained checker already does a job (axe for
-   accessibility, clippy and ruff for code), use it rather than writing our
-   own; our own checks cover only what is particular to this project.
+   Where an established, maintained checker already does a job
+   ([axe](https://github.com/dequelabs/axe-core) for accessibility, clippy and
+   [ruff](https://docs.astral.sh/ruff/) for code), use it rather than writing
+   our own; our own checks cover only what is particular to this project.
 4. **Get it reviewed.** The review is done by someone who did not do the work
    and has not been told what to expect. How to do that, and what the reviewer
    looks for, is in [docs/process/review.md](docs/process/review.md). This
@@ -442,9 +456,9 @@ used to check files we write in JMRI's formats.
    files, messages included: no personal details and no private references.
    (`git log -p` over the unpublished commits shows them.) Whoever pushes for
    the owner pushes the main branch only, as a fast-forward, and never forces
-   a push. The repository is mirrored on Tangled, so the same branch is
-   pushed there too. If the automatic checks then fail on what was pushed,
-   fix it with a new commit.
+   a push. The repository is mirrored on [Tangled](https://tangled.org/), so
+   the same branch is pushed there too. If the automatic checks then fail on
+   what was pushed, fix it with a new commit.
 
 When the project's direction changes,
 [docs/requirements.md](docs/requirements.md) and

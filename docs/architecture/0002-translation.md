@@ -5,10 +5,11 @@
 ## The decision
 
 Every word Dispatch-R shows a person comes from text files in the format of
-[Project Fluent](https://projectfluent.org/), read by the `fluent-bundle`
+[Project Fluent](https://projectfluent.org/), read by the [`fluent-bundle`](https://github.com/projectfluent/fluent-rs)
 crate. The files live beside the code of the crate that uses them, are built
 into the program, and are plain text that a translator can edit without
-knowing Rust. In the Realistic look, the railroad's region swaps in its own
+knowing [Rust](https://www.rust-lang.org/). In the Realistic look, the
+railroad's region swaps in its own
 words for railroad terms on top of the person's language. A make-believe language, produced from the
 English text, shows up any words that were written into the code by mistake.
 
@@ -21,8 +22,8 @@ left to this record: the tool, and the layout of the text files.
 The outline asks for whole sentences with marked gaps, plurals and word order
 that differ between languages, one formatting step for numbers and dates,
 language and region as two separate settings, and a make-believe language in
-the automatic checks. Fluent, which Mozilla designed and translates Firefox
-with, covers each of these.
+the automatic checks. Fluent, which Mozilla designed and translates
+[Firefox](https://www.firefox.com/) with, covers each of these.
 
 - **A sentence is one message,** with named gaps (`{ $code }`) and the choices
   a language needs (plural forms, grammatical gender) written inside the
@@ -46,12 +47,14 @@ with, covers each of these.
   one, and the project takes it under `Apache-2.0`. `self_cell` also uses
   `unsafe` inside itself, which the project's rule allows for a dependency.
 - **Translators have tools for it.** Fluent files are plain text, and
-  Mozilla's own translation platform, Pontoon, is built around them.
+  Mozilla's own translation platform,
+  [Pontoon](https://github.com/mozilla/pontoon), is built around them.
 - **It does not tie us to a screen framework.** Dispatch-R's own text lookup
   wraps `fluent-bundle` directly. The screens call that lookup, so a change of
   screen framework leaves every text file and every call as it is.
 
-The alternative most people would expect is GNU gettext. Its messages are keyed
+The alternative most people would expect is
+[GNU gettext](https://www.gnu.org/software/gettext/). Its messages are keyed
 by the English sentence, and its plural support covers numbers only, with no
 equivalent of Fluent's terms, which the region setting relies on.
 
@@ -198,9 +201,10 @@ crates/dispatchrr-web-shell/
   a name in a right-to-left script cannot scramble the sentence around it.
   The screens keep those marks.
 - Text that leaves Dispatch-R or is meant to be copied is produced with the
-  marks turned off: names given to things in Home Assistant, printed
-  paperwork and labels, and anything a person may copy and type back in, such
-  as a label code. A copied label code must match the one typed (INV-6).
+  marks turned off: names given to things in
+  [Home Assistant](https://www.home-assistant.io/), printed paperwork and
+  labels, and anything a person may copy and type back in, such as a label
+  code. A copied label code must match the one typed (INV-6).
 - Wherever a code or a name is typed or pasted in, those two marks are
   removed before it is matched, so text copied from a screen still finds what
   it names.

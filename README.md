@@ -1,10 +1,10 @@
 # Dispatch-R
 
 Dispatch-R is model railroad control and operations software written in
-Rust. It aims to do everything [JMRI](https://www.jmri.org/) does, with an
-interface designed around the railroader: run trains, program decoders,
-control the layout, manage rolling stock and car forwarding, and let friends
-drive from their phones.
+[Rust](https://www.rust-lang.org/). It aims to do everything
+[JMRI](https://www.jmri.org/) does, with an interface designed around the
+railroader: run trains, program decoders, control the layout, manage rolling
+stock and car forwarding, and let friends drive from their phones.
 
 > **Status: early development.** Nothing is usable yet. For running a
 > layout today, [use JMRI](https://www.jmri.org/).
@@ -33,16 +33,17 @@ cargo clippy --workspace --all-targets -- -D warnings
 - No `unsafe` in our own code (`unsafe_code = "forbid"` workspace-wide), apart
   from two narrow exceptions. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
   rule in full.
-- Formatting with `cargo fmt`; CI rejects clippy warnings.
+- Formatting with `cargo fmt`; CI rejects
+  [clippy](https://github.com/rust-lang/rust-clippy) warnings.
 
 ## Contributing
 
 Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md)
 first, and open an issue before writing anything large.
 
-Please don't copy or translate code from JMRI, DCC-EX firmware or other
-copyleft projects. Compatibility with their file formats and protocols
-is welcome; their source code can't be relicensed here.
+Please don't copy or translate code from JMRI, [DCC-EX](https://dcc-ex.com/)
+firmware or other copyleft projects. Compatibility with their file formats and
+protocols is welcome; their source code can't be relicensed here.
 
 ## License
 

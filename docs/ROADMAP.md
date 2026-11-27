@@ -15,11 +15,11 @@ it, and this file changes with it.
 |---|---|
 | Requirements, vision, contribution rules and how work is reviewed | done |
 | Architecture outline ([record 0001](architecture/0001-architecture-outline.md)) | done |
-| Automatic checks: formatting, lints, tests, a browser build of the core, documentation, comment policy, private references, no `unsafe`, dependency licenses, the oldest supported Rust | done |
-| A mirror of the repository on Tangled (PROJ-2) | done |
+| Automatic checks: formatting, lints, tests, a browser build of the core, documentation, comment policy, private references, no `unsafe`, dependency licenses, the oldest supported [Rust](https://www.rust-lang.org/) | done |
+| A mirror of the repository on [Tangled](https://tangled.org/) (PROJ-2) | done |
 | The choice of translation tool ([record 0002](architecture/0002-translation.md)) | done |
 | The look and navigation of the program: jobs and their Friendly names, the task search and one shared search with aliases, the Realistic and Friendly looks as modules for a region and an era, heralds and several railroads on one layout, the words used (UI-15, UI-17 to UI-19, UI-21) | in progress |
-| The screen checker (`tools/screen-check`): layout, accessibility with axe, contrast, wording and speed checks, with long, short and tall text | next |
+| The screen checker (`tools/screen-check`): layout, accessibility with [axe](https://github.com/dequelabs/axe-core), contrast, wording and speed checks, with long, short and tall text | next |
 
 ## Know what you own and where it is
 
@@ -27,7 +27,7 @@ it, and this file changes with it.
 |---|---|
 | Design mockup of the inventory screens, in both looks | in progress |
 | Experiment: a web page written in Rust, loaded on a real phone over a home network with no internet. Is it small and quick enough? (ORD-3) | next |
-| Experiment: does real JMRI accept a layout's folder that Dispatch-R has changed and saved? Tried on a copy. (ORD-3) | next |
+| Experiment: does real [JMRI](https://www.jmri.org/) accept a layout's folder that Dispatch-R has changed and saved? Tried on a copy. (ORD-3) | next |
 | The inventory record: the inventory model, drawn from real JMRI folders | next |
 | **Read-only inventory screen.** Opens a JMRI folder strictly read-only: find an item or set by its label code and the case it is in, pick lists ("all my hoppers"), the next label code, the list of things still to find and label, what is bad-ordered or at a work stage. Changes are still made in JMRI. Ships with an install guide. (ORD-2) | next |
 | Writing to a layout's folder: the storage record, sign-in, the permission check, entry points, and a guide to setting Dispatch-R up on a computer or in a container | later |
@@ -41,9 +41,9 @@ it, and this file changes with it.
 | Piece | Status |
 |---|---|
 | The track record, the safety record and the hardware record | later |
-| The LocoNet license question, sent to Digitrax; any terms Digitrax offers applied to the LocoNet crates (HW-8) | in progress |
+| The [LocoNet](https://www.digitrax.com/support/loconet/home/) license question, sent to [Digitrax](https://www.digitrax.com/); any terms Digitrax offers applied to the LocoNet crates (HW-8) | in progress |
 | Roster, throttle and phone throttle, with the simulated command station | later |
-| LocoNet as the first hardware connection, and the WiThrottle server for existing throttle apps | later |
+| LocoNet as the first hardware connection, and the [WiThrottle](https://withrottle.com/) server for existing throttle apps | later |
 | The public interface opened to other programs, with API tokens (ACC-6, ACC-7) | later |
 
 ## Control the layout and share it
@@ -65,8 +65,8 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| DCC-EX's own protocol as the second hardware connection, and the IoTT Stick's extras | later |
-| Moving a layout that JMRI runs today over to Dispatch-R without losing what Home Assistant knows about it | later |
+| [DCC-EX](https://dcc-ex.com/)'s own protocol as the second hardware connection, and the [IoTT](https://myiott.org/) Stick's extras | later |
+| Moving a layout that JMRI runs today over to Dispatch-R without losing what [Home Assistant](https://www.home-assistant.io/) knows about it | later |
 
 ## Program a locomotive
 
@@ -80,7 +80,7 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Home Assistant and MQTT in both directions | later |
+| Home Assistant and [MQTT](https://mqtt.org/) in both directions | later |
 | The assistant interface (AI-1), with a security review before it is offered | later |
 | Lights that follow the fast clock; accessories of every kind | later |
 
@@ -100,13 +100,13 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Built-in recipes, Node-RED nodes, Python scripts | later |
+| Built-in recipes, [Node-RED](https://nodered.org/) nodes, [Python](https://www.python.org/) scripts | later |
 
 ## Share the hobby
 
 | Piece | Status |
 |---|---|
-| AT Protocol records, operators from afar | later |
+| [AT Protocol](https://atproto.com/) records, operators from afar | later |
 
 ## Alongside, when they are wanted
 

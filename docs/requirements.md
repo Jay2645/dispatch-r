@@ -32,7 +32,8 @@ design and every change is measured against this file.
 - **Layout:** one model railroad, or a collection kept without track: its
   track, if any, and everything that goes with it (the equipment, where it
   is stored, the people). Dispatch-R keeps a layout as one folder, laid out
-  as JMRI lays out a profile, with its own name and its own scale.
+  as [JMRI](https://www.jmri.org/) lays out a profile, with its own name and
+  its own scale.
 - **Railroad:** one of the railroads a layout models, real or made up, with
   its own name, herald, paperwork, region and era. A layout models one
   railroad or several (UI-15).
@@ -53,14 +54,15 @@ design and every change is measured against this file.
   - picking a train to run;
   - "programming a new train", which means setting up a new locomotive's
     decoder;
-  - managing track switches, and talking to command stations such as DCC-EX
-    and Digitrax;
+  - managing track switches, and talking to command stations such as
+    [DCC-EX](https://dcc-ex.com/) and [Digitrax](https://www.digitrax.com/);
   - getting new rolling stock: categorizing it, storing it on or off the
     layout, recording which industries it serves;
   - generating manifests and doing "real" railroading;
   - syncing smart lights to the fast clock;
   - managing accessories;
-  - connecting to Home Assistant and MQTT;
+  - connecting to [Home Assistant](https://www.home-assistant.io/) and
+    [MQTT](https://mqtt.org/);
   - managing signals;
   - acting like a real train dispatcher;
   - automating trains;
@@ -69,10 +71,10 @@ design and every change is measured against this file.
 - **GOAL-4. Lean on what already exists.** This is a standing principle. If
   something already built does a job better than Dispatch-R would, and has a
   workable interface, Dispatch-R connects to it and does not rebuild it.
-  Node-RED for automation is one case; a photo library for photos is another.
-  The same goes for crates: if a published crate already does most of what is
-  wanted, Dispatch-R adopts it, and if need be adds a helper crate of its own
-  on top for the rest.
+  [Node-RED](https://nodered.org/) for automation is one case; a photo library
+  for photos is another. The same goes for crates: if a published crate
+  already does most of what is wanted, Dispatch-R adopts it, and if need be
+  adds a helper crate of its own on top for the rest.
 
 ## 2. Order of work
 
@@ -80,8 +82,8 @@ design and every change is measured against this file.
   operations does not have to come with it.
 - **ORD-2.** The first usable thing is a read-only inventory screen.
 - **ORD-3.** The two riskiest bets are tested early, before much is built on
-  them: that a web page written in Rust works well on a phone, and that real
-  JMRI accepts files Dispatch-R has written.
+  them: that a web page written in [Rust](https://www.rust-lang.org/) works
+  well on a phone, and that real JMRI accepts files Dispatch-R has written.
 - **ORD-4.** After inventory: the basics (roster, throttle, phone throttle,
   turnouts, power), then operations, then decoder programming, then smart
   home, then dispatching with automation.
@@ -310,9 +312,10 @@ design and every change is measured against this file.
   checks compare each look against that shared list. Light and dark are not
   separate modules: every look supplies both, plus high contrast, and the
   checks run each look in each. At least one look always stays switched on.
-- **UI-22.** Every screen, in both looks, meets the Web Content Accessibility
-  Guidelines (WCAG) 2.2 at level AA: it works with a screen reader, a
-  keyboard alone, enlarged text and reduced motion, and its text has enough
+- **UI-22.** Every screen, in both looks, meets the [Web Content Accessibility
+  Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (WCAG) 2.2
+  at level AA: it works with a screen reader, a keyboard alone, enlarged text
+  and reduced motion, and its text has enough
   contrast. The Realistic look is held to the same bar as the Friendly one.
   An automated screen check enforces as much of this as a program can judge,
   on every change. Every look also has a high-contrast setting, chosen in
@@ -370,23 +373,25 @@ design and every change is measured against this file.
 - **ACC-1.** A friend can drive a train from their own phone, or by visiting a
   website.
 - **ACC-2.** Documents say plainly what "phone" means each time: a web page,
-  an existing throttle app such as Engine Driver, or something new. (Section
-  17 records the answer.)
+  an existing throttle app such as
+  [Engine Driver](https://enginedriver.mstevetodd.com/), or something new.
+  (Section 17 records the answer.)
 - **ACC-3.** Dispatch-R may be reachable from the internet. Because of that,
   security is built early, not added late.
 - **ACC-4.** Dispatch-R works properly over HTTPS behind a user's own reverse
   proxy.
 - **ACC-5.** Using Dispatch-R never requires an account with an outside
-  service. Optional extras a user brings, such as an AT Protocol account or an
-  AI assistant, are theirs to choose.
+  service. Optional extras a user brings, such as an
+  [AT Protocol](https://atproto.com/) account or an AI assistant, are theirs
+  to choose.
 - **ACC-6.** Programs connect with classic API tokens: each can be revoked,
   and each has its own set of permissions.
 - **ACC-7.** Worth having, if it works out: a way for the assistant interface
-  (MCP) to authorize API tokens, so that an AI agent can set up other
-  connections by itself, such as connecting Dispatch-R to Home Assistant with
-  no one stepping in.
-- **ACC-8.** The WiThrottle server can run from startup when wanted, as
-  JMRI's can.
+  ([MCP](https://modelcontextprotocol.io/)) to authorize API tokens, so that
+  an AI agent can set up other connections by itself, such as connecting
+  Dispatch-R to Home Assistant with no one stepping in.
+- **ACC-8.** The [WiThrottle](https://withrottle.com/) server can run from
+  startup when wanted, as JMRI's can.
 - **ACC-9.** A password can be typed on the local network, not only over
   HTTPS.
 - **ACC-10.** A guest's throttle drives only the locomotives it is handed,
@@ -469,13 +474,14 @@ design and every change is measured against this file.
   locomotives as well as cars.
 - **INV-16.** "Show me all photos of this locomotive" should work. This is not
   about Dispatch-R managing photos. It is about an integration that works
-  nicely with an outside photo library, such as Immich, which already does
-  that job well (GOAL-4). Where one is connected, an item's photos show with
-  its record, and any of them opens to fill the screen, with a tap to see it
-  at full size. However many photos an item has, its record stays short: it
-  shows a chosen cover photo and the count, and the full set opens as a
-  gallery that loads photos as they come into view and can be swiped through.
-  The photos stay in the photo library; Dispatch-R only links to them.
+  nicely with an outside photo library, such as [Immich](https://immich.app/),
+  which already does that job well (GOAL-4). Where one is connected, an item's
+  photos show with its record, and any of them opens to fill the screen, with
+  a tap to see it at full size. However many photos an item has, its record
+  stays short: it shows a chosen cover photo and the count, and the full set
+  opens as a gallery that loads photos as they come into view and can be
+  swiped through. The photos stay in the photo library; Dispatch-R only links
+  to them.
 - **INV-17.** There is a way to say "I bought this at a show" without placing
   it anywhere yet. That is what intake is (INV-13): the thing is recorded as
   received, with no place and no label code, and waits there until it is
@@ -636,11 +642,14 @@ design and every change is measured against this file.
 
 ## 8. Running trains and hardware
 
-- **HW-1.** DCC-EX and Digitrax (LocoNet) are the first command stations.
-- **HW-2.** Native compatibility with the IoTT Stick is wanted: as a way onto
-  LocoNet over the network, and for its PurpleHat's speed readings.
+- **HW-1.** DCC-EX and Digitrax
+  ([LocoNet](https://www.digitrax.com/support/loconet/home/)) are the first
+  command stations.
+- **HW-2.** Native compatibility with the [IoTT](https://myiott.org/) Stick is
+  wanted: as a way onto LocoNet over the network, and for its [PurpleHat](https://myiott.org/)'s
+  speed readings.
 - **HW-3.** LocoNet over USB is supported as well as over the network,
-  starting with the LocoBuffer-USB.
+  starting with the [LocoBuffer-USB](https://www.rr-cirkits.com/).
 - **HW-4.** The documents acknowledge the ways a train can be reached without
   going through Dispatch-R at all, including a Digitrax throttle talking
   straight to the command station.
@@ -649,8 +658,9 @@ design and every change is measured against this file.
   investigating.
 - **HW-6.** Automatic updates and unattended reboots are allowed, with
   safeguards (section 17).
-- **HW-7.** Dispatch-R runs on Linux (a PC or a Raspberry Pi), on Windows, and
-  as a container. It may well build on a Mac, but it is not tested there.
+- **HW-7.** Dispatch-R runs on Linux (a PC or a
+  [Raspberry Pi](https://www.raspberrypi.com/)), on Windows, and as a
+  container. It may well build on a Mac, but it is not tested there.
 - **HW-8.** LocoNet is written from Digitrax's published LocoNet Personal
   Edition and other public descriptions of the protocol, "LocoNet" is credited
   as Digitrax's registered trademark in the documentation and on the about and
@@ -662,9 +672,10 @@ design and every change is measured against this file.
   on; if Digitrax asks for LocoNet to be withdrawn, only those crates are
   removed (HW-9).
 - **HW-9.** Everything specific to one manufacturer is kept isolated from the
-  rest of the project: Digitrax's, and equally NCE's or anyone else's. If a
-  manufacturer ever sends a cease-and-desist, it takes out that one part and
-  the rest of the project lives on.
+  rest of the project: Digitrax's, and equally
+  [NCE](https://www.ncedcc.com/)'s or anyone else's. If a manufacturer ever
+  sends a cease-and-desist, it takes out that one part and the rest of the
+  project lives on.
 - **HW-10.** An emergency stop is a button that sets the speed of all trains
   to zero. Every screen that can move a train has it, such as a throttle, the
   dispatcher's desk, a local panel, speed matching, running a locomotive and
@@ -773,11 +784,12 @@ design and every change is measured against this file.
   Dispatch-R ships it alongside, or makes running it locally easy.
 - **AUTO-3.** If it can be done, Dispatch-R works with the Node-RED that Home
   Assistant already runs.
-- **AUTO-4.** The IoTT Stick author's LoconetToolbox is prior art worth
-  staying compatible with.
-- **AUTO-5.** A scripting language in the spirit of JMRI's Jython would be
-  good to have, and if possible existing Jython scripts can be read, so that
-  they can be converted.
+- **AUTO-4.** The IoTT Stick author's
+  [LoconetToolbox](https://github.com/tanner87661/LoconetToolbox) is prior art
+  worth staying compatible with.
+- **AUTO-5.** A scripting language in the spirit of JMRI's
+  [Jython](https://www.jython.org/) would be good to have, and if possible
+  existing Jython scripts can be read, so that they can be converted.
 - **AUTO-6.** Timetables are in scope, as part of operations or automation.
 
 ## 13. AI assistant
@@ -823,13 +835,14 @@ design and every change is measured against this file.
 - **ARCH-6.** Dispatch-R is an open book to be built on. It does not limit
   what people can do with it according to what its authors think best practice
   should be. People can extend it, and make things beyond what it made
-  possible, and that should be easy. A script, for one, is ordinary Python
-  with ordinary Python's reach.
+  possible, and that should be easy. A script, for one, is ordinary
+  [Python](https://www.python.org/) with ordinary Python's reach.
 - **ARCH-7.** People can find and install extensions other people have made,
-  in the manner of the Home Assistant Community Store. The catalog is an
-  opt-in online feature, off until someone switches it on. There is no store
-  for the project to run: authors tag their repositories with an agreed topic,
-  on GitHub first and on Tangled once it can search by topic. Dispatch-R
+  in the manner of the [Home Assistant Community Store](https://hacs.xyz/).
+  The catalog is an opt-in online feature, off until someone switches it on.
+  There is no store for the project to run: authors tag their repositories
+  with an agreed topic, on [GitHub](https://github.com/) first and on
+  [Tangled](https://tangled.org/) once it can search by topic. Dispatch-R
   searches those tags, and whoever has the permission to install installs a
   chosen release. The person sees the release's tag, and the exact commit
   behind it is recorded, so an installed extension never changes unless
@@ -840,14 +853,15 @@ design and every change is measured against this file.
   the person installing takes on all the risk: they see one plain warning when
   they install, and an update never installs by itself. Extensions that are
   only files come first (Python scripts, Node-RED flows, translation packs);
-  compiled plugins come last, once plugins can be loaded at all. The
-  rules for plugins and scripts still hold: a script still needs someone's
-  agreement before it runs.
+  compiled plugins come last, once plugins can be loaded at all. The rules for
+  plugins and scripts still hold: a script still needs someone's agreement
+  before it runs.
 - **ARCH-8.** Every design is tried against the largest layouts as well as
-  against a shelf of cars. The largest is taken to be Miniatur Wunderland's
-  size: 13,000 cars, an estimated 5,000 locomotives, 3,752 switches, 1,434
-  signals and 1,321 trains. Tests load a layout of that size and check that
-  it still works.
+  against a shelf of cars. The largest is taken to be
+  [Miniatur Wunderland](https://www.miniatur-wunderland.com/)'s size: 13,000
+  cars, an estimated 5,000 locomotives, 3,752 switches, 1,434 signals and
+  1,321 trains. Tests load a layout of that size and check that it still
+  works.
 
 ## 16. The project in public
 
@@ -918,8 +932,9 @@ change any of them, but nobody reopens one without asking.
 - The phone side is a web page in the phone's browser. There is no Dispatch-R
   phone app and no change to Engine Driver; existing throttle apps simply
   connect.
-- The screens are built with Dioxus, compiled to WebAssembly. Leptos is the
-  fallback. Three pieces are not Rust, each because someone else's rules
+- The screens are built with [Dioxus](https://dioxuslabs.com/), compiled to
+  [WebAssembly](https://webassembly.org/). [Leptos](https://leptos.dev/) is
+  the fallback. Three pieces are not Rust, each because someone else's rules
   require it: the Node-RED node package (JavaScript); the Home Assistant
   integration (Python), which is a real project of its own and needs upkeep as
   Home Assistant changes; and the few lines of JavaScript a browser needs for
