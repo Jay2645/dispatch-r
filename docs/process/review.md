@@ -52,11 +52,17 @@ the yardstick to measure it against, and nothing else.
   they can still object, and their input on the work starts three fresh
   rounds. A finding that would change one of the person's own decisions
   waits for them. More rounds than three never hurt.
-- Several changes can be under review at once. Stage each one on top of the
-  one before it (a separate index file, so its tree is fixed before the
-  earlier one is committed), review each on its own, and commit them in
-  order. Nothing else waits while one change waits for the person; only
-  that change and the ones stacked on it are held.
+- Several changes can be under review at once. Each is the smallest piece
+  that stands on its own, and is committed as soon as it passes. Stage each
+  one on top of the one before it (a separate index file, so its tree is
+  fixed before the earlier one is committed), review each on its own, and
+  commit them in order. When an earlier one lands, rebuild the later ones by
+  replaying their own patch onto the new main (`git cherry-pick`, or
+  `git apply --3way --cached`), never by copying whole files. The gate
+  refuses a rebuilt change that differs from what was reviewed (for example
+  by undoing what landed first), so it is reviewed again against the new
+  main. Nothing else waits while one change waits for the person; only that
+  change and the ones stacked on it are held.
 - The reviewer is a brand-new subagent every time, with read-only tools. Never
   resume or message an earlier reviewer.
 - Paste the brief and add nothing. Do not give the reviewer your notes, a
@@ -86,7 +92,8 @@ changes about to be committed. No description of what was changed.]
 
 **The staged tree:** [the tree's hash, and the command that prints it: `git
 write-tree`, or `GIT_INDEX_FILE=… git write-tree` for a change staged in its
-own index file on top of another]
+own index file on top of another; and the base, the commit or tree the diff
+under review starts from]
 
 **What kind of work it is:** [one line, for example "a decision record on
 storage" or "code: the first reader for JMRI's files"]
@@ -311,16 +318,17 @@ should change, leave it out, and if nothing is left, say so plainly.
 5. **Gate line**, as the last line of your reply, only when the work is a
    staged change you were given the tree of, and you checked at the start
    and at the end that the command given above still prints that same tree:
-   - "Review verdict: nothing needs changing (tree TREE)" when you found
-     nothing at all;
-   - "Review verdict: only minor findings (tree TREE)" when everything you
-     found is minor: those are listed for the owner and do not hold the
-     change;
+   - "Review verdict: nothing needs changing (tree TREE, base BASE)" when
+     you found nothing at all;
+   - "Review verdict: only minor findings (tree TREE, base BASE)" when
+     everything you found is minor: those are listed for the owner and do
+     not hold the change;
    - no gate line at all when any finding matters.
 
    Where the review gate is installed (see CONTRIBUTING.md), a commit is
-   refused unless its exact tree has such a line from a reviewer, so never
-   write one for a tree you did not read in full. When the work changes the
+   refused unless its change, measured from the commit it goes on, matches
+   one that such a line passed, so never write one for a tree you did not
+   read in full. When the work changes the
    gate or its hooks, check that its author tried the installed guard
    afterward (an ordinary command goes through, an unreviewed commit is
    refused) and that every known caller still parses
@@ -337,6 +345,6 @@ written call and the staged tree. It
 reads in full whatever changed since the third round, and checks that the
 call answers every open finding and that nothing else changed; it does not
 judge the rest of the work again. Then it ends with "Review verdict: judgment call recorded (tree
-TREE)". Where the owner approved the change instead, the reviewer is given
+TREE, base BASE)". Where the owner approved the change instead, the reviewer is given
 the owner's own words and checks that they approve exactly this change,
-then ends with "Review verdict: owner approved as it stands (tree TREE)".
+then ends with "Review verdict: owner approved as it stands (tree TREE, base BASE)".

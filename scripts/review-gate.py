@@ -1,17 +1,32 @@
-"""Refuse a commit or push whose contents no reviewer has passed.
+"""Refuse a commit or push whose change no reviewer has passed.
 
 Every change is reviewed before it is committed (CONTRIBUTING.md, "How a
 change gets in"). This script makes that hard to skip by accident. A reviewer
 briefed as docs/process/review.md says ends its report with a line such as
 
-    Review verdict: nothing needs changing (tree <hash>)
+    Review verdict: nothing needs changing (tree <tree>, base <base>)
 
 ("only minor findings", "judgment call recorded" or "owner approved as it
-stands" also pass), where <hash> is the staged tree it reviewed
-(`git write-tree`). When the reviewer stops, a Claude Code hook
+stands" also pass), where <tree> is the staged tree it reviewed
+(`git write-tree`) and <base> the commit or tree the reviewed diff starts
+from (`git diff <base> <tree>`). When the reviewer stops, a Claude Code hook
 (.claude/settings.json) reads that line from the reviewer's own transcript
-and leaves a record. The pre-commit framework's pre-commit and pre-push hooks
-(.pre-commit-config.yaml) then refuse anything whose tree has no record.
+and records a fingerprint of that diff. The pre-commit framework's pre-commit
+and pre-push hooks (.pre-commit-config.yaml) then refuse any commit whose
+change, measured from the commit it goes on, has no record. The commit
+check measures from HEAD, so `git commit --amend` is judged against the
+commit it replaces; to change the last commit, `git reset --soft HEAD~1`
+and commit again.
+
+Why the change and not the tree: changes are stacked and each is committed
+as soon as it passes, so the later ones are rebuilt on the new main. A tree
+alone cannot tell a rebuild that replays its own patch from one that copies
+whole files and so undoes what landed first. The fingerprint is git's own
+`git patch-id --verbatim`, the ID git uses to spot the same change applied
+somewhere else: it leaves out line numbers and blob hashes, and keeps every
+added, removed and context line, whitespace included. So a patch replayed
+where the lines around it are unchanged keeps its record, and any other
+difference (a reverted line, whitespace, a file mode) needs a new review.
 
 A second Claude Code hook, the guard, refuses a tool call that would switch
 those hooks off: `--no-verify` or `-n` on a commit or push; `SKIP=` naming a
@@ -74,17 +89,20 @@ from pathlib import Path
 # The verdicts that let a change through. "Only minor findings" lists them
 # for the owner without holding the change. The last two come after the
 # third round: "judgment call recorded" from a reviewer who checked that the
-# lead's written call answers every open finding for exactly this tree, and
+# lead's written call answers every open finding for exactly this change, and
 # "owner approved as it stands" from a reviewer given the owner's own words.
 VERDICT = re.compile(
     r"^Review verdict: (?:nothing needs changing|only minor findings|judgment call recorded|owner approved as it stands)"
-    r" \(tree ([0-9a-f]{40})\)\s*$",
+    r" \(tree ([0-9a-f]{40}), base ([0-9a-f]{40})\)\s*$",
     re.MULTILINE,
 )
 # The fixed opening sentence of the brief in docs/process/review.md, which
 # marks a subagent as a reviewer.
 BRIEF_OPENING = "You are reviewing work for the Dispatch-R project"
 ZERO = "0" * 40
+# The fingerprint filed for a change with no differences at all, for which
+# `git patch-id` prints nothing.
+EMPTY_CHANGE = "empty"
 
 # What the guard protects: git's hooks, the review records, the setting that
 # moves the hooks somewhere else, and the file that setting can be written to.
@@ -133,16 +151,53 @@ def records_dir(cwd=None):
     return Path(common) / "review-records"
 
 
-def has_record(tree, cwd=None):
-    return (records_dir(cwd) / tree).is_file()
+def record_path(fingerprint, cwd=None):
+    return records_dir(cwd) / f"change-{fingerprint}"
+
+
+def tree_of(name, cwd=None):
+    """The tree a commit or tree name stands for, or "" if it has none."""
+    out = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", f"{name}^{{tree}}"],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return out.stdout.strip() if out.returncode == 0 else ""
+
+
+def empty_tree(cwd=None):
+    out = subprocess.run(
+        ["git", "hash-object", "-t", "tree", "--stdin"], cwd=cwd, input="", capture_output=True, text=True, check=True
+    )
+    return out.stdout.strip()
+
+
+def change_fingerprint(base_tree, tree, cwd=None):
+    """git's patch ID for the change from one tree to another, whitespace and file modes included."""
+    command = ["git", "diff-tree", "-p", "--binary", "--full-index", "--no-renames", "--no-ext-diff", base_tree, tree]
+    diff = subprocess.run(command, cwd=cwd, capture_output=True, check=True).stdout
+    patch_id = subprocess.run(
+        ["git", "patch-id", "--verbatim"], cwd=cwd, input=diff, capture_output=True, check=True
+    ).stdout.split()
+    return patch_id[0].decode() if patch_id else EMPTY_CHANGE
 
 
 def check_commit():
     tree = git("write-tree")
-    if has_record(tree):
+    head = tree_of("HEAD") or empty_tree()
+    if record_path(change_fingerprint(head, tree)).is_file():
         return 0
-    print(f"review-gate: the staged changes (tree {tree}) have not passed review.", file=sys.stderr)
-    print("review-gate: have them reviewed first (docs/process/review.md).", file=sys.stderr)
+    print(f"review-gate: the staged change (tree {tree}) does not match any reviewed change.", file=sys.stderr)
+    print(
+        "review-gate: either it was not reviewed, or it was rebuilt on a newer main and now differs from what was\n"
+        "review-gate: reviewed (for example it undoes something that landed first). Rebuild it by replaying its own\n"
+        "review-gate: patch (`git cherry-pick`, or `git apply --3way --cached`), then have it reviewed against the\n"
+        "review-gate: new main if it still differs (docs/process/review.md). To change the last commit, use\n"
+        "review-gate: `git reset --soft HEAD~1` and commit again rather than `git commit --amend`.",
+        file=sys.stderr,
+    )
     return 1
 
 
@@ -162,8 +217,14 @@ def commits_to_push(environ):
     return git("rev-list", *tips, *exclude, "--not", "--remotes").split()
 
 
+def commit_reviewed(commit):
+    """Whether the change a commit makes to its first parent (or to nothing, for a root commit) has a record."""
+    parent = tree_of(f"{commit}^") or empty_tree()
+    return record_path(change_fingerprint(parent, tree_of(commit))).is_file()
+
+
 def check_push(environ):
-    unreviewed = [c for c in commits_to_push(environ) if not has_record(git("rev-parse", f"{c}^{{tree}}"))]
+    unreviewed = [c for c in commits_to_push(environ) if not commit_reviewed(c)]
     if not unreviewed:
         return 0
     remote = environ.get("PRE_COMMIT_REMOTE_NAME", "the remote")
@@ -232,16 +293,21 @@ def record(event, repo, dry_run=False):
     if BRIEF_OPENING not in first_prompt(entries):
         return 0
     found = VERDICT.findall(last_words(entries))
-    if not found or object_type(found[-1], cwd=repo) != "tree":
+    if not found:
         return 0
-    tree = found[-1]
+    tree, base = found[-1]
+    base_tree = tree_of(base, cwd=repo)
+    if object_type(tree, cwd=repo) != "tree" or not base_tree:
+        return 0
+    fingerprint = change_fingerprint(base_tree, tree, cwd=repo)
+    what = f"the change from {base[:12]} to tree {tree[:12]}"
     if dry_run:
-        print(f"review-gate: would record a passing review of tree {tree[:12]}")
+        print(f"review-gate: would record a passing review of {what}")
         return 0
-    target = records_dir(repo)
-    target.mkdir(exist_ok=True)
-    (target / tree).write_text(json.dumps({"agent": event.get("agent_id"), "transcript": path}) + "\n")
-    print(json.dumps({"systemMessage": f"review-gate: recorded a passing review of tree {tree[:12]}"}))
+    details = {"tree": tree, "base": base, "agent": event.get("agent_id"), "transcript": path}
+    records_dir(repo).mkdir(exist_ok=True)
+    record_path(fingerprint, repo).write_text(json.dumps(details) + "\n")
+    print(json.dumps({"systemMessage": f"review-gate: recorded a passing review of {what}"}))
     return 0
 
 
@@ -422,8 +488,8 @@ def drops_gate_hooks(tool_input):
 def build_parser():
     parser = argparse.ArgumentParser(prog="review-gate", description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("check-commit", help="refuse a staged tree with no passing review")
-    commands.add_parser("check-push", help="refuse pushing a commit whose tree has no passing review")
+    commands.add_parser("check-commit", help="refuse a staged change with no passing review")
+    commands.add_parser("check-push", help="refuse pushing a commit whose change has no passing review")
     record_parser = commands.add_parser("record", help="record a reviewer's passing verdict (SubagentStop hook)")
     record_parser.add_argument("--repo", required=True, help="the repository whose records to write")
     record_parser.add_argument("--dry-run", action="store_true", help="say what would be recorded, write nothing")

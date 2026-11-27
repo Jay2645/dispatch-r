@@ -127,7 +127,7 @@ repos:
       # The review gate (docs/process/review.md). The CI run skips the first
       # two: it holds no review records.
       - id: review-gate-commit
-        name: review gate (staged tree reviewed)
+        name: review gate (staged change reviewed)
         entry: sh -c 'w=$(git -C "$0" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C "$0" show :scripts/run-review-gate.sh) && exec sh -c "$w" "$0/scripts/run-review-gate.sh" "$@"' . check-commit
         language: unsupported
         pass_filenames: false

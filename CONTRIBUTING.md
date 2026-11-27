@@ -131,10 +131,12 @@ on its own from the repository root:
   `SKIP=review-gate-commit,review-gate-push` in your shell so the review
   gate below stays out of your way.
 - Review gate, for AI agents: once installed as above, git refuses a commit
-  whose exact tree no reviewer has passed (`docs/process/review.md`), and a
-  push of any commit not already on a remote that lacks such a pass (this
-  also catches commits made by merge, cherry-pick or rebase, which skip the
-  commit check).
+  whose change no reviewer has passed, measured from the commit it goes on
+  (`docs/process/review.md`), and a push of any commit not already on a
+  remote that lacks such a pass (this also catches commits made by merge,
+  cherry-pick or rebase, which skip the commit check). The commit check
+  measures from HEAD, so to change the last commit use
+  `git reset --soft HEAD~1` and commit again, not `git commit --amend`.
   The hooks go through `scripts/run-review-gate.sh`, which runs the gate as
   last committed, not the working copy. A reviewer subagent's closing verdict
   line is recorded by a Claude Code hook (`.claude/settings.json`), so the

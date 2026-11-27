@@ -21,6 +21,8 @@ WRAPPER = ROOT / "scripts" / "run-review-gate.sh"
 CALLERS_TEST = ROOT / "scripts" / "tests" / "test-review-gate-callers.py"
 BRIEF_SOURCE = ROOT / "docs" / "process" / "review.md"
 ZERO = "0" * 40
+# git's empty tree, the base of a repository's first commit.
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 REFUSED = 1
 # git hands its hooks variables that point at the repository being committed
 # to, some of them absolute (GIT_INDEX_FILE for `git commit -a`). Run from a
@@ -160,9 +162,9 @@ def hook_command(repo, *args):
 
 
 class Repo:
-    """A throwaway git repository with one commit."""
+    """A throwaway git repository, with one commit unless told otherwise."""
 
-    def __init__(self, test):
+    def __init__(self, test, first_commit=True):
         self.folder = Path(tempfile.mkdtemp())
         test.addCleanup(shutil.rmtree, self.folder)
         self.path = self.folder / "repo"
@@ -170,7 +172,8 @@ class Repo:
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "test")
         self.git("config", "user.email", "test@example.invalid")
-        self.commit("first")
+        if first_commit:
+            self.commit("first")
 
     def git(self, *args, env=None):
         result = run(["git", *args], self.path, env=env)
@@ -189,6 +192,12 @@ class Repo:
         self.git("add", "staged.txt")
         return self.git("write-tree")
 
+    def stage(self, name, text):
+        """Writes and stages one file, and returns the staged tree."""
+        (self.path / name).write_text(text)
+        self.git("add", name)
+        return self.git("write-tree")
+
     def write_transcript(self, entries):
         """A subagent transcript beside the repository; a string entry is written as it is."""
         path = self.folder / "transcript.jsonl"
@@ -196,10 +205,22 @@ class Repo:
         path.write_text("\n".join(lines) + "\n")
         return path
 
-    def records(self):
+    def record_files(self):
         common = Path(self.git("rev-parse", "--path-format=absolute", "--git-common-dir"))
         folder = common / "review-records"
-        return sorted(path.name for path in folder.iterdir()) if folder.is_dir() else []
+        return sorted(folder.iterdir()) if folder.is_dir() else []
+
+    def records(self):
+        """The (tree, base) of every recorded review."""
+        return [tuple(json.loads(path.read_text())[key] for key in ("tree", "base")) for path in self.record_files()]
+
+    def review(self, tree, base):
+        """Records a passing review of the change from base to tree, as the reviewer's hook does."""
+        transcript = self.write_transcript([user(brief()), assistant(review(tree, base))])
+        event = json.dumps({"agent_transcript_path": str(transcript)})
+        result = gate("record", "--repo", str(self.path), stdin=event)
+        if result.returncode != 0:
+            raise AssertionError(result.stderr)
 
     def copy_gate(self, wrapper=True):
         """Copies the gate (and the wrapper) into scripts/ and commits them."""
@@ -227,8 +248,8 @@ def assistant(text):
     return {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": text}]}}
 
 
-def review(tree, verdict="nothing needs changing"):
-    return f"Verdict: nothing needs changing\n\nNo findings.\n\nReview verdict: {verdict} (tree {tree})"
+def review(tree, base, verdict="nothing needs changing"):
+    return f"Verdict: nothing needs changing\n\nNo findings.\n\nReview verdict: {verdict} (tree {tree}, base {base})"
 
 
 class IsolationTest(unittest.TestCase):
@@ -310,7 +331,9 @@ class GuardTest(unittest.TestCase):
 class RecordTest(unittest.TestCase):
     def setUp(self):
         self.repo = Repo(self)
+        self.base = self.repo.git("rev-parse", "HEAD")
         self.tree = self.repo.staged_tree()
+        self.passed = [(self.tree, self.base)]
 
     def record(self, entries, *options, key="agent_transcript_path"):
         transcript = self.repo.write_transcript(entries)
@@ -320,35 +343,52 @@ class RecordTest(unittest.TestCase):
         return self.repo.records()
 
     def test_records_a_reviewer_briefed_exactly_as_review_md_prints_it(self):
-        self.assertEqual(self.record([user(brief()), assistant(review(self.tree))]), [self.tree])
+        self.assertEqual(self.record([user(brief()), assistant(review(self.tree, self.base))]), self.passed)
 
     def test_records_every_passing_verdict(self):
         for verdict in PASSING_VERDICTS:
             with self.subTest(verdict=verdict):
                 shutil.rmtree(Path(self.repo.git("rev-parse", "--absolute-git-dir")) / "review-records", True)
-                self.assertEqual(self.record([user(brief()), assistant(review(self.tree, verdict))]), [self.tree])
+                entries = [user(brief()), assistant(review(self.tree, self.base, verdict))]
+                self.assertEqual(self.record(entries), self.passed)
 
     def test_ignores_a_verdict_that_is_not_listed(self):
-        self.assertEqual(self.record([user(brief()), assistant(review(self.tree, "changes needed"))]), [])
+        self.assertEqual(self.record([user(brief()), assistant(review(self.tree, self.base, "changes needed"))]), [])
+
+    def test_ignores_a_verdict_line_with_no_base(self):
+        line = f"Review verdict: nothing needs changing (tree {self.tree})"
+        self.assertEqual(self.record([user(brief()), assistant(line)]), [])
+
+    def test_accepts_a_tree_as_the_base(self):
+        base_tree = self.repo.git("rev-parse", "HEAD^{tree}")
+        self.assertEqual(
+            self.record([user(brief()), assistant(review(self.tree, base_tree))]), [(self.tree, base_tree)]
+        )
+
+    def test_records_an_empty_change(self):
+        self.record([user(brief()), assistant(review(self.tree, self.tree))])
+        self.assertEqual(len(self.repo.record_files()), 1)
 
     def test_ignores_a_verdict_before_the_last_message(self):
-        entries = [user(brief()), assistant(review(self.tree)), assistant("One more thing: a finding.")]
+        entries = [user(brief()), assistant(review(self.tree, self.base)), assistant("One more thing: a finding.")]
         self.assertEqual(self.record(entries), [])
 
     def test_ignores_a_hash_that_is_not_a_tree(self):
-        commit = self.repo.git("rev-parse", "HEAD")
-        self.assertEqual(self.record([user(brief()), assistant(review(commit))]), [])
-        self.assertEqual(self.record([user(brief()), assistant(review("1" * 40))]), [])
+        self.assertEqual(self.record([user(brief()), assistant(review(self.base, self.base))]), [])
+        self.assertEqual(self.record([user(brief()), assistant(review("1" * 40, self.base))]), [])
+
+    def test_ignores_a_base_that_does_not_resolve(self):
+        self.assertEqual(self.record([user(brief()), assistant(review(self.tree, "1" * 40))]), [])
 
     def test_ignores_a_subagent_that_was_not_given_the_brief(self):
-        self.assertEqual(self.record([user("Build the feature."), assistant(review(self.tree))]), [])
+        self.assertEqual(self.record([user("Build the feature."), assistant(review(self.tree, self.base))]), [])
 
     def test_skips_malformed_transcript_lines(self):
-        entries = [user(brief()), "{not json", "[1, 2]", assistant(review(self.tree))]
-        self.assertEqual(self.record(entries), [self.tree])
+        entries = [user(brief()), "{not json", "[1, 2]", assistant(review(self.tree, self.base))]
+        self.assertEqual(self.record(entries), self.passed)
 
     def test_dry_run_says_what_it_would_record_and_writes_nothing(self):
-        transcript = self.repo.write_transcript([user(brief()), assistant(review(self.tree))])
+        transcript = self.repo.write_transcript([user(brief()), assistant(review(self.tree, self.base))])
         event = json.dumps({"agent_transcript_path": str(transcript)})
         result = gate("record", "--dry-run", "--repo", str(self.repo.path), stdin=event)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -356,7 +396,18 @@ class RecordTest(unittest.TestCase):
         self.assertEqual(self.repo.records(), [])
 
     def test_reads_only_the_subagent_transcript(self):
-        self.assertEqual(self.record([user(brief()), assistant(review(self.tree))], key="transcript_path"), [])
+        entries = [user(brief()), assistant(review(self.tree, self.base))]
+        self.assertEqual(self.record(entries, key="transcript_path"), [])
+
+
+# A file long enough that a change at one end leaves the context lines of a
+# change at the other end alone (git shows three lines of context).
+LINES = [f"line {number}" for number in range(1, 31)]
+
+
+def text(changes):
+    """LINES with some lines replaced, by line number."""
+    return "".join(changes.get(number, line) + "\n" for number, line in enumerate(LINES, start=1))
 
 
 class CheckCommitTest(unittest.TestCase):
@@ -365,9 +416,19 @@ class CheckCommitTest(unittest.TestCase):
         self.tree = self.repo.staged_tree()
 
     def record_review(self):
-        transcript = self.repo.write_transcript([user(brief()), assistant(review(self.tree))])
-        event = json.dumps({"agent_transcript_path": str(transcript)})
-        gate("record", "--repo", str(self.repo.path), stdin=event)
+        self.repo.review(self.tree, self.repo.git("rev-parse", "HEAD"))
+
+    def check_commit(self):
+        return gate("check-commit", cwd=self.repo.path).returncode
+
+    def stacked(self):
+        """A main with LINES in list.txt, and a change to its line 25 reviewed on that main."""
+        self.repo.git("reset", "-q", "--hard")
+        self.repo.stage("list.txt", text({}))
+        self.repo.git("commit", "-q", "-m", "list")
+        base = self.repo.git("rev-parse", "HEAD")
+        self.repo.review(self.repo.stage("list.txt", text({25: "changed"})), base)
+        self.repo.git("reset", "-q", "--hard")
 
     def test_refuses_an_unreviewed_tree(self):
         result = gate("check-commit", cwd=self.repo.path)
@@ -377,6 +438,66 @@ class CheckCommitTest(unittest.TestCase):
     def test_passes_a_reviewed_tree(self):
         self.record_review()
         self.assertEqual(gate("check-commit", cwd=self.repo.path).returncode, 0)
+
+    def test_passes_a_reviewed_change_committed_where_it_was_reviewed(self):
+        self.stacked()
+        self.repo.stage("list.txt", text({25: "changed"}))
+        self.assertEqual(self.check_commit(), 0)
+
+    def test_an_amend_is_measured_from_head_and_the_refusal_names_the_way_round(self):
+        self.stacked()
+        self.repo.stage("list.txt", text({25: "changed"}))
+        self.repo.git("commit", "-q", "-m", "change")
+        # What the hook sees during `git commit --amend` with only a new message.
+        result = gate("check-commit", cwd=self.repo.path)
+        self.assertEqual(result.returncode, REFUSED)
+        self.assertIn("git reset --soft HEAD~1", result.stderr)
+
+    def test_passes_the_same_change_replayed_on_a_newer_main(self):
+        self.stacked()
+        self.repo.stage("list.txt", text({2: "landed first"}))
+        self.repo.git("commit", "-q", "-m", "landed first")
+        self.repo.stage("list.txt", text({2: "landed first", 25: "changed"}))
+        self.assertEqual(self.check_commit(), 0)
+
+    def test_passes_the_same_change_after_main_changed_another_file(self):
+        self.stacked()
+        self.repo.commit("other")
+        self.repo.stage("list.txt", text({25: "changed"}))
+        self.assertEqual(self.check_commit(), 0)
+
+    def test_refuses_a_rebuild_that_undoes_what_landed_first(self):
+        self.stacked()
+        self.repo.stage("list.txt", text({2: "landed first"}))
+        self.repo.git("commit", "-q", "-m", "landed first")
+        # The whole file as the change had it, copied over the newer main.
+        self.repo.stage("list.txt", text({25: "changed"}))
+        result = gate("check-commit", cwd=self.repo.path)
+        self.assertEqual(result.returncode, REFUSED)
+        self.assertIn("does not match any reviewed change", result.stderr)
+
+    def test_refuses_a_change_that_differs_only_in_whitespace(self):
+        self.stacked()
+        self.repo.stage("list.txt", text({25: "changed "}))
+        self.assertEqual(self.check_commit(), REFUSED)
+
+    def test_a_change_of_file_mode_is_part_of_the_change(self):
+        self.stacked()
+        self.repo.stage("list.txt", text({25: "changed"}))
+        self.repo.git("update-index", "--chmod=+x", "list.txt")
+        self.assertEqual(self.check_commit(), REFUSED)
+        self.repo.review(self.repo.git("write-tree"), self.repo.git("rev-parse", "HEAD"))
+        self.assertEqual(self.check_commit(), 0)
+        self.repo.git("update-index", "--chmod=-x", "list.txt")
+        self.assertEqual(self.check_commit(), 0)
+        self.assertEqual(len(self.repo.record_files()), 2)
+
+    def test_checks_the_first_commit_against_the_empty_tree(self):
+        repo = Repo(self, first_commit=False)
+        tree = repo.stage("first.txt", "first")
+        self.assertEqual(gate("check-commit", cwd=repo.path).returncode, REFUSED)
+        repo.review(tree, EMPTY_TREE)
+        self.assertEqual(gate("check-commit", cwd=repo.path).returncode, 0)
 
     def test_a_worktree_shares_the_records(self):
         self.record_review()
@@ -404,10 +525,11 @@ class CheckPushTest(unittest.TestCase):
     def check_push(self, **refs):
         return gate("check-push", cwd=self.repo.path, env=self.push_env(**refs))
 
-    def record_tree_of(self, commit):
-        folder = Path(self.repo.git("rev-parse", "--absolute-git-dir")) / "review-records"
-        folder.mkdir(exist_ok=True)
-        (folder / self.repo.git("rev-parse", f"{commit}^{{tree}}")).write_text("{}\n")
+    def record_change_of(self, commit):
+        """Records a passing review of the change a commit makes to its first parent."""
+        has_parent = run(["git", "rev-parse", "--verify", "--quiet", f"{commit}^"], self.repo.path).returncode == 0
+        base = self.repo.git("rev-parse", f"{commit}^") if has_parent else EMPTY_TREE
+        self.repo.review(self.repo.git("rev-parse", f"{commit}^{{tree}}"), base)
 
     def test_refuses_an_unreviewed_commit(self):
         result = self.check_push(PRE_COMMIT_FROM_REF=ZERO, PRE_COMMIT_TO_REF=self.head)
@@ -415,10 +537,18 @@ class CheckPushTest(unittest.TestCase):
         self.assertIn("second", result.stderr)
 
     def test_passes_reviewed_commits(self):
-        self.record_tree_of("HEAD~1")
-        self.record_tree_of("HEAD")
+        self.record_change_of("HEAD~1")
+        self.record_change_of("HEAD")
         result = self.check_push(PRE_COMMIT_FROM_REF=ZERO, PRE_COMMIT_TO_REF=self.head)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_refuses_a_commit_whose_tree_was_reviewed_as_a_different_change(self):
+        self.record_change_of("HEAD~1")
+        # The same tree, reviewed as a change from the empty tree instead of from its parent.
+        self.repo.review(self.repo.git("rev-parse", "HEAD^{tree}"), EMPTY_TREE)
+        result = self.check_push(PRE_COMMIT_FROM_REF=ZERO, PRE_COMMIT_TO_REF=self.head)
+        self.assertEqual(result.returncode, REFUSED)
+        self.assertIn("second", result.stderr)
 
     def test_passes_commits_already_on_another_remote(self):
         other = self.repo.folder / "other.git"
@@ -429,7 +559,7 @@ class CheckPushTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_checks_only_commits_after_the_remote_tip(self):
-        self.record_tree_of("HEAD")
+        self.record_change_of("HEAD")
         first = self.repo.git("rev-parse", "HEAD~1")
         result = self.check_push(PRE_COMMIT_FROM_REF=first, PRE_COMMIT_TO_REF=self.head)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -442,8 +572,8 @@ class CheckPushTest(unittest.TestCase):
 
     def test_checks_every_local_branch_not_only_the_first_ref(self):
         # pre-commit names only the first ref of a push with new commits.
-        self.record_tree_of("HEAD~1")
-        self.record_tree_of("HEAD")
+        self.record_change_of("HEAD~1")
+        self.record_change_of("HEAD")
         self.repo.git("checkout", "-q", "-b", "feature")
         self.repo.commit("unreviewed")
         self.repo.git("checkout", "-q", "main")
@@ -469,7 +599,7 @@ class CheckPushTest(unittest.TestCase):
         self.repo.commit("unreviewed")
         self.repo.git("checkout", "-q", "main")
         for commit in ("HEAD~2", "HEAD~1", "HEAD"):
-            self.record_tree_of(commit)
+            self.record_change_of(commit)
         run(["pre-commit", "install", "--hook-type", "pre-push"], self.repo.path, env=env)
         result = run(["git", "push", "origin", "main", "feature"], self.repo.path, env=env)
         self.assertNotEqual(result.returncode, 0, result.stdout)
