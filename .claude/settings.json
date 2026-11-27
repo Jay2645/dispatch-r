@@ -14,5 +14,28 @@
       "Bash(git log:*)",
       "Bash(git show:*)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'w=$(git -C \"$0\" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C \"$0\" show :scripts/run-review-gate.sh) && exec sh -c \"$w\" \"$0/scripts/run-review-gate.sh\" \"$@\"' \"$CLAUDE_PROJECT_DIR\" guard || true"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'w=$(git -C \"$0\" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C \"$0\" show :scripts/run-review-gate.sh) && exec sh -c \"$w\" \"$0/scripts/run-review-gate.sh\" \"$@\"' \"$CLAUDE_PROJECT_DIR\" record --repo \"$CLAUDE_PROJECT_DIR\" || true"
+          }
+        ]
+      }
+    ]
   }
 }

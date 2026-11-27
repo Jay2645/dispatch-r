@@ -1,0 +1,17 @@
+# Command lines that run the review gate from outside this repository, such
+# as a guard set up for every Claude Code session on a computer. The
+# repository's own callers (.claude/settings.json, .pre-commit-config.yaml)
+# are read from those files directly. scripts/tests/test-review-gate-callers.py
+# checks that every line here runs the gate in the one form that takes the
+# committed scripts/run-review-gate.sh (see its opening comment), and that its
+# arguments still parse, so an option cannot be removed while something still
+# uses it. Add a line when you set up such a caller, and remove it when the
+# caller goes. The repository's folder is an example; only the form and the
+# arguments after it are checked.
+
+# A guard for every session, which judges only commands that name the
+# repository.
+sh -c 'w=$(git -C "$0" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C "$0" show :scripts/run-review-gate.sh) && exec sh -c "$w" "$0/scripts/run-review-gate.sh" "$@"' /path/to/dispatch-r guard --only-mentioning dispatch-r || true
+
+# The recording hook in a user's own Claude Code settings.
+sh -c 'w=$(git -C "$0" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C "$0" show :scripts/run-review-gate.sh) && exec sh -c "$w" "$0/scripts/run-review-gate.sh" "$@"' /path/to/dispatch-r record --repo /path/to/dispatch-r || true
