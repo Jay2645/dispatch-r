@@ -1,7 +1,7 @@
 #!/bin/sh
-# Checks the comments in Rust source against the parts of the comment policy
-# that a program can judge. The policy is in CONTRIBUTING.md, under
-# "Comments". This looks for:
+# Checks the comments in Rust, Python and JavaScript source against the parts
+# of the comment policy that a program can judge. The policy is in
+# CODE-QUALITY.md, under "Comments". This looks for:
 #
 #   - banners and dividers;
 #   - a running commentary of steps ("Step 1:", "Now we ...");
@@ -10,17 +10,30 @@
 #   - code that has been commented out;
 #   - a to-do with nothing after it, whether or not it carries a name in
 #     brackets;
-#   - an ordinary comment that runs on for more than MAX_LINES lines.
+#   - an ordinary comment that runs on for more than MAX_LINES lines;
+#   - an emoji or decorative symbol (box drawing, arrows, sparkles) in a
+#     comment in a Rust, Python or JavaScript file.
 #
-# Only line comments are looked at, which is what Rust code uses. The check
-# cannot tell whether a comment says anything useful, or whether it is still
-# true. The review before each commit judges that. Missing doc comments
-# are caught separately, by the compiler's `missing_docs` warning.
+# Only line comments are read. Everything but the emoji check reads the
+# "//" comments in Rust files (doc comments too, except for the length
+# limit); the emoji check also reads "//" comments in JavaScript and "#"
+# comments in Python, and skips what is inside a string on the same line. A
+# string that runs over several lines is not followed. The check cannot tell
+# whether a comment says anything useful, or whether it is still true. The
+# review before each commit judges that. Missing doc comments are caught
+# separately, by the compiler's `missing_docs` warning.
+#
+# Why our own: clippy, ruff and ESLint check code, not what a comment says,
+# and none of them has a rule for banners, running commentary or change
+# stories. ruff's ERA001 and clippy find some commented-out code, but not in
+# the forms below.
 #
 # The patterns are deliberately narrow, so a hit is nearly always real. If one
-# is not, reword the comment. Run it from the repository root:
+# is not, reword the comment. The emoji check needs GNU grep with -P. Run it
+# from the repository root, with no arguments for every tracked file, or with
+# the files to read:
 #
-#     sh scripts/check-comments.sh
+#     sh scripts/check-comments.sh [file ...]
 #
 # It prints every offending line with the reason, and exits with status 1 if
 # there is one.
@@ -39,7 +52,32 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     exit 2
 fi
 
-files=$( { git -c core.quotePath=off ls-files '*.rs'; git -c core.quotePath=off ls-files --others --exclude-standard '*.rs'; } | sort -u)
+if ! echo x | LC_ALL=C.UTF-8 grep -qP '\x{2190}|x' 2>/dev/null; then
+    echo "check-comments: the emoji check needs grep -P (GNU grep built with PCRE); install it and run this again" >&2
+    exit 2
+fi
+
+if [ $# -eq 0 ]; then
+    all_files=$(git -c core.quotePath=off ls-files '*.rs' '*.py' '*.js' '*.mjs')
+else
+    all_files=$(printf '%s\n' "$@" | grep -E '\.(rs|py|js|mjs)$')
+fi
+files=$(printf '%s\n' "$all_files" | grep -E '\.rs$')
+
+# Decorative characters: emoji and pictographs, dingbats and sparkles,
+# arrows and box drawing. Plain ASCII punctuation is fine.
+symbol='[\x{2190}-\x{21FF}\x{2500}-\x{257F}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{1F000}-\x{1FAFF}]'
+# Whole string literals, so a comment marker inside one is passed over.
+double='"(?:[^"\\]|\\.)*"'
+single="'(?:[^'\\\\]|\\\\.)*'"
+rust_char="'(?:[^'\\\\]|\\\\.)'"
+# shellcheck disable=SC2016 # the backticks are JavaScript's, not the shell's
+template='`(?:[^`\\]|\\.)*`'
+# From the start of the line, code and whole strings, then the comment marker
+# and a symbol after it. A lone "'" in Rust is a lifetime.
+python_comment="^(?:[^\"'#]|$double|$single)*+#.*$symbol"
+rust_comment="^(?:[^\"'/]|/(?!/)|$double|$rust_char|')*+//.*$symbol"
+js_comment="^(?:[^\"'\`/]|/(?!/)|$double|$single|$template)*+//.*$symbol"
 
 # Reports every line of every file that matches the pattern, under a label.
 scan() {
@@ -70,6 +108,17 @@ found=$(
     scan "a to-do must say what is missing and why it matters" \
         '//.*(TODO|FIXME|XXX|HACK)(\([^)]*\))?[[:space:]]*:?[[:space:]]*$'
 
+    for file in $all_files; do
+        [ -f "$file" ] || continue
+        case $file in
+        *.py) comment=$python_comment ;;
+        *.rs) comment=$rust_comment ;;
+        *) comment=$js_comment ;;
+        esac
+        LC_ALL=C.UTF-8 grep -nP -- "$comment" "$file" \
+            | sed "s|^|$file:|; s|\$|   <- emoji or decorative symbol in a comment; use plain words|"
+    done
+
     for file in $files; do
         [ -f "$file" ] || continue
         awk -v max="$MAX_LINES" -v file="$file" '
@@ -89,7 +138,7 @@ IFS=$old_ifs
 if [ -n "$found" ]; then
     printf '%s\n' "$found" | sort -u
     echo >&2
-    echo "check-comments: the comments above break the comment policy in CONTRIBUTING.md." >&2
+    echo "check-comments: the comments above break the comment policy in CODE-QUALITY.md." >&2
     exit 1
 fi
 exit 0
