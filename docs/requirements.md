@@ -1179,9 +1179,10 @@ design and every change is measured against this file.
 
 - **PROJ-1.** The repository is set up so that AI coding agents can work in
   it, and equally so that people can.
-- **PROJ-2.** The repository is mirrored to Tangled, sooner rather than later.
-- **PROJ-3.** The README ends with a clear statement that the project is
-  LLM-assisted. There are contribution rules.
+- **PROJ-2.** The repository is mirrored to Tangled: every push to GitHub goes
+  to Tangled too.
+- **PROJ-3.** The README says plainly that the project is made with heavy
+  help from AI coding tools, and points to the contribution rules.
 - **PROJ-4.** [VISION.md](VISION.md) reflects everything that has been agreed
   and is kept up to date.
 - **PROJ-5. Nothing personal is committed.** Anything committed is scrubbed of
@@ -1221,10 +1222,6 @@ design and every change is measured against this file.
 - **PROJ-8. Written for people.** Everything committed assumes that every LLM
   disappeared tomorrow and people had to carry the work on. There are clear
   instructions for humans to do things.
-- **PROJ-9. Publishing is in the owner's hands.** The owner publishes the
-  work, or lets an AI coding agent push it for them. An agent pushes only work
-  that has been through its review rounds and has passed every check, in
-  commits clear of personal details and private references.
 - **PROJ-10. Say what is done, not what is not.** The documents describe what
   the project does. They do not record things it is not doing, unless a reader
   would otherwise be left wondering why.
