@@ -4,14 +4,14 @@
 
 ## The decision
 
-1. **A label code belongs to an item or a set, never to its case.** The code
+1. **A label code belongs to an item or a set, never to its box.** The code
    is kept in the item's or set's record, and a label that carries a code
    shows that one. Whether to use label codes at all, for the whole layout or
    for some places, and what a label shows, is the person's choice; using no
    labels at all is a complete, supported way of working. Whether a model
    itself carries a label is its owner's choice. A storage container (a tote,
-   a storage box, a drawer, a carry box) may carry a container code, in a
-   scheme of its own.
+   a tub, a drawer, a carry case) may carry a container code, in a scheme of
+   its own.
 2. **A layout is one folder, and it may model several railroads.** The folder
    is laid out as [JMRI](https://www.jmri.org/) lays out a profile. Each
    railroad the layout models has its own name, herald, paperwork, region and
@@ -33,11 +33,11 @@ and INV-42; HW-8; JMRI-6 and section 17).
 
 ### Why
 
-A case is packaging, and models move between cases: many cases look alike,
-and a model put back in the wrong one is still the same model (INV-36). What a
-person looks for is the item, so its code stays with it, whichever case it is
-in. A code that belonged to the case would turn a model in a swapped case into
-a different model.
+A box is packaging (N scale calls it a jewel case), and models move between
+boxes: many boxes look alike, and a model put back in the wrong one is still
+the same model (INV-36). What a person looks for is the item, so its code stays
+with it, whichever box it is in. A code that belonged to the box would turn a
+model in a swapped box into a different model.
 
 ### How it works
 
@@ -46,21 +46,21 @@ a different model.
   kept and pointed out, INV-44). It is kept in that item's or set's record. It
   is what a person reads, types and searches by. The permanent ID works behind
   the scenes, as 0001 says.
-- **A case may carry a label.** A code on a case's label is the code of the
-  item or set it belongs to. A set and its case share the set's code, and an
+- **A box may carry a label.** A code on a box's label is the code of the
+  item or set it belongs to. A set and its box share the set's code, and an
   item in a set may carry an item number after it, as in `12345-0042-1`.
-- **A case is a place in the tree of places,** with its own permanent ID.
-  It sits inside a container or on a shelf, and a model in its case is at
-  that place. A model out of its case (in the go bag, on the layout, in the
-  shop) has its own place, and its case stays where it is (INV-36). A model
-  sitting in another case is still the same model, and the case is marked as
-  mismatched until the two are swapped back.
-- **Scanning a case's label and then a place moves the case** (INV-33). The
+- **A box is a place in the tree of places,** with its own permanent ID. It
+  sits inside a container or on a shelf, and a model in its box is at that
+  place. A model out of its box (in the go bag, on the layout, in the shop)
+  has its own place, and its box stays where it is (INV-36). A model sitting
+  in another box is still the same model, and the box is marked as mismatched
+  until the two are swapped back.
+- **Scanning a box's label and then a place moves the box** (INV-33). The
   models move with it only if they are recorded as in it. If a model is
   recorded elsewhere, the scan asks whether the model moved too.
-- **A case never gets a code of its own.** A storage container (a tote, a
-  storage box, a drawer, a carry box) may: a container code, in a scheme
-  apart from item codes (for example, letters where items use numbers).
+- **A box never gets a code of its own.** A storage container (a tote, a
+  tub, a drawer, a carry case) may: a container code, in a scheme apart from
+  item codes (for example, letters where items use numbers).
 - **The next code offered is one past the highest in use** in the same
   scheme, anywhere in the layout, counting any that have been set aside for a
   device working offline. A lower one that happens to be unused is not handed
@@ -83,7 +83,7 @@ railroad a person is looking at: its name, its herald, its paperwork, and the
 region and era its Realistic screens follow. Others belong to the whole
 layout: the folder, the IDs, the collection and where it is kept, the
 scale, the people. Label codes run across the whole layout, because the
-railroads it models share the same cases and shelves (INV-10).
+railroads it models share the same boxes and shelves (INV-10).
 
 ### How it works
 

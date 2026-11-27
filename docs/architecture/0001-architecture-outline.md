@@ -473,7 +473,7 @@ other way it is the opposite.
 ### Identity: one ID, one format, everywhere
 
 - **Every thing Dispatch-R knows about has a permanent ID of its own:** each
-  locomotive, car, place, case, storage container, person, train, route,
+  locomotive, car, place, box, storage container, person, train, route,
   piece of track, each entry in a thing's history (a bad order, a repair),
   and the layout itself.
 - **There is exactly one ID per thing.** The same ID is used in the extras, in
@@ -596,7 +596,7 @@ other way it is the opposite.
   ID. Recording a new locomotive is one change across both, saved together as
   section 1 describes.
 - **Places.** One tree of any depth: a room, a shelf, a drawer, a tote, a
-  storage box, a case; or a yard and its tracks. A case is a place like any
+  tub, a box; or a yard and its tracks. A box is a place like any
   other ([0003](0003-label-codes-layouts-and-licenses.md)). JMRI has two levels
   (location, track). Deeper levels are kept in the extras. An item need not
   have a place or a label code. One that has just been acquired can be recorded
