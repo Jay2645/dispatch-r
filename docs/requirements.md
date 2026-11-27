@@ -6,8 +6,9 @@ design and every change is measured against this file.
 ## How this file is kept
 
 - **It states the current position only.** When the owner changes or adds
-  something, this file and [VISION.md](VISION.md) are updated together. The
-  text carries no dates, no "previously" and no mention of reviews.
+  something, this file and [VISION.md](VISION.md) are updated together, so
+  that VISION.md reflects everything agreed. The text carries no dates, no
+  "previously" and no mention of reviews.
 - **The owner sees every change to this file,** old line and new, so that a
   misheard requirement is caught by the one person who can catch it.
 - **Each requirement has an ID** such as `INV-3`. IDs are never renumbered or
@@ -1177,14 +1178,10 @@ design and every change is measured against this file.
 
 ## 16. The project in public
 
-- **PROJ-1.** The repository is set up so that AI coding agents can work in
-  it, and equally so that people can.
 - **PROJ-2.** The repository is mirrored to Tangled: every push to GitHub goes
   to Tangled too.
 - **PROJ-3.** The README says plainly that the project is made with heavy
   help from AI coding tools, and points to the contribution rules.
-- **PROJ-4.** [VISION.md](VISION.md) reflects everything that has been agreed
-  and is kept up to date.
 - **PROJ-5. Nothing personal is committed.** Anything committed is scrubbed of
   personal details, and no committed file refers to the owner by name. Anyone
   should be able to fork the project and work with it. Three things identify
@@ -1220,8 +1217,7 @@ design and every change is measured against this file.
   forks the project can pick the work up. Reviewers check this, and an
   automatic check helps.
 - **PROJ-8. Written for people.** Everything committed assumes that every LLM
-  disappeared tomorrow and people had to carry the work on. There are clear
-  instructions for humans to do things.
+  disappeared tomorrow and people had to carry the work on.
 - **PROJ-10. Say what is done, not what is not.** The documents describe what
   the project does. They do not record things it is not doing, unless a reader
   would otherwise be left wondering why.
