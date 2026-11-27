@@ -924,7 +924,10 @@ design and every change is measured against this file.
 - **PROJ-11.** There is a comment policy. Comments are as detailed as the code
   needs and no more, so the project does not fill up with comments that say
   nothing. As much of the policy as a program can judge is checked
-  automatically.
+  automatically. Once a crate is big enough to compare, the automatic checks
+  fail it when it has far more comments than comparable crates of its kind.
+  That count never fails a crate for having too few comments, and only the
+  owner adds an exception to it.
 
 ## 17. Design decisions already made
 
