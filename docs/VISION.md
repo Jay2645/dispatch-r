@@ -54,8 +54,9 @@ when the direction changes, they change with it.
 6. **Works offline and owns its data.** It needs no cloud account and no
    internet, at home or at a show, and every online feature is an opt-in
    extra.
-7. **Safe by default.** There is an emergency stop on every throttle, and one
-   set of permissions covers every way of moving a train through Dispatch-R,
+7. **Safe by default.** There is an emergency stop on every screen that can
+   move a train, and one set of permissions covers every way of moving a train
+   through Dispatch-R,
    so that nothing moves a train without having been given the permission to.
    "Safety", below, says where that protection ends.
 8. **Hardware plugs in.** DCC-EX and Digitrax LocoNet first, behind one common
@@ -236,9 +237,11 @@ earlier if wanted.
 
 ## Safety
 
-- Emergency stop is on every throttle that works through Dispatch-R, and on
-  the dispatcher's desk: one button that sets the speed of every train to
-  zero. A throttle app's own emergency-stop button does the same. A handheld
+- Emergency stop is on every screen that can move a train through
+  Dispatch-R, such as a throttle, the dispatcher's desk, a local panel, speed
+  matching or sending an automated train: one button that sets the speed of
+  every train to zero. A throttle app's own emergency-stop button does the
+  same. A handheld
   throttle that talks straight to the command station does whatever that
   command station makes of its stop button. Everything is told that it
   happened, and an automation that was driving a train has to ask for that

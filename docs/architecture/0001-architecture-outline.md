@@ -164,14 +164,15 @@ Three standing rules sit behind all of them:
   permissions for every way of moving a train" true in the code and not just
   on paper. The exception is stopping. A request whose only effect is to stop
   a train or bring its speed to zero is never refused for lack of permission
-  to move trains. Anyone who holds a throttle can make one, however limited
-  that throttle is or has become (a guest whose time has run out still holds
-  it), and so can whoever is dispatching. It still has to come in the way
-  every request does: through sign-in, an invite, a token, an adapter or an
-  open throttle protocol. Who else may stop a train, such as a requester with
-  no throttle at all, is for the safety record. An emergency stop, the stop
-  when a controller drops off and the stop after a crash are never held up by
-  anything (section 11). Section 6 says how the build helps hold the line.
+  to move trains. Anyone whose permissions open a screen that can move a train
+  (HW-10) can make one, and so can anyone who holds a throttle, however
+  limited that throttle is or has become (a guest whose time has run out still
+  holds it). It still has to come in the way every request does: through
+  sign-in, an invite, a token, an adapter or an open throttle protocol. Who
+  else may stop a train, such as a requester with no throttle at all, is for
+  the safety record. An emergency stop, the stop when a controller drops off
+  and the stop after a crash are never held up by anything (section 11).
+  Section 6 says how the build helps hold the line.
 - **Some paths to the track do not pass through Dispatch-R at all,** and it
   cannot police them: a handheld throttle that talks straight to the command
   station, by cable or by radio, the command station's own network port, a
@@ -726,8 +727,8 @@ about trains, cars or track either:
   inside. So it knows one thing about a layout and no more: that what is on it
   can be stopped;
 - **the web shell:** navigation by job, the office, the look switch, language,
-  and the emergency stop control, which throttle screens and the dispatcher's
-  desk place and no other screen does.
+  and the emergency stop control, which every screen that can move a train
+  places and no other screen does.
 
 ### Modules build on one another
 
@@ -1156,15 +1157,16 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 ## 11. Safety, as the structure provides it
 
 - **Emergency stop is one button that sets the speed of every train to zero.**
-  It is on every throttle and on the dispatcher's desk. Anyone who has a
-  throttle can press it, however limited that throttle is, and so can whoever
-  is dispatching. Dispatch-R makes the same stop itself when it has to stop
-  its own trains (below). A throttle app's own emergency-stop button, arriving
-  over an open protocol, is carried out as this stop, though the protocol
-  itself asks only for that app's trains to stop. A handheld throttle that
-  talks straight to the command station is outside Dispatch-R, and its stop
-  button does whatever the command station makes of it. Track power stays as
-  it was, wherever the command station allows (section 6).
+  It is on every screen that can move a train (HW-10). Anyone whose
+  permissions open such a screen can press it, and so can anyone holding a
+  throttle, however limited that throttle is. Dispatch-R makes the same stop
+  itself when it has to stop its own trains (below). A throttle app's own
+  emergency-stop button, arriving over an open protocol, is carried out as
+  this stop, though the protocol itself asks only for that app's trains to
+  stop. A handheld throttle that talks straight to the command station is
+  outside Dispatch-R, and its stop button does whatever the command station
+  makes of it. Track power stays as it was, wherever the command station
+  allows (section 6).
 - **It does not wait in the line.** Like any request it comes in through one
   of the ways in (section 9); what it skips is the line. The same permission
   rules are applied to it in the server shell, from what the shell already
@@ -1417,7 +1419,7 @@ depends on it.
 | **The token record.** API tokens, and the permissions given to automations and scripts | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot. How LocoNet is written, licensed and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
 | **The interface record.** The public interface as other programs see it: how requests, answers and conflicts are carried, the event stream and catching up after a gap, and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
-| **The safety record.** Permissions and safety rules for trains and track power, including who may stop a train besides those who hold a throttle or are dispatching, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, what is done when a hardware connection is lost or comes back while trains it carries are being driven, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT | The first code that moves a train |
+| **The safety record.** Permissions and safety rules for trains and track power, including who may stop a train besides those whose permissions open a screen that can move a train or who hold a throttle, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, what is done when a hardware connection is lost or comes back while trains it carries are being driven, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
 | **The dispatching record.** Route reservation, signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |

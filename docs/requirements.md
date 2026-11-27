@@ -596,8 +596,11 @@ design and every change is measured against this file.
   rest of the project: Digitrax's, and equally NCE's or anyone else's. If a
   manufacturer ever sends a cease-and-desist, it takes out that one part and
   the rest of the project lives on.
-- **HW-10.** An emergency stop is a button on a throttle that sets the speed
-  of all trains to zero. The dispatcher's desk has the button too. It raises
+- **HW-10.** An emergency stop is a button that sets the speed of all trains
+  to zero. Every screen that can move a train has it, such as a throttle,
+  the dispatcher's desk, a local panel, speed matching, running a locomotive
+  and sending an automated train. On the dispatcher's desk it is easy to
+  find, while most of the space serves the dispatcher's job. It raises
   an event, and it ends the hold that programs have on their locomotives: an
   automation cannot simply carry on afterwards with its next speed change, it
   has to ask for the locomotive again. It gets one only once the stop has been
@@ -945,13 +948,12 @@ change any of them, but nobody reopens one without asking.
   permission.
 - Switching track power on needs the same permission as moving trains, because
   a command station can start trains again when it powers up.
-- Stopping is never refused for lack of permission to move trains. Anyone who
-  has a throttle, however limited, or who is dispatching can stop a train and
-  can make the emergency stop.
-- Emergency stop is on every throttle that works through Dispatch-R (HW-10):
-  its own throttle pages, and a throttle app's own emergency-stop button,
-  which is carried out as the same stop of every train. The dispatcher's desk
-  has it as well.
+- Stopping is never refused for lack of permission to move trains. Anyone whose
+  permissions open a screen that can move a train, or who holds a throttle
+  however limited, can stop a train and can make the emergency stop.
+- Emergency stop is on every screen that can move a train through
+  Dispatch-R (HW-10), and a throttle app's own emergency-stop button is
+  carried out as the same stop of every train.
 - A person's controller whose connection goes away, such as a phone that drops
   off the network, has its trains stopped. Whether that stops only those
   trains or every train is a setting. It starts at only those trains, because

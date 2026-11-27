@@ -159,11 +159,13 @@ Two separate settings (record 0001, "Translation, from the first screen";
 - Where it is, it is a bar pinned to the bottom of the screen across the
   content, at every size, drawn in that look's style (a key on the Friendly
   throttle, a button on the control stand or the dispatcher's panel): always
-  visible, always in the same place, never behind a menu or a scroll, and
-  larger than any other control. On a phone, where the bar of jobs runs
-  along the bottom edge, the stop sits directly above that bar, so the
-  navigation stays at the edge where it is on every other screen. It never
-  covers another control: the page leaves room for it.
+  visible, always in the same place, never behind a menu or a scroll. On the
+  dispatcher's desk it is easy to find without being the largest, and most of
+  the space serves the dispatcher's job (`HW-10`); everywhere else it is
+  larger than any other control. On a phone, where the bar of jobs runs along
+  the bottom edge, the stop sits directly above that bar, so the navigation
+  stays at the edge where it is on every other screen. It never covers another
+  control: the page leaves room for it.
 - It is never disabled and never asks "are you sure?".
 - **Clearing it** is offered, and accepted, only for people and programs with
   the permission to clear it (`HW-10`); a guest's throttle shows the stop but
