@@ -3,8 +3,8 @@
 #
 #     pre-commit run --all-files
 #
-# and have git run them before every commit and push with
-# (default_install_hook_types below names both):
+# and have git run them before every commit and push, and clean up old backups
+# after every commit, with (default_install_hook_types below names all three):
 #
 #     pre-commit install
 #
@@ -13,7 +13,7 @@
 # clippy, the screen check) run in the automatic checks only.
 
 minimum_pre_commit_version: "4.4.0"
-default_install_hook_types: [pre-commit, pre-push]
+default_install_hook_types: [pre-commit, pre-push, post-commit]
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -42,6 +42,14 @@ repos:
 
   - repo: local
     hooks:
+      # Editor and merge leftovers never go in: the copy to keep is made
+      # outside the repository (scripts/clean-backups.sh says where).
+      - id: no-backup-files
+        name: no backup files
+        entry: backup files do not belong in the repository; move them out
+        language: fail
+        files: (\.bak|\.bak-[^/]*|\.orig|\.rs\.bk|~)$|^backups/
+
       - id: cargo-fmt
         name: cargo fmt
         entry: cargo fmt --all --check
@@ -95,6 +103,18 @@ repos:
         language: unsupported
         pass_filenames: false
         files: ^scripts/
+
+      # After each commit, removes old backups from beside the repository once
+      # the work they protect is committed and pushed. It never fails.
+      - id: clean-backups
+        name: clean up old backups
+        entry: sh scripts/clean-backups.sh --hook
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [post-commit]
+        # Show its one line even though it always passes.
+        verbose: true
 
       # The review gate (docs/process/review.md). The CI run skips the first
       # two: it holds no review records.

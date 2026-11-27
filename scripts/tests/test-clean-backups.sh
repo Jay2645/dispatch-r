@@ -1,0 +1,141 @@
+#!/bin/sh
+# Tests scripts/clean-backups.sh on a throwaway repository with a remote and a
+# backups folder beside it holding one old and one recent backup. The clock is
+# moved forward with a stand-in "date", since a file's change time cannot be
+# set back. An old backup must survive:
+#
+#   - a backed-up file overwritten and not committed;
+#   - a commit on a side branch, older than the backup, that is on no remote;
+#   - the same commit after a push the remote rejected;
+#   - a commit older than the backup made on a detached HEAD.
+#
+# An old file lying loose in the backups folder, not in a backup's own folder,
+# is reported and never removed.
+#
+# With a clean tree and every older commit pushed, a newer unpushed commit
+# does not hold it back: the old backup goes and the recent one stays. A plain
+# run only lists; --hook, as the post-commit hook runs it, removes, prints one
+# line and always exits 0. Without GNU find it stops and says so. Run it from
+# the repository root:
+#
+#     sh scripts/tests/test-clean-backups.sh
+
+set -u
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
+
+script="$(pwd)/scripts/clean-backups.sh"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+failures=0
+
+git init -q --bare "$work/remote.git"
+git init -q -b main "$work/project"
+cd "$work/project" || exit 2
+git config user.name test
+git config user.email test@example.invalid
+echo one >file.txt
+git add file.txt
+git commit -q -m one
+git remote add origin "$work/remote.git"
+git push -q origin main
+
+backups="$work/project-backups"
+mkdir -p "$backups/old"
+cp file.txt "$backups/old/file.txt"
+echo loose >"$backups/loose.txt"
+sleep 2
+cutoff=$(date +%s)
+sleep 1
+mkdir -p "$backups/recent"
+cp file.txt "$backups/recent/file.txt"
+sleep 1
+
+# A "date" that reports the cutoff plus 14 days, so "old" is past it and
+# "recent" is not.
+mkdir "$work/bin"
+real_date=$(command -v date)
+cat >"$work/bin/date" <<SH
+#!/bin/sh
+if [ "\$*" = "+%s" ]; then echo $((cutoff + 14 * 86400)); exit 0; fi
+exec "$real_date" "\$@"
+SH
+chmod +x "$work/bin/date"
+
+run() {
+    PATH="$work/bin:$PATH" sh "$script" "$@" 2>&1
+}
+
+fail() {
+    echo "FAIL: $*"
+    failures=$((failures + 1))
+}
+
+# The hook must exit 0, say one line, and leave the old backup.
+hook_keeps() {
+    case_name=$1
+    said=$(run --hook) || fail "$case_name: the hook did not exit 0: $said"
+    [ "$(printf '%s\n' "$said" | wc -l)" -eq 1 ] || fail "$case_name: the hook said more than one line: $said"
+    [ -d "$backups/old" ] || fail "$case_name: the old backup was removed"
+}
+
+said=$(run)
+case $said in *"$backups/loose.txt: not in a folder; never removed"*) ;; *) fail "a dry run does not report the loose file: $said" ;; esac
+case $said in *"$backups/old"*) ;; *) fail "a dry run does not name the old backup: $said" ;; esac
+case $said in *"$backups/recent"*) fail "a dry run names the recent backup: $said" ;; esac
+[ -d "$backups/old" ] || fail "a dry run removed the old backup"
+
+echo overwritten >file.txt
+hook_keeps "a backed-up file overwritten and not committed"
+run --delete >/dev/null
+[ -d "$backups/old" ] || fail "--delete removed a backup beside an uncommitted change"
+git checkout -q file.txt
+
+git checkout -q -b side
+echo side >side.txt
+git add side.txt
+GIT_COMMITTER_DATE="@$((cutoff - 3600)) +0000" git commit -q -m side
+git checkout -q main
+hook_keeps "an older commit on a side branch, on no remote"
+
+printf '#!/bin/sh\nexit 1\n' >"$work/remote.git/hooks/pre-receive"
+chmod +x "$work/remote.git/hooks/pre-receive"
+git push -q origin side 2>/dev/null && fail "the remote took a push it should have rejected"
+hook_keeps "a push the remote rejected"
+rm "$work/remote.git/hooks/pre-receive"
+git push -q origin side
+
+git checkout -q --detach
+echo detached >>file.txt
+GIT_COMMITTER_DATE="@$((cutoff - 3600)) +0000" git commit -q -am detached
+hook_keeps "an older commit on a detached HEAD"
+git checkout -q main
+
+echo newer >>file.txt
+git commit -q -am newer
+said=$(run --hook) || fail "the hook did not exit 0: $said"
+[ -d "$backups/old" ] && fail "a newer unpushed commit held back the old backup: $said"
+[ -d "$backups/recent" ] || fail "the recent backup was removed"
+[ "$(printf '%s\n' "$said" | wc -l)" -eq 1 ] || fail "the hook said more than one line: $said"
+case $said in *"loose files left alone: 1"*) ;; *) fail "the hook did not mention the loose file: $said" ;; esac
+[ -f "$backups/loose.txt" ] || fail "the loose file was removed"
+
+said=$(run)
+case $said in *"nothing to remove"*) ;; *) fail "a dry run with nothing to remove did not say so: $said" ;; esac
+
+# A find without -printf, as on macOS: it must stop and say so.
+mkdir "$work/bsd"
+cat >"$work/bsd/find" <<'SH'
+#!/bin/sh
+for arg in "$@"; do
+    [ "$arg" = -printf ] && { echo "find: -printf: unknown primary" >&2; exit 1; }
+done
+exec /usr/bin/find "$@"
+SH
+chmod +x "$work/bsd/find"
+said=$(PATH="$work/bsd:$PATH" sh "$script" --delete 2>&1)
+status=$?
+case $said in *"GNU find"*) ;; *) fail "without GNU find it did not say so: $said" ;; esac
+[ "$status" -eq 2 ] || fail "without GNU find it exited $status, not 2"
+
+[ "$failures" -eq 0 ] || exit 1
+echo "test-clean-backups: ok"

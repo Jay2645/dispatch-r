@@ -33,3 +33,12 @@ docs/handoffs/
 # Python caches
 __pycache__/
 *.pyc
+
+# Backup copies and merge leftovers. Copies worth keeping go outside the
+# repository (scripts/clean-backups.sh says where); the no-backup-files hook in
+# .pre-commit-config.yaml refuses these even when forced in with git add -f.
+*.bak
+*.bak-*
+*.orig
+*~
+/backups/
