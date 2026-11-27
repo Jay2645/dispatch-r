@@ -27,9 +27,13 @@ Friendly look each job also goes by a plain name (`UI-18`).
 | **The office** | Settings | Setting Dispatch-R up: the layout and its railroads, people and permissions, connections, integrations, modules, the region |
 
 - **Jobs are told apart by what you do in them,** in a few plain words that no
-  other job's description shares, and are grouped under "Run trains",
-  "Plan and build" and "Behind the scenes". The dispatcher can hand someone a
-  local panel for one place, which covers what a tower operator would do.
+  other job's description shares, and are grouped under "Run trains", "Plan
+  and build" and "Behind the scenes". The dispatcher can hand someone a local
+  panel for one place, which covers what a tower operator would do. A throttle
+  can be attached to the desk or a local panel, on the same screen as the
+  switches, for an operator who works the switches with one hand and holds a
+  throttle in the other. It can be shown or hidden, closed, or handed to
+  someone else (`UI-26`).
 - **The home screen** opens with "What do you want to do?": typing a task
   finds it and says where it lives. Below that it offers the jobs, and above
   them the few things the person does most often, as plain actions: "Find
@@ -162,13 +166,13 @@ Two separate settings (record 0001, "Translation, from the first screen";
   visible, always in the same place, never behind a menu or a scroll. On the
   dispatcher's desk and on a local panel it is easy to find without being the
   largest, and may be a thin bar along the bottom edge, so most of the space
-  serves the job (`HW-10`). With a throttle open on the same screen, the stop
-  there is the largest control, as on a throttle; its size never changes while
-  it is being touched. Everywhere else it is larger than any other control. On
-  a phone, where the bar of jobs runs along the bottom edge, the stop sits
-  directly above that bar, so the navigation stays at the edge where it is on
-  every other screen. It never covers another control: the page leaves room
-  for it.
+  serves the job (`HW-10`). While a throttle is attached to that screen, even
+  hidden, the stop there is the largest control, as on a throttle; its size
+  never changes while it is being touched. Everywhere else it is larger than
+  any other control. On a phone, where the bar of jobs runs along the bottom
+  edge, the stop sits directly above that bar, so the navigation stays at the
+  edge where it is on every other screen. It never covers another control: the
+  page leaves room for it.
 - It is never disabled and never asks "are you sure?".
 - **Clearing it** is offered, and accepted, only for people and programs with
   the permission to clear it (`HW-10`); a guest's throttle shows the stop but

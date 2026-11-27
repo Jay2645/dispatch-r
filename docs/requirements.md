@@ -343,22 +343,27 @@ design and every change is measured against this file.
 - **UI-26.** A throttle takes a locomotive by searching the roster (road,
   number or name), from the person's recent and own locomotives, or by typing
   any address, on the roster or not (HW-11 still applies). Each locomotive
-  offered shows its picture, model, address and state: free, on this
-  throttle, in the shop (with its bad order or work stage), or held on
-  another throttle. One in the shop can still be taken, to test it. One held
-  on another of Dispatch-R's throttles (a throttle page or a throttle app)
-  can be taken over by the dispatcher or stolen from that throttle, and
-  whoever held it is told; the locomotive keeps the speed and direction it
-  had and answers the new throttle from then on, and nothing else on the
-  old throttle changes. One held on a handheld throttle of the command
-  station stays with it. One a program holds is shown as such and cannot be
-  taken; the automation is stopped first by someone allowed to.
-  Where a layout has several command stations, each locomotive is driven
-  through exactly one, which the computer's connection settings give or the
-  person picks; a command is never sent to every station. These states
-  belong to the address on its command station, whichever roster entry or
-  typed address reaches it. A locomotive in a consist is shown as part of
-  it and is taken only with its whole consist.
+  offered shows its picture, model, address and state: free, on this throttle,
+  in the shop (with its bad order or work stage), or held on another throttle.
+  One in the shop can still be taken, to test it. One held on another of
+  Dispatch-R's throttles (a throttle page or a throttle app) can be taken over
+  by the dispatcher or stolen from that throttle, and whoever held it is told;
+  the locomotive keeps the speed and direction it had and answers the new
+  throttle from then on, and nothing else on the old throttle changes. One
+  held on a handheld throttle of the command station stays with it. One a
+  program holds is shown as such and cannot be taken; the automation is
+  stopped first by someone allowed to. A throttle can also be handed to
+  someone else with its locomotives. It goes only to someone whose permissions
+  let them drive those locomotives (a guest's throttle takes only what ACC-10
+  allows), and only once they accept it on a screen or throttle they have
+  open; until then it stays with the giver. The locomotives keep their speed
+  and direction within the new holder's limits, so one above a speed cap slows
+  to it, and both people are told. Where a layout has several command
+  stations, each locomotive is driven through exactly one, which the
+  computer's connection settings give or the person picks; a command is never
+  sent to every station. These states belong to the address on its command
+  station, whichever roster entry or typed address reaches it. A locomotive in
+  a consist is shown as part of it and is taken only with its whole consist.
 
 ## 6. Phones, browsers and reach
 
@@ -666,17 +671,18 @@ design and every change is measured against this file.
   sending an automated train. On a throttle it is the largest control, and so
   it is on every other such screen except the dispatcher's desk and a local
   panel. There it is easy to find, while most of the space serves the job,
-  unless a throttle is open on the same screen; then it is the largest control
-  there too. It raises an event, and it ends the hold that programs have on
-  their locomotives: an automation cannot simply carry on afterwards with its
-  next speed change, it has to ask for the locomotive again. It gets one only
-  once the stop has been cleared. Clearing is a deliberate act, by a person or
-  a program that has been given the permission to clear it: a script that
-  stopped everything because it detected a derailment can clear the stop once
-  the derailment is dealt with, and an engineer can clear it with a spoken
-  command. The stop does nothing else. In particular it leaves track power as
-  it was, wherever the command station allows, and a person at a throttle can
-  still drive.
+  unless a throttle is attached to that screen (either can have one beside its
+  switches, shown or hidden, until it is closed or handed to someone else);
+  then it is the largest control there too. It raises an event, and it ends
+  the hold that programs have on their locomotives: an automation cannot
+  simply carry on afterwards with its next speed change, it has to ask for the
+  locomotive again. It gets one only once the stop has been cleared. Clearing
+  is a deliberate act, by a person or a program that has been given the
+  permission to clear it: a script that stopped everything because it detected
+  a derailment can clear the stop once the derailment is dealt with, and an
+  engineer can clear it with a spoken command. The stop does nothing else. In
+  particular it leaves track power as it was, wherever the command station
+  allows, and a person at a throttle can still drive.
 - **HW-11.** A long address of 0 is refused in ordinary use, because a zero is
   nearly always a missing number. It can still be set on purpose, from an
   advanced setting.
