@@ -103,7 +103,7 @@ later.
 
 | Job | What you do there | The Realistic look |
 |---|---|---|
-| **Engineer** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is a handheld throttle like the ones railroaders already use. It is a throttle, not a 3D train simulator. |
+| **The cab** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is a handheld throttle like the ones railroaders already use. It is a throttle, not a 3D train simulator. |
 | **Conductor** | Work the train: its paperwork, its switch list, reporting in | To be designed after looking at how real conductors work |
 | **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. It is the model case for the realistic screens. A dispatcher can also hand someone a local panel for one place, as an interlocking tower would have. |
 | **Yardmaster** | Sort cars and make up trains | Yard lists and track boards |
@@ -121,7 +121,7 @@ In the order it is being built:
 
 | | Goal | Notes |
 |---|---|---|
-| 1 | **Know what you own and where it is** | Every locomotive and car has a place: on the layout, a shelf, a labeled case, a bag packed for a show. Find it by its label code, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
+| 1 | **Know what you own and where it is** | Every locomotive and car has a place: on the layout, a shelf, a labeled box, a bag packed for a show. Find it by its label code, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
 | 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle, on PC and phone. |
 | 3 | **Control the layout and share it** | Switches, sensors, lights and simple routes, and a code you can hand a friend so that they can drive. |
 | 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal or fuel along the way. |
@@ -139,12 +139,12 @@ earlier if wanted.
 
 ## Inventory tracks the physical thing
 
-- **Places nest:** room, shelf, tote or storage box, case. A model in its case
-  is wherever the case is; a model out of its case has its own place, and its
-  case stays where it is. A place can say how much it holds, so Dispatch-R can
+- **Places nest:** room, shelf, tote or tub, box. A model in its box is
+  wherever the box is; a model out of its box has its own place, and its box
+  stays where it is. A place can say how much it holds, so Dispatch-R can
   suggest where a new car fits, and can have a short name for tight spaces
   such as an arrivals board.
-- **A short label code names each item or set; the label on its case shows
+- **A short label code names each item or set; the label on its box shows
   it.** You write it on a removable label; you can always type it. Printed QR
   labels are an optional shortcut. Nothing has to be stuck to a model or its
   original packaging, so resale value is safe.
