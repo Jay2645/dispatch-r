@@ -46,8 +46,7 @@ Why a gate of our own: GitHub's branch protection, Gerrit's review labels and
 git-appraise all record a review on a server or in git notes, after the change
 has been committed and sent. None of them can stop an agent from committing an
 unreviewed tree on its own machine, which is the one thing this gate is for. A
-person's change is reviewed through a pull request, with branch protection on
-main, instead.
+change sent in from outside is reviewed as a pull request instead.
 
 Why the guard is a hook and not Claude Code's own `permissions.deny` rules:
 a Bash rule matches a command by its prefix, and the ways to skip a hook do
