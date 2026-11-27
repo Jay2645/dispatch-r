@@ -1046,6 +1046,9 @@ change any of them, but nobody reopens one without asking.
   permission.
 - Switching track power on needs the same permission as moving trains, because
   a command station can start trains again when it powers up.
+- Starting the fast clock, changing its speed, date or time, or switching its
+  module on, while trains run by it, needs that permission too, because
+  trains on the timetable may set off (UI-20).
 - Stopping is never refused for lack of permission to move trains. Anyone whose
   permissions open a screen that can move a train, or who holds a throttle
   however limited, can stop a train and can make the emergency stop.
@@ -1084,7 +1087,8 @@ change any of them, but nobody reopens one without asking.
   restart while it is driving any train (by the operating system, a container
   or a person), and Dispatch-R coming back from a crash to find it had been
   driving trains. If it is driving nothing, it stops nothing. After any
-  restart it never turns track power on or resumes a train by itself (HW-6).
+  restart it never turns track power on or resumes a train by itself, and the
+  fast clock comes back stopped (HW-6, UI-20).
 
 **Where Dispatch-R parts ways with JMRI**
 

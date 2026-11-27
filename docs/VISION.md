@@ -259,7 +259,9 @@ earlier if wanted.
 - **Moving trains is a permission, and nothing has it until you give it:** to
   a person, a guest, a program or an automation.
 - **Switching track power on needs that same permission,** because a command
-  station can start trains again when it powers up.
+  station can start trains again when it powers up. So does starting the fast
+  clock, changing its speed or time, or switching it on while trains run by
+  it, because trains on the timetable may set off.
 - A person's controller that drops off, such as a phone leaving Wi-Fi, has its
   trains stopped. A setting makes that a stop of every train, and for a remote
   operator, who is not in the room to say where their train stopped, that is
@@ -274,7 +276,7 @@ earlier if wanted.
   the operating system, a container or a person), and Dispatch-R coming back
   from a crash. If it was driving nothing, it does nothing.
 - After a restart Dispatch-R never turns track power back on or resumes a
-  train by itself.
+  train by itself, and the fast clock comes back stopped.
 - **What Dispatch-R cannot police:** anything that reaches the track without
   going through it. A handheld throttle that talks straight to the command
   station, the command station's own network port, an IoTT Stick's own
