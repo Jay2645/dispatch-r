@@ -160,6 +160,9 @@ the goal is.
   read it.
 - Something that will have to be undone later.
 - A fun detail (UI-24) taken out when nothing requires it.
+- In a Realistic screen, an object that is real but would not be found where
+  it is drawn, or beside what is around it (a metal plate bolted to a
+  corkboard): ask "would these go together in real life?"
 - A thing a person could not do from the instructions given, or that can only
   be done by an AI agent.
 - A review status, or an account of what changed and why, written into the
