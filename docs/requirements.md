@@ -685,11 +685,14 @@ design and every change is measured against this file.
   while most of the space serves the job, unless a throttle is attached to
   that screen (either can have one beside its switches, shown or hidden, until
   it is closed or handed to someone else); then it is the largest control
-  there too. It raises an event, and it ends the hold that programs have on
-  their locomotives: an automation cannot simply carry on afterwards with its
-  next speed change, it has to ask for the locomotive again. It gets one only
-  once the stop has been cleared. Clearing is a deliberate act, by a person or
-  a program that has been given the permission to clear it: a script that
+  there too. Any other screen whose top bar can switch track power on shows a
+  compact stop key beside the power switch whenever track power is on or its
+  state is unknown, and anyone who may switch track power on can press it. The
+  stop raises an event, and it ends the hold that programs have on their
+  locomotives: an automation cannot simply carry on afterwards with its next
+  speed change, it has to ask for the locomotive again. It gets one only once
+  the stop has been cleared. Clearing is a deliberate act, by a person or a
+  program that has been given the permission to clear it: a script that
   stopped everything because it detected a derailment can clear the stop once
   the derailment is dealt with, and an engineer can clear it with a spoken
   command. The stop does nothing else. In particular it leaves track power as
