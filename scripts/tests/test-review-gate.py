@@ -26,7 +26,9 @@ REFUSED = 1
 # to, some of them absolute (GIT_INDEX_FILE for `git commit -a`). Run from a
 # hook, a throwaway repository's git calls would inherit them and write to
 # the outer repository.
-OUTER_GIT_VARIABLES = ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR")
+# What the outer run sets that must not leak into the throwaway repositories: git's own
+# variables, and pre-commit's SKIP, which CI sets to skip the gate hooks these tests run.
+OUTER_GIT_VARIABLES = ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR", "SKIP")
 PASSING_VERDICTS = (
     "nothing needs changing",
     "only minor findings",
@@ -124,7 +126,7 @@ def guard_event(tool_input, tool="Bash", cwd="/work"):
 
 
 def isolated(env=None):
-    """The environment (this process's by default) without the outer repository's git variables."""
+    """The environment (this process's by default) without the outer run's git variables and SKIP."""
     return {key: value for key, value in (env or os.environ).items() if key not in OUTER_GIT_VARIABLES}
 
 

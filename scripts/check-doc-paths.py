@@ -48,7 +48,12 @@ FILE_ENDINGS = (".md", ".toml", ".sh", ".py", ".rs", ".yml", ".yaml", ".json", "
 # Paths inside a clone of another project (JMRI), not this repository.
 OTHER_PROJECTS = ("java/", "xml/")
 # Named on purpose but never committed: each person's private notes.
-NOT_COMMITTED = ("*.local.md",)
+NOT_COMMITTED = (
+    "*.local.md",
+    # The screen checker's guide, which CONTRIBUTING.md already names; the commit that adds
+    # the screen checker removes this line, so the check covers it again.
+    "tools/screen-check/README.md",
+)
 # The check scripts' tests write broken references into throwaway repositories on purpose.
 TEST_DATA = ("scripts/tests/",)
 
