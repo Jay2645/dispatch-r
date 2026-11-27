@@ -156,26 +156,45 @@ design and every change is measured against this file.
 - **UI-3.** The dispatcher is the model case. If trains are automated and you
   are the dispatcher, you see a screen that looks like a real dispatcher's and
   you do what a real dispatcher does.
-- **UI-4.** The engineer's screen is the exception to full realism: a throttle
+- **UI-4.** The cab's screen is the exception to full realism: a throttle
   is easy to understand as it is. It may look like a locomotive's controls,
   but this is not a remake of the game Train Simulator: no full 3D model of a
   train or its cab. The Friendly throttle looks and works like the handheld
   throttles model railroaders already know: a speed knob, a small display,
-  direction, and numbered function keys with their names. Brakes are not
-  separate controls; where a decoder has a brake, it is one of its functions.
+  direction, and numbered function keys with their names. Each function is
+  latching (tap on, tap off) or momentary (on while held), as the roster
+  records it, and the person can change which. The brake is a handle with
+  release, lap, service and emergency positions, shown as a brake valve in
+  the Realistic look and as brake keys in the Friendly one, where the
+  emergency position is called "Stop this train": service and release work
+  the decoder's brake function where it has one; otherwise the throttle
+  slows the locomotive at the rate its momentum settings give, and the
+  decoder's own settings are never changed by braking. The brake acts on
+  every locomotive the throttle drives together as this train, a consist
+  included. The emergency position stops them at once and sets this
+  throttle's speed to zero, so moving the handle out of it starts nothing.
+  That is this train's own stop; the emergency stop of every train is
+  HW-10's.
   The Realistic throttle matches the kind of locomotive: a steam engine's
   backhead for steam, a control stand for a diesel. Every control on a
   throttle stands for a command that can really be sent (speed, forward or
-  reverse, a function). A throttle offers every function the locomotive's
+  reverse, a function), or belongs to an optional module that is switched
+  on, such as the supplies module's injector. A throttle offers every
+  function the locomotive's
   decoder has, by name, and lets the user add one the roster does not list
-  yet. Gauges for things no hardware reports (steam pressure, brake pressure,
-  fuel, load) show a believable reading worked out from what the throttle
-  knows: the speed asked for and the estimated speed, direction, which
+  yet. The throttle and the locomotive picker show the locomotive's picture:
+  its cover photo where a photo library is connected (INV-16), otherwise the
+  roster's own image. Gauges for things no hardware reports (steam
+  pressure, brake pressure, fuel, load) show a believable reading worked
+  out from what the throttle knows: the speed asked for and the estimated
+  speed, direction, which
   functions are on (a brake applied, the blower or compressor running), and
   how hard and how long the locomotive has been working. Slowing under a
   decoder's momentum is braking, so the brake gauge shows it as the brake
   applied. The same state always gives the same reading, and a gauge never
-  changes what is sent to the locomotive. Where the supplies module is on
+  changes what is sent to the locomotive. A person can hide these
+  worked-out gauges with a switch in their own menu. Where the supplies
+  module is on
   (HW-12), the fuel, water and tender gauges show its levels. Where real
   readings exist, a gauge
   shows them instead: what a decoder or detector reports back where the
@@ -316,6 +335,30 @@ design and every change is measured against this file.
 - **UI-24.** Using Dispatch-R is fun. Small details, such as the pull cords
   for the bell and whistle overhead in a steam locomotive's cab, are part of
   the design, and none is taken out unless something requires it.
+- **UI-25.** One throttle can hold several locomotives and switch between
+  them with one tap. Each keeps the speed, direction and functions it was
+  given, and the throttle always shows which of them are moving. These are
+  separate locomotives, not a consist that runs together. Any of them can be
+  released once it has stopped.
+- **UI-26.** A throttle takes a locomotive by searching the roster (road,
+  number or name), from the person's recent and own locomotives, or by typing
+  any address, on the roster or not (HW-11 still applies). Each locomotive
+  offered shows its picture, model, address and state: free, on this
+  throttle, in the shop (with its bad order or work stage), or held on
+  another throttle. One in the shop can still be taken, to test it. One held
+  on another of Dispatch-R's throttles (a throttle page or a throttle app)
+  can be taken over by the dispatcher or stolen from that throttle, and
+  whoever held it is told; the locomotive keeps the speed and direction it
+  had and answers the new throttle from then on, and nothing else on the
+  old throttle changes. One held on a handheld throttle of the command
+  station stays with it. One a program holds is shown as such and cannot be
+  taken; the automation is stopped first by someone allowed to.
+  Where a layout has several command stations, each locomotive is driven
+  through exactly one, which the computer's connection settings give or the
+  person picks; a command is never sent to every station. These states
+  belong to the address on its command station, whichever roster entry or
+  typed address reaches it. A locomotive in a consist is shown as part of
+  it and is taken only with its whole consist.
 
 ## 6. Phones, browsers and reach
 
@@ -341,6 +384,11 @@ design and every change is measured against this file.
   JMRI's can.
 - **ACC-9.** A password can be typed on the local network, not only over
   HTTPS.
+- **ACC-10.** A guest's throttle drives only the locomotives it is handed,
+  and can stop them and make the emergency stop. It cannot connect hardware,
+  switch track power, change the roster, take other locomotives, see the
+  collection, log bad orders or use the radio unless whoever invited the
+  guest gives it that permission.
 
 ## 7. Inventory and the shop
 
@@ -634,7 +682,9 @@ design and every change is measured against this file.
   water, coal, fuel or gas, in model time or distance. While it runs, its
   supplies go down, the throttle's fuel or tender gauges show them, and it is
   due at a water tank, coal tower or fuel rack when they run low. Filling up
-  at one puts them back. Running low never stops or slows a train by
+  at one puts them back. On a steam throttle, an injector handle moves water
+  from the tender into the boiler, shown in the water glass. Running low
+  never stops or slows a train by
   itself; it only warns. Layouts that do not want it leave the module off.
 - **HW-13.** An optional radio module carries messages between crews, the
   dispatcher and automated trains: a crew asks for clearance, a train reports
@@ -645,7 +695,34 @@ design and every change is measured against this file.
   network with no internet, and can also post through AT Protocol for friends
   operating from afar. It can play made-up traffic for fun, such as a
   trackside defect detector calling out a hot box, which a railroad may answer
-  by setting out the car.
+  by setting out the car. Setting out a car in answer to made-up traffic is
+  part of the operating session (the car leaves the train), never a bad
+  order on the model.
+- **HW-14.** A command station can be connected and disconnected from the
+  top bar's status line by a person with the permission to manage
+  connections. Connecting takes one tap and leaves track power as it was,
+  wherever the command station allows.
+  Disconnecting while Dispatch-R is driving any train asks first, then makes
+  the emergency stop (HW-10) through every connection, this one included,
+  and only then disconnects.
+- **HW-15.** When track power goes off, every locomotive Dispatch-R drives
+  on that track is set to zero, so that power coming back on starts none of
+  them. Where a program was driving one, Dispatch-R makes the emergency stop
+  (HW-10), as for any stop it makes itself, so no program carries on when
+  power returns. A handheld throttle on the command station itself is
+  outside this (HW-4).
+- **HW-16.** Bad-ordering the locomotive being driven records the bad order
+  at once but leaves the locomotive on the throttle until it has stopped;
+  then it can be released. No other locomotive is put on the throttle unless
+  the person picks one.
+- **HW-17.** One layout can use many command-station and bus connections at
+  once, some reached through helper machines on the network (such as a
+  small computer beside a section of the layout), while one server keeps the
+  layout. Its events keep up with about 1,300 trains reporting where they
+  are. When any connection or helper machine, a command station's included,
+  is lost while Dispatch-R is driving any train, every screen says so and
+  the emergency stop is made at once through every connection still
+  reached, and through the lost one as soon as it is back.
 
 ## 9. The friction to remove
 
