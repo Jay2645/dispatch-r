@@ -91,6 +91,9 @@ when the direction changes, they change with it.
     person can do, and extending it beyond what we thought of should be easy.
     Extensions other people make can be found and installed from inside
     Dispatch-R, at the installer's own risk.
+16. **Using it is fun.** Small details make the software a pleasure to use,
+    such as the pull cords for the bell and whistle overhead in a steam
+    locomotive's cab. None is taken out unless something requires it.
 
 ## The jobs
 

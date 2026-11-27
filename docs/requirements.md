@@ -297,6 +297,9 @@ design and every change is measured against this file.
   is the exception and offers every value. The quick bad order (INV-4)
   offers the roads and types already owned first, and typing whatever is
   known stays possible for equipment not yet recorded.
+- **UI-24.** Using Dispatch-R is fun. Small details, such as the pull cords
+  for the bell and whistle overhead in a steam locomotive's cab, are part of
+  the design, and none is taken out unless something requires it.
 
 ## 6. Phones, browsers and reach
 

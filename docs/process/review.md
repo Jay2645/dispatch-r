@@ -152,6 +152,7 @@ the goal is.
 - A security hole: a way in that skips sign-in, a secret kept where others can
   read it.
 - Something that will have to be undone later.
+- A fun detail (UI-24) taken out when nothing requires it.
 - A thing a person could not do from the instructions given, or that can only
   be done by an AI agent.
 - A review status, or an account of what changed and why, written into the
