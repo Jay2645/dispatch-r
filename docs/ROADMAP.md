@@ -17,8 +17,9 @@ it, and this file changes with it.
 | Architecture outline ([record 0001](architecture/0001-architecture-outline.md)) | done |
 | Automatic checks: formatting, lints, tests, a browser build of the core, documentation, comment policy, private references, no `unsafe`, dependency licenses, the oldest supported Rust | done |
 | A mirror of the repository on Tangled (PROJ-2) | done |
-| The choice of translation tool ([record 0002](architecture/0002-translation.md)) | in progress |
-| The look and navigation of the program: jobs, the Realistic and Friendly looks, the region setting, the words used | in progress |
+| The choice of translation tool ([record 0002](architecture/0002-translation.md)) | done |
+| The look and navigation of the program: jobs and their Friendly names, the task search and one shared search with aliases, the Realistic and Friendly looks as modules for a region and an era, heralds and several railroads on one layout, the words used (UI-15, UI-17 to UI-19, UI-21) | in progress |
+| The screen checker (`tools/screen-check`): layout, accessibility with axe, contrast, wording and speed checks, with long, short and tall text | next |
 
 ## Know what you own and where it is
 
@@ -26,19 +27,21 @@ it, and this file changes with it.
 |---|---|
 | Design mockup of the inventory screens, in both looks | in progress |
 | Experiment: a web page written in Rust, loaded on a real phone over a home network with no internet. Is it small and quick enough? (ORD-3) | next |
-| Experiment: does real JMRI accept a railroad folder that Dispatch-R has changed and saved? Tried on a copy. (ORD-3) | next |
+| Experiment: does real JMRI accept a layout's folder that Dispatch-R has changed and saved? Tried on a copy. (ORD-3) | next |
 | The inventory record: the inventory model, drawn from real JMRI folders | next |
-| **Read-only inventory screen.** Opens a JMRI folder strictly read-only: find a box by its code and see what it holds, pick lists ("all my hoppers"), the next box code, the list of things still to find and label, what is bad-ordered or at a work stage. Changes are still made in JMRI. Ships with an install guide. (ORD-2) | next |
-| Writing to a railroad: the storage record, sign-in, the permission check, entry points, and a guide to setting Dispatch-R up on a computer or in a container | later |
-| Inventory you can change: record a new car with the next box code, move things, bad-order them, all written back so JMRI sees it (INV-1 to INV-18) | later |
-| Inventory away from home: log a breakage or a purchase on a phone with no connection and send it when back in reach; printed labels; photos through a photo library | later |
+| **Read-only inventory screen.** Opens a JMRI folder strictly read-only: find an item or set by its label code and the case it is in, pick lists ("all my hoppers"), the next label code, the list of things still to find and label, what is bad-ordered or at a work stage. Changes are still made in JMRI. Ships with an install guide. (ORD-2) | next |
+| Writing to a layout's folder: the storage record, sign-in, the permission check, entry points, and a guide to setting Dispatch-R up on a computer or in a container | later |
+| Inventory you can change, recording and moving: record a new car with the next label code, move things and their cases, bad-order them, groups and pick lists, all written back so JMRI sees it (INV-1 to INV-11, INV-13 to INV-26, INV-32, INV-33, INV-36 to INV-40, INV-42) | later |
+| Inventory you can change, collection views and imports: the collection by railroad and country, for sale, at a glance, an insurance report, and spreadsheets in and out (INV-28, INV-29, INV-31, INV-35) | later |
+| Inventory you can change, storage planning: how full places are, what fits where, and a planner for setting up or reorganizing (INV-12, INV-41) | later |
+| Inventory away from home: log a breakage or a purchase on a phone with no connection and send it when back in reach; a read-only copy of the collection and the wish list on the phone, so "do I already own this?" works offline (INV-27, INV-30); printed labels; photos through a photo library | later |
 
 ## Pick a train and run it
 
 | Piece | Status |
 |---|---|
 | The track record, the safety record and the hardware record | later |
-| How open projects that speak LocoNet handle its published specification and Digitrax's trademark, settled before any LocoNet code is written (HW-8) | next |
+| The LocoNet license question, sent to Digitrax; any terms Digitrax offers applied to the LocoNet crates (HW-8) | in progress |
 | Roster, throttle and phone throttle, with the simulated command station | later |
 | LocoNet as the first hardware connection, and the WiThrottle server for existing throttle apps | later |
 | The public interface opened to other programs, with API tokens (ACC-6, ACC-7) | later |
@@ -47,7 +50,7 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Switches, sensors, lights and track power | later |
+| Switches, sensors, lights and track power; locations from tag readers (INV-34) | later |
 | Guests driving from their own phones; people and permissions | later |
 
 ## Real railroading
@@ -55,7 +58,8 @@ it, and this file changes with it.
 | Piece | Status |
 |---|---|
 | Industries, routes and trains, car forwarding, manifests and switch lists | later |
-| Timetables and a fast clock | later |
+| Locomotive supplies: water, coal and fuel, and where to take them on (HW-12) | later |
+| Timetables and a fast clock that keeps a model date as well as a model time (UI-20) | later |
 
 ## Before decoder programming
 
@@ -68,8 +72,8 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Whether JMRI's decoder library may ship beside Dispatch-R, settled before the first installer (JMRI-6) | next |
-| Reading and writing decoders, using JMRI's decoder library | later |
+| Converting JMRI's decoder and signal definitions into Dispatch-R's formats, with credit to JMRI (JMRI-6), as agreed with JMRI's maintainers ([requirements](requirements.md) section 17) | next |
+| Reading and writing decoders, using the converted definitions | later |
 | Speed matching | later |
 
 ## Tie into the smart home
@@ -84,13 +88,13 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Checking a railroad out to a show laptop and back; visiting equipment; a supervised public throttle; an arrivals board | later |
+| Checking a layout out to a show laptop and back; visiting equipment; a supervised public throttle; an arrivals board | later |
 
 ## Signals and dispatching
 
 | Piece | Status |
 |---|---|
-| A track diagram, signals that follow occupancy, the dispatcher's desk | later |
+| A track diagram, signals that follow occupancy, the dispatcher's desk, and the radio between crews, the dispatcher and automated trains (HW-13) | later |
 
 ## Automation
 
@@ -108,6 +112,7 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Installers and automatic updates, once the decoder library question above is settled | later |
-| Loadable plugins | later |
+| Installers and automatic updates | later |
+| Finding and installing other people's extensions (ARCH-7): files such as scripts, flows and translations first | later |
+| Loadable plugins, and then compiled plugins from the extension catalog | later |
 | More LocoNet USB interfaces, and programming Digitrax boards | later |

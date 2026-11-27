@@ -2,6 +2,21 @@
 
 **Status:** Accepted
 
+- Superseded in part by [0003](0003-label-codes-layouts-and-licenses.md): what
+  "railroad" means ("What this record is for", decision 10, every passage that
+  uses "railroad" for the folder, section 8 on where region belongs, and
+  section 14).
+- Superseded in part by [0003](0003-label-codes-layouts-and-licenses.md):
+  label codes (section 1, "Two kinds of request"; section 5, "Identity", "What
+  the model contains" and "Working with JMRI").
+- Superseded in part by [0003](0003-label-codes-layouts-and-licenses.md):
+  JMRI's decoder data (section 6, "How a module's data is saved and what it
+  may touch", and the decoder record's row in "What this record leaves to
+  later records").
+- Superseded in part by [0003](0003-label-codes-layouts-and-licenses.md): how
+  LocoNet is written and licensed (the hardware record's row in "What this
+  record leaves to later records").
+
 ## What this record is for
 
 It draws the whole of Dispatch-R in outline, so that every later record has a

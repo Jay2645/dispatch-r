@@ -13,10 +13,10 @@ when the direction changes, they change with it.
 ## The idea in brief
 
 - **One program, always on, that you use from a web browser.** It holds your
-  railroad's data, talks to the layout, and serves every screen as a web page:
+  layout's data, talks to its hardware, and serves every screen as a web page:
   on the PC, on your phone, on a guest's phone. Nothing has to be installed on
   a phone.
-- **Your railroad is always there, even when the layout is off.** Inventory,
+- **Dispatch-R keeps working when the layout's power is off.** Inventory,
   the roster and operations planning work with no command station connected.
   When the layout powers up, Dispatch-R reconnects by itself.
 - **Your folder is a JMRI folder.** Open an existing JMRI folder and it just
@@ -30,66 +30,90 @@ when the direction changes, they change with it.
 
 1. **Railroader first.** The app is organized around what someone wants to do
    ("run a train", "find that boxcar"), not around subsystems.
-2. **Screens match real railroad jobs.** Each job has a Realistic look, modeled
-   on what the real job uses, and a simplified Friendly look. Both drive the
-   same controls, and you can switch between them at any time.
+2. **Screens match real railroad jobs.** Each job has a Realistic look,
+   modeled on what the real job uses and drawn as those real objects look
+   (every element of the job's working surface is something that exists in
+   real life), and a simplified Friendly look. Both drive the same controls,
+   and while both are switched on you can switch between them at any time. The
+   realism is selectively compressed, as modelers compress scenery: jobs a
+   model railroad does not need apart are merged.
 3. **Obvious over configurable.** The defaults are chosen so that the common
-   task needs no setup, and the advanced settings stay out of its way.
-4. **Any device, no install for guests.** A friend drives from their own phone
+   task needs no setup, and the advanced settings stay out of its way. Every
+   screen is plain and obvious to someone who is not at home with computers:
+   large targets, whole cards to tap, and only the words that are needed.
+4. **Made for everyone.** Model railroading is for everyone, and many model
+   railroaders are older or have a disability. Every screen, in every look,
+   works with a screen reader, a keyboard alone, large text, high contrast,
+   reduced motion and any kind of color vision, to the WCAG 2.2 AA standard,
+   and automated checks hold every change to as much of it as a program can
+   judge.
+5. **Any device, no install for guests.** A friend drives from their own phone
    by opening a web page or scanning a code. Throttle apps people already use
-   keep working.
-5. **Works offline and owns its data.** It needs no cloud account and no
+   keep working. Every screen is made for a phone as much as for a desktop
+   computer, and is tried on both.
+6. **Works offline and owns its data.** It needs no cloud account and no
    internet, at home or at a show, and every online feature is an opt-in
    extra.
-6. **Safe by default.** There is an emergency stop on every throttle, and one
+7. **Safe by default.** There is an emergency stop on every throttle, and one
    set of permissions covers every way of moving a train through Dispatch-R,
    so that nothing moves a train without having been given the permission to.
    "Safety", below, says where that protection ends.
-7. **Hardware plugs in.** DCC-EX and Digitrax LocoNet first, behind one common
+8. **Hardware plugs in.** DCC-EX and Digitrax LocoNet first, behind one common
    interface, with a built-in simulated command station for trying things out.
-8. **Built from small pieces.** A tiny core, and everything else a module that
+9. **Built from small pieces.** A tiny core, and everything else a module that
    lists what it builds on: each feature, each hardware connection, each
-   integration. Any of them can be switched off or left out. The protocol and
+   integration. Any of them can be switched off or left out, and a module
+   switched off in settings leaves no trace on any screen except its own
+   entry in the list of modules, where it can be switched back on. Switching
+   off the Realistic module means no Realistic look. The protocol and
    file-format pieces are stand-alone Rust crates the hobby can reuse. Other
    people can add their own modules, built in or loaded as plugins.
-9. **Lean on what already exists.** Where something already built does a job
+10. **Lean on what already exists.** Where something already built does a job
    better than we would, and has a workable interface, Dispatch-R connects to
    it and does not rebuild it: Node-RED for visual automation, a photo library
    for photos, Home Assistant for the smart home. The same goes for code: a
    published Rust crate that does most of a job is used, not rewritten.
-10. **Work with JMRI.** Dispatch-R writes a JMRI folder the way JMRI will read
-    it best, so the two can share a railroad.
-11. **Every word can be translated.** Language and regional railroad practice
-    are settings, thought about from the first screen.
-12. **Safe Rust.** No `unsafe` in any code we control or any interface we
+11. **Work with JMRI.** Dispatch-R writes a JMRI folder the way JMRI will read
+    it best, so the two can share a layout's folder.
+12. **Every word can be translated.** Language and regional railroad practice
+    are settings, thought about from the first screen. A region can arrive as
+    a module, and so can an era: a 1950s railroad's Realistic screens look
+    like the 1950s.
+13. **Safe Rust.** No `unsafe` in any code we control or any interface we
     provide, and we avoid it wherever possible elsewhere. The only carve-outs
     are two things you turn on deliberately: loadable plugins and user
     scripts.
-13. **Permissive license (MIT or Apache-2.0).** JMRI compatibility comes from
+14. **Permissive license (MIT or Apache-2.0).** JMRI compatibility comes from
     matching its file formats, protocols and behavior, never from copying its
     code.
-14. **An open book to build on.** Dispatch-R does not decide what you may do
+15. **An open book to build on.** Dispatch-R does not decide what you may do
     with it. A script is ordinary Python, the interface covers everything a
     person can do, and extending it beyond what we thought of should be easy.
+    Extensions other people make can be found and installed from inside
+    Dispatch-R, at the installer's own risk.
 
 ## The jobs
 
-The app is navigated by job. Realistic looks follow North American practice
-first; a region setting is there from the start so other practice (British,
-for example) can be added later.
+The app is navigated by job (in the Friendly look each job also has a plain
+name, such as Settings for the office), and the home screen opens with "What
+do you want to do?": type a task and it is found, wherever it lives.
+Realistic looks follow North American practice first; a region setting is
+there from the start so other practice (British, for example) can be added
+later.
 
 | Job | What you do there | The Realistic look |
 |---|---|---|
-| **Engineer** | Drive a train | A throttle that can resemble a locomotive's control stand. Also a **cab view**: the locomotive's camera feed with your controls, for someone hidden away or in another city. It is a throttle, not a 3D train simulator. |
+| **Engineer** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is a handheld throttle like the ones railroaders already use. It is a throttle, not a 3D train simulator. |
 | **Conductor** | Work the train: its paperwork, its switch list, reporting in | To be designed after looking at how real conductors work |
-| **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. It is the model case for the realistic screens. |
+| **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. It is the model case for the realistic screens. A dispatcher can also hand someone a local panel for one place, as an interlocking tower would have. |
 | **Yardmaster** | Sort cars and make up trains | Yard lists and track boards |
-| **Tower operator** | Throw switches and set routes at one location | An interlocking panel |
+| **Superintendent** | Plan operations: routes, trains, timetables and schedules, and the trains that run themselves | The superintendent's timetables and bulletins |
+| **Engineering** | Build and maintain the layout: the track diagram, signals, switches and sensors, and the layout's own automations | A drafting table of blueprints |
 | **The shop** | Inventory, repairs, the locomotive roster, decoder programming, speed matching | A railroad's own paperwork: bad-order cards, repair-track lists |
-| **The office** | Run the company: set up connections, people and integrations | The railroad's general office, where management and the bookkeepers sit, which in practice means forms and ledgers. |
+| **The office** | Run the company: set up connections, people and integrations, the layout's name, and each railroad's name and herald | The railroad's general office, where management and the bookkeepers sit, which in practice means forms and ledgers. |
 
 Displays for onlookers, such as an arrivals board, work at a show and at home
-when showing the layout to friends.
+when showing the layout to friends. They stand apart from the jobs.
 
 ## What a railroader will be able to do
 
@@ -97,13 +121,13 @@ In the order it is being built:
 
 | | Goal | Notes |
 |---|---|---|
-| 1 | **Know what you own and where it is** | Every locomotive and car has a place: on the layout, a shelf, a numbered box, a bag packed for a show. Find it by its box code, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
+| 1 | **Know what you own and where it is** | Every locomotive and car has a place: on the layout, a shelf, a labeled case, a bag packed for a show. Find it by its label code, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
 | 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle, on PC and phone. |
 | 3 | **Control the layout and share it** | Switches, sensors, lights and simple routes, and a code you can hand a friend so that they can drive. |
-| 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock. |
+| 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal or fuel along the way. |
 | 5 | **Program a locomotive** | Read and write decoder settings, with the handful people change first up front, and an easy way to speed match two locomotives. |
 | 6 | **Tie into the smart home** | Home Assistant and MQTT in both directions; lights that follow the fast clock; accessories of every kind. |
-| 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, and the dispatcher's desk. |
+| 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, the dispatcher's desk, and a radio between crews, the dispatcher and automated trains. |
 | 8 | **Automation** | Trains that run themselves, visual flows, scripts. |
 | 9 | **Share the hobby** | Optional AT Protocol records, and friends operating from afar. |
 
@@ -115,13 +139,17 @@ earlier if wanted.
 
 ## Inventory tracks the physical thing
 
-- **Places nest:** room, shelf, box. A place can say how much it holds, so
-  Dispatch-R can suggest where a new car fits.
-- **A short code names a box.** You write it on a piece of removable tape; you
-  can always type it. Printed QR labels are an optional shortcut. Nothing has
-  to be stuck to a model or its original packaging, so resale value is safe.
+- **Places nest:** room, shelf, tote or storage box, case. A model in its case
+  is wherever the case is; a model out of its case has its own place, and its
+  case stays where it is. A place can say how much it holds, so Dispatch-R can
+  suggest where a new car fits, and can have a short name for tight spaces
+  such as an arrivals board.
+- **A short label code names each item or set; the label on its case shows
+  it.** You write it on a removable label; you can always type it. Printed QR
+  labels are an optional shortcut. Nothing has to be stuck to a model or its
+  original packaging, so resale value is safe.
 - **Where a thing is and what is wrong with it are separate facts.** A car can
-  be bad-ordered and still have a home box.
+  be bad-ordered and still have a home.
 - **Logging a bad order is quick enough to do in the middle of a show:** pick
   a preset reason, to which you can add your own, and attach a photo or a note
   if you want one.
@@ -132,11 +160,24 @@ earlier if wanted.
   a test run.
 - **Photos:** ask for every photo of a locomotive or car. The pictures live in
   a photo library that already does that job well, Immich first. Dispatch-R
-  links to it and lets you tag an item in the pictures there.
+  shows them with the item's record, links to the library, and lets you tag
+  an item in the pictures there.
+- **Pick lists narrow down easily:** by type, road and model maker, and for
+  locomotives by steam or diesel and the real locomotive's builder.
+- **A new car takes a minute to record:** its length is filled in from its
+  type, and you can give it in scale feet or measure the model in inches or
+  centimeters. Every scale works, and one collection can mix them.
+- **Packing for a show is a list you work through:** tick what you take, then
+  move everything taken to the go bag in one step, and put it all back
+  afterwards the same way.
+- **Search knows other names:** "Santa Fe" finds ATSF, and you can add your
+  own aliases. Every search works the same way.
 - **Away from home,** your phone can still log a breakage or a new purchase,
-  and hand it to your railroad when it is back in reach. This needs the page
-  saved to the phone beforehand, which in turn needs your railroad to have an
-  HTTPS address.
+  and hand it to Dispatch-R when it is back in reach. This needs the page
+  saved to the phone beforehand, which in turn needs your layout to have an
+  HTTPS address. A read-only copy of your collection and wish list is saved
+  with the page, so "do I already own this?" works with no connection, and
+  it is refreshed whenever the phone is back in touch.
 
 ## Living with JMRI
 
@@ -146,10 +187,13 @@ earlier if wanted.
   subfolder JMRI ignores. Anything in the files Dispatch-R does not understand
   is left alone.
 - The folder can sit on a network share.
-- JMRI's decoder library is read as it is. Dispatch-R is meant to ship it
-  alongside as a separate data pack, so it is there at a show with no
-  download; that waits on a license check, and the fallback is a one-time
-  download.
+- JMRI's decoder and signal definitions are converted into Dispatch-R's own
+  formats and shipped with it under the project's license, so they are there
+  at a show with no download. Each converted file starts with a short
+  comment crediting JMRI (jmri.org), and the documentation credits JMRI®
+  near the licensing information. JMRI's maintainers agreed to this on the
+  public jmriusers list. JMRI's original files are never copied into the
+  repository.
 - When Dispatch-R opens a folder holding something it will not run or show,
   it says so at once. "If you are coming from JMRI", below, lists what that
   can be.
@@ -160,11 +204,11 @@ earlier if wanted.
     between that look and the write can still be lost.
   - After JMRI has had the folder, JMRI's files win for everything JMRI can
     represent.
-  - A railroad checked out to a show laptop replaces the home copy when it is
+  - A layout checked out to a show laptop replaces the home copy when it is
     checked back in, and the home copy is read-only in the meantime. If the
     laptop is lost, taking the check-out back gives up what was changed on it.
     JMRI knows nothing of a check-out, so if the home copy was changed in JMRI
-    while the railroad was away, Dispatch-R warns before the check-in replaces
+    while the layout was away, Dispatch-R warns before the check-in replaces
     it.
 
 ## Hardware
@@ -176,10 +220,12 @@ earlier if wanted.
 - Dispatch-R is a **polite guest on LocoNet.** It shows trains run from
   handheld throttles and does not take a locomotive away from one.
 - **Each manufacturer's system is a separate piece.** LocoNet support is
-  written independently, the way other open projects that speak LocoNet do it,
-  and the rest of Dispatch-R builds and runs without it. The same goes for any
-  other manufacturer's protocol. If one ever had to be withdrawn, the rest
-  would be untouched.
+  written independently, from Digitrax's published Personal Edition and other
+  public descriptions; it is published under the project's license, as other
+  open-source LocoNet projects are, and the license question has been put to
+  Digitrax. The rest of Dispatch-R builds and runs without it. The same goes
+  for any other manufacturer's protocol. If one ever had to be withdrawn, the
+  rest would be untouched.
 - Other command stations follow as people ask for them.
 
 ## Safety
@@ -240,7 +286,7 @@ earlier if wanted.
   only.
 - Everything essential works over plain Wi-Fi with no internet and no
   certificates, because that is what a show is like.
-- If you want to reach your railroad over the internet, you can put it behind
+- If you want to reach your layout over the internet, you can put it behind
   your own HTTPS address. Apart from a short, stated list (the sign-in
   page itself, for one), every address asks for sign-in or an invite, and
   nobody needs an account anywhere else.
@@ -250,7 +296,7 @@ earlier if wanted.
 Easy operation for train clubs at shows is a design goal.
 
 - No internet and no venue Wi-Fi needed: a travel router and a laptop.
-- The railroad goes to the show as one folder, checked out to the laptop and
+- The layout goes to the show as one folder, checked out to the laptop and
   checked back in afterwards. While it is out, the home copy is read-only.
 - Members check a locomotive in for the day, keep the throttle apps they know,
   or skip signing in altogether and use the club's own throttles.
@@ -267,13 +313,13 @@ Dispatch-R and Home Assistant are two-way partners, and the integration aims
 high. None of it is needed: everything else works with no smart home at all,
 as at a show.
 
-- **Your railroad in Home Assistant:** every locomotive as a device, track
+- **Your layout in Home Assistant:** every locomotive as a device, track
   power and current, switches and sensors, the fast clock and a "layout sun",
   trains and their status.
 - **Your home in Dispatch-R:** any Home Assistant light, plug, sensor, speaker
   or camera can be a layout accessory. Room lights follow the layout's day and
   night; a speaker announces arrivals; a camera feeds the cab view.
-- **Home Assistant can run the railroad too.** Its automations can manage
+- **Home Assistant can run the layout too.** Its automations can manage
   trains, timetables, schedules and dispatching, under the same permissions
   and safety rules as a person.
 - **Everything is switchable.** Each kind of thing Dispatch-R puts into Home
@@ -323,10 +369,10 @@ in: it writes records to your own PDS.
   Records for a group or for yourself need a server that supports AT
   Protocol's permissioned data. Where a server lacks it, those records are
   simply not published; they are never made public as a fallback.
-- **Public, if you choose:** a railroad profile, your roster with its
-  pictures, a log of trains run.
+- **Public, if you choose:** a profile of your layout and its railroads,
+  your roster with its pictures, a log of trains run.
 - **For a club or crew:** sessions, crew lists, RSVPs, show dates.
-- **Between railroads:** a car forwarded off your layout arrives on a
+- **Between layouts:** a car forwarded off your layout arrives on a
   friend's.
 
 ## If you are coming from JMRI

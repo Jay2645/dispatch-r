@@ -1,6 +1,6 @@
 # 0002. Translation
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## The decision
 
@@ -28,7 +28,7 @@ with, covers each of these.
   a language needs (plural forms, grammatical gender) written inside the
   message by the translator, not in our code. English can say "1 item" and
   "3 items"; a language with four plural forms writes four.
-- **Terms.** A message can refer to a term (`{ -box }`). Changing the term in
+- **Terms.** A message can refer to a term (`{ -case }`). Changing the term in
   one place changes every message that uses it. That is how a region renames
   railroad things without rewriting every sentence (below). A term can carry
   attributes, such as its grammatical gender, that a language's sentences
@@ -94,7 +94,7 @@ crates/dispatchrr-web-shell/
   `en-GB`). American English is the source language and is always complete.
 - A crate's messages file is named after the crate and holds messages only.
   Every key starts with its area, so two crates' keys never collide.
-- **`dispatchrr-railroad-terms` defines the terms many modules share** (box,
+- **`dispatchrr-railroad-terms` defines the terms many modules share** (case,
   bad order, yard, switch list), once per language, with that language's
   ordinary word and any attributes its grammar needs. It is a small shared
   crate of text files and nothing else, so a server part and a screens part
@@ -124,10 +124,11 @@ crates/dispatchrr-web-shell/
   for any message not yet translated, so a half-finished translation still
   shows a complete screen. A message that refers to a term its language does
   not define yet counts as not translated, and is shown in English too.
-- **Region belongs to the railroad,** and shapes the Realistic look only
-  (UI-7). In that look, the railroad's region file for the language replaces
-  the terms it defines. A sentence such as "Write { -box-code } on
-  the tape" then takes the region's word without a second copy of the
+- **Region belongs to the railroad,** as era does (UI-21), and a shared
+  place or screen follows the region chosen for it (UI-15). Region shapes
+  the Realistic look only (UI-7). In that look, the region file for the language replaces
+  the terms it defines. A sentence such as "Write { -label-code } on
+  the label" then takes the region's word without a second copy of the
   sentence.
 - A region with no file in the person's language shows that language's
   ordinary terms.
@@ -164,6 +165,21 @@ crates/dispatchrr-web-shell/
 - The automatic checks render the screens in the make-believe language and
   fail on any plain English words left on them. How that is done is set with
   the first screen, because it depends on how screens are tested.
+- Screens are also checked in three shapes of text, because a screen that
+  fits English can still fail elsewhere: the longest, the shortest (Japanese
+  or Chinese, where a label of two characters must still look like a
+  control), and the tallest (Thai, whose marks above and below the line must
+  not be cut off). Until those translations exist, the screen checker makes
+  stand-ins of each shape.
+- How much longer a translation runs depends on how long the text is. A label
+  under about 10 characters can grow to two or three times its English
+  length; the growth falls as text gets longer, to about 30% for long running
+  text. English text is written to leave that much room, and the checker's
+  stand-in for the longest text grows by the same scale.
+- When a word fits English but not another language, the layout is fixed
+  first, so the space grows or wraps for every language. Only if that cannot
+  work does that one language choose a shorter word; the others stay as
+  they are.
 
 ### Numbers, dates and units
 
@@ -184,7 +200,7 @@ crates/dispatchrr-web-shell/
 - Text that leaves Dispatch-R or is meant to be copied is produced with the
   marks turned off: names given to things in Home Assistant, printed
   paperwork and labels, and anything a person may copy and type back in, such
-  as a box code. A copied box code must match the one typed (INV-6).
+  as a label code. A copied label code must match the one typed (INV-6).
 - Wherever a code or a name is typed or pasted in, those two marks are
   removed before it is matched, so text copied from a screen still finds what
   it names.

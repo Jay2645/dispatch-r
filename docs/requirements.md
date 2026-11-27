@@ -27,6 +27,22 @@ design and every change is measured against this file.
   of this project keeps such details in files named `*.local.md`, which are
   never committed.
 
+## Words used here
+
+- **Layout:** one model railroad, or a collection kept without track: its
+  track, if any, and everything that goes with it (the equipment, where it
+  is stored, the people). Dispatch-R keeps a layout as one folder, laid out
+  as JMRI lays out a profile, with its own name and its own scale.
+- **Railroad:** one of the railroads a layout models, real or made up, with
+  its own name, herald, paperwork, region and era. A layout models one
+  railroad or several (UI-15).
+- **Case:** the packaging one item or set came in, such as a jewel case or
+  the box a locomotive was sold in. Its label shows the item's or set's code.
+- **Container:** anything that holds cases or loose models for storage or
+  travel, such as a tote, a drawer or a foam carry box. Any container
+  kept for storage, carry boxes included, may have a container code of its
+  own (INV-23).
+
 ## 1. The goal
 
 - **GOAL-1.** Dispatch-R does everything [JMRI](https://www.jmri.org/) does,
@@ -91,7 +107,7 @@ design and every change is measured against this file.
   this, it is too close to JMRI".
 - **RULE-4. While developing and testing: no real hardware, and no live data,
   by default.** Tests and development use simulated command stations. Nothing
-  under development writes to a railroad folder that someone actually uses
+  under development writes to a layout's folder that someone actually uses
   until its owner says so; it is tried on a copy first. Reading such a folder
   is fine.
 - **RULE-5. The screens are written in Rust,** not in a JavaScript framework.
@@ -109,42 +125,178 @@ design and every change is measured against this file.
 - **JMRI-5.** Dispatch-R runs from a folder hosted on a network share (SMB)
   without issues.
 - **JMRI-6.** JMRI's decoder library should be usable with as little friction
-  as possible, including at a show with no internet. If a license change, or a
-  different license for one crate, would make that easier, the owner is open
-  to it.
+  as possible, including at a show with no internet. The definitions can
+  always be brought up to date: Dispatch-R ships a converted set, under its
+  own license and crediting JMRI (section 17), can fetch and convert JMRI's
+  latest decoder and signal definitions on demand when online (an opt-in, off
+  until someone switches it on, like every online feature), and can import
+  them from a JMRI installation or a downloaded archive when offline. It shows
+  how old its set is, and keeps the shipped set as the fallback. The project
+  keeps a script that does the same fetch and conversion and shows what
+  changed, for review before each release.
 - **JMRI-7.** Where a JMRI feature is left out, the documents say in plain
   words what a user loses.
 - **JMRI-8. Work with JMRI.** As a guiding rule, look at how JMRI will
   interpret the data, and always provide it in the way that makes the most
-  sense to JMRI. Conventions that help JMRI, such as carrying a box code in a
-  car's road number, are fair game. What is not: renaming the road names or
+  sense to JMRI. Conventions that help JMRI, such as carrying a label code in
+  a car's road number, are fair game. What is not: renaming the road names or
   numbers a person entered, behind their back, to steer JMRI.
 
 ## 5. Screens
 
 - **UI-1.** Each screen emulates the real-world railroad job it stands for,
-  wherever that is possible.
+  wherever that is possible. The realism is selectively compressed, the way
+  modelers compress scenery: where a real railroad splits work among people
+  that a model railroad would not (a tower operator beside the dispatcher,
+  for one), the jobs are merged.
 - **UI-2.** Where a screen stands for a real-world job, it has a realistic
-  version and a user-friendly version, and the user can switch between them.
+  version and a user-friendly version, among the looks that are switched on:
+  with the Realistic module switched off, there is no Realistic look. Which
+  one a person sees is their own setting, kept in their personal menu. The
+  two always show the same information and offer the same functions; only
+  the presentation differs.
 - **UI-3.** The dispatcher is the model case. If trains are automated and you
   are the dispatcher, you see a screen that looks like a real dispatcher's and
   you do what a real dispatcher does.
 - **UI-4.** The engineer's screen is the exception to full realism: a throttle
   is easy to understand as it is. It may look like a locomotive's controls,
   but this is not a remake of the game Train Simulator: no full 3D model of a
-  train or its cab.
+  train or its cab. The Friendly throttle looks and works like the handheld
+  throttles model railroaders already know: a speed knob, a small display,
+  direction, and numbered function keys with their names. Brakes are not
+  separate controls; where a decoder has a brake, it is one of its functions.
+  The Realistic throttle matches the kind of locomotive: a steam engine's
+  backhead for steam, a control stand for a diesel. Every control on a
+  throttle stands for a command that can really be sent (speed, forward or
+  reverse, a function). A throttle offers every function the locomotive's
+  decoder has, by name, and lets the user add one the roster does not list
+  yet. Gauges for things no hardware reports (steam pressure, brake pressure,
+  fuel, load) show a believable reading worked out from what the throttle
+  knows: the speed asked for and the estimated speed, direction, which
+  functions are on (a brake applied, the blower or compressor running), and
+  how hard and how long the locomotive has been working. Slowing under a
+  decoder's momentum is braking, so the brake gauge shows it as the brake
+  applied. The same state always gives the same reading, and a gauge never
+  changes what is sent to the locomotive. Where the supplies module is on
+  (HW-12), the fuel, water and tender gauges show its levels. Where real
+  readings exist, a gauge
+  shows them instead: what a decoder or detector reports back where the
+  hardware can (speed measured on the track, or a decoder's own reports
+  through RailCom). Dispatch-R adds no momentum of its own; where a decoder
+  has momentum, the throttle estimates from the decoder's own momentum
+  settings how the locomotive is slowing or speeding up, and shows that speed
+  as an estimate. The locomotive's moving speed is kept as one signed number,
+  forward positive and reverse negative, so a change of direction while it is
+  still moving shows it easing through zero before it picks up speed the other
+  way, never jumping from forward to reverse.
 - **UI-5.** A cab view would be nice to have: someone remote, in another city
   or just hidden away somewhere, sees only the camera feed from the locomotive
-  and their controls.
+  and their controls. It is part of the throttle screen, so one screen is
+  enough to drive: in the Realistic look the feed is the cab's windshield, in
+  the Friendly look a picture beside the controls. A locomotive with no camera
+  simply has no picture there.
 - **UI-6.** The conductor is harder to make realistic. It is worth
   investigating before it is designed.
 - **UI-7.** Realistic screens follow North American practice first. There is a
   setting, or hook, so another region (British practice, for example) can be
-  added later.
+  added later. A region can be delivered as a module, and the setting offers
+  the regions installed.
 - **UI-8.** Displays for onlookers, such as an arrivals board, are wanted at
-  shows and at home when showing the layout to friends.
+  shows and at home when showing the layout to friends. They stand on their
+  own, apart from any job's screens. A display shows no controls: its look is
+  chosen when it is opened. Closing it takes a deliberate act that a passing
+  touch will not trigger: a press and hold, a corner, or Escape on a keyboard.
+  A display opened for onlookers can be locked; a locked display ignores all
+  of these until whoever opened it, or anyone with the permission to manage
+  displays, unlocks it from their own device. A short hint saying how to close
+  it shows as it opens, then fades away; it is also read to screen readers.
 - **UI-9.** Localization is easy, and is thought about from the first moment,
   not added later.
+- **UI-10.** The Realistic look is skeuomorphic: it is drawn as the real
+  objects of the job look, such as paper forms on a clipboard, a tag on a
+  string, a control stand or a dispatcher's panel. Every element on a
+  Realistic job's working surface stands for something that exists in real
+  life, and anyone should be able to say what. Elements shared across
+  screens are the exceptions: the search, the personal menu, the top bar,
+  the emergency stop where a screen has one (HW-10), and a display's closing
+  hint.
+- **UI-11.** Everything is very obvious. Many model railroaders are older and
+  not at home with computers. Anything that can be tapped looks like it, the
+  whole card or row is the target and not a few words inside it, and targets
+  are large.
+- **UI-12.** Screens say only what needs saying. If removing a piece of text
+  costs the user nothing they need to act on, it is removed: no explanations
+  of how a screen works, no fixed maximums or ranges beside a value, no label
+  that repeats the control beside it.
+- **UI-13.** Screens name JMRI only where a person needs to know about it,
+  such as when opening or handing over a folder.
+- **UI-14.** Every screen is built for phones and for desktop computers alike,
+  and is checked on both, a phone-sized screen included, before it is called
+  finished.
+- **UI-15.** A railroad can have its own herald (logo). It shows beside the
+  railroad's name wherever that appears, on its paperwork and on its displays.
+  One layout can model several railroads (two railroads side by side, say).
+  The layout has its own name, shown in the top bar beside the herald of every
+  railroad it models, small and side by side (as many as fit, then "+N" for
+  the rest), each herald named for its railroad for screen readers. Each
+  railroad modeled has its own name, herald, paperwork, region and era
+  (UI-21), and a train's or car's paperwork carries the herald of the railroad
+  it belongs to. Places, the shop and the dispatcher's desk can belong to one
+  railroad or be shared; a shared one follows a region and era chosen for
+  it, the layout's first railroad's until someone changes it.
+- **UI-16.** Setting up the layout has a job of its own, the engineering
+  department: the track diagram, signals, switches and sensors, and the
+  layout's own automations (lights, crossings, accessories). Planning
+  operations has another, the superintendent's office: routes, trains,
+  timetables and schedules. An automated train is set up there, and runs on a
+  schedule or is sent on demand (by the assistant or by Home Assistant, for
+  example); the dispatcher runs it like any other.
+- **UI-17.** The home screen starts with "What do you want to do?": typing a
+  task finds it, and says where it lives, so nobody has to know which job
+  holds it.
+- **UI-18.** In the Friendly look, every job also goes by a plain name (the
+  office is "Settings", the superintendent "Trains & schedules"), and the
+  task search knows both names.
+- **UI-19.** Every search in Dispatch-R works the same way and knows the
+  other names things go by: a railroad's reporting mark and its names (ATSF,
+  Santa Fe), and any aliases the user adds. It is one search, built once and
+  used everywhere a list can be searched.
+- **UI-20.** The fast clock keeps a model date as well as a model time, and it
+  need not be today: a layout set in another era runs on its own calendar. The
+  layout has one fast clock and one model date, shared by every railroad it
+  models. Paperwork for running trains (train sheets, timetables, the arrivals
+  board) shows the model date and time; paperwork about the real collection
+  (pick lists, repairs) shows the real date.
+- **UI-21.** A Realistic look belongs to a region and an era: a railroad of
+  the 1950s gets the paper and machines of the 1950s, a modern one a modern
+  dispatch screen. Both region and era can be swapped by installing a
+  module or a user's plugin, without changing the rest of the program. The
+  first built is North American practice of the 1990s. Every look,
+  Friendly included, is a module of its own built on the same list of
+  views and controls, which belongs to the screens and not to any look. So
+  the first two looks prove the arrangement, and a later one (German
+  practice of the 1910s, say) works by being installed. Every look module
+  must pass the same automated screen checks before it is accepted, and the
+  checks compare each look against that shared list. Light and dark are not
+  separate modules: every look supplies both, plus high contrast, and the
+  checks run each look in each. At least one look always stays switched on.
+- **UI-22.** Every screen, in both looks, meets the Web Content Accessibility
+  Guidelines (WCAG) 2.2 at level AA: it works with a screen reader, a
+  keyboard alone, enlarged text and reduced motion, and its text has enough
+  contrast. The Realistic look is held to the same bar as the Friendly one.
+  An automated screen check enforces as much of this as a program can judge,
+  on every change. Every look also has a high-contrast setting, chosen in
+  the person's menu or followed from the device, and works with the
+  device's forced colors. Nothing depends on telling colors apart: signal
+  aspects, track occupancy and status lamps also differ by word, letter,
+  shape or position, and the checks run every screen through simulated
+  red-green and blue-yellow color blindness.
+- **UI-23.** Anything that can be filtered offers only choices that match
+  something in the records, and each filter narrows the others. When the
+  choices narrow to one record, that record is shown. Entering a new record
+  is the exception and offers every value. The quick bad order (INV-4)
+  offers the roads and types already owned first, and typing whatever is
+  known stays possible for equipment not yet recorded.
 
 ## 6. Phones, browsers and reach
 
@@ -176,58 +328,239 @@ design and every change is measured against this file.
 - **INV-1.** New rolling stock is easy to record: categorize it, say where it
   is stored (on or off the layout), and record which industries it serves.
 - **INV-2.** The digital record of a locomotive or car maps to where the thing
-  is in physical space. Finding a car that is stored in a box is easy.
+  is in physical space. Finding a car that is stored in a case is easy.
 - **INV-3.** Moving something is easy: for example, taking a car out of its
-  box and putting it in the bag that goes to a show.
+  case and putting it in the bag that goes to a show.
 - **INV-4.** Bad orders are handled. When something breaks at a show, logging
   what broke takes no effort, because the show is running and must go on.
+  Anything can be bad-ordered in a couple of taps from the throttle as well
+  as the shop: the locomotive being driven, or any car or other piece of
+  equipment. A quick bad order takes whatever is known in the moment, even
+  just the road and type ("Union Pacific boxcar"), chosen from what the
+  collection actually holds, each choice narrowing the other, and is matched
+  to the right record later in the shop.
 - **INV-5.** Bad-order reasons come as presets, and the user can add new ones.
-- **INV-6.** A short code identifies each box (its box code), and the user can
-  always type it. A code may be nothing more than handwriting on a piece of
-  removable tape.
+  The presets follow the kind of equipment: a locomotive's (it stalls, needs
+  programming) are not offered for a car, nor a car's (a coupler, too light)
+  for a locomotive.
+- **INV-6.** A short code (its label code) identifies each item or set and is
+  kept in its record. The code belongs to the item or set, not to its case:
+  a case's label shows the code of the item or set it belongs to, and the
+  user can always type it. A label can be handwriting on something
+  removable.
 - **INV-7.** Nothing is applied to a model or its packaging in a way that
   hurts resale. Labels are non-destructive.
-- **INV-8.** A railroad's own numbering scheme is used as it is. The first one
+- **INV-8.** A layout's own numbering scheme is used as it is. The first one
   supported:
-  - The box code on the label is the unique thing. A road number is not:
-    several cars can carry the same one, and the box code, with an item number
-    where needed, is what tells them apart.
-  - In JMRI the box code is stored after the road number. A car numbered 12345
-    in box 0042 has the JMRI road number `12345-0042`, and a label reading
-    "0042" with the road and type.
-  - A box code names a box, not always one item. A box can hold a set. An item
-    in a set may carry an item number after the code, as in `12345-0042-1`;
-    not every item in a set has one.
+  - The label code is the unique thing. A road number is not: several cars
+    can carry the same one, and the label code, with an item number where
+    needed, is what tells them apart.
+  - In JMRI the label code is stored after the road number. A car numbered
+    12345 with label code 0042 has the JMRI road number `12345-0042`, and its
+    label reads "0042" with the road and type.
+  - A label code names an item or a set, not always one item; a set and its
+    case share the set's code. An item in a set may carry an item number
+    after the code, as in `12345-0042-1`; not every item in a set has one.
 - **INV-9.** "I want to grab all my boxcars" (or any other kind) answers with
-  the box codes to grab and where they are.
-- **INV-10.** The next box code to use is easy to see. Box codes are unique
-  across the whole railroad and short enough to write by hand.
+  the label codes to grab and where they are. A pick list can be narrowed by
+  type, road, and the maker of the model, and for locomotives by steam or
+  diesel and by the builder of the real locomotive, by place (a place
+  includes everything inside it), as well as by typing, which also matches
+  place names.
+- **INV-10.** The next label code to use is easy to see. Label codes are
+  unique across everything kept in one layout's folder, since one layout can
+  model several railroads that share the same cases, and short enough to
+  write by hand.
 - **INV-11.** A car that arrives in the mail, or is bought at a show, can be
   inventoried quickly.
 - **INV-12.** The system can suggest a place to put a new item, provided that
-  place has room.
+  place has room. A place can say how much it holds, as a number of cases or
+  a length of shelf space, and shows how full it is. Given a container's
+  inside measurements, it estimates how many things fit, from the sizes of
+  what goes in (a case, or a car's length at its scale), and the person can
+  correct the number. Because real contents come in many shapes (single
+  cases, set cases, loose loads), how full a container is comes from the
+  space its actual contents take, each by its own size where known, and is
+  always shown as an estimate. It also says whether one particular thing
+  fits at all, by its longest side and not only by volume (a long set case
+  does not fit a shorter tub however empty it is), and how long the room
+  left will last at the rate things have been arriving.
 - **INV-13.** The shop has stages of work as well as faults. The stages are:
   - *Intake*: received, but not yet categorized. Something just bought goes
     here (INV-17);
   - *Needs programming*: the locomotive has a decoder that is not programmed;
   - *Needs test*: the locomotive is programmed but has not been run yet.
-- **INV-14.** An item with no box code yet is one that has not yet been boxed
-  and labeled: not yet found, or just bought and still in intake. That is a
-  normal state, not an error.
+- **INV-14.** An item with no label code yet is one that has not been given
+  one: not yet found, or just bought and still in intake. That is a normal
+  state, not an error.
 - **INV-15.** Equipment kept in storage can be marked out of service in JMRI,
   locomotives as well as cars.
 - **INV-16.** "Show me all photos of this locomotive" should work. This is not
   about Dispatch-R managing photos. It is about an integration that works
   nicely with an outside photo library, such as Immich, which already does
-  that job well (GOAL-4).
+  that job well (GOAL-4). Where one is connected, an item's photos show with
+  its record, and any of them opens to fill the screen, with a tap to see it
+  at full size. However many photos an item has, its record stays short: it
+  shows a chosen cover photo and the count, and the full set opens as a
+  gallery that loads photos as they come into view and can be swiped through.
+  The photos stay in the photo library; Dispatch-R only links to them.
 - **INV-17.** There is a way to say "I bought this at a show" without placing
   it anywhere yet. That is what intake is (INV-13): the thing is recorded as
-  received, with no place and no box code, and waits there until it is
+  received, with no place and no label code, and waits there until it is
   categorized and placed.
-- **INV-18.** A car moved to another box in JMRI is recognised as the same
-  car, and its record is updated without asking. This has to work although
-  road numbers repeat. The user is asked only where two cars are alike in
-  everything JMRI records, so that nothing can tell which one moved.
+- **INV-18.** A car whose label code is changed in JMRI is recognized as the
+  same car, and its record is updated without asking. This has to work
+  although road numbers repeat. The user is asked only where two cars are
+  alike in everything JMRI records, so that nothing can tell which one
+  changed.
+- **INV-19.** A place can have a short name as well as its full one, for
+  wherever space is tight: an arrivals board, a column of printed paperwork, a
+  phone screen. It is optional, and is offered already filled in with an
+  abbreviation of the full name, which the user can change.
+- **INV-20.** A pick list tells apart what is still to grab from what has
+  been taken, and lists what has been taken. Everything taken can be moved to
+  a place in one step, such as the go bag for a show, and back again: a place
+  can produce the list that puts everything in it back where it lives,
+  showing for each item the case it goes into and where that case is kept.
+- **INV-21.** An item's record carries who made the model and its catalog
+  number. A locomotive's record also carries its decoder: maker and model,
+  whether it has sound, and its address, or that it has none.
+- **INV-22.** Recording a new car or locomotive offers its length already
+  filled in with the usual prototype length for its type, with the other
+  common lengths to pick from. Any other length can be typed in, in scale feet
+  or in real inches or centimeters, and is converted using the layout's scale,
+  or the item's own where it carries one. Real measurements are shown in each
+  person's own choice of units, inches or centimeters, set in their personal
+  menu and starting from their language's usual units.
+- **INV-23.** Containers nest as deep as a person keeps them (a tote holding
+  storage boxes holding the cases items come in). A storage container (a
+  tote, a storage box, a drawer, a carry box) can carry a label of its own,
+  with a container code in a different scheme from item codes (for example,
+  letters where items use numbers). A case never gets a code of its own: its
+  label shows the code of the item or set it belongs to (INV-6). A container
+  can be away from its usual place for a while, such as a storage box taken
+  out to be worked on, and still shows where it belongs. A case sits inside a
+  container or on a shelf, and a model in its case is at that place; a model
+  out of its case has its own place, and its case stays where it is (INV-36).
+  Places of every kind (a room, a shelf, a drawer, a tote, a storage box, a
+  case) are one tree of any depth, and the screens show them as that tree: a
+  place can be added at any level, inside any other place or at the top, and
+  moving a place moves everything inside it.
+- **INV-24.** Things that are not rolling stock, such as piggyback trailers,
+  shipping containers (as models) and loads, can be inventoried like anything
+  else: given a label code, a place and a record, without being entered as
+  cars.
+- **INV-25.** Every way people keep a collection works, not just one: cars in
+  their original boxes on a shelf, loose in lined drawers, one per cell in
+  divided storage boxes, in foam carry boxes, parked in a staging yard, lined
+  up on display shelves or on racks of storage track, standing on top of a
+  cabinet, or no system at all. A row of track on a shelf or rack is a place
+  with an order and a length, like a yard track: it shows how full it is in
+  feet of track and which car sits where along it, and "on display" is a state
+  of its own beside stored, on the layout and in the shop. Some people store
+  whole trains together (a tray or case per train, "tray 1 of 2"), so a place
+  can be tied to a train and pulling it brings out the whole train; others
+  keep each stored car's card or waybill in a pocket at its slot, so a slot
+  can carry the car's paperwork too. A place and a label code are optional;
+  nothing refuses to save without them. Labels are gently encouraged: the app
+  suggests a label code, prints a label for whatever the person chooses to
+  label, and shows what still has no label code, and finding a labeled item is
+  the reward.
+- **INV-26.** A record starts small and grows. Beyond the basics, a person can
+  switch on groups of fields as they need them: purchase and sale (where,
+  when, price, original box kept, for sale, sold); the prototype (builder,
+  class, wheel arrangement, era, paint scheme, AAR car type, capacity, load
+  limit, light weight, reweigh date, special markings) apart from the model;
+  equipment (couplers, wheels, weight, lighting, sound, weathering, kit or
+  ready to run, build status, the work done and still to do); and operation
+  (home road, foreign or interchange, minimum curve radius, how many cars it
+  can haul, service class, consist and position). They can add fields of their
+  own, and link a record to outside catalogs and pages.
+- **INV-27.** "Do I already own this?" answers fast on a phone, offline, at a
+  show or a shop, by road and number or by maker and catalog number, and
+  the same check warns about duplicates when recording. A read-only copy of
+  the collection and the wish list is saved on the phone with the offline
+  page, so the check works with no connection, and it is refreshed whenever
+  the phone is back in touch with Dispatch-R. Permissions govern the copy:
+  only a person allowed to see the collection gets it, and prices and values
+  are left out unless that person may see them. The copy is removed when they
+  sign out, or, when that permission is withdrawn, the next time the phone is
+  in touch. It also expires after a set time with no contact.
+- **INV-28.** The collection can be seen by road (reporting mark) and by
+  country, as a for-sale list, and split between what is in service on the
+  layout and what is stored, for people who rotate equipment.
+- **INV-29.** People can bring in a collection they keep in a spreadsheet and
+  take it out again as one, so no one's records are trapped in Dispatch-R.
+- **INV-30.** A wish list sits beside the collection: wanted (now or
+  someday), not sure it exists, owned, sold. It is what the "do I already
+  own this?" check shows at a show.
+- **INV-31.** The collection can be summed up at a glance: how many cars of
+  each type, from each maker, of each road, as simple charts and counts.
+- **INV-32.** Things beside the trains can be kept too, such as reference
+  books, timetables and railroad documents, with their own simple fields
+  (title, author, year, publisher, kind) and a place, like anything else.
+- **INV-33.** Labels can carry a printed QR or bar code as well as the label
+  code. Pointing a phone's camera at one opens that record (for a case's
+  label, the item or set it belongs to). Scanning a case's label and then a
+  place moves the case, and with it each model recorded as in it; if a model
+  is recorded elsewhere, the scan asks whether the model moved too. Scanning a
+  container and then a place moves the container and everything in it.
+- **INV-34.** An optional module takes locations from tag readers: an RFID or
+  NFC tag on a car, read as it passes a reader on the layout or sits on a
+  shelf, updates where the car is without anyone typing it. It only reads tags
+  whoever owns the model has chosen to fit. Dispatch-R never asks anyone to
+  fit one, or to modify a model in any other way.
+- **INV-35.** An insurance report lists the collection with what each piece
+  cost and is worth, its condition and photos, in a form a person can hand
+  to an insurer.
+- **INV-36.** A model and the case it came in are tracked apart. While a car
+  is out (in the go bag, on the layout, in the shop), its empty case stays in
+  storage, and the app knows where. Full cases and empty ones can be kept in
+  different places, and the put-back list shows where each model's empty case
+  is. A model keeps its label code in its record, whether or not it has a
+  case. Dispatch-R never asks anyone to label or modify a model. Whether a
+  model carries a label of its own is the choice of whoever owns it, and tag
+  reading (INV-34) reads only tags whoever owns the model has chosen to fit. A
+  model sitting in another case (many cases are very similar) is still the
+  same model, with its own label code, and the case is marked as mismatched
+  until the two are swapped back.
+- **INV-37.** People group equipment the way they run it: a named train or
+  theme, such as a passenger train with its own power, an intermodal train,
+  or a mixed freight. A car can belong to several groups (the same car in
+  two different trains). Pulling a group shows which of its
+  members are already out, in the go bag, on the layout or in the shop, and
+  lists only what is left to grab.
+- **INV-38.** A bad order says how bad it is. "Runs, but needs a tweak" (speed
+  matching, a car that is a little light) is kept apart from "out of
+  service", so the quick fixes are easy to find and the equipment can still
+  be used with care. Loose parts that belong with a bad order, such as a
+  screw that fell out, can be noted with it and where they are kept.
+- **INV-39.** A carry box (a container) can show roughly how heavy it is from
+  the weights of what is in it, where those are known, so packing for a show
+  can aim at a weight as well as a count.
+- **INV-40.** Collections already kept in JMRI keep their own conventions. A
+  folder that uses JMRI locations for storage places, tracks for spots or
+  bad-order reasons, or label codes and notes written into the comment field,
+  is understood as it is, and saving keeps those conventions so JMRI still
+  reads the folder the same way.
+- **INV-41.** A storage planner helps someone set up or reorganize. Given
+  the containers they have and their sizes, and what they own, it proposes
+  what goes where: full cases apart from empty ones, a home for new
+  arrivals, room for bad orders to grow, oversized sets where they fit, and
+  which containers are left unused. Each suggestion shows the arithmetic
+  behind it, and the person can change any of it before accepting.
+- **INV-42.** Every scale works, not only N. The range runs from the smallest
+  scales to garden railways and ride-on (live steam) scales: Z, N, TT, HO, S,
+  O, large scale and the ride-on scales, and narrow-gauge variants such as
+  HOn3 and On30. The layout's scale applies to everything in it; an item may
+  carry its own, because many people own equipment in more than one scale. The
+  scale is what turns scale feet into real inches or centimeters, sets the
+  usual case sizes used to estimate how much a container holds, and fills in
+  usual lengths when recording. A scale that is not listed can be added by
+  giving its ratio. One layout can mix gauges, such as HO standard gauge
+  beside HOn3, including dual-gauge track that carries both: each item has its
+  gauge, each track says which gauges it carries, and operations never send a
+  car onto track it cannot run on.
 
 ## 8. Running trains and hardware
 
@@ -246,9 +579,16 @@ design and every change is measured against this file.
   safeguards (section 17).
 - **HW-7.** Dispatch-R runs on Linux (a PC or a Raspberry Pi), on Windows, and
   as a container. It may well build on a Mac, but it is not tested there.
-- **HW-8.** LocoNet is built without waiting on Digitrax's say-so. It follows
-  the pattern that other open projects which speak LocoNet already follow,
-  such as DCC-EX and the IoTT RedHat, if that is possible.
+- **HW-8.** LocoNet is written from Digitrax's published LocoNet Personal
+  Edition and other public descriptions of the protocol, "LocoNet" is credited
+  as Digitrax's registered trademark in the documentation and on the about and
+  licensing screen, and the code lives in crates of its own (HW-9). Digitrax's
+  terms for the Personal Edition grant no open-source license. Dispatch-R does
+  what other open-source LocoNet projects do: its LocoNet crates are published
+  and released under the project's license like the rest, and the question has
+  been put to Digitrax. If Digitrax offers terms, the LocoNet crates take them
+  on; if Digitrax asks for LocoNet to be withdrawn, only those crates are
+  removed (HW-9).
 - **HW-9.** Everything specific to one manufacturer is kept isolated from the
   rest of the project: Digitrax's, and equally NCE's or anyone else's. If a
   manufacturer ever sends a cease-and-desist, it takes out that one part and
@@ -267,6 +607,23 @@ design and every change is measured against this file.
 - **HW-11.** A long address of 0 is refused in ordinary use, because a zero is
   nearly always a missing number. It can still be set on purpose, from an
   advanced setting.
+- **HW-12.** An optional module keeps locomotives supplied: when a
+  locomotive is set up, it can be given how long it runs between taking on
+  water, coal, fuel or gas, in model time or distance. While it runs, its
+  supplies go down, the throttle's fuel or tender gauges show them, and it is
+  due at a water tank, coal tower or fuel rack when they run low. Filling up
+  at one puts them back. Running low never stops or slows a train by
+  itself; it only warns. Layouts that do not want it leave the module off.
+- **HW-13.** An optional radio module carries messages between crews, the
+  dispatcher and automated trains: a crew asks for clearance, a train reports
+  it is in the clear, an automated train calls the dispatcher when it is held.
+  Realistic shows it as a radio with channels and a log of calls; Friendly
+  shows it as a chat. Either way a person can type anything, as in a chat
+  room, as well as tap a ready-made call or reply. It works on the local
+  network with no internet, and can also post through AT Protocol for friends
+  operating from afar. It can play made-up traffic for fun, such as a
+  trackside defect detector calling out a hot box, which a railroad may answer
+  by setting out the car.
 
 ## 9. The friction to remove
 
@@ -295,7 +652,7 @@ design and every change is measured against this file.
   maximalist.
 - **HA-3.** Every kind of thing Dispatch-R puts into Home Assistant can be
   switched off individually, so it never clutters to-do lists and the like.
-- **HA-4.** Home Assistant automations can run the railroad too: manage
+- **HA-4.** Home Assistant automations can run the layout too: manage
   trains, timetables, schedules and dispatching. Whether that goes through the
   API or more directly is open.
 - **HA-5.** Dispatch-R always assumes the operator may have no smart home at
@@ -360,6 +717,24 @@ design and every change is measured against this file.
   should be. People can extend it, and make things beyond what it made
   possible, and that should be easy. A script, for one, is ordinary Python
   with ordinary Python's reach.
+- **ARCH-7.** People can find and install extensions other people have made,
+  in the manner of the Home Assistant Community Store. The catalog is an
+  opt-in online feature, off until someone switches it on. There is no store
+  for the project to run: authors tag their repositories with an agreed topic,
+  on GitHub first and on Tangled once it can search by topic. Dispatch-R
+  searches those tags, and whoever has the permission to install installs a
+  chosen release. The person sees the release's tag, and the exact commit
+  behind it is recorded, so an installed extension never changes unless
+  someone chooses to update it. The download comes from the author's
+  repository over the internet, but the request to install can only be made by
+  someone on the local network, never through the internet entry point, as for
+  plugins (section 17). Nothing in the catalog is checked by the project, and
+  the person installing takes on all the risk: they see one plain warning when
+  they install, and an update never installs by itself. Extensions that are
+  only files come first (Python scripts, Node-RED flows, translation packs);
+  compiled plugins come last, once plugins can be loaded at all. The
+  rules for plugins and scripts still hold: a script still needs someone's
+  agreement before it runs.
 
 ## 16. The project in public
 
@@ -439,12 +814,17 @@ change any of them, but nobody reopens one without asking.
   the program runs, as an opt-in that comes later (ARCH-2). A plugin runs for
   the whole install, not for one person. A module or a plugin that has been
   switched on stays part of the program until someone switches it off, whoever
-  switched it on.
+  switched it on. Every optional module can be switched off in the office's
+  settings. Once it is off, everything about it disappears except its own
+  entry in the office's list of modules, where it can be switched back on:
+  no screen shows any other button, menu entry, empty space or setting for
+  it, and the program otherwise looks and works as if it had never been
+  built in.
 - One permanent ID per thing, used everywhere a key is needed, in the
   strictest form a key will ever have to take: the TID, which is the format AT
-  Protocol gives to record keys it generates (ARCH-3). The code a person
-  writes on a box is a label for people, not a key, and JMRI's own identifiers
-  stay JMRI's.
+  Protocol gives to record keys it generates (ARCH-3). The label code a
+  person writes on a label is for people, not a key, and JMRI's own
+  identifiers stay JMRI's.
 - Home Assistant gets a real integration. Everything in it can be switched
   off, and to-do lists, calendar entries and notifications start off.
 - Node-RED for visual flows, Python for scripts.
@@ -458,10 +838,13 @@ change any of them, but nobody reopens one without asking.
 - Dispatch-R keeps rolling backups of every file it writes.
 - A folder stays in the JMRI file-format version it was found in. Dispatch-R
   never upgrades it silently.
-- JMRI's decoder library is meant to ship beside Dispatch-R as a separate,
-  unmodified data pack, never compiled in. Whether its license allows that has
-  to be checked before the first installer is made. If it does not, the
-  fallback is a one-time download.
+- JMRI's decoder and signal definitions are converted into Dispatch-R's own
+  formats and shipped under the project's license. Each converted file
+  starts with a short comment crediting JMRI (jmri.org), and the
+  documentation credits JMRI® near the licensing information. JMRI's
+  maintainers agreed to this on the public jmriusers list
+  (<https://groups.io/g/jmriusers/topic/licensing_question_using/122466233>).
+  JMRI's original files are never copied into the repository.
 - Code that matches JMRI is written from a description of what JMRI does, put
   in our own words first, never with JMRI's source open beside it (RULE-3).
   The review looks hardest for structure that mirrors JMRI's in the three
@@ -469,25 +852,27 @@ change any of them, but nobody reopens one without asking.
 - Whether Dispatch-R's scripting interface may use the same names and calls as
   JMRI's is a license question, to be settled before that interface is
   designed (AUTO-5).
-- Before any LocoNet code is written, the project looks at how the open
-  projects that already speak LocoNet handle its published specification and
-  Digitrax's trademark, and follows the same pattern (HW-8). The LocoNet
-  protocol crate and its connection are separate pieces. Nothing outside them
-  depends on them, and the program builds and runs with them left out
-  (HW-9).
+- LocoNet is written from Digitrax's published LocoNet Personal Edition and
+  other public descriptions of the protocol, and "LocoNet" is credited as
+  Digitrax's registered trademark in the documentation and on the about and
+  licensing screen (HW-8). The code lives in its own crate (HW-9), with the
+  connection in a separate one; nothing outside the two depends on them, and
+  the program builds and runs with them left out. Its license is as HW-8 states.
 
 **Inventory**
 
 - Inventory is built before the rest of operations. It covers physical places,
-  boxes, bad orders and work stages, read from the way a railroad already
-  keeps them in JMRI.
+  cases and containers, bad orders and work stages, read from the way a
+  layout's folder already keeps them in JMRI.
 - The read-only inventory screen opens a live JMRI folder, read-only, so its
   owner can look things up while still doing inventory in JMRI.
-- The next box code offered is one past the highest in use. A lower number
+- The next label code offered is one past the highest in use anywhere in
+  the layout's folder, across every railroad it models (INV-10). A lower one
   that happens to be unused is not handed out unless the user says it may be,
-  because it may already be written on a box.
+  because it may already be written on a label. Each scheme (item codes,
+  container codes) counts on its own.
 - Whether stored equipment is marked out of service (INV-15) is a setting for
-  each railroad. It is offered, never assumed: some railroads keep cars in
+  each layout. It is offered, never assumed: some layouts keep cars in
   off-layout staging that trains are meant to pull from.
 
 **Order**
@@ -505,18 +890,18 @@ change any of them, but nobody reopens one without asking.
 
 **Security**
 
-- Secrets belong to the install, not to the railroad: passwords, sign-in
+- Secrets belong to the install, not to the layout: passwords, sign-in
   sessions, the one-time setup code, and the keys for Home Assistant, MQTT and
-  AT Protocol are kept outside the railroad folder. They are never copied by a
+  AT Protocol are kept outside the layout's folder. They are never copied by a
   check-out, never carried along with the folder, and never handed to JMRI
   with it.
-- Wherever the railroad folder is one someone uses, the read-only inventory
+- Wherever the layout's folder is one someone uses, the read-only inventory
   screen is given it read-only by whatever serves the folder to the program (a
   read-only mount, file permissions or the file share), so that "cannot change
   anything" does not rest on the code being right.
 - The server may face the internet. Every web address asks for sign-in or an
   invite. The exceptions are a short fixed list (the sign-in and invite pages,
-  the web page's own files, which carry nothing about any railroad, the page
+  the web page's own files, which carry nothing about any layout, the page
   where a one-time setup code creates the first sign-in, which is never
   offered over the internet, an unguessable calendar link that is served on
   the local network only unless the user opens it up, roster pictures for
@@ -532,7 +917,8 @@ change any of them, but nobody reopens one without asking.
   web page only.
 - Never offered over the internet, whatever the sign-in: the Node-RED editor,
   editing a script, saying that a script may run, the setting that lets every
-  script run, installing plugins, and the open throttle protocols.
+  script run, installing plugins, installing or updating extensions from the
+  catalog, and the open throttle protocols.
 - A script runs once someone who may allow it has said that it may, and one
   that has changed or arrived from elsewhere needs that word again. An install
   can instead be set to let every script run without asking. A script is not
