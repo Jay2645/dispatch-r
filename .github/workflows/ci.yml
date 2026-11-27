@@ -4,6 +4,29 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Nightly, only the slow jobs run: the full screen sweep, mutation testing,
+  # coverage, known security problems in dependencies, and links to other
+  # sites.
+  schedule:
+    - cron: "17 3 * * *"
+  # A manual run starts the checks a change gets and the nightly ones, except
+  # the two that need a pull request to compare against: mutation testing of
+  # the changed code, and the note on changed test assertions. The screen
+  # sweep is the quick one unless "full" is ticked.
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Run the full screen sweep, not the quick one"
+        type: boolean
+        default: false
+
+# A newer push to the same pull request makes the older run pointless, so it
+# is cancelled. Every other run (a push to main, the nightly run, a manual
+# run) gets a group of its own, so none waits for or cancels another, and
+# every commit on main is checked.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The checks only read the repository.
 permissions:
@@ -12,38 +35,77 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
+  # One Node for every job: the newest 22 from 22.22.2 on, the oldest the
+  # screen check's packages accept (stylelint's engines in
+  # tools/screen-check/lint/package-lock.json).
+  NODE_VERSION: "^22.22.2"
+  # Versions used by more than one job, kept here so each has one place.
+  PYTHON_VERSION: "3.12"
+  CARGO_MUTANTS: cargo-mutants@27.1.0
+  # lychee is not carried by install-action. The checksum is the one
+  # published with the release (lychee-x86_64-unknown-linux-gnu.tar.gz.sha256).
+  LYCHEE_URL: https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz
+  LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
 
 jobs:
   check:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # A pull request needs the history back to its base, for the note on
+      # changed test assertions; everything else needs only the latest commit.
+      # (0 means all of it, and the expression is written this way round
+      # because 0 counts as false in an expression.)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
       # This action does not read rust-toolchain.toml, so the components and
       # the target are named here as well.
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
+          toolchain: stable
           components: rustfmt, clippy
           targets: wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --all --check
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r tools/requirements-dev.txt
+      # The hooks in .pre-commit-config.yaml, the same ones that run before a
+      # commit: formatting, ruff over all the Python, shellcheck, large files,
+      # and the project's own checks and their tests. The review gate's hooks
+      # are skipped, because review records are kept on the author's machine.
+      - name: Pre-commit hooks on every file
+        env:
+          SKIP: review-gate-commit,review-gate-push
+        run: pre-commit run --all-files --show-diff-on-failure
       - run: cargo clippy --workspace --all-targets --locked
-      - run: cargo test --workspace --locked
+      # nextest runs the tests faster and shows failures clearly; it does not
+      # run doctests, so those run separately.
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-nextest@0.9.152,${{ env.CARGO_MUTANTS }}
+          fallback: none
+      - run: cargo nextest run --workspace --locked
+      - run: cargo test --doc --workspace --locked
       # The core has to build for the browser as well as for the server.
       - run: cargo build -p dispatchrr-core --target wasm32-unknown-unknown --locked
       # Doc comments must build, with no broken links between them.
       - run: cargo doc --workspace --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings
-      # The parts of the comment policy a program can judge.
-      - name: Comment policy
-        run: sh scripts/check-comments.sh
-      # Committed text must make sense to someone who has only this repository.
-      - name: No private references in committed text
-        run: sh scripts/check-plain-text.sh
-      # The workspace must still forbid unsafe, and every crate must take the
-      # workspace's lint settings.
-      - name: Every crate takes the workspace lints
-        run: sh scripts/check-crate-lints.sh
+      # The mutation jobs run only nightly or on a pull request, so a flag they
+      # use that cargo-mutants no longer accepts is caught here first. Listing
+      # the mutants builds nothing.
+      - name: Mutation testing flags are accepted
+        run: cargo mutants --list --cargo-arg=--locked --cap-lints=true > /dev/null
+      # A note for the reviewer: tests that got weaker next to a code change.
+      - name: Changed test assertions
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: sh scripts/changed-assertions.sh "origin/$BASE_REF" >> "$GITHUB_STEP_SUMMARY"
       # A second guard for the no-unsafe rule, which holds even if the lint
       # settings are edited. A crate that CONTRIBUTING.md ("Safe Rust") allows
       # to use unsafe is left out with --exclude-dir=<its folder name>. The
@@ -51,20 +113,25 @@ jobs:
       # reword the comment if it does.
       - name: No unsafe in our crates
         run: "! grep -rnE --include='*.rs' '\\bunsafe[[:space:]]*(\\{|\\(|fn|impl|trait|extern)|#\\[(no_mangle|export_name)' crates/"
-      # Every dependency's license has to be on the list in deny.toml.
-      - name: Dependency licenses
-        uses: EmbarkStudios/cargo-deny-action@v2
+      # Every dependency's license has to be on the list in deny.toml; duplicate
+      # versions and odd sources are checked too. Known security problems are
+      # the advisories job's.
+      - name: Dependencies (licenses, bans, sources)
+        uses: EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda # v2.1.4
         with:
-          command: check licenses
+          command: check bans sources licenses
 
   # The workspace says in Cargo.toml (`rust-version`) which is the oldest Rust
   # it builds with. This job builds and tests with exactly that version, so the
   # promise cannot quietly go stale. When a change needs a newer Rust, raise
   # `rust-version` in the same change.
   oldest-rust:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Read the oldest supported Rust version
         id: msrv
         run: |
@@ -73,9 +140,370 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       # rust-toolchain.toml asks for the current stable, so the version is
       # named on every cargo command with "+".
-      - run: rustup toolchain install ${{ steps.msrv.outputs.version }} --profile minimal
-      - uses: Swatinem/rust-cache@v2
+      - env:
+          MSRV: ${{ steps.msrv.outputs.version }}
+        run: rustup toolchain install "$MSRV" --profile minimal
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: oldest-rust
-      - run: cargo +${{ steps.msrv.outputs.version }} build --workspace --all-targets --locked
-      - run: cargo +${{ steps.msrv.outputs.version }} test --workspace --locked
+      - env:
+          MSRV: ${{ steps.msrv.outputs.version }}
+        run: cargo "+$MSRV" build --workspace --all-targets --locked
+      - env:
+          MSRV: ${{ steps.msrv.outputs.version }}
+        run: cargo "+$MSRV" test --workspace --locked
+
+  # Python and JavaScript must be free of unused code, the page-side
+  # JavaScript formatted and free of mistakes (ESLint), and nothing copied and
+  # pasted (the Rust crates are included in that search). Ruff runs with the
+  # pre-commit hooks in the check job. Each tool is pinned to one version.
+  tools-lint:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: pip install -r tools/requirements-dev.txt
+      - run: vulture tools/ scripts/ --min-confidence 80 --exclude node_modules
+      # prettier, jscpd, licensee and ESLint are pinned in
+      # tools/screen-check/lint/package.json, where Dependabot keeps them
+      # current.
+      - run: npm ci --prefix tools/screen-check/lint
+      - run: >-
+          npx --prefix tools/screen-check/lint prettier --check "tools/screen-check/js/*.js"
+          "tools/screen-check/js/init/*.js" "tools/screen-check/lint/*.mjs"
+      - run: npx --prefix tools/screen-check/lint jscpd
+      # Every installed Node package must carry a license on the list in
+      # tools/screen-check/lint/.licensee.json, the one place it is kept.
+      # licensee reads that file and node_modules from the folder it runs in.
+      # "corrections" lets it read old-style license fields, such as
+      # docopt's `"licenses": "MIT"`.
+      # Its single named exception is sentry 0.50.0 (FSL-1.1-Apache-2.0, a
+      # source-available license that becomes Apache-2.0 after two years),
+      # which lighthouse pulls in through @sentry/node and
+      # @sentry/bundler-plugins; Lighthouse cannot be installed without it,
+      # and it is pinned to that version so a new release is looked at again.
+      - name: Licenses of the Node packages
+        working-directory: tools/screen-check/lint
+        run: npx --no-install licensee --errors-only
+      - run: >-
+          npx --prefix tools/screen-check/lint eslint
+          --config tools/screen-check/lint/eslint.config.mjs tools/screen-check/js
+
+  # The workflow files themselves: mistakes (actionlint) and security
+  # weaknesses such as unpinned actions or injectable expressions (zizmor).
+  workflows:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: zizmor@1.33.1
+          fallback: none
+      - run: zizmor --offline .github/workflows
+      # The checksum is the one in actionlint_1.7.12_checksums.txt, published
+      # with the release.
+      - name: Install actionlint
+        run: >-
+          sh scripts/fetch-tool.sh "$RUNNER_TEMP"
+          https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+          actionlint
+      - run: '"$RUNNER_TEMP/actionlint"'
+
+  # Smaller checks, each pinned: unused dependencies, every feature building,
+  # spelling, TOML formatting, and links to files inside the repository.
+  hygiene:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-machete@0.10.1,cargo-hack@0.6.46,typos-cli@1.52.2,taplo-cli@0.10.0
+          fallback: none
+      # The URL and checksum are in the workflow's env.
+      - name: Install lychee
+        run: >-
+          sh scripts/fetch-tool.sh "$RUNNER_TEMP" "$LYCHEE_URL" "$LYCHEE_SHA256"
+          lychee-x86_64-unknown-linux-gnu/lychee
+      - name: Unused dependencies
+        run: cargo machete
+      # Modules must switch off cleanly: each feature on its own has to build.
+      - name: Every feature builds alone
+        run: cargo hack --each-feature --no-dev-deps check --workspace --locked
+      - name: Spelling
+        run: typos
+      - name: TOML formatting
+        run: taplo fmt --check
+      # Only tracked Markdown is read: lychee does not skip what .gitignore
+      # does, so a glob would also walk node_modules and private notes.
+      - name: Links inside the repository
+        run: git ls-files -z -- '*.md' | xargs -0 "$RUNNER_TEMP/lychee" --offline --no-progress
+
+  # Links to other sites change under us, so they are checked nightly, not on
+  # every change.
+  links:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Installed as in the hygiene job above.
+      - name: Install lychee
+        run: >-
+          sh scripts/fetch-tool.sh "$RUNNER_TEMP" "$LYCHEE_URL" "$LYCHEE_SHA256"
+          lychee-x86_64-unknown-linux-gnu/lychee
+      # Tracked Markdown only, as in the hygiene job.
+      - run: git ls-files -z -- '*.md' | xargs -0 "$RUNNER_TEMP/lychee" --no-progress
+
+  # Advisory only: aislop looks for signs of careless or generated code. Its
+  # findings are judgment calls, so it writes to the job summary and never
+  # fails the run (continue-on-error); a deterministic check blocks, this only
+  # advises. Its job still goes red when aislop finds problems, or when its
+  # report has no score, which means the scan itself went wrong. It runs
+  # with npx rather than from the lint packages, because it is not part of
+  # the screen check.
+  advisory:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # One scan of the whole repository; aislop leaves out what .gitignore
+      # does.
+      - name: aislop (advisory)
+        run: >-
+          npx --yes aislop@0.23.0 scan . --json
+          > "$RUNNER_TEMP/aislop.json" 2> "$RUNNER_TEMP/aislop.err"
+      - name: aislop report and score
+        if: always()
+        run: |
+          report="$RUNNER_TEMP/aislop.json"
+          {
+            echo '### aislop'
+            cat "$RUNNER_TEMP/aislop.err"
+            jq -r '"Score \(.score) / 100 (\(.label)): \(.summary.errors) errors, \(.summary.warnings) warnings"' "$report"
+            jq -r '.diagnostics[] | "- \(.filePath):\(.line) \(.rule): \(.message)"' "$report"
+          } >> "$GITHUB_STEP_SUMMARY"
+          jq -e '.score | numbers' "$report" > /dev/null
+
+  # No passwords, tokens or keys in the repository or its history.
+  secrets:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # The checksum is the one in gitleaks_8.30.1_checksums.txt, published
+      # with the release.
+      - name: Install gitleaks
+        run: >-
+          sh scripts/fetch-tool.sh "$RUNNER_TEMP"
+          https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          gitleaks
+      - name: Scan for secrets
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner .'
+
+  # Known security problems in dependencies. On a pull request they are
+  # reported without failing the run: a change that adds or updates a crate
+  # is exactly when an advisory concerns it, but a new advisory against a
+  # crate already in use is published at any time and must not hold up an
+  # unrelated change. The nightly run, and a manual one, fail on them.
+  advisories:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dependencies (advisories)
+        uses: EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda # v2.1.4
+        with:
+          command: check advisories
+
+  # The slow checks of the Rust code run nightly, or by hand, so normal
+  # changes stay fast. Tests are mutated: if a change to the code does not
+  # make a test fail, the tests are not checking that code.
+  mutants:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: ${{ env.CARGO_MUTANTS }}
+          fallback: none
+      # --cap-lints=true: a mutant that only trips a warning (made an error by
+      # RUSTFLAGS) still gets built and tested.
+      - run: cargo mutants --workspace --cargo-arg=--locked --cap-lints=true
+
+  # On a pull request, only the changed code is mutated, so every change is
+  # checked by tests that notice when it breaks.
+  mutants-diff:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: ${{ env.CARGO_MUTANTS }}
+          fallback: none
+      - run: git diff "origin/${BASE_REF}..." > changes.diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
+      # --cap-lints=true as in the nightly mutants job above.
+      - run: cargo mutants --in-diff changes.diff --cargo-arg=--locked --cap-lints=true
+
+  # How much of the code the tests run, and which functions are both
+  # complicated and badly covered: cargo-crap's CRAP score, from cyclomatic
+  # complexity and line coverage. A function scoring above 30 fails the job.
+  coverage:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-llvm-cov@0.9.2,cargo-crap@0.10.0
+          fallback: none
+      - run: cargo llvm-cov --workspace --locked --lcov --output-path lcov.info
+      - run: cargo llvm-cov report --summary-only
+      - run: cargo crap --workspace --lcov lcov.info --fail-above --threshold 30
+
+  # Screens must hold up at every size, in every look and theme.
+  # tools/screen-check/README.md says what it checks. Changes and pushes run
+  # the quick sweep (a phone and a desktop size); the nightly run and a manual
+  # run with "full" ticked run every size. One job per page and theme keeps
+  # each short.
+  # The sweeps of the mockups report without failing the run, because the
+  # mockups are design drafts, not the product's screens; the goal is still
+  # zero findings.
+  screen-check:
+    runs-on: ubuntu-latest
+    # The full sweep takes hours; the quick one well under half an hour.
+    timeout-minutes: ${{ (github.event_name == 'schedule' || inputs.full == true) && 330 || 30 }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [shell, inventory]
+        theme: [light, dark, contrast]
+    env:
+      MODE: ${{ (github.event_name == 'schedule' || inputs.full == true) && 'full' || 'quick' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --prefix tools/screen-check/lint
+      - run: pip install -r tools/screen-check/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Check ${{ matrix.page }}, ${{ matrix.theme }} theme
+        env:
+          PAGE: ${{ matrix.page }}
+          THEME: ${{ matrix.theme }}
+        run: |
+          set --
+          if [ "$MODE" = quick ]; then set -- --quick; fi
+          python tools/screen-check/check.py "docs/design/mockups/$PAGE.html" \
+            --themes "$THEME" "$@" --summary "summary-$PAGE-$THEME.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screen-check-${{ matrix.page }}-${{ matrix.theme }}
+          path: summary-*.txt
+          if-no-files-found: ignore
+
+  # Component styles are compared across pages, so every page goes in one run.
+  # Reports without failing the run, like screen-check above.
+  screen-check-components:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r tools/screen-check/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/screen-check/check.py docs/design/mockups/*.html --quick --themes light --checks component-style
+
+  # The screen checker's own tests, which run pages in the browser. Unlike the
+  # sweeps of the mockups above, a failure here fails the run.
+  screen-check-tests:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --prefix tools/screen-check/lint
+      - run: pip install -r tools/screen-check/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover tools/screen-check/tests
