@@ -2,21 +2,6 @@
 
 **Status:** Accepted
 
-- Superseded in part by [0003](0003-label-codes-layouts-and-licenses.md): what
-  "railroad" means ("What this record is for", decision 10, every passage that
-  uses "railroad" for the folder, section 8 on where region belongs, and
-  section 14).
-- Superseded in part by [0003](0003-label-codes-layouts-and-licenses.md):
-  label codes (section 1, "Two kinds of request"; section 5, "Identity", "What
-  the model contains" and "Working with JMRI").
-- Superseded in part by [0003](0003-label-codes-layouts-and-licenses.md):
-  JMRI's decoder data (section 6, "How a module's data is saved and what it
-  may touch", and the decoder record's row in "What this record leaves to
-  later records").
-- Superseded in part by [0003](0003-label-codes-layouts-and-licenses.md): how
-  LocoNet is written and licensed (the hardware record's row in "What this
-  record leaves to later records").
-
 ## What this record is for
 
 It draws the whole of Dispatch-R in outline, so that every later record has a
@@ -26,8 +11,13 @@ is left to later records.
 
 Words used here:
 
-- **Railroad:** one person's or club's model railroad as Dispatch-R knows it.
-  On disk it is one folder, laid out as JMRI lays out a profile.
+- **Layout:** one model railroad, or a collection kept without track: its
+  track, if any, and everything that goes with it (the equipment, where it is
+  stored, the people). Dispatch-R keeps it as one folder, laid out as JMRI
+  lays out a profile, with a name and a permanent ID of its own.
+- **Railroad:** one of the railroads a layout models, real or made up, with
+  its own name, herald, paperwork, region and era
+  ([0003](0003-label-codes-layouts-and-licenses.md)).
 - **Request:** someone or something asking for a change ("move this car to
   shelf 3", "set this locomotive to speed 40"). A request can be refused.
 - **Observation:** a report of something that has already happened outside
@@ -50,32 +40,32 @@ Words used here:
 - **Plugin:** a module that is loaded while Dispatch-R runs, instead of being
   built in.
 - **The install's owner:** whoever is in charge of one install of Dispatch-R
-  and the railroad it runs. The first sign-in made there is theirs, and it
+  and the layout it runs. The first sign-in made there is theirs, and it
   holds every permission. It is a role in the program, not ownership of the
   project. Whatever this record says the install's owner may do or allow, they
   can pass on to someone else or to a program like any other permission.
 - **Shell:** the part of the program that runs modules. There are two: one in
-  the server, one in the browser. What a railroad is, a shell leaves to the
-  modules. Of railroads, the server shell knows only which files a JMRI folder
+  the server, one in the browser. What a layout is, a shell leaves to the
+  modules. Of layouts, the server shell knows only which files a JMRI folder
   has; through the module that defines hardware abilities, how to have a train
   stopped; and through the people module, who a sign-in is for.
 - **The office:** the screens where Dispatch-R is set up.
-- **Extras:** Dispatch-R's own subfolder inside the railroad folder, holding
+- **Extras:** Dispatch-R's own subfolder inside the layout's folder, holding
   what JMRI's files have no place for. JMRI ignores it.
 - **Lease:** a controller's standing claim on the trains it is driving, which
   ends when the controller goes away.
 
 ## The decisions, in one page
 
-1. **One server program holds the railroad in memory, and nothing else in
+1. **One server program holds the layout in memory, and nothing else in
    Dispatch-R changes it.** There is no database. JMRI may change the same
    folder; section 12 says how the two share it.
-2. **Everything that changes the railroad joins one orderly line.** A request
+2. **Everything that changes the layout joins one orderly line.** A request
    passes a single permission check. An observation is taken as fact. Nothing
    reaches the hardware or the files any other way from inside Dispatch-R's
    own code, except stopping trains, which goes straight to the hardware.
    Section 1 covers scripts and the paths that lie outside Dispatch-R.
-3. **Three kinds of state are kept apart:** the railroad (the folder), the
+3. **Three kinds of state are kept apart:** the layout (the folder), the
    install (secrets and this computer's settings), and the live state of the
    layout (in memory only, apart from the list of trains being driven that
    section 4 describes).
@@ -95,7 +85,7 @@ Words used here:
 9. **Protocols and file formats are stand-alone crates** that know nothing of
    Dispatch-R, and anything specific to one manufacturer is kept in crates of
    its own, so that losing one never touches the rest.
-10. **One server runs one railroad.**
+10. **One server runs one layout.**
 
 Three standing rules sit behind all of them:
 
@@ -128,7 +118,7 @@ Three standing rules sit behind all of them:
                                          |
                                          v            observations
         +---------------------------------------------+  (facts) from
-        |  THE RAILROAD, in memory                    |<-- the hardware
+        |  THE LAYOUT, in memory                      |<-- the hardware
         |  each module holds its own part of it       |    and the files
         +---------------------------------------------+
                |                    |                       |
@@ -170,7 +160,7 @@ Three standing rules sit behind all of them:
   screen can hide a control the person may not use.
 - **There is no second way in.** Only a hardware connection talks to hardware,
   and only to carry out what the permission check has passed. Nothing but the
-  storage service touches the railroad folder. That is what makes "one set of
+  storage service touches the layout's folder. That is what makes "one set of
   permissions for every way of moving a train" true in the code and not just
   on paper. The exception is stopping. A request whose only effect is to stop
   a train or bring its speed to zero is never refused for lack of permission
@@ -192,7 +182,7 @@ Three standing rules sit behind all of them:
   open to guests.
 - **A script is one more such path, and that is by design.** A script is
   ordinary Python, and Python can do whatever the computer lets the program
-  do: open the railroad's files, open a command station's port, start other
+  do: open the layout's files, open a command station's port, start other
   scripts. Dispatch-R does not fence scripts in. It is meant to be built on,
   beyond what its authors thought of, and that should be easy. What it asks is
   that someone has said a script may run (below), and the office says in plain
@@ -208,15 +198,15 @@ Three standing rules sit behind all of them:
 
 ### Two kinds of request
 
-**Railroad changes** alter what is saved: move a car, raise a bad order, add a
+**Layout changes** alter what is saved: move a car, raise a bad order, add a
 locomotive. They must never be lost and are safe to send twice.
 
-- A railroad change is **answered only when it is on disk.** The web page on a
+- A layout change is **answered only when it is on disk.** The web page on a
   phone, once told "saved", can forget the request.
-- **Every railroad change says what should be so, not "one more".** "This car
+- **Every layout change says what should be so, not "one more".** "This car
   is on shelf 3", never "move it along one". A request that creates something
   carries the new thing's ID, chosen by the sender. So carrying out the same
-  request twice leaves the railroad exactly as carrying it out once.
+  request twice leaves the layout exactly as carrying it out once.
 - **Safe to send twice is not the same as safe to send late.** A phone's queue
   can wait for days. So a change to something that already exists also says
   what the sender last saw ("it was on shelf 2"). If the thing has changed
@@ -232,13 +222,13 @@ locomotive. They must never be lost and are safe to send twice.
   included. So a repeat that arrives after the record of request IDs has moved
   on still finds the entry there under its ID and adds nothing. It is answered
   as done, and it never overwrites what has been changed since.
-- **A new box code can collide, so it is treated as a change.** A device that
-  creates things while offline may only use box codes that the railroad has
-  set aside for it beforehand. One that has used them up records the new item
-  with no box code yet, which is an ordinary state for an item to be in, and
-  the code is given when the device is back in reach. A request to create a
-  box whose code is already taken is shown to the person; it never goes
-  through by itself.
+- **A new label code can collide, so it is treated as a change.** A device
+  that creates things while offline may only use item and container codes
+  that the layout has set aside for it beforehand, each scheme counted on its
+  own. One that has used them up records the new item with no label code yet,
+  and, where label codes are used, the code is given when the device is back
+  in reach. A request to create an item, a set or a container whose code is
+  already taken is shown to the person; it never goes through by itself.
 - **Work that spreads across modules is one change.** When a module, while
   carrying out a request, sends further requests to other modules (building a
   train moves dozens of cars), each is checked on its own, as the person or
@@ -272,11 +262,11 @@ locomotive. They must never be lost and are safe to send twice.
   safety matter too, so which of a module's own actions may touch the track at
   all is for the safety and dispatching records.
 - **An automation's or a script's permissions are kept with the install, not
-  in the railroad folder,** beside a fingerprint of what it contained when
+  in the layout's folder,** beside a fingerprint of what it contained when
   they were given. For a script the fingerprint covers its whole folder, so
   that changing a file it loads counts as changing the script. What the engine
   runs from that folder is exactly what was fingerprinted: the storage service
-  hands it the approved files, and the engine writes nothing into the railroad
+  hands it the approved files, and the engine writes nothing into the layout's
   folder, Python's own cache included. How that is done is for the scripting
   record. The folder may sit on a share that others can write to. So a script
   runs only once someone who may allow it has said that it may, and one that
@@ -299,7 +289,7 @@ locomotive. They must never be lost and are safe to send twice.
   exactly which parts were saved and which were not, never a blanket "not
   saved". Any change that had been worked out on top of the failed one fails
   with it. The storage record designs this.
-- The IDs of requests already carried out are **kept with the railroad**, in
+- The IDs of requests already carried out are **kept with the layout**, in
   the extras, and are written only after the change itself is on disk. They
   survive a restart and travel with a check-out, for at least as long as a
   phone's queue may wait.
@@ -323,7 +313,7 @@ locomotive. They must never be lost and are safe to send twice.
   taken. If the server stopped between saving a change and noting its ID, the
   repeat finds the car already on the shelf it asks for, and that is success,
   not a conflict.
-- The offline queue is a list of railroad changes waiting to go through the
+- The offline queue is a list of layout changes waiting to go through the
   same permission check. It belongs to the web page saved to a phone, which a
   browser allows only for a page loaded over HTTPS.
 - **Dispatch-R never drops a queued request silently.** If it is refused, or
@@ -345,7 +335,7 @@ other way it is the opposite.
   phone's queue, and it goes stale within moments.
 - **Anything sent to hardware is live control, whatever it also saves.**
   Writing to a decoder is the case in point: the write is live control, and
-  saving the new values is a separate railroad change, made only after the
+  saving the new values is a separate layout change, made only after the
   write is confirmed: by the hardware where it can tell, otherwise by a
   requester allowed to confirm decoder writes. Which writes the hardware can
   confirm is for the hardware record. A queued or repeated request can
@@ -356,7 +346,7 @@ other way it is the opposite.
 
 ## 2. Events tell everyone what happened
 
-- After a change, the railroad publishes events. Screens, integrations (MQTT,
+- After a change, the layout publishes events. Screens, integrations (MQTT,
   Home Assistant, AT Protocol) and automations all listen to the same stream.
 - **A listener hears only what its requester may see.** The same permission
   rules that answer questions decide which events reach whom, so a guest's
@@ -367,14 +357,14 @@ other way it is the opposite.
   back never looks like one that was lost. A screen that finds a real gap, or
   a new marker, asks for a fresh copy of what it is showing. A web page on a
   phone that slept, or a server that restarted, is caught up cleanly.
-- **Events are announcements, not the record.** The record is the railroad's
+- **Events are announcements, not the record.** The record is the layout's
   files. Dispatch-R does not rebuild its state by replaying events, because
   JMRI can change the files at any time and JMRI's files win.
 
-## 3. One task holds the railroad
+## 3. One task holds the layout
 
-- Inside the server, one task owns the railroad's data and takes requests and
-  observations one after another, in order. No two changes to the railroad's
+- Inside the server, one task owns the layout's data and takes requests and
+  observations one after another, in order. No two changes to the layout's
   data ever run at once, so that data needs no lock and behavior is repeatable
   in tests.
 - **The safety state of live control belongs to the server shell, not to that
@@ -384,17 +374,17 @@ other way it is the opposite.
   whose count is older than the latest stop. That is how a command checked
   before a stop is never sent after it, whichever task it came from. The list
   is written by the shell before a command is handed to a connection, so that
-  disk write never happens in the railroad's task. The safety record designs
+  disk write never happens in the layout's task. The safety record designs
   the detail.
 - **Nothing slow happens in that task.** Saving files and talking to hardware
   are handed to other tasks. A model railroad produces a trickle of requests,
   so one orderly line is more than fast enough.
 - Reading never waits on writing. Screens read from a finished copy of the
-  railroad, not from the one being worked on.
-- **For a railroad change, disk comes first.** The task works out the change,
+  layout, not from the one being worked on.
+- **For a layout change, disk comes first.** The task works out the change,
   hands it to be saved, and only when the save has succeeded does the finished
   copy that screens read change and the event go out. If the save fails, it is
-  finished or undone as section 1 describes, the railroad in memory is brought
+  finished or undone as section 1 describes, the layout in memory is brought
   back in line with what is on disk, and each request is told what became of
   it. For a change that was requested, memory never shows anyone something the
   disk does not have.
@@ -406,27 +396,27 @@ other way it is the opposite.
 
 | | What it is | Where it lives | Survives a restart? |
 |---|---|---|---|
-| **The railroad** | Equipment, places, roster, operations, track, automations and scripts, people as names, history (repairs, sessions), the IDs of requests already carried out | The railroad folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
-| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to automations and scripts, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT and AT Protocol, which entry points are open, what starts with the program, where the railroad folder is | A data folder belonging to this computer or container: never inside the railroad folder, and not on a network share that other computers can read | Yes |
+| **The layout** | Equipment, places, roster, operations, track, automations and scripts, people as names, history (repairs, sessions), the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
+| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to automations and scripts, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT and AT Protocol, which entry points are open, what starts with the program, where the layout's folder is | A data folder belonging to this computer or container: never inside the layout's folder, and not on a network share that other computers can read | Yes |
 | **The live layout** | Speeds, directions, track power, occupancy, which devices are connected | Memory only | No |
 
-- The railroad folder can be copied, checked out to a show laptop, or handed
+- The layout's folder can be copied, checked out to a show laptop, or handed
   to JMRI, and none of Dispatch-R's secrets travel with it. JMRI's own
   connection settings can hold a password, such as one for an MQTT broker;
   those are JMRI's, they stay where JMRI put them, and the storage record says
   what a check-out does with them.
-- A person's name on a car or a crew list is railroad data. That person's
+- A person's name on a car or a crew list is layout data. That person's
   password or paired phone is install data. A sign-in is linked to the person
-  it is for by that person's ID in the railroad, which is also what the record
+  it is for by that person's ID in the layout, which is also what the record
   of requests holds as the sender, so the two still match after a check-out. A
   sign-in can exist before that link does, as it must on a folder that cannot
   be written yet. The link is made when the folder can next be written, and
-  until then the sign-in can make no railroad change, which a folder that
+  until then the sign-in can make no layout change, which a folder that
   cannot be written would not take anyway. A show laptop therefore starts with
-  the railroad and none of the home sign-ins.
+  the layout and none of the home sign-ins.
 - **Which hardware connections to use is a matter for each computer, not for
-  the railroad.** The address of a network bridge or the name of a serial port
-  differs from one computer to the next, so a railroad arriving on a show
+  the layout.** The address of a network bridge or the name of a serial port
+  differs from one computer to the next, so a layout arriving on a show
   laptop asks which connections to use there and never assumes the home ones.
   Dispatch-R keeps its own choice of connections with the install. JMRI keeps
   its connection settings inside the folder too, partly shared and partly in a
@@ -470,7 +460,7 @@ other way it is the opposite.
   pieces by period, and adding to them never rewrites a large file. An
   observed entry that cannot be written because the folder is read-only is
   kept in the install's data folder, which can always be written, and moved
-  into the railroad when the folder can be. The office shows what is waiting.
+  into the layout when the folder can be. The office shows what is waiting.
   The storage record says how.
 
 ## 5. The model in outline
@@ -478,15 +468,15 @@ other way it is the opposite.
 ### Identity: one ID, one format, everywhere
 
 - **Every thing Dispatch-R knows about has a permanent ID of its own:** each
-  locomotive, car, place, box, person, train, route, piece of track, each
-  entry in a thing's history (a bad order, a repair), and the railroad
-  itself.
+  locomotive, car, place, case, storage container, person, train, route,
+  piece of track, each entry in a thing's history (a bad order, a repair),
+  and the layout itself.
 - **There is exactly one ID per thing.** The same ID is used in the extras, in
   the public interface, in a web address, in Home Assistant (with the
-  railroad's ID in front of it there), and as the key of a record published
-  through AT Protocol. (A thing that belongs to another railroad is addressed
-  by a pair of IDs wherever the railroad it is visiting uses it, as described
-  below, and that railroad publishes no AT Protocol record for it.) Nothing is
+  layout's ID in front of it there), and as the key of a record published
+  through AT Protocol. (A thing that belongs to another layout is addressed
+  by a pair of IDs wherever the layout it is visiting uses it, as described
+  below, and that layout publishes no AT Protocol record for it.) Nothing is
   ever given a second key for a second purpose.
 - **The format is AT Protocol's TID,** the form AT Protocol gives to record
   keys that are generated. It is 13 characters, lowercase letters and the
@@ -495,57 +485,54 @@ other way it is the opposite.
   lowercase and short, and so is also safe in a web address, an MQTT topic, a
   Home Assistant identifier and a file name on a disk that ignores capitals.
   Any AT Protocol record type that carries a thing is declared to take this
-  kind of key. A railroad's own profile is keyed by the railroad's ID, and
-  every published record carries the railroad's ID too. Before it writes a
+  kind of key. A layout's own profile is keyed by the layout's ID, and
+  every published record carries the layout's ID too. Before it writes a
   record, Dispatch-R checks that the record already there, if any, belongs to
-  the same railroad. If it does not, nothing is written and the person is
-  told. That check is what keeps two railroads published by one person from
+  the same layout. If it does not, nothing is written and the person is
+  told. That check is what keeps two layouts published by one person from
   writing over each other.
 - **In Home Assistant, the hidden unique ID** that Home Assistant keeps for
-  each entity is the railroad's ID and the thing's ID together, joined by a
-  hyphen, since one Home Assistant may be fed by more than one railroad. The
+  each entity is the layout's ID and the thing's ID together, joined by a
+  hyphen, since one Home Assistant may be fed by more than one layout. The
   entity ID a person sees there is Home Assistant's own name for the thing: it
   can be taken over from an entity that already exists, and the user can
   rename it. A name is not a second key.
 - Any device can make one with no coordination, including a phone that is
-  offline. A clash between two devices of the same railroad is so unlikely it
+  offline. A clash between two devices of the same layout is so unlikely it
   can be ignored in practice, and one that did happen would be caught: a
   request to create something whose ID already belongs to something else is
   refused. The server checks the form of every ID a sender supplies, and
   trusts nothing an ID appears to say about when it was made.
-- An ID is unique within its railroad, and the railroad's own ID makes it
-  unique in the world. An ID that arrives from someone else's railroad is
+- An ID is unique within its layout, and the layout's own ID makes it
+  unique in the world. An ID that arrives from someone else's layout is
   never trusted to be unique by itself; it is always read together with the
-  railroad it came from.
-- **A thing that belongs to another railroad keeps that pair as its address:**
-  the other railroad's ID and its own. A member's locomotive checked in to a
-  club's railroad for the day, a visiting car that gets a bad-order slip, a
+  layout it came from.
+- **A thing that belongs to another layout keeps that pair as its address:**
+  the other layout's ID and its own. A member's locomotive checked in to a
+  club's layout for the day, a visiting car that gets a bad-order slip, a
   car forwarded on from a friend's layout: none of them is given a new local
   ID, which would be a second key for one physical thing. What a visiting
-  thing is given when it comes from no Dispatch-R railroad at all, as a
+  thing is given when it comes from no Dispatch-R layout at all, as a
   member's locomotive kept in JMRI or on paper does, is for the show record.
   Where a single key has to do, as in a web address, an MQTT topic or Home
-  Assistant's hidden ID, the two are written together, railroad first with a
+  Assistant's hidden ID, the two are written together, layout first with a
   hyphen between, which is how Home Assistant's hidden ID is made for every
-  thing anyway. The railroad it is visiting never publishes an AT Protocol
-  record for it. Only its owner does, from the railroad it belongs to.
+  thing anyway. The layout it is visiting never publishes an AT Protocol
+  record for it. Only its owner does, from the layout it belongs to.
 - One consequence to know: this kind of ID shows when a thing was first
   recorded. A record published publicly therefore shows that too.
-- **The code on a label is something else.** The short code on a piece of tape
-  ("0042") is the user's own unique code for a box, which may hold one item or
-  several. It is what a person reads, types and searches by. The permanent ID
-  works behind the scenes and is never something a person has to see. A box
-  code can follow whatever scheme a railroad likes. The next code offered is
-  one past the highest in use, counting any that have been set aside for a
-  device working offline; a lower number that happens to be unused is not
-  handed out unless the user says it may be, because it may already be written
-  on a box. (How JMRI treats the convention of putting a code after the road
-  number: when it prints a road number, it drops everything after the first
+- **The code on a label is something else.** The short code on a label
+  ("0042") is the user's own unique code for an item or a set, kept in that
+  item's or set's record. It is what a person reads, types and searches by.
+  The permanent ID works behind the scenes and is never something a person has
+  to see. How label codes are given out, and what a label shows, is set out in
+  [0003](0003-label-codes-layouts-and-licenses.md). (How JMRI treats the
+  convention of putting a code after the road number: when it prints a road number, it drops everything after the first
   hyphen if the piece that follows is a whole number or begins with a left
   parenthesis. So a road number with a hyphen of its own is cut at that hyphen
   if a number follows it, and printed whole, code included, if anything else
-  does.) How a code is carried in JMRI's fields is a per-railroad setting, not
-  built in.
+  does.) How a code is carried in JMRI's fields is a setting of the layout,
+  not built in.
 - **It is not JMRI's identifier either.** JMRI names a car by its road and
   number, which change when a car is renumbered. Dispatch-R keeps, in its
   extras, which of its IDs goes with which JMRI entry, and matches them up
@@ -562,28 +549,26 @@ other way it is the opposite.
   sent to no integration, and gets its ID when the folder can next be written.
 - **A match that fails is never patched up silently.** If an ID has lost its
   JMRI entry and an unfamiliar entry has appeared in the same load (a
-  renumbering, or a thing deleted and added again), Dispatch-R does not guess.
-  Quietly making a new ID would orphan the old one in Home Assistant and in
-  anything already published. It lists the pair and the user decides. A match
-  that follows from a rule is not a guess. Where a railroad carries its box
-  code in the road number, a car that has been moved to another box in JMRI
-  comes back with a different code and everything else the same. Road numbers
-  repeat as a matter of course under such a scheme: the box code, and an item
-  number where one box holds several alike, are what tell those cars apart. So
-  the rule pairs entries one for one. It settles a move when one entry has
-  gone missing and one has appeared that agree on road, type and base number.
-  Where several fit at once, the item number and the other things JMRI holds
-  for a car (its color, length, owner, date built and the like) tell them
-  apart. Only when two entries are alike in everything JMRI records is the
-  user asked, and that is the one case where a move is not recognised without
-  asking. The inventory record sets the rules out.
-- A check-out is a deliberate, marked copy that shares the railroad's ID. Any
+  renumbering, a relabel, or a thing deleted and added again), Dispatch-R does
+  not guess, because quietly making a new ID would orphan the old one in Home
+  Assistant and in anything already published. It lists the pair and the user
+  decides, unless a rule settles the match; a match that follows from a rule
+  is not a guess. Where a layout carries its label codes in the road number, a
+  car relabeled in JMRI comes back with a different label code and everything
+  else the same. Road numbers repeat as a matter of course under such a
+  scheme, so the rule pairs entries one for one: it settles a relabel when one
+  entry has gone missing and one has appeared that agree on road, type and
+  base number. Where several fit at once, the item number and the other things
+  JMRI holds for a car (its color, length, owner, date built and the like)
+  tell them apart. Only when two entries are alike in everything JMRI records
+  is the user asked. The inventory record sets the rules out.
+- A check-out is a deliberate, marked copy that shares the layout's ID. Any
   other copy of a folder, such as one made to try something out, must not be
   mistaken for the original by a phone's queue or a check-in; the storage
   record says how the two are told apart. Until a copy has been told apart
   from the original, it sends nothing to Home Assistant, MQTT or AT Protocol,
   where it would overwrite the original's entries under the same IDs. A copy
-  that is kept as a railroad of its own gets a new ID for the railroad and for
+  that is kept as a layout of its own gets a new ID for the layout and for
   every thing in it before it serves or publishes anything, because a record
   published by the same person under the same key would replace the
   original's.
@@ -605,9 +590,11 @@ other way it is the opposite.
   thing and its ID, and the roster module attaches the DCC side to that same
   ID. Recording a new locomotive is one change across both, saved together as
   section 1 describes.
-- **Places.** A tree: room, shelf, box, or yard, track. JMRI has two levels
-  (location, track). Deeper levels are kept in the extras. An item need not
-  have a place or a box code. One that has just been acquired can be recorded
+- **Places.** One tree of any depth: a room, a shelf, a drawer, a tote, a
+  storage box, a case; or a yard and its tracks. A case is a place like any
+  other ([0003](0003-label-codes-layouts-and-licenses.md)). JMRI has two
+  levels (location, track). Deeper levels are kept in the extras. An item need
+  not have a place or a label code. One that has just been acquired can be recorded
   as it is, and waits in intake, the shop stage for things received and not
   yet categorized, until someone places it.
 - **Shop state.** A bad order with its reason and history, and a work stage.
@@ -647,10 +634,10 @@ record that designs the track model works inside this constraint.
 - **The guiding rule: look at how JMRI will read what Dispatch-R writes, and
   write it the way that makes the most sense to JMRI.** The JMRI folder is not
   just a format to satisfy. JMRI is a program that will act on it.
-- **Conventions are fair game.** Carrying a box code after the road number,
-  for example, works because of how JMRI treats what follows a hyphen when it
-  prints. Dispatch-R may use a convention like that wherever it helps JMRI
-  make sense of the data, and each one is a setting of the railroad, so that
+- **Conventions are fair game.** Carrying a label code after the road
+  number, for example, works because of how JMRI treats what follows a hyphen
+  when it prints. Dispatch-R may use a convention like that wherever it helps
+  JMRI make sense of the data, and each one is a setting of the layout, so that
   it travels with the folder, and the install's owner can see it.
 - **Silently changing what a person typed is not.** JMRI pairs a locomotive's
   equipment entry with its roster entry by guesswork, taking the first match:
@@ -802,15 +789,16 @@ What a module declares to the shells:
 
 How a module's data is saved and what it may touch:
 
-- **No module opens anything inside the railroad folder.** The storage service
+- **No module opens anything inside the layout's folder.** The storage service
   owns every file there. A module tells it which parts of which files are its
   own, and the storage service reads and writes them: in JMRI's file where
   JMRI has a place for the data, otherwise in the module's part of the extras.
   One JMRI file often holds parts belonging to two modules, and each sees only
   its own.
 - A module may read files that are its own business and live outside the
-  railroad folder: the decoder library's data pack, a plugin. Only the module
-  that owns them does so. Automations and scripts are part of the railroad, so
+  layout's folder: the decoder definitions (the set shipped with the program
+  and any newer set fetched or imported), a plugin. Only the module that owns
+  them does so. Automations and scripts are part of the layout, so
   they live in the folder and are read through the storage service like
   everything else there, which is also where their fingerprints are taken.
 - **Only a connection module talks to hardware,** and only to carry out what
@@ -962,16 +950,18 @@ rules above are the contract.
 - Screens do not assume how long a word is.
 - **Language and region are two settings.** Language is which words a person
   reads, and belongs to the person or the device: the web page on a guest's
-  phone can show their own language. Region is which railroad practice the
-  railroad follows, and belongs to the railroad.
+  phone can show their own language. Region is which railroad practice a
+  railroad follows, and belongs to each railroad the layout models, so one
+  layout can follow more than one region; era is the same. Language still
+  belongs to the person or the device.
 - **A region is a set of Realistic presentations plus its own terms:** how a
   signal is drawn, what the paperwork looks like, what the dispatcher's desk
   is modeled on, what things are called. Only North American practice in
   American English is built at first.
 - The automatic checks include a make-believe language, so a piece of text
   that was written into the code by mistake shows up at once.
-- Which translation tool is used is chosen before the first screen is built,
-  because even that screen takes its words from translation files.
+- [0002](0002-translation.md) sets out the translation tool and how the
+  text files are laid out.
 
 ## 9. Ways in: entry points, sign-in, tokens and adapters
 
@@ -990,7 +980,7 @@ rules above are the contract.
     local network only unless the user opens it up;
   - roster pictures for throttle apps, on the local network only;
   - the web page's own files (its code, loader, styles and translations),
-    which carry nothing about any railroad;
+    which carry nothing about any layout;
   - once AT Protocol sign-in exists, the few files and the return address it
     needs.
 
@@ -1178,15 +1168,15 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 - **It does not wait in the line.** Like any request it comes in through one
   of the ways in (section 9); what it skips is the line. The same permission
   rules are applied to it in the server shell, from what the shell already
-  holds about the requester, without waiting for the railroad's task. It goes
-  straight to every hardware connection, and the railroad's own task is told
+  holds about the requester, without waiting for the layout's task. It goes
+  straight to every hardware connection, and the layout's own task is told
   afterwards. Each connection sends it at once and throws away every movement
   command it had queued. A movement command that passed the permission check
   before the stop is never sent after it.
 - **It is announced as an event,** like anything else that happens, so every
   screen, automation and integration knows.
 - **It ends every lease held by a program,** in the server shell and at the
-  moment the stop goes out, not when the railroad's task hears of it. An
+  moment the stop goes out, not when the layout's task hears of it. An
   automation, a flow, a script or an assistant that was driving a train cannot
   carry on from where it was: a speed change sent on the old lease is refused.
   It has to ask for the locomotive again, and it is given one only once the
@@ -1277,7 +1267,7 @@ moves a train.
 ## 12. Storage, as the frame for the storage record
 
 The storage record, which is written before the first code that writes to a
-railroad folder someone uses, works inside these:
+layout's folder someone uses, works inside these:
 
 - The folder is a JMRI folder. For anything JMRI can represent, JMRI's file is
   the record, written the way JMRI will read it best (section 5).
@@ -1294,7 +1284,7 @@ railroad folder someone uses, works inside these:
   - A file Dispatch-R only reads is reloaded, and the file wins.
   - A file caught in the middle of someone else's save, missing or not
     readable, is not a change at all. It is tried again and the last good copy
-    kept. It is never shown as an empty railroad.
+    kept. It is never shown as an empty layout.
   - A file Dispatch-R writes, changed by another program, trips the write
     guard: Dispatch-R stops writing, goes read-only, warns, and lists which of
     its own changes were undone so they can be applied again. It does not
@@ -1311,11 +1301,11 @@ railroad folder someone uses, works inside these:
 - **JMRI lets a profile keep its user files or its roster somewhere else,**
   and its user files in a different place on each computer. Dispatch-R reads
   where they are from the profile and never assumes. What it does with a
-  railroad whose parts lie outside its folder (whether it can be checked out,
+  layout whose parts lie outside its folder (whether it can be checked out,
   and where its extras go) is for the storage record.
-- **A save that fails is never hidden.** The railroad goes read-only, the
+- **A save that fails is never hidden.** The layout goes read-only, the
   person is told, and the change is listed as not saved. Nobody, on any
-  screen, is told a railroad change happened until it is on disk.
+  screen, is told a layout change happened until it is on disk.
 - Dispatch-R's own facts go in the extras subfolder, as plain files.
 - **A folder stays in the version of JMRI's file formats it was found in.**
   Dispatch-R never upgrades one silently, so the JMRI that was using the
@@ -1331,21 +1321,21 @@ railroad folder someone uses, works inside these:
 - Changes are gathered for a moment and written together, and always written
   before the folder is handed over or the program stops. A request is answered
   only once its change has been written (section 1).
-- **While a railroad is checked out, the home copy is read-only** to
+- **While a layout is checked out, the home copy is read-only** to
   Dispatch-R, and a phone's queued changes wait until it is back.
-- **Checking a railroad back in never replaces a home copy that changed
+- **Checking a layout back in never replaces a home copy that changed
   unnoticed.** JMRI knows nothing of a check-out, so the home copy may have
-  been edited while the railroad was away. Check-in compares it with what was
+  been edited while the layout was away. Check-in compares it with what was
   checked out and asks before replacing anything.
 - **The storage service knows the folder by area** (operations, the roster,
   the layout tables, the panels), and each area can be set read-only. The
-  areas are Dispatch-R's own division of a railroad and do not follow from how
+  areas are Dispatch-R's own division of a layout and do not follow from how
   JMRI lays out its files. How each area falls onto those files, and what is
   done where JMRI keeps two of them in one file, belongs to saving and is for
   the storage record. The extras are read-only only when the whole folder is.
   That is how a folder is shared with a JMRI that is still running: Dispatch-R
   writes only the areas it has been given.
-- The whole railroad is small enough to hold in memory: tens of thousands of
+- The whole layout is small enough to hold in memory: tens of thousands of
   items at the largest (ARCH-8). That is why no database is needed, and why a
   database file, which needs locking, never appears in the folder.
 
@@ -1365,9 +1355,9 @@ railroad folder someone uses, works inside these:
 ## 14. Running it
 
 - One executable with the web page built in. It needs two folders: the
-  railroad folder and the install's data folder.
+  layout's folder and the install's data folder.
 - On a PC it starts from an icon, opens the browser, and has a visible Quit.
-- In a container, the railroad folder and the data folder are both mounted
+- In a container, the layout's folder and the data folder are both mounted
   from outside, so the container can be replaced without losing either. The
   data folder holds the install's secrets, so it is not put on a network share
   that other computers can read.
@@ -1375,8 +1365,9 @@ railroad folder someone uses, works inside these:
   start by itself, which is how the WiThrottle server and the hardware
   connections come up without anyone opening a screen. Dispatch-R itself can
   be set to start when the computer does.
-- **One server runs one railroad.** A second railroad on the same computer is
-  a second copy of the program with its own two folders. This keeps sign-ins,
+- **One server runs one layout.** A second layout on the same computer is
+  a second copy of the program with its own two folders. The railroads one
+  layout models share its server. This keeps sign-ins,
   entry points and hardware connections unambiguous, and nothing in the ID
   scheme prevents lifting the limit later.
 
@@ -1389,7 +1380,7 @@ railroad folder someone uses, works inside these:
   It accepts no requests at all, so it leaves out the permission check, the
   extras and IDs. It reads a folder that JMRI is still writing, so it must
   already treat a file caught mid-save as section 12 says: try again, keep the
-  last good copy, never show an empty railroad. Where it runs against a folder
+  last good copy, never show an empty layout. Where it runs against a folder
   someone uses, that folder is given to it read-only by whatever serves the
   folder to the program (a read-only mount, file permissions or the file
   share), so "cannot change anything" does not rest on our code being right.
@@ -1406,8 +1397,8 @@ railroad folder someone uses, works inside these:
   kept. Nothing outside may build on what it serves: things are addressed by
   JMRI's identifiers there, and that changes when permanent IDs arrive. Its
   words are already in translation files.
-- **The first version that writes to a railroad** builds the permission check,
-  the event stream, the railroad and install kinds of state, the entry points
+- **The first version that writes to a layout** builds the permission check,
+  the event stream, the layout and install kinds of state, the entry points
   and sign-in for real.
 - **The first version that runs a train** adds the first hardware connection,
   live state and leases, and opens the public interface to other programs,
@@ -1421,20 +1412,19 @@ depends on it.
 | Decision | Needed before |
 |---|---|
 | **The inventory record.** The detailed inventory model, drawn from real JMRI folders, including what Dispatch-R writes so that JMRI reads it best, and whether a locomotive known only from the roster is also entered in JMRI's Operations list | The read-only inventory screen |
-| **The translation record.** The translation tool and the layout of the text files | The first screen of any kind |
-| **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster locations lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out and check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings and JMRI's startup list | Any code that writes to a railroad folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
-| **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the railroad's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a railroad folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
+| **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster locations lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out and check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
+| **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts | The first release that runs a train, which is the first to offer the interface to other programs |
-| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; and how the open projects that already speak LocoNet handle its published specification and Digitrax's trademark, which is settled before any LocoNet code | The first hardware connection |
-| **The interface record.** The public interface as other programs see it: how requests, answers and conflicts are carried, the event stream and catching up after a gap, and the machine-readable description that programs written in other languages work from | The first version that writes to a railroad, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
+| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot. How LocoNet is written, licensed and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
+| **The interface record.** The public interface as other programs see it: how requests, answers and conflicts are carried, the event stream and catching up after a gap, and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
 | **The safety record.** Permissions and safety rules for trains and track power, including who may stop a train besides those who hold a throttle or are dispatching, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, what is done when a hardware connection is lost or comes back while trains it carries are being driven, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
-| **The dispatching record.** Route reservation, signal logic, dispatching, the automation model | Any work on signals or dispatching |
+| **The dispatching record.** Route reservation, signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
 | **The operations record.** Routes, trains, building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
-| **The decoder record.** Reading and writing decoders, decoder definitions, and whether JMRI's decoder data may be shipped beside Dispatch-R | Any work on decoder programming; the license question before the first installer |
+| **The decoder record.** Reading and writing decoders, and the format of decoder definitions and their conversion from JMRI's | Any work on decoder programming |
 | **The plugin record.** How plugins load, and how much of the contract a sandbox offers | Any work on plugins |
 | **The scripting record.** The script engine, how a script is allowed to run, how what runs is kept to what was approved, and whether the scripting interface may use the same names and calls as JMRI's | Any work on scripting |
 | **The AT Protocol record.** Record types and audiences | Any record is published |
-| **The Home Assistant record.** Which kinds of thing appear there, each with a switch of its own; how an entity is identified, including a visiting thing whose home railroad feeds the same Home Assistant; taking over entities that already exist | Any work on Home Assistant |
+| **The Home Assistant record.** Which kinds of thing appear there, each with a switch of its own; how an entity is identified, including a visiting thing whose home layout feeds the same Home Assistant; taking over entities that already exist | Any work on Home Assistant |
 | **The show record.** Equipment that belongs to someone else: checking it in for the day, how it is addressed and shown while it visits, and how a bad-order slip gets back to its owner | The first build meant for a show |

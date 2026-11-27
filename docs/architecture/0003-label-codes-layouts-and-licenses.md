@@ -22,9 +22,7 @@
 
 The project's owner has decided each point, and the requirements record them
 (INV-6, INV-8, INV-10, INV-23 and INV-36; UI-15, UI-21, INV-22 and INV-42;
-HW-8; JMRI-6 and section 17). This record supersedes the passages of the
-architecture outline ([0001](0001-architecture-outline.md)) named under each
-point below. The rest of 0001 stands.
+HW-8; JMRI-6 and section 17).
 
 ## 1. Label codes
 
@@ -65,48 +63,6 @@ a different model.
 - **An item with no label code yet is an ordinary state:** it has not been
   found yet, or has just been bought and waits in intake.
 
-### What it replaces in 0001
-
-- **Section 1, "Two kinds of request",** the bullet that begins "A new box
-  code can collide". It now reads: a new label code can collide, so it is
-  treated as a change. A device that creates things while offline may only
-  use item and container codes that the layout has set aside for it
-  beforehand, each scheme counted on its own. One that
-  has used them up records the new item with no label code yet, and the code
-  is given when the device is back in reach. A request to create an item, a
-  set or a container whose code is already taken is shown to the person; it
-  never goes through by itself.
-- **Section 5, "Identity",** in the list of things that have an ID: "box"
-  means each case and each storage container.
-- **Section 5, "Identity",** the bullet that begins "The code on a label is
-  something else", apart from its account of how JMRI prints what follows a
-  hyphen, which stands. Its rules are replaced by the ones above. How a code
-  is carried in JMRI's fields is a setting of the layout, not built in.
-- **Section 5, "Identity",** the whole bullet that begins "A match that
-  fails". It now reads: a match that fails is never patched up silently. If
-  an ID has lost its JMRI entry and an unfamiliar entry has appeared in the
-  same load (a renumbering, a relabel, or a thing deleted and added again),
-  Dispatch-R does not guess, because quietly making a new ID would orphan the
-  old one in Home Assistant and in anything already published. It lists the
-  pair and the user decides, unless a rule settles the match; a match that
-  follows from a rule is not a guess. Where a layout carries its label codes
-  in the road number, a car relabeled in JMRI comes back with a different
-  label code and everything else the same. Road numbers repeat as a matter of
-  course under such a scheme, so the rule pairs entries one for one: it
-  settles a relabel when one entry has gone missing and one has appeared that
-  agree on road, type and base number. Where several fit at once, the item
-  number and the other things JMRI holds for a car (its color, length, owner,
-  date built and the like) tell them apart. Only when two entries are alike
-  in everything JMRI records is the user asked (INV-18). The inventory record
-  sets the rules out.
-- **Section 5, "What the model contains",** the bullet on places. Places are
-  one tree of any depth (a room, a shelf, a drawer, a tote, a storage box, a
-  case; or a yard and its tracks), and an item need not have a place or a
-  label code. Cases are places as above. The rest of the bullet stands.
-- **Section 5, "Working with JMRI",** the bullet that begins "Conventions are
-  fair game": it is a label code that is carried after the road number, and
-  each such convention is a setting of the layout.
-
 ## 2. Layouts and railroads
 
 ### Why
@@ -141,30 +97,6 @@ railroads it models share the same cases and shelves (INV-10).
   layout's where the item has none, turns scale feet into real inches or
   centimeters and fills in usual lengths (INV-22). Gauges are as INV-42 says.
 
-### What it replaces in 0001
-
-- **"What this record is for",** the word **Railroad**. It is replaced by the
-  two words above.
-- **Every passage that uses "railroad" for the folder or what is kept in
-  it** now reads "layout": the railroad folder, the railroad's ID, the
-  railroad as one of the three kinds of state in section 4, the railroad in
-  memory, a railroad checked out, a thing that belongs to another railroad,
-  and the install's owner as the one in charge of the railroad an install
-  runs. Wherever section 5 puts the railroad's ID beside a thing's ID to make
-  it unique (in Home Assistant, in AT Protocol records, in a visiting thing's
-  pair of IDs, in a check-out), it is the layout's ID. "Railroad practice"
-  keeps its meaning.
-- **"The decisions, in one page", decision 10, and section 14, "One server
-  runs one railroad".** One server runs one layout. A second layout on the
-  same computer is a second copy of the program with its own two folders. The
-  railroads one layout models share its server.
-- **Section 8, "Translation, from the first screen",** where region belongs.
-  Region belongs to each railroad the layout models, so one layout can follow
-  more than one region; era is the same (UI-21). Language still belongs to
-  the person or the device.
-
-0001 says nothing about scale; this record places it.
-
 ## 3. The LocoNet license question
 
 ### Why
@@ -189,15 +121,6 @@ removes it and the rest builds and runs as before.
 - "LocoNet" is credited as Digitrax's registered trademark in the
   documentation and on the about and licensing screen.
 
-### What it replaces in 0001
-
-- **"What this record leaves to later records",** the hardware record's row:
-  how LocoNet is written, licensed and credited is as this section and HW-8
-  state. This replaces the row's words from
-  "and how the open projects that already speak LocoNet" to the end of its
-  Decision cell; the
-  rest of the row stands.
-
 ## 4. JMRI's decoder and signal definitions
 
 ### Why
@@ -221,15 +144,3 @@ with no internet and no JMRI installed (JMRI-6).
   is off until someone switches it on, or imported from a JMRI installation or
   a downloaded archive. Dispatch-R shows how old its set is and keeps the
   shipped set as the fallback (JMRI-6).
-
-### What it replaces in 0001
-
-- **Section 6, "How a module's data is saved and what it may touch",** "the
-  decoder library's data pack". The files the decoder module reads outside the
-  layout's folder are its definitions: the set shipped with the program and
-  any newer set fetched or imported.
-- **"What this record leaves to later records",** the decoder record's row:
-  whether JMRI's decoder data may be shipped beside Dispatch-R, and the
-  license question before the first installer, are settled by this record.
-  The decoder record designs the decoder definitions' format and their
-  conversion; the dispatching record does the same for signal definitions.

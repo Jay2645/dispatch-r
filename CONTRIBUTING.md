@@ -348,9 +348,8 @@ used to check files we write in JMRI's formats.
 - Write them in plain, railroader-friendly American English.
 - Never write them into the code. Every word a person reads goes in the
   translation files, so the program can be translated.
-- The translation files do not exist yet: the tool for them is chosen before
-  the first screen is built. Until then, there is no user-facing text to
-  write.
+- [Decision record 0002](docs/architecture/0002-translation.md) says where
+  the translation files go and how their keys are named.
 - The `Display` and `Debug` text of a type in a library crate is for
   developers and logs, and stays in English in the code. What a user is shown
   comes from the translation files.

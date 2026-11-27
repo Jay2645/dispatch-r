@@ -156,7 +156,7 @@ crates/dispatchrr-web-shell/
 ### The make-believe language
 
 - `fluent-pseudo`, from the same organization, turns the American English
-  text into an accented, lengthened imitation of it ("Ŧħee ƞeeẋŧ ƀooẋ ƈooḓee").
+  text into an accented, lengthened imitation of it ("Ŧħee ƞeeẋŧ ŀȧȧƀeeŀ ƈooḓee").
   It has no files of its own: it is applied to the English set as it is
   shown, and offered as one more language in development builds.
 - Any plain English on a screen shown in it was written into the code instead
@@ -214,8 +214,6 @@ crates/dispatchrr-web-shell/
 
 ## What follows
 
-- `CONTRIBUTING.md` ("Words a user reads") says where text files go and how
-  keys are named, once this record is accepted.
 - The text lookup is part of the core ("text lookup" in the outline). It takes
   the text it is given and does no file or network access itself; the crates
   embed their files and hand them over.
