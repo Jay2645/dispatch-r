@@ -23,9 +23,8 @@ repos:
         # --enforce-all checks every file it is given, not only newly added
         # ones, so `pre-commit run --all-files` checks the whole tree.
         args: [--maxkb=100, --enforce-all]
-        # Files allowed over 100 KB, each with its reason: the clickable
-        # mockups are single self-contained pages, and npm writes the lockfile.
-        exclude: ^(docs/design/mockups/(inventory|shell)\.html|tools/screen-check/lint/package-lock\.json)$
+        # The one file allowed over 100 KB: npm writes the lockfile.
+        exclude: ^tools/screen-check/lint/package-lock\.json$
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: a6564f5d57444e123433a5c9af733e3975c77229 # frozen: v0.11.0.1-1

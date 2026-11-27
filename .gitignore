@@ -42,3 +42,8 @@ __pycache__/
 *.orig
 *~
 /backups/
+
+# Clickable design mockups are drafts for the owner to look at, kept on the
+# designer's computer and never committed; docs/design/ux-foundation.md and
+# the requirements carry what gets built.
+/docs/design/mockups/

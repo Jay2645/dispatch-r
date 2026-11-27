@@ -8,7 +8,3 @@ extend-ignore-re = ["\\[Pp\\]hases\\?"]
 [default.extend-words]
 # NCE is a command-station maker.
 NCE = "NCE"
-
-[files]
-# The clickable mockups hold sample text and long generated markup.
-extend-exclude = ["docs/design/mockups"]

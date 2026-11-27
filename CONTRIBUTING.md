@@ -67,8 +67,7 @@ The two skipped hooks are the review gate (below), which only works where
 AI agents do the work; CI skips them the same way.
 
 If you change a screen, also run the screen check (it needs Python and a
-Chromium-family browser; `tools/screen-check/README.md` says how). The
-automatic checks run it on the mockups in `docs/design/mockups/`.
+Chromium-family browser; `tools/screen-check/README.md` says how).
 
 The automatic checks also keep the code easy to read. Each of these can be run
 on its own from the repository root:
