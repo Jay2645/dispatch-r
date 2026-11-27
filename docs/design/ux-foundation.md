@@ -165,8 +165,8 @@ Two separate settings (record 0001, "Translation, from the first screen";
   throttle, a button on the control stand or the dispatcher's panel): always
   visible, always in the same place, never behind a menu or a scroll. On the
   dispatcher's desk and on a local panel it is easy to find without being the
-  largest, and may be a thin bar along the bottom edge, so most of the space
-  serves the job (`HW-10`). While a throttle is attached to that screen, even
+  largest, and may be a thin bar along the bottom edge, never smaller than a
+  touch target, so most of the space serves the job (`HW-10`). While a throttle is attached to that screen, even
   hidden, the stop there is the largest control, as on a throttle; its size
   never changes while it is being touched. Everywhere else it is larger than
   any other control. On a phone, where the bar of jobs runs along the bottom

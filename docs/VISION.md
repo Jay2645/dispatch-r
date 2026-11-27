@@ -270,7 +270,7 @@ earlier if wanted.
   a person, a guest, a program or an automation.
 - **Switching track power on needs that same permission,** because a command
   station can start trains again when it powers up. So does starting the fast
-  clock, changing its speed or time, or switching it on while trains run by
+  clock, changing its speed or time, or switching its module on while trains run by
   it, because trains on the timetable may set off.
 - A person's controller that drops off, such as a phone leaving Wi-Fi, has its
   trains stopped. A setting makes that a stop of every train, and for a remote

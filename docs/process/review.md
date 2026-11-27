@@ -92,11 +92,11 @@ changes about to be committed. No description of what was changed.]
 
 **The staged tree:** [the tree's hash, and the command that prints it: `git
 write-tree`, or `GIT_INDEX_FILE=… git write-tree` for a change staged in its
-own index file on top of another; and the base, the commit or tree the diff
-under review starts from]
+own index file on top of another; and the base, the full 40-character hash
+of the commit the diff under review starts from]
 
 **What kind of work it is:** [one line, for example "a decision record on
-storage" or "code: the first reader for [JMRI](https://www.jmri.org/)'s files"]
+storage" or "code: the first reader for JMRI's files"]
 
 **Read these first. They are the yardstick:**
 
@@ -118,7 +118,7 @@ file tells you. You may search such files for personal details, as described
 below, without reading them for anything else.
 
 **Check claims against the real thing.** Where the work states a fact about
-JMRI, a protocol, someone's files or this
+[JMRI](https://www.jmri.org/), a protocol, someone's files or this
 repository's code, look it up. For code, read it and run whatever checks you
 can without changing anything. Reference material and anyone's layout folder
 are read-only: do not change, create or delete anything anywhere.
