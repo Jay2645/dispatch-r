@@ -19,7 +19,7 @@ Friendly look each job also goes by a plain name (`UI-18`).
 |---|---|---|
 | **The cab** | Drive | The throttle, with the locomotive's camera view on the same screen where it has one |
 | **Conductor** | Train paperwork | A train's paperwork: its switch list, its work, reporting in |
-| **Dispatcher** | Dispatch | The railroad as a whole: lining routes, clearing signals, track warrants, the train sheet, the emergency stop |
+| **Dispatcher** | Dispatch | One or more areas of the railroad, each from one spot to the whole line: lining routes, clearing signals, track warrants, the train sheet, the emergency stop |
 | **Yardmaster** | Yard | Yards: what is on each track, making up and breaking down trains |
 | **Superintendent** | Trains & schedules | Planning operations: planning routes, trains, timetables and schedules, automated trains |
 | **Engineering** | Layout setup | Setting up the layout: the track diagram, installing signals, switches and sensors, the layout's own automations |
@@ -104,16 +104,21 @@ varied, made-up examples, never one person's setup.
 
 ## 3. Two looks: Realistic and Friendly
 
-Each job's screens come in two looks that always show the same information
-and allow the same changes (`UI-2`). A look never shows or allows something
-the other lacks: every reading, gauge, list entry, change and "show more" in
-one is in the other. Beyond presentation, how a change is made may differ
-where that fits the look's purpose: the Friendly look works like a model
-railroad's panel (press a button and it happens), the Realistic look like a
-real railroad (set things up, then send, as a CTC machine's Code button
-sends its lever moves). Before a screen is finished, its information and the
-changes it allows are listed side by side for both looks and the two lists
-match.
+Each job's screens come in two looks that always show the same information,
+offer the same functions and allow the same changes (`UI-2`). A look never
+offers something the other lacks: every reading, gauge, list entry, function,
+change and "show more" in one is in the other. Beyond presentation, how a
+change is made may differ where that fits the look's purpose: the Friendly
+look works like a model railroad's panel (press a button and it happens), the
+Realistic look like a real railroad (set things up, then send, as a CTC
+machine's Code button sends its lever moves). A throttle's controls, the
+emergency stop, a signal set to stop, any request whose only effect is to stop
+a train or bring its speed to zero, and turning track power off act at once in
+both. Switching looks never sends a change that was set up but not sent: the
+other look shows it and lets the person send it or discard it ([record
+0001](../architecture/0001-architecture-outline.md#8-the-screens), section 8).
+Before a screen is finished, its information, functions and the changes it
+allows are listed side by side for both looks and the two lists match.
 
 - **Realistic** is modeled on what the real job uses, in the railroad's
   region: a dispatcher's desk, a yard check sheet, a bad-order card, a switch
@@ -264,10 +269,11 @@ translation files.
 | **Job** | One of the eight areas in section 1, each with its Friendly name there | |
 | **Look** | Realistic or Friendly | |
 | **Place** | Anywhere a thing can be: a room, a shelf, a drawer, a bag, a track on the layout. Places nest, and a place is shown as its path ("Storage cabinet › Shelf A1"). A storage spot is never called a track. | A location, or a track within it |
-| **Box** (N scale: **Jewel case**) | The packaging one item or a set lives in, such as the box it came in, and carries a label; the item's scale chooses the word | Not a separate thing: in the first supported numbering scheme the label code rides in the road number (`INV-8`) |
-| **Label** | The label on a box or a container | |
+| **Box** (N scale: **Jewel case**) | The packaging one item or a set lives in, such as the box it came in, and may carry a label; the item's scale chooses the word | Not a separate thing: in the first supported numbering scheme the label code rides in the road number (`INV-8`) |
+| **Label** | The label on a box or a container, where one is used | |
 | **Label code** | The short code written on a label, such as `0042`, or a container's letters. Unique across the layout, and always typeable. Never called a box number, since the code belongs to the item, not its box. | In the first supported scheme, the part of the road number after the hyphen (`INV-8`) |
 | **Item number** | Tells apart items in one box that share a road number, as in `-2` | The last part of the road number |
+| **Copy number** | Tells apart copies that share a road name and number, as in `-1` and `-2` in `3150-1`, `3150-2` (`INV-14`) | The last part of the road number |
 | **Road name, road number** | What is painted on the model. Road numbers can repeat. | The same |
 | **Intake** | The shop stage for something received but not yet sorted out. It may have no place and no label code yet. | However the folder records it (`INV-40`); one common convention is a track for each stage at a location set aside for the shop |
 | **Bad order** | A fault recorded against a thing, with its reason and how bad it is: it runs but needs a tweak, or it is out of service until fixed (`INV-38`) | However the folder records it (`INV-40`); one common convention is a track named for the reason |
@@ -275,7 +281,7 @@ translation files.
 | **Out of service** | Left out when trains are built | The out-of-service flag |
 | **Pick list** | The items to grab for a purpose, grouped by where they are | |
 | **Manufacturer** | Who made the model | For a locomotive, the roster's manufacturer; otherwise however the folder records it |
-| **Still to find and label** | Things recorded in the layout that have no label code yet | |
+| **Still to find and label** | Things recorded in the layout that have no label code yet, in places that use label codes; elsewhere an item with no code is never shown as waiting for one (`INV-14`) | |
 | **Roster** | The locomotives that can be driven, with their decoder settings | The roster |
 | **Throttle** | The control that drives one or more locomotives or consists | The same |
 | **Emergency stop** | Sets the speed of every train to zero | |
@@ -322,18 +328,22 @@ translation files.
   use the same cues, so nobody has to guess which number is which.
 - **Hint text looks like a hint:** faint, italic, ending with "…", so it reads
   as something to replace, never as a value already filled in.
-- **A list is never empty-handed.** Before anything is typed, a search shows
-  the whole list a page at a time, and typing narrows it. A blank space
-  with nothing to do in it is not obvious to anyone.
-- **One job, one control.** Things that do the same job are the same
-  control: every on/off setting is one switch that works and reads the same
-  way, from a locomotive's horn to a module in the office. The switch can
-  wear variants where the setting calls for them, such as a pull cord in a
-  steam cab or a lever on a dispatcher's panel, as long as each variant
-  shows its name and whether it is on in the same way. Every searchable
-  list is the same list too: one piece that searches, narrows and pages,
-  which each screen fills with its own rows and dresses in its own look. A
-  new control is added only for a job no existing one does.
+- **A list is never empty-handed.** Before anything is typed, a long list
+  starts with the person's recent and own records, then shows the whole list a
+  page at a time, and typing narrows it (`UI-38`). A working list scoped to
+  one area, such as a train sheet or a yard's tracks, holds every row and
+  scrolls inside itself, drawing only the rows on screen, instead of paging. A
+  blank space with nothing to do in it is not obvious to anyone.
+- **One job, one control.** Things that do the same job are the same control:
+  every on/off setting is one switch that works and reads the same way, from a
+  locomotive's horn to a module in the office. The switch can wear variants
+  where the setting calls for them, such as a pull cord in a steam cab or a
+  lever on a dispatcher's panel, as long as each variant shows its name and
+  whether it is on in the same way. Every searchable list is the same list
+  too: one piece that searches, narrows and pages (or, for a working list
+  scoped to one area, scrolls and draws only the rows on screen), which each
+  screen fills with its own rows and dresses in its own look. A new control is
+  added only for a job no existing one does.
 - **Content first.** On a phone, what the screen is for starts in its top
   third. A job's views fit in one row of tabs, so fold views together
   rather than add rows, and put no examples or repeated actions above the
