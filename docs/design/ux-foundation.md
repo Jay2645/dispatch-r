@@ -3,7 +3,7 @@
 How Dispatch-R's screens are organized and how every screen behaves. Each
 screen is designed inside this frame, so that someone who has learned one part
 of the program can find their way around the rest. The goals behind it are in
-[requirements.md](../requirements.md) section 5 and in
+[REQUIREMENTS.md](../REQUIREMENTS.md) section 5 and in
 [VISION.md](../VISION.md) ("The jobs"); how the screens are built is in
 [record 0001](../architecture/0001-architecture-outline.md), section 8.
 

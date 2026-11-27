@@ -10,7 +10,7 @@ out here, and nothing depends on a tool or a note you do not have.
 |---|---|
 | [README.md](README.md) | What the project is |
 | [docs/VISION.md](docs/VISION.md) | Where it is going, in plain words |
-| [docs/requirements.md](docs/requirements.md) | What it must do. Every requirement has an ID. This is the yardstick. |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | What it must do. Every requirement has an ID. This is the yardstick. |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | The order it is being built in, and where each piece stands |
 | [docs/architecture/](docs/architecture/README.md) | Decision records: how it is built, and why |
 | [docs/process/review.md](docs/process/review.md) | How a change is reviewed before it is committed |
@@ -461,7 +461,7 @@ used to check files we write in JMRI's formats.
    what was pushed, fix it with a new commit.
 
 When the project's direction changes,
-[docs/requirements.md](docs/requirements.md) and
+[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) and
 [docs/VISION.md](docs/VISION.md) are updated in the same change. A design
 decision that affects how the pieces fit together gets a decision record.
 Reversing an accepted record is the owner's call: say so and ask.

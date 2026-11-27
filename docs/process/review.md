@@ -2,7 +2,7 @@
 
 Nothing is committed to Dispatch-R until someone who did not do the work has
 tried to find what is wrong with it (requirement PROJ-6 in
-[requirements.md](../requirements.md)). This applies to documents as much as
+[REQUIREMENTS.md](../REQUIREMENTS.md)). This applies to documents as much as
 to code. The one exception is a repository's owner who truly has nobody else
 to ask: the decision is then the owner's, as
 [CONTRIBUTING.md](../../CONTRIBUTING.md) says under "How a change gets in".
@@ -100,7 +100,7 @@ storage" or "code: the first reader for JMRI's files"]
 
 **Read these first. They are the yardstick:**
 
-- `docs/requirements.md`: what the project must do. Requirements have IDs;
+- `docs/REQUIREMENTS.md`: what the project must do. Requirements have IDs;
   cite them.
 - `docs/VISION.md`: where the project is going.
 - The accepted records in `docs/architecture/`. The work must fit inside them

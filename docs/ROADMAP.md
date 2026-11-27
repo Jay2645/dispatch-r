@@ -1,7 +1,7 @@
 # Roadmap
 
 The order in which Dispatch-R is being built, and where each piece stands.
-What each piece must do is in [requirements.md](requirements.md); the reasons
+What each piece must do is in [REQUIREMENTS.md](REQUIREMENTS.md); the reasons
 for the order are in its section 2 ("Order of work") and in
 [VISION.md](VISION.md). The order can change when the project's owner changes
 it, and this file changes with it.
@@ -72,7 +72,7 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Converting JMRI's decoder and signal definitions into Dispatch-R's formats, with credit to JMRI (JMRI-6), as agreed with JMRI's maintainers ([requirements](requirements.md) section 17) | next |
+| Converting JMRI's decoder and signal definitions into Dispatch-R's formats, with credit to JMRI (JMRI-6), as agreed with JMRI's maintainers ([requirements](REQUIREMENTS.md) section 17) | next |
 | Reading and writing decoders, using the converted definitions | later |
 | Speed matching | later |
 

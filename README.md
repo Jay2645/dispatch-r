@@ -10,7 +10,7 @@ stock and car forwarding, and let friends drive from their phones.
 > layout today, [use JMRI](https://www.jmri.org/).
 
 See [docs/VISION.md](docs/VISION.md) for where the project is going,
-[docs/requirements.md](docs/requirements.md) for what it must do,
+[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for what it must do,
 [docs/ROADMAP.md](docs/ROADMAP.md) for what is being built now, and
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to work on it.
 

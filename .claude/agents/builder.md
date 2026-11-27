@@ -8,7 +8,7 @@ You build one piece of work for the Dispatch-R project.
 Before you start, read `CONTRIBUTING.md` and `CODE-QUALITY.md`. Their rules
 apply to you exactly as they apply to a person, and the checks
 `CONTRIBUTING.md` lists must all pass before you call the work finished.
-Read `docs/requirements.md` and the decision records in `docs/architecture/`
+Read `docs/REQUIREMENTS.md` and the decision records in `docs/architecture/`
 where they touch your work.
 
 The message that started you is your description of the work: what to build,

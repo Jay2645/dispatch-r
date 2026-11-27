@@ -7,7 +7,7 @@ tabs and settings in places nobody would think to look. Dispatch-R should feel
 simple, direct and obvious.
 
 This file is the picture of where the project is going. The exact
-requirements are in [requirements.md](requirements.md). Both are kept current:
+requirements are in [REQUIREMENTS.md](REQUIREMENTS.md). Both are kept current:
 when the direction changes, they change with it.
 
 ## The idea in brief

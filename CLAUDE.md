@@ -19,7 +19,7 @@ needs it.
 These are two different things. Keep them apart.
 
 - **The project** has its own goals. They are written down in
-  [docs/requirements.md](docs/requirements.md) and
+  [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) and
   [docs/VISION.md](docs/VISION.md), and they are decided by the project's
   owner: whoever maintains the repository that changes are finally meant for.
   "The owner" in the project's documents always means that person.
@@ -35,7 +35,7 @@ project's owner.
 What follows from the difference:
 
 - Do what the person asks. If they are not the project's owner, their wishes
-  do not change the project's goals: never edit `docs/requirements.md` or
+  do not change the project's goals: never edit `docs/REQUIREMENTS.md` or
   `docs/VISION.md` to suit them.
 - Work meant to go back to the project has to fit the project's requirements
   and rules. If what the person wants does not fit, say so plainly, and
@@ -47,7 +47,7 @@ What follows from the difference:
 
 ## Before you start
 
-1. Read [docs/requirements.md](docs/requirements.md),
+1. Read [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md),
    [docs/VISION.md](docs/VISION.md) and the decision records in
    [docs/architecture/](docs/architecture/README.md).
 2. If this machine has local working files (plans, notes handed over from
@@ -89,7 +89,7 @@ What follows from the difference:
   new commit and push that the same way. Without that permission, leave the
   commits ready for the person you are working for to publish.
 - **When the project's owner changes the project's direction,** update
-  `docs/requirements.md` and `docs/VISION.md` before the session ends, and
+  `docs/REQUIREMENTS.md` and `docs/VISION.md` before the session ends, and
   show them the changed requirement lines, old and new.
 - **Talk to the person in plain words.** Give a clear recommendation, not a
   list of options.
