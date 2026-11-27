@@ -94,6 +94,9 @@ when the direction changes, they change with it.
 16. **Using it is fun.** Small details make the software a pleasure to use,
     such as the pull cords for the bell and whistle overhead in a steam
     locomotive's cab. None is taken out unless something requires it.
+17. **Built for every size.** Every design is tried against the largest
+    layouts, such as Miniatur Wunderland's, as well as against a shelf of
+    cars.
 
 ## The jobs
 

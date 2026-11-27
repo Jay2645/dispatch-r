@@ -738,6 +738,11 @@ design and every change is measured against this file.
   compiled plugins come last, once plugins can be loaded at all. The
   rules for plugins and scripts still hold: a script still needs someone's
   agreement before it runs.
+- **ARCH-8.** Every design is tried against the largest layouts as well as
+  against a shelf of cars. The largest is taken to be Miniatur Wunderland's
+  size: 13,000 cars, an estimated 5,000 locomotives, 3,752 switches, 1,434
+  signals and 1,321 trains. Tests load a layout of that size and check that
+  it still works.
 
 ## 16. The project in public
 

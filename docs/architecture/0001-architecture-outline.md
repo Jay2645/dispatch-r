@@ -1345,9 +1345,9 @@ railroad folder someone uses, works inside these:
   the storage record. The extras are read-only only when the whole folder is.
   That is how a folder is shared with a JMRI that is still running: Dispatch-R
   writes only the areas it has been given.
-- The whole railroad is small enough to hold in memory: thousands of items at
-  most. That is why no database is needed, and why a database file, which
-  needs locking, never appears in the folder.
+- The whole railroad is small enough to hold in memory: tens of thousands of
+  items at the largest (ARCH-8). That is why no database is needed, and why a
+  database file, which needs locking, never appears in the folder.
 
 ## 13. The no-unsafe rule in the structure
 
