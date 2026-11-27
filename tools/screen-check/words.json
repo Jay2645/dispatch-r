@@ -1,0 +1,11 @@
+{
+  "about": "Words the screens must not use. The glossary in docs/design/ux-foundation.md (section 7) adds every term it says is 'Never called ...'. Add a line here for any other: a phrase (matched as whole words, any case) or a regex, and what to say instead.",
+  "phrases": [
+    {"phrase": "box code", "use": "label"},
+    {"phrase": "box number", "use": "label"},
+    {"phrase": "home box", "use": "home"}
+  ],
+  "regexes": [
+    {"regex": ",\\s*box\\s+[0-9A-Za-z]{3,}", "use": "case or label, not \"box\" before a code"}
+  ]
+}

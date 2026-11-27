@@ -1,0 +1,416 @@
+# Screen check
+
+A developer tool that opens a page in a real browser and checks that every
+screen holds up: at phone, tablet and desktop sizes, in both looks, in light
+and dark, and against WCAG 2.2 level AA. It runs on design mockups kept beside
+the repository today and is meant to run on the real web interface later. The
+automatic checks run its own tests on every change; they will sweep screens once
+there are real ones in the repository.
+
+## What it does
+
+For each page it visits, at 320, 360, 390, 412, 600, 768, 1024, 1280 and 1920
+pixels wide, and on a phone held sideways (844x390 and 915x412), in every look
+and every theme (light, dark and high contrast, with reduced motion requested): the start page and
+every `#view` the page links to. At every size it also opens each menu and
+picker, each control marked `data-opens`, the first row of each list and a few
+other controls, and checks that opened state again, with the emergency stop.
+What does not depend on colors is checked in light only, since the other
+themes draw the same page in other colors: on/off controls, typing, card
+corners and swipes at every size, and at 320 and 1280 pixels every control
+clicked, hovered and tabbed to.
+It then repeats the layout at 200% zoom and with WCAG text spacing applied,
+and with each setting and each switched-off module.
+
+Each problem is printed on one line, as seven tab-separated fields (the check's name is the sixth),
+then a count. The exit status is 1 if there is any problem. Slow-phone speed (`slow`) is not judged under `--jobs`: it runs after the rest with a single worker, because other work on the machine would slow the page. A scroll or resize listener that forces layout is not detected statically (it cannot be told reliably); the frame times of the fling show its effect instead.
+
+A full run takes
+a long time (a page with a dozen views: well over an hour); use `--quick` while you work.
+
+## Running it
+
+Install once (Python 3.10 or newer, Node 22.22 or newer; reg-cli needs at least 22.12):
+
+```sh
+python -m venv .venv && . .venv/bin/activate
+pip install -r tools/screen-check/requirements.txt
+python -m playwright install chromium     # on a bare CI machine: --with-deps chromium
+npm ci --prefix tools/screen-check/lint   # axe-core, the linters, Lighthouse, Alfa, odiff, reg-cli and more, pinned
+```
+
+Then, from the repository root:
+
+```sh
+python tools/screen-check/check.py path/to/*.html                       # everything
+python tools/screen-check/check.py path/to/page.html --quick                     # phone 412 and desktop 1280 only
+python tools/screen-check/check.py http://localhost:8080/ --simulated --widths 320,1280 --looks real --checks estop,touch-target
+python tools/screen-check/check.py path/to/page.html --quick --sheet /tmp/sheet   # also a contact sheet
+python tools/screen-check/check.py --list-checks
+```
+
+`--jobs N` splits the work (one item per size, theme and look, then one per
+look for the once-per-page steps) across N browsers working at once; the
+default is half the CPUs. Problems from all of them are merged into one report
+and one summary. Before calling a page clean, run the full sweep as well as `--quick`.
+
+Each worker starts Playwright's own Chromium, the same browser the automatic checks install.
+Install it once with `python -m playwright install chromium`.
+
+A run prints one line per problem per place it happens, which can be thousands
+of lines. A line has seven tab-separated fields: page, sizes, theme, look, view (with what
+was done on it, such as `after a > b` or `state:empty`), check, text. `--from-output` reads them
+back and stops with an error on a line that does not have seven fields. `--summary <file>` also writes the problems deduped into one group per
+(check, view, element), with the sizes, themes and looks where each occurs and
+a count per check at the top; `--from-output <files...> --summary <file>` builds
+the same summary from saved output (several files are merged, so runs split by
+theme can be read together).
+
+The source lint and Lighthouse do not depend on the theme, so they run only when
+the light theme is asked for.
+
+A page given as a web address is refused unless `--simulated` is given too: the tool presses every control
+it finds, taps some twice on purpose, and would drive real trains through a server connected to a command
+station. Give it only for a server running against a simulated command station.
+
+Options: `--jobs`, `--widths` (sizes, `WIDTH` or `WIDTHxHEIGHT`), `--quick`, `--simulated`, `--themes`,
+`--looks`, `--checks` (only these), `--skip`, `--sheet <folder>` (a contact sheet
+of every view at 320, 412, 768 and 1280, as reg-cli's HTML report, written
+outside the repository), `--deep-widths`, `--summary`, `--from-output` and the storage keys in the page
+contract below.
+
+A page file with no doctype (a fragment that a host page completes)
+is wrapped in a minimal document by the tool, so it renders in standards mode
+like the real thing. Its `lang` is then the tool's, so `lang` is not checked.
+
+### Source lint (html-validate, stylelint)
+
+Before any browser starts, the tool lints a page's own file with [html-validate](https://html-validate.org/)
+(markup: duplicate ids, misused ARIA, redundant roles, elements with a native equivalent) and
+[stylelint](https://stylelint.io/) with plugins for tokens (`declaration-strict-value`), logical properties,
+slow animation properties and accessibility (outline removal, motion without a reduced-motion query). They are pinned in
+`lint/package.json`; install once with `npm ci --prefix tools/screen-check/lint` (needs Node 22.22 or newer). Without
+them the run stops and says how to install them, like every other outside tool. Findings print as `html-validate:<rule>` and `stylelint:<rule>`, on the view
+`#source`, with the line number; `--checks html-validate,stylelint` runs only these and takes seconds. A CSS syntax error
+stops stylelint at that file (the browser also ignores the broken rule). They
+judge the source; the rendered checks judge what is drawn, so both are kept.
+
+### web-vitals
+
+Layout shift and the time a tap takes to show (interaction to next paint) are measured by Google's
+[web-vitals](https://github.com/GoogleChrome/web-vitals) library (attribution build, pinned in `lint/package.json`),
+which the tool injects before the page's own scripts, not by our own arithmetic. Long tasks, which the library does
+not report, are judged by `slow`.
+
+### IBM Equal Access
+
+`equal-access` injects [accessibility-checker-engine](https://github.com/IBMa/equal-access) (`ace.js`, Apache-2.0,
+pinned in `lint/package.json`) next to axe and reports its definite failures (not "needs review") at 412 and 1280,
+as `equal-access:<rule-id>`. The two engines read a page differently, so each finds things the other misses, and
+both run.
+
+### axe-core
+
+The `axe` check runs [axe-core](https://github.com/dequelabs/axe-core) with the
+`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` and `best-practice` tags. The tool does
+not contain it: `lint/package.json` pins the `axe-core` package (`npm ci --prefix
+tools/screen-check/lint`), and the tool injects its script into each page.
+axe-core is MPL-2.0. It is a development tool used unmodified and is not part
+of what Dispatch-R ships or links, and CONTRIBUTING.md accepts MPL-2.0 for
+unmodified use, so it fits the license rules. Each violation prints as
+`[axe:<rule-id>] <target> <help>`. In the contrast theme the `wcag2aaa` set is added, which brings axe's
+enhanced contrast rule (7:1; 4.5:1 for large text).
+
+Where axe already does a job (contrast, names, landmarks, language, alt text), the tool does not repeat it.
+
+Still home-grown, because they are project rules or axe cannot test them: the
+44px `touch-target` and 8px `tap-spacing` (axe's `target-size` only asks for
+24px), `icon-only`, hover contrast (`hover-selected`), focus indicators and
+tab order, and every check named in the project's own rules (emergency stop,
+home, parity, looks, units, modules, surfaces, wording and the rest).
+Layout shift stays with web-vitals on every view, and long tasks with `slow`; Lighthouse (below)
+measures only the start view as it loads.
+
+### Lighthouse
+
+`lighthouse` runs Google's [Lighthouse](https://github.com/GoogleChrome/lighthouse) (13, pinned in `lint/package.json`)
+once per page, on the served page, with its phone emulation (412 wide), in Playwright's own Chromium. Only the audits
+that judge how a page holds up on a phone run (`AUDITS` in `screencheck/lighthouse.py`): the viewport, script that
+forces layout, non-composited animations, document size, pictures (resolution, aspect ratio, missing sizes), fields
+that refuse paste and deprecated features. Each failure prints as `lighthouse:<audit>`. It takes about 15 seconds a
+page and runs in quick runs too. Lighthouse 13 has no passive-listener, font-size or tap-target audit any more, so
+`min-text` and `touch-target` stay ours, and scroll-blocking listeners are not reported by anything; its
+accessibility audits are axe, which runs already. Its views are addresses of one document, so the start view stands
+for all; it sees the page's default look.
+
+### Siteimprove Alfa
+
+`alfa` runs [Alfa](https://github.com/Siteimprove/alfa)'s implementation of the W3C ACT rules (pinned in
+`lint/package.json`) on every view at 412 and 1280, once per look: focus visible (SIA-R65), target size 44px (R111)
+and 24px or spaced (R113), and text spacing locked with `!important` in a style attribute (R91 to R93). Alfa reads
+the page through its own CSS cascade, so it judges the focused look of every control without pressing Tab. It runs
+in Node (`lint/alfa.mjs`, with Node Playwright and the same Chromium build), so it needs `node` on the path. Each
+finding prints as `alfa:sia-r<n>`. A target-size finding (R111, R113) for a target whose covered part lies under
+pinned chrome (a fixed or sticky bar) is dropped, as axe's `target-size` is: that is scrolling under a bar, not a
+small target. If Alfa fails on a view, that view gets a `tool-error` with Alfa's message and the other views are
+still checked. Our own `focus`, `touch-target` and `text-spacing` stay, because Alfa covers none of them fully: R65 takes any
+change of text color as a focus indicator and cannot see a focus style set by script, where `focus` looks at what a
+Tab press really draws; R111 exempts controls inside a line of text and sees only views as loaded, where
+`touch-target` asks 44px of every control in every opened state; R91 to R93 judge only style attributes, where
+`text-spacing` applies the spacing and looks for what breaks.
+
+## The checks
+
+The table is generated from `CHECKS` and `WCAG` in `screencheck/checklist.py` (a unit test keeps
+it in step; `--list-checks` prints the names). The third column is the WCAG 2.2 success
+criterion the check covers.
+
+<!-- checks-table:start -->
+| Name | What it catches | WCAG 2.2 |
+|---|---|---|
+| `clipped` | text cut off by its own box or by a frame around it | 1.4.4, 1.4.10 |
+| `edge` | anything past, or within 8px of, the window edge | 1.4.10 |
+| `sideways` | the page scrolls sideways | 1.4.10 |
+| `table-scroll` | wide content that needs sideways scrolling at 768px and up | 1.4.10 |
+| `overlap` | text or controls drawn over each other | 1.4.4, 1.4.12 |
+| `native-select` | a native select or option element | (project rule) |
+| `min-text` | text under 14px on a phone | 1.4.4 (project rule) |
+| `touch-target` | a control under 44x44px | 2.5.8 (24px minimum); the project asks 44px, which is stricter |
+| `tap-spacing` | neighboring controls closer than 8px | 2.5.8 |
+| `icon-only` | a control with no visible words | 2.5.3, 1.1.1 |
+| `control-id` | a control with no data-control id | (project rule) |
+| `estop` | the emergency stop not visible, too small, disabled, smaller than another control on a throttle view, covered, overlapping an open menu or sheet, not pinned to the bottom of the window (within 24px), above the first heading of the main content, or in a desktop (1000px and up) strip over 96px tall; also when it is in only one look | 2.4.11 (project rule) |
+| `parity` | a look's controls differ from the page's contract (<page>.screens.json) | (project rule) |
+| `look-persists` | the chosen look changes when moving between views or reloading | 3.2.4 (project rule) |
+| `settings-persist` | a person setting (look, theme, units, language) lost on reload or view change | (project rule) |
+| `dead-control` | a control that changes nothing when clicked | 2.1.1, 4.1.2 |
+| `whole-card` | clicking a card's corner does not do what its one control does | 2.5.8 (project rule) |
+| `opens-in-view` | something a control opens appears off screen | 2.4.3, 3.2.2 |
+| `popup-near` | a menu opens more than 24px from its control (a pinned emergency stop strip between them is not counted), or a phone sheet is see-through | 1.4.13, 2.4.3 |
+| `topbar` | the phone top bar is over 64px tall | (project rule) |
+| `home` | no Home control on screen without scrolling, or it does not reach home | 2.4.5, 3.2.3 |
+| `units` | the wrong unit system showing | (project rule) |
+| `module-off` | a switched-off module leaves something behind | (project rule) |
+| `empty-space` | a blank area 80px or more tall in the main column | (project rule) |
+| `long-list` | more than 25 list rows at once | (project rule) |
+| `copy` | forbidden wording on screen, including parentheses in picker labels, list rows and cards (rules in `js/rules.js`; `data-copy-ok` allows one) | (project rule) |
+| `retired-words` | a phrase on the retired list | (project rule) |
+| `weekday` | a model date without a weekday | (project rule) |
+| `motion` | endless animation with reduced motion requested | 2.3.3, 2.2.2 |
+| `focus` | a control that shows nothing when it has keyboard focus | 2.4.7 |
+| `keyboard` | a control Tab cannot reach, a focus trap, a tab order that jumps up within a column (a jump to the next column on the right is fine), or a menu Escape does not close | 2.1.1, 2.1.2, 2.4.3 |
+| `hover-selected` | hovered or selected text with too little contrast | 1.4.3 |
+| `surface` | controls or text drawn straight on the page background, not on a data-surface | 1.4.3, 1.4.11 (project rule) |
+| `field-edge` | a text field whose border or fill is not 3:1 against what is around it, so an empty one cannot be seen | 1.4.11 |
+| `stamp` | an ink stamp not fully inside its surface | (project rule) |
+| `repeat` | the same text twice in a row or card, a code (`data-value`) said again beside it ("A1" next to "Box A1"), or repeated log entries | (project rule) |
+| `entity-name` | the same thing shown under different names | 3.2.4 |
+| `size-outlier` | a card much taller or shorter than the others in its row | (project rule) |
+| `value-style` | one kind of value drawn in different styles | 3.2.4 |
+| `status-words` | a status shown without words | 1.4.1 |
+| `truncate` | text cut with an ellipsis where not allowed | 1.4.4, 1.4.10 |
+| `no-network` | a request to another host; without --simulated, every request and web socket to a server other than the tool's own is also stopped | (project rule) |
+| `layout-shift` | layout shifting after load | (project rule) |
+| `html-validate` | markup problems in the page source, found before the browser starts (shown as html-validate:<rule>): duplicate ids, misused ARIA, redundant roles, elements with a native equivalent, unlabeled form controls | 4.1.1, 4.1.2 (markup that assistive technology reads) |
+| `stylelint` | CSS problems in the page source (shown as stylelint:<rule>): syntax errors, raw colors and fonts where a token belongs, physical instead of logical properties, slow animation properties, outline removed, motion without a reduced-motion query | (project rule) |
+| `equal-access` | IBM Equal Access rule failures (ace.js, definite failures only, at 412 and 1280; shown as equal-access:<rule>), a second opinion beside axe | many: the WCAG 2.2 A and AA success criteria the IBM rules map to |
+| `axe` | every rule of axe-core's WCAG 2.0, 2.1 and 2.2 A and AA sets (shown as axe:<rule>) | many: 1.1.1, 1.3.1, 1.4.3, 2.4.x, 2.5.8, 3.1.1, 4.1.2 and the rest of the axe-core WCAG 2.0, 2.1 and 2.2 A and AA rules |
+| `announce` | a state change that is not announced in the data-announce live region | 4.1.3 |
+| `reflow` | clipping or sideways scroll at 200% zoom (a 640px window) | 1.4.4, 1.4.10 |
+| `text-spacing` | clipping or overlap when WCAG text spacing is applied | 1.4.12 |
+| `focus-not-obscured` | a focused control hidden under a sticky bar or the pinned emergency stop | 2.4.11 |
+| `affordance` | a control that looks like plain text, or has no pointer cursor (nothing flat is clickable) | (project rule: nothing flat is clickable) |
+| `visual-diff` | a view whose pixels changed against a saved baseline (--baseline, --compare); compared by odiff, which skips anti-aliased edges | (project rule) |
+| `aria-snapshot` | a view whose accessibility tree (roles, names, states, link targets) changed against a saved baseline (--baseline, --compare); Playwright's ARIA snapshot, matched strictly | 1.3.1, 4.1.2 (a change for a person to review) |
+| `forced-colors` | a control with no boundary, or a state that looks the same, with forced colors on | 1.4.1, 1.4.11 |
+| `color-blind` | states that differ only by color and look alike under a color-vision simulation | 1.4.1, 1.4.11 |
+| `fixed-covers` | content hidden under a fixed or sticky bar (top bar, tab bar, pinned emergency stop) at the top or bottom of the scroll | 2.4.11, 1.4.10 (project rule: nothing reachable is scrolled out of reach) |
+| `nav-once` | one destination shown in two navigation groups at once | 3.2.3 (UX foundation: navigation appears once) |
+| `order` | regions (data-region) not in the order the contract lists, on a phone | 1.3.2, 2.4.3 (project rule) |
+| `component-style` | the same data-component drawn in different styles on different pages | 3.2.4, 1.3.1 (UX foundation: a value looks like what it is, everywhere) |
+| `replayed-animation` | a click or a typed character that restarts an animation on a container of the control or across most of the view (the view was rebuilt) | (project rule) |
+| `same-job-same-component` | on/off controls that use different components, have no data-component, are not role=switch, or show no name; or one that does not flip, or shows no state text that changes, when activated | (project rule) |
+| `swipe-scroll` | on a phone, a swipe that starts over the content and does not scroll the page, or a sideways swipe near a sideways scroller that does not move it (touch-action none on a panel); areas that are dragged on purpose are marked data-drag | (project rule) |
+| `focus-kept` | a text field that loses the focus or the caret after a typed character | (project rule) |
+| `double-tap` | two quick clicks on a `data-submits` control give a different result than one | 3.3.4 (project rule) |
+| `states` | a declared state (empty, error, offline, ...) that renders nothing distinct, or breaks the layout | (project rule) |
+| `nav-consistency` | the job list (`data-nav-level="job"`) differs between pages given together: jobs, labels, order, icons, or enabled and disabled state | 3.2.3 (UX foundation) |
+| `pixel-contrast` | text over a background image or gradient too faint: it is photographed with its text hidden, and the text color must reach 4.5:1 (3:1 large; 7:1 and 4.5:1 in the contrast theme) against the worst 3% of the pixels under it (so thin ruled lines are caught); axe contrast results it left undecided count as failures unless this clears them | 1.4.3, 1.4.6 |
+| `attached` | an element with `data-part-of="<selector>"` (a tab of a sheet, a stub of a tag, a pencil on a record) farther than 2px from the box of the object it belongs to | (project rule) |
+| `ruled-align` | text on a surface marked `data-ruled="<pitch>"` whose line baselines are more than 3px from a rule (rules at `data-ruled-offset`, or the top padding plus the CSS background position, then every pitch) | (project rule) |
+| `scroll-cue` | something that scrolls sideways on a phone with no visible cue (`data-scroll-cue` on a fade or chevron inside or beside it, or `data-scroll-ok="<reason>"`) | 1.3.4, 2.4.7 |
+| `filter-default` | a filter (`data-filter`) that does not start at All or empty, without `data-default-reason` | (project rule) |
+| `broken-word` | one word whose letters land on two lines (not hyphenated, not `data-break-ok`) | 1.4.4, 1.4.10 |
+| `decoration-over-text` | a decoration (a pseudo-element with content, or an aria-hidden or `data-decoration` element) painted over text in the same card | 1.4.3 |
+| `slow` | on a slow phone (CPU 4 times slower, 412 wide): a view that takes over 300ms to settle, a task over 100ms or any frame over 33ms while a fling decays over 1.5s, or a tap on a button, link, tab, menu item or field that takes over 200ms to show (the emergency stop over 50ms); budgets are at the top of `screencheck/speed.py`; always run alone, after everything else, with one worker | 2.2.2 (project rule) |
+| `align-consistent` | buttons of one kind (same `data-component`, or same tag and classes) side by side in one container whose text is aligned differently: another `text-align` or items alignment, or the text starting more than 2px apart from the left of each | 3.2.4 (project rule) |
+| `dead-filter-option` | a choice in a filter (`data-filter`, not `data-filter-new`) that leaves the results empty; results are marked with `data-result-count` or `data-results` | (project rule) |
+| `phone-font` | layout problems (cut off, overlapping, past the edge, broken words) that appear on a 360 or 412 phone once system fonts are replaced by Roboto, at 100%, 130% and 200% text; the font (SIL Open Font License) is downloaded once into the user's cache, checked by hash, and never stored in the repository | 1.4.4, 1.4.10 |
+| `cut-short` | part of a page left unchecked because a limit was reached: the click pass on a view ran out of time, or the page has more views than the tool visits | (the tool, not the page) |
+| `tool-error` | part of the work the tool could not finish (the browser closed or timed out, twice); the failed item is tried again once with a fresh browser, and each worker's browser is replaced after 25 items | (the tool, not the page) |
+| `words` | wording the glossary or words.json says is never used | (project rule: the glossary) |
+| `duplicate-action` | two controls in one view with the same name or the same target | (project rule) |
+| `content-first` | on a phone the content starts below the top third, or the view tabs wrap onto two rows | (project rule) |
+| `raw-link` | a link left in the browser's own style | (project rule) |
+| `text-outside-box` | text sticking out of its control, card or tile | 1.4.4, 1.4.10 |
+| `part-over-text` | a painted part (a toggle, a bar, a picture) lying over text in the same control | 1.4.3 |
+| `field-hint` | an empty field with no hint, a search field whose hint does not end in an ellipsis, or a hint wider than its field | 3.3.2 |
+| `long-language` | layout problems that appear with other shapes of text, before translation files exist: **long** (the pseudo-localization library's accented text, grown as translation grows it: labels up to 10 characters to three times, running text by a third), **right to left** (its bidi text, with the page set to `dir=rtl`), **short** (each text one to three CJK characters: controls must still meet the minimum size, and CJK must not draw as boxes) and **tall** (stacked marks above and below, as in Thai: letters whose ink is clipped by their box or line height are reported as `ink-clipped`); runs at 360 and 412, and each finding says which shape found it | 1.4.4, 1.4.10 (the translation rules) |
+| `console` | console errors and uncaught exceptions | (project rule) |
+| `lighthouse` | Google Lighthouse's mobile audits on each page's start view, on an emulated phone (shown as lighthouse:<audit>): no phone viewport, script that forces layout, animations that are not composited, an oversized document, pictures that are blurry, squashed or unsized, fields that refuse paste, deprecated features | 1.4.4, 1.4.10 (viewport), 2.2.2 (project rule: speed) |
+| `alfa` | Siteimprove Alfa's ACT rules at 412 and 1280 on every view (shown as alfa:<rule>): a control with no focus indicator in any style (SIA-R65), a target under 44px (R111) or under 24px and crowded (R113), text spacing locked with !important in a style attribute (R91 to R93) | 2.4.7, 2.5.5, 2.5.8, 1.4.12 |
+<!-- checks-table:end -->
+
+`touch-target` and `tap-spacing` both cover target size: WCAG 2.5.8 asks 24px,
+and the project asks 44px, so `touch-target` is the stricter. Content that scrolls under a bar in the middle of a page is normal, so `fixed-covers` judges the top and the bottom of the scroll only. `orientation`
+(1.3.4) is covered by the two phone-sideways sizes, on which every check runs.
+
+The page-side checks are in `js/`, in one file per kind of work. They follow the project's style by hand: a bad condition is an early exit, nesting stays shallow, and nothing is printed to the console. Prettier (pinned, in the automatic checks) keeps the formatting.
+
+To add a check, write a method in `js/` that returns `[name, text]`
+pairs and call it from `scan()` or `extra()` (or write a step in `screencheck/` and add it to `LOOK_STEPS` in `screencheck/jobs.py`), then
+add one line to `CHECKS` and one to `WCAG` in `screencheck/checklist.py`; the table above is generated from them.
+
+### What a program cannot judge
+
+These WCAG criteria need a person to look: whether alt text and names are
+meaningful (1.1.1, 2.4.6), whether the reading order of a drawing such as a
+track diagram makes sense (1.3.2), captions and descriptions for any audio or
+video (1.2.x), non-text contrast of drawn parts (1.4.11), whether instructions
+rely on shape or position (1.3.3), whether error messages say how to fix the
+problem (3.3.1, 3.3.3), whether help and navigation are consistent between
+views (3.2.3, 3.2.6), whether a gesture has a simple alternative (2.5.1, 2.5.7)
+and whether a pointer action can be cancelled (2.5.2), no repeated entry
+(3.3.7), and accessible sign-in (3.3.8). The tool also does not try every
+combination of hover and pressed states.
+
+## Visual diffs, accessibility trees and contact sheets
+
+`--baseline <folder>` saves a screenshot and the accessibility tree of every view at 412 and 1280 pixels, in
+every look and theme, as `<folder>/<page>/<look>-<theme>-<size>-<view>.png` and `.aria.yml`. A later run with
+`--compare <folder>` reports:
+
+- `visual-diff`: views whose pixels differ at all, compared by
+  [odiff](https://github.com/dmtrKovalenko/odiff) (pinned in `lint/package.json`), which skips anti-aliased edges.
+- `aria-snapshot`: views whose accessibility tree changed (roles, names, states, link targets): Playwright's
+  [ARIA snapshot](https://playwright.dev/python/docs/aria-snapshots), matched by Playwright's own
+  `to_match_aria_snapshot`. A baseline file starts with `/children: deep-equal`, so an added element is a
+  change as well as a missing one; it is plain YAML and may be edited by hand, for instance a name that changes by
+  itself (a clock) written as a `/regex/`. The problem line shows the first changed lines, `-` gone and `+` new. Our
+  structure checks stay beside it: `parity` judges `data-control` ids, which are not in the tree,
+  `order` judges where regions are drawn, and `nav-consistency` compares pages with each other, not with a baseline.
+
+`--sheet <folder>` writes [reg-cli](https://github.com/reg-viz/reg-cli)'s HTML report (`index.html`) of every view's
+screenshot at 320, 412, 768 and 1280; with `--compare` each is set beside its baseline with a difference picture, a
+slider and a blink view, changed views first. The problems are in the tool's output and `--summary`, not on the
+sheet. Baselines are kept outside the repository for now; later they could be stored per release in a separate
+artifacts location, never in the source tree.
+
+Rows of a list or menu and links in a bar are judged by a softer rule: a
+hairline border, a faint fill, a chevron or an icon is enough; anything else
+must have a border, fill, raised shadow or underline that stands out. In
+`tap-spacing`, siblings of one class (rows and chips of one list) are not compared:
+large ones need no gap, and small ones are caught by `touch-target`.
+
+The `affordance` check enforces "Nothing flat is clickable, and nothing
+clickable is flat" from `docs/design/ux-foundation.md`: in its idle state a
+control needs a visible border, a fill, a raised shadow or an underline, and
+must not look like plain text on its surface.
+
+## The page contract
+
+A page works with the tool if it follows these rules. Each is a plain HTML
+attribute or a storage key, so the real interface can follow them too.
+
+- **Views.** Every view has its own address, a `#hash`, linked from the page
+  with `<a href="#name">`. The tool finds views by following those links.
+- **Looks.** `data-looks="real friendly"` on the root lists every look the page offers (`--looks` overrides); any number is allowed. A person's look is read from `localStorage`. The default keys are
+  `dr-look` and `dr-shell-look` (the person's own look), with
+  `dr-shell-look-board` and `dr-shell-defaultlook` also set for the shell mockup.
+  Values are the look names, `real` and `friendly` by default.
+- **Controls.** Every control carries `data-control="<stable id>"`: the same id
+  for the same control in every look, whatever its label or shape. Ids of
+  repeated rows must differ per row.
+- **The screens contract.** `<page>.screens.json` beside the page (or `--contract`)
+  lists each view and the `data-control` ids it must have:
+  `{"views": {"#home": ["id", ...]}}`. Every look, whatever its number, must have
+  exactly that set on each view (seen over all sizes and themes). An entry may instead be
+  `{"id": "code", "looks": ["real"], "reason": "why"}`: a control that
+  only some looks have, for one that works differently in another look (same
+  function, different flow). A top-level `"controls": {"code": {"looks": ["real"],
+  "reason": "..."}}` map does the same for an id listed as plain text in `views`.
+  Either way the control is required only in the listed looks and not allowed in
+  the others. A new look
+  (another region or era, say) is a separate module that passes by implementing
+  the list and passing every check. `--write-contract` writes a first contract
+  from the Friendly look as found now; after that it is edited by hand with the
+  views.
+- **Emergency stop.** `data-estop` on the emergency stop: showing, inside the
+  window, at least 44x44 px, not covered and never disabled, on every view that
+  has one in either look, at every size, after scrolling to the bottom, and with
+  any menu open. On a view showing a throttle (`data-region="throttle"`) it must
+  also be larger than any other control. Its control is exempt from `dead-control`. `data-announces` on a
+  control whose result a person must notice (power, connection, emergency stop,
+  a radio call): clicking it must change the text of the `data-announce` region.
+- **Announcements.** `data-announce` on one `aria-live` (or `role=status`,
+  `alert`, `log`) region.
+- **Popups.** A control that opens a menu or picker has `aria-haspopup` or
+  `aria-expanded`. A control that opens or selects something else has
+  `data-opens="<id or css selector of what it opens>"`.
+- **Icons.** A control with only an icon has `data-icon-ok` and an `aria-label`.
+- **Submits.** `data-submits` on a control that records something (a move, an arrival, a save, a radio call, a route, a grant). Two clicks 50ms apart must leave the same announced text and element count as one.
+- **States.** The contract may list, per view, the states the page can show: `"states": {"#places": ["empty", "error", "offline"]}`. The page shows a state when `localStorage` `dr-state` (`--state-key`) holds its name. Each state must read differently from the normal view and from the other states, and keep the layout checks clean. Pages and views without declared states are skipped.
+- **Parts.** `data-part-of="<selector>"` on a part of an object (a tab of a sheet, a stub of a tag, a pencil lying on a record); it must touch or overlap the box of the nearest ancestor or first element matching the selector, at every size. Tabs drawn differently are caught by `data-component="sheet-tab"` and `component-style`.
+- **Ruled surfaces.** `data-ruled="<pitch in px>"` on paper with ruled lines, and `data-ruled-offset="<px from the top edge>"` when the rules are not at the top padding plus the background position. Each line of text's baseline must be within 3px of a rule.
+- **Phone and drawings.** `data-scroll-cue` marks a fade or chevron showing that a sideways scroller scrolls; `data-scroll-ok="<reason>"` excuses one. `data-filter` on a select or picker (`data-filter-value=""` when it is not a select); `data-default-reason="<why>"` excuses a filter that does not start at All. `data-break-ok` allows a word to split. `data-decoration` marks a decorative element that is not aria-hidden. The bottom job bar is a `data-nav-level` group pinned to the bottom, and the emergency stop must sit directly above it. Drawn (SVG) text cut by the edge of its drawing is reported as `clipped`.
+- **Filters.** `data-filter` on a select, or on a picker whose options carry `data-filter-option`; `data-filter-new` on a control that enters a new record (not a filter). The results are marked with `data-result-count` (a count) or `data-results` (the list of results), so an option that finds nothing can be told. Every option, up to 20 per filter, is tried.
+- **More markers.** `data-dup-ok="<reason>"` excuses two controls with one name or target. `data-region="content"` marks where a view's content starts (else the first heading, list or form after the view tabs), which must be in the top third on a phone, and `data-nav-level="view"` marks the view tabs, which must stay on one row. `data-hints='["...", "..."]'` on a field lists every hint it can show (rotating examples, other looks or states); each is measured against the field, and the hint showing at each step of the click pass is too. When translation files exist, the check reads every language's strings for the field. `data-copy-ok` excuses an element from the wording checks.
+- **Words.** `words.json` lists words the screens must not use (phrases and regexes, with what to say instead); every "Never called ..." in the glossary (`docs/design/ux-foundation.md`, section 7) with a phrase of two or more words is added. A new rule is one line there.
+- **Regions.** `data-region="<id>"` on the main blocks of a view (the shell's engineer view: `loco-chips`, `cab`, `throttle`, `functions`, `readings`, `radio`). The contract may list, per view, an `order` at its top level, `"order": {"#engineer": ["loco-chips", ...]}`; on a phone the regions' top edges must come in that order.
+- **Keyboard order.** `data-keyboard-spatial="<reason>"` on a subtree whose tab order follows a drawing (a track diagram, path by path) skips the reading-order check inside it; the reason must not be empty.
+- **Components.** `data-component="<kind>"` on each instance of a repeated piece
+  that is meant to look the same everywhere: `nav-item`, `nav-subitem` (a view
+  nested under a job in a side column), `nav-group-heading`, `tab` (a tab in a
+  tab strip), `primary-button`, and so on. In one run, each kind must be drawn
+  with the same font, colors, border, radius and padding (within 2px) on every
+  page checked, separately for each look, theme, size, state (selected or
+  current, disabled, and the rest) and surface (the nearest `data-surface`
+  value, so a heading on one scene is not compared with one on another; a page
+  without `data-surface` is compared as one surface). Run all pages in one command to compare
+  them. Only plain shared components carry a kind: a skeuomorphic Realistic
+  object (a paper slip, a stamp, a lever) is drawn as itself and must not be
+  given a shared kind such as `primary-button`.
+- **Navigation.** Groups of navigation are `nav`, `role=navigation`, `role=tablist` or `data-nav`; a destination (href, `data-view` or `data-nav-target`) may show in only one at a time. `data-nav-level="job"` or `"view"` on a group makes them different levels: a job link and its first view may share an address across levels, but not within one. `data-nav-ok` exempts a group.
+- **Home.** `data-home` on the control that takes a person to the home view
+  (`#home`, or `--home-view`). Every other view must show it without scrolling.
+- **Top bar.** `data-topbar` on the top bar (`data-chrome` on other app chrome).
+- **Lists and cards.** `data-list` on a paginated list or table. `data-card` on
+  a card; with one control, a click near its corner must do what the control
+  does. `data-log` on a log list.
+- **Modules.** `data-module="<name>"` on the elements a module adds; switched
+  off by a JSON array of names in `dr-modules-off` (`--modules-off-key`).
+- **Themes.** The theme setting (`dr-shell-theme`, `dr-theme`; `--theme-keys`) accepts `light`, `dark`, `auto` and `contrast`; the tool also asks the browser for `prefers-contrast: more` and, in its own pass, `forced-colors: active`. In the contrast theme `[contrast]` uses the WCAG AAA limits (7:1, large text 4.5:1).
+- **Color states.** `data-state="<name>"` on lamps, signal aspects and occupied/clear marks that differ by color; two with different names but the same words must still differ in lightness under protanopia, deuteranopia, tritanopia and achromatopsia.
+- **Units.** `dr-units` (`--units-key`) holds `in` or `cm`.
+- **Settings.** `data-setting="<storage key>=<value>"` on each control in the
+  person menu that sets look, theme, units or language; the value must survive
+  a view change and a reload.
+- **Surfaces.** `data-surface` on paper, panels, tags, sheets and bars. Once a
+  page declares any, controls and text must sit on one (or on app chrome).
+  `data-stamp` on an ink impression, which must lie fully inside its surface.
+- **Names and values.** `data-entity="<kind>:<id>"` (with `data-name`, or its
+  text) on every place a named thing shows: all names for one id must match.
+  `data-value="<kind>"` (road-number, box-code, place, time, date): one kind is
+  drawn in one style per look. `data-status` on a status, which needs words.
+- **Truncation.** `data-truncate-ok` where an ellipsis is allowed; the full
+  text must then be in `title` or `aria-label`.
+- **Backgrounds.** `data-bg="<css color>"` on an element whose background is
+  an image or gradient: the solid color that hover contrast and `affordance` judge against.
+- **Mockups.** `data-mockup` once on a page that is a mockup, which allows the
+  phrase "not in this mockup".
+- **Exemptions.** `data-check-skip` on a control the click check must not press;
+  `data-live` on what changes by itself (a clock); `data-jmri-ok` where JMRI
+  may be named; `data-copy-ok` to skip the wording check on an element;
+  `data-real-date` on a real (not model) date; `data-tap-ok`
+  on a group of controls that may touch; `data-display` on a full-screen
+  display, which has no navigation and no Home link (so `home` skips it).

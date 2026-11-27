@@ -1,0 +1,131 @@
+"""Steps made once per page rather than on every screen: persistence, settings, units, modules."""
+
+import json
+
+from .session import SETTLE_MS, each_view, js
+
+ALL_SETTINGS = "[...document.querySelectorAll('[data-setting]')].map(e => e.getAttribute('data-setting'))"
+SETTINGS_MENUS = 6  # how many menus to open while looking for settings
+
+
+def check_look_persists(run, target, views, place):
+    """[look-persists]: set a look once, visit every view, reload: it must still be the same."""
+    with run.browsing(place.size, place.theme, place.look, once=True) as ctx:
+        page = ctx.new_page()
+        page.goto(target.url)
+        page.wait_for_timeout(SETTLE_MS)
+        for view in sorted(v for v in views if v):
+            page.goto(target.url + view)
+            page.wait_for_timeout(80)
+        page.reload()
+        page.wait_for_timeout(SETTLE_MS)
+        stored = page.evaluate("(ks) => ks.map(k => [k, localStorage.getItem(k)])", run.args.person_look_keys)
+    for key, value in stored:
+        if value != place.look:
+            message = f"after visiting every view and reloading, {key} is {value!r}, not {place.look!r}"
+            run.report.add(place.on_view("#start"), "look-persists", message)
+
+
+def open_menus(page, count=SETTINGS_MENUS, until=None):
+    """Opens the first menus, so their options are on the page. `until` is a selector that, once found, ends the search."""
+    for control in js(page, "openers()")[:count]:
+        if until and page.query_selector(until):
+            return
+        pos = js(page, f"center({json.dumps(control)})")
+        if pos:
+            page.mouse.click(*pos)
+            page.wait_for_timeout(150)
+
+
+def find_settings(run, target, ctx, place):
+    """Every data-setting="key=value" on the page, including those in menus."""
+    page = run.open(ctx, target, place)
+    settings = page.evaluate(ALL_SETTINGS)
+    for control in js(page, "openers()")[:SETTINGS_MENUS]:
+        pos = js(page, f"center({json.dumps(control)})")
+        if pos:
+            page.mouse.click(*pos)
+            page.wait_for_timeout(150)
+            settings += page.evaluate(ALL_SETTINGS)
+    page.close()
+    return sorted(set(settings))
+
+
+def check_setting(run, target, ctx, place, spec_and_other_view):
+    """[settings-persist]: a setting chosen survives a view change and a reload."""
+    spec, other_view = spec_and_other_view
+    key, _, value = spec.partition("=")
+    page = run.open(ctx, target, place)
+    open_menus(page, until=f'[data-setting="{spec}"]')
+    option = page.query_selector(f'[data-setting="{spec}"]')
+    if not option or not option.is_visible():
+        return
+    option.click()
+    page.wait_for_timeout(200)
+    page.goto(target.url + other_view)
+    page.wait_for_timeout(100)
+    after_view = page.evaluate("(k) => localStorage.getItem(k)", key)
+    page.reload()
+    page.wait_for_timeout(SETTLE_MS)
+    after_reload = page.evaluate("(k) => localStorage.getItem(k)", key)
+    if after_view != value or after_reload != value:
+        run.report.add(
+            place.on_view("#start"),
+            "settings-persist",
+            f"{key} chosen as {value!r} is {after_view!r} after a view change and {after_reload!r} after a reload",
+        )
+    page.close()
+
+
+def check_settings(run, target, views, place):
+    """Each data-setting control, when clicked, must survive a view change and a reload."""
+    other_view = max(views, default="")
+    # once: the look is set before the first load only, so a look the setting chose is not written over on reload
+    with run.browsing(place.size, "light", place.look, once=True) as ctx:
+        for spec in find_settings(run, target, ctx, place):
+            check_setting(run, target, ctx, place, (spec, other_view))
+
+
+def check_units(run, target, views, place):
+    """[units]: with inches chosen no metric values show, and the other way round."""
+    for system in ("in", "cm"):
+        with run.browsing(place.size, "light", place.look, {run.args.units_key: system}) as ctx:
+            for page, here in each_view(run, ctx, target, place, views):
+                found = js(page, f"units({json.dumps(system)})")
+                run.report.add_all(here, [(check, f"[{system}] " + msg) for check, msg in found])
+
+
+def modules_by_view(run, target, views, place):
+    """Module name -> the views that show something of it."""
+    found = {}
+    with run.browsing(place.size, "light", place.look) as ctx:
+        for page, here in each_view(run, ctx, target, place, views):
+            for module in js(page, "modules()"):
+                found.setdefault(module, []).append(here.view)
+    return found
+
+
+def check_module_off(run, target, module_and_views, place):
+    """[module-off]: with the module switched off nothing of it shows, and no empty space is left."""
+    module, views = module_and_views
+    off_setting = {run.args.modules_off_key: json.dumps([module])}
+    with (
+        run.browsing(place.size, "light", place.look, off_setting) as off,
+        run.browsing(place.size, "light", place.look) as on,
+    ):
+        for view in views:
+            here = place.on_view(view)
+            page = run.open(on, target, here)
+            blank_before = set(js(page, "emptyBoxes()"))
+            page.close()
+            page = run.open(off, target, here)
+            run.report.add_all(here, js(page, f"moduleLeft({json.dumps(module)})"))
+            for box in sorted(set(js(page, "emptyBoxes()")) - blank_before):
+                run.report.add(here, "module-off", f"empty space left with {module} off: {box}")
+            page.close()
+
+
+def check_modules(run, target, views, place):
+    """Switches each module off in turn and checks what is left."""
+    for module_and_views in modules_by_view(run, target, views, place).items():
+        check_module_off(run, target, module_and_views, place)

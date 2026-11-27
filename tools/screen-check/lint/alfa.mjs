@@ -1,0 +1,113 @@
+// Runs Siteimprove Alfa's ACT rules on the views of one page and prints what fails, as one JSON array of
+// [size, view, rule, element, message]. Called by screencheck/alfa.py, which says why. Alfa reads a page
+// through Node Playwright, so this opens its own Chromium (the same build the Python side installs).
+// Standard input is JSON: {url, views, sizes: [[label, width, height, phone]], storage, rules, askedMeansFail,
+// chromeExempt: {rule: size}, call}: `call` is the screen check's page-side code (session.CALL), used to tell a
+// target big enough on its own that is only partly under pinned chrome (the same exemption axe's target-size gets).
+import { Audit } from '@siteimprove/alfa-act';
+import { Playwright } from '@siteimprove/alfa-playwright';
+import { Rules } from '@siteimprove/alfa-rules';
+import { chromium } from 'playwright';
+
+const SETTLE_MS = 150;
+
+async function readInput() {
+  let text = '';
+  for await (const chunk of process.stdin) text += chunk;
+  return JSON.parse(text);
+}
+
+// "button[data-control=save]", or the tag with its id or first class: enough to find the element.
+function label(target) {
+  const attrs = Object.fromEntries((target.attributes || []).map((a) => [a.name, a.value]));
+  if (attrs['data-control']) return `${target.name}[data-control=${attrs['data-control']}]`;
+  if (attrs.id) return `${target.name}#${attrs.id}`;
+  if (attrs.class) return `${target.name}.${attrs.class.split(/\s+/)[0]}`;
+  return target.name || target.type;
+}
+
+function message(outcome) {
+  const failed = Object.values(Object.fromEntries(outcome.expectations || [])).find((e) => e.type === 'err');
+  return failed ? failed.error.message : 'Alfa found no visible focus indicator';
+}
+
+function alfaId(target) {
+  const id = (target.attributes || []).find((a) => a.name === 'data-alfa-id');
+  return id ? id.value : null;
+}
+
+// A target-size failure for a target big enough on its own, whose covered part is under pinned chrome, is not one.
+async function underChromeOnly(page, input, rule, target) {
+  const id = alfaId(target);
+  const size = input.chromeExempt[rule];
+  if (!size || !id) return false;
+  const selector = JSON.stringify(`[data-alfa-id="${id}"]`);
+  return page.evaluate(`${input.call}.coveredOnlyByChrome(${selector}, ${size})`);
+}
+
+// The failed outcomes, and the unanswered ones of the rules that only ask when they found nothing.
+async function findings(page, outcomes, input) {
+  const out = [];
+  for (const outcome of outcomes) {
+    const json = outcome.toJSON();
+    const rule = json.rule.uri.split('/').pop();
+    const asked = json.outcome === 'cantTell' && input.askedMeansFail.includes(rule);
+    if (json.outcome !== 'failed' && !asked) continue;
+    if (await underChromeOnly(page, input, rule, json.target)) continue;
+    out.push([rule, label(json.target), message(json)]);
+  }
+  return out;
+}
+
+async function auditView(context, url, rules, input) {
+  const page = await context.newPage();
+  try {
+    await page.goto(url);
+    await page.waitForTimeout(SETTLE_MS);
+    const document = await page.evaluateHandle(() => window.document);
+    // Alfa makes its element ids with crypto.randomUUID, which a browser offers only on a secure page (https or
+    // localhost). Elsewhere it goes without them, so no target is let off as being under pinned chrome.
+    const secure = await page.evaluate(() => window.isSecureContext);
+    const alfaPage = await Playwright.toPage(document, { injectDataAlfaId: secure });
+    return await findings(page, await Audit.of(alfaPage, rules).evaluate(), input);
+  } finally {
+    await page.close();
+  }
+}
+
+// One view's findings as [size, view, rule, element, message]. If Alfa fails on the view, that is one
+// finding with the rule "error", so the other views are still checked and the failure is named.
+async function viewFindings(context, size, view, rules, input) {
+  try {
+    return (await auditView(context, input.url + view, rules, input)).map((found) => [size, view, ...found]);
+  } catch (error) {
+    return [[size, view, 'error', '', String(error.message || error).split('\n')[0]]];
+  }
+}
+
+async function main() {
+  const input = await readInput();
+  const rules = input.rules.map((id) => Rules.get(id).getUnsafe());
+  const browser = await chromium.launch({ executablePath: input.chromium });
+  const out = [];
+  try {
+    for (const [size, width, height, phone] of input.sizes) {
+      const context = await browser.newContext({
+        viewport: { width, height },
+        hasTouch: phone,
+        colorScheme: 'light',
+        reducedMotion: 'reduce',
+      });
+      await context.addInitScript((storage) => {
+        for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
+      }, input.storage);
+      for (const view of input.views) out.push(...(await viewFindings(context, size, view, rules, input)));
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  process.stdout.write(JSON.stringify(out));
+}
+
+await main();

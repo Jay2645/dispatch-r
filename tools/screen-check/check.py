@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Screen check: runs layout, readability, accessibility and behavior checks on a page.
+
+    python check.py path/to/*.html
+    python check.py http://localhost:8080/ --simulated --widths 320,1280 --looks real
+    python check.py page.html --quick --checks estop,axe
+
+It opens each page in a real Chromium-family browser at phone, tablet and
+desktop sizes, in every look and theme, visits every "#view" the page links
+to, and prints one line per problem, then a count. The exit status is 1 if
+there is any problem, 2 if the tool could not run.
+
+The checks are listed in screencheck/checklist.py (`--list-checks` prints
+them) and in README.md, which also holds the page contract the checks rely on.
+Each problem line has seven tab-separated fields; the sixth is the name of the check.
+"""
+
+import sys
+import traceback
+
+try:
+    from screencheck.cli import main
+except ImportError as error:
+    sys.exit(f"check.py could not start ({error}): pip install -r tools/screen-check/requirements.txt")
+
+COULD_NOT_RUN = 2
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(__doc__))
+    except Exception:  # noqa: BLE001 - any fault in the tool is "could not run" (2), never "problems found" (1)
+        traceback.print_exc()
+        sys.exit(COULD_NOT_RUN)

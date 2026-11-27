@@ -1,0 +1,196 @@
+"""The work, cut into items that run in one process or in several.
+
+An item is a tuple whose first part says what it is: (kind, page index, payload): ("looks", index, None), ("sweep",
+index, (place, full)) or ("steps", index, (look, views, size, step)). Each
+worker process has its own browser and page server, and runs one item at a
+time with a fresh Run, so items cannot disturb each other. The result of an
+item is a plain dictionary that the main process merges into its own Run.
+"""
+
+import atexit
+import multiprocessing
+import urllib.parse
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+
+from playwright.sync_api import Error as PlaywrightError
+from playwright.sync_api import sync_playwright
+
+from . import alfa, colors, filters, long_language, phone_font, states, steps, zoom
+from .contract import contract_path, load_contract
+from .pages import read_pages
+from .report import Place, Report
+from .server import Server
+from .session import Run, js
+from .speed import check_speed
+from .sweep import Sweep
+
+RECYCLE_AFTER = 25  # items a browser handles before it is replaced by a fresh one
+ATTEMPTS = 2  # an item is tried again once if the browser closes or times out under it
+_worker = {}  # this process's browser, pages and options, set up by start_worker
+
+
+def start_worker(args):
+    """Starts this process's page server and Chromium. Runs once per worker process."""
+    playwright = sync_playwright().start()
+    server = Server()
+    pages = read_pages(args, server)
+    _worker.update(
+        args=args,
+        pages=pages,
+        browser=playwright.chromium.launch(),
+        stops=[playwright.stop],
+        playwright=playwright,
+        done=0,
+    )
+    atexit.register(stop_worker)
+
+
+def stop_worker():
+    """Stops this process's browser, if it has one."""
+    for stop in _worker.pop("stops", []):
+        stop()
+
+
+def ensure_browser():
+    """Keeps this worker's browser healthy: a new one if it closed, or after many items (memory grows)."""
+    browser = _worker["browser"]
+    if browser.is_connected() and _worker["done"] < RECYCLE_AFTER:
+        return
+    if browser.is_connected():
+        browser.close()
+    _worker.update(browser=_worker["playwright"].chromium.launch(), done=0)
+
+
+def new_run():
+    """A Run with its own empty report, for one item."""
+    args, pages = _worker["args"], _worker["pages"]
+    report = Report(args.only, args.skip)
+    run = Run(_worker["browser"], args, report)
+    run.wrapped = pages.wrapped
+    run.own_hosts = {urllib.parse.urlparse(target.url).netloc for target in pages.targets}
+    for target in pages.targets:
+        run.contract[target.name] = load_contract(contract_path(args, pages.files, target.name))
+    return run
+
+
+def find_looks(run, target):
+    """The looks to check: --looks, else the page's data-looks, else real and friendly."""
+    if run.args.looks:
+        return [look for look in run.args.looks.split(",") if look]
+    with run.browsing("412", "light", "real") as ctx:
+        page = ctx.new_page()
+        page.goto(target.url)
+        page.wait_for_timeout(150)
+        return js(page, "looksDeclared()") or ["real", "friendly"]
+
+
+def _on_look(check):
+    """A step that is given only the look, not the whole place."""
+    return lambda run, target, views, place: check(run, target, views, place.look)
+
+
+# The steps made once per look, each with the checks it finds. Each one is a separate item, so they spread
+# over the workers instead of running one after another.
+LOOK_STEPS = (
+    (("look-persists",), steps.check_look_persists),
+    (("settings-persist",), steps.check_settings),
+    (("reflow",), _on_look(zoom.check_reflow)),
+    (("text-spacing",), _on_look(zoom.check_text_spacing)),
+    (("forced-colors", "color-blind"), _on_look(colors.check_forced_and_colorblind)),
+    (("phone-font",), _on_look(phone_font.check_phone_font)),
+    (("long-language",), _on_look(long_language.check_long_language)),
+    (("alfa",), alfa.check_alfa),
+    (("states",), states.check_states),
+    (("dead-filter-option",), filters.check_filters),
+    (("units",), steps.check_units),
+    (("module-off",), steps.check_modules),
+)
+
+
+def do_looks(run, target, _payload):
+    return {"looks": find_looks(run, target)}
+
+
+def do_sweep(run, target, place_and_full):
+    """Checks every view of the page at one size, theme and look."""
+    place, full = place_and_full
+    data = defaultdict(dict)
+    views = Sweep(run, target, place, full).run_all(data)
+    return {"views": views, "data": dict(data)}
+
+
+def do_steps(run, target, look_views_size_step):
+    """One of the once-per-look steps: number `step` of LOOK_STEPS."""
+    look, views, size, step = look_views_size_step
+    LOOK_STEPS[step][1](run, target, views, Place(target.name, size, "light", look))
+    return {}
+
+
+def do_speed(run, target, look_and_views):
+    """[slow] for one look: render time, long tasks while scrolling and tap speed."""
+    look, views = look_and_views
+    check_speed(run, target, views, look)
+    return {}
+
+
+HANDLERS = {"looks": do_looks, "sweep": do_sweep, "steps": do_steps, "speed": do_speed}
+
+
+FALLBACK = {"looks": {"looks": ["real", "friendly"]}, "sweep": {"views": set(), "data": {}}, "steps": {}, "speed": {}}
+
+
+def do_item(item):
+    """Runs one item in this process; returns its result, with what the Run gathered.
+
+    If the browser closes or times out, the item is tried again with a fresh browser; if it fails
+    again the failure is reported as a problem and the rest of the work goes on.
+    """
+    kind, index, payload = item
+    target = _worker["pages"].targets[index]
+    for attempt in range(ATTEMPTS):
+        ensure_browser()
+        run = new_run()
+        try:
+            result = HANDLERS[kind](run, target, payload)
+            break
+        except PlaywrightError as error:
+            note = str(error).splitlines()[0][:140]
+            result = dict(FALLBACK[kind])
+            _worker["done"] = RECYCLE_AFTER  # so the next try starts with a fresh browser
+    else:
+        run.report.add(
+            Place(target.name, "all", "any", "any", "#all"),
+            "tool-error",
+            f"{kind} work failed after {ATTEMPTS} tries: {note}",
+        )
+    _worker["done"] += 1
+    result["state"] = run.export_state()
+    return result
+
+
+class WorkPool:
+    """Runs items in this process (jobs = 1) or in a pool of worker processes, each with its own Chromium."""
+
+    def __init__(self, args, jobs):
+        self.executor = None
+        if jobs > 1:
+            self.executor = ProcessPoolExecutor(
+                max_workers=jobs,
+                mp_context=multiprocessing.get_context("spawn"),
+                initializer=start_worker,
+                initargs=(args,),
+            )
+            return
+        start_worker(args)
+
+    def map(self, items):
+        """Results of the items, in the order given."""
+        if self.executor:
+            return list(self.executor.map(do_item, items))
+        return [do_item(item) for item in items]
+
+    def close(self):
+        if self.executor:
+            self.executor.shutdown()
+        stop_worker()

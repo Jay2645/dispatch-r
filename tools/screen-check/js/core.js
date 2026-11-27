@@ -1,0 +1,175 @@
+// Basics shared by every check: selectors, naming, visibility, colors.
+// This file is one JavaScript object literal. screencheck/session.py joins all the files in
+// this folder into one object, so methods call each other with `this`.
+({
+  // Controls, for the touch, name and parity checks.
+  CONTROL_SELECTOR:
+    'button, a[href], input:not([type=hidden]), select, textarea, summary, ' +
+    '[role=button], [role=link], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], ' +
+    '[role=switch], [role=tab], [role=checkbox], [role=radio], [role=slider]',
+
+  name(e) {
+    const cls =
+      typeof e.className === 'string' && e.className.trim()
+        ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.')
+        : '';
+    return (e.id ? '#' + e.id : e.tagName.toLowerCase()) + cls;
+  },
+
+  text(e, n) {
+    return (e.textContent || '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .slice(0, n || 30);
+  },
+
+  label(e) {
+    return this.name(e) + ' "' + (this.text(e) || e.getAttribute('aria-label') || '') + '"';
+  },
+
+  visible(e) {
+    const r = e.getBoundingClientRect(),
+      c = getComputedStyle(e);
+    return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity !== 0;
+  },
+
+  ownText(e) {
+    return [...e.childNodes]
+      .filter((n) => n.nodeType === 3)
+      .map((n) => n.textContent)
+      .join(' ')
+      .trim()
+      .replace(/\s+/g, ' ');
+  },
+
+  // Elements that hold text of their own, showing, outside drawings. Text hidden from screen readers
+  // (aria-hidden) is still read by eye, so it is included.
+  textElements() {
+    return [...document.body.querySelectorAll('*')].filter((e) => {
+      if (!this.ownText(e) || e.closest('svg, script, style')) return false;
+      if (!this.visible(e)) return false;
+      const c = getComputedStyle(e),
+        r = e.getBoundingClientRect();
+      return !(r.width <= 2 || c.clip === 'rect(0px, 0px, 0px, 0px)' || (c.clipPath || '').startsWith('inset(50%'));
+    });
+  },
+
+  // Colors.
+  rgba(css) {
+    if (!this._cv) {
+      this._cv = document.createElement('canvas');
+      this._cv.width = this._cv.height = 1;
+      this._cx = this._cv.getContext('2d', { willReadFrequently: true });
+      this._cc = {};
+    }
+    if (this._cc[css]) return this._cc[css];
+    const x = this._cx;
+    x.clearRect(0, 0, 1, 1);
+    x.fillStyle = '#000';
+    x.fillStyle = css;
+    x.fillRect(0, 0, 1, 1);
+    const d = x.getImageData(0, 0, 1, 1).data;
+    return (this._cc[css] = [d[0], d[1], d[2], d[3] / 255]);
+  },
+
+  over(top, under) {
+    const a = top[3];
+    return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)).concat([1]);
+  },
+
+  lum(c) {
+    const f = (v) => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  },
+
+  // The solid color behind an element, or null where an image or gradient
+  // makes it unknowable and the element declares no data-bg.
+  background(e) {
+    const layers = [];
+    for (let x = e; x; x = x.parentElement) {
+      if (x.hasAttribute('data-bg')) {
+        layers.push(this.rgba(x.getAttribute('data-bg')));
+        layers.push([0, 0, 0, 1]);
+        break;
+      }
+      const c = getComputedStyle(x);
+      if (c.backgroundImage !== 'none') return null;
+      const bg = this.rgba(c.backgroundColor);
+      if (bg[3] > 0) layers.push(bg);
+      if (bg[3] >= 0.99) break;
+      if (x === document.documentElement) layers.push(this.rgba('Canvas'));
+    }
+    let acc = layers[layers.length - 1].slice(0, 3).concat([1]);
+    for (let i = layers.length - 2; i >= 0; i--) acc = this.over(layers[i], acc);
+    return acc;
+  },
+
+  // The nearest ancestor (or the element) with a painted background.
+  paintedAncestor(e) {
+    for (let x = e; x && x !== document.documentElement; x = x.parentElement) {
+      const c = getComputedStyle(x);
+      if (c.backgroundImage !== 'none' || this.rgba(c.backgroundColor)[3] > 0.05) return x;
+    }
+    return null;
+  },
+
+  visibleWords(e) {
+    let s = '';
+    const walk = (n) => {
+      if (n.nodeType === 3) {
+        s += n.textContent + ' ';
+        return;
+      }
+      if (n.nodeType !== 1 || n.tagName === 'SVG' || n.tagName === 'svg' || n.getAttribute('aria-hidden') === 'true')
+        return;
+      if (!this.visible(n) && n !== e) return;
+      n.childNodes.forEach(walk);
+    };
+    walk(e);
+    if (e.tagName === 'INPUT' && /^(button|submit|reset)$/.test(e.type)) s += e.value;
+    return s;
+  },
+
+  // The fixed or sticky element (a bar) that holds this element, if any.
+  barOf(el) {
+    for (let x = el; x && x !== document.body; x = x.parentElement)
+      if (/^(fixed|sticky)$/.test(getComputedStyle(x).position)) return x;
+    return null;
+  },
+
+  // Contrast of an element's text against what is behind it: {ratio, need}, or
+  // null where an image or gradient makes the background unknowable.
+  // aaa asks for the stricter high-contrast limits.
+  contrastOf(e, aaa) {
+    const bg = this.background(e);
+    if (!bg) return null;
+    const c = getComputedStyle(e),
+      fs = parseFloat(c.fontSize);
+    let opacity = 1;
+    for (let x = e; x; x = x.parentElement) opacity *= +getComputedStyle(x).opacity;
+    const ink = this.rgba(c.color);
+    const fg = this.over([ink[0], ink[1], ink[2], ink[3] * opacity], bg);
+    const l1 = this.lum(fg),
+      l2 = this.lum(bg);
+    const large = fs >= 24 || (fs >= 18.66 && +c.fontWeight >= 700);
+    return {
+      ratio: (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05),
+      need: aaa ? (large ? 4.5 : 7) : large ? 3 : 4.5,
+    };
+  },
+
+  // The contrast between two solid colors.
+  ratioBetween(x, y) {
+    const a = this.lum(x),
+      b = this.lum(y);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  },
+
+  // Visible elements matching a selector.
+  showing(selector) {
+    return [...document.querySelectorAll(selector)].filter((x) => this.visible(x));
+  },
+});

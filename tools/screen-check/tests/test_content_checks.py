@@ -1,0 +1,305 @@
+"""Fixture tests for the checks on what a screen says and how it is put together.
+
+    python -m unittest discover tools/screen-check/tests
+
+Each page breaks a rule, and a twin keeps it.
+"""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+from run_tool import of_check, run_tool
+from screencheck import long_language
+from screencheck.server import Server
+from screencheck.session import js
+from test_phone_checks import HEAD, problems
+
+PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body>%s</body></html>'
+
+
+class Words(unittest.TestCase):
+    def test_a_banned_phrase_is_flagged(self):
+        self.assertTrue(problems("words", "", "<p>Write the box number on the lid</p>"))
+
+    def test_the_approved_word_passes(self):
+        self.assertEqual(problems("words", "", "<p>Write the label on the case</p>"), [])
+
+    def test_a_box_before_a_code_is_flagged(self):
+        self.assertTrue(problems("words", "", "<p>Pick list, box 0042</p>"))
+
+
+class DuplicateAction(unittest.TestCase):
+    def test_a_tab_and_a_link_to_the_same_view_are_flagged(self):
+        body = '<nav><a href="#find">Look up</a></nav><p><a href="#find">Find something</a></p>'
+        self.assertTrue(problems("duplicate-action", "", body))
+
+    def test_different_targets_pass_and_a_reason_excuses(self):
+        self.assertEqual(problems("duplicate-action", "", '<a href="#a">One</a> <a href="#b">Two</a>'), [])
+        excused = (
+            '<div data-dup-ok="the tab bar also shows it"><a href="#find">Look up</a></div><a href="#find">Find</a>'
+        )
+        self.assertEqual(problems("duplicate-action", "", excused), [])
+
+
+class DuplicateActionJobNavigation(unittest.TestCase):
+    NAV = (
+        '<nav data-nav-level="job"><a href="#pick">Pick list</a>'
+        '<button aria-controls="jobmenu" aria-expanded="true">More</button></nav>'
+        '<div id="jobmenu" role="menu"><a href="#repairs" role="menuitem">Repairs</a></div>'
+    )
+
+    def test_a_content_control_going_where_a_job_entry_goes_is_not_a_duplicate(self):
+        body = self.NAV + '<p><a href="#pick">Pick list</a> <a href="#repairs">Repairs</a></p>'
+        self.assertEqual(problems("duplicate-action", "", body), [])
+
+    def test_two_content_controls_going_to_one_place_are_still_a_duplicate(self):
+        body = self.NAV + '<p><a href="#find">Look up</a></p><p><a href="#find">Find something</a></p>'
+        self.assertTrue(problems("duplicate-action", "", body))
+
+
+class DuplicateActionHome(unittest.TestCase):
+    BODY = '<header><a href="#home" data-home>Home</a><a href="#home">Hatch Valley Layout</a></header>'
+
+    def test_the_layout_name_and_the_home_control_both_going_home_are_fine(self):
+        self.assertEqual(problems("duplicate-action", "", self.BODY), [])
+
+    def test_two_other_links_to_one_view_are_still_flagged(self):
+        body = '<header><a href="#find">Look up</a><a href="#find">Search</a></header>'
+        self.assertTrue(problems("duplicate-action", "", body))
+
+
+class RepeatInAPicker(unittest.TestCase):
+    PICKER = (
+        '<div data-card><button aria-haspopup="listbox" aria-expanded="true">Santa Fe Railway</button>'
+        '<ul role="listbox"><li role="option">Santa Fe Railway</li><li role="option">Union Pacific</li></ul></div>'
+    )
+
+    def test_the_selected_value_among_the_options_is_not_a_repeat(self):
+        self.assertEqual(problems("repeat", "", self.PICKER), [])
+
+    def test_the_same_words_twice_in_a_card_are_still_a_repeat(self):
+        self.assertTrue(problems("repeat", "", "<div data-card><p>Santa Fe Railway</p><p>Santa Fe Railway</p></div>"))
+
+
+class ContentFirst(unittest.TestCase):
+    def test_content_below_the_top_third_is_flagged(self):
+        body = '<div style="height:500px">Header stuff</div><h2 data-region="content">Results</h2><ul><li>One</li></ul>'
+        self.assertTrue(problems("content-first", "", body))
+
+    def test_wrapping_view_tabs_are_flagged(self):
+        css = ".tabs a {display: inline-block; width: 150px}"
+        body = '<div class="tabs" data-nav-level="view"><a href="#a">One</a><a href="#b">Two</a><a href="#c">Three</a></div><h2>Results</h2>'
+        self.assertTrue(problems("content-first", css, body))
+
+    def test_a_pressed_tab_drawn_two_pixels_lower_is_on_the_same_row(self):
+        css = ".tabs a {display: inline-block; padding: 12px} .tabs a.on {position: relative; top: 2px}"
+        body = '<div class="tabs" data-nav-level="view"><a href="#a">One</a><a class="on" href="#b">Two</a><a href="#c">Three</a></div><h2>Results</h2>'
+        self.assertEqual(problems("content-first", css, body), [])
+
+    def test_content_near_the_top_passes(self):
+        self.assertEqual(problems("content-first", "", "<h2>Results</h2><ul><li>One</li></ul>"), [])
+
+
+class EachPageStartsFromTheStartSettings(unittest.TestCase):
+    PAGE = (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title>'
+        "<script>if (localStorage.getItem('dim')) document.documentElement.classList.add('dim')</script>"
+        "<style>body {margin: 16px; font: 18px sans-serif} .chip {background: #eee} .dim .chip {background: #888}</style>"
+        '</head><body><main><h1>T</h1><nav><a href="#a">A</a> <a href="#b">B</a></nav>'
+        "<button data-control=\"dim\" onclick=\"localStorage.setItem('dim', '1')\">Dim</button>"
+        '<span data-component="filter-chip" class="chip">Chip</span></main></body></html>'
+    )
+
+    def test_a_setting_the_click_pass_stored_on_one_view_does_not_carry_into_the_next(self):
+        options = ("--widths", "1280", "--deep-widths", "1280", "--themes", "light", "--looks", "a", "--jobs", "1")
+        lines = run_tool(self.PAGE, *options, "--checks", "component-style,dead-control")
+        self.assertEqual(of_check(lines, "component-style"), [])
+
+
+class RawLink(unittest.TestCase):
+    def test_a_link_in_the_browsers_own_style_is_flagged(self):
+        self.assertTrue(problems("raw-link", "", '<a href="#x">Plain link</a>'))
+
+    def test_a_styled_link_passes(self):
+        css = "a {color: #123; text-decoration: none; padding: 8px; background: #eee}"
+        self.assertEqual(problems("raw-link", css, '<a href="#x">Styled link</a>'), [])
+
+
+class TextOutsideBox(unittest.TestCase):
+    CSS = "button {width: 70px; white-space: nowrap; font: 16px sans-serif}"
+
+    def test_text_sticking_out_of_its_tile_is_flagged(self):
+        self.assertTrue(problems("text-outside-box", self.CSS, "<button>NODE-RED AUTOMATIONS</button>"))
+
+    def test_text_inside_passes(self):
+        self.assertEqual(problems("text-outside-box", self.CSS, "<button>Short</button>"), [])
+
+
+class TextOverPicture(unittest.TestCase):
+    CSS = '.pic {position: relative; width: 120px; height: 90px; background: #456 url("data:image/gif;base64,R0lGODlhAQABAAAAACw=")} .band {position: absolute; left: 0; bottom: 8px; width: %s; background: #000; color: #fff; font: bold 16px sans-serif; white-space: nowrap}'
+    BODY = '<div class="pic" role="img" aria-label="Photo"><span class="band">%s</span></div>'
+
+    def test_a_band_wider_than_its_picture_is_flagged(self):
+        found = problems("text-outside-box", self.CSS % "170px", self.BODY % "PLACEHOLDER")
+        self.assertTrue(found and "picture" in found[0])
+
+    def test_a_band_inside_the_picture_passes(self):
+        self.assertEqual(problems("text-outside-box", self.CSS % "120px", self.BODY % "PHOTO"), [])
+
+
+class TexturedPanelIsNotAPicture(unittest.TestCase):
+    CSS = '.panel {position: relative; width: 120px; height: 90px; background: #456 url("data:image/gif;base64,R0lGODlhAQABAAAAACw=")} .band {position: absolute; left: 0; bottom: 8px; width: 170px; background: #000; color: #fff; font: bold 16px sans-serif; white-space: nowrap}'
+
+    def test_a_textured_panel_with_a_data_surface_is_not_judged_as_a_picture(self):
+        body = '<div class="panel" data-surface="wall"><span class="band">PLACEHOLDER</span></div>'
+        found = problems("text-outside-box", self.CSS, body)
+        self.assertEqual([m for m in found if "picture" in m], [])
+
+    def test_a_textured_panel_holding_controls_is_not_judged_as_a_picture(self):
+        body = '<div class="panel"><button data-control="a">Go</button><span class="band">PLACEHOLDER</span></div>'
+        self.assertEqual([m for m in problems("text-outside-box", self.CSS, body) if "picture" in m], [])
+
+
+class PartOverText(unittest.TestCase):
+    CSS = "button {position: relative; width: 200px; height: 48px} .bat {position: absolute; left: 20px; top: 8px; width: 40px; height: 30px; background: #888}"
+
+    def test_a_painted_part_lying_over_the_label_is_flagged(self):
+        self.assertTrue(
+            problems("part-over-text", self.CSS, '<button>Supplies label<span class="bat"></span></button>')
+        )
+
+    def test_a_part_beside_the_label_passes(self):
+        css = self.CSS.replace("left: 20px", "left: 150px")
+        self.assertEqual(problems("part-over-text", css, '<button>Supplies<span class="bat"></span></button>'), [])
+
+
+class Units(unittest.TestCase):
+    def options(self):
+        return ["--widths", "412", "--themes", "light", "--looks", "a", "--checks", "units", "--jobs", "1"]
+
+    def test_everyday_in_is_not_an_inch_value(self):
+        lines = run_tool(HEAD % ("", "<p>3 in yard. Track 2 in use.</p>"), *self.options())
+        self.assertEqual([line for line in of_check(lines, "units") if "inch value" in line], [])
+
+    def test_a_length_in_inches_is_flagged_with_centimeters_chosen(self):
+        lines = run_tool(HEAD % ("", "<p>Car length 6 in. over the couplers</p>"), *self.options())
+        self.assertTrue([line for line in of_check(lines, "units") if "inch value" in line], lines)
+
+
+class BadReference(unittest.TestCase):
+    def test_a_job_nav_control_whose_target_is_not_a_selector_does_not_stop_the_scan(self):
+        """run_tool fails on any tool error, so a crash in the scan fails this test."""
+        body = '<nav data-nav-level="job"><button data-opens="1more">More</button></nav><button>Save</button>'
+        self.assertEqual(problems("duplicate-action", "", body), [])
+
+
+class FieldHint(unittest.TestCase):
+    def test_an_empty_field_with_no_hint_is_flagged(self):
+        self.assertTrue(problems("field-hint", "", '<input type="text">'))
+
+    def test_a_placeholder_or_a_label_passes(self):
+        self.assertEqual(problems("field-hint", "", '<input type="text" placeholder="Road number…">'), [])
+        self.assertEqual(problems("field-hint", "", '<label>Name <input type="text"></label>'), [])
+
+    def test_a_search_hint_must_end_in_an_ellipsis(self):
+        self.assertTrue(problems("field-hint", "", '<input type="search" placeholder="Search">'))
+        self.assertEqual(problems("field-hint", "", '<input type="search" placeholder="Search…">'), [])
+
+    def test_a_data_hints_list_that_is_not_json_is_flagged(self):
+        body = '<label>Road <input type="text" placeholder="Road…" data-hints=\'["Santa Fe",]\'></label>'
+        found = problems("field-hint", "", body)
+        self.assertTrue([m for m in found if "not a JSON list" in m], found)
+
+    def test_only_the_variant_that_overflows_is_flagged(self):
+        hints = '["Road number…", "Label or road…", "An example hint far too long for this narrow field…"]'
+        body = f'<input type="search" style="width:150px;font:16px sans-serif" placeholder="Road number…" data-hints=\'{hints}\'>'
+        found = [line for line in problems("field-hint", "", body) if "wider than its field" in line]
+        self.assertEqual(len(found), 1)
+        self.assertIn("far too long", found[0])
+
+
+class BrokenWordDigits(unittest.TestCase):
+    def test_a_wheel_arrangement_split_at_its_hyphens_is_flagged(self):
+        css = "p {width: 36px; font: 18px sans-serif; overflow-wrap: anywhere}"
+        self.assertTrue(problems("broken-word", css, "<p>4-8-4</p>"))
+
+
+def pseudo_localized(body, selector):
+    """The text of `selector` once the long shape has pseudo-localized the page."""
+    server = Server()
+    try:
+        with tempfile.TemporaryDirectory() as folder, sync_playwright() as playwright:
+            page_file = Path(folder) / "t.html"
+            page_file.write_text(PAGE % body, encoding="utf-8")
+            url = server.add(page_file)
+            browser = playwright.chromium.launch()
+            ctx = browser.new_context()
+            long_language.serve_library(ctx)
+            page = ctx.new_page()
+            page.goto(url)
+            long_language.load_library(page)
+            js(page, "pseudoLocalize('accented')")
+            text = page.inner_text(selector)
+            browser.close()
+            return text
+    finally:
+        server.close()
+
+
+class LongLanguage(unittest.TestCase):
+    def test_a_label_that_only_overflows_when_longer_is_flagged_for_that_pass(self):
+        css = "button {width: 100px; white-space: nowrap; font: 16px sans-serif}"
+        found = problems("long-language", css, "<button>Dispatcher</button>")
+        self.assertTrue(any("text-outside-box" in line and "long text, pseudo-localized" in line for line in found))
+
+    def test_rows_of_a_scrolling_list_are_not_clipped_ink(self):
+        """A list that scrolls hides nothing for good, whatever shape its text takes."""
+        rows = "".join(f"<li>Row {n}</li>" for n in range(8))
+        found = problems("long-language", "ul {height: 100px; overflow: auto}", f"<ul>{rows}</ul>")
+        self.assertEqual([line for line in found if "ink-clipped" in line], [])
+
+    def test_a_four_letter_label_is_drawn_three_times_as_long(self):
+        """W3C, "Text size in translation": a label of up to 10 characters grows to 200-300% ("Save", "Speichern")."""
+        self.assertEqual(len(pseudo_localized("<button>Save</button>", "button")), 12)
+
+    def test_running_text_grows_by_about_a_third(self):
+        text = "Write the road number on the card before the car goes back to the yard track."
+        self.assertEqual(len(pseudo_localized(f"<p>{text}</p>", "p")), round(len(text) * 1.3))
+
+    def test_a_label_that_fits_once_but_not_three_times_is_flagged(self):
+        css = "button {width: 100px; white-space: nowrap; font: 16px sans-serif}"
+        found = problems("long-language", css, "<button>Save</button>")
+        self.assertTrue(any("text-outside-box" in line and "long text, pseudo-localized" in line for line in found))
+
+    def test_short_cjk_text_that_leaves_a_control_too_small_is_flagged_for_that_shape(self):
+        css = "button {padding: 0; border: 1px solid #000; height: 48px; font: 16px sans-serif}"
+        found = problems("long-language", css, "<button>Dispatcher</button>")
+        self.assertTrue(any("touch-target" in line and "short text, CJK" in line for line in found))
+
+    def test_tall_marks_clipped_by_a_short_line_box_are_flagged_for_that_shape(self):
+        css = ".l {height: 20px; line-height: 20px; overflow: hidden; font: 16px sans-serif}"
+        found = problems("long-language", css, '<div class="l">Label</div>')
+        self.assertTrue(any("ink-clipped" in line and "tall text, stacked marks" in line for line in found))
+        # The accented letters of the long shape stand taller too, and are clipped by the same line box.
+        self.assertTrue(any("ink-clipped" in line and "long text, pseudo-localized" in line for line in found))
+
+    def test_a_part_placed_from_the_start_edge_that_leaves_the_window_right_to_left_is_flagged_for_that_shape(self):
+        css = ".c {position: absolute; left: 20px; top: 80px; width: 200px; height: 40px} .r {position: absolute; inset-inline-start: 150px; width: 150px}"
+        found = problems("long-language", css, '<div class="c"><span class="r">Road name</span></div>')
+        self.assertTrue(any("[edge]" in line and "right to left" in line for line in found))
+        self.assertTrue(
+            all(
+                "right to left" not in line
+                for line in problems(
+                    "long-language",
+                    "main {padding: 16px} .c {width: 200px}",
+                    '<div class="c"><span>Road name</span></div>',
+                )
+            )
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

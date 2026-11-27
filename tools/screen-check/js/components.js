@@ -1,0 +1,152 @@
+// Components of one kind alike: text alignment and on/off controls.
+// This file is one JavaScript object literal. screencheck/session.py joins all the files in
+// this folder into one object, so methods call each other with `this`.
+({
+  // How a control's text is aligned as drawn, from the lines of text against the control's content box:
+  // 'left' (touching the left, space on the right), 'right', 'center' (equal gaps), 'full' (the text
+  // fills the line) or 'other'. A control with several lines takes the commonest class that is not 'full'.
+  visualAlignment(e) {
+    const c = getComputedStyle(e),
+      box = e.getBoundingClientRect(),
+      range = document.createRange();
+    const left = box.left + parseFloat(c.borderLeftWidth) + parseFloat(c.paddingLeft),
+      right = box.right - parseFloat(c.borderRightWidth) - parseFloat(c.paddingRight);
+    const counts = {};
+    for (const n of [...e.childNodes].filter((x) => x.nodeType === 3 && x.textContent.trim())) {
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) {
+        const lg = r.left - left,
+          rg = right - r.right;
+        const tol = this.ALIGN_TOLERANCE,
+          class_ =
+            lg <= tol && rg <= tol
+              ? 'full'
+              : Math.abs(lg - rg) <= tol
+                ? 'center'
+                : lg <= tol
+                  ? 'left'
+                  : rg <= tol
+                    ? 'right'
+                    : 'other';
+        counts[class_] = (counts[class_] || 0) + 1;
+      }
+    }
+    const real = Object.entries(counts)
+      .filter(([k]) => k !== 'full')
+      .sort((a, b) => b[1] - a[1]);
+    return real.length ? real[0][0] : counts.full ? 'full' : null;
+  },
+
+  // [align-consistent]: controls of one kind (the same data-component, or the same tag and classes) side
+  // by side in one container align their text alike as drawn: one-line labels hugging the left while
+  // wrapped ones are centered is the typical fault (a flex button with justify-content: flex-start and
+  // text-align: center). Controls whose text fills the line fit any alignment.
+  alignConsistentProblems() {
+    const groups = new Map();
+    for (const e of this.showing(this.CONTROL_SELECTOR)) {
+      if (!e.parentElement || e.closest('svg')) continue;
+      const kind = e.getAttribute('data-component') || e.tagName + '.' + [...e.classList].sort().join('.');
+      let box = e.parentElement;
+      // a control alone in its list item or cell belongs to the whole list, not to that item
+      while (box.children.length === 1 && box.parentElement && box.parentElement !== document.body)
+        box = box.parentElement;
+      const key = kind + '|' + [...document.querySelectorAll('*')].indexOf(box);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(e);
+    }
+    const out = [];
+    for (const members of groups.values()) {
+      if (members.length < 2) continue;
+      const classes = members.map((e) => [e, this.visualAlignment(e)]).filter(([, c]) => c && c !== 'full');
+      const kinds = new Set(classes.map(([, c]) => c));
+      if (kinds.size < 2) continue;
+      const [first, second] = [classes[0], classes.find(([, c]) => c !== classes[0][1])];
+      out.push([
+        'align-consistent',
+        this.label(first[0]) +
+          ' is ' +
+          first[1] +
+          '-aligned, but ' +
+          this.label(second[0]) +
+          ' is ' +
+          second[1] +
+          '-aligned',
+      ]);
+    }
+    return out;
+  },
+
+  // On/off controls: a switch, a checkbox, or a button with aria-pressed that is not one of a set of choices.
+  onOffControls() {
+    return this.showing(
+      '[role=switch], input[type=checkbox], [role=checkbox], [aria-checked=true], [aria-checked=false], button[aria-pressed]',
+    ).filter((e) => {
+      if (/^(radio|menuitemradio|option|tab)$/.test(e.getAttribute('role') || '')) return false;
+      // ticks that pick rows are not settings either (native checkboxes and role=checkbox)
+      if (e.matches('input[type=checkbox], [role=checkbox]')) return false;
+      // choices, not on/off settings: radio groups and filter chips
+      if (e.closest('[role=radiogroup], [data-component="filter-chip"]')) return false;
+      if (e.hasAttribute('aria-pressed') && e.tagName === 'BUTTON' && e.parentElement) {
+        let box = e.parentElement;
+        while (box.children.length === 1 && box.parentElement && box.parentElement !== document.body)
+          box = box.parentElement; // a button alone in a list item belongs to the whole list
+        const mates = box.querySelectorAll('button[aria-pressed]');
+        return mates.length < 2; // a pressed button beside others is one choice of several (a filter chip)
+      }
+      return true;
+    });
+  },
+
+  // The box a toggle belongs to: its data-component, else its parent.
+  toggleHost(e) {
+    return e.closest('[data-component]') || e.parentElement || e;
+  },
+
+  // [same-job-same-component]: on/off controls share one data-component, whatever their style (a
+  // data-variant says the style differs on purpose), and behave alike: role=switch, a visible name and
+  // visible ON/OFF text. (That the state flips on activation is tried in the click pass.)
+  sameJobProblems() {
+    const out = [],
+      toggles = this.onOffControls(),
+      components = new Set();
+    for (const e of toggles) {
+      const host = e.closest('[data-component]');
+      if (!host) out.push(['same-job-same-component', 'toggle without a data-component: ' + this.label(e)]);
+      else components.add(host.getAttribute('data-component'));
+      if (e.getAttribute('role') !== 'switch')
+        out.push(['same-job-same-component', 'toggle is not role=switch: ' + this.label(e)]);
+      const text = this.toggleText(e);
+      if (!text.replace(/\b(on|off)\b/gi, '').trim() && !e.getAttribute('aria-label'))
+        out.push(['same-job-same-component', 'toggle has no visible name: ' + this.label(e)]);
+    }
+    if (components.size > 1)
+      out.push([
+        'same-job-same-component',
+        'on/off controls use different components: ' + [...components].sort().join(', '),
+      ]);
+    return out;
+  },
+
+  // Ids of the toggles with a control id.
+  toggleControls() {
+    return this.onOffControls()
+      .filter((e) => this.mayPress(e))
+      .map((e) => e.getAttribute('data-control'))
+      .filter((id) => id);
+  },
+
+  // The words showing in a toggle's box: its name and its state text (ON/OFF, Connected, ...).
+  toggleText(e) {
+    return (this.toggleHost(e).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  },
+
+  // A toggle's state, and the text it shows, so a flip can be seen in both.
+  toggleState(control) {
+    const e = this.showing('[data-control="' + control + '"]')[0];
+    if (!e) return null;
+    return {
+      state: e.getAttribute('aria-checked') ?? e.getAttribute('aria-pressed') ?? String(e.checked),
+      text: this.toggleText(e),
+    };
+  },
+});
