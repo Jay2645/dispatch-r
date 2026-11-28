@@ -2,7 +2,7 @@
 
 Dispatch-R is model railroad control and operations software written in
 [Rust](https://www.rust-lang.org/). It aims to do everything
-[JMRI](https://www.jmri.org/) does, with an interface designed around the
+[JMRI(R)](https://www.jmri.org/) does, with an interface designed around the
 railroader: run trains, program decoders, control the layout, manage rolling
 stock and car forwarding, and let friends drive from their phones.
 
@@ -42,8 +42,8 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md)
 first, and open an issue before writing anything large.
 
 Please don't copy or translate code from JMRI, [DCC-EX](https://dcc-ex.com/)
-firmware or other copyleft projects. Compatibility with their file formats and
-protocols is welcome; their source code can't be relicensed here.
+firmware or other copyleft projects. While compatibility with their file formats
+and protocols is welcome, their source code cannot be relicensed here.
 
 ## License
 
@@ -61,9 +61,50 @@ conditions.
 
 ## How this project is made
 
-Dispatch-R is written with heavy help from AI coding tools (large language
-models). A change is reviewed before it becomes part of the project by a
-reviewer that did not write it: for work an AI tool wrote, that is normally
-another AI reviewer that starts fresh. The project's owner sets its direction
-and decides who may publish the work. The documents in this repository are written so
-that people can carry the work on without any such tool.
+**Transparency notice:** Dispatch-R is co-written with the assistance of
+large language models (LLMs), otherwise known as "AI".
+
+Use of these models is controversial. The reason why this project uses them is
+threefold:
+
+1. [One goal of the project](docs/VISION.md) is that folks can drive a train
+   remotely, e.g. a train club can have a member that couldn't make it to a
+   show still drive a train on the layout, if they were set up to do so. This
+   necessitates some level of internet access, which also provides a target
+   for attackers and other malicious actors. Sadly, it is the way of the
+   world now that in order to defend against attacker LLMs, you must yourself
+   use LLMs to ensure that your project is secure. Security and safety is one
+   of the chief concerns of the project, and it goes into everything that
+   gets written - but beyond that, there are constant new vulnerabilities and
+   the only way to keep up is to have an LLM vet a project's security.
+2. Another goal of the project is inclusiveness. This means being fully
+   A11Y-compliant, specifically meeting the
+   [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) 2.2 AA standard.
+   It is easy for a project - especially an open-source hobby side project -
+   to drift away from what makes something inclusive. Things will get missed
+   as the project grows, especially without full-time staff. LLM assistance
+   is valuable in both designing for accessibility (considering approaches
+   from their training data that others may not know about), as well as
+   enforcing such practices by designing, implementing, and enforcing
+   automated tests that meet such standards.
+3. Lastly, LLMs are able to raise the quality bar of the work that goes into
+   the project. That is not a claim that you get good results by giving a
+   single prompt and saying "go" - to the contrary, a project requirement is
+   that a human must be in the loop for LLM outputs. It is a project
+   expectation that said human is watching what goes into the project and
+   reviewing it themselves; that is to say, anything committed cannot be
+   fully "vibe-coded". When properly used, reviewed, and policed, LLM-assisted
+   code output is capable of being superior to the results that could be
+   produced by either an LLM or a human acting independently.
+
+This is a turn-off for some, and that is a decision which should be respected.
+[JMRI](https://www.jmri.org/) is a fantastic, industry-standard program, and
+you absolutely can accomplish the same things with it. JMRI 5.16 most likely
+has no LLM-generated code in it, although the JMRI usergroup is discussing
+how they wish to handle future LLM contributions (with a lean towards
+accepting them). But JMRI 5.16 is modern, stable, and fully capable, so if
+you want to avoid LLMs entirely it is this project's recommendation.
+
+It is important that Dispatch-R is maintainable without the use of LLMs.
+When something is committed, it must be done so in a way that LLMs can
+disappear tomorrow and the project will still survive and thrive.
