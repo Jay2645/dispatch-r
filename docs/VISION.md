@@ -43,13 +43,17 @@ when the direction changes, they change with it.
    task needs no setup, and the advanced settings stay out of its way. Every
    screen is plain and obvious to someone who is not at home with computers:
    large targets, whole cards to tap, and only the words that are needed.
-4. **Made for everyone.** Model railroading is for everyone, and many model
-   railroaders are older or have a disability. Every screen, in every look,
-   works with a screen reader, a keyboard alone, large text, high contrast,
-   reduced motion and any kind of color vision, to the
+4. **Made for everyone.** Model railroading is for everyone, and Dispatch-R
+   strives to support inclusion. Many model railroaders are older or have a
+   disability; some may no longer travel to shows or visit friends' layouts. Every
+   screen, in every look, works with a screen reader, a keyboard alone, assistive
+   devices such as controllers, large text, high contrast, reduced motion and any
+   kind of color vision, to the
    [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) 2.2 AA standard,
-   and automated checks hold every change to as much of it as a program can
-   judge.
+   enforced with automated project-level checks. The program also supports people
+   running the layout remotely, whether that take the form of someone remotely
+   controlling a throttle over a webcam or acting as a dispatcher with a
+   simulated radio.
 5. **Any device, no install for guests.** A friend drives from their own phone
    by opening a web page or scanning a code. Throttle apps people already use
    keep working. Every screen is made for a phone as much as for a desktop
@@ -57,11 +61,11 @@ when the direction changes, they change with it.
 6. **Works offline and owns its data.** It needs no cloud account and no
    internet, at home or at a show, and every online feature is an opt-in
    extra.
-7. **Safe by default.** There is an emergency stop on every screen that can
-   move a train, and one set of permissions covers every way of moving a train
-   through Dispatch-R,
-   so that nothing moves a train without having been given the permission to.
-   "Safety", below, says where that protection ends.
+7. **Safe by default.** Safety comes first, both on the railroad and - if the
+   program is hosted - on the server. There is an emergency stop on every screen
+   that can move a train, and one set of permissions covers every way of moving
+   a train through Dispatch-R, so that nothing moves a train without having been
+   given the permission to.
 8. **Hardware plugs in.** [DCC-EX](https://dcc-ex.com/) and
    [Digitrax](https://www.digitrax.com/)
    [LocoNet](https://www.digitrax.com/support/loconet/home/) first, behind one
@@ -82,13 +86,15 @@ when the direction changes, they change with it.
    automation, a photo library for photos,
    [Home Assistant](https://www.home-assistant.io/) for the smart home. The
    same goes for code: a published Rust crate that does most of a job is used,
-   not rewritten.
+   not rewritten. Note that dependencies must be audited for safety and security,
+   and if an unpatched CVE is found in a dependency it must be mitigated ASAP,
+   even if it means we roll our own version (temporarily or permanently).
 11. **Work with JMRI.** Dispatch-R writes a JMRI folder the way JMRI will read
     it best, so the two can share a layout's folder.
 12. **Every word can be translated.** Language and regional railroad practice
     are settings, thought about from the first screen. A region can arrive as
     a module, and so can an era: a 1950s railroad's Realistic screens look
-    like the 1950s.
+    like the 1950s. Each module is responsible for providing its own translations.
 13. **Safe Rust.** No `unsafe` in any code we control or any interface we
     provide, and we avoid it wherever possible elsewhere. The only carve-outs
     are two things you turn on deliberately: loadable plugins and user
@@ -101,9 +107,10 @@ when the direction changes, they change with it.
     interface covers everything a person can do, and extending it beyond what
     we thought of should be easy. Extensions other people make can be found
     and installed from inside Dispatch-R, at the installer's own risk.
-16. **Using it is fun.** Small details make the software a pleasure to use,
-    such as the pull cords for the bell and whistle overhead in a steam
-    locomotive's cab. None is taken out unless something requires it.
+16. **Using it is fun.** Small details make the software simply fun to use.
+    Every screen has playful touches and fun details that make the program
+    feel tactile and enjoyable by default, with a "friendly" standardized
+    version still provided for those who prefer it.
 17. **Built for every size.** Every design is tried against the largest
     layouts, such as
     [Miniatur Wunderland](https://www.miniatur-wunderland.com/)'s, as well as
@@ -261,6 +268,9 @@ earlier if wanted.
 
 ## Safety
 
+- This is a project that is potentially exposed to the open internet. It uses
+  secure practices to ensure that the hosted server is safe from attackers
+  (where possible), and adopts best practices to keep devices and data safe.
 - Emergency stop is on every screen that can move a train through Dispatch-R,
   such as a throttle, the dispatcher's desk, a local panel, speed matching or
   sending an automated train: one button that sets the speed of every train to
@@ -300,7 +310,7 @@ earlier if wanted.
   the operating system, a container or a person), and Dispatch-R coming back
   from a crash. If it was driving nothing, it does nothing.
 - After a restart Dispatch-R never turns track power back on or resumes a
-  train by itself, and the fast clock comes back stopped.
+  train by itself.
 - **What Dispatch-R cannot police:** anything that reaches the track without
   going through it. A handheld throttle that talks straight to the command
   station, the command station's own network port, an IoTT Stick's own
@@ -377,7 +387,8 @@ as at a show.
 - **Scripts are Python.** The aim, if a check of the licensing allows it, is a
   scripting interface that follows the calls JMRI scripts commonly use, so
   that simple JMRI scripts can be converted. Ones that build Java windows
-  cannot.
+  cannot. That does not stop someone in the future from building a plugin that
+  enables such support!
 
 ## An AI assistant, if you bring one
 
@@ -425,3 +436,7 @@ A few things JMRI does are done differently here, or left to JMRI:
 - A program that talks to JMRI's own web or JSON interface still needs JMRI.
   Throttle apps are not affected.
 - Command stations other than DCC-EX and LocoNet come later, as people ask.
+
+The intention is that Dispatch-R is fully moddable and supports user plugins,
+so the community at large is welcome to develop plugins for Dispatch-R that
+fill these gaps.
