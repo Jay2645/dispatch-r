@@ -64,8 +64,8 @@ conditions.
 **Transparency notice:** Dispatch-R is co-written with the assistance of
 large language models (LLMs), otherwise known as "AI".
 
-Use of these models is controversial. The reason why this project uses them is
-threefold:
+Use of these models is controversial. There are multiple reasons why this
+project opted to use LLMs to assist with in its development:
 
 1. [One goal of the project](docs/VISION.md) is that folks can drive a train
    remotely, e.g. a train club can have a member that couldn't make it to a
@@ -96,7 +96,7 @@ threefold:
    and tests can avoid such a situation, LLMs are fantastic at static analysis
    and are capable of detecting such a situation early during code review, thus
    preventing a disaster from occurring to begin with.
-5. Lastly, LLMs are able to raise the quality bar of the work that goes into
+4. Lastly, LLMs are able to raise the quality bar of the work that goes into
    the project. That is not a claim that you get good results by giving a
    single prompt and saying "go" - to the contrary, a project requirement is
    that a human must be in the loop for LLM outputs. It is a project
