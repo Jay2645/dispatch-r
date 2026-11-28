@@ -191,6 +191,57 @@ change and say why in the commit message.
 `cargo install cargo-deny` installs. The commands are written for a POSIX
 shell; on Windows, run them in Git Bash or WSL.)
 
+## AI/LLM Policy
+
+This project allows the use of LLMs for submissions, if it is done in a
+responsible way. This section hopes to define what "responsible" means.
+
+### LLMs are not people
+
+Because LLMs/AI agents have personalities and use words like "I" (etc.)
+frequently, it can be easy to refer to e.g. Claude using a pronoun like "he".
+This anthropomorphism can be dangerous, as it obscures the true nature of
+AI systems and presents them as more than they are: a tool. 
+
+That's not to say that LLMs are necessarily a negative tool - they're fine -
+but they should be referred to as a tool, e.g. "I used Claude to do XYZ",
+not "Claude and I...".
+
+Thus, the project kindly asks that contributions please avoid
+anthropomorphizing their LLM of choice when possible.
+
+[Here is a great article on the subject and word choices to avoid.](https://buttondown.com/maiht3k/archive/how-to-talk-about-ai-without-adding-to-the/)
+Note some of the suggestions go a bit far, but you will see language such as
+"LLM" used instead of "AI" across the project (except in specific cases like
+the phrase "AI slop"), and it is encouraged that contributors also adopt that
+language.
+
+### Humans working with LLMs
+
+It is important that humans know about every change that goes in, to a level
+of detail such that they can be quizzed about it and answer the quiz questions
+accurately.
+
+It is not enough that you simply give an LLM a prompt and then hand back the
+result. You must understand _why_ the LLM gave that result, and _why_ the
+result is correct, instead of some other result.
+
+Simply "it gives the correct behavior and passes tests" is not good enough.
+It may _seem_ to be good enough, but there are endless permutations of
+possible answers which could do that same thing; how do you know yours is
+the best and most correct?
+
+[Here is an article talking about identifying AI slop in code](https://www.christianhaller.me/blog/projectblog/2026-05-17-AI_slop_eng/).
+And then
+[here is an article showing more common LLM anti-patterns](https://www.anaconda.com/blog/deslopping-ai-code).
+There is no "silver bullet" or magic test that will have the LLM fix its
+own work. I'm also not going to claim that most LLM work is bad - clearly,
+it isn't! But it is important when working that you understand what your
+LLM is doing, what outputs its producing, and if those are truly _correct_
+outputs, or _convenient_ outputs.
+
+Yes, it takes more credits; the alternative is writing it yourself, I'm afraid.
+
 ## The rules
 
 How the code itself should read, be tested and be commented is in
