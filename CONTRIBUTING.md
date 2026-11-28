@@ -208,7 +208,22 @@ but they should be referred to as a tool, e.g. "I used Claude to do XYZ",
 not "Claude and I...".
 
 Thus, the project kindly asks that contributions please avoid
-anthropomorphizing their LLM of choice when possible.
+anthropomorphizing their LLM of choice when possible. When in doubt, replace
+AI terms ("AI agent", "an LLM", "Claude", "ChatGPT", "Kimi") with "my jetski".
+
+> "My jetski and I did a rad jump!"
+
+vs.
+
+> "I used my jetski to do a rad jump!"
+
+and
+
+> "I had my jetski go make some gnarly waves"
+
+vs.
+
+> "I rode my jetski and made some gnarly waves"
 
 [Here is a great article on the subject and word choices to avoid.](https://buttondown.com/maiht3k/archive/how-to-talk-about-ai-without-adding-to-the/)
 Note some of the suggestions go a bit far, but you will see language such as
