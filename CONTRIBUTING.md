@@ -409,6 +409,33 @@ used to check files we write in JMRI's formats.
   Never keep the old text beside a note that it was replaced: git history
   keeps it. A pre-commit check catches the usual wording of such notes.
 
+### Write for accessibility
+
+- Inclusiveness is a core goal of the project. Nothing (except security)
+  comes before inclusiveness. Something that looks good but fails to meet
+  proper standards is not acceptable.
+- Source code, documentation,
+  mockups, and public-facing artifacts must all be written to the
+  [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) 2.2 AA standard
+  where possible.
+- WCAG is built on the **POUR** principles, as part of
+  [A11Y](https://www.continualengine.com/blog/what-is-a11y/):
+    - **Perceivable**: Content must be detectable by all users
+    - **Operable**: Interface must be usable via multiple input methods
+    - **Understandable**: The information and user interface should be easy
+      to comprehend, using clear language, logical structure, and consistent
+      design patterns
+    - **Robust**: Digital content should be compatible with a wide range of
+      browsers, devices, and assistive technology, ensuring it remains
+      accessible even as technology evolves
+- As this applies down to our source code, it means that every source file
+  should be easy and clear to understand (this does not mean it is heavily
+  commented), well-structured, and organized.
+- It also, of course, means that the output of that source code must be the
+  same way.
+- The
+  [A11Y Project provides a checklist that should be followed.](https://www.a11yproject.com/checklist/)
+
 ## How a change gets in
 
 1. **Try every screen you change on a phone-sized screen, a desktop one and
