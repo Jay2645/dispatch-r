@@ -330,7 +330,10 @@ used to check files we write in JMRI's formats.
 
 - Before you write a crate, look for one. If a published crate already does
   most of the job, and its license and upkeep are acceptable, use it. Put
-  whatever it lacks in a small helper crate on top.
+  whatever it lacks in a small helper crate on top. An exception is if a crate
+  has a known security flaw that would make it dangerous to use (temporary
+  mitigations away from such insecure crates are okay), or if it leans heavily
+  on `unsafe` for little gain compared to writing something ourselves.
 - The same goes for whole features. If an existing program does a job better
   than we would, and has a workable interface, connect to it. Visual
   automation is [Node-RED](https://nodered.org/)'s job, and photos are a photo
@@ -387,6 +390,12 @@ used to check files we write in JMRI's formats.
   `.gitignore`. Those are never committed.
 - `sh scripts/check-plain-text.sh` catches the common slips. It does not catch
   everything; the review does the rest.
+- **Everything is written for someone who does not have access to an LLM.**
+  This is not an afterthought; it is the primary way of writing things in this
+  repository. LLMs are the special case, and by default everything is focused
+  on humans and is human-centric. LLM-specific instructions go in LLM-specific
+  files, and stay out of the way of humans. The default configuration is for
+  humans, and LLMs do special configuration for their setup.
 
 ### Say what the project does
 
@@ -445,12 +454,14 @@ used to check files we write in JMRI's formats.
 5. **Commit** with an imperative summary line and a short body saying why.
    Keep each change small and about one thing, as a rule under about 400
    changed lines; a change much larger than its purpose needs is a warning
-   sign, and is split or trimmed before it goes in. Whoever makes a change
-   must be able to explain every line of it, and must be able to say the
-   change leaves the code better than before, not merely no worse. "Done"
-   means the thing was run and used the way a person would use it, not only
-   that the checks pass.
-6. **Publishing is in the owner's hands.** Do not push to the project's
+   sign, and is split or trimmed before it goes in. Everyone who has their name
+   on the commit is responsible for that code. Just because an LLM authored a
+   commit does not mean that the human who prompted the LLM is excused from
+   knowing what the commit does; the human must be able to fully explain each
+   commit and the reasoning behind it, in detail. Each change must leave the
+   code better than before, not merely no worse. "Done" means the thing was
+   run and used the way a person would use it, not only that the checks pass.
+7. **Publishing is in the owner's hands.** Do not push to the project's
    repositories unless the owner has asked you to. Before anything is
    published, the commits about to go out are checked the same way as the
    files, messages included: no personal details and no private references.
