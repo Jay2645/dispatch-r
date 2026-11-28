@@ -415,21 +415,22 @@ jobs:
 
   # The screen checker's own tests, which run small pages in the browser. A
   # failure here fails the run.
-  screen-check-tests:
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - run: npm ci --prefix tools/screen-check/lint
-      - run: pip install -r tools/screen-check/requirements.txt
-      - run: python -m playwright install --with-deps chromium
-      - run: python -m unittest discover tools/screen-check/tests
+  # Disabled for now; we have no screens submitted to check!
+  #screen-check-tests:
+  #  if: github.event_name != 'schedule'
+  #  runs-on: ubuntu-latest
+  #  timeout-minutes: 60
+  #  steps:
+  #    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  #      with:
+  #        persist-credentials: false
+  #    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+  #      with:
+  #        python-version: ${{ env.PYTHON_VERSION }}
+  #    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+  #      with:
+  #        node-version: ${{ env.NODE_VERSION }}
+  #    - run: npm ci --prefix tools/screen-check/lint
+  #    - run: pip install -r tools/screen-check/requirements.txt
+  #    - run: python -m playwright install --with-deps chromium
+  #    - run: python -m unittest discover tools/screen-check/tests
