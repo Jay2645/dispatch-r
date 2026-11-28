@@ -87,7 +87,16 @@ threefold:
    from their training data that others may not know about), as well as
    enforcing such practices by designing, implementing, and enforcing
    automated tests that meet such standards.
-3. Lastly, LLMs are able to raise the quality bar of the work that goes into
+3. This project deals with people's data, data that they have had for
+   potentially years and years without backups. Someone should not be able to
+   install Dispatch-R, point it at their JMRI folder, and have it
+   irrecoverably damage or destroy years of JMRI data. We did not create
+   JMRI; we are not natively working with JMRI files, and it is possible that
+   JMRI interprets something in a destructive way. While careful human code
+   and tests can avoid such a situation, LLMs are fantastic at static analysis
+   and are capable of detecting such a situation early during code review, thus
+   preventing a disaster from occurring to begin with.
+5. Lastly, LLMs are able to raise the quality bar of the work that goes into
    the project. That is not a claim that you get good results by giving a
    single prompt and saying "go" - to the contrary, a project requirement is
    that a human must be in the loop for LLM outputs. It is a project
