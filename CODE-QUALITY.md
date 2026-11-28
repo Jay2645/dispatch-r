@@ -57,7 +57,11 @@ This checklist applies to everything: what we build, mockups, our
 documentation, and even our source code. The checklist focuses on web
 development and uses many web development terms/references; when things do
 not translate 1:1 we always choose or create the closest equivalent
-functionality.
+functionality. For example, we likely will not have an autocomplete that
+works in phone numbers, but we will have results that search and filter
+through rolling stock - that is something that should have autocomplete
+applied to it, allowing for prediction and preemptive filtering of what
+the user sees, while still allowing for a new input.
 
 #### Content
 
@@ -351,7 +355,10 @@ functionality.
   or the README beside it, so it can be checked again later.
 - **One way to do a thing.** Errors, logging, configuration and naming are
   handled the way the rest of the project handles them. Before writing a
-  helper, look for the one that exists.
+  helper, look for the one that exists. Don't write a new way to search if
+  we already have a search helper; don't add a new way of making a button
+  if we already have a button library. There is always one way of doing
+  things, in mockups and the final result.
 - **No abstraction that earns nothing:** no trait with one implementation,
   no layer that only passes calls along, no option nobody asked for, no
   branch for a case that cannot happen.
