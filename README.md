@@ -108,3 +108,4 @@ you want to avoid LLMs entirely it is this project's recommendation.
 It is important that Dispatch-R is maintainable without the use of LLMs.
 When something is committed, it must be done so in a way that LLMs can
 disappear tomorrow and the project will still survive and thrive.
+See [CODE-QUALITY.md](CODE-QUALITY.md) for details.
