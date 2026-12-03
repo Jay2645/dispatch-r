@@ -440,3 +440,8 @@ way.
   of it.
 - **INV-58.** A locomotive's record offers, with one tap each, to drive it on
   a throttle and to program its decoder, where those are switched on.
+- **INV-59.** Each person chooses which fields (INV-26), shown as rows, the
+  record of every piece of rolling stock shows. One piece can be given fields
+  of its own, and adding one offers a switch that adds that field, by
+  default, to every piece recorded after it. Such a record is called rolling
+  stock on screen, not a car, where it may be any kind.
