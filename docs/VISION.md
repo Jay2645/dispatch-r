@@ -34,8 +34,9 @@ when the direction changes, they change with it.
 2. **Screens match real railroad jobs.** Each job has a Realistic look,
    modeled on what the real job uses and drawn as those real objects look
    (every element of the job's working surface is something that exists in
-   real life), and a simplified Friendly look. Both do the same things, each
-   in a way that fits its own world, and while both are switched on you can
+   real life), and a simplified Friendly look. The Realistic look presents a
+   real railroad, the Friendly look a model railroad. Both do the same things,
+   each in a way that fits its own world, and while both are switched on you can
    switch between them at any time. The realism is selectively compressed, as
    modelers compress scenery: jobs a model railroad does not need apart are
    merged.
@@ -43,6 +44,8 @@ when the direction changes, they change with it.
    task needs no setup, and the advanced settings stay out of its way. Every
    screen is plain and obvious to someone who is not at home with computers:
    large targets, whole cards to tap, and only the words that are needed.
+   Every screen has a help key that, when asked, tours its controls and says
+   what each one does.
 4. **Made for everyone.** Model railroading is for everyone, and Dispatch-R
    strives to support inclusion. Many model railroaders are older or have a
    disability; some may no longer travel to shows or visit friends' layouts. Every
@@ -194,6 +197,9 @@ earlier if wanted.
   record and links to them in the library; the photos stay there.
 - **Pick lists narrow down easily:** by type, road and model maker, and for
   locomotives by steam or diesel and the real locomotive's builder.
+- **Each piece of rolling stock shows the rows you choose,** and one piece
+  can have rows of its own, which can be added by default to every piece
+  recorded after it.
 - **A new car takes a minute to record:** its length is filled in from its
   type, and you can give it in scale feet or measure the model in inches or
   centimeters. Every scale works, and one collection can mix them.

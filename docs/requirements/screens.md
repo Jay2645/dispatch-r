@@ -9,7 +9,8 @@ way.
   that a model railroad would not (a tower operator beside the dispatcher,
   for one), the jobs are merged.
 - **UI-2.** Where a screen stands for a real-world job, it has a realistic
-  version and a user-friendly version, among the looks that are switched on:
+  version, which presents a real railroad, and a user-friendly version, which
+  presents a model railroad, among the looks that are switched on:
   with the Realistic module switched off, there is no Realistic look. Which
   one a person sees is their own setting, kept in their personal menu. The two
   always show the same information, offer the same functions and allow the
@@ -117,16 +118,17 @@ way.
   Realistic job's working surface stands for something that exists in real
   life, and anyone should be able to say what. Elements shared across
   screens are the exceptions: the search, the personal menu, the top bar,
-  the emergency stop where a screen has one (HW-10), and a display's closing
-  hint.
+  the emergency stop where a screen has one (HW-10), the help (UI-45), and a
+  display's closing hint.
 - **UI-11.** Everything is very obvious. Many model railroaders are older and
   not at home with computers. Anything that can be tapped looks like it, the
   whole card or row is the target and not a few words inside it, and targets
   are large.
 - **UI-12.** Screens say only what needs saying. If removing a piece of text
   costs the user nothing they need to act on, it is removed: no explanations
-  of how a screen works, no fixed maximums or ranges beside a value, no label
-  that repeats the control beside it.
+  of how a screen works until the person asks for help (UI-45), no fixed
+  maximums or ranges beside a value, no label that repeats the control beside
+  it.
 - **UI-13.** Screens name [JMRI](https://www.jmri.org/) only where a person needs to know about it,
   such as when opening or handing over a folder.
 - **UI-14.** Every screen is built for phones and for desktop computers alike,
@@ -366,3 +368,14 @@ way.
   set every signal in it to stop and put every switch back to normal, as at
   the end of a session. HW-18 still applies to each switch, and any switch or
   signal left as it was is named.
+- **UI-45.** Every screen except a display has a help key in its top bar:
+  in the Realistic look the rule book or the employee timetable open at this
+  job's page, in the Friendly look a "?" button. It offers a tour of the
+  screen that picks out each kind of control in turn, with a few words on
+  what it does and when to use it; a "What's this?" mode, in which the next
+  control tapped is explained; and reading the help aloud. While help is
+  open, a tap only explains a control, but anything that stops a train or
+  turns track power off still acts at once, and the emergency stop is never
+  covered.
+- **UI-46.** A throttle shows the train's speed without scrolling, at every
+  screen size and in both looks.

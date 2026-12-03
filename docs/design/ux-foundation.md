@@ -82,6 +82,16 @@ varied, made-up examples, never one person's setup.
 - **On a larger screen,** a column on the left lists Home and every job the
   person can do, with the current job's views under it, and a list and the
   thing chosen from it sit side by side.
+- **A help key** sits in the top bar of every screen except a display: in
+  the Realistic look the rule book or the employee timetable open at this
+  job's page, in the Friendly look a "?" button. It offers a tour of the
+  screen that picks out each kind of control in turn, with a few words on
+  what it does and when to use it; a "What's this?" mode, in which the next
+  control tapped is explained; and reading the help aloud. While help is
+  open, a tap only explains a control, but anything that stops a train or
+  turns track power off still acts at once, and the emergency stop is never
+  covered. Nothing on a screen is explained until the person asks
+  (`UI-45`).
 - **Navigation appears once.** A view's sections are listed once, in the
   side column or the tabs, never again in the body.
 - **Every view has its own address,** so it can be bookmarked, saved to a
@@ -120,16 +130,17 @@ other look shows it and lets the person send it or discard it ([record
 Before a screen is finished, its information, functions and the changes it
 allows are listed side by side for both looks and the two lists match.
 
-- **Realistic** is modeled on what the real job uses, in the railroad's
-  region: a dispatcher's desk, a yard check sheet, a bad-order card, a switch
-  list, a locomotive's control stand. It is drawn as those objects look:
-  card stock and ledger paper, a clipboard, a tag on a string, a painted
-  panel with levers and lamps. Every element on a Realistic screen stands
+- **Realistic** presents a real railroad. It is modeled on what the real
+  job uses, in the railroad's region: a dispatcher's desk, a yard check
+  sheet, a bad-order card, a switch list, a locomotive's control stand. It
+  is drawn as those objects look: card stock and ledger paper, a clipboard,
+  a tag on a string, a painted panel with levers and lamps. Every element on
+  a Realistic screen, apart from the frame and the help (section 2), stands
   for something that exists in real life, and its designer can say what: a
   location picker is the tabbed yard check sheets on a clipboard, not a row
   of invented buttons. It uses the job's own words.
-- **Friendly** is plain: lists, clear buttons, everyday words, nothing to
-  learn first.
+- **Friendly** presents a model railroad. It is plain: lists, clear
+  buttons, everyday words, nothing to learn first.
 - **The look is each person's own setting,** in their menu. It follows them
   to any device they sign in on and stays as chosen when they change job.
   Switching keeps the person on the same view with the same thing chosen.
@@ -225,7 +236,8 @@ Two separate settings (record 0001, "Translation, from the first screen";
   own frame. Long words, long names and
   every column of a table fit or wrap at every one of those sizes, and
   nothing a person must reach, such as the emergency stop, scrolls out of
-  reach on a phone.
+  reach on a phone. A throttle shows the train's speed without scrolling
+  (`UI-46`).
 - **Every screen has its other states designed too:** empty, loading,
   error, not allowed, offline (the layout or the server unreachable) and
   far more items than usual. Tapping a button twice by accident never does
@@ -278,6 +290,7 @@ translation files.
 | **Label code** | The short code written on a label, such as `0042`, or a container's letters. Unique across the layout, and always typeable. Never called a box number, since the code belongs to the item, not its box. | In the first supported scheme, the part of the road number after the hyphen (`INV-8`) |
 | **Item number** | Tells apart items in one box that share a road number, as in `-2` | The last part of the road number |
 | **Copy number** | Tells apart copies that share a road name and number, as in `-1` and `-2` in `3150-1`, `3150-2` (`INV-14`) | The last part of the road number |
+| **Rolling stock** | Any locomotive, car or other piece of equipment that runs on the rails. A record or list that may hold any of them says rolling stock, not car (`INV-59`). | Cars and engines are kept in separate rosters |
 | **Road name, road number** | What is painted on the model. Road numbers can repeat. | The same |
 | **Intake** | The shop stage for something received but not yet sorted out. It may have no place and no label code yet. | However the folder records it (`INV-40`); one common convention is a track for each stage at a location set aside for the shop |
 | **Bad order** | A fault recorded against a thing, with its reason and how bad it is: it runs but needs a tweak, or it is out of service until fixed (`INV-38`) | However the folder records it (`INV-40`); one common convention is a track named for the reason |
@@ -366,7 +379,8 @@ translation files.
   fixed maximum or range (a speed of "34", not "34 of 126"); counts that
   matter to the person are shown, such as how full a place is or "tray 1 of
   2". No label that repeats the control or heading beside it; no paragraph
-  explaining the screen; no reassurance that a state is normal.
+  explaining the screen, which the help key does when asked (section 2); no
+  reassurance that a state is normal.
 - **Name JMRI only where a person needs it,** such as
   when opening or handing over a folder. A screen shows the railroad, not how
   it is stored.
