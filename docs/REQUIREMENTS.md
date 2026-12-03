@@ -335,6 +335,34 @@ The inventory and shop requirements, INV-1 onward, are in
   occupancy reading for a limited time. Paths that reach the track without
   going through Dispatch-R (HW-4) are outside this, and a switch moved that
   way is shown as it is.
+- **HW-19.** A decoder can be programmed on the programming track, or on the
+  main while its locomotive is on the layout. A write on the main reaches
+  every decoder on that address, so Dispatch-R first names the other
+  locomotives it knows answer it, and refuses a write that could change a
+  locomotive someone else holds, or leave a moving one out of its throttle's
+  reach (a new address, direction, speed steps or a reset); the safety record
+  sets out which writes those are. A confirmed value is saved to the record
+  of the locomotive it was confirmed on, and offered, marked unconfirmed, for
+  the others. Within either, Dispatch-R picks the way of reading and writing
+  that the command station and the decoder support, so a person never has to
+  choose one. Where the hardware cannot read a value back, as is usual on the
+  main, the write is confirmed as for any decoder write
+  ([0001](architecture/0001-architecture-outline.md) section 1).
+- **HW-20.** A locomotive placed on the programming track can be identified
+  where the command station can read back: Dispatch-R reads its address and
+  its decoder's maker and version, then opens the record with that address,
+  among the layout's own locomotives and those visiting it, with a choice
+  where several share it. Where none has it, or the address is a decoder's
+  factory default, the person picks the locomotive from the roster, those
+  with no address or needing programming first, or starts a new record
+  filled in with what was read, with the decoder models that match to pick
+  from.
+- **HW-21.** Someone with the permission to manage connections can watch the
+  messages passing on each connection, each described in plain words with its
+  raw bytes beside it, narrow them to the kinds wanted, and save them to a
+  file to share when asking for help. The saved file leaves out passwords,
+  keys, network addresses, the names of people and devices, and the raw bytes
+  of any message it cannot describe.
 
 ## 9. The friction to remove
 
