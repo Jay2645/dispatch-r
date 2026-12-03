@@ -68,8 +68,8 @@ Words used here:
    Section 1 covers scripts and the paths that lie outside Dispatch-R.
 3. **Three kinds of state are kept apart:** the layout (the folder), the
    install (secrets and this computer's settings), and the live state of the
-   layout (in memory only, apart from the list of trains being driven that
-   section 4 describes).
+   layout (in memory only, apart from the list of trains being driven and the
+   route locks in force, which section 4 describes).
 4. **Every thing has one permanent ID, in one format, used everywhere.** There
    is never a second key for the same thing. The format is chosen for the
    strictest place an ID will ever be used.
@@ -220,12 +220,15 @@ locomotive. They must never be lost and are safe to send twice.
   a new bad order, have nothing to collide with and, if the sender is allowed
   to make them, go through whenever the area they belong to can be written.
   Where it cannot, section 12 says which requests are held and which are
-  refused. A held request is answered as held, never as saved, and the sender
-  keeps it queued until it is answered as saved. What they add carries an ID
-  of its own like anything else that is created, an entry in a thing's history
-  included. So a repeat that arrives after the record of request IDs has moved
-  on still finds the entry there under its ID and adds nothing. It is answered
-  as done, and it never overwrites what has been changed since.
+  refused. Issuing or releasing a track warrant is the exception (section 5):
+  the web page never queues one, and it is carried out at once or refused,
+  never held; the interface record says how a request that arrives late is
+  recognized. A held request is answered as held, never as saved, and the
+  sender keeps it queued until it is answered as saved. What they add carries
+  an ID of its own like anything else that is created, an entry in a thing's
+  history included. So a repeat that arrives after the record of request IDs
+  has moved on still finds the entry there under its ID and adds nothing. It is
+  answered as done, and it never overwrites what has been changed since.
 - **A new label code can collide, so it is treated as a change.** A device
   that creates things while offline may only use item and container codes
   that the layout has set aside for it beforehand, each scheme counted on its
@@ -262,9 +265,10 @@ locomotive. They must never be lost and are safe to send twice.
   it runs for the whole install, and once switched on it is part of the
   program until someone switches it off. The office lists every module and
   plugin that is on, who switched it on and what it has declared it may do, so
-  that nothing of the kind is hidden. Throwing a switch under a train is a
-  safety matter too, so which of a module's own actions may touch the track at
-  all is for the safety and dispatching records.
+  that nothing of the kind is hidden. A module's own actions are interlocked
+  like any other change, so none throws a switch under a train (section 11);
+  which of them may touch the track at all is for the safety and dispatching
+  records.
 - **An automation's or a script's permissions are kept with the install, not
   in the layout's folder,** beside a fingerprint of what it contained when
   they were given. For a script the fingerprint covers its whole folder, so
@@ -379,11 +383,14 @@ other way it is the opposite.
   whose count is older than the latest stop. That is how a command checked
   before a stop is never sent after it, whichever task it came from. The list
   is written by the shell before a command is handed to a connection, so that
-  disk write never happens in the layout's task. The safety record designs
-  the detail.
+  disk write never happens in the layout's task. Route locks are written the
+  same way: handed by the line to another task, and the route is not given
+  until the write is done. The safety record designs the detail.
 - **Nothing slow happens in that task.** Saving files and talking to hardware
-  are handed to other tasks. A model railroad produces a trickle of requests,
-  so one orderly line is more than fast enough.
+  are handed to other tasks. Even at the size of the largest layouts
+  (ARCH-8), with about 1,300 trains reporting where they are (HW-17), changes
+  come far slower than one task can take them, so one orderly line is fast
+  enough. The tests that load a layout of that size check it.
 - Reading never waits on writing. Screens read from a finished copy of the
   layout, not from the one being worked on.
 - **For a layout change, disk comes first.** The task works out the change,
@@ -403,7 +410,7 @@ other way it is the opposite.
 |---|---|---|---|
 | **The layout** | Equipment, places, roster, operations, track, automations and scripts, people as names, history (repairs, sessions), the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
 | **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to automations and scripts, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT and AT Protocol, which entry points are open, what starts with the program, where the layout's folder is | A data folder belonging to this computer or container: never inside the layout's folder, and not on a network share that other computers can read | Yes |
-| **The live layout** | Speeds, directions, track power, occupancy, which devices are connected | Memory only | No |
+| **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory only, apart from the two pieces written down below | No, apart from those two |
 
 - The layout's folder can be copied, checked out to a show laptop, or handed
   to JMRI, and none of Dispatch-R's secrets travel with it. JMRI's own
@@ -455,6 +462,10 @@ other way it is the opposite.
   which every layout should have within reach. The stopping is done as each
   hardware connection comes up, before that connection accepts any request.
   The safety record settles the detail.
+- **A second scrap is written down: the route locks in force,** in the
+  install's data folder, so that a restart never releases a route a train has
+  been given. A lock is on disk before its route is given. The safety record
+  says how.
 - A history entry is saved as part of the change it records, whether that
   change was requested or observed. It is never written afterwards by
   something listening to events. Live control is not history: a train's run
@@ -606,17 +617,27 @@ other way it is the opposite.
   It is a separate fact from the place.
 - **People.** Owners of equipment, club members, crew. Names only; no
   credentials.
-- **The layout's devices.** Switches, lights and sensors, each with an address
-  on a named system. One "accessory" idea covers what JMRI keeps as separate
-  turnout and light tables.
+- **The layout's devices.** Switches, signals, lights and sensors, each with
+  its addresses on a named system and a record of its own (UI-36). One
+  "accessory" idea covers what JMRI keeps as separate turnout and light
+  tables. The layout can be split into dispatchers' areas, and each switch and
+  signal belongs to one area at a time (UI-27).
 - **The track.** How track is joined together, the blocks it is divided into,
   and what occupies them.
 - **Operations.** Industries, routes, trains, schedules and timetables, built
-  on places and equipment.
+  on places and equipment. Every train has a kind, such as passenger, freight,
+  local or mixed (UI-34), and a scheduled train has the days of the week it
+  runs (AUTO-7). Both are kept in JMRI's own fields where JMRI has them, and in
+  the extras where it does not. A track warrant (UI-31) is the dispatcher's
+  paperwork, kept with the layout; it is a different thing from JMRI's warrants
+  for running a train automatically, which belong to automation. Its track is
+  held from the moment the line takes it, and issuing or releasing one is never
+  queued, held or carried out late (sections 1, 8 and 12). The storage and
+  safety records say how.
 - **Model time.** The fast clock.
 
-Each of these areas is a module of its own, which other modules build on
-(section 6). None of them is in the core.
+Each of these parts of the model is a module of its own, which other modules
+build on (section 6). None of them is in the core.
 
 ### Three layers that stand on their own
 
@@ -625,7 +646,8 @@ by ID.
 
 1. **What you own and where it sits** (equipment, places, shop state). Needs
    no layout at all. This is the inventory.
-2. **The layout's devices** (accessories, sensors). Needs no track diagram.
+2. **The layout's devices** (accessories, signals, sensors). Needs no track
+   diagram; what a signal protects may point into layer 3 where it exists.
 3. **The track** (how it joins up, blocks, occupancy).
 
 Operations sits on layer 1 and may point into layer 3. **A spot where cars are
@@ -738,7 +760,7 @@ about trains, cars or track either:
 
 ### Modules build on one another
 
-- **A shared-model module** holds one area of the model in section 5, with the
+- **A shared-model module** holds one part of the model in section 5, with the
   requests that change it. Equipment and places is one; operations is another.
   These are the "helper" pieces: not core, but used by several others.
   Operations lists equipment as a dependency. Dispatching lists track and
@@ -978,12 +1000,14 @@ rules above are the contract.
   fails, the signals that depend on it stay at stop and the person is shown
   exactly which parts went through. Offline, layout changes staged together
   join the offline queue as one change, all or none; a group with live control
-  in it cannot be sent; it stays staged, and the person sends it once the
-  device is back in reach. The interface record says how a group is carried. A
-  staged change past a set age, a short one for live control, is shown again
+  or a track warrant in it cannot be sent; it stays staged, and the person
+  sends it once the device is back in reach. The interface record says how a
+  group is carried. A staged change past a set age, a short one for live
+  control and track warrants, is shown again
   for the person to confirm, not sent with one press. Staged live control,
   such as a route, is checked the same way; if it still matches, it is sent as
-  fresh live control against the layout as it stands, never queued.
+  fresh live control against the layout as it stands, never queued. A staged
+  track warrant is sent the same way, as a fresh warrant.
 - A screen's list of views and controls (UI-21) may mark a control as one that
   only some looks have, such as a CTC machine's Code button, as long as the
   function behind it is reachable in every look.
@@ -1322,32 +1346,38 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   in between, has to keep its lease alive itself, by holding the event stream
   open or by renewing on a timer. The safety record says exactly how.
 - **When Dispatch-R itself has to stop a train, it stops every train,** unless
-  the train is one person's whose controller dropped off (above). Not every
-  part of a layout can be seen, and a train stopped out of sight is there for
-  one that kept running to hit. So in each of these cases it makes an emergency
-  stop, and every train on the layout is set to zero, trains run from handheld
-  throttles included: a program's lease ends; a module that is driving trains
-  is switched off; a connection is lost while Dispatch-R is driving any train
-  (above); someone disconnects a command station, or switches a connection
-  module off, while Dispatch-R is driving any train, which asks first and sends
-  the stop through every connection, that one included, before letting go
-  (HW-14); track power goes off while a program is driving a train on that
-  track (below); Dispatch-R is told to shut down or restart while it is driving
-  any train; or it comes back from a crash and finds that it had been (section
-  4). Its own trains are those last commanded through it, by whatever way in.
-  If it is driving nothing, it stops nothing, and a shutdown or a crash leaves
-  the layout as it was.
+  the train is one person's whose controller dropped off (above), or a train a
+  person is driving that track power went off under, which sets it to zero
+  (below). Not every part of a layout can be seen, and a train stopped out of
+  sight is there for one that kept running to hit. So in each of these cases it
+  makes an emergency stop, and every train on the layout is set to zero, trains
+  run from handheld throttles included: a program's lease ends; a module that
+  is driving trains is switched off; a connection is lost while Dispatch-R is
+  driving any train (above); someone disconnects a command station, or switches
+  a connection module off, while Dispatch-R is driving any train, which asks
+  first and sends the stop through every connection, that one included, before
+  letting go (HW-14); track power goes off while a program is driving a train
+  on that track (below); Dispatch-R is told to shut down or restart while it is
+  driving any train; or it comes back from a crash and finds that it had been
+  (section 4). Its own trains are those last commanded through it, by whatever
+  way in. If it is driving nothing, it stops nothing, and a shutdown or a crash
+  leaves the layout as it was.
 - **Dispatch-R does not update or restart itself while a train is moving:**
   any train it knows to be moving, whether one of its own or one it can see
   being run from a handheld throttle. When something outside it tells it to
   stop while it is driving trains (the operating system, a container, a
   person), it makes that emergency stop first.
+- **Every switch and signal Dispatch-R controls is interlocked as HW-18 sets
+  out,** for every change that reaches one, whatever asked for it, a module's
+  or plugin's own actions included. It is checked in the line, so no way in
+  goes around it. Paths that reach the track without Dispatch-R are outside it.
+  The safety record sets out the rules.
 - **Switching track power on needs the same permission as moving trains,**
   because a command station can start trains again when it powers up.
-- **Starting the fast clock needs it too:** starting it, changing its speed,
-  date or time, or switching its module on while trains run by it, because
-  trains on the timetable may set off. After a restart the fast clock comes
-  back stopped (UI-20).
+- **Starting the fast clock, changing its speed, date or time, or switching
+  its module on, while trains run by it needs it too,** because trains on the
+  timetable may set off. After a restart the fast clock comes back
+  stopped (UI-20).
 - **When track power goes off, every locomotive Dispatch-R drives on that
   track is set to zero,** so that power coming back on starts none of them.
   Where a program was driving one, that is the emergency stop above (HW-15).
@@ -1372,14 +1402,15 @@ layout's folder someone uses, works inside these:
 
 - The folder is a JMRI folder. For anything JMRI can represent, JMRI's file is
   the record, written the way JMRI will read it best (section 5).
-- **An area set read-only is never written, whatever is asked.** A request
-  that would write there is refused with that reason, or, for the kinds of
-  request that only add something (a new locomotive while another program
-  still owns the roster, a new bad order), held and written when the area
-  opens. A held request is kept in the extras where those can be written.
-  Where they cannot, the sender's own copy is the only one, which is why a
-  sender keeps a held request until it is told it is saved. The storage record
-  says which requests are held and how a person sees what is waiting.
+- **An area set read-only is never written, whatever is asked.** A request that
+  would write there is refused with that reason, or, for the kinds of request
+  that only add something (a new locomotive while another program still owns
+  the roster, a new bad order), held and written when the area opens; never a
+  track warrant, which is refused (section 5). A held request is kept in the
+  extras where those can be written. Where they cannot, the sender's own copy
+  is the only one, which is why a sender keeps a held request until it is told
+  it is saved. The storage record says which requests are held and how a person
+  sees what is waiting.
 - **When a file changes outside Dispatch-R, what happens depends on what
   Dispatch-R was doing with it:**
   - A file Dispatch-R only reads is reloaded, and the file wins.
@@ -1516,12 +1547,12 @@ depends on it.
 | **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster locations lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out and check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts | The first release that runs a train, which is the first to offer the interface to other programs |
-| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; which clock leads when a command station also broadcasts one. How LocoNet is written, licensed and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
-| **The interface record.** The public interface as other programs see it: how requests, answers and conflicts are carried (including changes sent together as a group), the event stream and catching up after a gap, and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
-| **The safety record.** Permissions and safety rules for trains and track power, including who may stop a train besides those whose permissions open a screen that can move a train, who hold a throttle or who may switch track power on, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group | The first code that moves a train |
+| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; which clock leads when a command station also broadcasts one; what runs on a helper machine (HW-17) and how it connects to the server. How LocoNet is written, licensed and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
+| **The interface record.** The public interface as other programs see it: how requests, answers and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream and catching up after a gap, and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
+| **The safety record.** The interlocking rules in full (HW-18) and how route locks are written down so that a restart does not release them; permissions and safety rules for trains and track power, including who may stop a train besides those whose permissions open a screen that can move a train, who hold a throttle or who may switch track power on, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
-| **The dispatching record.** Route reservation, signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
+| **The dispatching record.** Route reservation (within the safety record's interlocking rules, which govern route locks), signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
 | **The operations record.** Routes, trains, building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
 | **The decoder record.** Reading and writing decoders, and the format of decoder definitions and their conversion from JMRI's | Any work on decoder programming |
 | **The plugin record.** How plugins load, and how much of the contract a sandbox offers | Any work on plugins |
