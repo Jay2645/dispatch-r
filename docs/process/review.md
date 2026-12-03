@@ -110,8 +110,8 @@ storage" or "code: the first reader for JMRI's files"]
 
 **Read these first. They are the yardstick:**
 
-- `docs/REQUIREMENTS.md`: what the project must do. Requirements have IDs;
-  cite them.
+- `docs/REQUIREMENTS.md`, with the files under `docs/requirements/` that it
+  links to: what the project must do. Requirements have IDs; cite them.
 - `docs/VISION.md`: where the project is going.
 - The accepted records in `docs/architecture/`. The work must fit inside them
   or say plainly that it wants to change one.
