@@ -421,7 +421,9 @@ design and every change is measured against this file.
   force, or a route set, locked or signaled for another train, or track where
   detection shows another train or has lost its reading, is refused, and its
   track stays held until it is released: no route, signal or train is sent
-  into it (HW-18).
+  into it (HW-18). Its track is held from the moment it is issued, and
+  issuing or releasing one is never queued, held or carried out late: it is
+  done at once or refused.
 - **UI-32.** The yardmaster's job shows what is on each yard track and makes
   up and breaks down trains.
 - **UI-33.** A change that has been sent shows that it is on its way until
@@ -1416,17 +1418,18 @@ change any of them, but nobody reopens one without asking.
 - Dispatch-R never chooses to update or restart itself while a train is
   moving, whether one it is driving or one it can see being driven. Whenever
   Dispatch-R itself has to stop a train, other than one person's whose
-  controller dropped off, it makes an emergency stop: every train on the
-  layout is set to zero, not only that one. A train stopped where nobody can
-  see it is there for one that kept running to hit. This covers a program
-  losing its hold on a train it was driving (not the hold an emergency stop
-  has just ended, since nothing is moving by then), a module that is driving
-  trains being switched off, Dispatch-R being told from outside to stop or
-  restart while it is driving any train (by the operating system, a container
-  or a person), and Dispatch-R coming back from a crash to find it had been
-  driving trains. If it is driving nothing, it stops nothing. After any
-  restart it never turns track power on or resumes a train by itself, and the
-  fast clock comes back stopped (HW-6, UI-20).
+  controller dropped off or that track power went off under (HW-15), it makes
+  an emergency stop: every train on the layout is set to zero, not only that
+  one. A train stopped where nobody can see it is there for one that kept
+  running to hit. This covers a program losing its hold on a train it was
+  driving (not the hold an emergency stop has just ended, since nothing is
+  moving by then), a module that is driving trains being switched off,
+  Dispatch-R being told from outside to stop or restart while it is driving
+  any train (by the operating system, a container or a person), and Dispatch-R
+  coming back from a crash to find it had been driving trains. If it is
+  driving nothing, it stops nothing. After any restart it never turns track
+  power on or resumes a train by itself, and the fast clock comes back stopped
+  (HW-6, UI-20).
 
 **Where Dispatch-R parts ways with JMRI**
 
