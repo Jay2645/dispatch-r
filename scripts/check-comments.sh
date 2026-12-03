@@ -1,7 +1,7 @@
 #!/bin/sh
 # Checks the comments in Rust, Python and JavaScript source against the parts
 # of the comment policy that a program can judge. The policy is in
-# CODE-QUALITY.md, under "Comments". This looks for:
+# CODE_QUALITY.md, under "Comments". This looks for:
 #
 #   - banners and dividers;
 #   - a running commentary of steps ("Step 1:", "Now we ...");
@@ -138,7 +138,7 @@ IFS=$old_ifs
 if [ -n "$found" ]; then
     printf '%s\n' "$found" | sort -u
     echo >&2
-    echo "check-comments: the comments above break the comment policy in CODE-QUALITY.md." >&2
+    echo "check-comments: the comments above break the comment policy in CODE_QUALITY.md." >&2
     exit 1
 fi
 exit 0

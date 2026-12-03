@@ -192,7 +192,7 @@ class Limits(unittest.TestCase):
                 self.assertEqual(limit.other, round(derived[kind]["other"][3], 2))
 
     def test_code_quality_states_the_middle_halves_the_comparable_crates_give(self):
-        rule = (ROOT / "CODE-QUALITY.md").read_text()
+        rule = (ROOT / "CODE_QUALITY.md").read_text()
         for kind in ("library", "server", "screens"):
             low, _, high, _ = SPREADS[kind]["other"]
             with self.subTest(kind=kind):
@@ -245,7 +245,7 @@ def annotated_tests() -> str:
 
 
 def documented_module(number: int, why_every: int) -> str:
-    """A module written to every CODE-QUALITY comment rule.
+    """A module written to every CODE_QUALITY.md comment rule.
 
     A `//!` paragraph, a doc on each public item, an "Errors" section on each
     fallible function, and a "why" comment on every why_every-th function,

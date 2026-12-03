@@ -249,7 +249,7 @@ jobs:
         run: >-
           sh scripts/fetch-tool.sh "$RUNNER_TEMP" "$RUSTLOC_URL" "$RUSTLOC_SHA256"
           rustloc-x86_64-unknown-linux-gnu/rustloc
-      # No crate far over comparable crates' comments (CODE-QUALITY.md,
+      # No crate far over comparable crates' comments (CODE_QUALITY.md,
       # "Comments"); every crate's figures go in the job summary.
       - name: Comment density
         run: >-

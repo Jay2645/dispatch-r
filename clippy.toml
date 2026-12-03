@@ -12,7 +12,7 @@ too-many-lines-threshold = 60
 cognitive-complexity-threshold = 15
 
 # Code is kept shallow: a bad condition is an early exit, and the success path
-# runs down the left edge (CODE-QUALITY.md, "Write for people"). The lint
+# runs down the left edge (CODE_QUALITY.md, "Write for people"). The lint
 # excessive_nesting (named in Cargo.toml) uses this limit. It counts every
 # block, the surrounding `impl` or `mod tests` included, so 4 allows a method
 # or a test holding one loop with one `if` inside it (a free function, with

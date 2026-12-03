@@ -132,9 +132,9 @@ inside the parent folder, leaving the file empty if rustloc fails. Then:
     ) > scripts/comment-density/counts.csv
 
 If the figures `--derive` prints change, LIMITS in the check, the middle
-halves in CODE-QUALITY.md ("Comments") and the figures in this README change
+halves in CODE_QUALITY.md ("Comments") and the figures in this README change
 with them, in the same reviewed change. The tests fail until LIMITS and
-CODE-QUALITY.md match.
+CODE_QUALITY.md match.
 
 ## Upgrading rustloc
 
