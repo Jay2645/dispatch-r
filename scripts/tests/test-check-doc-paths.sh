@@ -23,10 +23,15 @@ cd "$repo" || exit 2
 git init -q -b main .
 mkdir -p .github/workflows docs notes scripts/tests src
 
-cat >CLAUDE.md <<'MD'
+cat >AGENTS.md <<'MD'
 # Agents
 
 Run `scripts/tool.sh`, not `scripts/missing.sh`; see `notes/draft.txt`.
+MD
+cat >CLAUDE.md <<'MD'
+# Claude Code
+
+Brings in AGENTS.md.
 MD
 cat >CONTRIBUTING.md <<'MD'
 # Contributing
@@ -35,7 +40,7 @@ cat >CONTRIBUTING.md <<'MD'
 
 ## Getting set up
 MD
-cat >CODE-QUALITY.md <<'MD'
+cat >CODE_QUALITY.md <<'MD'
 # Code quality
 
 Good: CONTRIBUTING.md ("Rules").
@@ -84,13 +89,13 @@ echo draft >notes/draft.txt
 
 # shellcheck disable=SC2016 # the backticks are Markdown, not the shell's
 untracked='is not tracked by git; `git add` it if it belongs in the repository, or fix the name'
-expected="CLAUDE.md: \`notes/draft.txt\` $untracked
-CLAUDE.md: \`scripts/missing.sh\` $untracked
+expected="AGENTS.md: \`notes/draft.txt\` $untracked
+AGENTS.md: \`scripts/missing.sh\` $untracked
 .github/workflows/ci.yml: \`scripts/*.py\` matches no file git tracks
 .github/workflows/ci.yml: \`scripts/gone.sh\` $untracked
-CODE-QUALITY.md:4: CONTRIBUTING.md has no heading \"Nope\"
-CODE-QUALITY.md:6: CONTRIBUTING.md has no heading \"Gone\"
-CODE-QUALITY.md:8: CONTRIBUTING.md has no heading \"Absent\"
+CODE_QUALITY.md:4: CONTRIBUTING.md has no heading \"Nope\"
+CODE_QUALITY.md:6: CONTRIBUTING.md has no heading \"Gone\"
+CODE_QUALITY.md:8: CONTRIBUTING.md has no heading \"Absent\"
 docs/guide.md:5: docs/README.md has no heading \"Project\"
 scripts/tool.sh:4: \`GHOST.md\` is not a Markdown file git tracks
 src/lib.rs:3: CONTRIBUTING.md has no heading \"Lost\""
@@ -115,24 +120,24 @@ expect "the staged files" "$expected"
 
 # Files are read as they are on disk, so a fix counts before it is staged.
 # shellcheck disable=SC2016 # the backticks are Markdown, not the shell's
-echo 'Run `scripts/tool.sh`; see `notes/draft.txt`.' >>CLAUDE.md
-sed -i '3d' CLAUDE.md
+echo 'Run `scripts/tool.sh`; see `notes/draft.txt`.' >>AGENTS.md
+sed -i '3d' AGENTS.md
 echo '## Nope' >>CONTRIBUTING.md
-expect "with fixes not yet staged" "CLAUDE.md: \`notes/draft.txt\` $untracked
+expect "with fixes not yet staged" "AGENTS.md: \`notes/draft.txt\` $untracked
 .github/workflows/ci.yml: \`scripts/*.py\` matches no file git tracks
 .github/workflows/ci.yml: \`scripts/gone.sh\` $untracked
-CODE-QUALITY.md:6: CONTRIBUTING.md has no heading \"Gone\"
-CODE-QUALITY.md:8: CONTRIBUTING.md has no heading \"Absent\"
+CODE_QUALITY.md:6: CONTRIBUTING.md has no heading \"Gone\"
+CODE_QUALITY.md:8: CONTRIBUTING.md has no heading \"Absent\"
 docs/guide.md:5: docs/README.md has no heading \"Project\"
 scripts/tool.sh:4: \`GHOST.md\` is not a Markdown file git tracks
 src/lib.rs:3: CONTRIBUTING.md has no heading \"Lost\""
-git checkout -q CLAUDE.md CONTRIBUTING.md
+git checkout -q AGENTS.md CONTRIBUTING.md
 
 # A guide that is not tracked is a finding, not a crash.
-git rm -q --cached CODE-QUALITY.md
-expect "a guide git does not track" "CLAUDE.md: \`notes/draft.txt\` $untracked
-CLAUDE.md: \`scripts/missing.sh\` $untracked
-CODE-QUALITY.md: this guide is missing, or not tracked by git; \`git add\` it
+git rm -q --cached CODE_QUALITY.md
+expect "a guide git does not track" "AGENTS.md: \`notes/draft.txt\` $untracked
+AGENTS.md: \`scripts/missing.sh\` $untracked
+CODE_QUALITY.md: this guide is missing, or not tracked by git; \`git add\` it
 .github/workflows/ci.yml: \`scripts/*.py\` matches no file git tracks
 .github/workflows/ci.yml: \`scripts/gone.sh\` $untracked
 docs/guide.md:5: docs/README.md has no heading \"Project\"

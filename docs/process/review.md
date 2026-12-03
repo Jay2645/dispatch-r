@@ -106,7 +106,7 @@ storage" or "code: the first reader for JMRI's files"]
 - The accepted records in `docs/architecture/`. The work must fit inside them
   or say plainly that it wants to change one.
 - `CONTRIBUTING.md`: the project's rules.
-- `CODE-QUALITY.md`: what good code looks like.
+- `CODE_QUALITY.md`: what good code looks like.
 - [any private notes or plan the work was done from, if the reviewer is
   working where those exist, and where they are]
 - [any further primary sources specific to this work: a specification, a data
@@ -173,7 +173,7 @@ the goal is.
   where no reader would have expected it. The documents say what is done.
 - A document that names another project for the first time without linking
   to it.
-- In code, anything against [CODE-QUALITY.md](../../CODE-QUALITY.md), and
+- In code, anything against [CODE_QUALITY.md](../../CODE_QUALITY.md), and
   anything a person working without an AI agent would struggle to
   read, follow or change: functions that are too long, unclear names,
   repetition where a shared piece would do, clever tricks, generated bulk,

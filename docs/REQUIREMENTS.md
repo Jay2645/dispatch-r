@@ -1206,6 +1206,10 @@ design and every change is measured against this file.
     change as it stands. It tells the person, who can object; their input on
     the work starts three fresh rounds. A finding that would change one of the
     person's own decisions waits for them. More rounds never hurt.
+  - Work done by an AI agent reaches the main branch only through a pull
+    request, which a person reviews and merges. Nothing is committed without
+    a person in the loop: someone has followed the work and reacted to it,
+    corrected it or steered it. A person need not approve each commit.
   - A person's change is reviewed by at least one other person. A change sent
     in from outside is reviewed that way by the owner, who reviews and merges
     every pull request.
