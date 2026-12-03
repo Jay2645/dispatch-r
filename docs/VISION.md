@@ -302,7 +302,8 @@ earlier if wanted.
   what it starts at. A remote operator is one reaching Dispatch-R over the
   internet at the time.
 - **When Dispatch-R itself has to stop a train, it stops every train,** unless
-  it is one person's whose controller dropped off. Not every part of a layout
+  it is one person's whose controller dropped off or that track power went off
+  under. Not every part of a layout
   can be seen, and a train stopped out of sight is there for one that kept
   running to hit. This covers a program losing its hold on a train it was
   driving, a module that is driving trains being switched off, Dispatch-R
