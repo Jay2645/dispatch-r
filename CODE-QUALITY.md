@@ -464,12 +464,33 @@ this line? If so, say why it is the way it is. If not, say nothing.
 - **A comment that is wrong is worse than none.** When you change code, fix or
   delete the comments beside it in the same change.
 
+**About as many comments as comparable crates.** Doc comments are what the
+rules above require, and no more. Comments other than doc comments are
+counted as lines per line of non-test code; the middle half of comparable
+open-source crates falls between 0.02 and 0.08 in a library crate
+(stand-alone, the core or a module's shared part), 0.02 and 0.06 in a server
+part and 0.01 and 0.04 in a screens part. Aim for about the middle. All
+comments together run around 0.3 in published library crates, and library
+crates aim for that too. Never add a comment only to reach a number. A crate
+of 1,000 code lines or more fails the checks when its comment lines per code
+line pass 1.0 in all in a library, or 0.8 in a server or screens part, or
+when its comments other than doc comments pass 0.18 in a library, 0.14 in a
+server part or 0.09 in a screens part. The counter cannot tell comments in a
+test module written inside an ordinary file from the code's own, but leaves
+out a file of tests only, so captured-message tests with notes on their
+bytes go in a test file of their own. The count never fails a crate for too
+few. Which crates are compared, and how, is in
+`scripts/comment-density/README.md`.
+
 What is checked for you: a public item with no doc comment, a public function
 that can fail with no "Errors" section, a broken link between doc comments
 (the compiler, [clippy](https://github.com/rust-lang/rust-clippy) and
 `cargo doc`), and banners, running commentary, change stories, commented-out
 code, empty to-dos and over-long comments (`scripts/check-comments.sh`, which
 reads the `//` comments in Rust, and looks for emoji and decorative symbols in
-[Python](https://www.python.org/) and JavaScript comments too). Whether a
+[Python](https://www.python.org/) and JavaScript comments too), and a crate
+of 1,000 code lines or more with far more comments than comparable published
+and open-source crates of its kind (`scripts/check-comment-density.py`, which
+never fails a crate for too few). Whether a
 comment says anything useful, and whether it is still true, is for the
 reviewer.

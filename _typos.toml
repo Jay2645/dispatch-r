@@ -8,3 +8,10 @@ extend-ignore-re = ["\\[Pp\\]hases\\?"]
 [default.extend-words]
 # NCE is a command-station maker.
 NCE = "NCE"
+# sawp-modbus is a published crate, one of the comparable crates for comment density.
+sawp = "sawp"
+
+[default.extend-identifiers]
+# Protocol names (streaming lighting control, and building automation).
+sACN = "sACN"
+BACnet = "BACnet"

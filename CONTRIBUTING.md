@@ -59,6 +59,7 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 sh scripts/check-comments.sh
 sh scripts/check-plain-text.sh
 sh scripts/check-crate-lints.sh
+python3 scripts/check-comment-density.py
 cargo deny check bans sources licenses
 SKIP=review-gate-commit,review-gate-push pre-commit run --all-files
 ```
@@ -95,6 +96,11 @@ on its own from the repository root:
   three or more words beside every `# noqa`, after its codes or on the line
   just above; `sh scripts/check-comments.sh` also rejects emoji and decorative
   symbols in comments.
+- Comments: `python3 scripts/check-comment-density.py` (needs
+  [rustloc](https://github.com/arthur-debert/rustloc) 0.29.0:
+  `cargo install rustloc@0.29.0 --locked`) fails a crate
+  of 1,000 code lines or more with far more comments than comparable crates
+  of its kind; `scripts/comment-density/README.md` says how it counts.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
@@ -122,7 +128,8 @@ on its own from the repository root:
   mistakes and security weaknesses; every action is pinned by commit.
 - The screen check's own tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
 - The check scripts' own tests, each on a throwaway repository: every
-  `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-review-gate.py`
+  `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-comment-density.py`
+  (needs rustloc), `python3 scripts/tests/test-review-gate.py`
   and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
   known caller of the review gate (`.claude/settings.json`,
   `.pre-commit-config.yaml` and `scripts/tests/review-gate-callers.txt`) uses
