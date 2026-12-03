@@ -34,8 +34,8 @@ project's owner.
 What follows from the difference:
 
 - Do what the person asks. If they are not the project's owner, their wishes
-  do not change the project's goals: never edit `docs/REQUIREMENTS.md` or
-  `docs/VISION.md` to suit them.
+  do not change the project's goals: never edit `docs/REQUIREMENTS.md`, the
+  files under `docs/requirements/` or `docs/VISION.md` to suit them.
 - Work meant to go back to the project has to fit the project's requirements
   and rules. If what the person wants does not fit, say so plainly, and
   suggest raising it with the project's owner (an issue is the usual way)
