@@ -39,6 +39,11 @@ env:
   # published with the release (lychee-x86_64-unknown-linux-gnu.tar.gz.sha256).
   LYCHEE_URL: https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz
   LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+  # rustloc counts comment lines for the comment-density check. It is not
+  # carried by install-action, and its release publishes no checksum: this one
+  # was taken when the version was pinned.
+  RUSTLOC_URL: https://github.com/arthur-debert/rustloc/releases/download/v0.29.0/rustloc-x86_64-unknown-linux-gnu.tar.gz
+  RUSTLOC_SHA256: 51d98c4ada06719fe0715f2540b750b4dadda7e46f07caee11c2ff1e2d1c3074
 
 jobs:
   check:
@@ -236,6 +241,22 @@ jobs:
         run: >-
           sh scripts/fetch-tool.sh "$RUNNER_TEMP" "$LYCHEE_URL" "$LYCHEE_SHA256"
           lychee-x86_64-unknown-linux-gnu/lychee
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      # The URL and checksum are in the workflow's env.
+      - name: Install rustloc
+        run: >-
+          sh scripts/fetch-tool.sh "$RUNNER_TEMP" "$RUSTLOC_URL" "$RUSTLOC_SHA256"
+          rustloc-x86_64-unknown-linux-gnu/rustloc
+      # No crate far over comparable crates' comments (CODE_QUALITY.md,
+      # "Comments"); every crate's figures go in the job summary.
+      - name: Comment density
+        run: >-
+          python3 scripts/check-comment-density.py --rustloc "$RUNNER_TEMP/rustloc"
+          --summary "$GITHUB_STEP_SUMMARY"
+      - name: Comment density check's own tests
+        run: RUSTLOC="$RUNNER_TEMP/rustloc" python3 scripts/tests/test-check-comment-density.py
       - name: Unused dependencies
         run: cargo machete
       # Modules must switch off cleanly: each feature on its own has to build.

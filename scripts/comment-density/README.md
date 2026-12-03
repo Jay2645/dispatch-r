@@ -1,0 +1,144 @@
+# Comment density
+
+`scripts/check-comment-density.py` fails a crate that has far more comments
+than comparable open-source crates of its kind (requirement PROJ-11). This
+folder holds what the lines are drawn from: the counts of the comparable
+crates (`counts.csv`) and the script that made them (`measure.py`).
+
+## What is counted
+
+Lines are counted by [rustloc](https://github.com/arthur-debert/rustloc)
+0.29.0, which puts each line in one class:
+
+- **Code:** a line with code on it outside test code. A line of code with a
+  trailing `//` comment is code.
+- **Tests:** code in `#[cfg(test)]` items (`cfg(all(test, ...))` too) and in
+  files under `tests/`. Not counted.
+- **Doc comments:** lines that are only `///`, `//!`, `/** */` or `/*! */`.
+- **Other comments:** lines that are only `//` or `/* */`.
+
+On top of rustloc's classes:
+
+- A file of tests only (a `#[cfg(test)] mod tests;` file, or one under
+  `tests/`) has its comments left out. rustloc cannot tell the comments of a
+  test module written inside an ordinary file from the code's own, so those
+  count. Tests with a note on every byte of a captured message therefore go
+  in a test file of their own.
+- These folders directly inside a crate are left out: `fuzz/` and
+  `benches/`, which are test code that rustloc counts as code, `xtask/`,
+  which is build tooling, and `vendor/`, which holds other people's code. So
+  are examples, and a file with `@generated` in its first 15 lines.
+- Each crate is given two ratios: doc and other comment lines together per
+  code line ("total"), and other comment lines per code line ("other").
+
+rustloc reads the workspace through `cargo metadata` and can skip files
+without saying so. The check lists every tracked `.rs` file of every workspace
+crate (outside those left-out folders), and fails as a tool error if
+rustloc did not read one of them.
+
+### Why rustloc
+
+Three counters were tried on the same crates.
+[tokei](https://github.com/XAMPPRocky/tokei) reports doc comments apart from
+its Rust "Comments" figure and cannot leave tests out.
+[cargo-warloc](https://github.com/Maximkaaa/cargo-warloc)
+leaves test comments out but matches only an exact `#[cfg(test)]`. Both
+miscount a file containing the character literal `'"'`, which turned up in
+about 3% of the sample's lines; in one crate it hid nearly all of its doc
+comments. rustloc read every such file correctly.
+
+## The kinds and their lines
+
+A crate's kind comes from its name, following the architecture record: a name
+ending in `-server` is a server part, a name ending in `-screens` is a screens
+part, and anything else (the core, a module's shared part, a stand-alone
+protocol or format crate) is a library. A crate with 1,000 or more code lines
+fails above these lines:
+
+| Kind | Total | Other |
+|---|--:|--:|
+| Library | 1.0 | 0.18 |
+| Server | 0.8 | 0.14 |
+| Screens | 0.8 | 0.09 |
+
+Each is the usual statistical outlier line (the 75th percentile plus one and a
+half times the width of the middle half), taken from comparable crates of
+1,000 or more code lines and rounded. Each crate is weighted by one over the
+number of crates its project has in the set, so that one project with 30
+crates counts no more than a project with one. The total line is rounded to
+one decimal place and the other line to two. `--derive` prints the figures:
+
+    python3 scripts/check-comment-density.py --derive
+
+- The **other** line of each kind comes from that kind's own sample.
+- The **total** line for libraries comes from the library sample. For server
+  and screens parts it comes from the server crates in the sample that switch
+  on `missing_docs`, because Dispatch-R's crates must document every public
+  item and most of the application sample documents almost nothing. No
+  screens crate in the sample switches it on, so screens take the server
+  figure, and the check's report places a screens crate's total against the
+  server figure's middle half too.
+
+The lines are rough: with samples this size, a few crates more or less move
+them noticeably. They guard against far too many comments, not against a few
+lines too many.
+
+A crate whose comments are right although over a line is listed in
+`EXCEPTIONS` in the check with the reason beside it. Only the project's owner
+adds one.
+
+## The comparable crates
+
+Every crate in `counts.csv` was read in full by rustloc and has 1,000 or more
+code lines.
+
+- **Library:** published protocol and file-format crates, at the versions in
+  the `project` column. They are every model-railroad protocol or format
+  crate, one per repository, found on [crates.io](https://crates.io/) on 2026-11-27 (by searching for loconet, dcc,
+  nmra, railroad, railway, model railway, marklin, z21, lenz, xpressnet,
+  openlcb, lcc, dcc-ex, withrottle, railcom, srcp, xtrakcad, cbus, vlcb and
+  merg), and for each of a list of other device and bus protocols (Modbus,
+  NMEA 0183, u-blox UBX, CAN DBC, MIDI, Art-Net, sACN, DMX/RDM, KNX, BACnet,
+  COBS, S.Bus, UDS/OBD-II, J1939, Firmata, HDLC, MQTT, IEC 60870-5-104 and
+  AX.25), the most-downloaded crate that encodes or decodes it without doing
+  I/O. Crates under 1,000 code lines were measured but are not in this file.
+- **Server and screens:** every crate of every Rust project listed in
+  [awesome-selfhosted-data](https://github.com/awesome-selfhosted/awesome-selfhosted-data)
+  at commit `11bb4605f128bdf6f759bdbcb4eebb1876349f14`, every app in the "Made
+  with" list of [awesome-dioxus](https://github.com/DioxusLabs/awesome-dioxus)
+  at `fb514f36b2e3a17c584e79dd7cb9b0587361da30`, and every entry with a source
+  link under "Blogs / Websites" in
+  [awesome-leptos](https://github.com/leptos-rs/awesome-leptos) at
+  `d68e47045eaf3fa9ab6b3a68ce7e4ae8618f9a7e`, as each stood on 2026-11-27. A
+  crate is screens if it depends on [Dioxus](https://dioxuslabs.com/),
+  [Leptos](https://leptos.dev/), [Yew](https://yew.rs/),
+  [Sycamore](https://sycamore.dev/) or [Freya](https://freyaui.dev/), and
+  server otherwise. Projects are numbered, not named: many are people's own
+  sites. 10 projects could not be cloned or read by rustloc at all, and 116
+  crates in 20 others were left out because rustloc did not read every file,
+  so rebuilding the sample from the lists gives close figures, not the same
+  ones.
+
+## Rebuilding the counts
+
+Unpack each library crate into one folder and clone each listed project into
+another. For each folder, run
+`rustloc --by-file --output json <folder> > <counts>/<folder>.json` from
+inside the parent folder, leaving the file empty if rustloc fails. Then:
+
+    (echo kind,project,documented,code,docs,comments
+     python3 scripts/comment-density/measure.py library <crates> <crate counts>
+     python3 scripts/comment-density/measure.py apps <projects> <project counts>
+    ) > scripts/comment-density/counts.csv
+
+If the figures `--derive` prints change, LIMITS in the check, the middle
+halves in CODE_QUALITY.md ("Comments") and the figures in this README change
+with them, in the same reviewed change. The tests fail until LIMITS and
+CODE_QUALITY.md match.
+
+## Upgrading rustloc
+
+The lines were drawn with rustloc 0.29.0's counts. An upgrade is a change of
+its own. The tests that count real files have known results, so a version
+that counts differently fails them and is noticed; the sample is then counted
+again with the new version before the upgrade goes in.

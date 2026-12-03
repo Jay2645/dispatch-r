@@ -14,8 +14,8 @@
 # network. taiki-e/install-action, used for every tool it carries, falls back
 # to cargo-binstall for the rest, which checks no hash we chose. aqua and ubi
 # are installers of their own to set up first: aqua with its registry and
-# checksum files, ubi picking a release asset by name. This script gives all
-# three tools one way in: a fixed archive, a SHA-256 written in the workflow,
+# checksum files, ubi picking a release asset by name. This script gives
+# every such tool one way in: a fixed archive, a SHA-256 written in the workflow,
 # and no code but our own.
 
 set -eu
