@@ -406,8 +406,10 @@ design and every change is measured against this file.
   one place is the same thing.
 - **UI-28.** The dispatcher's diagram shows each train where it is, by number
   and direction, and can be zoomed, moved and searched to jump to a switch,
-  a signal or a train. Picking a train on the diagram, the train sheet or the
-  radio log picks it out in all three. An overview shows every area as a
+  a signal or a train. Where track runs off the edge of an area's diagram,
+  the diagram says where it goes, and tapping that opens the next area.
+  Picking a train on the diagram, the train sheet or the radio log picks it
+  out in all three. An overview shows every area as a
   small diagram with its occupancy and trouble shown by more than color;
   tapping one opens that area. It doubles as each desk's map of where it
   is, and can open as a display across several screens. Where a camera
@@ -444,9 +446,9 @@ design and every change is measured against this file.
   can be narrowed by route, direction and kind, and a large timetable is
   shown a route or subdivision at a time, as real employee timetables are.
 - **UI-36.** Every switch, signal and sensor has a record: its address and
-  hardware, and for a switch its motor and feedback, for a signal its heads,
-  the way it faces and what it protects, for a sensor what it detects and
-  where it is wired. In layout setup, tapping one on the track plan opens it;
+  hardware, and for a switch its motor, feedback and normal position, for a
+  signal its heads, the way it faces and what it protects, for a sensor what
+  it detects and where it is wired. In layout setup, tapping one on the track plan opens it;
   on the dispatcher's diagram, tapping a switch or signal sets it, sent at
   once in the Friendly look and, apart from setting a signal to stop, with
   that look's send step in the Realistic one, such as a CTC machine's Code
@@ -462,6 +464,18 @@ design and every change is measured against this file.
   screen showing a whole area, or the overview of every area, of a layout of
   the largest size the project aims at (ARCH-8) still opens promptly on a
   mid-range phone, within a time the screen checks hold it to.
+- **UI-39.** On the dispatcher's diagram and a local panel, a whole route can
+  be lined by tapping the track where it starts and then where it ends:
+  Dispatch-R works out the switches between, and HW-18 applies to every one.
+  Where more than one way joins them, Dispatch-R lines the most direct one
+  that is free; another can be had by naming a track to go through.
+  A yard's panel can also offer one key for each yard track, which lines the
+  ladder to that track. A route is lined whole or not at all: when it cannot
+  be lined, nothing moves and the person is told what is in the way.
+- **UI-40.** Whoever holds an area, or may work every area, can in one step
+  set every signal in it to stop and put every switch back to normal, as at
+  the end of a session. HW-18 still applies to each switch, and any switch or
+  signal left as it was is named.
 
 ## 6. Phones, browsers and reach
 
@@ -932,6 +946,8 @@ design and every change is measured against this file.
   of all of it, wherever its profile keeps it, in one step, to keep somewhere
   else. Photos and documents kept in other places stay there and are not part
   of it.
+- **INV-58.** A locomotive's record offers, with one tap each, to drive it on
+  a throttle and to program its decoder, where those are switched on.
 
 ## 8. Running trains and hardware
 
@@ -1075,6 +1091,34 @@ design and every change is measured against this file.
   occupancy reading for a limited time. Paths that reach the track without
   going through Dispatch-R (HW-4) are outside this, and a switch moved that
   way is shown as it is.
+- **HW-19.** A decoder can be programmed on the programming track, or on the
+  main while its locomotive is on the layout. A write on the main reaches
+  every decoder on that address, so Dispatch-R first names the other
+  locomotives it knows answer it, and refuses a write that could change a
+  locomotive someone else holds, or leave a moving one out of its throttle's
+  reach (a new address, direction, speed steps or a reset); the safety record
+  sets out which writes those are. A confirmed value is saved to the record
+  of the locomotive it was confirmed on, and offered, marked unconfirmed, for
+  the others. Within either, Dispatch-R picks the way of reading and writing
+  that the command station and the decoder support, so a person never has to
+  choose one. Where the hardware cannot read a value
+  back, as is usual on the main, the write is confirmed as for any decoder
+  write ([0001](architecture/0001-architecture-outline.md) section 1).
+- **HW-20.** A locomotive placed on the programming track can be identified
+  where the command station can read back: Dispatch-R reads its address and
+  its decoder's maker and version, then opens the record with that address,
+  among the layout's own locomotives and those visiting it, with a choice
+  where several share it. Where none has it, or the address is a decoder's
+  factory default, the person picks the locomotive from the roster, those
+  with no address or needing programming first, or starts a new record
+  filled in with what was read, with the decoder models that match to pick
+  from.
+- **HW-21.** Someone with the permission to manage connections can watch the
+  messages passing on each connection, each described in plain words with its
+  raw bytes beside it, narrow them to the kinds wanted, and save them to a
+  file to share when asking for help. The saved file leaves out passwords,
+  keys, network addresses, the names of people and devices, and the raw bytes
+  of any message it cannot describe.
 
 ## 9. The friction to remove
 

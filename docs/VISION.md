@@ -149,9 +149,9 @@ In the order it is being built:
 | 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle, on PC and phone. |
 | 3 | **Control the layout and share it** | Switches, sensors, lights and simple routes, and a code you can hand a friend so that they can drive. |
 | 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal or fuel along the way. |
-| 5 | **Program a locomotive** | Read and write decoder settings, with the handful people change first up front, and an easy way to speed match two locomotives. |
+| 5 | **Program a locomotive** | Read and write decoder settings, on the programming track or on the main, with the handful people change first up front; identify a locomotive set on the programming track; and an easy way to speed match two locomotives. |
 | 6 | **Tie into the smart home** | Home Assistant and [MQTT](https://mqtt.org/) in both directions; lights that follow the fast clock; accessories of every kind. |
-| 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, the dispatcher's desk, and a radio between crews, the dispatcher and automated trains. |
+| 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, routes lined by tapping where they start and end, the dispatcher's desk, and a radio between crews, the dispatcher and automated trains. |
 | 8 | **Automation** | Trains that run themselves, visual flows, scripts. |
 | 9 | **Share the hobby** | Optional [AT Protocol](https://atproto.com/) records, and friends operating from afar. |
 
@@ -268,6 +268,9 @@ earlier if wanted.
   for any other manufacturer's protocol. If one ever had to be withdrawn, the
   rest would be untouched.
 - Other command stations follow as people ask for them.
+- **Every connection can be watched.** For troubleshooting, the messages on
+  each connection can be shown in plain words, with their raw bytes, and
+  saved to share when asking for help.
 
 ## Safety
 
