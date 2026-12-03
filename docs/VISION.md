@@ -50,10 +50,14 @@ when the direction changes, they change with it.
    devices such as controllers, large text, high contrast, reduced motion and any
    kind of color vision, to the
    [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) 2.2 AA standard,
-   enforced with automated project-level checks. The program also supports people
-   running the layout remotely, whether that take the form of someone remotely
-   controlling a throttle over a webcam or acting as a dispatcher with a
-   simulated radio.
+   enforced with automated project-level checks. It goes further than the
+   standard where people need it: each person can choose a font and spacing
+   made easier to read, the program does the math, numbers can come with
+   words or gauges for anyone who finds them hard, and a new account starts
+   with an optional walk-through of their settings. The program also
+   supports people running the layout remotely, whether that take the form
+   of someone remotely controlling a throttle over a webcam or acting as a
+   dispatcher with a simulated radio.
 5. **Any device, no install for guests.** A friend drives from their own phone
    by opening a web page or scanning a code. Throttle apps people already use
    keep working. Every screen is made for a phone as much as for a desktop

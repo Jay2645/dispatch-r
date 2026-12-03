@@ -28,7 +28,11 @@ the yardstick to measure it against, and nothing else.
    with, and drop one that causes no real new work. Tell the person the work
    is for, in a line or two, what you overruled or dropped, so they can
    disagree. Every problem that is fixed also gets the test that would have
-   caught it, in the same change, wherever one can be written.
+   caught it, in the same change, wherever one can be written. Where a
+   finding shows a gap in how something works in a requirement or the
+   architecture outline, first try cutting the text back to the rule it
+   serves, and leave the how to the record or the code that will settle
+   it.
 5. **How many rounds.** For a person's change, one reviewer is enough. Work
    done by an AI agent gets three rounds; see below.
 6. **Nothing about the review goes into the repository:** no "reviewed" line
@@ -52,6 +56,12 @@ the yardstick to measure it against, and nothing else.
   they can still object, and their input on the work starts three fresh
   rounds. A finding that would change one of the person's own decisions
   waits for them. More rounds than three never hurt.
+- **Keep each round's fixes small.** Every edit, however small, means the
+  whole change is reviewed again, so a minor finding is left as it is unless
+  fixing it is worth that.
+- **Keep the change the same size.** Your own new ideas that arrive during
+  review go in a change of their own when they can stand alone, not into
+  the one under review.
 - Several changes can be under review at once. Each is the smallest piece
   that stands on its own, and is committed as soon as it passes. Stage each
   one on top of the one before it (a separate index file, so its tree is
@@ -100,8 +110,8 @@ storage" or "code: the first reader for JMRI's files"]
 
 **Read these first. They are the yardstick:**
 
-- `docs/REQUIREMENTS.md`: what the project must do. Requirements have IDs;
-  cite them.
+- `docs/REQUIREMENTS.md`, with the files under `docs/requirements/` that it
+  links to: what the project must do. Requirements have IDs; cite them.
 - `docs/VISION.md`: where the project is going.
 - The accepted records in `docs/architecture/`. The work must fit inside them
   or say plainly that it wants to change one.
@@ -156,6 +166,12 @@ the goal is.
 - A fact that is wrong.
 - A step that depends on something not yet built, decided or known.
 - A way someone could lose data, or a train could move when it should not.
+- Detail beyond what this kind of work should settle: step-by-step workings
+  in a requirement or the architecture outline that a later record or the
+  code will settle. Ask for it to be cut back to the rule it serves, not
+  completed. A gap in such detail is a finding only if the rule the work
+  states would itself let a train move when it should not, lose data or
+  open a security hole.
 - A security hole: a way in that skips sign-in, a secret kept where others can
   read it.
 - Something that will have to be undone later.

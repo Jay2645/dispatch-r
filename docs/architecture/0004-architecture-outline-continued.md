@@ -249,7 +249,9 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   named, as over MQTT, is settled by the safety record.
 - **A controller holds a lease on what it controls.** A throttle page on a
   phone, a remote operator and a running automation each hold a lease on their
-  trains. A lease ends when the controller's connection goes away, or when the
+  trains. A lease ends when the controller's connection goes away (for a
+  throttle page driven with a game controller, also when that controller
+  is unplugged, runs flat or switches itself off), or when the
   requester loses the permission to drive: a token is taken away or runs out,
   its parent token is taken away, or the person behind a token or an
   automation loses that permission. A train whose lease has ended is stopped,
