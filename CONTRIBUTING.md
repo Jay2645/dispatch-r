@@ -254,6 +254,8 @@ added as deny rules to `.claude/settings.json` and listed there.
   Zlib, Unicode or CC0. MPL-2.0 is acceptable if the crate is used unmodified.
   No GPL, LGPL, AGPL or proprietary dependencies. Ask the owner if something
   you need does not fit.
+- Fonts shipped with Dispatch-R may also be under the
+  [SIL Open Font License](https://openfontlicense.org/) 1.1, used unmodified.
 - The list is checked automatically, for every crate in `Cargo.lock`,
   including the ones a dependency pulls in: `deny.toml` holds it, and
   `cargo deny check licenses` fails on anything else. Whoever reviews a change

@@ -462,6 +462,42 @@ design and every change is measured against this file.
   screen showing a whole area, or the overview of every area, of a layout of
   the largest size the project aims at (ARCH-8) still opens promptly on a
   mid-range phone, within a time the screen checks hold it to.
+- **UI-39.** Each person sets how the screens read, in their personal menu,
+  starting from what their device asks for where it says, and the settings
+  they change follow them to every device they sign in on: text size, the font (a font
+  made for readers with dyslexia and a plain, very legible one among the
+  choices), wider spacing between letters, words, lines and paragraphs,
+  contrast, motion, whether sounds play, and number help (UI-41). Every
+  screen in every look still works with the largest text and the widest
+  spacing, with nothing cut off or overlapping.
+- **UI-40.** The first time a person signs in to a new account, before
+  anything else, they are offered a short walk-through of the settings
+  that change how the screens look and read, including their look,
+  language and units, with each change shown as it is made. It can be
+  skipped at once and run again from the personal menu. A guest invited to
+  drive is not held up by it: their phone's own settings apply, and the
+  same choices are in their menu.
+- **UI-41.** Nobody needs to be good with numbers. The program does the
+  arithmetic: no screen asks a person to add, subtract, convert units or
+  work out a decoder's bits in their head. A person who turns on number
+  help also sees each amount they act on, such as a speed, a time due, a
+  distance or a count, as words, a gauge or a position, in a form that
+  belongs in their look.
+- **UI-42.** Every screen can be used with a game controller as fully as
+  with a keyboard, using the browser's standard controller support: the
+  direction pad or stick moves to the next control in that direction, one
+  button presses, another goes back, and where the focus is always shows
+  plainly. A control that takes the arrow keys (a slider, a speed knob, a
+  list) is entered with the press button and left with the back button,
+  and only while entered does the pad work it, so moving around a screen
+  never changes a train's speed. A stick at rest sends nothing. On a screen
+  that can move a train, one fixed button takes the focus straight to the
+  emergency stop from anywhere, so the next press makes it. A game
+  controller that is unplugged, runs flat or switches itself off while
+  someone drives a train with it counts as their connection going away
+  (section 17). Switch
+  devices and voice control work too, because every control can be reached
+  from the keyboard and answers to the words it shows.
 
 ## 6. Phones, browsers and reach
 
