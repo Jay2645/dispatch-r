@@ -62,7 +62,9 @@ def run_lighthouse(url, chromium):
             "--only-audits=" + ",".join(AUDITS),
             "--output=json",
             f"--output-path={out}",
-            "--chrome-flags=--headless=new",
+            # Without the sandbox, as Playwright starts this same browser for every other check: Ubuntu 24.04,
+            # which CI runs on, does not let an unprivileged browser make its own sandbox.
+            "--chrome-flags=--headless=new --no-sandbox",
             "--quiet",
         ]
         env = {**os.environ, "CHROME_PATH": chromium}
