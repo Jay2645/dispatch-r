@@ -1178,8 +1178,8 @@ design and every change is measured against this file.
 
 ## 16. The project in public
 
-- **PROJ-2.** The repository is mirrored to Tangled: every push to GitHub goes
-  to Tangled too.
+- **PROJ-2.** The repository is mirrored to Tangled: whenever the main branch
+  on GitHub changes, the same main branch is pushed to Tangled, unchanged.
 - **PROJ-3.** The README says plainly that the project is made with heavy
   help from AI coding tools, and points to the contribution rules.
 - **PROJ-5. Nothing personal is committed.** Anything committed is scrubbed of
