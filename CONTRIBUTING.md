@@ -500,14 +500,15 @@ used to check files we write in JMRI's formats.
    run and used the way a person would use it, not only that the checks pass.
 6. **Publishing is in the owner's hands.** Do not push to the project's
    repositories unless the owner has asked you to. An LLM agent pushes only
-   a branch of its own and opens a pull request from it; a person merges it
+   a branch of its own to GitHub and opens a pull request from it; a person merges it
    into the main branch. Before anything is published, the commits about to
    go out are checked the same way as the files, messages included: no
    personal details and no private references. (`git log -p` over the
    unpublished commits shows them.) Whoever pushes the main branch does it
    as a fast-forward and never forces a push. The repository is mirrored on
-   [Tangled](https://tangled.org/): after each merge, the main branch is
-   pushed there too, so the two stay the same.
+   [Tangled](https://tangled.org/): after each merge, the same main branch
+   is pushed there too, unchanged, so the two stay the same. An LLM agent
+   normally makes that push; with no agent at work, whoever merged makes it.
    If the automatic checks then fail on what was pushed, fix it with a new
    commit.
 
