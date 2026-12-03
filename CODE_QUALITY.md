@@ -228,7 +228,7 @@ the user sees, while still allowing for a new input.
   contain multiple sections of related inputs? Use fieldset to group them,
   and legend to provide a label for what this section is for.
 - Inputs use `autocomplete` where appropriate.
-  [Providing a mechanism](https://www.w3.org/TR/html52/sec-forms.html#sec-autofill)
+  [Providing a mechanism](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill)
   to help people more quickly, easily, and accurately fill in form fields
   that ask for common information (for example, name, address, phone
   number).
