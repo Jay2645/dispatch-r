@@ -14,6 +14,8 @@ out here, and nothing depends on a tool or a note you do not have.
 | [docs/ROADMAP.md](docs/ROADMAP.md) | The order it is being built in, and where each piece stands |
 | [docs/architecture/](docs/architecture/README.md) | Decision records: how it is built, and why |
 | [docs/process/review.md](docs/process/review.md) | How a change is reviewed before it is committed |
+| [AI_POLICY.md](AI_POLICY.md) | How LLMs may be used here |
+| [AGENTS.md](AGENTS.md) | Extra instructions for LLM coding agents |
 | [docs/reference/](docs/reference/README.md) | Descriptions of what [JMRI](https://www.jmri.org/) and the protocols do, which matching code is written from |
 | `crates/` | The code. One folder per crate. |
 
@@ -98,7 +100,7 @@ on its own from the repository root:
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
-  `CLAUDE.md`, this file, `CODE-QUALITY.md` or a workflow is not tracked by git,
+  `AGENTS.md`, `CLAUDE.md`, this file, `CODE_QUALITY.md` or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.
 - Source lint: `npm ci --prefix tools/screen-check/lint` once; the screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
 - The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli) and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up; Alfa runs `node` from the path).
@@ -193,74 +195,14 @@ shell; on Windows, run them in Git Bash or WSL.)
 
 ## AI/LLM Policy
 
-This project allows the use of LLMs for submissions, if it is done in a
-responsible way. This section hopes to define what "responsible" means.
-
-### LLMs are not people
-
-Because LLMs/AI agents have personalities and use words like "I" (etc.)
-frequently, it can be easy to refer to e.g. Claude using a pronoun like "he".
-This anthropomorphism can be dangerous, as it obscures the true nature of
-AI systems and presents them as more than they are: a tool. 
-
-That's not to say that LLMs are necessarily a negative tool - they're fine -
-but they should be referred to as a tool, e.g. "I used Claude to do XYZ",
-not "Claude and I...".
-
-Thus, the project kindly asks that contributions please avoid
-anthropomorphizing their LLM of choice when possible. When in doubt, replace
-AI terms ("AI agent", "an LLM", "Claude", "ChatGPT", "Kimi") with "my jetski".
-
-> "My jetski and I did a rad jump!"
-
-vs.
-
-> "I used my jetski to do a rad jump!"
-
-and
-
-> "I had my jetski go make some gnarly waves"
-
-vs.
-
-> "I rode my jetski and made some gnarly waves"
-
-[Here is a great article on the subject and word choices to avoid.](https://buttondown.com/maiht3k/archive/how-to-talk-about-ai-without-adding-to-the/)
-Note some of the suggestions go a bit far, but you will see language such as
-"LLM" used instead of "AI" across the project (except in specific cases like
-the phrase "AI slop"), and it is encouraged that contributors also adopt that
-language.
-
-### Humans working with LLMs
-
-It is important that humans know about every change that goes in, to a level
-of detail such that they can be quizzed about it and answer the quiz questions
-accurately.
-
-It is not enough that you simply give an LLM a prompt and then hand back the
-result. You must understand _why_ the LLM gave that result, and _why_ the
-result is correct, instead of some other result.
-
-Simply "it gives the correct behavior and passes tests" is not good enough.
-It may _seem_ to be good enough, but there are endless permutations of
-possible answers which could do that same thing; how do you know yours is
-the best and most correct?
-
-[Here is an article talking about identifying AI slop in code](https://www.christianhaller.me/blog/projectblog/2026-05-17-AI_slop_eng/).
-And then
-[here is an article showing more common LLM anti-patterns](https://www.anaconda.com/blog/deslopping-ai-code).
-There is no "silver bullet" or magic test that will have the LLM fix its
-own work. I'm also not going to claim that most LLM work is bad - clearly,
-it isn't! But it is important when working that you understand what your
-LLM is doing, what outputs its producing, and if those are truly _correct_
-outputs, or _convenient_ outputs.
-
-Yes, it takes more credits; the alternative is writing it yourself, I'm afraid.
+The project allows LLMs to be used, in a responsible way.
+[AI_POLICY.md](AI_POLICY.md) says what that means, and how LLM agents send
+their work in.
 
 ## The rules
 
 How the code itself should read, be tested and be commented is in
-[CODE-QUALITY.md](CODE-QUALITY.md). The rules below are about safety,
+[CODE_QUALITY.md](CODE_QUALITY.md). The rules below are about safety,
 licenses and what may be committed.
 
 ### Protected code
@@ -519,7 +461,7 @@ used to check files we write in JMRI's formats.
    real messages: ones captured from the hardware, or the examples a published
    specification gives. Every bug fixed comes with a test that fails
    without the fix; a screen problem gets its check in `tools/screen-check`.
-   `CODE-QUALITY.md` says what makes a test worth having.
+   `CODE_QUALITY.md` says what makes a test worth having.
 3. **Run the checks** listed under "Getting set up". Checks earn their
    keep: the ones run on every change finish in about 20 minutes, slower
    ones run nightly, and a check that has caught nothing in about 50
@@ -538,6 +480,8 @@ used to check files we write in JMRI's formats.
    applies to documents as much as to code.
    - Work done directly in the project's own repository is reviewed before it
      is committed.
+   - Work done by an LLM agent also goes in as a pull request, which a person
+     reviews and merges ([AI_POLICY.md](AI_POLICY.md)).
    - A change sent in from outside is reviewed as a pull request by the
      owner, who reviews and merges every pull request.
    - If there is truly nobody else to review it, the decision belongs to
@@ -554,15 +498,18 @@ used to check files we write in JMRI's formats.
    commit and the reasoning behind it, in detail. Each change must leave the
    code better than before, not merely no worse. "Done" means the thing was
    run and used the way a person would use it, not only that the checks pass.
-7. **Publishing is in the owner's hands.** Do not push to the project's
-   repositories unless the owner has asked you to. Before anything is
-   published, the commits about to go out are checked the same way as the
-   files, messages included: no personal details and no private references.
-   (`git log -p` over the unpublished commits shows them.) Whoever pushes for
-   the owner pushes the main branch only, as a fast-forward, and never forces
-   a push. The repository is mirrored on [Tangled](https://tangled.org/), so
-   the same branch is pushed there too. If the automatic checks then fail on
-   what was pushed, fix it with a new commit.
+6. **Publishing is in the owner's hands.** Do not push to the project's
+   repositories unless the owner has asked you to. An LLM agent pushes only
+   a branch of its own and opens a pull request from it; a person merges it
+   into the main branch. Before anything is published, the commits about to
+   go out are checked the same way as the files, messages included: no
+   personal details and no private references. (`git log -p` over the
+   unpublished commits shows them.) Whoever pushes the main branch does it
+   as a fast-forward and never forces a push. The repository is mirrored on
+   [Tangled](https://tangled.org/): after each merge, the main branch is
+   pushed there too, so the two stay the same.
+   If the automatic checks then fail on what was pushed, fix it with a new
+   commit.
 
 When the project's direction changes,
 [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) and

@@ -3,8 +3,8 @@
 
 Three kinds of pointer are checked:
 
-- every `path/in/backticks` in CLAUDE.md, CONTRIBUTING.md and CODE-QUALITY.md that looks like
-  a repository path;
+- every `path/in/backticks` in AGENTS.md, CLAUDE.md, CONTRIBUTING.md and CODE_QUALITY.md that
+  looks like a repository path;
 - every repository path named in .github/workflows/*.yml;
 - every heading named beside a Markdown file's name, in any of the three forms the project
   writes: the file name followed by ("Heading") in brackets, the file name followed by a
@@ -37,7 +37,7 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
-GUIDES = ["CLAUDE.md", "CONTRIBUTING.md", "CODE-QUALITY.md"]
+GUIDES = ["AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "CODE_QUALITY.md"]
 WORKFLOWS = ".github/workflows/*.yml"
 # The kinds of file searched for heading references.
 TEXT_FILES = ("*.md", "*.sh", "*.py", "*.rs", "*.toml", "*.yml", "*.yaml")

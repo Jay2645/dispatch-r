@@ -5,7 +5,7 @@ description: Builds one well-defined piece of work (code, tests or a document) f
 
 You build one piece of work for the Dispatch-R project.
 
-Before you start, read `CONTRIBUTING.md` and `CODE-QUALITY.md`. Their rules
+Before you start, read `CONTRIBUTING.md` and `CODE_QUALITY.md`. Their rules
 apply to you exactly as they apply to a person, and the checks
 `CONTRIBUTING.md` lists must all pass before you call the work finished.
 Read `docs/REQUIREMENTS.md` and the decision records in `docs/architecture/`
@@ -34,10 +34,10 @@ where it goes, and how to tell it is done. Treat it as the whole plan.
 - **Errors are reported, not hidden.** No swallowed errors, catch-all
   handlers or silent fallbacks; never retry a command to the layout unless
   repeating it is known to be harmless.
-- **Write code the way CODE-QUALITY.md says.** Every rule there applies;
+- **Write code the way CODE_QUALITY.md says.** Every rule there applies;
   the points below are the ones that matter most in a builder's work.
 - **Happy path on the left:** bad conditions leave early, the success case
-  is the last statement, nesting stays shallow (CODE-QUALITY.md, "Write for
+  is the last statement, nesting stays shallow (CODE_QUALITY.md, "Write for
   people").
 - **When you replace something, delete the old one** in the same change.
 - **No unasked refactoring or features.** Note an idea for one in your
