@@ -70,9 +70,9 @@ varied, made-up examples, never one person's setup.
   many as fit and "+N"; each herald's accessible name is its railroad's
   name), a status line for the
   layout's connections, and the person's own menu (their look, language,
-  units, theme and sign-in). There is no drop-down for jobs. On a phone, the
-  top bar slides away while the page scrolls down and returns when it
-  scrolls up, when anything in it has focus, or when track power or a
+  units, theme, reading settings and sign-in). There is no drop-down for
+  jobs. On a phone, the top bar slides away while the page scrolls down
+  and returns when it scrolls up, when anything in it has focus, or when track power or a
   connection changes; with reduced motion it hides and returns without
   sliding.
 - **On a phone,** a bar along the bottom, reachable with one thumb, goes to
@@ -253,8 +253,12 @@ Two separate settings (record 0001, "Translation, from the first screen";
   person must notice, such as track power going off or an emergency stop,
   are announced to screen readers as well as shown. An optional module can
   speak alerts aloud; screens never speak by themselves.
-- **Motion is short and optional:** none at all for anyone whose device asks
-  for reduced motion.
+- **Motion is short and optional:** none at all for anyone who asks for
+  reduced motion, in their own setting or, by default, on their device.
+- **Beyond the standard,** each person can change the font, spacing, text
+  size and number help, a new account starts with an optional walk-through
+  of their settings, and a game controller works every screen
+  (`UI-39` to `UI-42`).
 
 ## 7. The words the screens use
 
