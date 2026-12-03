@@ -260,8 +260,10 @@ way.
   one place is the same thing.
 - **UI-28.** The dispatcher's diagram shows each train where it is, by number
   and direction, and can be zoomed, moved and searched to jump to a switch,
-  a signal or a train. Picking a train on the diagram, the train sheet or the
-  radio log picks it out in all three. An overview shows every area as a
+  a signal or a train. Where track runs off the edge of an area's diagram,
+  the diagram says where it goes, and tapping that opens the next area.
+  Picking a train on the diagram, the train sheet or the radio log picks it
+  out in all three. An overview shows every area as a
   small diagram with its occupancy and trouble shown by more than color;
   tapping one opens that area. It doubles as each desk's map of where it
   is, and can open as a display across several screens. Where a camera
@@ -298,9 +300,9 @@ way.
   can be narrowed by route, direction and kind, and a large timetable is
   shown a route or subdivision at a time, as real employee timetables are.
 - **UI-36.** Every switch, signal and sensor has a record: its address and
-  hardware, and for a switch its motor and feedback, for a signal its heads,
-  the way it faces and what it protects, for a sensor what it detects and
-  where it is wired. In layout setup, tapping one on the track plan opens it;
+  hardware, and for a switch its motor, feedback and normal position, for a
+  signal its heads, the way it faces and what it protects, for a sensor what
+  it detects and where it is wired. In layout setup, tapping one on the track plan opens it;
   on the dispatcher's diagram, tapping a switch or signal sets it, sent at
   once in the Friendly look and, apart from setting a signal to stop, with
   that look's send step in the Realistic one, such as a CTC machine's Code
@@ -352,3 +354,15 @@ way.
   ([requirements](../REQUIREMENTS.md) section 17). Switch
   devices and voice control work too, because every control can be reached
   from the keyboard and answers to the words it shows.
+- **UI-43.** On the dispatcher's diagram and a local panel, a whole route can
+  be lined by tapping the track where it starts and then where it ends:
+  Dispatch-R works out the switches between, and HW-18 applies to every one.
+  Where more than one way joins them, Dispatch-R lines the most direct one
+  that is free; another can be had by naming a track to go through.
+  A yard's own panel also offers one key for each yard track, which lines
+  the ladder to that track. A route is lined whole or not at all: when it cannot
+  be lined, nothing moves and the person is told what is in the way.
+- **UI-44.** Whoever holds an area, or may work every area, can in one step
+  set every signal in it to stop and put every switch back to normal, as at
+  the end of a session. HW-18 still applies to each switch, and any switch or
+  signal left as it was is named.

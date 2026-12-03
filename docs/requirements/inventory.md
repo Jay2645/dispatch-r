@@ -438,3 +438,5 @@ way.
   of all of it, wherever its profile keeps it, in one step, to keep somewhere
   else. Photos and documents kept in other places stay there and are not part
   of it.
+- **INV-58.** A locomotive's record offers, with one tap each, to drive it on
+  a throttle and to program its decoder, where those are switched on.
