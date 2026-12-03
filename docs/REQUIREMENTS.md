@@ -76,7 +76,10 @@ design and every change is measured against this file.
   [Node-RED](https://nodered.org/) for automation is one case; a photo library
   for photos is another. The same goes for crates: if a published crate
   already does most of what is wanted, Dispatch-R adopts it, and if need be
-  adds a helper crate of its own on top for the rest.
+  adds a helper crate of its own on top for the rest. Dependencies are
+  audited for safety and security, and an unpatched security flaw found in
+  one is mitigated as soon as possible, even if that means replacing it with
+  our own code, for a while or for good.
 
 ## 2. Order of work
 
@@ -223,8 +226,8 @@ design and every change is measured against this file.
   forward positive and reverse negative, so a change of direction while it is
   still moving shows it easing through zero before it picks up speed the other
   way, never jumping from forward to reverse.
-- **UI-5.** A cab view would be nice to have: someone remote, in another city
-  or just hidden away somewhere, sees only the camera feed from the locomotive
+- **UI-5.** The throttle has a cab view: someone remote, in another city or
+  just hidden away somewhere, sees only the camera feed from the locomotive
   and their controls. It is part of the throttle screen, so one screen is
   enough to drive: in the Realistic look the feed is the cab's windshield, in
   the Friendly look a picture beside the controls. A locomotive with no camera
@@ -335,14 +338,14 @@ design and every change is measured against this file.
   always stays switched on.
 - **UI-22.** Every screen, in both looks, meets the [Web Content Accessibility
   Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (WCAG) 2.2
-  at level AA: it works with a screen reader, a keyboard alone, enlarged text
-  and reduced motion, and its text has enough
-  contrast. The Realistic look is held to the same bar as the Friendly one.
-  An automated screen check enforces as much of this as a program can judge,
-  on every change. Every look also has a high-contrast setting, chosen in
-  the person's menu or followed from the device, and works with the
-  device's forced colors. Nothing depends on telling colors apart: signal
-  aspects, track occupancy and status lamps also differ by word, letter,
+  at level AA: it works with a screen reader, a keyboard alone, assistive
+  devices such as controllers, enlarged text and reduced motion, and
+  its text has enough contrast. The Realistic look is held to the same bar
+  as the Friendly one. An automated screen check enforces as much of this as
+  a program can judge, on every change. Every look also has a high-contrast
+  setting, chosen in the person's menu or followed from the device, and works
+  with the device's forced colors. Nothing depends on telling colors apart:
+  signal aspects, track occupancy and status lamps also differ by word, letter,
   shape or position, and the checks run every screen through simulated
   red-green and blue-yellow color blindness. An animation always plays to its
   end before the thing it animates goes away, as a bad-order tag stays until
@@ -356,9 +359,11 @@ design and every change is measured against this file.
   is the exception and offers every value. The quick bad order (INV-4)
   offers the roads and types already owned first, and typing whatever is
   known stays possible for equipment not yet recorded.
-- **UI-24.** Using Dispatch-R is fun. Small details, such as the pull cords
-  for the bell and whistle overhead in a steam locomotive's cab, are part of
-  the design, and none is taken out unless something requires it.
+- **UI-24.** Using Dispatch-R is fun. Every screen has playful touches,
+  such as the pull cords for the bell and whistle overhead in a steam
+  locomotive's cab, that make it feel tactile and enjoyable. The Friendly
+  look is the plainer, standardized version, for those who prefer it. No
+  touch is taken out of the Realistic look unless something requires it.
 - **UI-25.** One throttle can hold several locomotives and switch between
   them with one tap. Each keeps the speed, direction and functions it was
   given, and the throttle always shows which of them are moving. These are
@@ -1211,8 +1216,10 @@ design and every change is measured against this file.
 
 - **PROJ-2.** The repository is mirrored to Tangled: whenever the main branch
   on GitHub changes, the same main branch is pushed to Tangled, unchanged.
-- **PROJ-3.** The README says plainly that the project is made with heavy
-  help from AI coding tools, and points to the contribution rules.
+- **PROJ-3.** The README says plainly that the project is co-written with
+  the help of LLMs and why, that a person stays in the loop so that nothing
+  committed is fully vibe-coded, and points to the contribution rules and the
+  AI policy.
 - **PROJ-5. Nothing personal is committed.** Anything committed is scrubbed of
   personal details, and no committed file refers to the owner by name. Anyone
   should be able to fork the project and work with it. Three things identify
@@ -1467,7 +1474,8 @@ change any of them, but nobody reopens one without asking.
 **Where Dispatch-R parts ways with JMRI**
 
 Someone coming from JMRI will expect these, so the documents say plainly what
-they lose (JMRI-7). Each can be revisited if the owner asks.
+they lose (JMRI-7). Each can be revisited if the owner asks, and once
+plugins can be loaded, anyone may build one that fills one of these gaps.
 
 - JMRI's Logix and LogixNG rules, and its Jython scripts, do not run in
   Dispatch-R. They stay in the folder untouched and still run in JMRI. So
