@@ -182,7 +182,8 @@ earlier if wanted.
   goes.** It waits in intake, the shop's stage for things received and not yet
   sorted out, until you place it.
 - **The shop has stages as well as faults:** intake, needs programming, needs
-  a test run.
+  a test run. Routine care (cleaning wheels, servicing a locomotive) can be
+  kept as well, with what is due listed there.
 - **Photos:** ask for every photo of a locomotive or car. The pictures live in
   a photo library that already does that job well,
   [Immich](https://immich.app/) first. Dispatch-R shows them with the item's
@@ -198,13 +199,15 @@ earlier if wanted.
 - **Any list can be a table** with the columns you choose, saved as your own
   views, with charts and counts by any field. Repeated label codes, road
   numbers and decoder addresses are flagged, and a layout or club that sets
-  standards (couplers, wheels, weight) sees what still falls short.
+  standards (couplers, wheels, weight) sees what still falls short. Car cards
+  for operating sessions print straight from the collection.
 - **Packing for a show shows what you can run:** the weight so far and the
   room left in each carry case, which trains you can make up from what is
   packed, and what has not been out in a while. A group of cars can have a
   target size on the wish list ("autoracks: 25").
 - **Nothing is lost by accident:** every move is kept as history, and a
-  deleted record waits in a trash until you empty it. Spare parts are counted
+  deleted record waits in a trash until you empty it, and a copy of everything
+  can be taken away to keep elsewhere in one step. Spare parts are counted
   too, and prices are kept in your layout's own currency, as you paid them.
 - **Search knows other names:** "Santa Fe" finds ATSF, and you can add your
   own aliases. Every search works the same way.

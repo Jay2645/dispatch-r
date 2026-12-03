@@ -646,7 +646,8 @@ design and every change is measured against this file.
   and the screens show them as that tree: a place can be added at any level,
   inside any other place or at the top, and moving a place moves everything
   inside it. A place can carry a note on its conditions, such as an unheated
-  shed.
+  shed or a liner that may harm paint over time, and can be marked as hard to
+  get to (behind the layout, in the attic), which a pick list shows.
 - **INV-24.** Things that are not rolling stock, such as piggyback trailers,
   shipping containers (as models), loads, structures, signals and other
   accessories, can be inventoried like anything else: given a label code, a
@@ -682,21 +683,22 @@ design and every change is measured against this file.
   switch on groups of fields as they need them: purchase and sale (where,
   when, price, condition when bought, the condition of the model, who owns it
   where a collection is shared, previous owners, original box kept, special
-  run or limited edition and the series it belongs to (a club's car of the
-  year), what it is worth now, for sale, sold, when and for how much); the
-  prototype (builder, class, wheel arrangement, era, paint scheme, AAR car
-  type, capacity, load limit, light weight, reweigh date, special markings,
-  and a name for a car that carries one, such as a sleeper) apart from the
-  model; equipment (couplers, wheels, a resistor axle for detection, weight
-  (with its removable load and without it), lighting, sound, paint (painted
-  and lettered, painted but not lettered, or undecorated, where road and
-  number can stay empty), weathering, kit or ready to run, build status, the
-  work done and still to do, when a decoder was fitted, when it was last
-  inspected); how it must be stored (on its side, or upright on its wheels, as
-  for a crane or a car with a loose load); and operation (home road, foreign
-  or interchange, minimum curve radius, how many cars it can haul, service
-  class, consist, position and direction in it). They can add fields of their
-  own, and link a record to outside catalogs and pages.
+  run or limited edition, its number in the run and the series it belongs to
+  (a club's car of the year), what it is worth now, for sale, sold, when and
+  for how much); the prototype (builder, class, wheel arrangement, era, paint
+  scheme, AAR car type, capacity, load limit, light weight, reweigh date,
+  special markings, and a name for a car that carries one, such as a sleeper)
+  apart from the model; equipment (couplers, wheels, a resistor axle for
+  detection, weight (with its removable load and without it), lighting, sound,
+  paint (painted and lettered, painted but not lettered, or undecorated, where
+  road and number can stay empty), weathering, kit or ready to run, build
+  status, the work done (with what was used, such as paint, decals and detail
+  parts, and where each came from) and still to do, when a decoder was fitted,
+  when it was last inspected); how it must be stored (on its side, or upright
+  on its wheels, as for a crane or a car with a loose load); and operation
+  (home road, foreign or interchange, minimum curve radius, how many cars it
+  can haul, service class, consist, position and direction in it). They can
+  add fields of their own, and link a record to outside catalogs and pages.
 - **INV-27.** "Do I already own this?" answers fast on a phone, offline, at a
   show or a shop, by road and number or by maker and catalog number, and
   the same check warns about duplicates when recording. A read-only copy of
@@ -866,7 +868,9 @@ design and every change is measured against this file.
   ([0001](architecture/0001-architecture-outline.md), section 4). A list of
   the latest moves updates as they happen.
 - **INV-47.** Parts and supplies are kept by quantity: couplers, wheelsets,
-  decoders, weights, track and the like, each with a count and a place.
+  decoders, weights, track and the like, each with a count, a place, and the
+  sizes that tell like parts apart (a wheelset's axle length, a coupler's
+  shank length).
 - **INV-48.** A deleted record is kept where it can be restored from, until
   the person empties it. While it waits there, its JMRI entries, roster file
   included, are kept as they were but left out of JMRI's files. Restoring it
@@ -898,6 +902,31 @@ design and every change is measured against this file.
   entry to its repair history. In a folder that keeps bad orders as tracks
   named for their reason (INV-40), marking one repaired always takes the item
   off that track in what JMRI sees.
+- **INV-54.** Routine care can be kept for any item as a list of tasks (clean
+  the wheels, check the couplers, tune and lubricate the trucks, service a
+  locomotive), each with the date it was last done, ticked off from the item's
+  record or the shop. A task can repeat after a set time or, for a locomotive,
+  a set running time, and what is due is listed with the shop's other work
+  (INV-38). A locomotive's running time is the one JMRI keeps in its roster
+  entry, where it has one: time run under JMRI and under Dispatch-R both add
+  to it, and it can be corrected by hand. A place can carry a repeating task
+  too, such as renewing the drying packets in a tub. With no tasks set up,
+  nothing is ever due.
+- **INV-55.** Documents can be kept with a record, such as a model's or a
+  decoder's instruction sheet or a parts diagram: stored in Dispatch-R's own
+  part of the layout's folder, or linked from elsewhere, and opened from the
+  record.
+- **INV-56.** For layouts that run car-card operations, car cards can be
+  printed from the collection, in the card sizes the person uses. A car card
+  shows what identifies the car at a glance, since printed reporting marks are
+  hard to read at small scales: road and number, type, color and markings, and
+  a photo where one is linked (INV-16). Its back can carry the car's repair
+  history and the date each care task was last done (INV-52, INV-54), so card
+  and record stay together.
+- **INV-57.** Someone allowed to see everything a layout keeps can take a copy
+  of all of it, wherever its profile keeps it, in one step, to keep somewhere
+  else. Photos and documents kept in other places stay there and are not part
+  of it.
 
 ## 8. Running trains and hardware
 
