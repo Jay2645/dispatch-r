@@ -21,7 +21,7 @@ from .steps import find_settings
 
 READING_SIZES = ("320", "390", "1280")  # two phones and a desktop: a desktop squeezes text too
 # What the sweep looks for on each view: the layout checks, and the other ways text is squeezed, cut off or covered.
-SWEEP_CHECKS = LAYOUT_CHECKS | {"narrow", "truncate", "part-over-text", "decoration-over-text"}
+SWEEP_CHECKS = LAYOUT_CHECKS | {"truncate", "part-over-text", "decoration-over-text"}
 OPENERS_CLICKED = 6  # openers clicked on each view; each costs a page load and a scan
 STORED = "(keys) => Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)]))"
 

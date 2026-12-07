@@ -23,7 +23,7 @@ It then repeats the layout at 200% zoom and with WCAG text spacing applied,
 and with each setting and each switched-off module.
 The reading settings (text size, font and spacing, found from the page's own `data-setting`
 controls) are tried in every combination, on every view at 320, 390 and 1280 pixels (these widths are
-its own, whatever `--widths` or `--quick` say), in light, in each look. The layout checks, `narrow`,
+its own, whatever `--widths` or `--quick` say), in light, in each look. The layout checks,
 `truncate`, `part-over-text` and `decoration-over-text` run with nothing set and again with each
 combination, and only a problem that is new under a combination is reported, as `reading-settings`,
 with the check in brackets before its text. The same problem on several views, opened states or
@@ -255,7 +255,7 @@ criterion the check covers.
 | `filter-default` | a filter (`data-filter`) that does not start at All or empty, without `data-default-reason` | (project rule) |
 | `broken-word` | one word whose letters land on two lines (not hyphenated, not `data-break-ok`) | 1.4.4, 1.4.10 |
 | `narrow` | text squeezed into a column so narrow that it reads one or two words per line: its lines average under 8 characters and its box holds under 12, or under 70% of what a full-width line holds at these settings, whichever is less (two words on two lines are allowed when the box holds at least 8 characters, or at least 70% of a full-width line if that is fewer) | 1.4.4, 1.4.10, 1.4.12 |
-| `reading-settings` | a layout problem (the layout checks, `narrow`, `truncate`, `part-over-text` and `decoration-over-text`) that appears on a phone or desktop only once the text size, font or spacing is changed in the page's own settings, at every combination of them, and, at the largest, with each opener clicked; shown as `[check] text`, with the first combination that found it | 1.4.4, 1.4.10, 1.4.12 (UI-39, the reading settings) |
+| `reading-settings` | a layout problem (the layout checks, `truncate`, `part-over-text` and `decoration-over-text`) that appears on a phone or desktop only once the text size, font or spacing is changed in the page's own settings, at every combination of them, and, at the largest, with each opener clicked; shown as `[check] text`, with the first combination that found it | 1.4.4, 1.4.10, 1.4.12 (UI-39, the reading settings) |
 | `decoration-over-text` | a decoration (a pseudo-element with content, or an aria-hidden or `data-decoration` element) painted over text in the same card | 1.4.3 |
 | `slow` | on a slow phone (CPU 4 times slower, 412 wide): a view that takes over 300ms to settle, a task over 100ms or any frame over 33ms while a fling decays over 1.5s, or a tap on a button, link, tab, menu item or field that takes over 200ms to show (the emergency stop over 50ms); budgets are at the top of `screencheck/speed.py`; always run alone, after everything else, with one worker | 2.2.2 (project rule) |
 | `align-consistent` | buttons of one kind (same `data-component`, or same tag and classes) side by side in one container whose text is aligned differently: another `text-align` or items alignment, or the text starting more than 2px apart from the left of each | 3.2.4 (project rule) |

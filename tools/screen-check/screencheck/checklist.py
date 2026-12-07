@@ -82,7 +82,7 @@ CHECKS = {
     "filter-default": "a filter (`data-filter`) that does not start at All or empty, without `data-default-reason`",
     "broken-word": "one word whose letters land on two lines (not hyphenated, not `data-break-ok`)",
     "narrow": "text squeezed into a column so narrow that it reads one or two words per line: its lines average under 8 characters and its box holds under 12, or under 70% of what a full-width line holds at these settings, whichever is less (two words on two lines are allowed when the box holds at least 8 characters, or at least 70% of a full-width line if that is fewer)",
-    "reading-settings": "a layout problem (the layout checks, `narrow`, `truncate`, `part-over-text` and `decoration-over-text`) that appears on a phone or desktop only once the text size, font or spacing is changed in the page's own settings, at every combination of them, and, at the largest, with each opener clicked; shown as `[check] text`, with the first combination that found it",
+    "reading-settings": "a layout problem (the layout checks, `truncate`, `part-over-text` and `decoration-over-text`) that appears on a phone or desktop only once the text size, font or spacing is changed in the page's own settings, at every combination of them, and, at the largest, with each opener clicked; shown as `[check] text`, with the first combination that found it",
     "decoration-over-text": "a decoration (a pseudo-element with content, or an aria-hidden or `data-decoration` element) painted over text in the same card",
     "slow": "on a slow phone (CPU 4 times slower, 412 wide): a view that takes over 300ms to settle, a task over 100ms or any frame over 33ms while a fling decays over 1.5s, or a tap on a button, link, tab, menu item or field that takes over 200ms to show (the emergency stop over 50ms); budgets are at the top of `screencheck/speed.py`; always run alone, after everything else, with one worker",
     "align-consistent": "buttons of one kind (same `data-component`, or same tag and classes) side by side in one container whose text is aligned differently: another `text-align` or items alignment, or the text starting more than 2px apart from the left of each",
@@ -265,6 +265,7 @@ LAYOUT_CHECKS = {
     "broken-word",
     "text-outside-box",
     "field-hint",
+    "narrow",
 }
 # The rule sets axe-core runs. best-practice brings the landmark and heading rules.
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]

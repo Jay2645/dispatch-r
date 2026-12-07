@@ -42,6 +42,8 @@ INVISIBLE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title
 ALWAYS_SQUEEZED = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title>
 <style>body {margin: 0; font: 18px sans-serif} p {margin: 0; width: 60px}</style></head>
 <body><main><h1>T</h1>%s<p>alpha bravo charlie delta</p></main></body></html>"""
+# A column a tenth of the window wide: two words a line on a desktop, one word a line at 200% zoom.
+SQUEEZED_WHEN_ZOOMED = ALWAYS_SQUEEZED.replace("width: 60px", "width: 10vw") % ""
 CONTROL = '<button data-control="a" data-setting="dr-text=100">Standard</button><button data-control="b" data-setting="dr-text=300">Largest</button>'
 
 # Text that is squeezed on a desktop window only, at the largest size.
@@ -156,6 +158,12 @@ class Narrow(unittest.TestCase):
     def test_text_inside_a_container_that_is_not_drawn_is_not_reported(self):
         self.assertTrue(narrow_views(INVISIBLE % "1"))
         self.assertEqual(narrow_views(INVISIBLE % "0"), [])
+
+
+class OtherPasses(unittest.TestCase):
+    def test_text_squeezed_only_at_200_percent_zoom_is_reported_by_reflow(self):
+        found = fields_of(run_checks([("t.html", SQUEEZED_WHEN_ZOOMED)], "reflow"), "reflow")
+        self.assertTrue([f for f in found if f[-1].startswith("[narrow]")], found)
 
 
 class Combinations(unittest.TestCase):
