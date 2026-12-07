@@ -1,0 +1,248 @@
+---
+source: crates/layout-folder/tests/it/snapshots.rs
+expression: cars
+---
+StockList {
+    items: [
+        Car {
+            stock: Stock {
+                element: ElementId(
+                    9,
+                ),
+                road_name: Some(
+                    "ATSF",
+                ),
+                road_number: Some(
+                    "12345-7",
+                ),
+                id: "ATSF12345-7",
+                owner: Some(
+                    "Me",
+                ),
+                comment: Some(
+                    "Needs <b>new</b> trucks & paint",
+                ),
+                whereabouts: Track {
+                    location: "1",
+                    track: "1s1",
+                },
+                out_of_service: false,
+                planned_move: [],
+            },
+            car_type: Some(
+                "Boxcar",
+            ),
+            length: Some(
+                "40",
+            ),
+            color: Some(
+                "Red",
+            ),
+            weight: Some(
+                "4.5",
+            ),
+            weight_tons: Some(
+                "30",
+            ),
+            built: Some(
+                "6-1952",
+            ),
+            load: Some(
+                "Tools",
+            ),
+            kernel: Some(
+                "Pair",
+            ),
+            lead_kernel: Some(
+                "ATSF12345-7",
+            ),
+        },
+        Car {
+            stock: Stock {
+                element: ElementId(
+                    10,
+                ),
+                road_name: Some(
+                    "CN",
+                ),
+                road_number: Some(
+                    "55",
+                ),
+                id: "CN55",
+                owner: None,
+                comment: None,
+                whereabouts: Location {
+                    location: "1",
+                },
+                out_of_service: true,
+                planned_move: [],
+            },
+            car_type: Some(
+                "Boxcar",
+            ),
+            length: Some(
+                "40",
+            ),
+            color: None,
+            weight: None,
+            weight_tons: None,
+            built: None,
+            load: None,
+            kernel: None,
+            lead_kernel: None,
+        },
+        Car {
+            stock: Stock {
+                element: ElementId(
+                    11,
+                ),
+                road_name: Some(
+                    "CN",
+                ),
+                road_number: Some(
+                    "56",
+                ),
+                id: "CN56",
+                owner: None,
+                comment: None,
+                whereabouts: Unknown,
+                out_of_service: false,
+                planned_move: [],
+            },
+            car_type: Some(
+                "Boxcar",
+            ),
+            length: None,
+            color: None,
+            weight: None,
+            weight_tons: None,
+            built: None,
+            load: None,
+            kernel: None,
+            lead_kernel: None,
+        },
+        Car {
+            stock: Stock {
+                element: ElementId(
+                    12,
+                ),
+                road_name: Some(
+                    "CN",
+                ),
+                road_number: Some(
+                    "57",
+                ),
+                id: "CN57",
+                owner: None,
+                comment: None,
+                whereabouts: Nowhere,
+                out_of_service: false,
+                planned_move: [],
+            },
+            car_type: Some(
+                "Boxcar",
+            ),
+            length: None,
+            color: None,
+            weight: None,
+            weight_tons: None,
+            built: None,
+            load: None,
+            kernel: None,
+            lead_kernel: None,
+        },
+        Car {
+            stock: Stock {
+                element: ElementId(
+                    13,
+                ),
+                road_name: Some(
+                    "CN",
+                ),
+                road_number: Some(
+                    "58",
+                ),
+                id: "CN58",
+                owner: None,
+                comment: None,
+                whereabouts: Track {
+                    location: "2",
+                    track: "2s1",
+                },
+                out_of_service: false,
+                planned_move: [
+                    "train",
+                ],
+            },
+            car_type: Some(
+                "Boxcar",
+            ),
+            length: None,
+            color: None,
+            weight: None,
+            weight_tons: None,
+            built: None,
+            load: None,
+            kernel: None,
+            lead_kernel: None,
+        },
+        Car {
+            stock: Stock {
+                element: ElementId(
+                    14,
+                ),
+                road_name: Some(
+                    "CN",
+                ),
+                road_number: Some(
+                    "59",
+                ),
+                id: "CN59",
+                owner: None,
+                comment: None,
+                whereabouts: Track {
+                    location: "2",
+                    track: "2s2",
+                },
+                out_of_service: false,
+                planned_move: [
+                    "clone",
+                ],
+            },
+            car_type: Some(
+                "Boxcar",
+            ),
+            length: None,
+            color: None,
+            weight: None,
+            weight_tons: None,
+            built: None,
+            load: None,
+            kernel: None,
+            lead_kernel: None,
+        },
+    ],
+    stand_ins: [
+        StandIn {
+            element: ElementId(
+                15,
+            ),
+            road_name: Some(
+                "CN",
+            ),
+            road_number: Some(
+                "59-(Clone)0001",
+            ),
+            original_id: Some(
+                "CN59",
+            ),
+            whereabouts: Track {
+                location: "1",
+                track: "1s3",
+            },
+        },
+    ],
+    clashes: [],
+    problems: [],
+    index: Index(6 items),
+}

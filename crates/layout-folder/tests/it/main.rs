@@ -5,9 +5,13 @@
     reason = "a helper in a test that cannot continue fails the test by panicking, as a test does"
 )]
 
+mod cars;
 mod document;
+mod engines;
 mod error;
 mod folder;
+mod places;
 mod props;
+mod snapshots;
 mod splice;
 mod support;

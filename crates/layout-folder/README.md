@@ -1,6 +1,6 @@
 # layout-folder
 
-Keeps an XML file as a whole document, so that one value can be changed later and every other byte left as it was, and works out where a [JMRI](https://www.jmri.org/) layout folder keeps its Operations files and its roster.
+Reads what a [JMRI](https://www.jmri.org/) layout folder keeps about a collection: the places (locations and tracks), the cars and the locomotives Operations lists. Each file is kept as a whole document, so that one value can be changed later and every other byte left as it was.
 
 The crate does no I/O: the caller reads the files and hands over their bytes, and writes what
 the crate gives back. Its one change is `Document::set_attributes`, which takes a list of (element, name,
@@ -24,10 +24,18 @@ from.
   empty roster value reads as `preference:`.
 - `Document` keeps a file's original bytes, an index of its elements and the byte range of every
   attribute value. Unknown elements and attributes stay in it and can be listed.
+- Typed, read-only views over a document: `Places` (with the length unit and scale from
+  `Operations.xml`), `Cars` and `Engines`. A car or locomotive is keyed by its road name
+  and number joined, as JMRI does; when two entries come to the same key the first is kept and the clash is listed. Clones are stand-ins, never items.
+- A value that cannot be read does not stop its file. The entry is still listed, without that
+  value, and a `Problem` naming the element, the file, the attribute and the value is added to the
+  view's `problems`. Only a file that is not the kind it should be, or is not well-formed, is an
+  `Error`.
 
 ## Where it does not reach
 
-- It never writes a file: it returns the new bytes of a changed file.
+- It never writes a file.
+- The Operations `.bak`, backup and CSV copies are not read.
 
 ## Looking for an existing crate (Dispatch-R's rule before a new crate)
 
@@ -71,10 +79,12 @@ Searched crates.io on 2026-12-07 with these queries: `jmri`, `jmri roster`, `dec
 
 ## Tests
 
-`cargo test -p layout-folder`. The made-up file in `tests/it/support.rs` has a shape a layout
-folder's files have and nothing from a real folder. No test writes to the disk. The tests check
-that reading then serializing is byte-identical (also for generated documents), that malformed
-tags and text are refused, that changes made in one call alter exactly the bytes of those values
-(also for generated changes), every rule for finding the locations, and that
-`tests/splice_size.rs` changes all 13,000 elements of a file of the largest size the project aims
-at (ARCH-8) in one call within a stated time.
+`cargo test -p layout-folder`. The made-up files in `tests/it/support.rs` have the shapes the
+reference gives and nothing from a real folder. No test writes to the disk (the size tests read
+`/proc/self/status` for the peak memory). The tests check that reading then serializing is
+byte-identical (also for generated documents), that malformed tags and text are refused, that
+changes made in one call alter exactly the bytes of those values (also for generated changes),
+that every rule the views rely on holds, and that the views read the same as their snapshots.
+`tests/size.rs` reads a made-up layout of 13,000 cars, 5,000 locomotives and 400 locations
+(ARCH-8) within a stated time and memory budget, and `tests/splice_size.rs` changes all 13,000
+cars of a file in one call within a stated time.

@@ -31,3 +31,72 @@ pub const LOCATIONS: &str = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n\
   </locations>\r\n\
   <schedules />\r\n\
 </operations-config>\r\n";
+
+/// The lines every Operations file starts with.
+pub const OPS_HEAD: &str = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n\
+<?xml-stylesheet type=\"text/xsl\" href=\"../xml/XSLT/operations-cars.xsl\"?>\r\n\
+<!DOCTYPE operations-config SYSTEM \"../xml/DTD/operations-cars.dtd\">\r\n\
+<operations-config>\r\n  <!-- Written by JMRI version 5.2 on Mon Jan 01 00:00:00 UTC 2024 -->\r\n";
+
+/// An Operations file around `body`.
+pub fn ops(body: &str) -> String {
+    format!("{OPS_HEAD}{body}\r\n</operations-config>\r\n")
+}
+
+/// A cars file holding `cars` inside `<cars>`.
+pub fn cars_doc(cars: &str) -> Document {
+    doc(&ops(&format!("  <cars>\r\n{cars}\r\n  </cars>")))
+}
+
+/// An engines file holding `engines` inside `<engines>`.
+pub fn engines_doc(engines: &str) -> Document {
+    doc(&ops(&format!("  <engines>\r\n{engines}\r\n  </engines>")))
+}
+
+/// A locations file holding `locations` inside `<locations>`.
+pub fn locations_doc(locations: &str) -> Document {
+    doc(&ops(&format!(
+        "  <locations>\r\n{locations}\r\n  </locations>"
+    )))
+}
+
+/// An Operations.xml with the given settings attributes.
+pub fn settings_doc(attributes: &str) -> Document {
+    doc(&ops(&format!(
+        "  <operations>\r\n    <settings {attributes}/>\r\n  </operations>"
+    )))
+}
+
+/// A cars file: a car with a place, one on no track, one with no place, a stored car out of
+/// service, a car on a train, a clone and its original.
+pub const CARS: &str = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n\
+<?xml-stylesheet type=\"text/xsl\" href=\"../xml/XSLT/operations-cars.xsl\"?>\r\n\
+<!DOCTYPE operations-config SYSTEM \"../xml/DTD/operations-cars.dtd\">\r\n\
+<operations-config>\r\n\
+  <!-- Written by JMRI version 5.2 on Mon Jan 01 00:00:00 UTC 2024 -->\r\n\
+  <roads><road name=\"ATSF\" /><road name=\"CN\" /></roads>\r\n\
+  <types><type name=\"Boxcar\" /></types>\r\n\
+  <lengths><length value=\"40\" /></lengths>\r\n\
+  <cars>\r\n\
+    <car id=\"ATSF12345-7\" roadName=\"ATSF\" roadNumber=\"12345-7\" type=\"Boxcar\" length=\"40\" color=\"Red\" weight=\"4.5\" weightTons=\"30\" built=\"6-1952\" owner=\"Me\" comment=\"Needs &lt;b&gt;new&lt;/b&gt; trucks &amp; paint\" load=\"Tools\" kernel=\"Pair\" leadKernel=\"ATSF12345-7\" locationId=\"1\" secLocationId=\"1s1\" />\r\n\
+    <car id=\"CN55\" roadName=\"CN\" roadNumber=\"55\" type=\"Boxcar\" length=\"40\" locationId=\"1\" outOfService=\"true\" />\r\n\
+    <car id=\"CN56\" roadName=\"CN\" roadNumber=\"56\" type=\"Boxcar\" locUnknown=\"true\" />\r\n\
+    <car id=\"CN57\" roadName=\"CN\" roadNumber=\"57\" type=\"Boxcar\" />\r\n\
+    <car id=\"CN58\" roadName=\"CN\" roadNumber=\"58\" type=\"Boxcar\" locationId=\"2\" secLocationId=\"2s1\" train=\"Local\" />\r\n\
+    <car id=\"CN59\" roadName=\"CN\" roadNumber=\"59\" type=\"Boxcar\" locationId=\"2\" secLocationId=\"2s2\" />\r\n\
+    <car id=\"CN59-(Clone)0001\" roadName=\"CN\" roadNumber=\"59-(Clone)0001\" clone=\"true\" locationId=\"1\" secLocationId=\"1s3\" />\r\n\
+  </cars>\r\n\
+</operations-config>\r\n";
+
+/// An engines file with two engines of one model and one with no model.
+pub const ENGINES: &str = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n\
+<?xml-stylesheet type=\"text/xsl\" href=\"../xml/XSLT/operations-engines.xsl\"?>\r\n\
+<!DOCTYPE operations-config SYSTEM \"../xml/DTD/operations-engines.dtd\">\r\n\
+<operations-config>\r\n\
+  <models><model name=\"GP38\" /></models>\r\n\
+  <engines>\r\n\
+    <engine id=\"UP100\" roadName=\"UP\" roadNumber=\"100\" model=\"GP38\" type=\"Diesel\" length=\"55\" hp=\"2000\" weightTons=\"120\" bUnit=\"false\" owner=\"Me\" locationId=\"2\" secLocationId=\"2s1\" />\r\n\
+    <engine id=\"UP101\" roadName=\"UP\" roadNumber=\"101\" model=\"GP38\" type=\"Diesel\" length=\"56\" hp=\"2000\" weightTons=\"121\" bUnit=\"false\" consist=\"Pair\" leadConsist=\"UP100\" />\r\n\
+    <engine id=\"BN7\" roadName=\"BN\" roadNumber=\"7\" model=\"\" type=\"Steam\" length=\"60\" hp=\"900\" weightTons=\"80\" bUnit=\"true\" />\r\n\
+  </engines>\r\n\
+</operations-config>\r\n";

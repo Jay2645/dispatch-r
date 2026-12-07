@@ -1,0 +1,117 @@
+---
+source: crates/layout-folder/tests/it/snapshots.rs
+expression: places
+---
+Places {
+    settings: Settings {
+        length_unit: Some(
+            Feet,
+        ),
+        scale: Some(
+            Ho,
+        ),
+        problems: [],
+    },
+    locations: [
+        Location {
+            element: ElementId(
+                2,
+            ),
+            id: "1",
+            name: Some(
+                "Shelf & Box Room",
+            ),
+            comment: Some(
+                "<html><b>Top</b> shelf &amp; more</html>",
+            ),
+            tracks: [
+                Track {
+                    element: ElementId(
+                        6,
+                    ),
+                    id: "1s1",
+                    name: Some(
+                        "Box A",
+                    ),
+                    kind: Some(
+                        Spur,
+                    ),
+                    length: Some(
+                        100,
+                    ),
+                },
+                Track {
+                    element: ElementId(
+                        9,
+                    ),
+                    id: "1s2",
+                    name: Some(
+                        "Old Siding",
+                    ),
+                    kind: Some(
+                        Spur,
+                    ),
+                    length: Some(
+                        10000,
+                    ),
+                },
+                Track {
+                    element: ElementId(
+                        10,
+                    ),
+                    id: "1s3",
+                    name: Some(
+                        "Roundhouse '3'",
+                    ),
+                    kind: Some(
+                        Yard,
+                    ),
+                    length: Some(
+                        5,
+                    ),
+                },
+            ],
+        },
+        Location {
+            element: ElementId(
+                12,
+            ),
+            id: "2",
+            name: Some(
+                "Staging",
+            ),
+            comment: None,
+            tracks: [
+                Track {
+                    element: ElementId(
+                        13,
+                    ),
+                    id: "2s1",
+                    name: Some(
+                        "Hidden",
+                    ),
+                    kind: Some(
+                        Staging,
+                    ),
+                    length: Some(
+                        0,
+                    ),
+                },
+                Track {
+                    element: ElementId(
+                        14,
+                    ),
+                    id: "2s2",
+                    name: Some(
+                        "Swap",
+                    ),
+                    kind: Some(
+                        Interchange,
+                    ),
+                    length: None,
+                },
+            ],
+        },
+    ],
+    problems: [],
+}

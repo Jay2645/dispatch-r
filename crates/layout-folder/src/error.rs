@@ -45,6 +45,42 @@ pub enum Error {
         /// What is wrong.
         reason: String,
     },
+    /// A file's root element is not the one its kind of file has.
+    WrongRoot {
+        /// The file.
+        file: String,
+        /// The root element the file should have.
+        expected: &'static str,
+        /// The root element it has.
+        found: String,
+    },
+    /// An element every file of this kind has is missing.
+    MissingElement {
+        /// The file.
+        file: String,
+        /// The element's name.
+        name: &'static str,
+    },
+    /// An attribute every element of this kind has is missing.
+    MissingAttribute {
+        /// The file.
+        file: String,
+        /// The element's name.
+        element: String,
+        /// The attribute's name.
+        attribute: &'static str,
+    },
+    /// An attribute holds something that is not the number or yes/no value it should be.
+    BadValue {
+        /// The file.
+        file: String,
+        /// The element's name.
+        element: String,
+        /// The attribute's name.
+        attribute: String,
+        /// The value as written.
+        value: String,
+    },
     /// A change names an element that is not in the document.
     NoSuchElement,
     /// A new attribute's name is not one XML can carry.
@@ -91,6 +127,26 @@ impl fmt::Display for Error {
                 let at = offset.map_or_else(String::new, |offset| format!(" at byte {offset}"));
                 write!(f, "{file} is not well-formed XML{at}: {reason}")
             }
+            Self::WrongRoot {
+                file,
+                expected,
+                found,
+            } => write!(f, "{file} has root <{found}>, expected <{expected}>"),
+            Self::MissingElement { file, name } => write!(f, "{file} has no <{name}> element"),
+            Self::MissingAttribute {
+                file,
+                element,
+                attribute,
+            } => write!(f, "{file}: a <{element}> has no {attribute} attribute"),
+            Self::BadValue {
+                file,
+                element,
+                attribute,
+                value,
+            } => write!(
+                f,
+                "{file}: <{element}> {attribute} is \"{value}\", which is not a valid value"
+            ),
             Self::NoSuchElement => {
                 write!(f, "the change names an element that is not in the document")
             }
