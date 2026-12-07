@@ -71,7 +71,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: pip install -r tools/requirements-dev.txt
       # The hooks in .pre-commit-config.yaml, the same ones that run before a
-      # commit: formatting, ruff over all the Python, shellcheck, large files,
+      # commit: formatting, spelling, ruff over all the Python, shellcheck, large files,
       # and the project's own checks and their tests. The review gate's hooks
       # are skipped, because review records are kept on the author's machine.
       - name: Pre-commit hooks on every file
@@ -220,7 +220,7 @@ jobs:
       - run: '"$RUNNER_TEMP/actionlint"'
 
   # Smaller checks, each pinned: unused dependencies, every feature building,
-  # spelling, TOML formatting, and links to files inside the repository.
+  # TOML formatting, and links to files inside the repository.
   hygiene:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -234,7 +234,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
-          tool: cargo-machete@0.10.1,cargo-hack@0.6.46,typos-cli@1.52.2,taplo-cli@0.10.0
+          tool: cargo-machete@0.10.1,cargo-hack@0.6.46,taplo-cli@0.10.0
           fallback: none
       # The URL and checksum are in the workflow's env.
       - name: Install lychee
@@ -262,8 +262,6 @@ jobs:
       # Modules must switch off cleanly: each feature on its own has to build.
       - name: Every feature builds alone
         run: cargo hack --each-feature --no-dev-deps check --workspace --locked
-      - name: Spelling
-        run: typos
       - name: TOML formatting
         run: taplo fmt --check
       # Only tracked Markdown is read: lychee does not skip what .gitignore

@@ -32,6 +32,18 @@ repos:
       - id: shellcheck
         files: ^scripts/.*\.sh$
 
+  # The spelling check (settings in _typos.toml), so a word it rejects is
+  # fixed before the change is pushed.
+  - repo: https://github.com/crate-ci/typos
+    rev: 276087d9a4f06398b3e04825487805e2d7375888 # frozen: v1.52.2
+    hooks:
+      - id: typos
+        # The whole tree, as `typos` reads it when run on its own, and report
+        # only; the hook's own default would rewrite the files it is given.
+        args: []
+        pass_filenames: false
+        always_run: true
+
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # frozen: v0.17.6
     hooks:
