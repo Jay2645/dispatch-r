@@ -8,15 +8,16 @@
    confirms them first.** How a folder uses JMRI's locations and tracks
    (storage, the shop, the layout itself) and where it carries label codes
    (nowhere, after the road number, or in the comment field) are settings of
-   the layout, with a default for the whole layout and exceptions place by
-   place. Dispatch-R proposes them from what it finds and the person
-   confirms them before anything is read that way.
+   the layout, with a default for the whole layout and exceptions for any
+   location, track or place that differs. Dispatch-R proposes them
+   from what it finds and the person confirms them before anything is read
+   that way.
 2. **Places are one tree, and JMRI's locations and tracks stay as they
-   are within it.** Each JMRI location and track is a place, at whatever
-   depth the person puts it. Places JMRI has no level for (a room above a
-   location, a tote between a location and its boxes, a box in a tub) live
-   in Dispatch-R's extras. Where JMRI and Dispatch-R disagree about where an
-   item is, JMRI's track wins.
+   are within it.** Each JMRI location and track of the storage or layout
+   role is a place, at whatever depth the person puts it. Places JMRI has
+   no level for (a room above a location, a tote between a location and its
+   boxes, a box in a tub) live in Dispatch-R's extras. Where JMRI and
+   Dispatch-R disagree about where an item is, JMRI's track wins.
 3. **The shop is shop state, not a place.** In a folder that keeps bad-order
    reasons and work stages as tracks of a shop location, each such track is
    read as a fault or a stage, never as where the item is, and is written
@@ -60,7 +61,7 @@ proposal already filled in, costs the person a minute.
 ### How it works
 
 - **Each JMRI location has a role:** layout (where trains run: operations
-  owns it), storage (its tracks are places), or shop (its tracks are faults
+  owns it), storage (where things are kept), or shop (its tracks are faults
   and stages). A location can hold tracks of another role; then the role is
   set track by track.
 - **Dispatch-R proposes the roles** from names and use (a track named for
@@ -95,12 +96,12 @@ proposal already filled in, costs the person a minute.
 - **What JMRI is told:** an item in a place that is not a JMRI track is
   written on the nearest JMRI track above it, so JMRI's own lists still show
   it in the right box or on the right shelf; with no JMRI track above it, it
-  has no place in JMRI.
-- **A move made in JMRI wins.** Where JMRI's place for an item differs from
-  what Dispatch-R last read or wrote for it, the item is where JMRI says, and
-  the change is shown to the person. Otherwise the place Dispatch-R
-  remembers stands, including a place with no JMRI track and the place of an
-  item on a shop track.
+  has no location or track in JMRI.
+- **A move made in JMRI wins.** Where JMRI's location or track for an item
+  differs from what Dispatch-R last read or wrote for it, the item is where
+  JMRI says, and the change is shown to the person. Otherwise the place
+  Dispatch-R remembers stands, including a place with no JMRI track and the
+  place of an item on a shop track.
 - **An item that is part of a planned move in JMRI** (on a train, with a
   destination or schedule, in a kernel or consist, or with a clone, as the
   reference description lists) is moved only after the person is told what
@@ -130,9 +131,9 @@ proposal already filled in, costs the person a minute.
 - Where an item has more than one fault, or a fault and a stage, JMRI's shop
   track shows the one the person picks; the rest are in the extras.
 - Out of service, read from a car or a locomotive, means it is not in use:
-  stored in a storage place, following the shop track in a shop place, out
-  of use where it stands on the layout. It is never read as a bad order by
-  itself.
+  stored where the role is storage, following the shop track where the
+  role is shop, out of use where it stands on the layout. It is never read
+  as a bad order by itself.
 - A bad order that puts an item out of service (INV-38) also marks it out of
   service in JMRI, so the train builder leaves it alone; a "runs, but needs a
   tweak" bad order does not. Marking it repaired (INV-53) undoes only what
@@ -236,13 +237,13 @@ proposal already filled in, costs the person a minute.
 ## What the read-only screen shows
 
 The first inventory screen opens a folder Dispatch-R has never written. It
-shows JMRI's two levels of places with their roles, items keyed by JMRI's
-road and number, label codes where the confirmed setting says they are, the
-still-to-label list where codes are used, faults and stages from the shop
-tracks, and the next code (one past the highest in use, 0003). It accepts
-no requests, so its role and code settings are given when it is installed:
-the install step prints Dispatch-R's proposal for the folder, and the
-installer confirms or changes it. Until they do, the screen shows JMRI's
+shows JMRI's two levels, locations and tracks, with their roles, items keyed
+by JMRI's road and number, label codes where the confirmed setting says they
+are, the still-to-label list where codes are used, faults and stages from
+the shop tracks, and the next code (one past the highest in use, 0003). It
+accepts no requests, so its role and code settings are given when it is
+installed: the install step prints Dispatch-R's proposal for the folder, and
+the installer confirms or changes it. Until they do, the screen shows JMRI's
 locations, tracks and road numbers as they are, with no roles or codes
 applied. The first time Dispatch-R writes the folder, the confirmed settings
 move into its extras.
