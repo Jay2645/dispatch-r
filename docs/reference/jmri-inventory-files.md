@@ -119,7 +119,7 @@ A `car` has:
   model), `weightTons`, `built` (free text, usually a year, sometimes a
   month and year), `owner`, `comment` (free text).
 - Where it is: `locationId` and `secLocationId`, the ids of its location
-  and track. A car that is nowhere has neither; `locUnknown="true"` marks
+  and track. A car at no location has neither; `locUnknown="true"` marks
   one whose location is not known. A car may also have a `locationId` with no
   `secLocationId`: it is at that location on no track. JMRI writes that for
   cars on a train between stops and leaves it so after a train is reset
