@@ -189,15 +189,18 @@ The screens' requirements, UI-1 onward, are in
   switch track power, change the roster, take other locomotives, see the
   collection, log bad orders or use the radio unless whoever invited the
   guest gives it that permission. Someone allowed to invite can let a guest
-  drive with a short code, good until a time set when it is given: the guest
-  types the code into Dispatch-R and gets one throttle, with the locomotives
-  they are handed.
+  drive with a short code, good until a time set when it is given, and on the
+  local network only unless whoever gives it says otherwise: the guest types
+  the code into Dispatch-R and gets one throttle, with the locomotives they
+  are handed.
 - **ACC-11.** The office lists the people of the layout, each with a role
   (such as dispatcher, engineer or shop crew) and the permissions it gives,
   which can also be changed one by one, and shows whether each has joined.
-  Someone allowed to invite people invites a person with a role, and they
-  choose their own password when they join. An invite can be taken back before
-  it is used, and a person can be removed.
+  Someone allowed to invite people invites a person with a role: the invite is
+  a link or code shown on screen, handed over any way, and where the install
+  has been set up to send e-mail it can also be e-mailed. They choose their
+  own password when they join. An invite can be taken back before it is used,
+  and a person can be removed.
 
 ## 7. Inventory and the shop
 
@@ -687,10 +690,10 @@ change any of them, but nobody reopens one without asking.
 **Security**
 
 - Secrets belong to the install, not to the layout: passwords, sign-in
-  sessions, the one-time setup code, and the keys for Home Assistant, MQTT and
-  AT Protocol are kept outside the layout's folder. They are never copied by a
-  check-out, never carried along with the folder, and never handed to JMRI
-  with it.
+  sessions, the one-time setup code, and the keys for Home Assistant, MQTT,
+  AT Protocol and any mail server are kept outside the layout's folder. They
+  are never copied by a check-out, never carried along with the folder, and
+  never handed to JMRI with it.
 - Wherever the layout's folder is one someone uses, the read-only inventory
   screen is given it read-only by whatever serves the folder to the program (a
   read-only mount, file permissions or the file share), so that "cannot change

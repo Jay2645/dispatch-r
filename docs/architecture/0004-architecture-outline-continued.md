@@ -89,7 +89,8 @@ which entry points will accept it.**
 - **An invite says where it may be used,** as a token does. Unless the person
   who made it says otherwise, it works only at the entry point it was first
   used at, so a guest invited on the local network is not also let in from the
-  internet.
+  internet. A guest's short code works on the local network only unless the
+  person who made it says otherwise (ACC-10).
 - A session made at **the computer's own screen** is good there only.
 
 ### API tokens for programs
