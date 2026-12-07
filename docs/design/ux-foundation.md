@@ -303,6 +303,30 @@ translation files.
 | **Throttle** | The control that drives one or more locomotives or consists | The same |
 | **Emergency stop** | Sets the speed of every train to zero | |
 
+### Help text
+
+What the help key says about a control, in the tour and in "What's this?":
+
+- **Say what it is, or what pressing it does.** A thing gets a definition,
+  as a glossary would: "Where the dispatcher sits." A control that acts on
+  the layout, a train or a record starts with its verb: "Turns track power
+  on or off for the whole layout." The entry for a control that only opens
+  help, a mode or a view never says it turns it on or off, opens it or
+  shows it: "Help for a single control."
+- **One plain sentence,** two at most, of no more than 25 words.
+- **No steps, no pointing at the screen,** no lists after a colon, no dashes.
+- **Stop when it is said:** no tail that sells the feature ("so you can"),
+  describes the reader ("when you want"), pairs two ideas ("where ... and
+  who") or adds a second clause, and no short order at the end. A "so"
+  joins two halves only in a warning: "Dispatch-R can't reach your command
+  station, so nothing you do here will move a train until it's connected."
+- **Things don't talk.** A form, screen, board or signal never says, shows,
+  tells, knows, wants or decides. Write around it every time; the screen
+  check lets through a signal showing a quoted aspect only so that a
+  rulebook name is not flagged.
+
+The screen check holds every entry to these rules where it can (`help-text`).
+
 ## 8. How a screen is designed
 
 - **Start from the real job.** Before a job's Realistic look is designed, find
