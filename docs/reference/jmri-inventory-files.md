@@ -1,7 +1,7 @@
 # JMRI's inventory files
 
 What a [JMRI](https://www.jmri.org/) layout folder keeps about the collection,
-in the files Dispatch-R reads for its inventory: the places, the cars, the
+in the files Dispatch-R reads for its inventory: the locations, the cars, the
 Operations list of locomotives, and the roster. It is drawn from real layout
 folders written by JMRI 5.x and from JMRI's help pages on
 [Operations](https://www.jmri.org/help/en/package/jmri/jmrit/operations/Operations.shtml)
@@ -14,31 +14,32 @@ describes what the files hold, not how JMRI's program is built.
 A layout folder (JMRI calls it a profile, usually named with `.jmri` at the
 end, though a copy may be renamed) is recognized by what is inside it: a
 `profile/profile.properties` file, or in older profiles a `profile.properties`
-at the top of the folder with no `profile/` folder (which holds no location
+at the top of the folder with no `profile/` folder (which holds no folder
 settings, so the defaults below apply). The Operations files and, by default,
-the roster sit in the profile's *user files* location, which is usually the
-same folder but need not be:
+the roster sit in the profile's *user-files folder*, which is usually the
+profile folder but need not be:
 
 - `profile/`: the profile's shared settings (`profile/profile.properties`),
   and one folder per computer that has opened it, named by an ID JMRI gives
   that computer, each with its own `profile.properties`. These are Java
   properties files (colons, backslashes and other characters are escaped),
   so they are read with a standard properties parser.
-- The user-files location is the key `jmri-implementation.user-files`. The
+- The key `jmri-implementation.user-files` sets the user-files folder. The
   shared value is read first, and a missing shared value counts as
   `profile:`. A computer's own value is used instead only when the shared
   value does not start with `profile:`. With neither set, it is the profile
   folder. A computer with no folder of its own there, or whose folder has no
   `profile.properties`, uses the shared value.
-- The roster's location is the key `jmri-jmrit-roster.directory`, in the
-  shared settings only. When it is not set, it is the user-files location.
-- A location value is a path, or a prefix followed by a path: `profile:`
-  (the profile folder), `preference:` (the user-files location),
+- The key `jmri-jmrit-roster.directory` sets the roster folder, and only
+  the shared settings are read for it. When it is not set, it is the
+  user-files folder.
+- A folder setting is a path, or a prefix followed by a path: `profile:`
+  (the profile folder), `preference:` (the user-files folder),
   `settings:`, `home:` and `program:` (JMRI's settings folder, the user's
   home folder and JMRI's own install). These are read from the files, never
-  assumed: a folder may keep its user files in a different place on each
+  assumed: a profile may keep its user files in a different folder on each
   computer.
-- `operations/`, under the user-files location: the Operations files. Each is
+- `operations/`, in the user-files folder: the Operations files. Each is
   an XML document whose root is `operations-config`. JMRI keeps the previous
   version beside each one with `.bak` added (a writer keeps the same
   convention), may keep dated copies under
@@ -48,7 +49,7 @@ same folder but need not be:
   `operations/buildstatus/`. Only the XML files are the record; the rest are
   copies or by-products.
 - `roster.xml`, the roster's index, and `roster/`, one XML file per
-  locomotive, under the roster's location.
+  locomotive, in the roster folder.
 
 The Operations files carry an XML declaration, a stylesheet line and a
 document type line before the root, and a comment naming the JMRI version that
@@ -61,17 +62,17 @@ file is written back. JMRI keeps the previous version of `roster.xml` and of
 each roster file beside it with `.bak` added, as for the Operations files, and
 a writer keeps the same convention.
 
-## Places: `operations/OperationsLocationRoster.xml`
+## Locations and tracks: `operations/OperationsLocationRoster.xml`
 
-Under `locations`, one `location` per place, and inside it one `track` per
-place within it. JMRI has only these two levels; a folder that keeps
+Under `locations`, one `location` element per location, and inside it one
+`track` element per track. JMRI has only these two levels; a folder that keeps
 storage in JMRI uses a location for a room, a shelf unit or a "storage"
 heading, and its tracks for the boxes, drawers or shelves.
 
 - `location`: `id` (a short number, unique in the file), `name`, `comment`
   (free text; JMRI may store simple HTML formatting in it), and operating
   settings (`ops`, `dir`, `switchList` and others) that inventory does not
-  use. A `types` child lists the car and locomotive types the place accepts
+  use. A `types` child lists the car and locomotive types the location accepts
   (`carType`, `locoType`, each with a `name`).
 - `track`: `id` (the location's id, the letter `s`, then a number, such as
   `12s3`), `name`, `trackType` (`Spur`, `Yard`, `Interchange` or `Staging`,
@@ -118,8 +119,8 @@ A `car` has:
   model), `weightTons`, `built` (free text, usually a year, sometimes a
   month and year), `owner`, `comment` (free text).
 - Where it is: `locationId` and `secLocationId`, the ids of its location
-  and track. A car with no place has neither; `locUnknown="true"` marks one
-  whose place is not known. A car may also have a `locationId` with no
+  and track. A car that is nowhere has neither; `locUnknown="true"` marks
+  one whose location is not known. A car may also have a `locationId` with no
   `secLocationId`: it is at that location on no track. JMRI writes that for
   cars on a train between stops and leaves it so after a train is reset
   partway, and a stored track id that is not one of that location's tracks
@@ -151,10 +152,10 @@ Its road number is the original's, then a hyphen, `(Clone)` and a number
 of at least four digits, and kernel members are cloned the same way. The clone
 stands where the car really is and carries the train; the original has
 already been moved to where it is going. When the train is reset, JMRI
-puts the original back at the clone's place and deletes the clone. So a
+puts the original back where the clone is and deletes the clone. So a
 reader never lists a clone as an item, finds its original by road and the
-number before the clone suffix, and shows the original at the clone's
-place. Engines are cloned the same way.
+number before the clone suffix, and shows the original where the clone
+is. Engines are cloned the same way.
 
 ## Locomotives in Operations: `operations/OperationsEngineRoster.xml`
 
