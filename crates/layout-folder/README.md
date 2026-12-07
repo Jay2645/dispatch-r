@@ -48,7 +48,8 @@ Searched crates.io on 2026-12-07 with these queries: `jmri`, `jmri roster`, `dec
   allocates nothing, and its tokens carry the byte span of every name and every attribute value
   with the quote marks left out, which is exactly what a change at one value needs; it also
   refuses the malformed tags the crate's tests list. The index is built from its tokens, with a
-  stack to match closing tags, a check for repeated attributes and a check for one root.
+  stack to match closing tags, a check for repeated attributes and a check that there is a root
+  element; `xmlparser` itself refuses a second root element and text outside the root.
   `quick-xml` 0.42 is used only for `escape::unescape`, which resolves the predefined and
   numeric references in a value: its `attributes()` gives no positions, so it could not tell
   where a value is.

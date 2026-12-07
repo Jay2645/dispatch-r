@@ -94,11 +94,12 @@ impl Document {
     ///
     /// The text has to be UTF-8 and xmlparser has to read it as an XML document: it checks
     /// names, attributes and their quotes, comments, processing instructions, references and
-    /// the structure around the root element. On top of that, an attribute may not be given
-    /// twice in one tag, every closing tag has to name the element it closes, and there has to
-    /// be exactly one root element. It is not a validator: nothing is checked against the
-    /// document type, whose declarations are not interpreted, so an entity defined there is
-    /// reported only when an attribute that uses it is read.
+    /// the structure around the root element, including that there is no second root and no
+    /// text outside it. On top of that, an attribute may not be given twice in one tag, every
+    /// closing tag has to name the element it closes, and there has to be a root element. It is
+    /// not a validator: nothing is checked against the document type, whose declarations are not
+    /// interpreted, so an entity defined there is reported only when an attribute that uses it is
+    /// read.
     ///
     /// # Errors
     /// Returns an error if the bytes are not UTF-8 or the text fails those checks.
@@ -347,16 +348,27 @@ fn is_xml_char(c: char) -> bool {
     matches!(c, '\t' | '\n' | '\r' | '\u{20}'..='\u{d7ff}' | '\u{e000}'..='\u{fffd}' | '\u{10000}'..)
 }
 
-/// Whether `name` can be written as an attribute name.
+/// Whether `name` can be written as an attribute name: xmlparser reads it back unchanged from a
+/// tag that holds only that attribute, so a file written with it can be read again. A name
+/// with an empty prefix (`:x`) is refused too, as XML namespaces require.
 fn is_name(name: &str) -> bool {
-    let starts_well = name
-        .chars()
-        .next()
-        .is_some_and(|c| c.is_alphabetic() || c == '_' || c == ':');
-    starts_well
-        && name
-            .chars()
-            .all(|c| c.is_alphanumeric() || matches!(c, '_' | ':' | '-' | '.'))
+    if name.starts_with(':') {
+        return false;
+    }
+    let tag = format!("<a {name}=\"\"/>");
+    let mut tokens = Tokenizer::from(tag.as_str());
+    let Some(Ok(Token::ElementStart { .. })) = tokens.next() else {
+        return false;
+    };
+    let Some(Ok(Token::Attribute { prefix, local, .. })) = tokens.next() else {
+        return false;
+    };
+    let read = if prefix.is_empty() {
+        local.as_str().to_owned()
+    } else {
+        format!("{}:{}", prefix.as_str(), local.as_str())
+    };
+    read == name
 }
 
 /// Escapes `value` for an attribute written with `quote`. Line breaks and tabs become
@@ -427,10 +439,7 @@ impl Scanner<'_> {
             .ok_or((None, "a tag's part comes before the tag".to_string()))
     }
 
-    fn start(&mut self, span: xmlparser::StrSpan<'_>) -> Result<(), ScanError> {
-        if self.open.is_empty() && !self.elements.is_empty() {
-            return Err((Some(span.start()), "a second root element".into()));
-        }
+    fn start(&mut self, span: xmlparser::StrSpan<'_>) {
         let parent = self.open.last().copied();
         let index = self.elements.len();
         let id = ElementId {
@@ -449,7 +458,6 @@ impl Scanner<'_> {
             attrs: Vec::new(),
             content: span.end()..span.end(),
         });
-        Ok(())
     }
 
     fn attribute(
@@ -532,14 +540,14 @@ impl Scanner<'_> {
 
     fn token(&mut self, token: Token<'_>) -> Result<(), ScanError> {
         match token {
-            Token::ElementStart { span, .. } => self.start(span),
+            Token::ElementStart { span, .. } => {
+                self.start(span);
+                Ok(())
+            }
             Token::Attribute {
                 local, value, span, ..
             } => self.attribute(local.end(), value, span.start()),
             Token::ElementEnd { end, span } => self.end(end, span),
-            Token::Text { text } if self.open.is_empty() && !text.as_str().trim().is_empty() => {
-                Err((Some(text.start()), "text outside the root element".into()))
-            }
             _ => Ok(()),
         }
     }

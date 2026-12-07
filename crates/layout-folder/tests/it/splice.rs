@@ -246,3 +246,27 @@ fn a_file_that_starts_with_a_byte_order_mark_is_changed_in_exactly_the_value() {
     let new = document.set_attributes(&[(root, "y", "2")]).expect("set");
     assert_eq!(new, text.replace("'two'", "'2'").into_bytes());
 }
+
+#[test]
+fn an_attribute_name_may_start_with_an_underscore_and_hold_dashes_dots_and_a_prefix() {
+    let document = doc("<a xmlns:p=\"urn:x\" x=\"1\"/>");
+    for name in ["_x", "x-y.z_1", "p:y"] {
+        let bytes = document
+            .set_attributes(&[(document.root(), name, "v")])
+            .expect("a name XML can carry");
+        let expected = format!("<a xmlns:p=\"urn:x\" x=\"1\" {name}=\"v\"/>");
+        assert_eq!(String::from_utf8(bytes).expect("UTF-8"), expected);
+    }
+}
+
+#[test]
+fn an_attribute_name_xml_cannot_read_back_is_refused() {
+    let document = doc("<a x=\"1\"/>");
+    for name in [":x", "a:", "a:b:c", "p:-x", "p:1x"] {
+        let refused = document.set_attributes(&[(document.root(), name, "v")]);
+        assert!(
+            matches!(refused, Err(layout_folder::Error::BadAttributeName { .. })),
+            "{name} is not a name a file can be read back with"
+        );
+    }
+}

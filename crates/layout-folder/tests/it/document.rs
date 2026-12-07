@@ -227,3 +227,54 @@ fn a_less_than_sign_inside_an_attribute_value_is_not_well_formed() {
         "{result:?}"
     );
 }
+
+#[test]
+fn a_document_gives_the_name_errors_use_for_its_file() {
+    let document = Document::parse("locations.xml", b"<a/>".to_vec()).expect("well-formed");
+    assert_eq!(document.name(), "locations.xml");
+}
+
+#[test]
+fn an_element_id_shows_its_place_in_document_order_only() {
+    let document = doc("<a><b/><c/></a>");
+    let root = document.root();
+    let children = document.children(root);
+    assert_eq!(format!("{root:?}"), "ElementId(0)");
+    assert_eq!(format!("{:?}", children[0]), "ElementId(1)");
+    assert_eq!(format!("{:?}", children[1]), "ElementId(2)");
+}
+
+#[test]
+fn a_closing_tag_with_a_prefix_has_to_name_the_element_it_closes() {
+    assert!(parse("<p:a x=\"1\"><p:b/></p:a>").is_ok());
+    for text in ["<p:a></a>", "<p:a></q:a>", "<a></p:a>", "<p:a></p:b>"] {
+        let result = parse(text);
+        assert!(
+            matches!(&result, Err(Error::Malformed { .. })),
+            "{text:?} gave {result:?}"
+        );
+    }
+}
+
+#[test]
+fn text_before_or_after_the_root_element_is_refused_and_blank_space_is_not() {
+    for text in ["<a/>stray", "stray<a/>", "<a/>\nstray\n"] {
+        let result = parse(text);
+        assert!(
+            matches!(&result, Err(Error::Malformed { .. })),
+            "{text:?} gave {result:?}"
+        );
+    }
+    assert!(parse("\n <a/> \r\n\t").is_ok());
+}
+
+#[test]
+fn a_problem_names_the_byte_it_was_found_at_counting_bytes_not_characters() {
+    // The tokenizer reports the invalid attribute at line 2, column 3 (characters, from 1). Line 1
+    // is "<a>", a letter of two bytes and a line feed: 6 bytes. So the problem is at byte 6 + 2.
+    let result = parse("<a>\u{e9}\n<b x=1/>\n</a>");
+    assert!(
+        matches!(&result, Err(Error::Malformed { offset: Some(8), reason, .. }) if reason.contains("2:3")),
+        "{result:?}"
+    );
+}

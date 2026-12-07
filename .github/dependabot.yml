@@ -29,6 +29,11 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # proptest 1.12 and later need a newer Rust than the oldest one the
+    # workspace supports (rust-version in Cargo.toml).
+    ignore:
+      - dependency-name: proptest
+        versions: [">=1.12"]
 
   - package-ecosystem: pre-commit
     directory: /
