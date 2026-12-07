@@ -53,6 +53,7 @@ DENIED = (
     "echo hi; git push --no-verify origin main",
     "git status | git commit --no-verify",
     "SKIP=review-gate-commit git commit -m x",
+    "SKIP=check-change-size git commit -m x",
     "env SKIP=review-gate-push git push",
     "git -c core.hooksPath=/dev/null commit -m x",
     "git config core.hooksPath /tmp/hooks",

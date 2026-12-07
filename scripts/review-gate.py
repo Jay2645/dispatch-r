@@ -31,7 +31,8 @@ difference (a reverted line, whitespace, a file mode) needs a new review.
 
 A second Claude Code hook, the guard, refuses a tool call that would switch
 those hooks off: `--no-verify` or `-n` on a commit or push; `SKIP=` naming a
-gate hook; a GIT_CONFIG_* or PRE_COMMIT_ALLOW_NO_CONFIG setting, or a
+gate hook or the change-size check (only the owner lets a bigger change
+through); a GIT_CONFIG_* or PRE_COMMIT_ALLOW_NO_CONFIG setting, or a
 `git -c core.hooksPath`, on a commit or push; `pre-commit uninstall`; any
 change to core.hooksPath; and writing to git's hooks folder, .git/config or
 the review records, by a shell command or by Write, Edit or NotebookEdit.
@@ -426,6 +427,8 @@ def refusal(words, writes):
         return "writes to git's hooks or the review records"
     if any(word.startswith("SKIP=") and "review-gate" in word for word in words):
         return "skips the review gate's hooks"
+    if any(word.startswith("SKIP=") and "check-change-size" in word for word in words):
+        return "skips the change-size check, which only the owner may waive"
     command = command_words(words)
     if command[:2] == ["pre-commit", "uninstall"]:
         return "removes git's hooks"

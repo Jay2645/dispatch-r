@@ -59,6 +59,7 @@ cargo test --workspace
 cargo build -p dispatchrr-core --target wasm32-unknown-unknown
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 sh scripts/check-comments.sh
+sh scripts/check-change-size.sh origin/main
 sh scripts/check-plain-text.sh
 sh scripts/check-crate-lints.sh
 python3 scripts/check-comment-density.py
@@ -110,6 +111,14 @@ on its own from the repository root:
   or if a heading named beside a Markdown file's name does not exist.
 - Source lint: `npm ci --prefix tools/screen-check/lint` once; the screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
 - The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli) and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up; Alfa runs `node` from the path).
+- Change size: `sh scripts/check-change-size.sh` fails when what is staged
+  is over 400 changed lines, tests included (lock files are not counted);
+  `sh scripts/check-change-size.sh origin/main` measures a branch the way
+  its pull request is measured (name the branch below it instead, for a
+  stacked one). Only the owner can let a bigger change through: commit it
+  with `check-change-size` added to `SKIP` (for example
+  `SKIP=check-change-size,review-gate-commit,review-gate-push git commit`
+  without agents), and give its pull request the "large change" label.
 - Large and stray files: the commit hooks refuse a file over 100 KB (the few
   allowed ones are listed in `.pre-commit-config.yaml`) and backup files
   (`*.bak`, `*.orig` and the like); `.gitignore` keeps caches out.
@@ -498,9 +507,10 @@ used to check files we write in JMRI's formats.
      your own fork of it. If that is not you, do not commit it, and say so
      where they will see it.
 5. **Commit** with an imperative summary line and a short body saying why.
-   Keep each change small and about one thing, as a rule under about 400
-   changed lines; a change much larger than its purpose needs is a warning
-   sign, and is split or trimmed before it goes in. Everyone who has their name
+   Keep each change small and about one thing: at most 400 changed lines,
+   tests included, and one pull request per change. A change much larger than
+   its purpose needs is a warning sign, and is split or trimmed before it goes
+   in. Everyone who has their name
    on the commit is responsible for that code. Just because an LLM authored a
    commit does not mean that the human who prompted the LLM is excused from
    knowing what the commit does; the human must be able to fully explain each
