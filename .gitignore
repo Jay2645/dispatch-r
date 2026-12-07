@@ -47,3 +47,5 @@ __pycache__/
 # designer's computer and never committed; docs/design/ux-foundation.md and
 # the requirements carry what gets built.
 /docs/design/mockups/
+# The diff that `cargo mutants --in-diff` reads (CONTRIBUTING.md).
+/changes.diff

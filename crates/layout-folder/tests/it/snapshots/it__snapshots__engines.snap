@@ -1,0 +1,126 @@
+---
+source: crates/layout-folder/tests/it/snapshots.rs
+expression: engines
+---
+StockList {
+    items: [
+        Engine {
+            stock: Stock {
+                element: ElementId(
+                    4,
+                ),
+                road_name: Some(
+                    "UP",
+                ),
+                road_number: Some(
+                    "100",
+                ),
+                id: "UP100",
+                owner: Some(
+                    "Me",
+                ),
+                comment: None,
+                whereabouts: Track {
+                    location: "2",
+                    track: "2s1",
+                },
+                out_of_service: false,
+                planned_move: [],
+            },
+            model: Some(
+                "GP38",
+            ),
+            engine_type: Some(
+                "Diesel",
+            ),
+            length: Some(
+                "56",
+            ),
+            hp: Some(
+                "2000",
+            ),
+            weight_tons: Some(
+                "121",
+            ),
+            b_unit: false,
+            consist: None,
+            lead_consist: None,
+        },
+        Engine {
+            stock: Stock {
+                element: ElementId(
+                    5,
+                ),
+                road_name: Some(
+                    "UP",
+                ),
+                road_number: Some(
+                    "101",
+                ),
+                id: "UP101",
+                owner: None,
+                comment: None,
+                whereabouts: Nowhere,
+                out_of_service: false,
+                planned_move: [],
+            },
+            model: Some(
+                "GP38",
+            ),
+            engine_type: Some(
+                "Diesel",
+            ),
+            length: Some(
+                "56",
+            ),
+            hp: Some(
+                "2000",
+            ),
+            weight_tons: Some(
+                "121",
+            ),
+            b_unit: false,
+            consist: Some(
+                "Pair",
+            ),
+            lead_consist: Some(
+                "UP100",
+            ),
+        },
+        Engine {
+            stock: Stock {
+                element: ElementId(
+                    6,
+                ),
+                road_name: Some(
+                    "BN",
+                ),
+                road_number: Some(
+                    "7",
+                ),
+                id: "BN7",
+                owner: None,
+                comment: None,
+                whereabouts: Nowhere,
+                out_of_service: false,
+                planned_move: [],
+            },
+            model: None,
+            engine_type: Some(
+                "Steam",
+            ),
+            length: Some(
+                "60",
+            ),
+            hp: None,
+            weight_tons: None,
+            b_unit: false,
+            consist: None,
+            lead_consist: None,
+        },
+    ],
+    stand_ins: [],
+    clashes: [],
+    problems: [],
+    index: Index(3 items),
+}

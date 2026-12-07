@@ -167,8 +167,11 @@ on its own from the repository root:
   a server or in git notes, after a change is committed; none of them can stop
   an agent from committing an unreviewed tree on its own machine, which is
   the one thing the gate is for.
-- On a pull request: `git diff origin/main... > changes.diff` then
-  `cargo mutants --in-diff changes.diff` mutates only the changed code.
+- Before a push, and on a pull request:
+  `git diff "$(git merge-base origin/main HEAD)" > changes.diff` (which takes
+  in staged and unstaged work, though not files git has never seen) then
+  `cargo mutants --in-diff changes.diff --cargo-arg=--locked --cap-lints=true`
+  mutates only the changed code, as the automatic checks do.
 - Nightly only: `cargo mutants --workspace` (needs
   [cargo-mutants](https://mutants.rs)) changes the code to see whether a test
   notices, `cargo llvm-cov --workspace --lcov --output-path lcov.info`

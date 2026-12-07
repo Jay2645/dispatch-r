@@ -122,7 +122,8 @@ jobs:
   # The workspace says in Cargo.toml (`rust-version`) which is the oldest Rust
   # it builds with. This job builds and tests with exactly that version, so the
   # promise cannot quietly go stale. When a change needs a newer Rust, raise
-  # `rust-version` in the same change.
+  # `rust-version` in the same change, and drop any Dependabot `ignore` in
+  # .github/dependabot.yml that exists only because of the older version.
   oldest-rust:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -261,7 +262,8 @@ jobs:
         run: cargo machete
       # Modules must switch off cleanly: each feature on its own has to build.
       - name: Every feature builds alone
-        run: cargo hack --each-feature --no-dev-deps check --workspace --locked
+        # No --locked here: --no-dev-deps rewrites Cargo.lock, which --locked forbids.
+        run: cargo hack --each-feature --no-dev-deps check --workspace
       - name: Spelling
         run: typos
       - name: TOML formatting
