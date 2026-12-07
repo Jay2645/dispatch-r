@@ -207,8 +207,35 @@ A `locomotive` has `id` (the roster name, unique in the roster),
 
 - `decoder`: `model` and `family` from JMRI's decoder library, `comment`,
   `maxFnNum`.
-- `locoaddress`: the DCC address, with whether it is a long address
-  (`dcclocoaddress`, `number`, `longaddress`) and the protocol.
+- `locoaddress`: the address, kept in more than one place. Its `number`
+  and `protocol` children are the address JMRI reads; the `dcclocoaddress`
+  element beside them (`number`, `longaddress`) is read only when there is
+  no `number` child. The `locomotive` element's `dccAddress` attribute is
+  read only when there is no `locoaddress`. A `number` that is not a whole
+  number, an empty one included, gives no address. A whole `number` whose
+  `protocol` is missing, empty or not one JMRI knows makes JMRI stop reading
+  the roster at that entry (the entries and groups after it are not read,
+  and a later save from that JMRI writes the shortened roster back); a reader takes such an entry as having no
+  address, and a writer never writes one. A writer that changes the address
+  sets every copy (`number`, `protocol`, `dcclocoaddress`'s `number` and
+  `longaddress`, and `dccAddress`), in both the index and the locomotive's
+  own file; it clears an address by leaving `number`, `protocol`,
+  `dcclocoaddress`'s `number` and `dccAddress` empty, as JMRI does (JMRI's
+  own schema does not allow that empty number, so a schema check flags
+  files JMRI itself writes).
+  - Among the protocols are `dcc_short`, `dcc_long`, `dcc`, `selectrix`,
+    `motorola`, `mfx`, `m4`, `openlcb`, `tmcc1`, `tmcc2` and `lgb`, and newer
+    JMRI versions may add more. `tmcc1` and `tmcc2` are known only to JMRI
+    5.16 and later (and the 5.15 test releases), so a writer writes one of
+    them only where the entry already has it. Only the three `dcc` forms are
+    DCC addresses. A protocol a reader does not know gives no usable address and
+    is never taken as DCC.
+  - `dcc_short` is a short address and `dcc_long` a long one. A plain `dcc`
+    does not settle it: different parts of JMRI take it as long or as short,
+    so a reader treats it as not said. The same holds for an entry with only `dccAddress`,
+    where JMRI decides from the command station it is connected to.
+  - In `dcclocoaddress`, `longaddress="yes"` means long; any other value,
+    or none, means short.
 - `functionlabels`: one `functionlabel` per named function, with its number,
   whether it latches (`lockable`) and its text.
 - `attributepairs`: key and value pairs (`keyvaluepair`, with `key` and
