@@ -69,6 +69,14 @@ repos:
         language: unsupported
         files: \.(rs|py|js|mjs)$
 
+      - id: check-change-size
+        name: a change small enough to review in one sitting
+        entry: sh scripts/check-change-size.sh
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
       - id: check-suppressions
         name: every noqa has a reason
         entry: sh scripts/check-suppressions.sh

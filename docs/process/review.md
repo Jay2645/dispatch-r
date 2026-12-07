@@ -199,9 +199,11 @@ the goal is.
   tests that repeat the code's steps instead of checking what it should do.
   Code that touches the emergency stop, sign-in and permission checks, and
   either exception to the no-unsafe rule gets the closest reading of all.
-- A change too big to review well (as a rule, over about 400 changed lines
-  or about more than one thing): ask for it to be split, unless the reason
-  it cannot be is given.
+- A change over 400 changed lines, tests included, as
+  `scripts/check-change-size.sh` counts them (with `--cached` and the base
+  given above, for a change staged on another), or about more than one
+  thing: it is split. Nobody but the owner can waive this, whatever the
+  request for review says.
 - A new setting, option or environment variable where an existing one
   could have been extended; a fallback that keeps old behavior of the
   project's own around.
