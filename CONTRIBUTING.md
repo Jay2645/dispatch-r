@@ -119,7 +119,7 @@ on its own from the repository root:
   finds unused dependencies, and `cargo hack --each-feature --no-dev-deps check --workspace`
   ([cargo-hack](https://github.com/taiki-e/cargo-hack)) builds each feature on its own, so a
   module can be switched off.
-- Words, TOML and links: `typos` ([typos](https://github.com/crate-ci/typos); American English; project words in `_typos.toml`),
+- Words, TOML and links: `pre-commit run typos --all-files` ([typos](https://github.com/crate-ci/typos), at the version the commit hooks pin; American English; project words in `_typos.toml`),
   `taplo fmt --check` ([Taplo](https://taplo.tamasfe.dev/)) for TOML formatting, and `git ls-files -z -- '*.md' | xargs -0 lychee --offline --no-progress`
   ([lychee](https://lychee.cli.rs/)) for links
   to files in the repository (the nightly run also follows links to other sites).
