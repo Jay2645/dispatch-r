@@ -369,8 +369,9 @@ way.
   the end of a session. HW-18 still applies to each switch, and any switch or
   signal left as it was is named.
 - **UI-45.** Every screen except a display has a help key in its top bar:
-  in the Realistic look the rule book or the employee timetable open at this
-  job's page, in the Friendly look a "?" button. It offers a tour of the
+  in the Realistic look a wayside phone box labeled "Help", whose handset
+  lifts off its hook when pressed, since a crew with a question calls the
+  dispatcher; in the Friendly look a "?" button. It offers a tour of the
   screen that picks out each kind of control in turn, with a few words on
   what it does and when to use it; a "What's this?" mode, in which the next
   control tapped is explained; and reading the help aloud. While help is
