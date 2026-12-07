@@ -1,6 +1,6 @@
 # layout-folder
 
-Keeps an XML file as a whole document, so that one value can be changed later and every other byte left as it was. It is made for the files a [JMRI](https://www.jmri.org/) layout folder keeps.
+Keeps an XML file as a whole document, so that one value can be changed later and every other byte left as it was, and works out where a [JMRI](https://www.jmri.org/) layout folder keeps its Operations files and its roster.
 
 The crate does no I/O: the caller reads the files and hands over their bytes, and writes what
 the crate gives back. Its one change is `Document::set_attributes`, which takes a list of (element, name,
@@ -11,6 +11,17 @@ from.
 
 ## What it gives you
 
+- `find_locations` takes the contents of the shared `profile/profile.properties`, of one
+  computer's own file when there is one, and whether the folder is an older profile (used only
+  when there are no shared settings), and says
+  where the folder keeps its user files (the Operations files) and its roster. Each location is a
+  `FolderLocation`: `Profile`, `Preference`, `Settings`, `Home`, `Program` or `Absolute` (Unix or
+  Windows style), with the path after the prefix as written. A prefix followed by a full path
+  (`home:/srv/x`, `profile:C:\x`) is that full path, `Absolute`, kept as the text written:
+  whether it is a full path on the system the caller runs on (`D:\x` is not one on Linux) is
+  for the caller to decide. A location outside the folder is returned, not refused: the caller
+  decides. Only a `profile:` or `preference:` path that climbs out with `..` is an error. An
+  empty roster value reads as `preference:`.
 - `Document` keeps a file's original bytes, an index of its elements and the byte range of every
   attribute value. Unknown elements and attributes stay in it and can be listed.
 
@@ -52,7 +63,11 @@ Searched crates.io on 2026-12-07 with these queries: `jmri`, `jmri roster`, `dec
   element; `xmlparser` itself refuses a second root element and text outside the root.
   `quick-xml` 0.42 is used only for `escape::unescape`, which resolves the predefined and
   numeric references in a value: its `attributes()` gives no positions, so it could not tell
-  where a value is.
+  where a value is. For the profile settings, `java-properties` 2.0.0 (MIT), because they are
+  Java properties files. It brings `encoding_rs` ((Apache-2.0 OR MIT) AND BSD-3-Clause),
+  `lazy_static` and `regex` (both MIT OR Apache-2.0), and what those use (`cfg-if`,
+  `aho-corasick`, `memchr`, `regex-automata`, `regex-syntax`); `cargo deny` passes with all of
+  them.
 
 ## Tests
 
@@ -60,5 +75,6 @@ Searched crates.io on 2026-12-07 with these queries: `jmri`, `jmri roster`, `dec
 folder's files have and nothing from a real folder. No test writes to the disk. The tests check
 that reading then serializing is byte-identical (also for generated documents), that malformed
 tags and text are refused, that changes made in one call alter exactly the bytes of those values
-(also for generated changes), and that `tests/splice_size.rs` changes all 13,000 elements of a
-file of the largest size the project aims at (ARCH-8) in one call within a stated time.
+(also for generated changes), every rule for finding the locations, and that
+`tests/splice_size.rs` changes all 13,000 elements of a file of the largest size the project aims
+at (ARCH-8) in one call within a stated time.

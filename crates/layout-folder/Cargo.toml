@@ -1,6 +1,6 @@
 [package]
 name = "layout-folder"
-description = "Keeps an XML file as a whole document, with the byte range of every attribute value, so that one value can be changed and every other byte kept."
+description = "Works out where a JMRI layout folder keeps its Operations files and its roster, and keeps XML files as whole documents so that one value can be changed and every other byte kept."
 version = "0.0.1"
 edition.workspace = true
 rust-version.workspace = true
@@ -11,6 +11,7 @@ keywords = ["jmri", "model-railroad", "xml"]
 categories = ["parser-implementations"]
 
 [dependencies]
+java-properties = "2.0.0"
 quick-xml = { version = "0.42.0", default-features = false }
 xmlparser = "0.13.6"
 

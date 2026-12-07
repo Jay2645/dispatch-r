@@ -7,6 +7,7 @@
 
 mod document;
 mod error;
+mod folder;
 mod props;
 mod splice;
 mod support;

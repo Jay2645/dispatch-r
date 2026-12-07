@@ -6,7 +6,7 @@
 //! changes and returns new bytes in which only those values differ. The crate does no I/O:
 //! whoever uses it reads and writes the files.
 //!
-//! # Example
+//! # Examples
 //!
 //! Change one value, keeping every other byte:
 //!
@@ -24,9 +24,28 @@
 //! # Ok(())
 //! # }
 //! ```
+//!
+//! Find where a folder keeps its files:
+//!
+//! ```
+//! use layout_folder::{FolderLocation, find_locations};
+//! use std::path::PathBuf;
+//!
+//! # fn main() -> Result<(), layout_folder::Error> {
+//! let shared = b"jmri-implementation.user-files=profile\\:layout-data\n";
+//! let found = find_locations(Some(shared), None, false)?;
+//! assert_eq!(found.user_files, FolderLocation::Profile(PathBuf::from("layout-data")));
+//! # Ok(())
+//! # }
+//! ```
 
 mod document;
 mod error;
+mod folder;
 
 pub use document::{Change, Document, ElementId, RawAttribute};
 pub use error::Error;
+pub use folder::{
+    CARS_FILE, ENGINES_FILE, FolderLocation, LOCATIONS_FILE, Locations, OPERATIONS_FOLDER,
+    ROSTER_FILES_FOLDER, ROSTER_INDEX_FILE, SETTINGS_FILE, find_locations,
+};

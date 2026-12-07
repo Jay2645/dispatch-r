@@ -7,6 +7,30 @@ use std::fmt;
 /// Each message names the file, the value or the key to fix.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
+    /// The folder has neither `profile/profile.properties` nor, without a `profile/` folder,
+    /// the top-level `profile.properties` of an older profile.
+    NotAProfile,
+    /// A location climbs out of the folder it is inside, with `..`.
+    LocationOutsideFolder {
+        /// The settings key.
+        key: String,
+        /// The value as stored, with its prefix.
+        value: String,
+    },
+    /// A location is not a form this crate understands.
+    LocationNotUnderstood {
+        /// The settings key.
+        key: String,
+        /// The value as stored.
+        value: String,
+    },
+    /// A properties file is not valid.
+    BadProperties {
+        /// Which settings file: the shared one or a computer's own.
+        file: String,
+        /// What is wrong.
+        reason: String,
+    },
     /// A file is not in UTF-8.
     NotUtf8 {
         /// The file.
@@ -43,6 +67,21 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::NotAProfile => write!(
+                f,
+                "this is not a JMRI profile: no profile/profile.properties or older top-level profile.properties"
+            ),
+            Self::LocationOutsideFolder { key, value } => write!(
+                f,
+                "{key} is \"{value}\", which climbs out of the folder it is inside"
+            ),
+            Self::LocationNotUnderstood { key, value } => write!(
+                f,
+                "{key} is \"{value}\", which is not a location this reader knows"
+            ),
+            Self::BadProperties { file, reason } => {
+                write!(f, "{file} is not a valid properties file: {reason}")
+            }
             Self::NotUtf8 { file } => write!(f, "{file} is not UTF-8"),
             Self::Malformed {
                 file,
