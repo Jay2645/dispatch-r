@@ -199,7 +199,7 @@ earlier if wanted.
   locomotives by steam or diesel and the real locomotive's builder.
 - **Each piece of rolling stock shows the rows you choose,** and one piece
   can have rows of its own, which can be added by default to every piece
-  recorded after it.
+  you record after it.
 - **A new car takes a minute to record:** its length is filled in from its
   type, and you can give it in scale feet or measure the model in inches or
   centimeters. Every scale works, and one collection can mix them.
