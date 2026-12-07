@@ -108,7 +108,7 @@ found=$(
         '^[[:space:]]*//[/!]?[[:space:]]*([Ss]tep [0-9]+[:.)]|(First|Now|Next|Then|Finally),? (we|let.?s) )'
 
     scan "tells the story of a change; that belongs in the commit message" \
-        '^[[:space:]]*//.*(^|[^A-Za-z])([Pp]reviously (this|it|we|the code|the function)|(was|were) (previously|formerly)|[Ww]as (refactored|rewritten)|[Rr]efactor(ed|ing)|[Ww]e now|[Oo]ld (implementation|code)|[Nn]ew implementation|[Rr]eviewers?|([Ii]n|[Dd]uring|[Pp]er|[Aa]fter|[Ff]rom) (the |a |code )?review)([^A-Za-z]|$)'
+        '^[[:space:]]*//.*(^|[^A-Za-z])([Pp]reviously (this|it|we|the code|the function)|(was|were) (previously|formerly)|[Ww]as (refactored|rewritten)|[Rr]efactor(ed|ing)|[Ww]e now|[Oo]ld (implementation|code)|[Nn]ew implementation|[Rr]eviewers?|(in|In|during|During|per|Per|after|After|from|From) (the |a |code )?review)([^A-Za-z]|$)'
 
     scan "commented-out code; delete it" \
         '^[[:space:]]*//[[:space:]]*(let[[:space:]]+(mut[[:space:]]+)?[A-Za-z_(][^=]*=.*;|fn[[:space:]]+[a-z_][A-Za-z0-9_]*[(<].*|pub(\([a-z]+\))?[[:space:]]+(fn|struct|enum|mod|use|const|static|trait|type)[[:space:]].*[;{]|use[[:space:]]+[a-z_][A-Za-z0-9_]*(::.*)?;|impl([[:space:]]|<).*\{|(struct|enum)[[:space:]]+[A-Z][A-Za-z0-9_]*.*[;{]|return([[:space:]]+[^[:space:]]+)?;|(if|for|while|match)[[:space:]].*[)a-z_0-9][[:space:]]\{|\}?[[:space:]]*else[[:space:]]*\{|[A-Za-z_][A-Za-z0-9_:.]*!?\(.*\)\??;|[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*[-+*/]?=[[:space:]][^=].*;|\})[[:space:]]*$'
