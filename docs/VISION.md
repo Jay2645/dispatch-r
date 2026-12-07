@@ -135,7 +135,7 @@ later.
 | Job | What you do there | The Realistic look |
 |---|---|---|
 | **The cab** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is a handheld throttle like the ones railroaders already use. It is a throttle, not a 3D train simulator. |
-| **Conductor** | Work the train: its paperwork, its switch list, reporting in | To be designed after looking at how real conductors work |
+| **Conductor** | Work the train: its paperwork, its switch list, reporting in | A conductor's switch list on a clipboard, and reports called in to the dispatcher |
 | **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. It is the model case for the realistic screens. A dispatcher can also hand someone a local panel for one place, as an interlocking tower would have. |
 | **Yardmaster** | Sort cars and make up trains | Yard lists and track boards |
 | **Superintendent** | Plan operations: routes, trains, timetables and schedules, and the trains that run themselves | The superintendent's timetables and bulletins |
