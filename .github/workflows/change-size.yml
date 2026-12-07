@@ -1,0 +1,30 @@
+name: Change size
+
+# A pull request is one change a person can review in one sitting. The owner
+# can let a bigger one through with the "large change" label; adding or
+# removing a label, or moving the pull request to another base branch, starts
+# a new run, so the result follows them.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  size:
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'large change') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: At most 400 changed lines
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: sh scripts/check-change-size.sh "origin/$BASE_REF"

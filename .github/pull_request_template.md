@@ -15,6 +15,6 @@ Each line points at the rule it checks.
 - [ ] Protected code (emergency stop, permission checks, `unsafe`) re-read: CONTRIBUTING.md, "Protected code".
 - [ ] Screens checked with `tools/screen-check`: CONTRIBUTING.md, "How a change gets in", step 1.
 - [ ] Any new setting, option or environment variable is named here, with why an existing one would not do: CODE_QUALITY.md, "Shape".
-- [ ] Small and about one thing, or says why not: CONTRIBUTING.md, "How a change gets in", step 5.
+- [ ] At most 400 changed lines (`sh scripts/check-change-size.sh origin/main`, or the branch below for a stacked one) and about one thing, unless the owner labeled it "large change": CONTRIBUTING.md, "How a change gets in", step 5.
 - [ ] Anything built here names the alternatives and argues why ours is better: CODE_QUALITY.md, "Shape", and CONTRIBUTING.md, "Lean on what already exists".
 - [ ] Nothing private: CONTRIBUTING.md, "Write for someone who has only this repository".
