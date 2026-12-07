@@ -87,8 +87,14 @@ way.
   enough to drive: in the Realistic look the feed is the cab's windshield, in
   the Friendly look a picture beside the controls. A locomotive with no camera
   simply has no picture there.
-- **UI-6.** The conductor is harder to make realistic. It is worth
-  investigating before it is designed.
+- **UI-6.** The conductor's job holds a train's switch list: each car to set
+  out or pick up and where, ticked off as the work is done, which records the
+  car's new place, with how much is left. Where a set-out would leave a track
+  holding more cars than it has room for, the list says so before the work
+  starts. The conductor reports the train's progress to the dispatcher (on
+  duty, leaving or arriving at a place, work done, tied up), and picks which
+  train to work from the trains running. On a phone with no connection, ticks
+  and reports wait and are sent when it is back in touch, as INV-49 says.
 - **UI-7.** Realistic screens follow North American practice first. There is a
   setting, or hook, so another region (British practice, for example) can be
   added later. A region can be delivered as a module, and the setting offers
@@ -287,8 +293,10 @@ way.
   into it (HW-18). Its track is held from the moment it is issued, and
   issuing or releasing one is never queued, held or carried out late: it is
   done at once or refused.
-- **UI-32.** The yardmaster's job shows what is on each yard track and makes
-  up and breaks down trains.
+- **UI-32.** The yardmaster's job shows what is on each yard track, how many
+  cars it holds and where they are bound, and makes up and breaks down
+  trains: each make-up or break-down lists the moves it takes and how full
+  the track will be afterwards, and ends with the train's switch list.
 - **UI-33.** A change that has been sent shows that it is on its way until
   the layout answers, as a CTC machine's Code lamp stays lit.
 - **UI-34.** Every train has a kind (such as passenger, freight, local or
@@ -298,7 +306,8 @@ way.
   train's run, a card for each train (kind, where from and to, days while
   the fast clock is on, engine, its work, whether it runs itself), the
   employee timetable with mileposts, and the railroad's named routes with
-  their lengths. The map and timetable
+  their lengths. A route lists its stops in order, with their mileposts, and
+  the trains that run on it, and can be changed there. The map and timetable
   can be narrowed by route, direction and kind, and a large timetable is
   shown a route or subdivision at a time, as real employee timetables are.
 - **UI-36.** Every switch, signal and sensor has a record: its address and

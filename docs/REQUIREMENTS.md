@@ -173,7 +173,9 @@ The screens' requirements, UI-1 onward, are in
   [AT Protocol](https://atproto.com/) account or an AI assistant, are theirs
   to choose.
 - **ACC-6.** Programs connect with classic API tokens: each can be revoked,
-  and each has its own set of permissions.
+  and each has its own set of permissions. The list of tokens shows what
+  each may do, who or which token made it, and when it was last used.
+  Revoking a token also revokes every token it made.
 - **ACC-7.** Worth having, if it works out: a way for the assistant interface
   ([MCP](https://modelcontextprotocol.io/)) to authorize API tokens, so that
   an AI agent can set up other connections by itself, such as connecting
@@ -186,7 +188,16 @@ The screens' requirements, UI-1 onward, are in
   and can stop them and make the emergency stop. It cannot connect hardware,
   switch track power, change the roster, take other locomotives, see the
   collection, log bad orders or use the radio unless whoever invited the
-  guest gives it that permission.
+  guest gives it that permission. Someone allowed to invite can let a guest
+  drive with a short code, good until a time set when it is given: the guest
+  types the code into Dispatch-R and gets one throttle, with the locomotives
+  they are handed.
+- **ACC-11.** The office lists the people of the layout, each with a role
+  (such as dispatcher, engineer or shop crew) and the permissions it gives,
+  which can also be changed one by one, and shows whether each has joined.
+  Someone allowed to invite people invites a person with a role, and they
+  choose their own password when they join. An invite can be taken back before
+  it is used, and a person can be removed.
 
 ## 7. Inventory and the shop
 
@@ -288,7 +299,9 @@ The inventory and shop requirements, INV-1 onward, are in
 - **HW-14.** A command station can be connected and disconnected from the
   top bar's status line by a person with the permission to manage
   connections. Connecting takes one tap and leaves track power as it was,
-  wherever the command station allows.
+  wherever the command station allows. Adding a connection starts from what
+  kind it is: Dispatch-R looks for the device on the computers it reaches,
+  so nobody has to know a port name.
   Disconnecting while Dispatch-R is driving any train asks first, then makes
   the emergency stop (HW-10) through every connection, this one included,
   and only then disconnects.
@@ -309,7 +322,9 @@ The inventory and shop requirements, INV-1 onward, are in
   are. When any connection or helper machine, a command station's included,
   is lost while Dispatch-R is driving any train, every screen says so and
   the emergency stop is made at once through every connection still
-  reached, and through the lost one as soon as it is back.
+  reached, and through the lost one as soon as it is back. The office lists
+  every computer on the layout, Dispatch-R's own included, what each runs,
+  its state and when it was last heard from.
 - **HW-18.** Dispatch-R interlocks the switches and signals it controls the
   way real railways do: a switch does not move under a train, in a locked
   route or inside a track warrant in force (other than for the crew holding
@@ -348,6 +363,10 @@ The inventory and shop requirements, INV-1 onward, are in
   choose one. Where the hardware cannot read a value back, as is usual on the
   main, the write is confirmed as for any decoder write
   ([0001](architecture/0001-architecture-outline.md) section 1).
+  A visiting locomotive's record names who it belongs to and asks whoever
+  programs it to check with them first; before any write that reaches its
+  decoder, on either track, that person confirms its owner said yes, and
+  the record keeps who confirmed it.
 - **HW-20.** A locomotive placed on the programming track can be identified
   where the command station can read back: Dispatch-R reads its address and
   its decoder's maker and version, then opens the record with that address,
