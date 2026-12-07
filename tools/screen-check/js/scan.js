@@ -53,6 +53,7 @@
       first ? this.filterDefaultProblems() : [],
       this.drawnTextClippedProblems(),
       this.brokenWordProblems(),
+      this.narrowProblems(),
       this.decorationOverTextProblems(),
       this.emptySpaceProblems(),
     );

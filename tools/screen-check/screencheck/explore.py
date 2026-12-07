@@ -25,6 +25,16 @@ MAX_TYPED_FIELDS = 4  # text fields typed in on each view
 TRAP_REPEATS = 2  # focus staying put for this many presses in a row is a trap
 
 
+def wait_until_still(page):
+    """Waits (up to a second) for animations and transitions to finish, so positions are final."""
+    page.wait_for_timeout(FRAME_MS)
+    for _ in range(SETTLE_TRIES):
+        if not js(page, "animating()"):
+            return
+        page.wait_for_timeout(CLICK_WAIT_MS)
+    page.wait_for_timeout(CLICK_WAIT_MS)
+
+
 class Explorer:
     """Clicks what can be clicked on one view and checks each opened state.
 
@@ -90,7 +100,7 @@ class Explorer:
             if not pos:
                 return page, False
             page.mouse.click(*pos)
-            self.wait_until_still(page)
+            wait_until_still(page)
         return page, True
 
     def fresh(self, page):
@@ -103,15 +113,6 @@ class Explorer:
                 return True
             page.wait_for_timeout(CLICK_WAIT_MS)
         return js(page, "snapshot()") != before
-
-    def wait_until_still(self, page):
-        """Waits (up to a second) for animations and transitions to finish, so positions are final."""
-        page.wait_for_timeout(FRAME_MS)
-        for _ in range(SETTLE_TRIES):
-            if not js(page, "animating()"):
-                return
-            page.wait_for_timeout(CLICK_WAIT_MS)
-        page.wait_for_timeout(CLICK_WAIT_MS)
 
     def out_of_time(self):
         """True once this view's click pass has used its time (said once, so the cut is not silent)."""
@@ -153,7 +154,7 @@ class Explorer:
             if self.full:
                 self.report.add(self.place, "dead-control", f"clicking {control} changed nothing")
             return False, page
-        self.wait_until_still(page)
+        wait_until_still(page)
         here = (*path, control)
         sig = js(page, "signature()")
         if page.url.split("#")[-1] != self.start_url.split("#")[-1]:

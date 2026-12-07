@@ -74,14 +74,24 @@ def root_cause(check, msg):
     return (check,) if check == "sideways" else (check, re.sub(r"\d+", "N", msg))
 
 
+def count_cause(causes, here, check, msg):
+    """Notes a problem under its cause: {cause: [first place, first text, how many times seen]}."""
+    found = causes.setdefault(root_cause(check, msg), [here, f"[{check}] {msg}", 0])
+    found[2] += 1
+
+
+def more_places(count):
+    """The words that say a problem was seen in `count` places, or nothing for one."""
+    return f" and {count - 1} more places" if count > 1 else ""
+
+
 def collect_causes(run, ctx, target, setup, views):
     """Problems found with Roboto on every view of a page, once per cause: {cause: [place, text, count]}."""
     place, font_css, scale = setup
     causes = {}
     for page, here in each_view(run, ctx, target, place, views):
         for check, msg in new_with_roboto(page, is_phone(place.size), font_css, scale):
-            found = causes.setdefault(root_cause(check, msg), [here, f"[{check}] {msg}", 0])
-            found[2] += 1
+            count_cause(causes, here, check, msg)
     return causes
 
 
@@ -99,5 +109,4 @@ def check_phone_font(run, target, views, look):
             causes = collect_causes(run, ctx, target, (start, font_css, scale), views)
         note = f" (Roboto, text at {scale * 100:.0f}%)"
         for here, msg, count in causes.values():
-            more = f" and {count - 1} more places" if count > 1 else ""
-            run.report.add(here, "phone-font", f"{msg}{note}{more}")
+            run.report.add(here, "phone-font", f"{msg}{note}{more_places(count)}")
