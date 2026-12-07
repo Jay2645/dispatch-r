@@ -6,7 +6,11 @@
 #   - banners and dividers;
 #   - a running commentary of steps ("Step 1:", "Now we ...");
 #   - a comment that tells the story of a change ("previously this", "we
-#     now");
+#     now", "after review");
+#   - "id" as a word in a comment: prose says ID, and the name in the code
+#     goes in backticks;
+#   - a one-line doc comment that only repeats the name of the item below
+#     it ("/// The name." over `pub name: String`);
 #   - code that has been commented out;
 #   - a to-do with nothing after it, whether or not it carries a name in
 #     brackets;
@@ -26,7 +30,11 @@
 # Why our own: clippy, ruff and ESLint check code, not what a comment says,
 # and none of them has a rule for banners, running commentary or change
 # stories. ruff's ERA001 and clippy find some commented-out code, but not in
-# the forms below.
+# the forms below. The "only repeats the name" check needs the code line
+# below the comment, which a prose linter such as Vale never sees. Vale could
+# carry the word rules (ID, the change-story phrases), but it would be one
+# more program every contributor installs for two short word lists that this
+# script, which already reads the comments, can check itself.
 #
 # The patterns are deliberately narrow, so a hit is nearly always real. If one
 # is not, reword the comment. The emoji check needs GNU grep with -P. Run it
@@ -100,7 +108,7 @@ found=$(
         '^[[:space:]]*//[/!]?[[:space:]]*([Ss]tep [0-9]+[:.)]|(First|Now|Next|Then|Finally),? (we|let.?s) )'
 
     scan "tells the story of a change; that belongs in the commit message" \
-        '^[[:space:]]*//.*(^|[^A-Za-z])([Pp]reviously (this|it|we|the code|the function)|(was|were) (previously|formerly)|[Ww]as (refactored|rewritten)|[Rr]efactor(ed|ing)|[Ww]e now|[Oo]ld (implementation|code)|[Nn]ew implementation)([^A-Za-z]|$)'
+        '^[[:space:]]*//.*(^|[^A-Za-z])([Pp]reviously (this|it|we|the code|the function)|(was|were) (previously|formerly)|[Ww]as (refactored|rewritten)|[Rr]efactor(ed|ing)|[Ww]e now|[Oo]ld (implementation|code)|[Nn]ew implementation|[Rr]eviewers?|([Ii]n|[Dd]uring|[Pp]er|[Aa]fter|[Ff]rom) (the |a |code )?review)([^A-Za-z]|$)'
 
     scan "commented-out code; delete it" \
         '^[[:space:]]*//[[:space:]]*(let[[:space:]]+(mut[[:space:]]+)?[A-Za-z_(][^=]*=.*;|fn[[:space:]]+[a-z_][A-Za-z0-9_]*[(<].*|pub(\([a-z]+\))?[[:space:]]+(fn|struct|enum|mod|use|const|static|trait|type)[[:space:]].*[;{]|use[[:space:]]+[a-z_][A-Za-z0-9_]*(::.*)?;|impl([[:space:]]|<).*\{|(struct|enum)[[:space:]]+[A-Z][A-Za-z0-9_]*.*[;{]|return([[:space:]]+[^[:space:]]+)?;|(if|for|while|match)[[:space:]].*[)a-z_0-9][[:space:]]\{|\}?[[:space:]]*else[[:space:]]*\{|[A-Za-z_][A-Za-z0-9_:.]*!?\(.*\)\??;|[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*[-+*/]?=[[:space:]][^=].*;|\})[[:space:]]*$'
@@ -117,6 +125,59 @@ found=$(
         esac
         LC_ALL=C.UTF-8 grep -nP -- "$comment" "$file" \
             | sed "s|^|$file:|; s|\$|   <- emoji or decorative symbol in a comment; use plain words|"
+    done
+
+    # "id" as a word in a comment's prose. Text in backticks and example code
+    # between ``` fences in doc comments are code, and are passed over.
+    for file in $files; do
+        [ -f "$file" ] || continue
+        awk -v file="$file" '
+            /^[[:space:]]*\/\/[\/!][[:space:]]*```/ { fenced = !fenced; next }
+            !/^[[:space:]]*\/\// { fenced = 0; next }
+            fenced { next }
+            {
+                prose = $0
+                sub(/^[[:space:]]*\/\/[\/!]?/, "", prose)
+                gsub(/`[^`]*`/, "", prose)
+                if (prose ~ /(^|[^A-Za-z0-9_])(id|ids|Id|Ids)([^A-Za-z0-9_]|$)/)
+                    printf "%s:%d:%s   <- write ID in prose, or the name in the code in backticks\n", file, NR, $0
+            }
+        ' "$file"
+    done
+
+    # A one-line doc comment whose words, apart from little words, are only
+    # the words of the name below it ("/// The name." over `pub name`).
+    for file in $files; do
+        [ -f "$file" ] || continue
+        awk -v file="$file" '
+            function words_of(text, list,    n, i, out) {
+                n = split(tolower(text), list, /[^a-z0-9]+/)
+                out = ""
+                for (i = 1; i <= n; i++) {
+                    if (list[i] !~ /^(|the|a|an|its|this|of|is|it|to)$/) out = out " " list[i]
+                }
+                return out
+            }
+            /^[[:space:]]*\/\/\/[^\/]/ { doc_lines++; doc = $0; doc_line = NR; next }
+            /^[[:space:]]*#\[/ { next }
+            {
+                if (doc_lines == 1 && match($0, /[A-Za-z_][A-Za-z0-9_]*[[:space:]]*[:(<={,;]/)) {
+                    line = $0
+                    sub(/^[[:space:]]*/, "", line)
+                    while (sub(/^(pub(\([a-z]+\))?|const|static|async|unsafe|fn|struct|enum|type|mod|trait)[[:space:]]+/, "", line)) { }
+                    split(line, parts, /[^A-Za-z0-9_]/)
+                    name = parts[1]
+                    gsub(/[A-Z]/, "_&", name)
+                    said = words_of(substr(doc, index(doc, "///") + 3))
+                    named = " " words_of(name) " "
+                    n = split(said, list, " ")
+                    restated = n > 0
+                    for (i = 1; i <= n; i++) if (index(named, " " list[i] " ") == 0) restated = 0
+                    if (restated) printf "%s:%d:%s   <- only repeats the name below it; say what the name does not\n", file, doc_line, doc
+                }
+                doc_lines = 0
+            }
+        ' "$file"
     done
 
     for file in $files; do

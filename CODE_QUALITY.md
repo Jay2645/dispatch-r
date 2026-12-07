@@ -453,6 +453,7 @@ this line? If so, say why it is the way it is. If not, say nothing.
   the crate's README or a decision record, with a pointer to it from the code.
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
+- **Write ID in prose,** and a name from the code (`id`) in backticks.
 - **Leave these out:**
   - a comment that repeats the name or the code in other words;
   - a running commentary of steps ("first we...", "now we...");
@@ -486,7 +487,9 @@ What is checked for you: a public item with no doc comment, a public function
 that can fail with no "Errors" section, a broken link between doc comments
 (the compiler, [clippy](https://github.com/rust-lang/rust-clippy) and
 `cargo doc`), and banners, running commentary, change stories, commented-out
-code, empty to-dos and over-long comments (`scripts/check-comments.sh`, which
+code, empty to-dos, over-long comments, "id" written in prose (prose says ID;
+the name in the code goes in backticks) and one-line doc comments that only
+repeat the name below them (`scripts/check-comments.sh`, which
 reads the `//` comments in Rust, and looks for emoji and decorative symbols in
 [Python](https://www.python.org/) and JavaScript comments too), and a crate
 of 1,000 code lines or more with far more comments than comparable published
