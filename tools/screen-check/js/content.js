@@ -19,6 +19,11 @@
     return out;
   },
 
+  // [help-text]: each control's help entry (data-help), as [label, text]; screencheck/help_text.py judges them.
+  helpTexts() {
+    return [...document.querySelectorAll('[data-help]')].map((e) => [this.label(e), e.getAttribute('data-help')]);
+  },
+
   // What a control does, as a key: where it goes, or the action it carries.
   targetOf(e) {
     const href = e.getAttribute('href');

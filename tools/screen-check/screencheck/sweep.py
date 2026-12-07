@@ -8,6 +8,7 @@ from .axe import analyze
 from .checklist import DEEP_CHECKS, SCAN_CHECKS
 from .equalaccess import check_equal_access
 from .explore import Explorer
+from .help_text import help_problems
 from .pixel import check_field_edges, check_pixel_contrast
 from .session import bool_js, js
 from .sizes import is_phone
@@ -49,6 +50,8 @@ class Sweep:
         page = self.run.open(ctx, self.target, place, perf=True)
         found = self.scan_page(page, place)
         self.report.add_all(place, js(page, f"wordProblems({json.dumps(self.run.word_rules)})"))
+        if place.theme == "light":  # the same words in every theme; reported once per page
+            self.report.add_all(place.on_view("#all"), help_problems(js(page, "helpTexts()")))
         self.check_controls(page, place, data)
         self.check_estop(page, place)
         home = self.check_home(page, place)
