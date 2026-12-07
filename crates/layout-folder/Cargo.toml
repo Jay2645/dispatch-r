@@ -1,0 +1,16 @@
+[package]
+name = "layout-folder"
+description = "Works out where a JMRI profile keeps its Operations files and its roster."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+
+[dependencies]
+java-properties = "2.0.0"
+
+[lints]
+workspace = true
