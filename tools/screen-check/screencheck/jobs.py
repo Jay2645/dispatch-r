@@ -1,7 +1,7 @@
 """The work, cut into items that run in one process or in several.
 
 An item is a tuple whose first part says what it is: (kind, page index, payload): ("looks", index, None), ("sweep",
-index, (place, full)) or ("steps", index, (look, views, size, step)). Each
+index, (place, full)), ("steps", index, (look, views, size, step)) or ("reading", index, (look, views, size)). Each
 worker process has its own browser and page server, and runs one item at a
 time with a fresh Run, so items cannot disturb each other. The result of an
 item is a plain dictionary that the main process merges into its own Run.
@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
-from . import alfa, colors, filters, long_language, phone_font, states, steps, zoom
+from . import alfa, colors, filters, long_language, phone_font, reading, states, steps, zoom
 from .contract import contract_path, load_contract
 from .pages import read_pages
 from .report import Place, Report
@@ -127,6 +127,13 @@ def do_steps(run, target, look_views_size_step):
     return {}
 
 
+def do_reading(run, target, look_views_size):
+    """The reading-settings sweep for one look at one width."""
+    look, views, size = look_views_size
+    reading.check_reading(run, target, views, Place(target.name, size, "light", look))
+    return {}
+
+
 def do_speed(run, target, look_and_views):
     """[slow] for one look: render time, long tasks while scrolling and tap speed."""
     look, views = look_and_views
@@ -134,10 +141,16 @@ def do_speed(run, target, look_and_views):
     return {}
 
 
-HANDLERS = {"looks": do_looks, "sweep": do_sweep, "steps": do_steps, "speed": do_speed}
+HANDLERS = {"looks": do_looks, "sweep": do_sweep, "steps": do_steps, "reading": do_reading, "speed": do_speed}
 
 
-FALLBACK = {"looks": {"looks": ["real", "friendly"]}, "sweep": {"views": set(), "data": {}}, "steps": {}, "speed": {}}
+FALLBACK = {
+    "looks": {"looks": ["real", "friendly"]},
+    "sweep": {"views": set(), "data": {}},
+    "steps": {},
+    "reading": {},
+    "speed": {},
+}
 
 
 def do_item(item):

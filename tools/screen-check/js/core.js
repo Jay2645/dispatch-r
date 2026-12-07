@@ -42,6 +42,29 @@
       .replace(/\s+/g, ' ');
   },
 
+  // A box nobody sees: fully transparent, or clipped to nothing (the "visually hidden" pattern).
+  boxHidden(e) {
+    const c = getComputedStyle(e),
+      r = e.getBoundingClientRect();
+    return (
+      +c.opacity === 0 ||
+      c.clip === 'rect(0px, 0px, 0px, 0px)' ||
+      (c.clipPath || '').startsWith('inset(50%') ||
+      ((r.width <= 2 || r.height <= 2) && c.overflow !== 'visible')
+    );
+  },
+
+  // True if a person can see the element: it has a box, and neither it nor any ancestor is invisible
+  // (see boxHidden). `memo` (a Map, kept by the caller across many calls) remembers each ancestor's answer.
+  shown(e, memo = new Map()) {
+    if (!this.visible(e) || e.getBoundingClientRect().width <= 2) return false;
+    for (let a = e; a && a !== document.documentElement; a = a.parentElement) {
+      if (!memo.has(a)) memo.set(a, this.boxHidden(a));
+      if (memo.get(a)) return false;
+    }
+    return true;
+  },
+
   // Elements that hold text of their own, showing, outside drawings. Text hidden from screen readers
   // (aria-hidden) is still read by eye, so it is included.
   textElements() {

@@ -38,7 +38,7 @@ def open_menus(page, count=SETTINGS_MENUS, until=None):
 
 
 def find_settings(run, target, ctx, place):
-    """Every data-setting="key=value" on the page, including those in menus."""
+    """Every data-setting="key=value" on the page, including those in menus, in the order the page has them."""
     page = run.open(ctx, target, place)
     settings = page.evaluate(ALL_SETTINGS)
     for control in js(page, "openers()")[:SETTINGS_MENUS]:
@@ -48,7 +48,7 @@ def find_settings(run, target, ctx, place):
             page.wait_for_timeout(150)
             settings += page.evaluate(ALL_SETTINGS)
     page.close()
-    return sorted(set(settings))
+    return list(dict.fromkeys(settings))
 
 
 def check_setting(run, target, ctx, place, spec_and_other_view):

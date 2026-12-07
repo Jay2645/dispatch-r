@@ -21,6 +21,19 @@ corners and swipes at every size, and at 320 and 1280 pixels every control
 clicked, hovered and tabbed to.
 It then repeats the layout at 200% zoom and with WCAG text spacing applied,
 and with each setting and each switched-off module.
+The reading settings (text size, font and spacing, found from the page's own `data-setting`
+controls) are tried in every combination, on every view at 320, 390 and 1280 pixels (these widths are
+its own, whatever `--widths` or `--quick` say), in light, in each look. The layout checks, `narrow`,
+`truncate`, `part-over-text` and `decoration-over-text` run with nothing set and again with each
+combination, and only a problem that is new under a combination is reported, as `reading-settings`,
+with the check in brackets before its text. The same problem on several views, opened states or
+combinations is one line, which names the first place (and the first combination, such as
+`settings:dr-text=150,dr-font=dyslexic`) and says how many more places had it. Each view's first six
+openers (menus, pickers and controls that open something, each clicked on a freshly loaded view) are
+compared only at the largest combination, the last value of each key, to keep the run short; an
+opened state shows only what its view does not already have, and a view with more openers gets a
+`cut-short` problem. A reading key with no control found gets a `cut-short` problem naming it, and if
+none is found there is no sweep. `--quick` tries only the first and last value of each key.
 
 Each problem is printed on one line, as seven tab-separated fields (the check's name is the sixth),
 then a count. The exit status is 1 if there is any problem. Slow-phone speed (`slow`) is not judged under `--jobs`: it runs after the rest with a single worker, because other work on the machine would slow the page. A scroll or resize listener that forces layout is not detected statically (it cannot be told reliably); the frame times of the fling show its effect instead.
@@ -74,7 +87,7 @@ it finds, taps some twice on purpose, and would drive real trains through a serv
 station. Give it only for a server running against a simulated command station.
 
 Options: `--jobs`, `--widths` (sizes, `WIDTH` or `WIDTHxHEIGHT`), `--quick`, `--simulated`, `--themes`,
-`--looks`, `--checks` (only these), `--skip`, `--sheet <folder>` (a contact sheet
+`--looks`, `--checks` (only these), `--skip`, `--reading-keys` (the reading settings' storage keys), `--sheet <folder>` (a contact sheet
 of every view at 320, 412, 768 and 1280, as reg-cli's HTML report, written
 outside the repository), `--deep-widths`, `--summary`, `--from-output` and the storage keys in the page
 contract below.
@@ -241,12 +254,14 @@ criterion the check covers.
 | `scroll-cue` | something that scrolls sideways on a phone with no visible cue (`data-scroll-cue` on a fade or chevron inside or beside it, or `data-scroll-ok="<reason>"`) | 1.3.4, 2.4.7 |
 | `filter-default` | a filter (`data-filter`) that does not start at All or empty, without `data-default-reason` | (project rule) |
 | `broken-word` | one word whose letters land on two lines (not hyphenated, not `data-break-ok`) | 1.4.4, 1.4.10 |
+| `narrow` | text squeezed into a column so narrow that it reads one or two words per line: its lines average under 8 characters and its box holds under 12, or under 70% of what a full-width line holds at these settings, whichever is less (two words on two lines are allowed when the box holds at least 8 characters, or at least 70% of a full-width line if that is fewer) | 1.4.4, 1.4.10, 1.4.12 |
+| `reading-settings` | a layout problem (the layout checks, `narrow`, `truncate`, `part-over-text` and `decoration-over-text`) that appears on a phone or desktop only once the text size, font or spacing is changed in the page's own settings, at every combination of them, and, at the largest, with each opener clicked; shown as `[check] text`, with the first combination that found it | 1.4.4, 1.4.10, 1.4.12 (UI-39, the reading settings) |
 | `decoration-over-text` | a decoration (a pseudo-element with content, or an aria-hidden or `data-decoration` element) painted over text in the same card | 1.4.3 |
 | `slow` | on a slow phone (CPU 4 times slower, 412 wide): a view that takes over 300ms to settle, a task over 100ms or any frame over 33ms while a fling decays over 1.5s, or a tap on a button, link, tab, menu item or field that takes over 200ms to show (the emergency stop over 50ms); budgets are at the top of `screencheck/speed.py`; always run alone, after everything else, with one worker | 2.2.2 (project rule) |
 | `align-consistent` | buttons of one kind (same `data-component`, or same tag and classes) side by side in one container whose text is aligned differently: another `text-align` or items alignment, or the text starting more than 2px apart from the left of each | 3.2.4 (project rule) |
 | `dead-filter-option` | a choice in a filter (`data-filter`, not `data-filter-new`) that leaves the results empty; results are marked with `data-result-count` or `data-results` | (project rule) |
 | `phone-font` | layout problems (cut off, overlapping, past the edge, broken words) that appear on a 360 or 412 phone once system fonts are replaced by Roboto, at 100%, 130% and 200% text; the font (SIL Open Font License) is downloaded once into the user's cache, checked by hash, and never stored in the repository | 1.4.4, 1.4.10 |
-| `cut-short` | part of a page left unchecked because a limit was reached: the click pass on a view ran out of time, or the page has more views than the tool visits | (the tool, not the page) |
+| `cut-short` | part of a page left unchecked because a limit was reached: the click pass on a view ran out of time, the page has more views than the tool visits, or it has none of the reading settings the reading sweep needs | (the tool, not the page) |
 | `tool-error` | part of the work the tool could not finish (the browser closed or timed out, twice); the failed item is tried again once with a fresh browser, and each worker's browser is replaced after 25 items | (the tool, not the page) |
 | `words` | wording the glossary or words.json says is never used | (project rule: the glossary) |
 | `help-text` | a control's help entry (`data-help`) that points at the screen, switches, opens or shows help, a tour, a view, a look, the settings or the rule book instead of saying what it is, walks through steps, lists items after a colon, sells the feature, describes the reader, trails off into a second clause, makes an object talk, ends on a short command, uses a dash, or runs past two sentences or 25 words; nothing excuses one (rules in `screencheck/help_text.py`) | (UX foundation: help text) |
@@ -397,6 +412,11 @@ attribute or a storage key, so the real interface can follow them too.
 - **Settings.** `data-setting="<storage key>=<value>"` on each control in the
   person menu that sets look, theme, units or language; the value must survive
   a view change and a reload.
+- **Reading settings.** The controls whose `data-setting` key is a reading key
+  (`dr-text`, `dr-font` and `dr-spacing`; `--reading-keys`) are the text size,
+  font and spacing a person picks. Every combination of their values is tried on
+  every view at 320, 390 and 1280 pixels, so list the values from the smallest to the largest:
+  `--quick` takes the first and the last, and opened states are checked at the last.
 - **Surfaces.** `data-surface` on paper, panels, tags, sheets and bars. Once a
   page declares any, controls and text must sit on one (or on app chrome).
   `data-stamp` on an ink impression, which must lie fully inside its surface.

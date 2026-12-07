@@ -21,6 +21,7 @@ from .lighthouse import check_lighthouse, lighthouse_installed
 from .long_language import pseudo_installed
 from .output import complain, say
 from .pages import read_pages
+from .reading import READING_SIZES
 from .report import Place, Report
 from .server import Server
 from .session import Run, vitals_installed
@@ -115,6 +116,11 @@ def add_storage_options(ap):
         default="dr-state",
         help="localStorage key a page reads to show a declared state (see the contract's states)",
     )
+    ap.add_argument(
+        "--reading-keys",
+        default="dr-text,dr-font,dr-spacing",
+        help="localStorage keys of the reading settings (text size, font, spacing), tried in every combination",
+    )
     ap.add_argument("--units-key", default="dr-units", help="localStorage key for units: in or cm")
     ap.add_argument(
         "--modules-off-key",
@@ -153,6 +159,8 @@ def run_page_steps(run, pool, index, plan, views):
     size = max(plan.deep_sizes, key=dims)
     wanted = [step for step, (names, _) in enumerate(LOOK_STEPS) if run.report.wants(*names)]
     items = [("steps", index, (look, sorted(views), size, step)) for look in plan.looks for step in wanted]
+    if run.report.wants("reading-settings"):
+        items += [("reading", index, (look, sorted(views), width)) for look in plan.looks for width in READING_SIZES]
     for result in pool.map(items):
         run.merge_state(result["state"])
 
@@ -216,7 +224,7 @@ def main(description):
         if name not in CHECKS:
             ap.error(f"unknown check {name!r}; known: {', '.join(CHECKS)}")
     args.look_keys, args.theme_keys = split_list(args.look_keys), split_list(args.theme_keys)
-    args.person_look_keys = split_list(args.person_look_keys)
+    args.person_look_keys, args.reading_keys = split_list(args.person_look_keys), split_list(args.reading_keys)
     args.only, args.skip = only, skip
     return check_pages(args, Report(only, skip))
 
