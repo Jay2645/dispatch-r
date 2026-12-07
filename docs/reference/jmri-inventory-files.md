@@ -1,0 +1,242 @@
+# JMRI's inventory files
+
+What a [JMRI](https://www.jmri.org/) layout folder keeps about the collection,
+in the files Dispatch-R reads for its inventory: the places, the cars, the
+Operations list of locomotives, and the roster. It is drawn from real layout
+folders written by JMRI 5.x and from JMRI's help pages on
+[Operations](https://www.jmri.org/help/en/package/jmri/jmrit/operations/Operations.shtml)
+and the
+[roster](https://www.jmri.org/help/en/html/apps/DecoderPro/Roster.shtml). It
+describes what the files hold, not how JMRI's program is built.
+
+## The folder
+
+A layout folder (JMRI calls it a profile, usually named with `.jmri` at the
+end, though a copy may be renamed) is recognized by what is inside it: a
+`profile/profile.properties` file, or in older profiles a `profile.properties`
+at the top of the folder with no `profile/` folder (which holds no location
+settings, so the defaults below apply). The Operations files and, by default,
+the roster sit in the profile's *user files* location, which is usually the
+same folder but need not be:
+
+- `profile/`: the profile's shared settings (`profile/profile.properties`),
+  and one folder per computer that has opened it, named by an ID JMRI gives
+  that computer, each with its own `profile.properties`. These are Java
+  properties files (colons, backslashes and other characters are escaped),
+  so they are read with a standard properties parser.
+- The user-files location is the key `jmri-implementation.user-files`. The
+  shared value is read first, and a missing shared value counts as
+  `profile:`. A computer's own value is used instead only when the shared
+  value does not start with `profile:`. With neither set, it is the profile
+  folder. A computer with no folder of its own there, or whose folder has no
+  `profile.properties`, uses the shared value.
+- The roster's location is the key `jmri-jmrit-roster.directory`, in the
+  shared settings only. When it is not set, it is the user-files location.
+- A location value is a path, or a prefix followed by a path: `profile:`
+  (the profile folder), `preference:` (the user-files location),
+  `settings:`, `home:` and `program:` (JMRI's settings folder, the user's
+  home folder and JMRI's own install). These are read from the files, never
+  assumed: a folder may keep its user files in a different place on each
+  computer.
+- `operations/`, under the user-files location: the Operations files. Each is
+  an XML document whose root is `operations-config`. JMRI keeps the previous
+  version beside each one with `.bak` added (a writer keeps the same
+  convention), may keep dated copies under
+  `operations/autoBackups/`, and may keep manual copies under
+  `operations/backups/`, may export the same lists as CSV files
+  (`Export…Roster.csv`), and keeps train-building output under
+  `operations/buildstatus/`. Only the XML files are the record; the rest are
+  copies or by-products.
+- `roster.xml`, the roster's index, and `roster/`, one XML file per
+  locomotive, under the roster's location.
+
+The Operations files carry an XML declaration, a stylesheet line and a
+document type line before the root, and a comment naming the JMRI version that
+wrote them. Roster files carry a stylesheet line, and their root points to
+JMRI's schema with `xsi:noNamespaceSchemaLocation`; those written by older
+JMRI versions may also carry a document type line. The stylesheet, document
+type paths point into JMRI's own install, and the schema is a jmri.org
+address; none of them is ever fetched. All of this is kept as it is when a
+file is written back. JMRI keeps the previous version of `roster.xml` and of
+each roster file beside it with `.bak` added, as for the Operations files, and
+a writer keeps the same convention.
+
+## Places: `operations/OperationsLocationRoster.xml`
+
+Under `locations`, one `location` per place, and inside it one `track` per
+place within it. JMRI has only these two levels; a folder that keeps
+storage in JMRI uses a location for a room, a shelf unit or a "storage"
+heading, and its tracks for the boxes, drawers or shelves.
+
+- `location`: `id` (a short number, unique in the file), `name`, `comment`
+  (free text; JMRI may store simple HTML formatting in it), and operating
+  settings (`ops`, `dir`, `switchList` and others) that inventory does not
+  use. A `types` child lists the car and locomotive types the place accepts
+  (`carType`, `locoType`, each with a `name`).
+- `track`: `id` (the location's id, the letter `s`, then a number, such as
+  `12s3`), `name`, `trackType` (`Spur`, `Yard`, `Interchange` or `Staging`,
+  capitalized as shown; older folders may instead have `locType`, with
+  `Siding` for a spur, which JMRI still reads), `length` and `moves`, with its
+  own `types` list.
+- `length` is in the layout's length unit (`Operations.xml`, the `settings`
+  element's `lengthUnit`, `Feet` or `Meter`; a folder saved by JMRI in another
+  language may hold the translated word) and in scale units, as a length of
+  track. Some folders use a large round number, such as 10000, to mean "no
+  limit"; such a length says nothing about how much a box or shelf really
+  holds.
+- The file may also hold `divisions` and `schedules`, which inventory does
+  not use and keeps as they are.
+
+## Cars: `operations/OperationsCarRoster.xml`
+
+Under `cars`, one `car` per car. Before it come the lists JMRI offers in its
+pickers: `roads`, `types`, `colors`, `lengths`, `owners`, `loads`, the
+`newKernels` list of kernels (cars kept together), and `options`. A writer
+that gives a car a road, type, color, length or owner not yet in its list
+adds it to that list too. The lists name their entries differently (`road`,
+`type`, `color` and `owner` by a `name` attribute, `length` by `value`).
+
+A `car` has:
+
+- `roadName` (the reporting mark) and `roadNumber`: free text. The base
+  number alone is not unique (many models carry the same one), so some
+  folders make each car unique by adding a box or label code, or a copy
+  number, to the road number after a hyphen.
+- `id`: always the road name and road number joined with nothing between them
+  (`ATSF` and `12345-7` give `ATSF12345-7`). JMRI finds a car by road and
+  number through it. JMRI rebuilds it on load wherever a stored id does not
+  match, and changes it whenever the road name or number changes. It must be
+  unique in the file: where two entries come to the same id, JMRI keeps the
+  first in the file and drops the other (and a reader does the same), and two
+  different pairs can collide (`CN` with `W1` and `CNW` with `1` both give
+  `CNW1`). So a writer sets `id` from the road name and number whenever it
+  writes either, and refuses a road and number whose joined id is already in
+  use; a reader keys a car by its road name and number joined, as JMRI does,
+  not by a stored `id` that may be stale.
+- `type` (such as Boxcar, Hopper or Autorack, one of the `types` list),
+  `length` (scale, in the layout's unit), `color`, `weight` (in ounces as a
+  model), `weightTons`, `built` (free text, usually a year, sometimes a
+  month and year), `owner`, `comment` (free text).
+- Where it is: `locationId` and `secLocationId`, the ids of its location
+  and track. A car with no place has neither; `locUnknown="true"` marks one
+  whose place is not known. A car may also have a `locationId` with no
+  `secLocationId`: it is at that location on no track. JMRI writes that for
+  cars on a train between stops and leaves it so after a train is reset
+  partway, and a stored track id that is not one of that location's tracks
+  is read the same way.
+- Where it is going in operations: its destination (`destinationId`,
+  `secDestinationId`), its final destination (`nextDestId`,
+  `nextDestTrackId`), the route it is on (`routeLocationId`,
+  `routeDestinationId`, `routePath`), a spur schedule it is under
+  (`scheduleId`, `wait`, `pickupId`, `nextLoad`), and where to return it
+  empty or loaded (`rweDestId`, `rwlDestId` and their track and load
+  attributes). A car with any of these set, a `train`, or a clone (below)
+  is part of a planned move: moving it in inventory changes what JMRI's
+  trains will do, and the inventory record settles how that is handled,
+  for a car in a kernel too.
+- Where it has been, which inventory keeps as it is: `lastLocationId`,
+  `lastTrackId`, `lastTrainId`, `lastRouteId`, the `previous…` attributes,
+  `divisionId`, `pickupTime` and `setoutTime`.
+- `outOfService="true"` when the car is out of service. Folders that keep
+  stored cars in JMRI often mark them so, so that JMRI's train builder
+  leaves them alone.
+- Operating state that inventory reads but does not change: `load`,
+  `train` and `trainId` (the train it is assigned to), `kernel` and
+  `leadKernel`, `blocking`, `passenger`, `caboose`, `fred`, `moves`,
+  `date`, `selected`, `value` and `rfid`.
+
+**Clones.** While a train built through a quick-service track exists, JMRI
+adds a second `car` with `clone="true"`: a stand-in, not a physical item.
+Its road number is the original's, then a hyphen, `(Clone)` and a number
+of at least four digits, and kernel members are cloned the same way. The clone
+stands where the car really is and carries the train; the original has
+already been moved to where it is going. When the train is reset, JMRI
+puts the original back at the clone's place and deletes the clone. So a
+reader never lists a clone as an item, finds its original by road and the
+number before the clone suffix, and shows the original at the clone's
+place. Engines are cloned the same way.
+
+## Locomotives in Operations: `operations/OperationsEngineRoster.xml`
+
+The same pattern for locomotives: the lists `models`, `types`, `lengths`
+and `newConsists`, then under `engines` one `engine` each, with `id`,
+`roadName`, `roadNumber` (unique together, as for cars, with `id` formed
+the same way), `model`, `type` (such as Diesel or Steam),
+`length`, `weightTons`, `hp`, `bUnit` (a cab-less unit), `owner`,
+`comment`, `locationId`, `secLocationId` (read as for cars, a location
+with no track included), `outOfService`, and `consist` and `leadConsist`.
+
+`type`, `length`, `hp`, `weightTons` and `bUnit` belong to the model, not
+to the locomotive: JMRI keeps one value of each per model name, applies the
+last one it reads for a model to every engine of that model, and writes that
+value onto all of them on its next save. JMRI also fills in its own values
+for model names it knows when they are missing. An engine with an empty
+`model` keeps its `type` and `length`, but JMRI drops its `hp`,
+`weightTons` and `bUnit` and writes them back empty. So a writer changes these
+for the whole model, or changes the engine's `model`, and a reader takes
+them as the model's.
+
+This list is separate from the roster. A locomotive may be in either or
+both, and the files hold no link between an Operations engine and a roster
+entry. JMRI pairs them by guessing, taking the first match in this order:
+road name and number, then number alone, then the number against the
+roster entry's DCC address, then the number against the roster entry's
+`id`. Empty road names and numbers are common in rosters, so the later
+rules often decide (record 0001 section 5 says how Dispatch-R keeps its
+own link). A folder may have locomotives in the roster that Operations
+does not list, and the other way round.
+
+## The roster: `roster.xml` and the files it lists
+
+`roster.xml` (root `roster-config`) lists every locomotive under `roster`, one
+`locomotive` each, repeating the main fields of each locomotive's own file so
+that a program can list the roster without opening every file. The
+per-locomotive file in `roster/` (named by `fileName`) is the full record,
+with its root `locomotive-config`. Only the files `roster.xml` lists are
+roster entries: `roster/` may also hold pictures, a `consist/` folder, and
+leftover and backup files, none of which is an entry. A change to a field that
+both files carry is written to both, or JMRI shows the old value and may write
+it back over the change. After `roster`, `roster.xml` has a `rosterGroup`
+element listing the roster's groups.
+
+A `locomotive` has `id` (the roster name, unique in the roster),
+`fileName`, `roadName`, `roadNumber`, `mfg` (who made the model), `model`,
+`owner`, `comment`, `dccAddress`, `maxSpeed`, `imageFilePath` and
+`iconFilePath` (its pictures), and the decoder as read (`manufacturerID`,
+`productID`, `developerID`). Children:
+
+- `decoder`: `model` and `family` from JMRI's decoder library, `comment`,
+  `maxFnNum`.
+- `locoaddress`: the DCC address, with whether it is a long address
+  (`dcclocoaddress`, `number`, `longaddress`) and the protocol.
+- `functionlabels`: one `functionlabel` per named function, with its number,
+  whether it latches (`lockable`) and its text.
+- `attributepairs`: key and value pairs (`keyvaluepair`, with `key` and
+  `value`). Some are the person's own; JMRI also keeps its own here:
+  `OperatingDuration` (seconds the locomotive has been run),
+  `LastOperated` (a date and time), and `RosterGroup:<group name>` with the
+  value `yes` for each group the locomotive belongs to. Renaming or
+  removing a group means changing these keys.
+- `dateUpdated`.
+- In the per-locomotive file only, `values`: the decoder's settings
+  (`CVvalue`, and `decoderDef` with `varValue` entries).
+
+Other attributes and children (`soundlabels`, `decoderModes`, `URL`,
+`IsShuntingOn`, `locoDataEnabled`) are kept as they are. Empty attributes
+are common and mean "not set".
+
+## Settings: `operations/Operations.xml`
+
+Inventory reads only two attributes of the element
+`operations-config/operations/settings`: `lengthUnit` and `scale`. `scale`
+is a number: 1 Z, 2 N, 3 TT, 4 HOn3, 5 OO, 6 HO, 7 Sn3, 8 S, 9 On3, 10 O,
+11 Gauge 1, 12 G (1:24). The rest
+(train building, manifests, switch lists, printing) is operations' and is
+kept as it is.
+
+## What has to survive a write
+
+Every element, attribute, comment and processing instruction that Dispatch-R
+does not change is written back as it was, in its place. Free-text fields
+(names, comments, road numbers) are kept byte for byte, including any
+formatting markup JMRI stored in them.
