@@ -443,5 +443,5 @@ way.
 - **INV-59.** Each person chooses which fields (INV-26), shown as rows, the
   record of every piece of rolling stock shows. One piece can be given fields
   of its own, and adding one offers a switch that adds that field, by
-  default, to every piece recorded after it. Such a record is called rolling
-  stock on screen, not a car, where it may be any kind.
+  default, to every piece that same person records after it. Such a record
+  is called rolling stock on screen, not a car, where it may be any kind.
