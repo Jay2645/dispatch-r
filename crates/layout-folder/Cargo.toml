@@ -1,6 +1,6 @@
 [package]
 name = "layout-folder"
-description = "Reads the places, cars and locomotives Operations lists in a JMRI layout folder, keeping each file as a whole document so that one value can be changed and every other byte kept."
+description = "Reads the places, cars, locomotives and roster in a JMRI layout folder, keeping each file as a whole document so that one value can be changed and every other byte kept."
 version = "0.0.1"
 edition.workspace = true
 rust-version.workspace = true

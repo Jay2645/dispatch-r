@@ -2,9 +2,11 @@
 //! read shows up as a change to a snapshot file. Each snapshot was checked by hand against
 //! the reference before it was accepted.
 
-use layout_folder::{Cars, Engines, Places};
+use std::path::Path;
 
-use crate::support::{CARS, ENGINES, LOCATIONS, doc, settings_doc};
+use layout_folder::{Cars, Engines, Places, Roster};
+
+use crate::support::{CARS, ENGINES, LOCATIONS, ROSTER, doc, settings_doc};
 
 #[test]
 fn places() {
@@ -26,4 +28,10 @@ fn cars() {
 fn engines() {
     let engines = Engines::from_document(&doc(ENGINES)).expect("read");
     insta::assert_debug_snapshot!(engines);
+}
+
+#[test]
+fn roster() {
+    let roster = Roster::from_document(&doc(ROSTER), Path::new("roster")).expect("read");
+    insta::assert_debug_snapshot!(roster);
 }

@@ -1,13 +1,14 @@
-//! Reads what a JMRI layout folder keeps about the cars and locomotives, and keeps each file whole.
+//! Reads what a JMRI layout folder keeps about a collection, and keeps each file whole.
 //!
 //! A [`Document`] holds a file's original bytes with an index of its elements and the byte
-//! ranges of their attribute values. The typed views ([`Places`], [`Cars`], [`Engines`]) read
-//! from that index and never change it. The one change a document allows,
+//! ranges of their attribute values. The typed views ([`Places`], [`Cars`], [`Engines`],
+//! [`Roster`]) read from that index and never change it. The one change a document allows,
 //! [`Document::set_attributes`], takes a list of changes and returns new bytes in which only
 //! those values differ.
 //!
-//! [`find_locations`] says where a folder keeps its Operations files, from the contents of its
-//! settings files. The crate does no I/O: whoever uses it reads and writes the files.
+//! [`find_locations`] says where a folder keeps its Operations files and its roster, from the
+//! contents of its settings files. The crate does no I/O: whoever uses it reads and writes the
+//! files.
 //!
 //! A value that cannot be read does not stop its file: the entry is read without it and the
 //! views list a [`Problem`] for it.
@@ -41,6 +42,7 @@ mod error;
 mod folder;
 mod places;
 mod problem;
+mod roster;
 mod stock;
 mod values;
 
@@ -54,4 +56,5 @@ pub use folder::{
 };
 pub use places::{LengthUnit, Location, Places, Scale, Settings, Track, TrackKind};
 pub use problem::Problem;
+pub use roster::{FunctionLabel, Roster, RosterAddress, RosterEntry};
 pub use stock::{IdClash, StandIn, Stock, StockList, Whereabouts};

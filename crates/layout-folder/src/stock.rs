@@ -91,6 +91,18 @@ pub struct IdClash {
     pub dropped: ElementId,
 }
 
+/// Keeps the first of the entries that come to one key: `places` says what is kept for each
+/// key (where the entry is in its list, or which element it is). When an earlier entry has
+/// `id`, what was kept for it is returned and the entry is to be dropped; otherwise `id` is
+/// taken for the entry, keeping `kept` for it.
+pub(crate) fn keep_first<T: Copy>(places: &mut HashMap<String, T>, id: &str, kept: T) -> Option<T> {
+    if let Some(&earlier) = places.get(id) {
+        return Some(earlier);
+    }
+    places.insert(id.to_string(), kept);
+    None
+}
+
 /// Where to find an item or a stand-in by key. It is not shown when a list is printed.
 #[derive(Clone, PartialEq, Eq, Default)]
 struct Index {
@@ -167,7 +179,7 @@ impl<T: AsRef<Stock> + AsMut<Stock>> StockList<T> {
 
     fn add_item(&mut self, item: T) {
         let stock = item.as_ref();
-        if let Some(&kept) = self.index.items.get(&stock.id) {
+        if let Some(kept) = keep_first(&mut self.index.items, &stock.id, self.items.len()) {
             let kept_element = self.items.get(kept).map(|k| k.as_ref().element);
             self.clashes.extend(kept_element.map(|kept| IdClash {
                 id: stock.id.clone(),
@@ -176,7 +188,6 @@ impl<T: AsRef<Stock> + AsMut<Stock>> StockList<T> {
             }));
             return;
         }
-        self.index.items.insert(stock.id.clone(), self.items.len());
         self.items.push(item);
     }
 

@@ -1,0 +1,101 @@
+---
+source: crates/layout-folder/tests/it/snapshots.rs
+expression: roster
+---
+Roster {
+    entries: [
+        RosterEntry {
+            element: ElementId(
+                2,
+            ),
+            id: "ATSF 3751",
+            file_name: Some(
+                "ATSF 3751.xml",
+            ),
+            file_path: Some(
+                "roster/ATSF 3751.xml",
+            ),
+            road_name: Some(
+                "ATSF",
+            ),
+            road_number: Some(
+                "3751",
+            ),
+            dcc_address: Some(
+                RosterAddress {
+                    number: 3751,
+                    is_long: Some(
+                        true,
+                    ),
+                },
+            ),
+            decoder_model: Some(
+                "TCS WOW",
+            ),
+            decoder_family: Some(
+                "WOW Sound",
+            ),
+            model: Some(
+                "4-8-4",
+            ),
+            maker: Some(
+                "Bachmann",
+            ),
+            owner: Some(
+                "Me",
+            ),
+            comment: Some(
+                "Sound & smoke",
+            ),
+            function_labels: [
+                FunctionLabel {
+                    number: 0,
+                    lockable: true,
+                    text: "Headlight",
+                },
+                FunctionLabel {
+                    number: 1,
+                    lockable: false,
+                    text: "Bell",
+                },
+            ],
+            groups: [
+                "Steam",
+            ],
+            running_time: Some(
+                7200,
+            ),
+        },
+        RosterEntry {
+            element: ElementId(
+                18,
+            ),
+            id: "Index only",
+            file_name: Some(
+                "Index only.xml",
+            ),
+            file_path: Some(
+                "roster/Index only.xml",
+            ),
+            road_name: None,
+            road_number: None,
+            dcc_address: Some(
+                RosterAddress {
+                    number: 3,
+                    is_long: None,
+                },
+            ),
+            decoder_model: None,
+            decoder_family: None,
+            model: None,
+            maker: None,
+            owner: None,
+            comment: None,
+            function_labels: [],
+            groups: [],
+            running_time: None,
+        },
+    ],
+    clashes: [],
+    problems: [],
+}

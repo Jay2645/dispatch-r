@@ -100,3 +100,39 @@ pub const ENGINES: &str = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n\
     <engine id=\"BN7\" roadName=\"BN\" roadNumber=\"7\" model=\"\" type=\"Steam\" length=\"60\" hp=\"900\" weightTons=\"80\" bUnit=\"true\" />\r\n\
   </engines>\r\n\
 </operations-config>\r\n";
+
+/// A roster index around `body`.
+pub fn roster_index(body: &str) -> String {
+    format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+<?xml-stylesheet type=\"text/xsl\" href=\"XSLT/roster-config.xsl\"?>\n\
+<roster-config xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" \
+xsi:noNamespaceSchemaLocation=\"http://jmri.org/xml/schema/roster-config.xsd\">\n{body}\n</roster-config>\n"
+    )
+}
+
+/// A roster index with two listed locomotives.
+pub const ROSTER: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+<?xml-stylesheet type=\"text/xsl\" href=\"XSLT/roster-config.xsl\"?>\n\
+<roster-config xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"http://jmri.org/xml/schema/roster-config.xsd\">\n\
+  <roster>\n\
+    <locomotive id=\"ATSF 3751\" fileName=\"ATSF 3751.xml\" roadName=\"ATSF\" roadNumber=\"3751\" mfg=\"Bachmann\" model=\"4-8-4\" owner=\"Me\" comment=\"Sound &amp; smoke\" dccAddress=\"3751\" maxSpeed=\"100\">\n\
+      <decoder model=\"TCS WOW\" family=\"WOW Sound\" comment=\"\" maxFnNum=\"28\" />\n\
+      <locoaddress><dcclocoaddress number=\"3751\" longaddress=\"yes\" /><number>3751</number><protocol>dcc_long</protocol></locoaddress>\n\
+      <functionlabels>\n\
+        <functionlabel num=\"0\" lockable=\"true\">Headlight</functionlabel>\n\
+        <functionlabel num=\"1\" lockable=\"false\">Bell</functionlabel>\n\
+      </functionlabels>\n\
+      <attributepairs>\n\
+        <keyvaluepair><key>RosterGroup:Steam</key><value>yes</value></keyvaluepair>\n\
+        <keyvaluepair><key>OperatingDuration</key><value>7200</value></keyvaluepair>\n\
+      </attributepairs>\n\
+    </locomotive>\n\
+    <locomotive id=\"Index only\" fileName=\"Index only.xml\" roadName=\"\" roadNumber=\"\" dccAddress=\"3\" />\n\
+  </roster>\n\
+  <rosterGroup><group name=\"Steam\" /></rosterGroup>\n\
+</roster-config>\n";
+
+/// A locomotive whose address is kept only in `dcclocoaddress`, the form older files have.
+pub const DCCLOCOADDRESS_ONLY_LOCOMOTIVE: &str = "<locomotive id=\"Old form\" fileName=\"Old form.xml\" dccAddress=\"3751\">\
+<locoaddress><dcclocoaddress number=\"3751\" longaddress=\"yes\" /></locoaddress></locomotive>";

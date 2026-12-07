@@ -1,6 +1,9 @@
 # layout-folder
 
-Reads what a [JMRI](https://www.jmri.org/) layout folder keeps about a collection: the places (locations and tracks), the cars and the locomotives Operations lists. Each file is kept as a whole document, so that one value can be changed later and every other byte left as it was.
+Reads what a [JMRI](https://www.jmri.org/) layout folder keeps about a collection: the places
+(locations and tracks), the cars, the locomotives Operations lists, and the roster. Each file is
+kept as a whole document, so that one value can be changed later and every other byte left as it
+was.
 
 The crate does no I/O: the caller reads the files and hands over their bytes, and writes what
 the crate gives back. Its one change is `Document::set_attributes`, which takes a list of (element, name,
@@ -25,8 +28,21 @@ from.
 - `Document` keeps a file's original bytes, an index of its elements and the byte range of every
   attribute value. Unknown elements and attributes stay in it and can be listed.
 - Typed, read-only views over a document: `Places` (with the length unit and scale from
-  `Operations.xml`), `Cars` and `Engines`. A car or locomotive is keyed by its road name
-  and number joined, as JMRI does; when two entries come to the same key the first is kept and the clash is listed. Clones are stand-ins, never items.
+  `Operations.xml`), `Cars`, `Engines` and `Roster`. A car or locomotive is keyed by its road name
+  and number joined, as JMRI does; when two entries come to the same key (or two roster entries
+  have the same id) the first is kept and the clash is listed. Clones are stand-ins, never items.
+- A roster entry's DCC address follows the reference: the `number` and `protocol` children of
+  `locoaddress`; `dcclocoaddress` only when there is no `number` child; `dccAddress` only when
+  there is no `locoaddress`. A `number` that is not whole (no space is trimmed), or is empty,
+  gives no address. A whole number whose protocol is missing, empty or not one JMRI knows gives
+  no address and a problem naming the protocol; a protocol JMRI knows that is not DCC (such as
+  `motorola`) gives no address and no problem. With only `dcclocoaddress`, a protocol that is
+  there has to be a `dcc` form too. `dcc_short` and `dcc_long` say short and long; plain `dcc`
+  and an entry with only `dccAddress` leave it not said (`is_long` is none); in `dcclocoaddress`
+  only `yes` means long. An entry with no `id` is left out and listed as a problem, and the
+  second of two with the same `id` is left out and listed as a clash. JMRI's own group keys
+  are not told apart from the person's: every `RosterGroup:` key with the value `yes` is a
+  group, because the reference does not name any built-in ones.
 - A value that cannot be read does not stop its file. The entry is still listed, without that
   value, and a `Problem` naming the element, the file, the attribute and the value is added to the
   view's `problems`. Only a file that is not the kind it should be, or is not well-formed, is an
@@ -34,7 +50,8 @@ from.
 
 ## Where it does not reach
 
-- It never writes a file.
+- It never writes a file, and it never opens a roster entry's own file; it says where that file is.
+- Roster entries are only those the index lists.
 - The Operations `.bak`, backup and CSV copies are not read.
 
 ## Looking for an existing crate (Dispatch-R's rule before a new crate)
