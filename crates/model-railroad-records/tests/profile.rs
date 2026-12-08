@@ -1,7 +1,7 @@
 //! Each test checks one rule from the section "The folder" in
 //! `docs/reference/jmri-inventory-files.md`.
 
-use layout_folder::{PathSetting, Prefix, ProfileError, ProfileFolders};
+use model_railroad_records::{PathSetting, Prefix, ProfileError, ProfileFolders};
 
 fn read(shared: &str, computer: Option<&str>) -> Result<ProfileFolders, ProfileError> {
     ProfileFolders::from_properties(shared.as_bytes(), computer.map(str::as_bytes))

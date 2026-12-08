@@ -42,7 +42,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "layout-folder"
+name = "model-railroad-records"
 version = "0.0.1"
 dependencies = [
  "java-properties",
