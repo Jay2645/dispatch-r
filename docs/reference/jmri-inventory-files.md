@@ -170,7 +170,10 @@ for cars, a location with no track included), `outOfService`, and
 `type`, `length`, `hp`, `weightTons` and `bUnit` belong to the model, not
 to the locomotive: JMRI keeps one value of each per model name, applies the
 last one it reads for a model to every engine of that model, and writes that
-value onto all of them on its next save. JMRI also fills in its own values
+value onto all of them on its next save. An empty value counts as one read
+and replaces the model's value; an attribute that is left out does not. An
+engine left out as a repeat of an earlier one still gives its values to the
+model. JMRI also fills in its own values
 for model names it knows when they are missing. An engine with an empty
 `model` keeps its `type` and `length`, but JMRI drops its `hp`,
 `weightTons` and `bUnit` and writes them back empty. So a writer changes these
