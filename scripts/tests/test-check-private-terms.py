@@ -88,7 +88,7 @@ class PrivateTerms(unittest.TestCase):
         self.assertEqual(self.run_check(), 1)
 
     def test_a_file_whose_name_is_not_utf8_is_still_read(self):
-        (self.repo / os.fsdecode(b"caf\xe9.txt")).write_text("owner = Quillfeather\n", encoding="utf-8")
+        (self.repo / os.fsdecode(b"name\xff.txt")).write_text("owner = Quillfeather\n", encoding="utf-8")
         self.assertEqual(self.run_check(), 1)
 
     def test_a_tracked_file_deleted_from_the_folder_is_skipped(self):
