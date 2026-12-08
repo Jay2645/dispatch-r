@@ -1,5 +1,5 @@
 [package]
-name = "layout-folder"
+name = "model-railroad-records"
 description = "Works out where a JMRI profile keeps its Operations files and its roster."
 version.workspace = true
 edition.workspace = true

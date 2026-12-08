@@ -1,4 +1,4 @@
-# layout-folder
+# model-railroad-records
 
 Works out where a [JMRI](https://www.jmri.org/) profile keeps its Operations
 files and its roster, from its `profile.properties` files. It will grow to read

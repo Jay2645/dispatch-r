@@ -93,7 +93,7 @@ impl ProfileFolders {
     /// # Example
     ///
     /// ```
-    /// use layout_folder::{Prefix, ProfileFolders};
+    /// use model_railroad_records::{Prefix, ProfileFolders};
     ///
     /// // The contents of profile/profile.properties.
     /// let shared: &[u8] = b"jmri-implementation.user-files=home\\:Club\n";
@@ -103,7 +103,7 @@ impl ProfileFolders {
     /// let folders = ProfileFolders::from_properties(shared, Some(computer))?;
     /// assert_eq!(folders.user_files.prefix, Some(Prefix::Home));
     /// assert_eq!(folders.user_files.path, "Mine");
-    /// # Ok::<(), layout_folder::ProfileError>(())
+    /// # Ok::<(), model_railroad_records::ProfileError>(())
     /// ```
     pub fn from_properties(
         shared_settings: &[u8],
