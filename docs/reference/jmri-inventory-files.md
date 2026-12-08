@@ -162,9 +162,10 @@ The same pattern for locomotives: the lists `models`, `types`, `lengths`
 and `newConsists`, then under `engines` one `engine` each, with `id`,
 `roadName`, `roadNumber` (unique together, as for cars, with `id` formed
 the same way), `model`, `type` (such as Diesel or Steam),
-`length`, `weightTons`, `hp`, `bUnit` (a cab-less unit), `owner`,
-`comment`, `locationId`, `secLocationId` (read as for cars, a location
-with no track included), `outOfService`, and `consist` and `leadConsist`.
+`length`, `weightTons`, `hp`, `bUnit` (a cab-less unit), `color`, `built`,
+`owner`, `comment`, `locationId`, `secLocationId` and `locUnknown` (read as
+for cars, a location with no track included), `outOfService`, and
+`consist` and `leadConsist`.
 
 `type`, `length`, `hp`, `weightTons` and `bUnit` belong to the model, not
 to the locomotive: JMRI keeps one value of each per model name, applies the
