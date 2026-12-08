@@ -60,6 +60,7 @@ cargo build -p dispatchrr-core --target wasm32-unknown-unknown
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 sh scripts/check-comments.sh
 sh scripts/check-plain-text.sh
+python3 scripts/check-private-terms.py
 sh scripts/check-crate-lints.sh
 python3 scripts/check-comment-density.py
 cargo deny check bans sources licenses
@@ -130,7 +131,8 @@ on its own from the repository root:
   mistakes and security weaknesses; every action is pinned by commit.
 - The screen check's own tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
 - The check scripts' own tests, each on a throwaway repository: every
-  `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-comment-density.py`
+  `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-private-terms.py`,
+  `python3 scripts/tests/test-check-comment-density.py`
   (needs rustloc), `python3 scripts/tests/test-review-gate.py`
   and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
   known caller of the review gate (`.claude/settings.json`,
@@ -141,8 +143,9 @@ on its own from the repository root:
   the fast checks on what is staged (`.pre-commit-config.yaml`).
   `pre-commit run --all-files` runs them on everything, and
   `pre-commit install` makes git run them for you, before each commit and
-  push and after each commit (add `-f` to replace hooks installed some other
-  way). If you are not working through AI agents, set
+  push, on each commit message, and after each commit (add `-f` to replace
+  hooks installed some other way; run it again when the kinds of hook in
+  `default_install_hook_types` change). If you are not working through AI agents, set
   `SKIP=review-gate-commit,review-gate-push` in your shell so the review
   gate below stays out of your way.
 - Review gate, for AI agents: once installed as above, git refuses a commit
@@ -405,7 +408,12 @@ used to check files we write in JMRI's formats.
 - Whoever runs a copy of this project keeps their own details and working
   notes in files named `*.local.md`, and in the working folders listed in
   `.gitignore`. Those are never committed.
-- `sh scripts/check-plain-text.sh` catches the common slips. It does not catch
+- `sh scripts/check-plain-text.sh` catches the common slips. Where the owner
+  keeps a private list of words (names, places, addresses; one per line below
+  a line holding only `---`) in `docs/process/private-terms.local.md`, or in
+  the file named by `DISPATCH_R_PRIVATE_TERMS`,
+  `python3 scripts/check-private-terms.py` refuses any of them in a file, a
+  file name or (as a commit hook) a commit message. Neither catches
   everything; the review does the rest.
 - **Everything is written for someone who does not have access to an LLM.**
   This is not an afterthought; it is the primary way of writing things in this

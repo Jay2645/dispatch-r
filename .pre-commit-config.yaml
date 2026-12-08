@@ -3,8 +3,9 @@
 #
 #     pre-commit run --all-files
 #
-# and have git run them before every commit and push, and clean up old backups
-# after every commit, with (default_install_hook_types below names all three):
+# and have git run them before every commit and push, check each commit
+# message, and clean up old backups after every commit, with
+# (default_install_hook_types below names all four):
 #
 #     pre-commit install
 #
@@ -13,7 +14,10 @@
 # clippy, the screen check) run in the automatic checks only.
 
 minimum_pre_commit_version: "4.4.0"
-default_install_hook_types: [pre-commit, pre-push, post-commit]
+default_install_hook_types: [pre-commit, commit-msg, pre-push, post-commit]
+# A hook that names no stages runs before a commit and a push, not again on the
+# commit message.
+default_stages: [pre-commit, pre-push, manual]
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -62,6 +66,29 @@ repos:
         language: unsupported
         pass_filenames: false
         always_run: true
+
+      - id: check-private-terms
+        name: no word from the owner's private list
+        entry: python3 scripts/check-private-terms.py
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+        # Shows "nothing searched" when this computer has no private list.
+        verbose: true
+
+      - id: check-private-terms-message
+        name: no word from the owner's private list in the commit message
+        entry: python3 scripts/check-private-terms.py --message
+        language: unsupported
+        stages: [commit-msg]
+
+      - id: private-terms-tests
+        name: the private-list check's tests
+        entry: python3 scripts/tests/test-check-private-terms.py
+        language: unsupported
+        pass_filenames: false
+        files: ^scripts/(check-private-terms\.py|tests/test-check-private-terms\.py)$
 
       - id: check-comments
         name: comment policy
