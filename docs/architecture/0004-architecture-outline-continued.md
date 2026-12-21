@@ -7,7 +7,7 @@ from [0001](0001-architecture-outline.md) so that neither file grows too
 large to work with. The sections keep their numbers. The words used here,
 and the decisions they rest on, are in 0001.
 
-## 9. Ways in: entry points, sign-in, tokens and adapters
+## 9. Ways in: entry points, sign-in, tokens, and adapters
 
 ### Entry points
 
@@ -59,7 +59,7 @@ and the decisions they rest on, are in 0001.
   internet entry point. The check made from outside before Dispatch-R is
   opened to the internet tries the local HTTPS entry point as well.
 - **The link between a proxy and Dispatch-R carries everything:** passwords
-  as they are typed, every session and every token. Where the two are on
+  as they are typed, every session, and every token. Where the two are on
   different computers, that link is as open as any other plain http on the
   network between them. The install guide has to say how to encrypt it.
 - A computer with no screen of its own, such as a container, has the
@@ -147,14 +147,14 @@ to use the throttle apps they know without one. So:
   standing of the install's owner;
 - a device names itself, so its role is a convenience and not a lock. That is
   why a limited throttle for the public is offered as a web page only;
-- these protocols are offered on the local network only, never through a
-  proxy and never over the internet.
+- these protocols are offered on the local network only and never through a
+  proxy or over the internet.
 
 ### Requesters
 
 A requester is: who (a person, or a named program, automation or integration),
 what they are allowed (a role, or a token's permissions), the device, and the
-entry point or adapter they came through. A script, a flow and an assistant
+entry point or adapter they came through. A script, a flow, and an assistant
 are each a requester in their own right, so that the history shows which of
 them did what. For permission, the check never asks whether a requester is a
 person. The one place the difference counts is a lease: an emergency stop ends
@@ -189,8 +189,9 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   still listens. Where a layout has several command stations, each
   locomotive is driven through exactly one, which the computer's connection
   settings give or the person taking a throttle picks; a command is never
-  sent to every station (UI-26). Who holds a locomotive belongs to its address
-  on its command station, whichever roster entry or typed address reaches it.
+  sent to every station (UI-26). Who holds a locomotive belongs to the
+  locomotive's address on its command station, not to the roster entry or
+  typed address that reached it.
   Choosing by where the locomotive is standing is a refinement for when the
   track model exists.
 - **An accessory or a sensor is tied to a named system,** the way JMRI's own
@@ -228,10 +229,10 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   command it had queued. A movement command that passed the permission check
   before the stop is never sent after it.
 - **It is announced as an event,** like anything else that happens, so every
-  screen, automation and integration knows.
-- **It ends every lease held by a program,** in the server shell and at the
+  screen, automation, and integration knows.
+- **It ends every lease held by a program.** The server shell ends them at the
   moment the stop goes out, not when the layout's task hears of it. An
-  automation, a flow, a script or an assistant that was driving a train cannot
+  automation, a flow, a script, or an assistant that was driving a train cannot
   carry on from where it was: a speed change sent on the old lease is refused.
   It has to ask for the locomotive again, and it is given one only once the
   stop has been cleared (below). A person at a throttle is not affected: they
@@ -246,7 +247,7 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 - **A lease is a person's or a program's.** A person's is one held by a
   throttle someone is working by hand: a throttle page in a browser, or a
   throttle app on one of the open protocols. A program's is one held through a
-  token, or by an automation, a script or a flow. What comes in with no sender
+  token, or by an automation, a script, or a flow. What comes in with no sender
   named, as over MQTT, is settled by the safety record.
 - **A controller holds a lease on what it controls.** A throttle page on a
   phone, a remote operator and a running automation each hold a lease on their
@@ -377,8 +378,8 @@ layout's folder someone uses, works inside these:
 - **When a file changes outside Dispatch-R, what happens depends on what
   Dispatch-R was doing with it:**
   - A file Dispatch-R only reads is reloaded, and the file wins.
-  - A file caught in the middle of someone else's save, missing or not
-    readable, is not a change at all. It is tried again and the last good copy
+  - A file that is caught in the middle of someone else's save, missing, or not
+    readable is not a change at all. It is tried again and the last good copy
     kept. It is never shown as an empty layout.
   - A file Dispatch-R writes, changed by another program, trips the write
     guard: Dispatch-R stops writing, goes read-only, warns, and lists which of
@@ -438,13 +439,12 @@ layout's folder someone uses, works inside these:
 
 - Every crate opts in to the workspace setting that forbids `unsafe`. The
   build has to check that none has left it out.
-- If the plugin loader or the script engine truly needs it, that code goes in
-  a small crate of its own, one for plugins and one for scripts. Such a crate
-  cannot inherit the workspace setting, so it restates every other rule itself
-  and allows `unsafe` only at named places. The build's own check for `unsafe`
-  then has to carry the list of these crates and fail on `unsafe` in any crate
-  that is not on it. The list is capped at two, and a change to it is
-  something a reviewer looks at.
+- If the plugin loader or the script engine truly needs `unsafe`, each gets a
+  small crate of its own for that code. Such a crate cannot inherit the workspace setting, so it restates
+  every other rule itself and allows `unsafe` only at named places. The build's
+  own check for `unsafe` then has to carry the list of these crates and fail on
+  `unsafe` in any crate that is not on it. The list is capped at two, and a
+  change to it is something a reviewer looks at.
 - When choosing a dependency, a safe one is preferred.
 
 ## 14. Running it
@@ -473,11 +473,11 @@ layout's folder someone uses, works inside these:
   places as a shared-model module; inventory as a feature module that lists
   it; the web page fetching its data the way the public interface later will.
   It accepts no requests at all, so it leaves out the permission check, the
-  extras and IDs. It reads a folder that JMRI is still writing, so it must
+  extras, and IDs. It reads a folder that JMRI is still writing, so it must
   already treat a file caught mid-save as section 12 says: try again, keep the
   last good copy, never show an empty layout. Where it runs against a folder
   someone uses, that folder is given to it read-only by whatever serves the
-  folder to the program (a read-only mount, file permissions or the file
+  folder to the program (a read-only mount, file permissions, or the file
   share), so "cannot change anything" does not rest on our code being right.
   It runs without sign-in, on the plain-http entry point only, and it already
   makes that entry point's three refusals: anything carrying a proxy's
@@ -486,7 +486,7 @@ layout's folder someone uses, works inside these:
   site's page. Which names and addresses count as this server's own is a
   setting that the person installing it fills in; nothing is taken from the
   request. It ships with an install guide that tells whoever runs it not to
-  forward that port, and not to put a proxy or a tunnel in front of it, on
+  forward that port, and not to put a proxy or a tunnel in front of it on
   that computer or any other. The exception ends when sign-in is built. Until
   then, anyone on that network, guests included, can see where every item is
   kept. Nothing outside may build on what it serves: things are addressed by

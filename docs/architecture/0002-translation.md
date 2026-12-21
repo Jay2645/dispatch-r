@@ -19,11 +19,12 @@ left to this record: the tool, and the layout of the text files.
 
 ## Why Fluent
 
-The outline asks for whole sentences with marked gaps, plurals and word order
-that differ between languages, one formatting step for numbers and dates,
-language and region as two separate settings, and a make-believe language in
-the automatic checks. Fluent, which Mozilla designed and translates
-[Firefox](https://www.firefox.com/) with, covers each of these.
+The outline asks for plurals and word order that differ between languages, and
+for whole sentences with marked gaps. The outline also wants a single formatting
+step for numbers and dates. Language and region must be separate settings, and
+the automatic checks need a make-believe language. Fluent, which Mozilla
+designed and translates [Firefox](https://www.firefox.com/) with, covers each of
+these.
 
 - **A sentence is one message,** with named gaps (`{ $code }`) and the choices
   a language needs (plural forms, grammatical gender) written inside the
@@ -198,9 +199,9 @@ crates/dispatchrr-web-shell/
   work does that one language choose a shorter word; the others stay as
   they are.
 
-### Numbers, dates and units
+### Numbers, dates, and units
 
-- Numbers, dates, times, the fast clock, lengths and speeds go through one
+- Numbers, dates, times, the fast clock, lengths, and speeds go through one
   formatting step in Dispatch-R's text lookup, which follows the language.
   `fluent-bundle` does not format numbers by language itself; it offers a
   hook for this (`set_formatter`), and the lookup uses it. Which crate does
@@ -216,9 +217,9 @@ crates/dispatchrr-web-shell/
   The screens keep those marks.
 - Text that leaves Dispatch-R or is meant to be copied is produced with the
   marks turned off: names given to things in
-  [Home Assistant](https://www.home-assistant.io/), printed paperwork and
-  labels, and anything a person may copy and type back in, such as a label
-  code. A copied label code must match the one typed (INV-6).
+  [Home Assistant](https://www.home-assistant.io/), printed paperwork,
+  printed labels, and anything a person may copy and type back in, such as a
+  label code. A copied label code must match the one typed (INV-6).
 - Wherever a code or a name is typed or pasted in, those two marks are
   removed before it is matched, so text copied from a screen still finds what
   it names.

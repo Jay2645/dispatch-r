@@ -60,7 +60,7 @@ way.
   each with its own number, and, where label codes are used, its own code
   unless they are one set sharing the set's code (INV-8).
 - **INV-12.** The system can suggest a place to put a new item, provided that
-  place has room. A place can say how much it holds, as a number of boxes or a
+  place has room. A place can say how much it holds as a number of boxes or a
   length of shelf space, and shows how full it is. Given a container's inside
   measurements, it estimates how many things fit, from the sizes of what goes
   in (a box, or a car's length at its scale), and the person can correct the
@@ -160,7 +160,7 @@ way.
   shed or a liner that may harm paint over time, and can be marked as hard to
   get to (behind the layout, in the attic), which a pick list shows.
 - **INV-24.** Things that are not rolling stock, such as piggyback trailers,
-  shipping containers (as models), loads, structures, signals and other
+  shipping containers (as models), loads, structures, signals, and other
   accessories, can be inventoried like anything else: given a label code, a
   place and a record, without being entered as cars. A load can be recorded as
   on a car, moving with it, and be moved from one car to another; how that is
@@ -174,7 +174,7 @@ way.
   cabinet, or no system at all. A row of track on a shelf or rack is a place
   with an order and a length, like a yard track: it shows how full it is in
   feet of track and which car sits where along it, and "on display" is a state
-  of its own beside stored, on the layout and in the shop. Some people store
+  of its own beside stored, on the layout, and in the shop. Some people store
   whole trains together (a tray or case per train, "tray 1 of 2"), so a place
   can be tied to a train and pulling it brings out the whole train; others
   keep each stored car's card or waybill in a pocket at its slot, so a slot
@@ -203,7 +203,7 @@ way.
   detection, weight (with its removable load and without it), lighting, sound,
   paint (painted and lettered, painted but not lettered, or undecorated, where
   road and number can stay empty), weathering, kit or ready to run, build
-  status, the work done (with what was used, such as paint, decals and detail
+  status, the work done (with what was used, such as paint, decals, and detail
   parts, and where each came from) and still to do, when a decoder was fitted,
   when it was last inspected); how it must be stored (on its side, or upright
   on its wheels, as for a crane or a car with a loose load); and operation
@@ -403,9 +403,9 @@ way.
   member, whether one is bad-ordered, missing or sold, or the group is below
   its target size (INV-30).
 - **INV-51.** From what is packed, or in any place, Dispatch-R shows which
-  trains can be made up and how long each would be, by group or by counting
-  cars of chosen kinds, so a person can see before leaving whether what they
-  have packed makes up a train of a given length.
+  trains can be made up and how long each would be, either by group or by
+  counting cars of chosen kinds, so a person can see before leaving whether what
+  they have packed makes up a train of a given length.
 - **INV-52.** An item's record keeps its repair history: each bad order, what
   it was, when it was raised and when it was repaired.
 - **INV-53.** Marking a bad order repaired offers to return the item to where
