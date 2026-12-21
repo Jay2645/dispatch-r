@@ -17,8 +17,8 @@ Words used here:
   stored, the people). Dispatch-R keeps it as one folder with a name and a
   permanent ID of its own, laid out as [JMRI](https://www.jmri.org/) lays out
   a profile.
-- **Railroad:** one of the railroads a layout models, real or made up, with
-  its own name, herald, paperwork, region, and era
+- **Railroad:** a real or made-up railroad that a layout models, with its own
+  name, herald, paperwork, region, and era
   ([0003](0003-label-codes-layouts-and-licenses.md)).
 - **Request:** someone or something asking for a change ("move this car to
   shelf 3", "set this locomotive to speed 40"). A request can be refused.
@@ -78,7 +78,7 @@ Words used here:
    JMRI keeps it in separate files.
 6. **One public interface covers everything a person can do,** and the web
    page itself uses it. An assistant,
-   [Home Assistant](https://www.home-assistant.io/), a flow or a script can do
+   [Home Assistant](https://www.home-assistant.io/), a flow, or a script can do
    whatever its permissions allow, with nothing added twice.
 7. **Each entry point is its own network listener.** Where a request came from
    is decided by the entry point it used, never by what it says about itself.
@@ -136,11 +136,12 @@ Three standing rules sit behind all of them:
 
 ## 1. Requests, observations, and the permission check
 
-- **A request** says what should change. It carries an ID of its own, chosen
-  by whoever sent it. The server attaches the requester itself, from the entry
-  point and the sign-in the request came in on; a request never gets to say
-  who it is from. The one exception is a device on an open throttle protocol,
-  which has nothing to sign in with and so names itself (0004, section 9).
+- **A request** says what should change. It carries an ID of its own, chosen by
+  whoever sent it. The server decides who the requester is from the entry point
+  and the sign-in the request came in on, and attaches the requester itself; a
+  request never gets to say who it is from. The one exception is a device on an
+  open throttle protocol, which has nothing to sign in with and so names itself
+  (0004, section 9).
 - **The permission check** asks one question of one set of rules: may this
   requester do this, now? The answer is not only yes or no. The rules must
   also be able to say "yes, within limits", as for a guest's throttle with a
@@ -152,12 +153,11 @@ Three standing rules sit behind all of them:
   permitted, never whether it is a person.
 - **Nobody can give more than they hold.** A requester can never give anyone,
   itself included, a permission it does not have. What someone has passed on
-  lasts only as long as they hold it themselves: when a person's permissions
-  are reduced, the tokens and automations they set up lose the same. The one
-  exception is the declared actions of a module that someone has switched on,
-  described below. So a program's permissions can only have come from someone
-  who had them, and "everything a person can do" never becomes "anything at
-  all".
+  lasts only as long as they hold it themselves: the tokens and automations a
+  person set up lose whatever permissions that person loses. The one exception
+  is the declared actions of a module that someone has switched on, described
+  below. So a program's permissions can only have come from someone who had
+  them, and "everything a person can do" never becomes "anything at all".
 - Those rules are plain logic with no I/O, in code that also builds for the
   browser. The server is the authority. The same rules run in the browser so a
   screen can hide a control the person may not use.
@@ -177,14 +177,14 @@ Three standing rules sit behind all of them:
   and the stop after a crash are never held up by anything (0004, section 11).
   Section 6 says how the build helps hold the line.
 - **Some paths to the track do not pass through Dispatch-R at all,** and it
-  cannot police them: a handheld throttle that talks straight to the command
-  station, by cable or by radio, the command station's own network port, a
+  cannot police them: a handheld throttle that talks by cable or by radio
+  straight to the command station, the command station's own network port, a
   network bridge's own servers, and anything that can publish to an
   [MQTT](https://mqtt.org/) broker that carries
-  [LocoNet](https://www.digitrax.com/support/loconet/home/). What comes in
-  that way is seen only afterwards, as an observation. A broker used as a
-  transport needs access rules of its own, and Dispatch-R warns, where it can
-  tell, when one of these paths is open to guests.
+  [LocoNet](https://www.digitrax.com/support/loconet/home/). What comes in that
+  way is seen only afterwards, as an observation. A broker used as a transport
+  needs access rules of its own, and Dispatch-R warns, where it can tell, when
+  one of these paths is open to guests.
 - **A script is one more such path.** A script is
   ordinary [Python](https://www.python.org/), and Python can do whatever the
   computer lets the program do: open the layout's files, open a command
@@ -238,13 +238,13 @@ locomotive. They must never be lost and are safe to send twice.
   already taken is shown to the person; it never goes through by itself.
 - **Work that spreads across modules is one change.** When a module, while
   carrying out a request, sends further requests to other modules (building a
-  train moves dozens of cars), each is checked on its own, as the person or
-  program that made the original request. A module carrying out a request is
-  never a requester in its own right, so it can never do more than whoever
-  asked. All of them are saved and answered together with the original: all,
-  or none. The one way that can fail is a save that stops partway and can be
-  neither finished nor undone, described below; the person is then shown
-  exactly which parts were saved.
+  train moves dozens of cars), each is checked on its own and counts as coming
+  from the person or program that made the original request. A module carrying
+  out a request is never a requester in its own right, so it can never do more
+  than whoever asked. All of them are saved and answered together with the
+  original: all, or none. The one way that can fail is a save that stops partway
+  and can be neither finished nor undone, described below; the person is then
+  shown exactly which parts were saved.
 - **An automation that someone has set up is a requester.** It acts with no
   more than it was given when it was set up, and no more than the person who
   set it up still holds. The module that runs it adds nothing. The office
@@ -407,8 +407,8 @@ other way it is the opposite.
 
 | | What it is | Where it lives | Survives a restart? |
 |---|---|---|---|
-| **The layout** | Equipment, places, roster, operations, track, automations and scripts, people as names, history (repairs, sessions), the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
-| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to automations and scripts, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol and any mail server, which entry points are open, what starts with the program, where the layout's folder is | A data folder belonging to this computer or container: never inside the layout's folder, and not on a network share that other computers can read | Yes |
+| **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
+| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer or container: never inside the layout's folder, and not on a network share that other computers can read | Yes |
 | **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory only, apart from the two pieces written down below | No, apart from those two |
 
 - The layout's folder can be copied, checked out to a show laptop, or handed
@@ -554,10 +554,10 @@ other way it is the opposite.
 - **An entry deleted in JMRI and made again under the same road and number
   looks like the same thing,** and keeps its ID and history. Dispatch-R
   has nothing to tell the two apart by.
-- **What becomes of an ID whose JMRI entry has simply gone,** with its history
-  and Home Assistant entity, is for the inventory record.
+- **The inventory record decides what becomes of an ID whose JMRI entry has
+  simply gone,** and of its history and Home Assistant entity.
 - **Something new in JMRI simply gets an ID.** A car, a locomotive, a
-  location, a track, a train or a route that appears in JMRI's files, with no
+  location, a track, a train, or a route that appears in JMRI's files, with no
   ID gone missing in the same load, is new, and is given an ID with no fuss.
   If the folder cannot be written at that moment, the new thing is shown by
   its JMRI identifier, is sent to no integration, and gets its ID when the
@@ -581,7 +581,7 @@ other way it is the opposite.
   other copy of a folder, such as one made to try something out, must not be
   mistaken for the original by a phone's queue or a check-in; the storage
   record says how the two are told apart. Until a copy has been told apart
-  from the original, it sends nothing to Home Assistant, MQTT or AT Protocol,
+  from the original, it sends nothing to Home Assistant, MQTT, or AT Protocol,
   where it would overwrite the original's entries under the same IDs. A copy
   that is kept as a layout of its own gets a new ID for the layout and for
   every thing in it before it serves or publishes anything, because a record
@@ -616,7 +616,7 @@ other way it is the opposite.
   It is a separate fact from the place.
 - **People.** Owners of equipment, club members, crew. Names only; no
   credentials.
-- **The layout's devices.** Switches, signals, lights and sensors, each with
+- **The layout's devices.** Switches, signals, lights, and sensors, each with
   its addresses on a named system and a record of its own (UI-36). One
   "accessory" idea covers what JMRI keeps as separate turnout and light
   tables. The layout can be split into dispatchers' areas, and each switch and
@@ -690,10 +690,10 @@ modular means drawing the crate lines well.
  stand-alone crates      protocols, file formats, algorithms. They know nothing
         ^                of Dispatch-R and work in any Rust program.
         |
- the core                tiny: IDs, the shape of a request, an event and a
-        ^                requester, the framework for permission rules, the
+ the core                tiny: IDs, the shapes of requests, events, and
+        ^                requesters, the framework for permission rules, the
         |                contract a module fulfils, text lookup. No trains,
-        |                cars or track in it.
+        |                cars, or track in it.
         |
  modules                 each with a declared list of the modules it builds on
    shared-model modules    equipment and places · roster · layout devices ·
@@ -712,15 +712,15 @@ Arrows point at what a crate may depend on.
 
 ### The core is tiny
 
-The core holds only what every module needs: the ID scheme, the shape of a
-request, an event and a requester, the framework that permission rules plug
-into, the contract a module fulfils, and text lookup. The core does no I/O and
-builds for the browser. **Trains, cars, and track are left to the modules.**
-(The server shell depends on the module that defines hardware abilities, for the
-sake of stopping, and on the people module, because a sign-in is linked to a
-person. Every build carries both, an inventory-only build included.) If
-something is needed by several modules but not by all of them, it does not go in
-the core; it becomes a module that those modules list as a dependency.
+The core holds only what every module needs: the ID scheme, the shapes of
+requests, events, and requesters, the framework that permission rules plug into,
+the contract a module fulfils, and text lookup. The core does no I/O and builds
+for the browser. **Trains, cars, and track are left to the modules.** (The
+server shell depends on the module that defines hardware abilities, for the sake
+of stopping, and on the people module, because a sign-in is linked to a person.
+Every build carries both, an inventory-only build included.) If something is
+needed by several modules but not by all of them, it does not go in the core; it
+becomes a module that those modules list as a dependency.
 
 Crates that are specific to Dispatch-R carry the prefix `dispatchrr-`, so
 they cannot be confused with anyone else's. The existing `dispatchrr-core`
@@ -768,10 +768,10 @@ Like the core, the shells leave trains, cars, and track to the modules.
   decoder, dispatching. **A connection module** reaches hardware. **An
   integration module** connects to something outside.
 - **A module has up to three parts, each a crate of its own:**
-  - a *shared* part: its types, its requests and events, its permission rules.
-    No I/O and no UI framework, so it builds for the server and the browser;
-  - a *server* part: carrying out its requests, saving its data, any hardware
-    or network work;
+  - a *shared* part: its types, requests, events, and permission rules. No I/O
+    and no UI framework, so it builds for the server and the browser;
+  - a *server* part: carrying out its requests, saving its data, and any work
+    with hardware or the network;
   - a *screens* part: what it shows in the browser.
 
   The shared part carries the module's name, and the other two add to it:
@@ -811,7 +811,7 @@ What a module declares to the shells:
   needs (section 7 says why);
 - the events it publishes;
 - the data it saves and which part of which file that is;
-- its screens and where they sit in the navigation, its settings page and
+- its screens and where they sit in the navigation, and its settings page and
   on/off switch;
 - whether it starts with the program.
 
@@ -872,10 +872,10 @@ How a module's data is saved and what it may touch:
 ### A plugin is a module delivered another way
 
 - A **module** is built in. Ours all are: they ship in one download, work
-  offline and are tested together.
+  offline, and are tested together.
 - A **plugin** is a module that is loaded while Dispatch-R runs, so that
   someone can add a piece without building their own Dispatch-R. It fulfils
-  the same contract: it declares requests, questions and events, it acts only
+  the same contract: it declares requests, questions, and events, it acts only
   through requests, and it can be switched off.
 - The first kind of plugin runs in a sandbox, so it shares no memory with the
   program, though it can be built from the same shared crates. It speaks the
@@ -904,7 +904,7 @@ rules above are the contract.
   safer one is preferred. Whoever chooses records what was found and why it
   was or was not used, in the README of the crate that needed it.
 - A stand-alone crate has a plain name with no prefix, checked to be free
-  before it is used, its own README, examples and version, and never depends
+  before it is used, its own README, examples, and version, and never depends
   on a `dispatchrr-` crate. Types that belong to a
   standard live with the standard: a DCC address belongs in the NMRA basics
   crate.
@@ -941,17 +941,17 @@ rules above are the contract.
   (0004, section 9), and the safety rules in 0004, section 11 apply to it as to
   everyone.
 - It is JSON over ordinary HTTP, with a WebSocket for the event stream. JSON
-  because Node-RED, Python and Home Assistant all speak it and a person can
+  because Node-RED, Python, and Home Assistant all speak it and a person can
   read it when something goes wrong.
 - Its types are written once in Rust and shared with the web page, so the two
   cannot drift apart.
 - **The web page does not use its framework's own server-call shortcuts.**
   Those would be a private back channel, would tie the server to one UI
   framework, and would make a later change of framework expensive.
-- It is offered to other programs, with API tokens and a version number, from
-  the first release that runs a train. Before that only Dispatch-R's own web
-  page uses it. It is marked experimental until the module-contract record is
-  written.
+- From the first release that runs a train, the interface is offered to other
+  programs with API tokens and a version number. Before that only Dispatch-R's
+  own web page uses it. It is marked experimental until the module-contract
+  record is written.
 
 ## 8. The screens
 
@@ -965,12 +965,12 @@ rules above are the contract.
   the look's purpose: the Friendly look works like a model railroad's panel,
   where pressing a button makes it happen, and the Realistic look like a real
   railroad, where things are set up and then sent (UI-2). A throttle's controls
-  and anything whose only effect is to stop a train, sets a signal to stop or
-  turns track power off act at once in both.
+  act at once in both, and so do setting a signal to stop, turning track power
+  off, and anything whose only effect is to stop a train.
 - A Realistic screen can hold changes that are set up but not yet sent. They
   belong to the person who set them up, are kept on that person's device, never
   in the layout's folder, and are sent as ordinary requests, checked like any
-  other. A reload, sign-out or switch of looks never sends or loses them, and a
+  other. A reload, sign-out, or switch of looks never sends or loses them, and a
   stop that discards them says so.
 - **Staging never lets a train move after a stop or a failure says it should
   not.** A staged change records what the person saw when it was set up, and
@@ -997,13 +997,13 @@ rules above are the contract.
 - **No word a person reads is written into the code.** Every piece of text has
   a key, and the words live in plain files that a translator can edit without
   knowing Rust.
-- This covers everything: screens, printed paperwork such as manifests and
-  switch lists, notifications, error messages, and the names Dispatch-R gives
-  things in Home Assistant.
+- This covers everything: screens, printed paperwork, notifications, error
+  messages, and the names Dispatch-R gives things in Home Assistant. Printed
+  paperwork includes manifests and switch lists.
 - A sentence is stored whole, with marked gaps for the parts that vary. Text
   is never glued together from fragments, because word order and plurals
   differ between languages.
-- Dates, numbers and units go through one formatting step.
+- Dates, numbers, and units go through one formatting step.
 - Screens do not assume how long a word is.
 - **Language and region are two settings.** Language is which words a person
   reads, and belongs to the person or the device: the web page on a guest's
@@ -1027,16 +1027,16 @@ depends on it.
 | Decision | Needed before |
 |---|---|
 | **The inventory record.** The detailed inventory model, drawn from real JMRI folders, including what Dispatch-R writes so that JMRI reads it best, and whether a locomotive known only from the roster is also entered in JMRI's Operations list | The read-only inventory screen |
-| **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out and check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
+| **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out and check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings, and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; which clock leads when a command station also broadcasts one; what runs on a helper machine (HW-17) and how it connects to the server. How LocoNet is written, licensed, and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
-| **The interface record.** The public interface as other programs see it: how requests, answers and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream and catching up after a gap, and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
+| **The interface record.** The public interface as other programs see it: how requests, answers, and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream (including catching up after a gap), and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
 | **The safety record.** The interlocking rules in full (HW-18) and how route locks are written down so that a restart does not release them; when a program's own route on track with no detection ends; how long a staged change may wait before it is confirmed again; whether an approved flow may carry a request a person made from farther away; permissions and safety rules for trains and track power, including who may stop a train besides those whose permissions open a screen that can move a train, who hold a throttle or who may switch track power on, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group; which decoder writes on the main are refused (HW-19) | The first code that moves a train |
-| **The track record.** The track model (layer 3). Signals, dispatching and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
+| **The track record.** The track model (layer 3). Signals, dispatching, and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
 | **The dispatching record.** Route reservation (within the safety record's interlocking rules, which govern route locks), signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
-| **The operations record.** Routes, trains, building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
+| **The operations record.** Routes, trains, and building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
 | **The decoder record.** Reading and writing decoders, and the format of decoder definitions and their conversion from JMRI's | Any work on decoder programming |
 | **The plugin record.** How plugins load, and how much of the contract a sandbox offers | Any work on plugins |
 | **The scripting record.** The script engine, how a script is allowed to run, whether the setting that lets every script run counts as the approval HW-18's allowance for a program's own route asks for, how what runs is kept to what was approved, and whether the scripting interface may use the same names and calls as JMRI's | Any work on scripting |
