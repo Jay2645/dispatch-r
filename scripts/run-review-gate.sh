@@ -27,7 +27,7 @@
 #
 # Before the gate is first committed, the staged copy runs: it is part of the
 # tree under review, so the commit that adds the gate is judged by the copy
-# its reviewer read. With no gate in either, check-commit, check-push and
+# its reviewer read. With no gate in either, check-commit, check-push, and
 # record fail, and the guard refuses only commits and pushes, as below.
 #
 # The guard (a Claude Code PreToolUse hook) must not lock a session out when

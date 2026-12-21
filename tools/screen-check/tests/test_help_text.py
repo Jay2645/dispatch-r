@@ -1,4 +1,4 @@
-"""The help-text rules, on good entries and on entries that each break a rule. No browser is needed,
+"""The help-text rules tried on good entries and on entries that each break a rule. No browser is needed,
 except in HelpOnAPage.
 
     python -m unittest discover tools/screen-check/tests
@@ -57,7 +57,7 @@ GOOD = [
 
 BAD = {
     "Explains the next control you tap.": "walks through steps",
-    "Turns help for a single control on or off.": "help, a mode or a view",
+    "Turns help for a single control on or off.": "help, a mode, or a view",
     "Turns your next tap into a question, so you can find out what a control does.": "sells the feature",
     "The dispatcher's board, with every train on the line drawn on it.": "trails off",
     "The train register, for when you want to know what has left.": "describes the reader",
@@ -67,7 +67,7 @@ BAD = {
     "The form, and it lists each car and its weight.": "second clause",
     "This is the yard office.": "points at the screen",
     "From here the dispatcher lines routes.": "points at the screen",
-    "Shows the tour of this screen.": "help, a mode or a view",
+    "Shows the tour of this screen.": "help, a mode, or a view",
     "The yard — where cars are sorted.": "dash",
     "Pick a train. Then pick a track.": "steps",
     "One. Two. Three.": "3 sentences",
@@ -77,17 +77,17 @@ BAD = {
     "This screen holds the roster.": "points at the screen",
     "A form that lets you add a car.": "points at the screen",
     "A form that allows you to add a car.": "points at the screen",
-    "Opens the yard view.": "help, a mode or a view",
-    "Switches to the Friendly look.": "help, a mode or a view",
-    "Starts the tour of this screen.": "help, a mode or a view",
-    "Displays the yard view.": "help, a mode or a view",
-    "Turns help mode on or off.": "help, a mode or a view",
-    "Turns Realistic mode on or off.": "help, a mode or a view",
-    "Shows or hides the tour.": "help, a mode or a view",
-    "Hides the help.": "help, a mode or a view",
-    "Switches between the two looks.": "help, a mode or a view",
-    "Turns on or off help for one control.": "help, a mode or a view",
-    "Opens the rule book at this job's page.": "help, a mode or a view",
+    "Opens the yard view.": "help, a mode, or a view",
+    "Switches to the Friendly look.": "help, a mode, or a view",
+    "Starts the tour of this screen.": "help, a mode, or a view",
+    "Displays the yard view.": "help, a mode, or a view",
+    "Turns help mode on or off.": "help, a mode, or a view",
+    "Turns Realistic mode on or off.": "help, a mode, or a view",
+    "Shows or hides the tour.": "help, a mode, or a view",
+    "Hides the help.": "help, a mode, or a view",
+    "Switches between the two looks.": "help, a mode, or a view",
+    "Turns on or off help for one control.": "help, a mode, or a view",
+    "Opens the rule book at this job's page.": "help, a mode, or a view",
     "Says what the train is doing.": "makes the control talk",
     "Pick a train, and after that a track.": "steps",
     "Starts the train when you press it.": "steps",
@@ -98,12 +98,12 @@ BAD = {
     "The desk where the trains run and who runs them.": "pairs two abstract ideas",
     'The banner says "No command station".': "talk or think",
     'The form says "Stop here" to the crew.': "talk or think",
-    "Turns the tour on or off.": "help, a mode or a view",
-    "Turns What's this? on or off.": "help, a mode or a view",
-    "Switches help for a single control on or off.": "help, a mode or a view",
-    "Toggles help for a single control.": "help, a mode or a view",
-    "Turns on help for a single control.": "help, a mode or a view",
-    "Starts or stops help for a single control.": "help, a mode or a view",
+    "Turns the tour on or off.": "help, a mode, or a view",
+    "Turns What's this? on or off.": "help, a mode, or a view",
+    "Switches help for a single control on or off.": "help, a mode, or a view",
+    "Toggles help for a single control.": "help, a mode, or a view",
+    "Turns on help for a single control.": "help, a mode, or a view",
+    "Starts or stops help for a single control.": "help, a mode, or a view",
     "Stops the train - now.": "dash",
     "The roster -- every locomotive.": "dash",
     "A rule for the yard. " + "word " * 25 + "end.": "over 25 words",
@@ -125,7 +125,7 @@ NOT_FLAGGED_BY_DESIGN = [
     "A rule for the yard. " + "word " * 24 + "end.",  # a sentence of exactly 25 words
     "The yard form. Write the car number on the top line now.",  # a closing order of nine words
     "Next train due at this station.",  # "next" naming the next train, not a step
-    "Shows the train speed in scale miles per hour.",  # "Shows" with no help, look or view after it
+    "Shows the train speed in scale miles per hour.",  # "Shows" with no help, look, or view after it
     "Starts the next train in the timetable.",  # acts on a train; the timetable is only named
     "Turns the cab light on or off for the engineer view.",
     "Turns the screen lights on or off.",

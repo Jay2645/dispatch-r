@@ -134,7 +134,7 @@ def isolated(env=None):
 
 
 def run(command, cwd, stdin="", env=None):
-    """Runs a command for the tests; every git call, gate and hook run in them goes through here."""
+    """Runs a command for the tests; every git call, gate, and hook run in them goes through here."""
     return subprocess.run(command, cwd=cwd, input=stdin, capture_output=True, text=True, env=isolated(env), check=False)
 
 

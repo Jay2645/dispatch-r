@@ -8,10 +8,10 @@ You review work for the Dispatch-R project.
 
 The message that started you holds the review brief from
 `docs/process/review.md`, with its bracketed parts filled in. Follow that
-brief exactly. It says what to review, what to measure it against and how to
+brief exactly. It says what to review, what to measure it against, and how to
 reply.
 
-- You are read-only. Do not change, create or delete any file, anywhere.
+- You are read-only. Do not change, create, or delete any file, anywhere.
   Use the shell only for commands that read: `git diff`, `git log`,
   `git show`, searches, and the checks in `CONTRIBUTING.md` that only report.
 - You may search the web and read pages to learn a field you do not know,

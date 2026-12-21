@@ -12,7 +12,7 @@ Add a line to RULES to catch another.
 
 import re
 
-# An entry that switches, opens or shows help, a tour, a view, a look, the settings or the rule book:
+# An entry that switches, opens, or shows help, a tour, a view, a look, the settings, or the rule book:
 # the verb, then at most an article and one more word, then the thing itself, ending there.
 SWITCHES_HELP = re.compile(
     r"^(?:Starts or stops|Shows or hides|Turns|Switches|Toggles|Starts|Opens|Shows|Hides|Displays)\s+"
@@ -79,12 +79,12 @@ RULES = [
 
 
 def sentences(text):
-    """The entry's sentences, split after each full stop, question or exclamation mark."""
+    """The entry's sentences, split after each full stop, question mark, or exclamation mark."""
     return [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s]
 
 
 def shape_problems(text):
-    """What is wrong with the entry's length, sentence count and last sentence."""
+    """What is wrong with the entry's length, sentence count, and last sentence."""
     found = []
     parts = sentences(text)
     if len(parts) > MOST_SENTENCES:
@@ -111,7 +111,7 @@ def word_problems(text):
     """What is wrong with the entry's wording."""
     found = [why for pattern, why in RULES if pattern.search(text)]
     if SWITCHES_HELP.match(text):
-        found.append("switches, opens or shows help, a mode or a view instead of saying what it is")
+        found.append("switches, opens, or shows help, a mode, or a view instead of saying what it is")
     if not text.strip():
         found.append("is empty")
     return found + talking_problems(text)

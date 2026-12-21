@@ -54,7 +54,7 @@ pub name: String,
 /// The name.
 /// It is never empty.
 pub other: String,
-/// An idea, an idle loop and an identity.
+/// An idea, an idle loop, and an identity.
 pub idea: String,
 // The slot is no longer held once the train has stopped.
 /// The buffer used to read the file.

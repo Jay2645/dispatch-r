@@ -25,22 +25,22 @@ alone cannot tell a rebuild that replays its own patch from one that copies
 whole files and so undoes what landed first. The fingerprint is git's own
 `git patch-id --verbatim`, the ID git uses to spot the same change applied
 somewhere else: it leaves out line numbers and blob hashes, and keeps every
-added, removed and context line, whitespace included. So a patch replayed
+added, removed, and context line, whitespace included. So a patch replayed
 where the lines around it are unchanged keeps its record, and any other
 difference (a reverted line, whitespace, a file mode) needs a new review.
 
 A second Claude Code hook, the guard, refuses a tool call that would switch
 those hooks off: `--no-verify` or `-n` on a commit or push; `SKIP=` naming a
 gate hook or the change-size check (only the owner lets a bigger change
-through); a GIT_CONFIG_* or PRE_COMMIT_ALLOW_NO_CONFIG setting, or a
-`git -c core.hooksPath`, on a commit or push; `pre-commit uninstall`; any
-change to core.hooksPath; and writing to git's hooks folder, .git/config or
-the review records, by a shell command or by Write, Edit or NotebookEdit.
+through); a GIT_CONFIG_* or PRE_COMMIT_ALLOW_NO_CONFIG setting or a
+`git -c core.hooksPath` on a commit or push; `pre-commit uninstall`; any
+change to core.hooksPath; and a shell command, Write, Edit, or NotebookEdit
+that writes to git's hooks folder, .git/config, or the review records.
 A Write or Edit that leaves .pre-commit-config.yaml without the gate's two
 hooks is refused too; a shell command that edits that file is not judged.
 
 The commit check runs only where git runs its pre-commit hook: `git commit`.
-`git merge`, `git cherry-pick` and `git rebase` make commits without it, so
+`git merge`, `git cherry-pick`, and `git rebase` make commits without it, so
 the push check catches those. It looks at every local commit on a branch or
 a tag, or at a detached HEAD, that no remote has, not only the refs being
 pushed, since pre-commit names only the first of them; so one unreviewed
@@ -59,7 +59,7 @@ The git hooks are installed with
 in review-records/ in git's common folder, which every worktree of the
 repository shares, outside the repository's files.
 
-Why a gate of our own: GitHub's branch protection, Gerrit's review labels and
+Why a gate of our own: GitHub's branch protection, Gerrit's review labels, and
 git-appraise all record a review on a server or in git notes, after the change
 has been committed and sent. None of them can stop an agent from committing an
 unreviewed tree on its own machine, which is the one thing this gate is for. A
@@ -68,10 +68,11 @@ change sent in from outside is reviewed as a pull request instead.
 Why the guard is a hook and not Claude Code's own `permissions.deny` rules:
 a Bash rule matches a command by its prefix, and the ways to skip a hook do
 not sit at a fixed prefix: options in any order (`git commit -m x
---no-verify`), bundled short options (`-anm`), a `git -c` setting or a
-GIT_CONFIG_* variable before the command, or a second command after `;`.
+--no-verify`), bundled short options (`-anm`), a `git -c` setting before the
+command, a GIT_CONFIG_* variable in the environment, or a second command
+after `;`.
 Path rules such as `Edit(**/.git/hooks/**)` could take over the check on
-Write, Edit and NotebookEdit, but a project's rules do not reach a session
+Write, Edit, and NotebookEdit, but a project's rules do not reach a session
 started elsewhere that works on this repository, which is what
 `--only-mentioning` is for, so that check stays here beside the rest.
 
@@ -177,7 +178,7 @@ def empty_tree(cwd=None):
 
 
 def change_fingerprint(base_tree, tree, cwd=None):
-    """git's patch ID for the change from one tree to another, whitespace and file modes included."""
+    """git's patch ID for the change from one tree to another. The ID includes whitespace and file modes."""
     command = ["git", "diff-tree", "-p", "--binary", "--full-index", "--no-renames", "--no-ext-diff", base_tree, tree]
     diff = subprocess.run(command, cwd=cwd, capture_output=True, check=True).stdout
     patch_id = subprocess.run(
@@ -207,7 +208,7 @@ def commits_to_push(environ):
     """Every local commit that no remote has yet, whichever refs this push names.
 
     pre-commit's pre-push hook names only the first ref with new commits
-    (`git push origin main feature`, `--all` and `--follow-tags` push more), so
+    (`git push origin main feature`, `--all`, and `--follow-tags` push more), so
     every branch and tag is checked, and HEAD for a detached checkout.
     """
     tips = ["--branches", "--tags", "HEAD"]
@@ -413,7 +414,7 @@ def short_options_skip_hooks(word):
 
 
 def shell_argument(command):
-    """The command string handed to `sh -c`, `bash -c` or `eval`, if any."""
+    """The command string handed to `sh -c`, `bash -c`, or `eval`, if any."""
     if command[:1] == ["eval"]:
         return " ".join(command[1:])
     if command[1:2] != ["-c"] or Path(command[0]).name not in ("sh", "bash", "dash", "zsh"):
@@ -433,7 +434,7 @@ def refusal(words, writes):
     if command[:2] == ["pre-commit", "uninstall"]:
         return "removes git's hooks"
     if any(PROTECTED.search(word) for word in without_messages(command)) and not only_reads(command):
-        return "changes git's hooks, the review records or core.hooksPath"
+        return "changes git's hooks, the review records, or core.hooksPath"
     if skips_hooks(*git_subcommand(command)):
         return "skips git's hooks"
     nested = shell_argument(command)
@@ -472,7 +473,7 @@ def guard(event, only_mentioning=None):
         return 0
     for key in ("file_path", "notebook_path"):
         if PROTECTED.search(tool_input.get(key, "")):
-            return deny("writes to git's hooks, its config or the review records")
+            return deny("writes to git's hooks, git's config, or the review records")
     if drops_gate_hooks(tool_input):
         return deny("removes the review gate's hooks from .pre-commit-config.yaml")
     why = guard_command(tool_input.get("command", ""))

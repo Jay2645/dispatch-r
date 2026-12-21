@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks the comments in Rust, Python and JavaScript source against the parts
+# Checks the comments in Rust, Python, and JavaScript source against the parts
 # of the comment policy that a program can judge. The policy is in
 # CODE_QUALITY.md, under "Comments". This looks for:
 #
@@ -16,7 +16,7 @@
 #     brackets;
 #   - an ordinary comment that runs on for more than MAX_LINES lines;
 #   - an emoji or decorative symbol (box drawing, arrows, sparkles) in a
-#     comment in a Rust, Python or JavaScript file.
+#     comment in a Rust, Python, or JavaScript file.
 #
 # Only line comments are read. Everything but the emoji check reads the
 # "//" comments in Rust files (doc comments too, except for the length
@@ -27,8 +27,8 @@
 # review before each commit judges that. Missing doc comments are caught
 # separately, by the compiler's `missing_docs` warning.
 #
-# Why our own: clippy, ruff and ESLint check code, not what a comment says,
-# and none of them has a rule for banners, running commentary or change
+# Why our own: clippy, ruff, and ESLint check code, not what a comment says,
+# and none of them has a rule for banners, running commentary, or change
 # stories. ruff's ERA001 and clippy find some commented-out code, but not in
 # the forms below. The "only repeats the name" check needs the code line
 # below the comment, which a prose linter such as Vale never sees. Vale could
@@ -72,8 +72,8 @@ else
 fi
 files=$(printf '%s\n' "$all_files" | grep -E '\.rs$')
 
-# Decorative characters: emoji and pictographs, dingbats and sparkles,
-# arrows and box drawing. Plain ASCII punctuation is fine.
+# The decorative characters are emoji, pictographs, dingbats, sparkles,
+# arrows, and box drawing. Plain ASCII punctuation is fine.
 symbol='[\x{2190}-\x{21FF}\x{2500}-\x{257F}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{1F000}-\x{1FAFF}]'
 # Whole string literals, so a comment marker inside one is passed over.
 double='"(?:[^"\\]|\\.)*"'
