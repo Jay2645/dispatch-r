@@ -52,6 +52,15 @@ on its own from the repository root:
 - [Node](https://nodejs.org/) package licenses: `(cd tools/screen-check/lint && npx --no-install licensee --errors-only)`
   ([licensee](https://github.com/jslicense/licensee.js)) checks them against
   `tools/screen-check/lint/.licensee.json`.
+- Private words: `python3 scripts/check-private-terms.py` refuses any
+  file or file name that has a word from a private list of names, places, and
+  addresses. The list is one word per line, below a line holding only `---`, in
+  `docs/process/private-terms.local.md` or the file named by
+  `DISPATCH_R_PRIVATE_TERMS`. The automatic checks do not have the list, so run
+  this one yourself. `sh scripts/check-plain-text.sh` catches the common slips
+  without a list. Neither catches everything; the review does the rest.
+- Notes that text was replaced: the commit hooks refuse the usual wording of
+  such notes.
 - Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) wants `#[expect(lint, reason = "...")]`
   rather than `#[allow]`; `sh scripts/check-suppressions.sh` wants a reason of
   three or more words beside every `# noqa`, either after its codes or on
@@ -66,6 +75,17 @@ on its own from the repository root:
   past column 80 or is broken early.
 - Spacing: `python3 scripts/check-blank-lines.py` fails a multi-line `if`,
   `match`, or loop with no blank line before or after it.
+- `unsafe` code: the workspace's lints forbid it, `sh scripts/check-crate-lints.sh`
+  fails if a crate does not take those lints, and `.github/workflows/ci.yml`
+  searches the code for the word. A crate that needs one of the two exceptions
+  in `CONTRIBUTING.md`, "Safe Rust", restates the workspace's lints instead of
+  taking them, and allows `unsafe` only at named places. The path of its
+  `Cargo.toml` goes in the `exempt` list in `scripts/check-crate-lints.sh`, and
+  the search leaves it out with `--exclude-dir=<the crate's folder name>`.
+- Crate licenses: `cargo deny check licenses` checks every crate in
+  `Cargo.lock`, including the ones a dependency pulls in, against the list in
+  `deny.toml`. Whoever reviews a change looks at any change to `deny.toml`.
+  `cargo deny` also checks known security advisories and where crates come from.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Wording: [Vale](https://vale.sh/) refuses the sentence shapes in Rust
@@ -89,6 +109,13 @@ on its own from the repository root:
 - Large and stray files: the commit hooks refuse a file over 100 KB (the few
   allowed ones are listed in `.pre-commit-config.yaml`) and backup files
   (`*.bak`, `*.orig`, and the like); `.gitignore` keeps caches out.
+- Old backups: after every commit, a hook removes backups older than 14 days,
+  but only while no tracked file has an uncommitted change and every commit
+  made before the backup is already on a remote. `sh scripts/clean-backups.sh`
+  lists what it would remove. Copies of files git never tracks are not kept
+  past 14 days, so those rely on the computer's own backups. Adding to an old
+  backup folder keeps it alive, and a file left loose in the backups folder is
+  never removed.
 - Secrets: `gitleaks git --redact --no-banner .` (install [gitleaks](https://github.com/gitleaks/gitleaks))
   looks for passwords, tokens, and keys, in the history too.
 - Dependencies and features: `cargo machete` ([cargo-machete](https://github.com/bnjbvr/cargo-machete))
@@ -160,6 +187,16 @@ on its own from the repository root:
 - On a pull request, the automatic checks add a note listing test assertions
   that were changed or removed next to a code change; `.github/pull_request_template.md`
   has the checklist.
+
+Checks earn their keep: the ones run on every change finish in about 20
+minutes, and a check that has caught nothing in about 50 changes is reviewed
+and dropped unless it guards safety. So that catches can be counted, each one is
+noted where the fix is recorded: in the pull request, or, for work committed
+directly, in one line of the commit message ("Caught by: check-comments"). That
+line is a note about a tool, not a review result. Where an established,
+maintained checker already does a job ([axe](https://github.com/dequelabs/axe-core)
+for accessibility, and clippy and ruff for code), use it rather than writing our
+own; our own checks cover only what is particular to this project.
 
 The workspace also promises to build with an older Rust: the version named by
 `rust-version` in `Cargo.toml`. Check that with exactly that version from [rustup](https://rustup.rs/), putting

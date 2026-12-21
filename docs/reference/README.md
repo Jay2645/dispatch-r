@@ -8,3 +8,19 @@ is in [CONTRIBUTING.md](../../CONTRIBUTING.md) under
 
 A description says what the program does, not how its classes are arranged. It
 is reviewed like any other change.
+
+To consult JMRI for a description, clone it somewhere outside this repository:
+
+```sh
+git clone --depth 1 https://github.com/JMRI/JMRI.git
+```
+
+These folders matter most:
+
+- `java/src/jmri/jmrix/dccpp`: [DCC-EX](https://dcc-ex.com/)
+- `java/src/jmri/jmrix/loconet`: [Digitrax](https://www.digitrax.com/)
+- `java/src/jmri/jmrit/operations`: cars, trains, and paperwork
+- `java/src/jmri/jmrit/roster`: the roster
+- `java/src/jmri/jmrit/symbolicprog`: decoder programming
+- `java/src/jmri/jmrit/dispatcher`: dispatching
+- `xml/decoders`: decoder definitions

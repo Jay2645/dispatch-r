@@ -97,6 +97,21 @@ A page file with no doctype (a fragment that a host page completes)
 is wrapped in a minimal document by the tool, so it renders in standards mode
 like the real thing. Its `lang` is then the tool's, so `lang` is not checked.
 
+### Trying a page in Firefox and Safari's engines
+
+The tool runs in Chromium only. For Gecko (Firefox) and WebKit (Safari), open
+the page yourself. Where no browser of an engine is installed,
+[Playwright](https://playwright.dev/)'s builds stand in, at any window size:
+
+```sh
+python -m playwright install firefox webkit
+python -m playwright open -b webkit --viewport-size "390, 844" path/to/page.html
+```
+
+Not done yet: running the tool itself in Gecko and WebKit, which ACC-12 needs
+so that every screen is checked in all three engines, and refusing a web
+feature that is not Baseline "widely available" (ACC-12).
+
 ### Source lint (html-validate, stylelint)
 
 Before any browser starts, the tool lints a page's own file with [html-validate](https://html-validate.org/)

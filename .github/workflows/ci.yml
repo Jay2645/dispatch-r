@@ -181,11 +181,6 @@ jobs:
       # licensee reads that file and node_modules from the folder it runs in.
       # "corrections" lets it read old-style license fields, such as
       # docopt's `"licenses": "MIT"`.
-      # Its single named exception is sentry 0.50.0 (FSL-1.1-Apache-2.0, a
-      # source-available license that becomes Apache-2.0 after two years),
-      # which lighthouse pulls in through @sentry/node and
-      # @sentry/bundler-plugins; Lighthouse cannot be installed without it,
-      # and it is pinned to that version so a new release is looked at again.
       - name: Licenses of the Node packages
         working-directory: tools/screen-check/lint
         run: npx --no-install licensee --errors-only
