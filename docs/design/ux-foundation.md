@@ -50,14 +50,14 @@ Friendly look each job also goes by a plain name (`UI-18`).
 - **A job a module adds** takes its place in the same list. A module says
   which job its screens belong to; it does not add a menu of its own.
 - **Displays for onlookers,** such as an arrivals board, are full-screen views
-  with no navigation and no controls at all. They are not a job: the home
-  screen lists them in a group of their own, and each opens in the look the
-  person picks there. A tap anywhere closes a display, as does Escape on a
-  keyboard. A display opened for onlookers can be locked; a locked display
-  ignores these until whoever opened it, or anyone with the permission to
-  manage displays, unlocks it from their own device. A
-  short hint saying how to close it shows as it opens and fades within a few
-  seconds; it is also read to screen readers (`UI-8`).
+  with no navigation and no controls at all. They are not a job: the home screen
+  lists them in a group of their own, and each opens in the look the person
+  picks there. A tap anywhere or Escape on a keyboard closes a display. A
+  display opened for onlookers can be locked; a locked display ignores these
+  until whoever opened it, or anyone with the permission to manage displays,
+  unlocks it from their own device. A short hint saying how to close it shows as
+  it opens and fades within a few seconds; it is also read to screen readers
+  (`UI-8`).
 
 **Made for every modeler.** Dispatch-R is shared by many railroads, each
 storing, labeling, and running things its own way. Designs and sample data use

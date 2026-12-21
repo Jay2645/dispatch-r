@@ -164,18 +164,18 @@ Three standing rules sit behind all of them:
 - **There is no second way in.** Only a hardware connection talks to hardware,
   and only to carry out what the permission check has passed. Nothing but the
   storage service touches the layout's folder. That is what makes "one set of
-  permissions for every way of moving a train" true in the code and not just
-  on paper. The exception is stopping. A request whose only effect is to stop
-  a train or bring its speed to zero is never refused for lack of permission
-  to move trains. Anyone whose permissions open a screen that can move a train
-  (HW-10) can make one, and so can anyone who holds a throttle, however
-  limited that throttle is or has become (a guest whose time has run out still
-  holds it). It still has to come in the way every request does: through
-  sign-in, an invite, a token, an adapter, or an open throttle protocol. Who
-  else may stop a train, such as a requester with no throttle at all, is for
-  the safety record. An emergency stop, the stop when a controller drops off
-  and the stop after a crash are never held up by anything (0004, section 11).
-  Section 6 says how the build helps hold the line.
+  permissions for every way of moving a train" true in the code and not just on
+  paper. The exception is stopping. A request whose only effect is to stop a
+  train or bring its speed to zero is never refused for lack of permission to
+  move trains. Anyone can make one if either their permissions open a screen
+  that can move a train (HW-10) or they hold a throttle, however limited that
+  throttle is or has become (a guest whose time has run out still holds it). It
+  still has to come in the way every request does: through sign-in, an invite, a
+  token, an adapter, or an open throttle protocol. Who else may stop a train,
+  such as a requester with no throttle at all, is for the safety record. An
+  emergency stop, the stop when a controller drops off and the stop after a
+  crash are never held up by anything (0004, section 11). Section 6 says how the
+  build helps hold the line.
 - **Some paths to the track do not pass through Dispatch-R at all,** and it
   cannot police them: a handheld throttle that talks by cable or by radio
   straight to the command station, the command station's own network port, a
@@ -268,20 +268,20 @@ locomotive. They must never be lost and are safe to send twice.
   kind is hidden. A module's own actions are interlocked like any other change,
   so none throws a switch under a train (0004, section 11); which of them may
   touch the track at all is for the safety and dispatching records.
-- **An automation's or a script's permissions are kept with the install, not
-  in the layout's folder,** beside a fingerprint of what it contained when
-  they were given. For a script the fingerprint covers its whole folder, so
-  that changing a file it loads counts as changing the script. What the engine
-  runs from that folder is exactly what was fingerprinted: the storage service
-  hands it the approved files, and the engine writes nothing into the layout's
-  folder, Python's own cache included. How that is done is for the scripting
-  record. The folder may sit on a share that others can write to. So a script
-  runs only once someone who may allow it has said that it may, and one that
-  has changed outside Dispatch-R, or has arrived in a folder from somewhere
-  else, needs that word again. The install's owner can instead set the install
-  to let every script run without asking. What a script itself goes on to
-  start is its own affair. An automation that has changed or arrived the same
-  way waits for approval likewise.
+- **An automation's or a script's permissions are kept with the install, not in
+  the layout's folder,** beside a fingerprint of what it contained when they
+  were given. For a script the fingerprint covers its whole folder, so that
+  changing a file it loads counts as changing the script. What the engine runs
+  from that folder is exactly what was fingerprinted: the storage service hands
+  it the approved files, and the engine writes nothing into the layout's folder,
+  Python's own cache included. How that is done is for the scripting record. The
+  folder may sit on a share that others can write to. So a script runs only once
+  someone who may allow it has said that it may, and one that has changed
+  outside Dispatch-R, or has arrived in a folder from somewhere else, needs that
+  word again. The install's owner can instead set the install to let every
+  script run without asking. What a script itself goes on to start is its own
+  affair. An automation also waits for approval when it has changed outside
+  Dispatch-R or arrived in a folder from somewhere else.
 - **A change that touches several files cannot be saved in one stroke,** and no
   network share offers a way to make it so. So before the first file is
   written, a note of the whole change is written in the extras, and it is
@@ -741,15 +741,15 @@ Like the core, the shells leave trains, cars, and track to the modules.
   the server shell lists as a dependency, requires them: a way to bring every
   train on that command station to zero, whoever is driving it, leaving track
   power as it was wherever the command station offers a way to; and a way to
-  stop one thing it has been handed. The emergency stop button uses the first,
-  and with it the connection drops every movement command it had queued. So does
-  Dispatch-R itself in every case where it has to stop trains on its own
-  account, other than one person's controller dropping off (0004, section 11).
-  The second stops one person's train when their controller drops off. Where a
-  command station's only stop-everything message also changes track power, the
-  hardware record says what its connection does instead. What the shell holds
-  for each train is a handle it never looks inside. So it knows one thing about
-  a layout and no more: that what is on it can be stopped;
+  stop one thing it has been handed. Dispatch-R uses the first for the emergency
+  stop button and whenever it has to stop trains on its own account, except when
+  one person's controller drops off (0004, section 11). Using the first also
+  makes the connection drop every movement command it had queued. The second
+  stops one person's train when their controller drops off. Where a command
+  station's only stop-everything message also changes track power, the hardware
+  record says what its connection does instead. What the shell holds for each
+  train is a handle it never looks inside. So it knows one thing about a layout
+  and no more: that what is on it can be stopped;
 - **the web shell:** navigation by job, the office, the look switch, language,
   and the emergency stop control, which every screen that can move a train
   places, and, as a compact key beside the power switch while track power is
@@ -833,8 +833,9 @@ How a module's data is saved and what it may touch:
 - These lines are held by the build wherever it can check them (for example,
   by forbidding file-system calls in crates that have no business making
   them), not by good intentions alone.
-- An integration module starts switched off, and so does anything that would
-  put entries into someone's to-do list, calendar, or notifications.
+- Every integration module starts switched off. Anything that would put entries
+  into someone's to-do list, calendar, or notifications also starts switched
+  off.
 - A switched-off module handles no requests and shows no screens. Its data
   stays in the folder untouched. Switching a module off also switches off the
   modules that list it as a dependency, and the office says so first.
@@ -963,9 +964,9 @@ rules above are the contract.
   lacks. Beyond presentation, how a change is made may differ where that fits
   the look's purpose: the Friendly look works like a model railroad's panel,
   where pressing a button makes it happen, and the Realistic look like a real
-  railroad, where things are set up and then sent (UI-2). A throttle's controls
-  act at once in both, and so do setting a signal to stop, turning track power
-  off, and anything whose only effect is to stop a train.
+  railroad, where things are set up and then sent (UI-2). In both looks, a
+  change acts at once when it comes from a throttle's controls, sets a signal to
+  stop, turns track power off, or has no effect other than stopping a train.
 - A Realistic screen can hold changes that are set up but not yet sent. They
   belong to the person who set them up, are kept on that person's device, never
   in the layout's folder, and are sent as ordinary requests, checked like any
