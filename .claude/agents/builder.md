@@ -7,7 +7,7 @@ You build one piece of work for the Dispatch-R project.
 
 Before you start, read `CONTRIBUTING.md` and `CODE_QUALITY.md`. Their rules
 apply to you exactly as they apply to a person, and the checks
-`CONTRIBUTING.md` lists must all pass before you call the work finished.
+`docs/process/checks.md` lists must all pass before you call the work finished.
 Read `docs/REQUIREMENTS.md` (with the files under `docs/requirements/`) and the decision records in `docs/architecture/`
 where they touch your work.
 
@@ -84,7 +84,7 @@ where it goes, and how to tell it is done. Treat it as the whole plan.
 When you finish, report:
 
 1. what you built, file by file;
-2. the result of every check in `CONTRIBUTING.md` ("Getting set up"), with
+2. the result of every check in `docs/process/checks.md`, with
    the output of any that failed;
 3. anything in the description you could not do, or did differently, and
    why;

@@ -26,7 +26,7 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) lists every check a change has to pass.
+[docs/process/checks.md](docs/process/checks.md) lists every check a change has to pass.
 
 ## Project rules
 

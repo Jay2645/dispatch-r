@@ -1,8 +1,8 @@
 # Code quality
 
 What good code looks like in Dispatch-R. The automatic checks enforce what
-they can (`CONTRIBUTING.md` lists them); the rest is for the author and the
-reviewer. When a check and clean code disagree, clean code wins and the
+they can (`docs/process/checks.md` lists them); the rest is for the author
+and the reviewer. When a check and clean code disagree, clean code wins and the
 check changes.
 
 ## Write for people

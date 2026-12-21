@@ -74,8 +74,10 @@ What follows from the difference:
 - **Your own folder.** Work in a clone of your own, in a folder whose name
   says plainly that it is an agent's, never in the working copy of the person
   you are working for. Set the clone up as CONTRIBUTING.md says under
-  "Getting set up", git hooks included (`pre-commit install`), and bring the
-  local notes file along, since a clone does not copy it. The review gate
+  "Getting set up", then install the git hooks with
+  `pip install -r tools/requirements-dev.txt` and `pre-commit install` (what
+  they run is in `docs/process/checks.md`), and bring the local notes file
+  along, since a clone does not copy it. The review gate
   among those hooks switches itself on in Claude Code, and records verdicts
   only from its reviewer subagents. With another tool the gate stays off, as
   for a person; still do the review rounds, each with a fresh session given
@@ -91,9 +93,10 @@ What follows from the difference:
   outside the repository.
 - **Pull requests.** Your work reaches the main branch only through a pull
   request, which a person reviews and merges. Push your own branch, and only
-  once the review rounds are finished, every check in CONTRIBUTING.md has
-  passed, and the commits about to go out, messages included, are clear of
-  personal details and private references. Then open a pull request.
+  once the review rounds are finished, every check in
+  `docs/process/checks.md` has passed, and the commits about to go out,
+  messages included, are clear of personal details and private references.
+  Then open a pull request.
   A change over the size limit in CONTRIBUTING.md is split, never waived:
   an agent does not skip `check-change-size` or add the "large change"
   label. Pull requests may be stacked, each on the branch of the one before. Never
