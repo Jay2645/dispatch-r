@@ -21,7 +21,7 @@ repo=$(mktemp -d)
 trap 'rm -rf "$repo"' EXIT
 cd "$repo" || exit 2
 git init -q -b main .
-mkdir -p .github/workflows docs notes scripts/tests src
+mkdir -p .github/workflows docs/process notes scripts/tests src
 
 cat >AGENTS.md <<'MD'
 # Agents
@@ -49,6 +49,9 @@ Good: CONTRIBUTING.md, under "Rules".
 Broken: CONTRIBUTING.md, under "Gone".
 Good: under "Rules" in CONTRIBUTING.md.
 Broken: see "Absent" in CONTRIBUTING.md.
+MD
+cat >docs/process/checks.md <<'MD'
+# Checks
 MD
 cat >README.md <<'MD'
 # Project

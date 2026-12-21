@@ -91,8 +91,8 @@ What follows from the difference:
   outside the repository.
 - **Pull requests.** Your work reaches the main branch only through a pull
   request, which a person reviews and merges. Push your own branch, and only
-  once the review rounds are finished, every check in CONTRIBUTING.md has
-  passed, and the commits about to go out, messages included, are clear of
+  once the review rounds are finished, the checks in `docs/process/checks.md`
+  have passed, and the commits about to go out, messages included, are clear of
   personal details and private references. Then open a pull request.
   A change over the size limit in CONTRIBUTING.md is split, never waived:
   an agent does not skip `check-change-size` or add the "large change"
