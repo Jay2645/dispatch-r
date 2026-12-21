@@ -75,7 +75,7 @@ expect "only the files named" "$in_example" example.py
 
 pointer=$(sh "$script" 2>&1 >/dev/null)
 case $pointer in
-*'CONTRIBUTING.md, under "Getting set up"'*) ;;
+*'(docs/process/checks.md)'*) ;;
 *)
     echo "FAIL: the failure message does not point to the rule: $pointer"
     failures=$((failures + 1))

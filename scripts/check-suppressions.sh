@@ -82,5 +82,5 @@ if [ -z "$found" ]; then
 fi
 printf '%s\n' "$found"
 echo >&2
-echo "check-suppressions: give each \"# noqa\" a reason (CONTRIBUTING.md, under \"Getting set up\")." >&2
+echo "check-suppressions: give each \"# noqa\" a reason (docs/process/checks.md)." >&2
 exit 1
