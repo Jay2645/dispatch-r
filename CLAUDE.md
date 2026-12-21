@@ -7,4 +7,5 @@ read first:
 @AGENTS.md
 @CONTRIBUTING.md
 @CODE_QUALITY.md
+@docs/process/accessibility-checklist.md
 @AI_POLICY.md
