@@ -1,0 +1,9 @@
+# "(see the section "The folder" in docs/reference/jmri-inventory-files.md)"
+extends: existence
+message: "A pointer to one of the project's documents in brackets; state the fact, or point to it in a sentence of its own."
+level: error
+nonword: true
+ignorecase: true
+tokens:
+  - '\(see [^)]*(?:docs/|\.md\b)'
+  - '\(see (?:the )?section \x22[^\x22]*\x22 in \*+\)'

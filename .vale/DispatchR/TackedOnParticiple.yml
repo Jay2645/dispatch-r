@@ -1,0 +1,7 @@
+# "Where a profile keeps its roster, worked out from its files."
+extends: existence
+message: "A phrase like ', worked out from' tacked on after a comma; write 'as determined from' or a sentence of its own."
+level: error
+nonword: true
+tokens:
+  - ', (?:worked out|figured out|derived|computed) (?:from|out of)\b[^,.;:]*\.'

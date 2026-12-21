@@ -1,0 +1,8 @@
+# "Each one stands for a folder JMRI knows."
+extends: existence
+message: "A program or a piece of code that knows, wants or thinks; say what it does instead."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:JMRI|Dispatch-R|it|the (?:program|code|crate|server|client|check|tool|script|computer|decoder|command station))\s+(?:knows?|wants?|thinks?|believes?|understands?|cares?)\b'

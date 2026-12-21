@@ -1,0 +1,7 @@
+# "Do not retry here: a repeated write could move a train."
+extends: existence
+message: "An order not to do something, then a colon; write what happens as a plain statement."
+level: error
+nonword: true
+tokens:
+  - '(?:^(?:Do not|Don''t|Never)|[.!?\x22]\s*(?:[Dd]o not|[Dd]on''t|[Nn]ever)|,\s*so\s+(?:do not|don''t|never)) [^.:;]*:\s'

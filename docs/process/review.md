@@ -187,6 +187,9 @@ the goal is.
   counts as a finding" says).
 - A statement about something the project does not do, or once considered,
   where no reader would have expected it. The documents say what is done.
+- Text that defends a choice beyond the sentence or two CODE_QUALITY.md
+  asks for: how a search was done, praise for a chosen tool, or an answer to
+  an objection nobody raised.
 - A document that names another project for the first time without linking
   to it.
 - In code, anything against [CODE_QUALITY.md](../../CODE_QUALITY.md), and
@@ -217,8 +220,8 @@ the goal is.
   "it should have been that way from the start". For anything the work
   builds itself, name two or three established alternatives it could use
   instead; research them on the web if you do not know the field. The work
-  must argue why its own version is better; with no argument, the finding
-  stands.
+  must say, in a sentence or two, why its own version is better; with no
+  argument, the finding stands.
 - Abstraction that earns nothing: a trait or interface with one
   implementation, a factory that builds one type, a layer that only passes
   calls along, defensive branches for cases that cannot happen.

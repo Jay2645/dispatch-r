@@ -349,10 +349,11 @@ the user sees, while still allowing for a new input.
   `ruff.toml`.
 - **The standard path first.** Where a mainstream tool, library or the
   platform already does the job, use it instead of building our own, and
-  prefer the established project to a thin wrapper around it. Anything we
-  do build ourselves comes with its argument: the alternatives looked at,
-  and why ours is better. The argument goes in the module's opening comment
-  or the README beside it, so it can be checked again later.
+  prefer the established project to a thin wrapper around it. Anything we do
+  build ourselves comes with its argument, in a sentence or two: the
+  published tools that come close, and why ours is better. When nothing
+  comes close, one plain sentence says so. The argument goes in the module's
+  opening comment or the README beside it, so it can be checked again later.
 - **One way to do a thing.** Errors, logging, configuration and naming are
   handled the way the rest of the project handles them. Before writing a
   helper, look for the one that exists. Don't write a new way to search if
@@ -456,9 +457,13 @@ this line? If so, say why it is the way it is. If not, say nothing.
   not valid", not "The settings file, in its folder under the profile, is not
   valid"). Never end the words before a colon with a preposition ("JMRI
   keeps its files in two folders: a user-files folder and a roster folder",
-  not "The two folders a JMRI profile keeps its files in: ...").
-  [Vale](https://vale.sh/) refuses both shapes in Rust (rules in
-  `.vale/DispatchR`).
+  not "The two folders a JMRI profile keeps its files in: ..."). Put an
+  example at the end, not between a noun and what describes it. Write
+  "either A or B", not "A, or B". Say what a program does, not what it knows
+  or wants. Use "as determined from", not ", worked out from". State a rule
+  plainly, not as "Do not X: ...". State a fact instead of pointing to one of
+  the project's documents in brackets. [Vale](https://vale.sh/) refuses each of
+  these shapes in Rust (rules in `.vale/DispatchR`).
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Write ID in prose,** and a name from the code (`id`) in backticks.
