@@ -54,6 +54,7 @@ impl PathSetting {
                 };
             }
         }
+
         let path = value.to_owned();
         PathSetting { prefix: None, path }
     }
@@ -154,9 +155,11 @@ fn user_files(
         .get(USER_FILES_KEY)
         .map_or("profile:", String::as_str);
     let shared_setting = PathSetting::from_value(shared_value);
+
     if shared_setting.prefix == Some(Prefix::Profile) {
         return shared_setting;
     }
+
     match computer.and_then(|computer| computer.get(USER_FILES_KEY)) {
         Some(value) => PathSetting::from_value(value),
         None => shared_setting,

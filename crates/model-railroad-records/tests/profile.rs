@@ -91,6 +91,7 @@ fn every_prefix_is_recognized() {
         ("home", Prefix::Home),
         ("program", Prefix::Program),
     ];
+
     for (written, prefix) in prefixes {
         let shared = format!("jmri-jmrit-roster.directory={written}\\:Trains\n");
         let folders = read(&shared, None).unwrap();
