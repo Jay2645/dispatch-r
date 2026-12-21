@@ -332,10 +332,10 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   stop while it is driving trains (the operating system, a container, a
   person), it makes that emergency stop first.
 - **Every switch and signal Dispatch-R controls is interlocked as HW-18 sets
-  out,** for every change that reaches one, whatever asked for it, a module's
-  or plugin's own actions included. It is checked in the line, so no way in
-  goes around it. Paths that reach the track without Dispatch-R are outside it.
-  The safety record sets out the rules.
+  out,** for every change that reaches one, whatever asked for it. That includes
+  a module's or plugin's own actions. The interlocking is checked in the line,
+  so no way in goes around it. Paths that reach the track without Dispatch-R are
+  outside it. The safety record sets out the rules.
 - **Switching track power on needs the same permission as moving trains,**
   because a command station can start trains again when it powers up.
 - **Starting the fast clock, changing its speed, date, or time, or switching

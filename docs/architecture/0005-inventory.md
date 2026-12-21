@@ -237,14 +237,19 @@ proposal already filled in, costs the person a minute.
 
 ## What the read-only screen shows
 
-The first inventory screen opens a folder Dispatch-R has never written. It shows
-JMRI's locations and the tracks in each, with their roles, items keyed by JMRI's
-road and number, label codes where the confirmed setting says they are, the
-still-to-label list where codes are used, each item's faults and stages from the
-shop tracks, and the next code (one past the highest in use, 0003). It accepts
-no requests, so its role and code settings are given when it is installed: the
-install step prints Dispatch-R's proposal for the folder, and the installer
-confirms or changes it. Until they do, the screen shows JMRI's locations,
-tracks, and road numbers as they are, and Dispatch-R applies no roles or codes
-to them. The first time Dispatch-R writes the folder, the confirmed settings
-move into its extras.
+The first inventory screen opens a folder Dispatch-R has never written.
+It shows:
+
+- JMRI's locations and the tracks in each, with their roles;
+- items keyed by JMRI's road and number;
+- label codes where the confirmed setting says they are;
+- the still-to-label list where codes are used;
+- each item's faults and stages from the shop tracks;
+- the next code (one past the highest in use, 0003).
+
+It accepts no requests, so its role and code settings are given when it is
+installed: the install step prints Dispatch-R's proposal for the folder, and the
+installer confirms or changes it. Until they do, the screen shows JMRI's
+locations, tracks, and road numbers as they are, and Dispatch-R applies no roles
+or codes to them. The first time Dispatch-R writes the folder, the confirmed
+settings move into its extras.

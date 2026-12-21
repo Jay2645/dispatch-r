@@ -52,8 +52,8 @@ comments. rustloc read every such file correctly.
 A crate's kind comes from its name, following the architecture record: a name
 ending in `-server` is a server part, a name ending in `-screens` is a screens
 part, and anything else (the core, a module's shared part, a stand-alone
-protocol or format crate) is a library. A crate with 1,000 or more code lines
-fails above these lines:
+protocol crate, or a stand-alone format crate) is a library. A crate with 1,000
+or more code lines fails above these lines:
 
 | Kind | Total | Other |
 |---|--:|--:|
@@ -92,16 +92,17 @@ adds one.
 Every crate in `counts.csv` was read in full by rustloc and has 1,000 or more
 code lines.
 
-- **Library:** published protocol and file-format crates, at the versions in
-  the `project` column. They are every model-railroad protocol or format
-  crate, one per repository, found on [crates.io](https://crates.io/) on 2026-11-27 (by searching for loconet, dcc,
-  nmra, railroad, railway, model railway, marklin, z21, lenz, xpressnet,
-  openlcb, lcc, dcc-ex, withrottle, railcom, srcp, xtrakcad, cbus, vlcb, and
-  merg), and for each of a list of other device and bus protocols (Modbus,
-  NMEA 0183, u-blox UBX, CAN DBC, MIDI, Art-Net, sACN, DMX/RDM, KNX, BACnet,
-  COBS, S.Bus, UDS/OBD-II, J1939, Firmata, HDLC, MQTT, IEC 60870-5-104, and
-  AX.25), the most-downloaded crate that encodes or decodes it without doing
-  I/O. Crates under 1,000 code lines were measured but are not in this file.
+- **Library:** published protocol and file-format crates, at the versions in the
+  `project` column. They are every model-railroad protocol or format crate, one
+  per repository, found on [crates.io](https://crates.io/) on 2026-11-27 (by
+  searching for loconet, dcc, nmra, railroad, railway, model railway, marklin,
+  z21, lenz, xpressnet, openlcb, lcc, dcc-ex, withrottle, railcom, srcp,
+  xtrakcad, cbus, vlcb, and merg). They also include one crate for each of a
+  list of other device and bus protocols: the most-downloaded crate that encodes
+  or decodes that protocol without doing I/O. Those protocols are Modbus, NMEA
+  0183, u-blox UBX, CAN DBC, MIDI, Art-Net, sACN, DMX/RDM, KNX, BACnet, COBS,
+  S.Bus, UDS/OBD-II, J1939, Firmata, HDLC, MQTT, IEC 60870-5-104, and AX.25.
+  Crates under 1,000 code lines were measured but are not in this file.
 - **Server and screens:** every crate of every Rust project listed in
   [awesome-selfhosted-data](https://github.com/awesome-selfhosted/awesome-selfhosted-data)
   at commit `11bb4605f128bdf6f759bdbcb4eebb1876349f14`, every app in the "Made

@@ -94,11 +94,11 @@ Three standing rules sit behind all of them:
 
 - **Work with JMRI.** Before deciding how to save something, look at how JMRI
   will read it, and save it the way that makes the most sense to JMRI.
-- **Lean on what already exists.** Where something already built does a job
-  better than we would, and offers a workable interface, Dispatch-R connects
-  to it and does not rebuild it. That goes for crates as much as for programs:
-  a published crate that does most of the job is adopted, with a helper crate
-  of our own on top for the rest.
+- **Lean on what already exists.** Dispatch-R connects to anything already built
+  that does a job better than we would and offers a workable interface.
+  Dispatch-R does not rebuild such a thing. That goes for crates as much as for
+  programs: a published crate that does most of the job is adopted, with a
+  helper crate of our own on top for the rest.
 - **Every word a person reads can be translated,** from the first screen.
 
 ## The picture
@@ -536,10 +536,10 @@ other way it is the opposite.
 - One consequence to know: this kind of ID shows when a thing was first
   recorded. A record published publicly therefore shows that too.
 - **The code on a label is something else.** The short code on a label ("0042")
-  is the user's own unique code for an item or a set, kept in that item's or
-  set's record. It is what a person reads, types, and searches by. The permanent
-  ID works behind the scenes and is never something a person has to see. How
-  label codes are given out, and what a label shows, is set out in
+  is the user's own unique code for an item or a set. The code is kept in that
+  item's or set's record. It is what a person reads, types, and searches by. The
+  permanent ID works behind the scenes and is never something a person has to
+  see. How label codes are given out, and what a label shows, is set out in
   [0003](0003-label-codes-layouts-and-licenses.md). (How JMRI treats the
   convention of putting a code after the road number: when it prints a road
   number, it drops everything after the first hyphen if the piece that follows
@@ -731,26 +731,25 @@ Around the core sit the server shell and the web shell, which run the modules.
 Like the core, the shells leave trains, cars, and track to the modules.
 
 - **the server shell:** the storage service, the permission check, the event
-  stream, sign-in and tokens, and the web server with its entry points. The
-  storage service does know the shape of a JMRI folder: which files there are
-  and which area each belongs to. Every module's data lives in that one folder,
-  so this cannot be left to a module. What the files mean is the modules'
-  business, not the shell's. The server shell also holds the safety spine:
-  emergency stop and leases (0004, section 11). For that it needs two things
-  from every connection, and the module that defines the hardware abilities
-  (0004, section 10), which the server shell lists as a dependency, requires
-  them: a way to bring every train on that command station to zero, whoever is
-  driving it, leaving track power as it was wherever the command station offers
-  a way to; and a way to stop one thing it has been handed. The emergency stop
-  button uses the first, and with it the connection drops every movement
-  command it had queued. So does Dispatch-R itself in every case where it has
-  to stop trains on its own account, other than one person's controller
-  dropping off (0004, section 11). The second stops one person's train when
-  their controller drops off. Where a command station's only stop-everything
-  message also changes track power, the hardware record says what its
-  connection does instead. What the shell holds for each train is a handle it
-  never looks inside. So it knows one thing about a layout and no more: that
-  what is on it can be stopped;
+  stream, sign-in, tokens, and the web server with its entry points. The storage
+  service does know the shape of a JMRI folder: which files there are and which
+  area each belongs to. Every module's data lives in that one folder, so this
+  cannot be left to a module. What the files mean is the modules' business, not
+  the shell's. The server shell also holds the safety spine: emergency stop and
+  leases (0004, section 11). For that it needs two things from every connection,
+  and the module that defines the hardware abilities (0004, section 10), which
+  the server shell lists as a dependency, requires them: a way to bring every
+  train on that command station to zero, whoever is driving it, leaving track
+  power as it was wherever the command station offers a way to; and a way to
+  stop one thing it has been handed. The emergency stop button uses the first,
+  and with it the connection drops every movement command it had queued. So does
+  Dispatch-R itself in every case where it has to stop trains on its own
+  account, other than one person's controller dropping off (0004, section 11).
+  The second stops one person's train when their controller drops off. Where a
+  command station's only stop-everything message also changes track power, the
+  hardware record says what its connection does instead. What the shell holds
+  for each train is a handle it never looks inside. So it knows one thing about
+  a layout and no more: that what is on it can be stopped;
 - **the web shell:** navigation by job, the office, the look switch, language,
   and the emergency stop control, which every screen that can move a train
   places, and, as a compact key beside the power switch while track power is
@@ -933,7 +932,7 @@ rules above are the contract.
   time for an assistant to reach it, so the assistant interface can never lag
   behind the screens.
 - **The same reach is there for Home Assistant,
-  [Node-RED](https://nodered.org/) and scripts.** A Home Assistant automation
+  [Node-RED](https://nodered.org/), and scripts.** A Home Assistant automation
   can manage trains, timetables, schedules, and dispatching through the
   interface. The devices and controls Home Assistant shows are chosen by hand
   on top of that.
@@ -1027,7 +1026,7 @@ depends on it.
 | Decision | Needed before |
 |---|---|
 | **The inventory record.** The detailed inventory model, drawn from real JMRI folders, including what Dispatch-R writes so that JMRI reads it best, and whether a locomotive known only from the roster is also entered in JMRI's Operations list | The read-only inventory screen |
-| **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out and check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings, and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
+| **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out, check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings, and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; which clock leads when a command station also broadcasts one; what runs on a helper machine (HW-17) and how it connects to the server. How LocoNet is written, licensed, and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |

@@ -135,13 +135,13 @@ are read-only: do not change, create, or delete anything anywhere.
 
 **Keeping personal details out is your job.** No file that is committed, or
 about to be, may name the owner or carry anything personal: a name, an e-mail
-or network address, a host name, a path from someone's computer, anything
-about a home, a club, or a collection. Search every such file. [If the owner
-keeps a private list of words to search for, where it is.] The copyright line
-in the license and the repository's own address are allowed. The name and
-address that commits are recorded under (author and committer) are the
-owner's choice and are never a finding; the search covers file contents and
-commit messages, not those fields.
+address, a network address, a host name, a path from someone's computer,
+anything about a home, a club, or a collection. Search every such file. [If the
+owner keeps a private list of words to search for, where it is.] The copyright
+line in the license and the repository's own address are allowed. The name and
+address that commits are recorded under (author and committer) are the owner's
+choice and are never a finding; the search covers file contents and commit
+messages, not those fields.
 
 **Keeping private references out is your job too.** A committed file must make
 sense to someone who has only the repository. Report anything that points
@@ -198,15 +198,15 @@ outside it:
 - A document that names another project for the first time without linking
   to it.
 - In code, anything against [CODE_QUALITY.md](../../CODE_QUALITY.md), and
-  anything a person working without an AI agent would struggle to
-  read, follow, or change: functions that are too long, unclear names,
-  repetition where a shared piece would do, clever tricks, generated bulk,
-  or code bent out of shape to satisfy a test or check (then the test is
-  what should change); a new way of doing something the project already
-  does another way; a longer solution where a much shorter one would do;
-  tests that repeat the code's steps instead of checking what it should do.
-  Code that touches the emergency stop, sign-in and permission checks, and
-  either exception to the no-unsafe rule gets the closest reading of all.
+  anything a person working without an AI agent would struggle to read, follow,
+  or change: functions that are too long, unclear names, repetition where a
+  shared piece would do, clever tricks, generated bulk, or code bent out of
+  shape to satisfy a test or check (then the test is what should change); a new
+  way of doing something the project already does another way; a longer solution
+  where a much shorter one would do; tests that repeat the code's steps instead
+  of checking what it should do. Code that touches the emergency stop, the
+  sign-in checks, the permission checks, and either exception to the no-unsafe
+  rule gets the closest reading of all.
 - A change over 400 changed lines, tests included, as
   `scripts/check-change-size.sh` counts them (with `--cached` and the base
   given above, for a change staged on another), or about more than one

@@ -62,14 +62,14 @@ licenses, and what may be committed.
 ### Protected code
 
 Three kinds of code are protected: the emergency stop's path from button to
-command station, the code allowed to use `unsafe` (see below), and the
-checks that decide who may do what. A change to protected code is made only
-for a task that names it, and is tested against the case that must be
-refused as well as the one that must work. The emergency stop, sign-in and
-permission checks, and either exception to the no-unsafe rule get the
-closest reading of all in review. AI coding agents may not edit protected
-files unless their task names them. When that code exists, its paths are
-added as deny rules to `.claude/settings.json` and listed there.
+command station, the code allowed to use `unsafe` (see below), and the checks
+that decide who may do what. A change to protected code is made only for a task
+that names it, and is tested against the case that must be refused as well as
+the one that must work. The emergency stop, the sign-in checks, the permission
+checks, and either exception to the no-unsafe rule get the closest reading of
+all in review. AI coding agents may not edit protected files unless their task
+names them. When that code exists, its paths are added as deny rules to
+`.claude/settings.json` and listed there.
 
 ### Safe Rust
 

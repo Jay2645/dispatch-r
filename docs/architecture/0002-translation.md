@@ -99,11 +99,11 @@ crates/dispatchrr-web-shell/
   `en-GB`). American English is the source language and is always complete.
 - A crate's messages file is named after the crate and holds messages only.
   Every key starts with its area, so two crates' keys never collide.
-- **`dispatchrr-railroad-terms` defines the terms many modules share** (box,
-  bad order, yard, switch list), once per language, with that language's
-  ordinary word and any attributes its grammar needs. It is a small shared
-  crate of text files and nothing else, so a server part and a screens part
-  can both list it.
+- **`dispatchrr-railroad-terms` defines the terms many modules share** (box, bad
+  order, yard, switch list), once per language. A term's entry holds that
+  language's ordinary word and any attributes its grammar needs. It is a small
+  shared crate of text files and nothing else, so a server part and a screens
+  part can both list it.
 - **A module adds terms of its own** in its shared part, in a `terms.ftl`
   beside its messages, with names that start with its area (`-inventory-...`)
   so that they cannot collide with anyone else's. A module from outside the

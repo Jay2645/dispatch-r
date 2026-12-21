@@ -42,8 +42,8 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md)
 first, and open an issue before writing anything large.
 
 Please don't copy or translate code from JMRI, [DCC-EX](https://dcc-ex.com/)
-firmware or other copyleft projects. While compatibility with their file formats
-and protocols is welcome, their source code cannot be relicensed here.
+firmware, or other copyleft projects. While compatibility with their file
+formats and protocols is welcome, their source code cannot be relicensed here.
 
 ## License
 

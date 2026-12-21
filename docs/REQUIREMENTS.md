@@ -74,16 +74,16 @@ design and every change is measured against this file.
   - automating trains;
   - having a friend drive a train from their own phone, or by visiting a
     website.
-- **GOAL-4. Lean on what already exists.** This is a standing principle. If
-  something already built does a job better than Dispatch-R would, and has a
-  workable interface, Dispatch-R connects to it and does not rebuild it.
-  [Node-RED](https://nodered.org/) for automation is one case; a photo library
-  for photos is another. The same goes for crates: if a published crate
-  already does most of what is wanted, Dispatch-R adopts it, and if need be
-  adds a helper crate of its own on top for the rest. Dependencies are
-  audited for safety and security, and an unpatched security flaw found in
-  one is mitigated as soon as possible, even if that means replacing it with
-  our own code for a while or for good.
+- **GOAL-4. Lean on what already exists.** This is a standing principle.
+  Dispatch-R connects to anything already built that does a job better than
+  Dispatch-R would and has a workable interface. Dispatch-R does not rebuild
+  such a thing. [Node-RED](https://nodered.org/) for automation is one case; a
+  photo library for photos is another. The same goes for crates: if a published
+  crate already does most of what is wanted, Dispatch-R adopts it, and if need
+  be adds a helper crate of its own on top for the rest. Dependencies are
+  audited for safety and security, and an unpatched security flaw found in one
+  is mitigated as soon as possible, even if that means replacing it with our own
+  code for a while or for good.
 
 ## 2. Order of work
 
@@ -279,15 +279,15 @@ The inventory and shop requirements, INV-1 onward, are in
 - **HW-11.** A long address of 0 is refused in ordinary use, because a zero is
   nearly always a missing number. It can still be set on purpose, from an
   advanced setting.
-- **HW-12.** An optional module keeps locomotives supplied: when a
-  locomotive is set up, it can be given a model time or a distance to run
-  between taking on water, coal, fuel, or gas. While it runs, its
-  supplies go down, the throttle's fuel or tender gauges show them, and it is
-  due at a water tank, coal tower, or fuel rack when they run low. Filling up
-  at one puts them back. On a steam throttle, an injector handle moves water
-  from the tender into the boiler, shown in the water glass. Running low
-  never stops or slows a train by
-  itself; it only warns. Layouts that do not want it leave the module off.
+- **HW-12.** An optional module keeps locomotives supplied: when a locomotive is
+  set up, it can be given a model time or a distance to run between taking on
+  water, coal, fuel, or gas. While it runs, its supplies go down and the
+  throttle's fuel or tender gauges show them. The locomotive is due at a water
+  tank, coal tower, or fuel rack when its supplies run low. Filling up at one
+  puts them back. On a steam throttle, an injector handle moves water from the
+  tender into the boiler, shown in the water glass. Running low never stops or
+  slows a train by itself; it only warns. Layouts that do not want it leave the
+  module off.
 - **HW-13.** An optional radio module carries messages between crews, the
   dispatcher, and automated trains: a crew asks for clearance, a train reports
   it is in the clear, an automated train calls the dispatcher when it is held.
@@ -378,14 +378,14 @@ The inventory and shop requirements, INV-1 onward, are in
   decoder, on either track, that person confirms its owner said yes, and
   the record keeps who confirmed it.
 - **HW-20.** A locomotive placed on the programming track can be identified
-  where the command station can read back: Dispatch-R reads its address and
-  the decoder's maker and version, then opens the record with that address,
-  among the layout's own locomotives and those visiting it, with a choice
-  where several share it. Where none has it, or the address is a decoder's
-  factory default, the person either picks the locomotive from the roster or
-  starts a new record filled in with what was read, with the decoder models
-  that match to pick from. The roster offered there lists first the
-  locomotives that have no address or need programming.
+  where the command station can read back: Dispatch-R reads its address and the
+  decoder's maker and version, then searches the layout's own locomotives and
+  those visiting it for that address. Dispatch-R opens the record with that
+  address, with a choice where several share it. Where none has it, or the
+  address is a decoder's factory default, the person either picks the locomotive
+  from the roster or starts a new record filled in with what was read, with the
+  decoder models that match to pick from. The roster offered there lists first
+  the locomotives that have no address or need programming.
 - **HW-21.** Someone with the permission to manage connections can watch the
   messages passing on each connection, each described in plain words with its
   raw bytes beside it, narrow them to the kinds wanted, and save them to a
@@ -443,20 +443,19 @@ The inventory and shop requirements, INV-1 onward, are in
 - **AUTO-7.** With the fast clock on, a scheduled train runs on chosen days
   of the week, and on the model date's weekday trains that do not run that
   day are shown as not running today.
-- **AUTO-8.** Layout setup lists the layout's automations, Node-RED flows and
-  Python scripts alike, each with a switch to turn it on or off, what it
-  says it works on, and a way to open it in Node-RED or the script editor. A
-  new flow is started in Node-RED. Turning a flow or a script on is
-  approving it to act through Dispatch-R, as section 17 says for scripts,
-  and is never offered over the internet. Turning one off withdraws that
-  approval, so whatever it sends to Dispatch-R is refused, even where the
-  flow itself keeps running in Node-RED, except a stop, which is never
-  refused. Turning off one that is driving a train ends its hold with the
-  emergency stop, as section 17 says for a program losing its hold. Each
-  approved flow or script acts with a token of its own, and turning one off
-  revokes that token; flows in one Node-RED, and scripts, can still reach
-  whatever else they can reach (section 17), and where another flow in the
-  same Node-RED is still on, the list says so beside the one turned off.
+- **AUTO-8.** Layout setup lists the layout's automations, whether Node-RED
+  flows or Python scripts, each with a switch to turn it on or off, what it says
+  it works on, and a way to open it in Node-RED or the script editor. A new flow
+  is started in Node-RED. Turning a flow or a script on is approving it to act
+  through Dispatch-R, as section 17 says for scripts, and is never offered over
+  the internet. Turning one off withdraws that approval, so whatever it sends to
+  Dispatch-R is refused, even where the flow itself keeps running in Node-RED,
+  except a stop, which is never refused. Turning off one that is driving a train
+  ends its hold with the emergency stop, as section 17 says for a program losing
+  its hold. Each approved flow or script acts with a token of its own, and
+  turning one off revokes that token; flows in one Node-RED, and scripts, can
+  still reach whatever else they can reach (section 17), and where another flow
+  in the same Node-RED is still on, the list says so beside the one turned off.
 
 ## 13. AI assistant
 
