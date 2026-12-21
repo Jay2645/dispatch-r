@@ -1,11 +1,21 @@
 # "Dispatch-R does not rebuild such a thing. That goes for crates as much as
 # for programs: ..."
 extends: existence
-message: "'%s' points back at another sentence; state the rule for this case in its own words."
+message: "'%s' points back at something said earlier; state the rule for this case in its own words."
 level: error
-ignorecase: true
+ignorecase: false
 scope: sentence
 tokens:
-  - '\bthe same (?:goes|holds|applies|is true) (?:for|to|of)\b'
-  - '\A(?:that|this|it) (?:goes|holds|applies|is true) (?:for|to|of)\b'
-  - '\bsuch (?:a thing|things)\b(?! as\b)'
+  - '\b[Tt]he same (?:goes|holds|applies|is true) (?:for|to|of)\b'
+  - '\A(?:[Tt]hat|[Tt]his|[Ii]t) (?:goes|holds|applies|is true) (?:for|to|of)\b'
+  - '\b[Ss]uch (?:a thing|things)\b(?! as\b)'
+  - '\A(?:(?:[Aa]nd|[Bb]ut) )?(?:[Nn]or|[Nn]either)(?:,? (?:too|also),?)? (?:does|do|did|is|are|was|were|can|could|will|would|should|may|might|must|has|have|had)\b'
+  - '(?:\A(?:(?:[Aa]nd|[Bb]ut) )?[Ss]o|; so)(?:,? (?:too|also),?)? (?:does|did|is|are|was|were|can|could|will|would|should|may|might|must|has|had)\b'
+  - '(?:\A(?:(?:[Aa]nd|[Bb]ut) )?[Ss]o|; so)(?:,? (?:too|also),?)? (?:do|have) (?:the|a|an|any|anyone|anything|every|everyone|everything|each|its|their|this|that|these|those|one|some|I|you|we|they|he|she|it|both|all|many|most|other|others|several|\d+|[A-Z][\w-]*|[a-z]+ing|[a-z]+s)'
+  - '\A(?:[Ll]ikewise|[Ss]imilarly(?!\s+\w+ed\b)|[Ii]n the same way)\b'
+  - '(?:\band|\bbut) (?:so|nor|neither)(?:,? too,?)? (?:does|do|did|is|are|was|were|can|could|will|would|should|may|might|must|has|have|had) (?:the|a|an|any|anyone|anything|every|everyone|everything|each|its|their|this|that|these|those|one|some|I|you|we|they|he|she|it|both|all|many|most|other|others|several|\d+|[A-Z][\w-]*|[a-z]+ing|[a-z]+s)'
+  - ', so(?:,? too,?)? (?:does|did|is|are|was|were|can|could|will|would|should|may|might|must|has|had) (?:the|a|an|any|anyone|anything|every|everyone|everything|each|its|their|this|that|these|those|one|some|I|you|we|they|he|she|it|both|all|many|most|other|others|several|\d+|[A-Z][\w-]*|[a-z]+ing|[a-z]+s)'
+  - '[,;] (?:nor|neither)(?:,? too,?)? (?:does|do|did|is|are|was|were|can|could|will|would|should|may|might|must|has|have|had)\b'
+  - ', as (?:does|do|did|is|are|was|were|can|could|will|would|should|may|might|must|has|have|had) (?:the|a|an|any|anyone|anything|every|everyone|everything|each|its|their|this|that|these|those|one|some|I|you|we|they|he|she|it|both|all|many|most|other|others|several|\d+|[A-Z][\w-]*|[a-z]+ing|[a-z]+s)'
+  - '\b(?:likewise|similarly)\b(?!\s+\w+ed\b)'
+  - '\b(?:does|do|did|is|are|was|were|can|could|will|would|should|may|might|must|has|have|had),? (?:too|as well)(?=[.!?]?\s*\z)'

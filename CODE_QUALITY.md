@@ -22,14 +22,14 @@ the assistance of an AI agent.
 
 **Words stay plain.** Text a person reads (on a screen, in the translation
 files, or in a document) is not rewritten to be more precise or to answer a
-reviewer in advance. A qualifier, hedge, or caveat stays out unless a reader
-needs it, and so does anything already implied or said in the same place.
-Change wording when it is wrong, when a typical reader would be led to
-believe something false or do the wrong thing, or when it breaks a stated
-rule. Wording already committed, or that the owner's own words call
-accepted, is not reworded to answer a review or to be more precise; it
-changes when it is wrong, misleading in that sense, or breaks a stated rule,
-or when the owner or the work in hand calls for it.
+reviewer in advance. Text leaves out any qualifier, hedge, or caveat that a
+reader does not need, and anything already implied or said in the same place.
+Change wording when it is wrong, when a typical reader would be led to believe
+something false or do the wrong thing, or when it breaks a stated rule. Wording
+already committed, or that the owner's own words call accepted, is not reworded
+to answer a review or to be more precise; it changes when it is wrong,
+misleading in that sense, or breaks a stated rule, or when the owner or the work
+in hand calls for it.
 
 **The happy path runs down the left margin.** In a function, each bad
 condition is checked first and leaves early (return, `?`, `continue`); the
@@ -413,8 +413,8 @@ sees, while still allowing for a new input.
 - **Mutation testing keeps tests honest.** On a pull request, every change
   the mutation tool makes to the changed code must make some test fail, or
   the reviewer is told why it need not.
-- **A test that would pass whatever the code did is removed.** So is a mock
-  standing in for the very code under test.
+- **A test that would pass whatever the code did is removed.** A mock that
+  stands in for the very code under test is removed.
 - **Tests are not weakened to make a change pass.** If a test is wrong, fix
   it as a change of its own, with the reason.
 - **Protocol code is tested with real messages:** captured from hardware, or
@@ -477,11 +477,11 @@ this line. If so, say why it is the way it is. If not, say nothing.
   documents in brackets. State a choice without defending it: no story of a
   search, and no `deliberately` or `by design`. Make no claim that can go out of
   date, such as `no published crate does this`. State each rule in its own words
-  instead of pointing back at another sentence (`the same goes for`, `such a
-  thing`). [Vale](https://vale.sh/) refuses each of these shapes in Rust (rules
-  in `.vale/DispatchR`). In Markdown, Vale refuses the repeated possessive, the
-  defending words, the claims that go out of date, and the sentences that point
-  back.
+  instead of pointing back at something said earlier (`the same goes for`,
+  `such a thing`, `and so does`, `likewise`). [Vale](https://vale.sh/) refuses
+  each of these shapes in Rust (rules in `.vale/DispatchR`). In Markdown, Vale
+  refuses the repeated possessive, the defending words, the claims that go out
+  of date, and the sentences that point back.
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Use a serial comma** before the last item of a list of three or more, as
