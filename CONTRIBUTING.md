@@ -55,9 +55,9 @@ their work in.
 
 ## The rules
 
-How the code itself should read, be tested and be commented is in
+How the code itself should read, be tested, and be commented is in
 [CODE_QUALITY.md](CODE_QUALITY.md). The rules below are about safety,
-licenses and what may be committed.
+licenses, and what may be committed.
 
 ### Protected code
 
@@ -90,7 +90,7 @@ added as deny rules to `.claude/settings.json` and listed there.
   and the search for `unsafe` in `.github/workflows/ci.yml` leaves it out
   with `--exclude-dir=<the crate's folder name>`.
 - No panics in library code: no `unwrap()`, `expect()`, `panic!`,
-  `unreachable!`, `todo!`, `unimplemented!` or unchecked indexing outside
+  `unreachable!`, `todo!`, `unimplemented!`, or unchecked indexing outside
   tests. Return an error. Clippy warns about each of these; an `assert!` or
   an arithmetic overflow in library code is for the reviewer to catch.
 
@@ -98,8 +98,8 @@ added as deny rules to `.claude/settings.json` and listed there.
 
 - The project is licensed `MIT OR Apache-2.0`.
 - A dependency must have a permissive license: MIT, Apache-2.0, BSD, ISC,
-  Zlib, Unicode or CC0. MPL-2.0 is acceptable if the crate is used unmodified.
-  No GPL, LGPL, AGPL or proprietary dependencies. Ask the owner if something
+  Zlib, Unicode, or CC0. MPL-2.0 is acceptable if the crate is used unmodified.
+  No GPL, LGPL, AGPL, or proprietary dependencies. Ask the owner if something
   you need does not fit.
 - Fonts shipped with Dispatch-R may also be under the
   [SIL Open Font License](https://openfontlicense.org/) 1.1, used unmodified.
@@ -134,12 +134,12 @@ that the original content comes from JMRI (jmri.org), and the documentation
 credits JMRI® next to the licensing information. JMRI's XML schemas may be
 used to check files we write in JMRI's formats.
 
-- Dispatch-R reads and writes JMRI's files, speaks its protocols and matches
-  its behavior where that helps users. File formats, protocols, algorithms and
-  behavior can be matched freely.
+- Dispatch-R reads and writes JMRI's files, speaks its protocols, and
+  matches its behavior where that helps users. File formats, protocols,
+  algorithms, and behavior can be matched freely.
 - JMRI's source is under version 2 of the GPL only (with a linking
   exception) and this project is not. So never translate
-  JMRI's code line by line, and never copy its structure, comments or text.
+  JMRI's code line by line, and never copy its structure, comments, or text.
   The same goes for [DCC-EX](https://dcc-ex.com/)'s firmware and any other
   copyleft project.
 - The way to work, in two separate steps:
@@ -174,7 +174,7 @@ used to check files we write in JMRI's formats.
   a real layout unless its owner has asked you to.
 - Never write to a layout folder that someone actually uses. Work on a copy
   until its owner says otherwise. Reading it is fine.
-- Never lose work. Before deleting, overwriting or moving anything, make sure
+- Never lose work. Before deleting, overwriting, or moving anything, make sure
   it is committed or backed up, and know how to undo the step. A script or
   command that changes files or settings offers a dry run (`--dry-run`) that
   shows what it would do, and the dry run goes first. Check that a change
@@ -186,8 +186,8 @@ used to check files we write in JMRI's formats.
   commit made before the backup is already on a remote; `sh scripts/clean-backups.sh`
   lists what it would remove. Copies of files git never tracks are not kept
   past 14 days, so those rely on the computer's own backups. Each backup is
-  a new folder of its own, named for the date and what it protects; adding
-  to an old folder keeps it alive, and a file left loose in the backups
+  a new folder of its own whose name gives the date and what it protects;
+  adding to an old folder keeps it alive, and a file left loose in the backups
   folder is never removed.
 
 ### Lean on what already exists
@@ -212,7 +212,7 @@ used to check files we write in JMRI's formats.
   not depend on Dispatch-R and does no I/O, so that anyone can reuse it. It
   has a plain name with no prefix; check that the name is free before you use
   it. A name never uses another project's trademark as if it were our own
-  brand: no crate, module, file or screen named after JMRI or
+  brand: no crate, module, file, or screen named after JMRI or
   [DecoderPro](https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml).
   Saying what something works with ("reads and writes JMRI folders") is
   fine.
@@ -237,18 +237,18 @@ used to check files we write in JMRI's formats.
 ### Write for someone who has only this repository
 
 - **No private references.** Nothing you commit may depend on, or refer to
-  the contents of, anything that is not in the repository: a plan, a phase or
-  step number, a work-package ID, a handoff note, a private file. Not in code,
-  not in a comment, not in a document, not in a commit message. (Saying that
-  `*.local.md` files exist, as this file does, is fine.)
+  the contents of, anything that is not in the repository: a plan, a phase
+  number, a step number, a work-package ID, a handoff note, a private file.
+  Not in code, not in a comment, not in a document, not in a commit message.
+  (Saying that `*.local.md` files exist, as this file does, is fine.)
 - **A note about unfinished work says what the goal is.** Not a to-do that
   names some later stage of a plan, but "Not done yet: reading the roster. It
   is needed before a locomotive can be picked from a list."
 - **Link other projects.** The first time a document names another project,
   it links to that project's website or its GitHub repository, or both.
-- **No personal details.** No names of people, no e-mail or network addresses,
-  no host names or file paths from someone's computer, nothing about anyone's
-  home, club or collection. Use made-up examples.
+- **No personal details.** No names of people and no e-mail or network
+  addresses. No host names or file paths from someone's computer, and nothing
+  about anyone's home, club, or collection. Use made-up examples.
 - Whoever runs a copy of this project keeps their own details and working
   notes in files named `*.local.md`, and in the working folders listed in
   `.gitignore`. Those are never committed.
@@ -308,15 +308,15 @@ used to check files we write in JMRI's formats.
 
 ## How a change gets in
 
-1. **Try every screen you change on a phone-sized screen, a desktop one and
-   the tablet and narrow-window sizes in between** (at least 320, 360, 390,
-   412, 600, 768, 1024, 1280 and 1920 pixels wide), in both looks and in
-   light and dark (a browser's device toolbar is enough), with every menu,
-   list, picker and dialog on it opened and every hover and selected state
-   tried, in each of the three major browser engines: Chromium, Gecko
-   (Firefox) and WebKit (Safari). Where no browser of an engine is
-   installed, [Playwright](https://playwright.dev/)'s builds stand in: after
-   the screen check's setup (its README), run
+1. **Try every screen you change on a phone-sized screen, a desktop one,
+   and the tablet and narrow-window sizes in between** (at least 320, 360, 390,
+   412, 600, 768, 1024, 1280, and 1920 pixels wide). Try each one in both
+   looks and in both light and dark (a browser's device toolbar is enough),
+   with every menu, list, picker, and dialog on it opened and every hover and
+   selected state tried, in each of the three major browser engines:
+   Chromium, Gecko (Firefox), and WebKit (Safari). Where no browser of an
+   engine is installed, [Playwright](https://playwright.dev/)'s builds stand
+   in: after the screen check's setup (its README), run
    `python -m playwright install firefox webkit`, then
    `python -m playwright open -b webkit --viewport-size "390, 844" <page>`
    (or `-b firefox`, and any size). Nothing may be cut off, scroll
@@ -348,9 +348,10 @@ used to check files we write in JMRI's formats.
    message ("Caught by: check-comments"). That line is a note about a tool,
    not a review result.
    Where an established, maintained checker already does a job
-   ([axe](https://github.com/dequelabs/axe-core) for accessibility, clippy and
-   [ruff](https://docs.astral.sh/ruff/) for code), use it rather than writing
-   our own; our own checks cover only what is particular to this project.
+   ([axe](https://github.com/dequelabs/axe-core) for accessibility, and clippy
+   and [ruff](https://docs.astral.sh/ruff/) for code), use it rather than
+   writing our own; our own checks cover only what is particular to this
+   project.
 4. **Get it reviewed.** The review is done by someone who did not do the work
    and has not been told what to expect. How to do that, and what the reviewer
    looks for, is in [docs/process/review.md](docs/process/review.md). This

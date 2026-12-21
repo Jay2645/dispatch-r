@@ -1,14 +1,14 @@
 # Checks
 
-The checks Dispatch-R runs on a change, nightly or by hand, with the command
+The checks Dispatch-R runs on a change, nightly, or by hand, with the command
 that runs each on your own machine. Most of the rules they enforce are in
 [CONTRIBUTING.md](../../CONTRIBUTING.md) and [CODE_QUALITY.md](../../CODE_QUALITY.md);
 the rest are stated below.
 
 Before you call a change finished, all of these must pass. The automatic
 checks that run on every change do the same, and also search the code for
-`unsafe` as a second guard. They treat every compiler warning as an error, in
-the build and the tests as well, so clear any warning these commands print.
+`unsafe` as a second guard. They treat every compiler warning as an error in
+the tests as well as the build, so clear any warning these commands print.
 
 ```sh
 cargo fmt --all --check
@@ -36,12 +36,12 @@ The automatic checks also keep the code easy to read. Each of these can be run
 on its own from the repository root:
 
 - [Rust](https://www.rust-lang.org/): `cargo clippy --workspace --all-targets` also warns about functions
-  that are too long, too tangled or nested too deeply (limits in `clippy.toml`),
+  that are too long, too tangled, or nested too deeply (limits in `clippy.toml`),
   and about leftover `dbg!` and `println!` in library code.
 - Python, everywhere in the repository: `pip install -r tools/requirements-dev.txt`,
   then [ruff](https://docs.astral.sh/ruff/)'s `pre-commit run ruff-check --all-files` and
   `pre-commit run ruff-format --all-files` (limits and rules in `ruff.toml`,
-  including early-exit style, print and security rules) and
+  including early-exit style, print, and security rules) and
   `vulture tools/ scripts/ --min-confidence 80 --exclude node_modules` (unused code,
   [vulture](https://github.com/jendrikseipp/vulture)).
 - JavaScript in `tools/`: after `npm ci --prefix tools/screen-check/lint`,
@@ -54,9 +54,9 @@ on its own from the repository root:
   `tools/screen-check/lint/.licensee.json`.
 - Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) wants `#[expect(lint, reason = "...")]`
   rather than `#[allow]`; `sh scripts/check-suppressions.sh` wants a reason of
-  three or more words beside every `# noqa`, after its codes or on the line
-  just above; `sh scripts/check-comments.sh` also rejects emoji and decorative
-  symbols in comments.
+  three or more words beside every `# noqa`, either after its codes or on
+  the line just above; `sh scripts/check-comments.sh` also rejects emoji and
+  decorative symbols in comments.
 - Comments: `python3 scripts/check-comment-density.py` (needs
   [rustloc](https://github.com/arthur-debert/rustloc) 0.29.0:
   `cargo install rustloc@0.29.0 --locked`) fails a crate
@@ -88,14 +88,14 @@ on its own from the repository root:
   "large change" label.
 - Large and stray files: the commit hooks refuse a file over 100 KB (the few
   allowed ones are listed in `.pre-commit-config.yaml`) and backup files
-  (`*.bak`, `*.orig` and the like); `.gitignore` keeps caches out.
+  (`*.bak`, `*.orig`, and the like); `.gitignore` keeps caches out.
 - Secrets: `gitleaks git --redact --no-banner .` (install [gitleaks](https://github.com/gitleaks/gitleaks))
-  looks for passwords, tokens and keys, in the history too.
+  looks for passwords, tokens, and keys, in the history too.
 - Dependencies and features: `cargo machete` ([cargo-machete](https://github.com/bnjbvr/cargo-machete))
   finds unused dependencies, and `cargo hack --each-feature --no-dev-deps check --workspace`
   ([cargo-hack](https://github.com/taiki-e/cargo-hack)) builds each feature on its own, so a
   module can be switched off.
-- Words, TOML and links: `pre-commit run typos --all-files` ([typos](https://github.com/crate-ci/typos), at the version the commit hooks pin; American English; project words in `_typos.toml`),
+- Words, TOML, and links: `pre-commit run typos --all-files` ([typos](https://github.com/crate-ci/typos), at the version the commit hooks pin; American English; project words in `_typos.toml`),
   `taplo fmt --check` ([Taplo](https://taplo.tamasfe.dev/)) for TOML formatting, and `git ls-files -z -- '*.md' | xargs -0 lychee --offline --no-progress`
   ([lychee](https://lychee.cli.rs/)) for links
   to files in the repository (the nightly run also follows links to other sites).
@@ -110,25 +110,25 @@ on its own from the repository root:
   `python3 scripts/tests/test-check-comment-density.py`
   (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
   `python3 scripts/tests/test-check-blank-lines.py`,
-  `python3 scripts/tests/test-review-gate.py`
+  `python3 scripts/tests/test-review-gate.py`,
   and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
   known caller of the review gate (`.claude/settings.json`,
-  `.pre-commit-config.yaml` and `scripts/tests/review-gate-callers.txt`) uses
+  `.pre-commit-config.yaml`, and `scripts/tests/review-gate-callers.txt`) uses
   an option the gate no longer has.
-- Editors: `.editorconfig` sets encoding, line ends and indentation.
+- Editors: `.editorconfig` sets encoding, line ends, and indentation.
 - Before a commit: the [pre-commit](https://pre-commit.com) framework runs
   the fast checks on what is staged (`.pre-commit-config.yaml`).
   `pre-commit run --all-files` runs them on everything, and
-  `pre-commit install` makes git run them for you, before each commit and
-  push, on each commit message, and after each commit (add `-f` to replace
-  hooks installed some other way; run it again when the kinds of hook in
-  `default_install_hook_types` change).
+  `pre-commit install` makes git run them for you, before each commit,
+  before each push, on each commit message, and after each commit (add `-f` to
+  replace hooks installed some other way; run it again when the kinds of hook
+  in `default_install_hook_types` change).
 - Review gate, for LLM agents: once installed as above, git refuses a commit
   that [Claude Code](https://claude.com/product/claude-code) makes
   whose change no reviewer has passed, measured from the commit it goes on
   (`docs/process/review.md`), and a push of any commit not already on a
   remote that lacks such a pass (this also catches commits made by merge,
-  cherry-pick or rebase, which skip the commit check). The commit check
+  cherry-pick, or rebase, which skip the commit check). The commit check
   measures from HEAD, so to change the last commit use
   `git reset --soft HEAD~1` and commit again, not `git commit --amend`.
   The hooks go through `scripts/run-review-gate.sh`, which runs the gate as
@@ -178,4 +178,4 @@ change and say why in the commit message.
 (`cargo fmt --all`, without `--check`, fixes the formatting for you. The
 `cargo deny` check needs [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), which
 `cargo install cargo-deny` installs. The commands are written for a POSIX
-shell; on Windows, run them in Git Bash or WSL.)
+shell, and Windows users can run them in Git Bash or WSL.)
