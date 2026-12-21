@@ -486,12 +486,24 @@ used to check files we write in JMRI's formats.
    412, 600, 768, 1024, 1280 and 1920 pixels wide), in both looks and in
    light and dark (a browser's device toolbar is enough), with every menu,
    list, picker and dialog on it opened and every hover and selected state
-   tried. Nothing may be cut off, scroll sideways,
-   sit on top of something else, or be hard to read, at any of those sizes.
-   `tools/screen-check` runs these checks, and more, on a page for you; its
-   README says how. When a person finds a screen problem the checker missed,
-   the fix includes a new check, or a sharper one, that would have caught
-   it, so the same mistake cannot come back unnoticed.
+   tried, in each of the three major browser engines: Chromium, Gecko
+   (Firefox) and WebKit (Safari). Where no browser of an engine is
+   installed, [Playwright](https://playwright.dev/)'s builds stand in: after
+   the screen check's setup (its README), run
+   `python -m playwright install firefox webkit`, then
+   `python -m playwright open -b webkit --viewport-size "390, 844" <page>`
+   (or `-b firefox`, and any size). Nothing may be cut off, scroll
+   sideways, sit on top of something else, or be hard to read, at any of
+   those sizes. `tools/screen-check` runs these checks, and more, on a page
+   for you; its README says how. Not done yet: running it in Gecko and
+   WebKit, which ACC-12 needs so that every screen is checked in all three
+   engines; it runs in Chromium only. Screens use only web features that
+   are Baseline "widely available" (ACC-12);
+   [MDN](https://developer.mozilla.org/) shows each feature's Baseline
+   status, and the screen check does not lint for it yet. When a person
+   finds a screen problem the checker missed, the fix includes a new check,
+   or a sharper one, that would have caught it, so the same mistake cannot
+   come back unnoticed.
 2. **Add tests with new logic.** Code for a protocol needs tests built from
    real messages: ones captured from the hardware, or the examples a published
    specification gives. Every bug fixed comes with a test that fails

@@ -201,6 +201,13 @@ The screens' requirements, UI-1 onward, are in
   has been set up to send e-mail it can also be e-mailed. They choose their
   own password when they join. An invite can be taken back before it is used,
   and a person can be removed.
+- **ACC-12.** Every screen works in each of the three major browser
+  engines: [Chromium](https://www.chromium.org/),
+  [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)
+  ([Firefox](https://www.firefox.com/)) and [WebKit](https://webkit.org/)
+  ([Safari](https://www.apple.com/safari/)), and so in every browser built on
+  them, such as Chrome and Edge. Screens use only web features that are
+  [Baseline](https://web.dev/baseline) "widely available".
 
 ## 7. Inventory and the shop
 
