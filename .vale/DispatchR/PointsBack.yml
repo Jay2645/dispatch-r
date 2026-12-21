@@ -1,0 +1,11 @@
+# "Dispatch-R does not rebuild such a thing. That goes for crates as much as
+# for programs: ..."
+extends: existence
+message: "'%s' points back at another sentence; state the rule for this case in its own words."
+level: error
+ignorecase: true
+scope: sentence
+tokens:
+  - '\bthe same (?:goes|holds|applies|is true) (?:for|to|of)\b'
+  - '\A(?:that|this|it) (?:goes|holds|applies|is true) (?:for|to|of)\b'
+  - '\bsuch (?:a thing|things)\b(?! as\b)'

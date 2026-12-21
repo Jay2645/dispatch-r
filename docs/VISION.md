@@ -89,15 +89,16 @@ when the direction changes, they change with it.
    file-format pieces are stand-alone [Rust](https://www.rust-lang.org/)
    crates the hobby can reuse. Other people can add their own modules, either
    built in or loaded as plugins.
-10. **Lean on what already exists.** Dispatch-R connects to anything already
-    built that does a job better than we would and has a workable interface.
-    Dispatch-R does not rebuild such things: [Node-RED](https://nodered.org/)
-    for visual automation, a photo library for photos, [Home
-    Assistant](https://www.home-assistant.io/) for the smart home. The same goes
-    for code: a published Rust crate that does most of a job is used, not
-    rewritten. Note that dependencies must be audited for safety and security,
-    and if an unpatched CVE is found in a dependency it must be mitigated ASAP,
-    even if it means we roll our own version (temporarily or permanently).
+10. **Lean on what already exists.** When something already built does a job
+    better than we would and has a workable interface, Dispatch-R connects to
+    what exists instead of rebuilding it. Examples are
+    [Node-RED](https://nodered.org/) for visual automation, a photo library for
+    photos, and [Home Assistant](https://www.home-assistant.io/) for the smart
+    home. When a published Rust crate does most of a job, Dispatch-R uses that
+    crate instead of rewriting the code. Note that dependencies must be audited
+    for safety and security, and if an unpatched CVE is found in a dependency it
+    must be mitigated ASAP, even if it means we roll our own version
+    (temporarily or permanently).
 11. **Work with JMRI.** Dispatch-R writes a JMRI folder the way JMRI will read
     it best, so the two can share a layout's folder.
 12. **Every word can be translated.** Language and regional railroad practice
@@ -277,9 +278,9 @@ earlier if wanted.
   independently. The code is based on Digitrax's published Personal Edition and
   other public descriptions. It is published under the project's license, as
   other open-source LocoNet projects are, and the license question has been put
-  to Digitrax. The rest of Dispatch-R builds and runs without it. The same goes
-  for any other manufacturer's protocol. If one ever had to be withdrawn, the
-  rest would be untouched.
+  to Digitrax. The rest of Dispatch-R builds and runs without it, and without
+  any other manufacturer's protocol. If one ever had to be withdrawn, the rest
+  would be untouched.
 - Other command stations follow as people ask for them.
 - **Every connection can be watched.** For troubleshooting, the messages on
   each connection can be shown in plain words, with their raw bytes, and

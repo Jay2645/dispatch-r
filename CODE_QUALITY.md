@@ -476,10 +476,12 @@ this line. If so, say why it is the way it is. If not, say nothing.
   as "Do not X: ...". State a fact instead of pointing to one of the project's
   documents in brackets. State a choice without defending it: no story of a
   search, and no `deliberately` or `by design`. Make no claim that can go out of
-  date, such as `no published crate does this`. [Vale](https://vale.sh/) refuses
-  each of these shapes in Rust (rules in `.vale/DispatchR`), and the repeated
-  possessive, the defending words, and the claims that go out of date in
-  Markdown too.
+  date, such as `no published crate does this`. State each rule in its own words
+  instead of pointing back at another sentence (`the same goes for`, `such a
+  thing`). [Vale](https://vale.sh/) refuses each of these shapes in Rust (rules
+  in `.vale/DispatchR`). In Markdown, Vale refuses the repeated possessive, the
+  defending words, the claims that go out of date, and the sentences that point
+  back.
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Use a serial comma** before the last item of a list of three or more, as

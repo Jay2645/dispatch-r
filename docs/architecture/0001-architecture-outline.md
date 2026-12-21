@@ -94,11 +94,11 @@ Three standing rules sit behind all of them:
 
 - **Work with JMRI.** Before deciding how to save something, look at how JMRI
   will read it, and save it the way that makes the most sense to JMRI.
-- **Lean on what already exists.** Dispatch-R connects to anything already built
-  that does a job better than we would and offers a workable interface.
-  Dispatch-R does not rebuild such a thing. That goes for crates as much as for
-  programs: a published crate that does most of the job is adopted, with a
-  helper crate of our own on top for the rest.
+- **Lean on what already exists.** When something already built does a job
+  better than we would and has a workable interface, Dispatch-R connects to what
+  exists instead of rebuilding it. When a published crate does most of a job,
+  Dispatch-R uses the crate and, if need be, adds a helper crate of its own on
+  top for the rest.
 - **Every word a person reads can be translated,** from the first screen.
 
 ## The picture

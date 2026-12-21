@@ -243,3 +243,41 @@
     Cars, even boxcars or hoppers are counted.
     The roster, too long or too short, still loads.
   want: ""
+- name: a rule stated by pointing back at another sentence
+  format: md
+  input: |
+    Dispatch-R does not rebuild such a thing. That goes for crates as much as
+    for programs: a published crate is adopted.
+  contains: DispatchR.PointsBack
+- name: a rule in a comment that points back
+  format: rs
+  input: |
+    // Never retry a write. The same goes for reads.
+    pub struct A;
+  contains: DispatchR.PointsBack
+- name: the same pointing back with other verbs
+  format: md
+  input: |
+    A plain `dcc` is not taken as long. The same holds for `dccAddress`.
+  contains: DispatchR.PointsBack
+- name: the same pointing back with applies
+  format: md
+  input: |
+    Never retry a write. The same applies to reads.
+  contains: DispatchR.PointsBack
+- name: pointing back with this, that, or it at the start of a sentence
+  format: md
+  input: |
+    Nothing is committed unreviewed. This applies to documents as much as to
+    code. Never rebuild a program. That holds for crates too. Never retry a
+    write. The same is true of reads.
+  contains: DispatchR.PointsBack
+- name: the same rules stated in their own words
+  format: md
+  input: |
+    When a program already does a job better than we would, Dispatch-R
+    connects to it instead of rebuilding it. Every screen is made for a phone
+    as much as for a desktop. Such things as cars and locomotives load first.
+    The bag that goes to a show is packed first. A reason that holds for every
+    crate is given.
+  want: ""

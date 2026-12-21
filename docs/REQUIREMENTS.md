@@ -74,16 +74,16 @@ design and every change is measured against this file.
   - automating trains;
   - having a friend drive a train from their own phone, or by visiting a
     website.
-- **GOAL-4. Lean on what already exists.** This is a standing principle.
-  Dispatch-R connects to anything already built that does a job better than
-  Dispatch-R would and has a workable interface. Dispatch-R does not rebuild
-  such a thing. [Node-RED](https://nodered.org/) for automation is one case; a
-  photo library for photos is another. The same goes for crates: if a published
-  crate already does most of what is wanted, Dispatch-R adopts it, and if need
-  be adds a helper crate of its own on top for the rest. Dependencies are
-  audited for safety and security, and an unpatched security flaw found in one
-  is mitigated as soon as possible, even if that means replacing it with our own
-  code for a while or for good.
+- **GOAL-4. Lean on what already exists.** This is a standing principle. When
+  something already built does a job better than Dispatch-R would and has a
+  workable interface, Dispatch-R connects to what exists instead of rebuilding
+  it. [Node-RED](https://nodered.org/) for automation is one case; a photo
+  library for photos is another. When a published crate already does most of
+  what is wanted, Dispatch-R adopts the crate and, if need be, adds a helper
+  crate of its own on top for the rest. Dependencies are audited for safety and
+  security, and an unpatched security flaw found in one is mitigated as soon as
+  possible, even if that means replacing it with our own code for a while or for
+  good.
 
 ## 2. Order of work
 
@@ -335,31 +335,30 @@ The inventory and shop requirements, INV-1 onward, are in
   and through the lost one as soon as it is back. The office lists every
   computer on the layout, Dispatch-R's own included, with what each runs, its
   state, and when it was last heard from.
-- **HW-18.** Dispatch-R interlocks the switches and signals it controls the
-  way real railways do: a switch does not move under a train, in a locked
-  route, or inside a track warrant in force (other than for the crew holding
-  it); a signal clears only over a route that is lined, clear, and free of any
-  conflicting or opposing route or warrant; a route a train has been given
-  stays locked ahead of it until the train has cleared it, and only a route no
-  train has yet entered is released after a set time. A block whose occupancy
-  is not known counts as occupied. This holds for every change Dispatch-R
-  makes, whether asked for (a tap on a diagram, a lever, a route from the
-  train sheet, a radio grant, a local panel, an automation, or another program)
-  or made by a module or plugin on its own; the safety record sets the rules
-  out in full. Two allowances fit model layouts. On track with no detection, a
-  person's own tap or route made from the local network counts as their word
-  that the track is clear, and a route there ends when the dispatcher or the
-  crew reports the train clear of it; one from farther away waits for someone
-  on the local network to confirm. A program's own route there counts as its
-  word that the track is clear, as its author set it to, since a simple loop
-  needs no detection: a flow or script once approved (AUTO-8), any other
-  program once the layout's setup lets it act there. All the other rules above
-  still apply. A switch without feedback counts as lined once the command
-  station accepts the command, and is shown as not proven. Someone with the
-  permission can, from the local network, release a lock held by a false
-  occupancy reading for a limited time. Paths that reach the track without
-  going through Dispatch-R (HW-4) are outside this, and a switch moved that
-  way is shown as it is.
+- **HW-18.** Dispatch-R interlocks the switches and signals it controls the way
+  real railways do: a switch does not move under a train, in a locked route, or
+  inside a track warrant in force (other than for the crew holding it); a signal
+  clears only over a route that is lined, clear, and free of any conflicting or
+  opposing route or warrant; a route a train has been given stays locked ahead
+  of it until the train has cleared it, and only a route no train has yet
+  entered is released after a set time. A block whose occupancy is not known
+  counts as occupied. The interlocking covers every change Dispatch-R makes,
+  whether asked for (a tap on a diagram, a lever, a route from the train sheet,
+  a radio grant, a local panel, an automation, or another program) or made by a
+  module or plugin on its own; the safety record sets the rules out in full. Two
+  allowances fit model layouts. On track with no detection, a person's own tap
+  or route made from the local network counts as their word that the track is
+  clear, and a route there ends when the dispatcher or the crew reports the
+  train clear of it; one from farther away waits for someone on the local
+  network to confirm. A program's own route there counts as its word that the
+  track is clear, as its author set it to, since a simple loop needs no
+  detection: a flow or script once approved (AUTO-8), any other program once the
+  layout's setup lets it act there. All the other rules above still apply. A
+  switch without feedback counts as lined once the command station accepts the
+  command, and is shown as not proven. Someone with the permission can, from the
+  local network, release a lock held by a false occupancy reading for a limited
+  time. Paths that reach the track without going through Dispatch-R (HW-4) are
+  outside this, and a switch moved that way is shown as it is.
 - **HW-19.** A decoder can be programmed on the programming track, or on the
   main while its locomotive is on the layout. A write on the main reaches
   every decoder on that address, so Dispatch-R first names the other

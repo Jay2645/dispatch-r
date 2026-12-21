@@ -137,11 +137,10 @@ used to check files we write in JMRI's formats.
 - Dispatch-R reads and writes JMRI's files, speaks its protocols, and
   matches its behavior where that helps users. File formats, protocols,
   algorithms, and behavior can be matched freely.
-- JMRI's source is under version 2 of the GPL only (with a linking
-  exception) and this project is not. So never translate
-  JMRI's code line by line, and never copy its structure, comments, or text.
-  The same goes for [DCC-EX](https://dcc-ex.com/)'s firmware and any other
-  copyleft project.
+- JMRI's source is under version 2 of the GPL only (with a linking exception)
+  and this project is not. So never translate code line by line from JMRI,
+  [DCC-EX](https://dcc-ex.com/)'s firmware, or any other copyleft project, and
+  never copy their structure, comments, or text.
 - The way to work, in two separate steps:
   1. Write down what JMRI does, in your own words: a short specification.
      Draw it from JMRI's help pages, its sample files, its file-format
@@ -198,8 +197,8 @@ used to check files we write in JMRI's formats.
   has a known security flaw that would make it dangerous to use (temporary
   mitigations away from such insecure crates are okay), or if it leans heavily
   on `unsafe` for little gain compared to writing something ourselves.
-- The same goes for whole features. If an existing program does a job better
-  than we would, and has a workable interface, connect to it. Visual
+- If an existing program does a whole feature's job better than we would and has
+  a workable interface, connect to it instead of building the feature. Visual
   automation is [Node-RED](https://nodered.org/)'s job, and photos are a photo
   library's.
 
@@ -354,8 +353,8 @@ used to check files we write in JMRI's formats.
    project.
 4. **Get it reviewed.** The review is done by someone who did not do the work
    and has not been told what to expect. How to do that, and what the reviewer
-   looks for, is in [docs/process/review.md](docs/process/review.md). This
-   applies to documents as much as to code.
+   looks for, is in [docs/process/review.md](docs/process/review.md). Documents
+   are reviewed in the same way as code.
    - Work done directly in the project's own repository is reviewed before it
      is committed.
    - Work done by an LLM agent also goes in as a pull request, which a person
