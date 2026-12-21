@@ -5,4 +5,4 @@ level: error
 ignorecase: true
 nonword: true
 tokens:
-  - '\b(?:JMRI|Dispatch-R|it|the (?:program|code|crate|server|client|check|tool|script|computer|decoder|command station))\s+(?:knows?|wants?|thinks?|believes?|understands?|cares?)\b'
+  - '\b(?:JMRI|Dispatch-R|it|the (?:program|code|crate|server|client|check|tool|script|computer|decoder|command station))\s+(?:knows?|wants?|thinks?|believes?|understands?|cares?|remembers?)\b'

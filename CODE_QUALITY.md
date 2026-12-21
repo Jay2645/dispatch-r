@@ -21,9 +21,9 @@ Remember that humans must be able to work fully in this repository without
 the assistance of an AI agent.
 
 **Words stay plain.** Text a person reads (on a screen, in the translation
-files or in a document) is not rewritten to be more precise or to answer a
-reviewer in advance: no qualifiers, hedges or caveats added only to be safe,
-and nothing spelled out that is already implied or said in the same place.
+files, or in a document) is not rewritten to be more precise or to answer a
+reviewer in advance. A qualifier, hedge, or caveat stays out unless a reader
+needs it, and so does anything already implied or said in the same place.
 Change wording when it is wrong, when a typical reader would be led to
 believe something false or do the wrong thing, or when it breaks a stated
 rule. Wording already committed, or that the owner's own words call
@@ -347,13 +347,13 @@ the user sees, while still allowing for a new input.
 - **Small and plain.** A function does one thing and fits on a screen; a
   name says what the thing is or does. Limits are in `clippy.toml` and
   `ruff.toml`.
-- **The standard path first.** Where a mainstream tool, library or the
-  platform already does the job, use it instead of building our own, and
-  prefer the established project to a thin wrapper around it. Anything we do
-  build ourselves comes with its argument, in a sentence or two: the
-  published tools that come close, and why ours is better. When nothing
-  comes close, one plain sentence says so. The argument goes in the module's
-  opening comment or the README beside it, so it can be checked again later.
+- **The standard path first.** Where a mainstream tool, library, or the platform
+  already does the job, use it instead of building our own, and prefer the
+  established project to a thin wrapper around it. Anything we build ourselves
+  comes with a sentence or two that names the tools we compared and says what
+  this project needs that they lack. Put that in the module's opening comment or
+  the README beside the module, so a later reader can check it again, and make
+  no claim about all other projects, such as `no published crate does this`.
 - **One way to do a thing.** Errors, logging, configuration and naming are
   handled the way the rest of the project handles them. Before writing a
   helper, look for the one that exists. Don't write a new way to search if
@@ -380,8 +380,8 @@ the user sees, while still allowing for a new input.
   path goes. Matching [JMRI](https://www.jmri.org/)'s files is a requirement,
   not a fallback, and once a release is out, files people saved with it stay
   readable.
-- **Delete what you replace.** No dead code, no commented-out code, no
-  second copy kept "just in case".
+- **Delete what you replace.** No dead code, no commented-out code, and no
+  second copy.
 - **Fix the cause where it starts,** not each place it shows up. No sleep or
   timeout added to paper over a race, and no warning silenced instead of
   fixed.
@@ -433,9 +433,9 @@ the user sees, while still allowing for a new input.
 
 ## Comments
 
-The test for any comment: would a competent [Rust](https://www.rust-lang.org/)
-programmer who knows nothing about model railroads or JMRI be surprised by
-this line? If so, say why it is the way it is. If not, say nothing.
+For any comment, ask whether a competent [Rust](https://www.rust-lang.org/)
+programmer with no model railroad or JMRI background would be surprised by
+this line. If so, say why it is the way it is. If not, say nothing.
 
 - **Say why, not what.** The code already says what it does. A comment earns
   its place by giving a reason, a limit, a trap, or the unit and range of a
@@ -455,15 +455,22 @@ this line? If so, say why it is the way it is. If not, say nothing.
 - **Write sentences a person would say,** in comments and in the text of
   messages and errors. Keep a subject next to its verb ("The settings file is
   not valid", not "The settings file, in its folder under the profile, is not
-  valid"). Never end the words before a colon with a preposition ("JMRI
-  keeps its files in two folders: a user-files folder and a roster folder",
-  not "The two folders a JMRI profile keeps its files in: ..."). Put an
-  example at the end, not between a noun and what describes it. Write
-  "either A or B", not "A, or B". Say what a program does, not what it knows
-  or wants. Use "as determined from", not ", worked out from". State a rule
-  plainly, not as "Do not X: ...". State a fact instead of pointing to one of
-  the project's documents in brackets. [Vale](https://vale.sh/) refuses each of
-  these shapes in Rust (rules in `.vale/DispatchR`).
+  valid"). Never end the words before a colon with a preposition ("JMRI keeps
+  its files in two folders: a user-files folder and a roster folder", not "The
+  two folders a JMRI profile keeps its files in: ..."). Put an example at the
+  end, not between a noun and what describes it. Write "either A or B", not
+  "A, or B". Say a possessive once ("its files and roster", not `its files and
+  its roster`). Name a thing in full ("the per-computer setting", not "a
+  computer's own" or "the shared one", and "and an optional per-computer
+  file", not "and, optionally, ..."). Say what a program does, not what it
+  knows or wants. Use "as determined from", not ", worked out from". State a
+  rule plainly, not as "Do not X: ...". State a fact instead of pointing to
+  one of the project's documents in brackets. State a choice without defending
+  it: no story of a search, and no `deliberately` or `by design`. Make no
+  claim that can go out of date, such as `no published crate does this`.
+  [Vale](https://vale.sh/) refuses each of these shapes in Rust (rules in
+  `.vale/DispatchR`), and the repeated possessive, the defending words and the
+  claims that go out of date in Markdown too.
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Write ID in prose,** and a name from the code (`id`) in backticks.

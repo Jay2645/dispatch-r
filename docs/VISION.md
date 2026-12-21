@@ -105,9 +105,9 @@ when the direction changes, they change with it.
     a module, and so can an era: a 1950s railroad's Realistic screens look
     like the 1950s. Each module is responsible for providing its own translations.
 13. **Safe Rust.** No `unsafe` in any code we control or any interface we
-    provide, and we avoid it wherever possible elsewhere. The only carve-outs
-    are two things you turn on deliberately: loadable plugins and user
-    scripts.
+    provide, and we avoid it wherever possible elsewhere. Loadable plugins
+    and user scripts are the only exceptions, and you have to turn each one
+    on.
 14. **Permissive license (MIT or Apache-2.0).** JMRI compatibility comes from
     matching its file formats, protocols and behavior, never from copying its
     code.
@@ -154,7 +154,7 @@ In the order it is being built:
 
 | | Goal | Notes |
 |---|---|---|
-| 1 | **Know what you own and where it is** | Every locomotive and car can have a place: on the layout, a shelf, a box, a bag packed for a show. Find it by its label code or its road and number, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
+| 1 | **Know what you own and where it is** | Every locomotive and car can have a place: on the layout, a shelf, a box, a bag packed for a show. Find it by its label code or road and number, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
 | 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle, on PC and phone. |
 | 3 | **Control the layout and share it** | Switches, sensors, lights and simple routes, and a code you can hand a friend so that they can drive. |
 | 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal or fuel along the way. |

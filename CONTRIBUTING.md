@@ -111,9 +111,10 @@ on its own from the repository root:
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Wording: [Vale](https://vale.sh/) refuses the sentence shapes in Rust
-  comments and strings (CODE_QUALITY.md, "Comments"). The commit hooks
-  install it; `pre-commit run vale-sync` fetches the Rust grammar it needs,
-  then `pre-commit run vale --all-files` runs it and the rules' own tests.
+  comments and strings, and some of them in Markdown (CODE_QUALITY.md,
+  "Comments"). The commit hooks install it; `pre-commit run vale-sync`
+  fetches the Rust grammar it needs, then `pre-commit run vale --all-files`
+  runs it and the rules' own tests.
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
   `AGENTS.md`, `CLAUDE.md`, this file, `CODE_QUALITY.md` or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.
@@ -253,8 +254,8 @@ added as deny rules to `.claude/settings.json` and listed there.
   add it on your own.
 - A dependency may use `unsafe` inside itself. Where two would do, prefer the
   safer one.
-- Two deliberate exceptions exist, because a user switches each on knowingly:
-  loading plugins, and running user scripts. If either ever needs `unsafe`, it
+- Loading plugins and running user scripts are the two exceptions, because a
+  user has to switch each one on. If either ever needs `unsafe`, that code
   goes in a small crate of its own and nowhere else.
 - If one of those two ever does need it, its crate does not take the
   workspace's lint settings: it restates them, allows `unsafe` only at named
@@ -381,8 +382,8 @@ used to check files we write in JMRI's formats.
 - Every crate lives in `crates/<name>/`, takes its shared settings from the
   workspace (`*.workspace = true`), and sets `[lints] workspace = true`.
 - A crate that is specific to Dispatch-R is named `dispatchrr-<something>`.
-- A protocol or a file format gets a stand-alone crate of its own, which knows
-  nothing about Dispatch-R and does no I/O, so that anyone can reuse it. It
+- A protocol or a file format gets a stand-alone crate of its own, which does
+  not depend on Dispatch-R and does no I/O, so that anyone can reuse it. It
   has a plain name with no prefix; check that the name is free before you use
   it. A name never uses another project's trademark as if it were our own
   brand: no crate, module, file or screen named after JMRI or

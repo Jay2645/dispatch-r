@@ -166,7 +166,7 @@ Two separate settings (record 0001, "Translation, from the first screen";
   which railroad practice the Realistic looks follow (how signals are drawn,
   what the paperwork looks like, what the dispatcher's desk is modeled on) and
   what things are called. A region is delivered as a module: its Realistic
-  presentations and its terms. The setting lists the regions installed, and
+  presentations and terms. The setting lists the regions installed, and
   North American practice is the first one built (`UI-7`).
 - **Era belongs to each railroad too** (`UI-21`): the same job looks
   different in 1955 and in 2025 (paper train orders and a CTC machine, or a

@@ -1,0 +1,8 @@
+# "from the shared profile.properties and, optionally, the computer's file."
+extends: existence
+message: "'%s' trails off; name the thing in full, as in 'an optional per-computer file'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - ', (?:optionally|if given|if any|if present|where given|when given),'

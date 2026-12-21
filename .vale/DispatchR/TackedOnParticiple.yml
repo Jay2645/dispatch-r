@@ -4,4 +4,4 @@ message: "A phrase like ', worked out from' tacked on after a comma; write 'as d
 level: error
 nonword: true
 tokens:
-  - ', (?:worked out|figured out|derived|computed) (?:from|out of)\b[^,.;:]*\.'
+  - ', (?:worked out|figured out|taken|derived|computed|gathered|pulled|drawn|built|read) (?:from|out of)\b'

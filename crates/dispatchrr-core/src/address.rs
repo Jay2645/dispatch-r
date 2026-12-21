@@ -10,11 +10,11 @@ const LONG_MAX: u16 = 10_239;
 /// A mobile decoder address.
 ///
 /// Short addresses are 1–127; long addresses are 1–10239. Short address 0 is
-/// the broadcast address, which every decoder on the track obeys, so it is
-/// never a locomotive's. Long address 0 can be encoded, but
-/// [`DccAddress::long`] refuses it: a zero is far more likely to be a missing
-/// number than a locomotive. [`DccAddress::long_zero`] makes it for the rare
-/// time it is really meant. A value of this type is always an address a decoder
+/// the broadcast address, which every decoder on the track obeys, so no
+/// locomotive has that address. Long address 0 can be encoded, but a 0 is far
+/// more likely to be a missing number than a locomotive, so
+/// [`DccAddress::long`] refuses 0 and [`DccAddress::long_zero`] makes long
+/// address 0 on purpose. A value of this type is always an address a decoder
 /// can hold: the only way to make one is through the constructors here.
 ///
 /// Addresses sort with every short address first, then every long one, each by
@@ -34,10 +34,10 @@ enum Kind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum DccAddressError {
-    /// 0 is refused by every constructor that reads a number. As a short
-    /// address it is the broadcast address, which every decoder obeys; as a
-    /// long address it is nearly always a missing number, and
-    /// [`DccAddress::long_zero`] is the way to mean it.
+    /// 0 is refused by every constructor that reads a number. Short address 0
+    /// is the broadcast address, which every decoder obeys. A long address of 0
+    /// is nearly always a missing number. [`DccAddress::long_zero`] makes long
+    /// address 0 when someone means that address.
     Zero,
     /// Above 127 for a short address.
     ShortOutOfRange(u16),
@@ -94,11 +94,9 @@ impl DccAddress {
 
     /// Long address 0, which [`DccAddress::long`] refuses.
     ///
-    /// A decoder can be set to it, so there has to be a way to say so on
-    /// purpose. Use it where someone has asked for it by name, such as an
-    /// advanced setting, or where a file records it outright, as a JMRI roster
-    /// entry marked long with number 0 does. Never use it to make sense of a
-    /// bare number someone typed.
+    /// Use this only where a person or a file names long address 0 outright,
+    /// such as a JMRI roster entry marked long with number 0. Every constructor
+    /// that reads a typed number refuses 0.
     pub fn long_zero() -> Self {
         Self(Kind::Long(0))
     }
