@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fails when a file, a file name or a commit message holds a word from the owner's private list.
+"""Fails when a file, a file name, or a commit message holds a word from the owner's private list.
 
 The owner keeps a list of personal details (names, places, host names, addresses) that must
 never be committed, in docs/process/private-terms.local.md or the file named by
@@ -21,7 +21,7 @@ How a term matches, ignoring case:
   - Any other term matches as whole words. Text is split into words at anything that is not
     a letter or digit, `_` included, and is also tried split at each change from lower to
     upper case and between letters and digits, so a name is found in `sample_for_name`,
-    `nameLayout`, `NAME_HOST` and `name2`, but not inside a longer word.
+    `nameLayout`, `NAME_HOST`, and `name2`, but not inside a longer word.
 A license file's copyright line may carry a term, and so may the repository's own address
 (`repository` in Cargo.toml), though anything else on that line is still checked.
 

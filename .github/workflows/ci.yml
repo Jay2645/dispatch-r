@@ -168,7 +168,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: pip install -r tools/requirements-dev.txt
       - run: vulture tools/ scripts/ --min-confidence 80 --exclude node_modules
-      # prettier, jscpd, licensee and ESLint are pinned in
+      # prettier, jscpd, licensee, and ESLint are pinned in
       # tools/screen-check/lint/package.json, where Dependabot keeps them
       # current.
       - run: npm ci --prefix tools/screen-check/lint
@@ -320,7 +320,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           jq -e '.score | numbers' "$report" > /dev/null
 
-  # No passwords, tokens or keys in the repository or its history.
+  # No passwords, tokens, or keys in the repository or its history.
   secrets:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest

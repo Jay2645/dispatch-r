@@ -15,7 +15,7 @@
 # With a clean tree and every older commit pushed, a newer unpushed commit
 # does not hold it back: the old backup goes and the recent one stays. A plain
 # run only lists; --hook, as the post-commit hook runs it, removes, prints one
-# line and always exits 0. Without GNU find it stops and says so. Run it from
+# line, and always exits 0. Without GNU find it stops and says so. Run it from
 # the repository root:
 #
 #     sh scripts/tests/test-clean-backups.sh

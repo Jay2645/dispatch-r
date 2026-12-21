@@ -2,8 +2,8 @@
 # Tests scripts/check-doc-paths.py on a throwaway repository holding a good and
 # a broken reference of each form it reads: a backticked path in a guide, a
 # path and a glob in a workflow, and a heading cited as ("Heading"), as
-# ", under "Heading"" and as "under "Heading" in FILE.md", in Markdown, in a
-# shell comment and in a Rust comment that breaks across lines. It also holds a
+# ", under "Heading"", and as "under "Heading" in FILE.md", in Markdown, in a
+# shell comment, and in a Rust comment that breaks across lines. It also holds a
 # backticked path to a file that exists but is not tracked, and a README.md in
 # a subfolder beside the root one, which a file in that subfolder must reach
 # first, as a Markdown link would. A broken reference in the check scripts'

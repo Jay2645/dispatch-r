@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Checks that Rust comments are wrapped at column 80.
 
-Each `//`, `///` and `//!` comment line ends by column 80, counting its
+Each `//`, `///`, and `//!` comment line ends by column 80, counting its
 indentation, as rustfmt's `comment_width` counts it. It is not broken early: if
 the next line's first word would fit on it, the break is wrong. A blank comment
-line, a list item or a heading starts a new paragraph, and a list item's own
+line, a list item, or a heading starts a new paragraph, and a list item's own
 indented lines belong to it. Headings, code blocks, table rows, link
-definitions, quotes, other indented lines and a line holding one long word are
+definitions, quotes, other indented lines, and a line holding one long word are
 kept as written.
 
 Why our own: rustfmt wraps long comments only on nightly Rust, and never joins a

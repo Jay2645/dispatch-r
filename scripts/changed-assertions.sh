@@ -36,7 +36,7 @@ if ! git diff --name-only "$range" -- "$@" | grep -vE "$test_files" | grep -q .;
     exit 0
 fi
 
-# Rust, Python and JavaScript assertions and test markers, and the shell
+# Rust, Python, and JavaScript assertions and test markers, and the shell
 # tests' own words: "|| fail ..." and a line that starts with "expect". awk -v
 # would turn the backslashes in the pattern into escapes, so it is passed
 # through the environment, which awk reads as written.
