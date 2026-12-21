@@ -65,7 +65,8 @@ when the direction changes, they change with it.
    by opening a web page or scanning a code. Throttle apps people already use
    keep working. Every screen is made for a phone as much as for a desktop
    computer, and is tried on both, in each major browser engine: Chromium,
-   Gecko (Firefox) and WebKit (Safari).
+   Gecko (Firefox) and WebKit (Safari), using only web features those
+   browsers have all had for about two and a half years.
 6. **Works offline and owns its data.** It needs no cloud account and no
    internet, at home or at a show, and every online feature is an opt-in
    extra.
