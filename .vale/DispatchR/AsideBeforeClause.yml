@@ -1,0 +1,7 @@
+# "A prefix, such as `home:`, that can start a path setting."
+extends: existence
+message: "An example wedged between a noun and the clause that describes it; put the example at the end."
+level: error
+nonword: true
+tokens:
+  - ', (?:such as|like|for example|e\.g\.)[^,.;:]+, (?:that|which|who)\b'

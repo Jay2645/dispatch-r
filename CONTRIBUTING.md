@@ -110,7 +110,7 @@ on its own from the repository root:
   past column 80 or is broken early.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
-- Wording: [Vale](https://vale.sh/) refuses two sentence shapes in Rust
+- Wording: [Vale](https://vale.sh/) refuses the sentence shapes in Rust
   comments and strings (CODE_QUALITY.md, "Comments"). The commit hooks
   install it; `pre-commit run vale-sync` fetches the Rust grammar it needs,
   then `pre-commit run vale --all-files` runs it and the rules' own tests.

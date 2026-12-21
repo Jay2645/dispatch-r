@@ -48,3 +48,108 @@
     /// read. Kinds: short and long.
     pub struct A;
   want: ""
+- name: an order not to do something, then a reason after a colon
+  format: rs
+  input: |
+    // Do not retry here: a repeated write could move a train.
+    /// Do not reorder these variants: their numbers are sent on the wire.
+    /// That file has no folder settings, so do not pass it: pass empty contents.
+  contains: DispatchR.DontThenColon
+- name: never in the middle of a sentence
+  format: rs
+  input: |
+    /// A command is never repeated unless one of these holds: it is a read.
+    /// A repeated write could move a train, so this never retries.
+  want: ""
+- name: a phrase tacked on after a comma
+  format: rs
+  input: |
+    //! Where a JMRI profile keeps its Operations files and its roster, worked out
+    //! from its `profile.properties` files.
+  contains: DispatchR.TackedOnParticiple
+- name: as determined from
+  format: rs
+  input: |
+    //! Where a JMRI profile keeps its Operations files and its roster, as
+    //! determined from its `profile.properties` files.
+  want: ""
+- name: an example wedged before a clause
+  format: rs
+  input: |
+    /// A prefix, such as `home:`, that can start a path setting.
+  contains: DispatchR.AsideBeforeClause
+- name: an example at the end
+  format: rs
+  input: |
+    /// The start of a path setting that names one of JMRI's folders, such as
+    /// `home:` for the user's home folder.
+  want: ""
+- name: a program that knows
+  format: rs
+  input: |
+    /// Each one stands for a folder JMRI knows.
+  contains: DispatchR.Personified
+- name: a person who knows
+  format: rs
+  input: |
+    /// The dispatcher knows which trains are on the main.
+  want: ""
+- name: two choices after a colon split by a comma
+  format: rs
+  input: |
+    /// A path setting in a profile: a plain path, or a prefix followed by a path.
+  contains: DispatchR.EitherOr
+- name: either and or
+  format: rs
+  input: |
+    /// A path setting in a profile: either a plain path or a prefix followed by a
+    /// path.
+  want: ""
+- name: a source note for test values
+  format: rs
+  input: |
+    // Expected bytes, taken from a captured message.
+    // The values below, read from the DCC-EX documentation, are the reply.
+  want: ""
+- name: an order not to do something in a string
+  format: rs
+  input: |
+    const A: &str = "Do not pass the shared file: pass empty contents";
+  contains: DispatchR.DontThenColon
+- name: a program that knows, at the start of a sentence
+  format: rs
+  input: |
+    /// It knows which folder to use.
+  contains: DispatchR.Personified
+- name: a pointer to a document's section
+  format: rs
+  input: |
+    // JMRI uses a computer's own user-files setting only when the shared setting
+    // does not start with `profile:` (see the section "The folder" in
+    // docs/reference/jmri-inventory-files.md).
+  contains: DispatchR.SeeTheSection
+- name: a specification section named as the source
+  format: rs
+  input: |
+    /// The reply carries the address (see section 2.1 of S-9.2.1).
+    // The decoder remembers the last speed it was sent.
+  want: ""
+- name: a pointer to a document written as code or a link
+  format: rs
+  input: |
+    // JMRI ignores it (see the section "The folder" in `docs/reference/x.md`).
+  contains: DispatchR.SeeTheSection
+- name: an aside with no example, and a participle in mid-sentence
+  format: rs
+  input: |
+    /// This means, for example, that a train stops at the signal.
+    /// The check byte, computed from the bytes before it, ends every message.
+  want: ""
+- name: a wrapped line that starts with never, and a cited specification
+  format: rs
+  input: |
+    /// The value is read once and
+    /// never changes: it is fixed.
+    // The speed byte is odd (see the section "Speed steps" in NMRA S-9.2).
+    // The order matters (see the crate README).
+  want: ""

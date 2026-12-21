@@ -1,0 +1,7 @@
+# "A path setting in a profile: a plain path, or a prefix followed by a path."
+extends: existence
+message: "Two choices after a colon, split by ', or'; write 'either A or B'."
+level: error
+nonword: true
+tokens:
+  - ':\s+(?:a|an|the)\s[^,.:;]+, or (?:a|an|the)\s'
