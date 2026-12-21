@@ -598,12 +598,11 @@ change any of them, but nobody reopens one without asking.
   phone app and no change to Engine Driver; existing throttle apps simply
   connect.
 - The screens are built with [Dioxus](https://dioxuslabs.com/), compiled to
-  [WebAssembly](https://webassembly.org/). [Leptos](https://leptos.dev/) is
-  the fallback. Three pieces are not Rust, each because someone else's rules
-  require it: the Node-RED node package (JavaScript); the Home Assistant
-  integration (Python), which is a real project of its own and needs upkeep as
-  Home Assistant changes; and the few lines of JavaScript a browser needs for
-  the phone's offline queue.
+  [WebAssembly](https://webassembly.org/). Three pieces are not Rust, each
+  because someone else's rules require it: the Node-RED node package
+  (JavaScript); the Home Assistant integration (Python), which is a real
+  project of its own and needs upkeep as Home Assistant changes; and the few
+  lines of JavaScript a browser needs for the phone's offline queue.
 - A tiny core; modules, each made of a few crates (one for each of its parts),
   that list the modules they build on; a program that is a list of modules.
   Modules are normally built in. A plugin is the same thing delivered while
