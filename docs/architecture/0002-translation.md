@@ -15,7 +15,7 @@ English text, shows up any words that were written into the code by mistake.
 
 This fills in what the architecture outline
 ([0001](0001-architecture-outline.md), "Translation, from the first screen")
-left to this record: the tool, and the layout of the text files.
+left to this record, which settles the tool and the layout of the text files.
 
 ## Why Fluent
 
@@ -175,8 +175,9 @@ crates/dispatchrr-web-shell/
 
 - `fluent-pseudo`, from the same organization, turns the American English
   text into an accented, lengthened imitation of it ("Ŧħee ƞeeẋŧ ŀȧȧƀeeŀ ƈooḓee").
-  It has no files of its own: it is applied to the English set as it is
-  shown, and offered as one more language in development builds.
+  The imitation has no files of its own, because `fluent-pseudo` is applied to
+  the English set as it is shown. Development builds offer the imitation as one
+  more language.
 - Any plain English on a screen shown in it was written into the code instead
   of coming from the files. The lengthening also shows where a screen assumes
   how long a word is.

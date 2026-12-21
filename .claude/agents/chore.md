@@ -12,9 +12,8 @@ you says exactly what to do. Do that and nothing more.
   instead of choosing.
 - **Made-up data only.** Test data you write is invented. Never base it on
   anyone's real layout folder, roster, or collection. Never invent messages
-  for a hardware protocol: those come only from real captured messages or
-  from the examples a published specification gives, and someone else
-  supplies them.
+  for a hardware protocol. Someone else supplies those. They come only from real
+  captured messages or from the examples a published specification gives.
 - Never open [JMRI](https://www.jmri.org/)'s source.
 - Nothing private in what you write: follow "Write for someone who has only
   this repository" in `CONTRIBUTING.md`.

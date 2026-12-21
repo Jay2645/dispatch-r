@@ -236,8 +236,8 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   automation, a flow, a script, or an assistant that was driving a train cannot
   carry on from where it was: a speed change sent on the old lease is refused.
   It has to ask for the locomotive again, and it is given one only once the
-  stop has been cleared (below). A person at a throttle is not affected: they
-  move it, and the train moves.
+  stop has been cleared (below). A person at a throttle is not affected. When
+  they move it, the train moves.
 - **An emergency stop stays in force until it is cleared.** Clearing it is a
   deliberate request with a permission of its own. The request can come from a
   button, a spoken command, or a program that holds the permission: a script
@@ -491,9 +491,9 @@ layout's folder someone uses, works inside these:
   forward that port, and not to put a proxy or a tunnel in front of it on
   that computer or any other. The exception ends when sign-in is built. Until
   then, anyone on that network, guests included, can see where every item is
-  kept. Nothing outside may build on what it serves: things are addressed by
-  JMRI's identifiers there, and that changes when permanent IDs arrive. Its
-  words are already in translation files.
+  kept. Nothing outside may build on what it serves, because things are
+  addressed there by JMRI's identifiers until permanent IDs arrive. Its words
+  are already in translation files.
 - **The first version that writes to a layout** builds the permission check, the
   event stream, the kinds of state for the layout and the install, and the entry
   points and sign-in for real.

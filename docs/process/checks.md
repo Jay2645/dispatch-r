@@ -88,12 +88,12 @@ on its own from the repository root:
   `cargo deny` also checks known security advisories and where crates come from.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
-- Wording: [Vale](https://vale.sh/) refuses the sentence shapes in Rust
-  comments and strings, and some of them in Markdown and in the comments of
-  Python, shell, YAML, and TOML files (CODE_QUALITY.md, "Comments"). The
-  commit hooks install it; `pre-commit run vale-sync` fetches the grammars it
-  needs, then `pre-commit run vale --all-files`
-  runs it and the rules' own tests.
+- Wording: [Vale](https://vale.sh/) refuses the sentence shapes listed in
+  CODE_QUALITY.md, "Comments". It refuses all of them in Rust comments and
+  strings. It refuses some of them in Markdown and in the comments of Python,
+  shell, YAML, and TOML files. The commit hooks install it;
+  `pre-commit run vale-sync` fetches the grammars it needs, then
+  `pre-commit run vale --all-files` runs it and the rules' own tests.
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
   `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_QUALITY.md`, this file, or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.
@@ -103,10 +103,10 @@ on its own from the repository root:
   is over 400 changed lines, tests included (lock files are not counted);
   `sh scripts/check-change-size.sh origin/main` measures a branch the way
   its pull request is measured (name the branch below it instead, for a
-  stacked one). Only the owner can let a bigger change through: commit it
-  with `check-change-size` added to `SKIP` (for example
-  `SKIP=check-change-size git commit`), and give its pull request the
-  "large change" label.
+  stacked one). Only the owner can let a bigger change through. To do that,
+  commit it with `check-change-size` added to `SKIP` (for example
+  `SKIP=check-change-size git commit`), then give its pull request the "large
+  change" label.
 - Large and stray files: the commit hooks refuse a file over 100 KB (the few
   allowed ones are listed in `.pre-commit-config.yaml`) and backup files
   (`*.bak`, `*.orig`, and the like); `.gitignore` keeps caches out.
@@ -189,15 +189,15 @@ on its own from the repository root:
   that were changed or removed next to a code change; `.github/pull_request_template.md`
   has the checklist.
 
-Checks earn their keep: the ones run on every change finish in about 20
-minutes, and a check that has caught nothing in about 50 changes is reviewed
-and dropped unless it guards safety. So that catches can be counted, each one is
-noted where the fix is recorded: in the pull request, or, for work committed
-directly, in one line of the commit message ("Caught by: check-comments"). That
-line is a note about a tool, not a review result. Where an established,
-maintained checker already does a job ([axe](https://github.com/dequelabs/axe-core)
-for accessibility, and clippy and ruff for code), use it rather than writing our
-own; our own checks cover only what is particular to this project.
+The checks that run on every change finish in about 20 minutes. A check that has
+caught nothing in about 50 changes is reviewed and dropped unless it guards
+safety. So that catches can be counted, each one is noted where the fix is
+recorded: in the pull request, or, for work committed directly, in one line of
+the commit message ("Caught by: check-comments"). That line is a note about a
+tool, not a review result. Where an established, maintained checker already does
+a job ([axe](https://github.com/dequelabs/axe-core) for accessibility, and
+clippy and ruff for code), use it rather than writing our own; our own checks
+cover only what is particular to this project.
 
 The workspace also promises to build with an older Rust: the version named by
 `rust-version` in `Cargo.toml`. Check that with exactly that version from [rustup](https://rustup.rs/), putting

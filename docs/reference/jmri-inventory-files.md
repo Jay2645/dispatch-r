@@ -19,11 +19,12 @@ settings, so the defaults below apply). The Operations files and, by default,
 the roster sit in the profile's *user-files folder*, which is usually the
 profile folder but need not be:
 
-- `profile/`: the profile's shared settings (`profile/profile.properties`),
-  and one folder per computer that has opened it, named by an ID JMRI gives
-  that computer, each with its own `profile.properties`. These are Java
-  properties files (colons, backslashes, and other characters are escaped),
-  so they are read with a standard properties parser.
+- `profile/` holds the profile's shared settings
+  (`profile/profile.properties`). It also holds one folder per computer that has
+  opened the profile, named by an ID JMRI gives that computer, each with its own
+  `profile.properties`. These are Java properties files (colons, backslashes,
+  and other characters are escaped), so they are read with a standard properties
+  parser.
 - The key `jmri-implementation.user-files` sets the user-files folder. The
   shared value is read first, and a missing shared value counts as
   `profile:`. A computer's own value is used instead only when the shared
@@ -132,9 +133,9 @@ A `car` has:
   (`scheduleId`, `wait`, `pickupId`, `nextLoad`), and where to return it
   empty or loaded (`rweDestId`, `rwlDestId`, and their track and load
   attributes). A car with any of these set, a `train`, or a clone (below)
-  is part of a planned move: moving it in inventory changes what JMRI's
-  trains will do, and the inventory record settles how that is handled,
-  for a car in a kernel too.
+  is part of a planned move. Moving the car in inventory changes what JMRI's
+  trains will do. How that is handled, for a car in a kernel too, is for the
+  inventory record.
 - Where it has been, which inventory keeps as it is: `lastLocationId`,
   `lastTrackId`, `lastTrainId`, `lastRouteId`, the `previous…` attributes,
   `divisionId`, `pickupTime`, and `setoutTime`.

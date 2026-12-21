@@ -87,10 +87,10 @@ proposal already filled in, costs the person a minute.
 
 - Each JMRI location and track of the storage or layout role is a place in
   the tree. A track stays inside
-  its location, but either may sit at any depth: a room can be added above a
-  location, and a tote between a location and its tracks. Places JMRI has no
-  level for, a box as a place (0003), and a container's code, home place, and
-  "away" state (INV-23) are kept in the extras.
+  its location, but either may sit at any depth. For example, a room can be
+  added above a location, or a tote between a location and its tracks. Places
+  JMRI has no level for, a box as a place (0003), and a container's code, home
+  place, and "away" state (INV-23) are kept in the extras.
 - **Adding or moving a place never removes, renames, or re-levels a JMRI
   location or track.** Where a move cannot be shown in JMRI as it stands,
   the person is asked before anything is written.
@@ -201,8 +201,8 @@ proposal already filled in, costs the person a minute.
 ## 7. Loads
 
 - A load (INV-24) is an item with a record and, if wanted, a label code. Its
-  place may be a car: it then moves with that car, and moves to another car
-  only when a person moves it.
+  place may be a car. The load then moves with that car, and moves to another
+  car only when a person moves it.
 - JMRI's load field on a car says whether operations treats the car as empty
   or loaded. Inventory never changes it; the person can, from operations.
 
@@ -247,7 +247,7 @@ It shows:
 - the next code (one past the highest in use, 0003).
 
 It accepts no requests, so its role and code settings are given when it is
-installed: the install step prints Dispatch-R's proposal for the folder, and the
+installed. The install step prints Dispatch-R's proposal for the folder, and the
 installer confirms or changes it. Until they do, the screen shows JMRI's
 locations, tracks, and road numbers as they are, and Dispatch-R applies no roles
 or codes to them. The first time Dispatch-R writes the folder, the confirmed
