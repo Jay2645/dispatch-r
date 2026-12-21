@@ -17,8 +17,8 @@ const PREFIXES: [(&str, Prefix); 5] = [
     ("program:", Prefix::Program),
 ];
 
-/// A prefix, such as `home:`, that can start a path setting. Each one stands for a folder JMRI
-/// knows.
+/// A prefix, such as `home:`, that can start a path setting. Each one stands
+/// for a folder JMRI knows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Prefix {
     /// `profile:`, the profile folder.
@@ -58,7 +58,8 @@ impl PathSetting {
     }
 }
 
-/// The two folders a JMRI profile keeps its files in: the user-files folder and the roster folder.
+/// JMRI keeps its files in two folders: a user-files folder and a roster
+/// folder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProfileFolders {
     /// The user-files folder, which holds the `operations/` folder.
@@ -72,19 +73,19 @@ pub struct ProfileFolders {
 pub enum ProfileError {
     /// The shared `profile/profile.properties` is not a valid properties file.
     Shared(PropertiesError),
-    /// A computer's own `profile.properties`, in its folder under `profile/`, is not a valid
-    /// properties file.
+    /// One computer's own `profile/<computer ID>/profile.properties` is not a
+    /// valid properties file.
     Computer(PropertiesError),
 }
 
 impl ProfileFolders {
-    /// Finds the user-files folder and the roster folder in the contents of the shared
-    /// `profile/profile.properties` and, if given, of one computer's own `profile.properties`
-    /// from its folder under `profile/`.
+    /// Finds the user-files folder and the roster folder in the contents of the
+    /// shared `profile/profile.properties` and, if given, one computer's own
+    /// `profile/<computer ID>/profile.properties`.
     ///
-    /// An older profile keeps one `profile.properties` at the top of its folder. That file has no
-    /// folder settings, so do not pass it: pass empty contents for the shared file and `None` for
-    /// a computer's own file.
+    /// An older profile has only one `profile.properties`, which holds no
+    /// folder settings. To read an older profile, pass empty contents and
+    /// `None`.
     ///
     /// # Errors
     ///
@@ -97,7 +98,7 @@ impl ProfileFolders {
     ///
     /// // The contents of profile/profile.properties.
     /// let shared: &[u8] = b"jmri-implementation.user-files=home\\:Club\n";
-    /// // The contents of one computer's own file, profile/<its ID>/profile.properties.
+    /// // The contents of profile/<computer ID>/profile.properties.
     /// let computer: &[u8] = b"jmri-implementation.user-files=home\\:Mine\n";
     ///
     /// let folders = ProfileFolders::from_properties(shared, Some(computer))?;
@@ -136,8 +137,7 @@ impl fmt::Display for ProfileError {
             ),
             ProfileError::Computer(error) => write!(
                 f,
-                "a computer's own profile.properties, in its folder under profile/, \
-                 is not a valid properties file: {error}"
+                "a computer's own profile.properties is not a valid properties file: {error}"
             ),
         }
     }
@@ -145,8 +145,8 @@ impl fmt::Display for ProfileError {
 
 impl Error for ProfileError {}
 
-// JMRI uses a computer's own user-files setting only when the shared setting does
-// not start with `profile:` (see the section "The folder" in
+// JMRI uses a computer's own user-files setting only when the shared setting
+// does not start with `profile:` (see the section "The folder" in
 // docs/reference/jmri-inventory-files.md).
 fn user_files(
     shared: &HashMap<String, String>,
