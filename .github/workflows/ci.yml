@@ -72,11 +72,9 @@ jobs:
       - run: pip install -r tools/requirements-dev.txt
       # The hooks in .pre-commit-config.yaml, the same ones that run before a
       # commit: formatting, spelling, ruff over all the Python, shellcheck, large files,
-      # and the project's own checks and their tests. The review gate's hooks
-      # are skipped, because review records are kept on the author's machine.
+      # and the project's own checks and their tests. Run as a person would,
+      # with nothing skipped.
       - name: Pre-commit hooks on every file
-        env:
-          SKIP: review-gate-commit,review-gate-push
         run: pre-commit run --all-files --show-diff-on-failure
       - run: cargo clippy --workspace --all-targets --locked
       # nextest runs the tests faster and shows failures clearly; it does not

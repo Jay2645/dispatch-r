@@ -32,12 +32,19 @@ difference (a reverted line, whitespace, a file mode) needs a new review.
 A second Claude Code hook, the guard, refuses a tool call that would switch
 those hooks off: `--no-verify` or `-n` on a commit or push; `SKIP=` naming a
 gate hook or the change-size check (only the owner lets a bigger change
-through); a GIT_CONFIG_* or PRE_COMMIT_ALLOW_NO_CONFIG setting, or a
+through); a GIT_CONFIG_*, PRE_COMMIT_ALLOW_NO_CONFIG or
+CLAUDE_CODE_CHILD_SESSION setting, `env -i`, `sudo`, or a
 `git -c core.hooksPath`, on a commit or push; `pre-commit uninstall`; any
 change to core.hooksPath; and writing to git's hooks folder, .git/config or
-the review records, by a shell command or by Write, Edit or NotebookEdit.
+the review records, by a shell command or by Write, Edit or NotebookEdit;
+and an MCP tool that commits or pushes, by its name or its input.
 A Write or Edit that leaves .pre-commit-config.yaml without the gate's two
 hooks is refused too; a shell command that edits that file is not judged.
+
+The commit and push checks run only for Claude Code, which sets
+CLAUDE_CODE_CHILD_SESSION=1 for the commands it runs (scripts/run-review-gate.sh);
+a person's commits and pushes are not checked. Claude Code sets it from
+v2.1.172, so the guard refuses every commit and push it sees without it.
 
 The commit check runs only where git runs its pre-commit hook: `git commit`.
 `git merge`, `git cherry-pick` and `git rebase` make commits without it, so
@@ -80,6 +87,7 @@ accidents, not someone set on getting round it.
 """
 
 import argparse
+import itertools
 import json
 import os
 import re
@@ -130,8 +138,13 @@ COMMIT_VALUE_LETTERS = "mFCct"
 OPERATOR_CHARS = ";&|()<>\n"
 # git reads settings from the GIT_CONFIG variables too, so any of them can
 # move core.hooksPath for one command; PRE_COMMIT_ALLOW_NO_CONFIG lets a
-# commit through when the framework's config is missing.
-HOOK_OVERRIDE = re.compile(r"GIT_CONFIG(_[A-Z0-9_]+)?=|PRE_COMMIT_ALLOW_NO_CONFIG=")
+# commit through when the framework's config is missing; and without
+# CLAUDE_CODE_CHILD_SESSION the hooks take the commit for a person's.
+HOOK_OVERRIDE = re.compile(r"GIT_CONFIG(_[A-Z0-9_]+)?=|PRE_COMMIT_ALLOW_NO_CONFIG=|CLAUDE_CODE_CHILD_SESSION")
+AGENT_MARKER = "CLAUDE_CODE_CHILD_SESSION"
+# Matches more than a commit or push (`git log --grep push`); it is used
+# only to refuse, so a stray match costs a rewording, never a missed check.
+MENTIONS_COMMIT_OR_PUSH = re.compile(r"\bgit\s+(.*\s)?(commit|push)\b", re.DOTALL)
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*")
 # Commands that run the command after them (and their own options).
 PREFIX_COMMANDS = {"env", "nice", "ionice", "time", "timeout", "command", "sudo", "nohup", "exec", "stdbuf", "xargs"}
@@ -449,10 +462,34 @@ def guard_command(command):
         words = command.split()
         mentions = any(PROTECTED.search(word) for word in words) or "--no-v" in command or "SKIP=" in command
         mentions = mentions or "GIT_CONFIG" in command or "PRE_COMMIT_ALLOW_NO_CONFIG" in command
+        mentions = mentions or "CLAUDE_CODE_CHILD_SESSION" in command
         return "cannot be read, and names a part of the review gate" if mentions else None
-    if commits_or_pushes(parsed) and any(HOOK_OVERRIDE.match(word) for words, _ in parsed for word in words):
+    if commits_or_pushes(parsed) and any(overrides_hooks(words) for words, _ in parsed):
         return "changes git's or the hook framework's settings for a commit or push"
+    if MENTIONS_COMMIT_OR_PUSH.search(command) and any(drops_environment(words) for words, _ in parsed):
+        return "runs git through sudo or env -i, which drop CLAUDE_CODE_CHILD_SESSION and so its hooks' checks"
     return next((why for words, writes in parsed if (why := refusal(words, writes))), None)
+
+
+def overrides_hooks(words):
+    """Whether a segment's settings or command words, message text aside, change how git's hooks run."""
+    command = command_words(words)
+    kept = words[: len(words) - len(command)] + without_messages(command)
+    return any(HOOK_OVERRIDE.search(word) for word in kept)
+
+
+def drops_environment(words):
+    """Whether a segment starts a command through `sudo`, or through `env -i` and its spellings."""
+    for index, word in enumerate(words):
+        name = Path(word).name
+        if name == "sudo":
+            return True
+        if name != "env":
+            continue
+        options = itertools.takewhile(lambda option: option.startswith("-"), words[index + 1 :])
+        if any(option == "-" or option.startswith("--i") or re.fullmatch(r"-\w*i\w*", option) for option in options):
+            return True
+    return False
 
 
 def commits_or_pushes(parsed):
@@ -475,8 +512,26 @@ def guard(event, only_mentioning=None):
             return deny("writes to git's hooks, its config or the review records")
     if drops_gate_hooks(tool_input):
         return deny("removes the review gate's hooks from .pre-commit-config.yaml")
-    why = guard_command(tool_input.get("command", ""))
+    if commits_through_mcp(event.get("tool_name", ""), tool_input):
+        return deny("commits or pushes through an MCP tool, which git's hooks do not check")
+    command = tool_input.get("command", "")
+    if os.environ.get(AGENT_MARKER) != "1" and MENTIONS_COMMIT_OR_PUSH.search(command):
+        return deny(f"commits or pushes from a Claude Code older than v2.1.172, which does not set {AGENT_MARKER}=1")
+    why = guard_command(command)
     return deny(why) if why else 0
+
+
+def commits_through_mcp(tool, tool_input):
+    """Whether an MCP tool's name or input commits or pushes, other than a read such as `list_commits`.
+
+    An MCP server's commands run without CLAUDE_CODE_CHILD_SESSION, so git's
+    hooks would take its commit for a person's.
+    """
+    if not tool.startswith("mcp__"):
+        return False
+    action = tool.rsplit("__", 1)[-1].lower()
+    named = re.search("commit|push", action) and not action.startswith(("list_", "get_", "search_", "read_"))
+    return bool(named) or bool(MENTIONS_COMMIT_OR_PUSH.search(json.dumps(tool_input)))
 
 
 def drops_gate_hooks(tool_input):
