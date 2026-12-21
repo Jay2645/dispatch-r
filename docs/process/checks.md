@@ -61,6 +61,9 @@ on its own from the repository root:
   without a list. Neither catches everything; the review does the rest.
 - Notes that text was replaced: Vale refuses the usual wording of such notes
   (`.vale/DispatchR/HistoryNote.yml`).
+- Agent-only instructions: Vale refuses the usual wording of instructions for LLM
+  agents in documents for people (`.vale/DispatchR/AgentOnly.yml`). `.vale.ini`
+  lists the documents that may have them.
 - Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) wants `#[expect(lint, reason = "...")]`
   rather than `#[allow]`; `sh scripts/check-suppressions.sh` wants a reason of
   three or more words beside every `# noqa`, either after its codes or on

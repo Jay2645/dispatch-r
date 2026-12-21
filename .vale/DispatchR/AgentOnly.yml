@@ -1,0 +1,12 @@
+# "If you are an AI agent, start a new subagent for each round."
+extends: existence
+message: "'%s' matters only to an LLM agent; leave it out, or put it in AGENTS.md."
+level: error
+ignorecase: true
+tokens:
+  - '(?:if you(?:''re| are)|as) an? (?:(?:AI|LLM|coding) )*agent'
+  - 'if you (?:work|are working) without (?:an? )?(?:(?:AI|LLM|coding) )*(?:agents?|LLMs?)'
+  - '(?:(?:AI|LLM|coding) )+agents? (?:must|should|shall|never|may not|cannot|has to|have to|needs? to)'
+  - 'sub-?agents?'
+  - 'agent sessions?'
+  - 'review gate'
