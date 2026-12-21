@@ -64,7 +64,8 @@ when the direction changes, they change with it.
 5. **Any device, no install for guests.** A friend drives from their own phone
    by opening a web page or scanning a code. Throttle apps people already use
    keep working. Every screen is made for a phone as much as for a desktop
-   computer, and is tried on both.
+   computer, and is tried on both, in each major browser engine: Chromium,
+   Gecko (Firefox) and WebKit (Safari).
 6. **Works offline and owns its data.** It needs no cloud account and no
    internet, at home or at a show, and every online feature is an opt-in
    extra.
