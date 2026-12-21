@@ -65,6 +65,7 @@ python3 scripts/check-private-terms.py
 sh scripts/check-crate-lints.sh
 python3 scripts/check-comment-density.py
 python3 scripts/check-comment-wrap.py
+python3 scripts/check-blank-lines.py
 cargo deny check bans sources licenses
 SKIP=review-gate-commit,review-gate-push pre-commit run --all-files
 ```
@@ -108,6 +109,8 @@ on its own from the repository root:
   of its kind; `scripts/comment-density/README.md` says how it counts.
   `python3 scripts/check-comment-wrap.py` fails a Rust comment line that runs
   past column 80 or is broken early.
+- Spacing: `python3 scripts/check-blank-lines.py` fails a multi-line `if`,
+  `match`, or loop with no blank line before or after it.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Wording: [Vale](https://vale.sh/) refuses the sentence shapes in Rust
@@ -150,6 +153,7 @@ on its own from the repository root:
   `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-private-terms.py`,
   `python3 scripts/tests/test-check-comment-density.py`
   (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
+  `python3 scripts/tests/test-check-blank-lines.py`,
   `python3 scripts/tests/test-review-gate.py`
   and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
   known caller of the review gate (`.claude/settings.json`,

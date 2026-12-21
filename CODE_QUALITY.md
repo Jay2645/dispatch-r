@@ -35,7 +35,10 @@ or when the owner or the work in hand calls for it.
 condition is checked first and leaves early (return, `?`, `continue`); the
 work that follows stays at the outermost level, and the last statement is
 the success case. Keep nesting shallow: no `else` after a branch that
-returns, and no pyramid of conditions.
+returns, and no pyramid of conditions. A multi-line `if`, `match`, `for`,
+`while`, or `loop` has a blank line before and after, unless the block opens
+or closes the block around it or ends with a comma, as a match arm does
+(`scripts/check-blank-lines.py`).
 
 **We follow the [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/)
 2.2 AA standard where possible.** This applies down to our source code,

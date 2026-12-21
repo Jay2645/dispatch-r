@@ -72,6 +72,7 @@ impl DccAddress {
         if n == 0 {
             return Err(DccAddressError::Zero);
         }
+
         match u8::try_from(n) {
             Ok(short) if n <= SHORT_MAX => Ok(Self(Kind::Short(short))),
             _ => Err(DccAddressError::ShortOutOfRange(n)),
