@@ -107,6 +107,10 @@ on its own from the repository root:
   of its kind; `scripts/comment-density/README.md` says how it counts.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
+- Wording: [Vale](https://vale.sh/) refuses two sentence shapes in Rust
+  comments and strings (CODE_QUALITY.md, "Comments"). The commit hooks
+  install it; `pre-commit run vale-sync` fetches the Rust grammar it needs,
+  then `pre-commit run vale --all-files` runs it and the rules' own tests.
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
   `AGENTS.md`, `CLAUDE.md`, this file, `CODE_QUALITY.md` or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.

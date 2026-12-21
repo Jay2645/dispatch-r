@@ -1,0 +1,50 @@
+# Cases for the rules beside this file, each read as Rust through the
+# project's settings in .vale.ini. Run with `vale test --coverage .vale`.
+- name: an aside in a doc comment
+  format: rs
+  input: |
+    /// A computer's own `profile.properties`, in its folder under `profile/`, is
+    /// not a valid properties file.
+    pub struct A;
+  contains: DispatchR.SubjectAside
+- name: an aside in a string continued on the next line
+  format: rs
+  input: |
+    const A: &str = "a computer's own profile.properties, in its folder under profile/, \
+                     is not a valid properties file";
+  contains: DispatchR.SubjectAside
+- name: an order with an aside has no subject
+  format: rs
+  input: |
+    // If the command station does not answer, for any reason, do not resend.
+  want: ""
+- name: code in backticks is not prose
+  format: rs
+  input: |
+    /// Reads `a, in b, is c` and the profile's own file.
+  want: ""
+- name: a phrase ending in a preposition before a colon
+  format: rs
+  input: |
+    /// The two folders a JMRI profile keeps its files in: the user-files folder
+    /// and the roster folder.
+    pub struct A;
+  contains: DispatchR.ColonAfterPreposition
+- name: a colon before a code block
+  format: rs
+  input: |
+    /// The folders it keeps files in:
+    ///
+    /// ```
+    /// let x = 1;
+    /// ```
+    pub struct A;
+  contains: DispatchR.ColonAfterPreposition
+- name: a colon after a sentence or a label
+  format: rs
+  input: |
+    /// JMRI keeps its files in two folders: a user-files folder and a roster
+    /// folder. A command is never repeated unless one of these holds: it is a
+    /// read. Kinds: short and long.
+    pub struct A;
+  want: ""

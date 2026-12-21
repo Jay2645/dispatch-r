@@ -1,0 +1,7 @@
+# What Vale reads in a Rust file: each run of line comments, and each string
+# literal without its quotes.
+engine: tree-sitter
+scopes:
+  - expr: (line_comment)+ @comment
+  - name: string
+    expr: ((string_literal) @string (#offset! @string 0 1 0 -1))

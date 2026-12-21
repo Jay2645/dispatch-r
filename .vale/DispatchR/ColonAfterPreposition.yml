@@ -1,0 +1,8 @@
+# "The two folders a profile keeps its files in: the user-files folder and the
+# roster folder."
+extends: existence
+message: "A colon after a phrase ending in a preposition; say what the list is in a sentence of its own."
+level: error
+nonword: true
+tokens:
+  - '\b(?:in|into|on|at|from|of|to|for|with|by|under|between|among):(?:\s|$)'
