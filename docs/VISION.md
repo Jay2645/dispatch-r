@@ -165,11 +165,11 @@ In the order it is being built:
 | 8 | **Automation** | Trains that run themselves, visual flows, scripts. |
 | 9 | **Share the hobby** | Optional [AT Protocol](https://atproto.com/) records, and friends operating from afar. |
 
-The order is the broad one, not a strict queue. Two things come earlier than
-the table suggests: the second hardware connection (DCC-EX's own protocol,
-after LocoNet), and the first slice of the Home Assistant work, are both built
-just before decoder programming. The first AT Protocol records can also come
-earlier if wanted.
+The order is the broad one, not a strict queue. Two things come earlier than the
+table suggests. The second hardware connection (DCC-EX's own protocol, after
+LocoNet) and the first slice of the Home Assistant work are both built just
+before decoder programming. The first AT Protocol records can also come earlier
+if wanted.
 
 ## Inventory tracks the physical thing
 
@@ -204,9 +204,9 @@ earlier if wanted.
 - **Each piece of rolling stock shows the rows you choose,** and one piece
   can have rows of its own, which can be added by default to every piece
   you record after it.
-- **A new car takes a minute to record:** its length is filled in from its
-  type, and you can give it in scale feet or measure the model in inches or
-  centimeters. Every scale works, and one collection can mix them.
+- **A new car takes a minute to record.** Dispatch-R fills in the car's length
+  from its type. You can also give the length in scale feet or measure the model
+  in inches or centimeters. Every scale works, and one collection can mix them.
 - **Packing for a show is a list you work through:** tick what you take, then
   move everything taken to the go bag in one step, and afterwards put it all
   back in one step.
@@ -219,12 +219,12 @@ earlier if wanted.
   room left in each carry case, which trains you can make up from what is
   packed, and what has not been out in a while. A group of cars can have a
   target size on the wish list ("autoracks: 25").
-- **Nothing is lost by accident:** every move is kept as history, and a
-  deleted record waits in a trash until you empty it, and a copy of everything
-  can be taken away to keep elsewhere in one step. Spare parts are counted
-  too, and prices are kept in your layout's own currency, as you paid them.
-- **Search knows other names:** "Santa Fe" finds ATSF, and you can add your
-  own aliases. Every list uses this one search.
+- **Nothing is lost by accident.** Every move is kept as history. A deleted
+  record waits in a trash until you empty it. You can take away a copy of
+  everything, to keep elsewhere, in one step. Spare parts are counted too, and
+  prices are kept in your layout's own currency, as you paid them.
+- **Search accepts other names.** Searching for "Santa Fe" finds ATSF. You can
+  add your own aliases. Every list uses this one search.
 - **Away from home,** your phone can still log a new purchase and mark
   something as bad-ordered, placed on the layout, or moved. The phone hands
   all of that to Dispatch-R once the two are back in touch. This needs the

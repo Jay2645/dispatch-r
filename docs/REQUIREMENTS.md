@@ -34,10 +34,10 @@ design and every change is measured against this file.
 
 ## Words used here
 
-- **Layout:** one model railroad, or a collection kept without track: its
-  track, if any, and everything that goes with it (the equipment, where it
-  is stored, the people). Dispatch-R keeps a layout as one folder with its own
-  name and scale, laid out as [JMRI](https://www.jmri.org/) lays out a
+- **Layout:** one model railroad, or a collection kept without track. A layout
+  includes any track it has and everything that goes with it (the equipment,
+  where it is stored, the people). Dispatch-R keeps a layout as one folder with
+  its own name and scale, laid out as [JMRI](https://www.jmri.org/) lays out a
   profile.
 - **Railroad:** one of the real or made-up railroads a layout models, with its
   own name, herald, paperwork, region, and era. A layout models one railroad
@@ -53,8 +53,8 @@ design and every change is measured against this file.
 ## 1. The goal
 
 - **GOAL-1.** Dispatch-R does everything [JMRI](https://www.jmri.org/) does,
-  over time, with a much better interface. JMRI is hard to find your way
-  around: many panels and tabs, and things tucked away in odd places.
+  over time, with a much better interface. JMRI is hard to find your way around,
+  because it has many panels and tabs and tucks things away in odd places.
 - **GOAL-2.** The railroader comes first. All of these should be simple,
   straightforward, and obvious:
   - picking a train to run;
@@ -91,8 +91,9 @@ design and every change is measured against this file.
   operations does not have to come with it.
 - **ORD-2.** The first usable thing is a read-only inventory screen.
 - **ORD-3.** The two riskiest bets are tested early, before much is built on
-  them: that a web page written in [Rust](https://www.rust-lang.org/) works
-  well on a phone, and that real JMRI accepts files Dispatch-R has written.
+  them. The first is that a web page written in
+  [Rust](https://www.rust-lang.org/) works well on a phone. The second is that
+  real JMRI accepts files Dispatch-R has written.
 - **ORD-4.** After inventory: the basics (roster, throttle, phone throttle,
   turnouts, power), then operations, then decoder programming, then smart
   home, then dispatching with automation.
@@ -114,11 +115,10 @@ design and every change is measured against this file.
   writing JMRI's files, speaking its protocols, and matching its behavior are
   all part of the project. Licensing must not come back later as "we can't do
   this, it is too close to JMRI".
-- **RULE-4. While developing and testing: no real hardware, and no live data,
-  by default.** Tests and development use simulated command stations. Nothing
-  under development writes to a layout's folder that someone actually uses
-  until its owner says so; it is tried on a copy first. Reading such a folder
-  is fine.
+- **RULE-4. Development and testing use no real hardware and no live data by
+  default.** Tests and development use simulated command stations. Nothing under
+  development writes to a layout's folder that someone actually uses until its
+  owner says so; it is tried on a copy first. Reading such a folder is fine.
 - **RULE-5. The screens are written in Rust,** not in a JavaScript framework.
   Section 17 lists the pieces that other people's rules force into another
   language.
@@ -172,10 +172,10 @@ The screens' requirements, UI-1 onward, are in
   service. Optional extras a user brings, such as an
   [AT Protocol](https://atproto.com/) account or an AI assistant, are theirs
   to choose.
-- **ACC-6.** Programs connect with classic API tokens: each can be revoked,
-  and each has its own set of permissions. The list of tokens shows what
-  each may do, who or which token made it, and when it was last used.
-  Revoking a token also revokes every token it made.
+- **ACC-6.** Programs connect with classic API tokens. Each token has its own
+  set of permissions and can be revoked. The list of tokens shows what each may
+  do, who or which token made it, and when it was last used. Revoking a token
+  also revokes every token it made.
 - **ACC-7.** Worth having, if it works out: a way for the assistant interface
   ([MCP](https://modelcontextprotocol.io/)) to authorize API tokens, so that
   an AI agent can set up other connections by itself, such as connecting
@@ -220,8 +220,8 @@ The inventory and shop requirements, INV-1 onward, are in
   ([LocoNet](https://www.digitrax.com/support/loconet/home/)) are the first
   command stations.
 - **HW-2.** Native compatibility with the [IoTT](https://myiott.org/) Stick is
-  wanted: as a way onto LocoNet over the network, and for its [PurpleHat](https://myiott.org/)'s
-  speed readings.
+  wanted, because the Stick gives a way onto LocoNet over the network and its
+  [PurpleHat](https://myiott.org/) gives speed readings.
 - **HW-3.** LocoNet over USB is supported as well as over the network,
   starting with the [LocoBuffer-USB](https://www.rr-cirkits.com/).
 - **HW-4.** The documents acknowledge the ways a train can be reached without
@@ -243,16 +243,16 @@ The inventory and shop requirements, INV-1 onward, are in
   as Digitrax's registered trademark in the documentation and on the about and
   licensing screen, and the code lives in crates of its own (HW-9). Digitrax's
   terms for the Personal Edition grant no open-source license. Dispatch-R does
-  what other open-source LocoNet projects do: its LocoNet crates are published
-  and released under the project's license like the rest, and the question has
-  been put to Digitrax. If Digitrax offers terms, the LocoNet crates take them
-  on; if Digitrax asks for LocoNet to be withdrawn, only those crates are
-  removed (HW-9).
+  what other open-source LocoNet projects do, and publishes its LocoNet crates
+  under the project's license like the rest. The question has been put to
+  Digitrax. If Digitrax offers terms, the LocoNet crates take them on; if
+  Digitrax asks for LocoNet to be withdrawn, only those crates are removed
+  (HW-9).
 - **HW-9.** Everything specific to one manufacturer is kept isolated from the
-  rest of the project: Digitrax's, and equally
-  [NCE](https://www.ncedcc.com/)'s or anyone else's. If a manufacturer ever
-  sends a cease-and-desist, it takes out that one part and the rest of the
-  project lives on.
+  rest of the project, whether the manufacturer is Digitrax,
+  [NCE](https://www.ncedcc.com/), or anyone else. If a manufacturer ever sends a
+  cease-and-desist, it takes out that one part and the rest of the project lives
+  on.
 - **HW-10.** An emergency stop is a button that sets the speed of all trains
   to zero. Every screen that can move a train has it, such as a throttle, the
   dispatcher's desk, a local panel, speed matching, running a locomotive, and
@@ -271,11 +271,11 @@ The inventory and shop requirements, INV-1 onward, are in
   on afterwards with its next speed change, it has to ask for the locomotive
   again. It gets one only once the stop has been cleared. Clearing is a
   deliberate act by a person or a program that has been given the permission
-  to clear it: a script that stopped everything because it detected a
-  derailment can clear the stop once the derailment is dealt with, and an
-  engineer can clear it with a spoken command. The stop does nothing else. In
-  particular it leaves track power as it was, wherever the command station
-  allows, and a person at a throttle can still drive.
+  to clear it. For example, a script that stopped everything because it detected
+  a derailment can clear the stop once the derailment is dealt with. An engineer
+  with the permission can clear the stop with a spoken command. The stop does
+  nothing else. In particular it leaves track power as it was, wherever the
+  command station allows, and a person at a throttle can still drive.
 - **HW-11.** A long address of 0 is refused in ordinary use, because a zero is
   nearly always a missing number. It can still be set on purpose, from an
   advanced setting.
@@ -480,14 +480,14 @@ The inventory and shop requirements, INV-1 onward, are in
 
 - **ARCH-1.** Functionality is built as reusable crates wherever possible, to
   share with the community. The whole is modular.
-- **ARCH-2.** The software is put together by composition: every piece has a
-  list of the pieces it depends on, and can be published independently with
-  those dependencies. A "helper" piece that is not part of the core can be
-  used by several others. The owner floated this, a small base with
-  everything else plugging in, and "everything should be a container", as
-  ideas. Where a different arrangement is better Rust practice, best practice
-  wins. ("Container" means a self-contained package with its own list of
-  dependencies, which in Rust is a crate: one crate per piece.)
+- **ARCH-2.** The software is put together by composition. Every piece lists the
+  pieces it depends on and can be published independently with those
+  dependencies. A "helper" piece that is not part of the core can be used by
+  several others. The owner floated this, a small base with everything else
+  plugging in, and "everything should be a container", as ideas. Where a
+  different arrangement is better Rust practice, best practice wins.
+  ("Container" means a self-contained package with its own list of dependencies,
+  which in Rust is a crate: one crate per piece.)
 - **ARCH-3.** One key per thing, kept consistent everywhere. No double keys.
   Build for the most constrained use case.
 - **ARCH-4.** The owner expects the project to grow to the size of a small
@@ -504,8 +504,8 @@ The inventory and shop requirements, INV-1 onward, are in
 - **ARCH-7.** People can find and install extensions other people have made,
   in the manner of the [Home Assistant Community Store](https://hacs.xyz/).
   The catalog is an opt-in online feature, off until someone switches it on.
-  There is no store for the project to run: authors tag their repositories on
-  [GitHub](https://github.com/) with an agreed topic, and on
+  There is no store for the project to run. Authors tag their repositories with
+  an agreed topic on [GitHub](https://github.com/), and also on
   [Tangled](https://tangled.org/) once Tangled can search by topic. Dispatch-R
   searches those tags, and whoever has the permission to install installs a
   chosen release. The person sees the release's tag, and the exact commit
@@ -514,12 +514,12 @@ The inventory and shop requirements, INV-1 onward, are in
   repository over the internet, but the request to install can only be made by
   someone on the local network, never through the internet entry point, as for
   plugins (section 17). Nothing in the catalog is checked by the project, and
-  the person installing takes on all the risk: they see one plain warning when
-  they install, and an update never installs by itself. Extensions that are
-  only files come first (Python scripts, Node-RED flows, translation packs);
-  compiled plugins come last, once plugins can be loaded at all. The rules for
-  plugins and scripts still hold: a script still needs someone's agreement
-  before it runs.
+  the person installing takes on all the risk. They see one plain warning when
+  they install. An update never installs by itself. Extensions that are only
+  files come first (Python scripts, Node-RED flows, translation packs); compiled
+  plugins come last, once plugins can be loaded at all. The rules for plugins
+  and scripts still hold: a script still needs someone's agreement before it
+  runs.
 - **ARCH-8.** Every design is tried against the largest layouts as well as
   against a shelf of cars. The largest is taken to be
   [Miniatur Wunderland](https://www.miniatur-wunderland.com/)'s size: 13,000
@@ -679,16 +679,16 @@ change any of them, but nobody reopens one without asking.
 
 **Order**
 
-- Two changes to the order in ORD-4, both built just ahead of decoder
-  programming: the second hardware connection, and the part of the Home
-  Assistant work that lets a layout already run through JMRI switch over
+- Two pieces are built just before decoder programming, which changes the order
+  in ORD-4. One is the second hardware connection. The other is the part of the
+  Home Assistant work that lets a layout already run through JMRI switch over
   without losing what it has there (its locomotives, track power, switches,
   sensors, and fast clock as Home Assistant entities, with the commands that go
   with them). LocoNet is the first hardware connection, and DCC-EX's own
   protocol the second. LocoNet is a shared bus: the command station and every
-  program on it see the same messages, so Dispatch-R can drive a train beside
-  a JMRI that is still in use. The first AT Protocol records can also come
-  earlier if the owner wants.
+  program on it see the same messages, so Dispatch-R can drive a train beside a
+  JMRI that is still in use. The first AT Protocol records can also come earlier
+  if the owner wants.
 
 **Security**
 
