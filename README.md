@@ -4,7 +4,7 @@ Dispatch-R is model railroad control and operations software written in
 [Rust](https://www.rust-lang.org/). It aims to do everything
 [JMRI(R)](https://www.jmri.org/) does, with an interface designed around the
 railroader: run trains, program decoders, control the layout, manage rolling
-stock and car forwarding, and let friends drive from their phones.
+stock, handle car forwarding, and let friends drive from their phones.
 
 > **Status: early development.** Nothing is usable yet. For running a
 > layout today, [use JMRI](https://www.jmri.org/).
