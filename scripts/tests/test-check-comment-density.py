@@ -191,27 +191,15 @@ class Limits(unittest.TestCase):
                 self.assertEqual(limit.total, round(derived[kind]["total"][3], 1))
                 self.assertEqual(limit.other, round(derived[kind]["other"][3], 2))
 
-    def test_code_quality_states_the_middle_halves_the_comparable_crates_give(self):
-        rule = (ROOT / "CODE_QUALITY.md").read_text()
-        for kind in ("library", "server", "screens"):
-            low, _, high, _ = SPREADS[kind]["other"]
-            with self.subTest(kind=kind):
-                self.assertIn(f"{low:.2f} and {high:.2f} in a", " ".join(rule.split()))
-        lib, server, screens = (density.LIMITS[k] for k in ("library", "server", "screens"))
-        for stated in (
-            f"pass {lib.total} in all in a library, or {server.total} in a server or screens part",
-            f"pass {lib.other} in a library, {server.other} in a server part or {screens.other} in a screens part",
-        ):
-            with self.subTest(stated=stated):
-                self.assertIn(stated, " ".join(rule.split()))
-        median = SPREADS["library"]["total"][1]
-        self.assertIn(f"around {median:.1f} in published library crates", " ".join(rule.split()))
-
-    def test_the_readme_states_the_limits(self):
+    def test_the_readme_states_the_limits_and_middle_halves(self):
         readme = (ROOT / "scripts" / "comment-density" / "README.md").read_text()
         for kind, limit in density.LIMITS.items():
+            low, _, high, _ = SPREADS[kind]["other"]
             with self.subTest(kind=kind):
-                self.assertIn(f"| {kind.capitalize()} | {limit.total} | {limit.other} |", readme)
+                row = f"| {kind.capitalize()} | {limit.total} | {limit.other} | {low:.2f} to {high:.2f} |"
+                self.assertIn(row, readme)
+        median = SPREADS["library"]["total"][1]
+        self.assertIn(f"around {median:.1f} in published library crates", " ".join(readme.split()))
 
     def test_a_project_with_many_crates_weighs_as_much_as_one_with_one(self):
         def quartiles(big_crates):
