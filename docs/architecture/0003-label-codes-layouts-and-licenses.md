@@ -34,10 +34,10 @@ and INV-42; HW-8; JMRI-6 and section 17).
 ### Why
 
 A box is packaging (N scale calls it a jewel case), and models move between
-boxes: many boxes look alike, and a model put back in the wrong one is still
-the same model (INV-36). What a person looks for is the item, so its code stays
-with it, whichever box it is in. A code that belonged to the box would turn a
-model in a swapped box into a different model.
+boxes. Many boxes look alike, and a model put back in the wrong one is still the
+same model (INV-36). What a person looks for is the item, so its code stays with
+it, whichever box it is in. A code that belonged to the box would turn a model
+in a swapped box into a different model.
 
 ### How it works
 
@@ -88,11 +88,11 @@ railroads it models share the same boxes and shelves (INV-10).
 
 ### How it works
 
-- **The layout** is one model railroad, or a collection kept without track:
-  its track, if any, and everything that goes with it (the equipment, where it
-  is stored, the people). Dispatch-R keeps it as one folder, laid out as JMRI
-  lays out a profile. The layout has a name and a permanent ID of its own. One
-  server runs one layout.
+- **The layout** is one model railroad, or a collection kept without track. A
+  layout includes any track it has and everything that goes with it (the
+  equipment, where it is stored, the people). Dispatch-R keeps a layout as one
+  folder, laid out as JMRI lays out a profile. The layout has a name and a
+  permanent ID of its own. One server runs one layout.
 - **A railroad** is one of the real or made-up railroads a layout models. It
   is a thing in the layout with its own ID, name, herald, paperwork, region,
   and era. A train's or a car's paperwork carries the herald of the railroad

@@ -1,8 +1,8 @@
 # Contributing to Dispatch-R
 
 This file is for anyone who works on Dispatch-R, whether a person or an AI
-coding agent. It assumes nothing but this repository: every rule is written
-out in the repository, and nothing depends on a tool or a note you do not have.
+coding agent. It assumes nothing but this repository. Every rule is written out
+here. Nothing depends on a tool or a note you do not have.
 
 ## Where things are
 
@@ -12,7 +12,7 @@ out in the repository, and nothing depends on a tool or a note you do not have.
 | [docs/VISION.md](docs/VISION.md) | Where it is going, in plain words |
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | What it must do. Every requirement has an ID. This is the yardstick. |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | The order it is being built in, and where each piece stands |
-| [docs/architecture/](docs/architecture/README.md) | Decision records: how it is built, and why |
+| [docs/architecture/](docs/architecture/README.md) | Decision records on how it is built and why |
 | [docs/process/review.md](docs/process/review.md) | How a change is reviewed before it is committed |
 | [AI_POLICY.md](AI_POLICY.md) | How LLMs may be used here |
 | [AGENTS.md](AGENTS.md) | Extra instructions for LLM coding agents |

@@ -12,11 +12,11 @@ is left to later records. Sections 9 to 15 continue in
 
 Words used here:
 
-- **Layout:** one model railroad, or a collection kept without track: its
-  track, if any, and everything that goes with it (the equipment, where it is
-  stored, the people). Dispatch-R keeps it as one folder with a name and a
-  permanent ID of its own, laid out as [JMRI](https://www.jmri.org/) lays out
-  a profile.
+- **Layout:** one model railroad, or a collection kept without track. A layout
+  includes any track it has and everything that goes with it (the equipment,
+  where it is stored, the people). Dispatch-R keeps a layout as one folder with
+  a name and a permanent ID of its own, laid out as
+  [JMRI](https://www.jmri.org/) lays out a profile.
 - **Railroad:** a real or made-up railroad that a layout models, with its own
   name, herald, paperwork, region, and era
   ([0003](0003-label-codes-layouts-and-licenses.md)).
@@ -27,7 +27,7 @@ Words used here:
   rewrote this file"). An observation is a fact and cannot be refused.
 - **Event:** what Dispatch-R announces after either one ("car moved", "track
   power went off").
-- **Requester:** who or what is asking, and how they got in.
+- **Requester:** the person or program asking, together with how they got in.
 - **Entry point:** one of the four ways a browser, or a program using the
   public interface, reaches Dispatch-R.
 - **Permission check:** the one place where every request is checked before it
@@ -261,27 +261,27 @@ locomotive. They must never be lost and are safe to send twice.
   name like any other change, and they end when the module is switched off.
   They never include moving a train or switching track power on. Anything that
   does either runs as an automation, with someone's permissions behind it. A
-  plugin is a module in this as in everything else: it runs for the whole
-  install, and once switched on it is part of the program until someone
-  switches it off. The office lists every module and plugin that is on, who
-  switched it on and what it has declared it may do, so that nothing of the
-  kind is hidden. A module's own actions are interlocked like any other change,
-  so none throws a switch under a train (0004, section 11); which of them may
-  touch the track at all is for the safety and dispatching records.
+  plugin is a module in this as in everything else. A plugin runs for the whole
+  install. Once switched on, it is part of the program until someone switches it
+  off. The office lists every module and plugin that is on, who switched it on
+  and what it has declared it may do, so that nothing of the kind is hidden. A
+  module's own actions are interlocked like any other change, so none throws a
+  switch under a train (0004, section 11); which of them may touch the track at
+  all is for the safety and dispatching records.
 - **An automation's or a script's permissions are kept with the install, not in
   the layout's folder,** beside a fingerprint of what it contained when they
   were given. For a script the fingerprint covers its whole folder, so that
   changing a file it loads counts as changing the script. What the engine runs
-  from that folder is exactly what was fingerprinted: the storage service hands
-  it the approved files, and the engine writes nothing into the layout's folder,
-  Python's own cache included. How that is done is for the scripting record. The
-  folder may sit on a share that others can write to. So a script runs only once
-  someone who may allow it has said that it may, and one that has changed
-  outside Dispatch-R, or has arrived in a folder from somewhere else, needs that
-  word again. The install's owner can instead set the install to let every
-  script run without asking. What a script itself goes on to start is its own
-  affair. An automation also waits for approval when it has changed outside
-  Dispatch-R or arrived in a folder from somewhere else.
+  from that folder is exactly what was fingerprinted, because the storage
+  service hands the engine the approved files. The engine writes nothing into
+  the layout's folder, Python's own cache included. How that is done is for the
+  scripting record. The folder may sit on a share that others can write to. So a
+  script runs only once someone who may allow it has said that it may, and one
+  that has changed outside Dispatch-R, or has arrived in a folder from somewhere
+  else, needs that word again. The install's owner can instead set the install
+  to let every script run without asking. What a script itself goes on to start
+  is its own affair. An automation also waits for approval when it has changed
+  outside Dispatch-R or arrived in a folder from somewhere else.
 - **A change that touches several files cannot be saved in one stroke,** and no
   network share offers a way to make it so. So before the first file is
   written, a note of the whole change is written in the extras, and it is
@@ -341,13 +341,12 @@ other way it is the opposite.
   queued for later, never retried by the server, never replayed** from a
   phone's queue, and it goes stale within moments.
 - **Anything sent to hardware is live control, whatever it also saves.**
-  Writing to a decoder is the case in point: the write is live control, and
-  saving the new values is a separate layout change, made only after the
-  write is confirmed: by the hardware where it can tell, otherwise by a
-  requester allowed to confirm decoder writes. Which writes the hardware can
-  confirm is for the hardware record. A queued or repeated request can
-  therefore never reprogram whatever locomotive happens to be on the
-  programming track later.
+  Writing to a decoder is the case in point. The write is live control. Saving
+  the new values is a separate layout change, made only after the write is
+  confirmed: by the hardware where it can tell, otherwise by a requester allowed
+  to confirm decoder writes. Which writes the hardware can confirm is for the
+  hardware record. A queued or repeated request can therefore never reprogram
+  whatever locomotive happens to be on the programming track later.
 - An emergency stop goes ahead of all of it, and ends the leases that
   programs hold (0004, section 11).
 
@@ -382,9 +381,9 @@ other way it is the opposite.
   whose count is older than the latest stop. That is how a command checked
   before a stop is never sent after it, whichever task it came from. The list
   is written by the shell before a command is handed to a connection, so that
-  disk write never happens in the layout's task. Route locks are written the
-  same way: handed by the line to another task, and the route is not given
-  until the write is done. The safety record designs the detail.
+  disk write never happens in the layout's task. The line also hands route locks
+  to another task to be written. The route is not given until the write is done.
+  The safety record designs the detail.
 - **Nothing slow happens in that task.** Saving files and talking to hardware
   are handed to other tasks. Even at the size of the largest layouts
   (ARCH-8), with about 1,300 trains reporting where they are (HW-17), changes
@@ -408,7 +407,7 @@ other way it is the opposite.
 | | What it is | Where it lives | Survives a restart? |
 |---|---|---|---|
 | **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
-| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer or container: never inside the layout's folder, and not on a network share that other computers can read | Yes |
+| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer or container. It is never inside the layout's folder or on a network share that other computers can read | Yes |
 | **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory only, apart from the two pieces written down below | No, apart from those two |
 
 - The layout's folder can be copied, checked out to a show laptop, or handed
@@ -466,8 +465,8 @@ other way it is the opposite.
   says how.
 - A history entry is saved as part of the change it records, whether that
   change was requested or observed. It is never written afterwards by
-  something listening to events. Live control is not history: a train's run
-  may be summed up in one entry, and is never logged notch by notch. What JMRI
+  something listening to events. Live control is not history. A train's run may
+  be summed up in one entry but is never logged notch by notch. What JMRI
   changed while Dispatch-R was not running is entered when Dispatch-R catches
   up, as an observed change with no exact time. History only grows, and the
   record of request IDs is long and trimmed only by age, so both are kept in
@@ -508,9 +507,9 @@ other way it is the opposite.
 - **In Home Assistant, the hidden unique ID** that Home Assistant keeps for
   each entity is the layout's ID and the thing's ID together, joined by a
   hyphen, since one Home Assistant may be fed by more than one layout. The
-  entity ID a person sees there is Home Assistant's own name for the thing: it
-  can be taken over from an entity that already exists, and the user can
-  rename it. A name is not a second key.
+  entity ID a person sees there is Home Assistant's own name for the thing. That
+  name can be taken over from an entity that already exists, and the user can
+  change it. A name is not a second key.
 - Any device can make one with no coordination, including a phone that is
   offline. A clash between two devices of the same layout is so unlikely it
   can be ignored in practice, and one that did happen would be caught: a
@@ -594,8 +593,9 @@ other way it is the opposite.
   one.
 - **The extras are never read-only while the rest of a folder is being
   written.** A folder Dispatch-R has never written, as with the first
-  read-only inventory screen, has no IDs yet: its things are shown by JMRI's
-  identifiers, and it offers no interface for other programs to build on.
+  read-only inventory screen, has no IDs yet. Things in the folder are shown by
+  JMRI's identifiers. Dispatch-R offers no interface there for other programs to
+  build on.
 
 ### What the model contains
 
@@ -657,9 +657,9 @@ record that designs the track model works inside this constraint.
 
 ### Working with JMRI
 
-- **The guiding rule: look at how JMRI will read what Dispatch-R writes, and
-  write it the way that makes the most sense to JMRI.** The JMRI folder is not
-  just a format to satisfy. JMRI is a program that will act on it.
+- **The guiding rule is to look at how JMRI will read what Dispatch-R writes,
+  then write it the way that makes the most sense to JMRI.** The JMRI folder is
+  not just a format to satisfy. JMRI is a program that will act on it.
 - **Conventions are fair game.** Carrying a label code after the road
   number, for example, works because of how JMRI treats what follows a hyphen
   when it prints. Dispatch-R may use a convention like that wherever it helps
@@ -962,8 +962,8 @@ rules above are the contract.
 - **The Realistic and Friendly looks show the same information, offer the same
   functions, and allow the same changes.** A look never has abilities the other
   lacks. Beyond presentation, how a change is made may differ where that fits
-  the look's purpose: the Friendly look works like a model railroad's panel,
-  where pressing a button makes it happen, and the Realistic look like a real
+  the look's purpose. The Friendly look works like a model railroad's panel,
+  where pressing a button makes it happen. The Realistic look works like a real
   railroad, where things are set up and then sent (UI-2). In both looks, a
   change acts at once when it comes from a throttle's controls, sets a signal to
   stop, turns track power off, or has no effect other than stopping a train.
@@ -983,10 +983,10 @@ rules above are the contract.
 - A screen's list of views and controls (UI-21) may mark a control as one that
   only some looks have, such as a CTC machine's Code button, as long as the
   function behind it is reachable in every look.
-- An early experiment on a real phone settles two things: that a Rust page
-  compiled this way is small and quick enough there, and whether the server
-  also renders the first view of a page, to make a phone's first load faster.
-  If it does, the server program links the screens parts as well, and a
+- An early experiment on a real phone settles two things. One is that a Rust
+  page compiled this way is small and quick enough there. The other is whether
+  the server also renders the first view of a page, to make a phone's first load
+  faster. If it does, the server program links the screens parts as well, and a
   screens part has to build for the server as well as for the browser. A
   screens part still depends on shared parts and other screens only, never on
   a server part, so the dependency rules in section 6 stand. The rule in

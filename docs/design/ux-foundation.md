@@ -50,9 +50,9 @@ Friendly look each job also goes by a plain name (`UI-18`).
 - **A job a module adds** takes its place in the same list. A module says
   which job its screens belong to; it does not add a menu of its own.
 - **Displays for onlookers,** such as an arrivals board, are full-screen views
-  with no navigation and no controls at all. They are not a job: the home screen
-  lists them in a group of their own, and each opens in the look the person
-  picks there. A tap anywhere or Escape on a keyboard closes a display. A
+  with no navigation and no controls at all. They are not a job, so the home
+  screen lists them in a group of their own. Each display opens in the look the
+  person picks there. A tap anywhere or Escape on a keyboard closes a display. A
   display opened for onlookers can be locked; a locked display ignores these
   until whoever opened it, or anyone with the permission to manage displays,
   unlocks it from their own device. A short hint saying how to close it shows as
@@ -75,8 +75,8 @@ varied, made-up examples, never one person's setup.
   and returns when it scrolls up, when anything in it has focus, or when track power or a
   connection changes; with reduced motion it hides and returns without
   sliding.
-- **On a phone,** a bar along the bottom goes to Home and to the jobs: the
-  person's most used jobs each have their own place on it, and "More jobs"
+- **On a phone,** a bar along the bottom goes to Home and to the jobs. The
+  person's most used jobs each have their own place on the bar. "More jobs"
   opens the full list. The bar is reachable with one thumb. The views of the
   current job are tabs at the top of the screen.
 - **On a larger screen,** a column on the left lists Home and every job the

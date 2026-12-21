@@ -49,10 +49,10 @@ the yardstick to measure it against, and nothing else.
   cheap. If they agree, or say nothing, the count carries on. If they overrule
   one of your decisions, or volunteer guidance of their own that changes the
   work under review, the count starts again from zero. Guidance that leaves
-  that work untouched does not restart it. After the third round, you make
-  the judgment call on what is still open: whether the remaining findings
-  are genuine, and whether to get more reviews or commit the change as it
-  stands (see "After the last round"). Tell the person what you decided;
+  that work untouched does not restart it. After the third round, you make the
+  judgment call on what is still open (see "After the last round"). Decide
+  whether the remaining findings are genuine. Then decide whether to get more
+  reviews or commit the change as it stands. Tell the person what you decided;
   they can still object, and their input on the work starts three fresh
   rounds. A finding that would change one of the person's own decisions
   waits for them. More rounds than three never hurt.
@@ -92,7 +92,7 @@ Copy from here down.
 ---
 
 You are reviewing work for the Dispatch-R project. Your job is to find what is
-wrong with it before the project's owner relies on it. Be adversarial: assume
+wrong with it before the project's owner relies on it. Be adversarial. Assume
 there are mistakes, and look for the ones that would cost the most later. You
 have not seen this work before and nobody will explain it to you. Judge it as
 it stands.
@@ -100,10 +100,10 @@ it stands.
 **What is under review:** [which files, or which git commands show the
 changes about to be committed. No description of what was changed.]
 
-**The staged tree:** [the tree's hash, and the command that prints it: `git
+**The staged tree:** [the tree's hash and the command that prints it: `git
 write-tree`, or `GIT_INDEX_FILE=… git write-tree` for a change staged in its
-own index file on top of another; and the base, the full 40-character hash
-of the commit the diff under review starts from]
+own index file on top of another. Then the base, which is the full 40-character
+hash of the commit the diff under review starts from]
 
 **What kind of work it is:** [one line, for example "a decision record on
 storage" or "code: the first reader for JMRI's files"]
@@ -254,9 +254,9 @@ outside it:
   thing twice.
 - A design that would break, or become hard to use, at either size ARCH-8
   names: the largest layouts or a shelf of cars.
-- A permission check whose logic is wrong: re-read every one ("or" where
-  "and" is meant, the wrong field checked, a value from the client trusted),
-  and look for a test that a person without the permission is refused.
+- A permission check whose logic is wrong. Re-read every one ("or" where "and"
+  is meant, the wrong field checked, a value from the client trusted). Look for
+  a test that a person without the permission is refused.
 - A setting with no real second value, or an unexplained number in the code
   (a timeout of 37, a sleep of 1.5): inline the one, name the other.
 - A function whose success path is buried in nested branches instead of
@@ -344,8 +344,8 @@ should change, leave it out, and if nothing is left, say so plainly.
    line in the commit message), so they can be counted.
 3. **Personal details and private references:** every hit, or "none found",
    and how you searched.
-4. **Claims checked:** what you verified and how, and what you could not
-   check.
+4. **Claims checked:** what you verified, how you verified it, and what you
+   could not check.
 5. **Gate line**, as the last line of your reply, only when the work is a
    staged change you were given the tree of, and you checked at the start
    and at the end that the command given above still prints that same tree:
