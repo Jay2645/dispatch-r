@@ -16,8 +16,8 @@ rustloc skipped a file.
 
 --derive prints the lines and middle halves worked out from the comparable
 crates' counts in scripts/comment-density/counts.csv. The tests check that
-LIMITS matches them. scripts/comment-density/README.md says how those counts
-were made and how the lines are drawn.
+LIMITS matches them. See scripts/comment-density/README.md for how those
+counts were made and how the lines are drawn.
 
 Why our own: no maintained tool compares a crate's comments against other
 crates. The counting is rustloc's. It is the one Rust line counter found that

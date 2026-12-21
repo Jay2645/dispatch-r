@@ -50,8 +50,8 @@ cargo test --workspace
 ## AI/LLM Policy
 
 The project allows LLMs to be used, in a responsible way.
-[AI_POLICY.md](AI_POLICY.md) says what that means, and how LLM agents send
-their work in.
+See [AI_POLICY.md](AI_POLICY.md) for what that means, and for how LLM agents
+send their work in.
 
 ## The rules
 
@@ -197,7 +197,7 @@ used to check files we write in JMRI's formats.
 - Write them in plain, railroader-friendly American English.
 - Never write them into the code. Every word a person reads goes in the
   translation files, so the program can be translated.
-- [Decision record 0002](docs/architecture/0002-translation.md) says where
+- See [decision record 0002](docs/architecture/0002-translation.md) for where
   the translation files go and how their keys are named.
 - The `Display` and `Debug` text of a type in a library crate is for
   developers and logs, and stays in English in the code. What a user is shown
@@ -287,7 +287,7 @@ used to check files we write in JMRI's formats.
    real messages: ones captured from the hardware, or the examples a published
    specification gives. Every bug fixed comes with a test that fails
    without the fix; a screen problem gets its check in `tools/screen-check`.
-   `CODE_QUALITY.md` says what makes a test worth having.
+   See `CODE_QUALITY.md` for what makes a test worth having.
 3. **Let the checks run.** The checks in `docs/process/checks.md` run by
    themselves on every pull request. You run two yourself: the screen check
    in step 1, and `python3 scripts/check-private-terms.py` if you keep a

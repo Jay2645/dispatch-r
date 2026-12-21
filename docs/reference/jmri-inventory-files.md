@@ -187,8 +187,8 @@ entry. JMRI pairs them by guessing, taking the first match in this order:
 road name and number, then number alone, then the number against the
 roster entry's DCC address, then the number against the roster entry's
 `id`. Empty road names and numbers are common in rosters, so the later
-rules often decide (record 0001 section 5 says how Dispatch-R keeps its
-own link). A folder may have locomotives in the roster that Operations
+rules often decide. Dispatch-R keeps a link of its own (record 0001,
+section 5). A folder may have locomotives in the roster that Operations
 does not list, and the other way round.
 
 ## The roster: `roster.xml` and the files it lists

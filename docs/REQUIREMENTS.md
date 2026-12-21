@@ -17,7 +17,7 @@ design and every change is measured against this file.
   to work with: section 5 in [requirements/screens.md](requirements/screens.md)
   and section 7 in [requirements/inventory.md](requirements/inventory.md).
   They are part of this file, and everything said here applies to them.
-- **This file says what is wanted.** How it is built is in the decision
+- **Only what is wanted goes in this file.** How it is built is in the decision
   records under [architecture/](architecture/README.md).
 - **These are the project's goals, and only its owner changes them.** The
   owner is whoever maintains the repository that changes are finally meant
@@ -364,10 +364,10 @@ The inventory and shop requirements, INV-1 onward, are in
   every decoder on that address, so Dispatch-R first names the other
   locomotives it knows answer it, and refuses a write that could change a
   locomotive someone else holds, or leave a moving one out of its throttle's
-  reach (a new address, direction, speed steps, or a reset); the safety record
-  sets out which writes those are. A confirmed value is saved to the record
-  of the locomotive it was confirmed on, and offered, marked unconfirmed, for
-  the others. Within either, Dispatch-R picks the way of reading and writing
+  reach (a new address, direction, speed steps, or a reset); the full list of
+  those writes is for the safety record. A confirmed value is saved to the
+  record of the locomotive it was confirmed on, and offered, marked unconfirmed,
+  for the others. Within either, Dispatch-R picks the way of reading and writing
   that the command station and the decoder support, so a person never has to
   choose one. Where the hardware cannot read a value back, as is usual on the
   main, the write is confirmed as for any decoder write

@@ -1,0 +1,12 @@
+# "(`X.md` says how)", "0004, section 12 says which", "The storage record says
+# how". Raw text keeps the file name and the link around it, which Vale
+# otherwise blanks. A gap in a pattern may hold a line break and the next
+# line's comment marker.
+extends: existence
+message: "'%s': write what the reader needs, or 'See X for Y.'"
+level: error
+nonword: true
+ignorecase: true
+scope: raw
+tokens:
+  - '(?:\.(?:md|sh|py|rs|ya?ml|toml|ini)`?(?:#[^)\s]*)?(?:[^().\n]{0,80})?\)|\.(?:md|sh|py|rs|ya?ml|toml|ini)\b`?(?:\*\*)?|\.(?:md|sh|py|rs|ya?ml|toml|ini)(?:#[^)\s]*)?\)(?:\*\*)?|\bREADME(?:\.md)?(?:[\s#/!]+beside[\s#/!]+this[\s#/!]+file)?|\b(?:decision|architecture|storage|safety|hardware|inventory|sign-in|token|interface|track|module-contract|dispatching|operations|decoder)(?:[\s#/!]+and[\s#/!]+\w+)?[\s#/!]+records?(?:[\s#/!]+\d+)?|\brecord[\s#/!]+\d+|\b(?:docs|outline|checklist)|\b000\d|\bthis[\s#/!]+file|\b(?:guide|policy)|\bsection[\s#/!]+\d+|\breference[\s#/!]+description|\bnotes[\s#/!]+file),?(?:[\s#/!]+(?:which|that))?(?:[\s#/!]+(?:also|only|will|can))?[\s#/!]+(?:says?|tells?(?:[\s#/!]+you)?|explains?|describes?|shows?|covers?|states?|sets?[\s#/!]+out)[\s#/!]+(?:exactly[\s#/!]+)?(?:how|what|when|where|which|who|why)\b'

@@ -77,7 +77,7 @@ where it goes, and how to tell it is done. Treat it as the whole plan.
   picker, and dialog opened and hover and selected states tried, and look at
   the result. Nothing may be cut off, scroll sideways, or cover something
   else. Then run
-  `tools/screen-check` on the page (its README says how); it must report no
+  `tools/screen-check` on the page, following its README; it must report no
   problems. It checks the layout, the two looks' controls matching, and the
   rest of what `docs/design/ux-foundation.md` asks for. Report what you saw.
 

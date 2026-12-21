@@ -5,8 +5,8 @@
 
 SOURCE_ROOT holds one folder per unpacked crate (library) or cloned project
 (apps). COUNTS_DIR holds `rustloc --by-file --output json <folder>` for each,
-named <folder>.json, left empty where rustloc failed. README.md beside this
-file says how the samples were drawn. Rows are written without a header;
+named <folder>.json, left empty where rustloc failed. See README.md beside
+this file for how the samples were drawn. Rows are written without a header;
 counts.csv has one.
 
 Each file belongs to the nearest folder above it whose Cargo.toml has a
