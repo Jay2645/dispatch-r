@@ -57,20 +57,24 @@ on its own from the repository root:
   three or more words beside every `# noqa`, either after its codes or on
   the line just above; `sh scripts/check-comments.sh` also rejects emoji and
   decorative symbols in comments.
-- Comments: `python3 scripts/check-comment-density.py` (needs
+- Comments: `sh scripts/check-comments.sh` fails on banners, running commentary,
+  the story of a change, commented-out code, empty to-dos, over-long comments,
+  "id" written in prose, and doc comments that only repeat a name.
+  `python3 scripts/check-comment-density.py` (needs
   [rustloc](https://github.com/arthur-debert/rustloc) 0.29.0:
   `cargo install rustloc@0.29.0 --locked`) fails a crate
   of 1,000 code lines or more with far more comments than comparable crates
   of its kind; `scripts/comment-density/README.md` says how it counts.
   `python3 scripts/check-comment-wrap.py` fails a Rust comment line that runs
-  past column 80 or is broken early.
+  past column 80 or is broken early. Code blocks, tables, link definitions, and
+  indented lines, other than a list item's, are kept as written.
 - Spacing: `python3 scripts/check-blank-lines.py` fails a multi-line `if`,
   `match`, or loop with no blank line before or after it.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
-- Wording: [Vale](https://vale.sh/) refuses the sentence shapes in Rust
-  comments and strings, and some of them in Markdown (CODE_QUALITY.md,
-  "Comments"). The commit hooks install it; `pre-commit run vale-sync`
+- Wording: [Vale](https://vale.sh/) refuses the sentence shapes listed in
+  `.vale/DispatchR` in Rust comments and strings, and those that `.vale.ini`
+  switches on for Markdown in documents. The commit hooks install it; `pre-commit run vale-sync`
   fetches the Rust grammar it needs, then `pre-commit run vale --all-files`
   runs it and the rules' own tests.
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in

@@ -462,36 +462,17 @@ this line. If so, say why it is the way it is. If not, say nothing.
 - **Keep it short.** If an explanation runs past a dozen lines, it belongs in
   the crate's README or a decision record, with a pointer to it from the code.
 - **Write sentences a person would say** in comments and in the text of messages
-  and errors. Keep a subject next to its verb ("The settings file is not valid",
-  not "The settings file, in its folder under the profile, is not valid"). Never
-  end the words before a colon with a preposition ("JMRI keeps its files in two
-  folders: a user-files folder and a roster folder", not "The two folders a JMRI
-  profile keeps its files in: ..."). Put an example at the end instead of
-  between a noun and what describes it. Write "either A or B", not "A, or B".
-  Say a possessive once ("its files and roster", not `its files and its
-  roster`). Name a thing in full ("the per-computer setting", not "a computer's
-  own" or "the shared one", and "and an optional per-computer file", not "and,
-  optionally, ..."). Say what a program does instead of what it knows or wants.
-  Use "as determined from", not ", worked out from". State a rule plainly, not
-  as "Do not X: ...". State a fact instead of pointing to one of the project's
-  documents in brackets. State a choice without defending it: no story of a
-  search, and no `deliberately` or `by design`. Make no claim that can go out of
-  date, such as `no published crate does this`. State each rule in its own words
-  instead of pointing back at something said earlier (`the same goes for`,
-  `such a thing`, `and so does`, `likewise`). [Vale](https://vale.sh/) refuses
-  each of these shapes in Rust (rules in `.vale/DispatchR`). In Markdown, Vale
-  refuses the repeated possessive, the defending words, the claims that go out
-  of date, and the sentences that point back.
+  and errors. Keep a subject next to its verb, name a thing in full, state a
+  fact without defending it, and make no claim that can go out of date.
+  [Vale](https://vale.sh/) refuses the sentence shapes that break this (rules in
+  `.vale/DispatchR`), and its message says what to write instead.
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Use a serial comma** before the last item of a list of three or more, as
-  in "trains, cars, and track". Vale refuses a list without one in Rust and
-  in Markdown.
+  in "trains, cars, and track".
 - **Write ID in prose,** and a name from the code (`id`) in backticks.
-- **Wrap comments at column 80,** counting the indentation, as rustfmt's
-  `comment_width` does. Break a line only where the next word would not fit.
-  Code blocks, tables, link definitions, and indented lines, other than a
-  list item's, are kept as written.
+- **Wrap comments at column 80,** counting the indentation. Break a line only
+  where the next word would not fit.
 - **Leave these out:**
   - a comment that repeats the name or the code in other words;
   - a running commentary of steps ("first we...", "now we...");
@@ -504,34 +485,6 @@ this line. If so, say why it is the way it is. If not, say nothing.
   delete the comments beside it in the same change.
 
 **About as many comments as comparable crates.** Doc comments are what the
-rules above require, and no more. Comments other than doc comments are
-counted as lines per line of non-test code; the middle half of comparable
-open-source crates falls between 0.02 and 0.08 in a library crate
-(stand-alone, the core, or a module's shared part), 0.02 and 0.06 in a server
-part, and 0.01 and 0.04 in a screens part. Aim for about the middle. All
-comments together run around 0.3 in published library crates, and library
-crates aim for that too. Never add a comment only to reach a number. A crate
-of 1,000 code lines or more fails the checks when its comment lines per code
-line pass 1.0 in all in a library, or 0.8 in a server or screens part, or
-when its comments other than doc comments pass 0.18 in a library, 0.14 in a
-server part or 0.09 in a screens part. The counter cannot tell comments in a
-test module written inside an ordinary file from the code's own, but leaves
-out a file of tests only, so captured-message tests with notes on their
-bytes go in a test file of their own. The count never fails a crate for too
-few. Which crates are compared, and how, is in
-`scripts/comment-density/README.md`.
-
-What is checked for you: a public item with no doc comment, a public function
-that can fail with no "Errors" section, a broken link between doc comments (the
-compiler, [clippy](https://github.com/rust-lang/rust-clippy), and `cargo doc`),
-and banners, running commentary, change stories, commented-out code, empty
-to-dos, over-long comments, over-long doc comments, "id" written in prose (prose
-says ID; the name in the code goes in backticks), and one-line doc comments that
-only repeat the name below them (`scripts/check-comments.sh`, which reads the
-`//` comments in Rust, and looks for emoji and decorative symbols in
-[Python](https://www.python.org/) and JavaScript comments too), and a crate of
-1,000 code lines or more with far more comments than comparable published and
-open-source crates of its kind (`scripts/check-comment-density.py`, which never
-fails a crate for too few), and a comment line that is too wide or broken early
-(`scripts/check-comment-wrap.py`). Whether a comment says anything useful, and
-whether it is still true, is for the reviewer.
+rules above require, and no more. Never add a comment only to reach a number. A
+large crate with far more comments than comparable crates fails the checks. The
+figures to aim for are in `scripts/comment-density/README.md`.

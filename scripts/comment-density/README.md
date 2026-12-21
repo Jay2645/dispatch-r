@@ -55,11 +55,11 @@ part, and anything else (the core, a module's shared part, a stand-alone
 protocol crate, or a stand-alone format crate) is a library. A crate with 1,000
 or more code lines fails above these lines:
 
-| Kind | Total | Other |
-|---|--:|--:|
-| Library | 1.0 | 0.18 |
-| Server | 0.8 | 0.14 |
-| Screens | 0.8 | 0.09 |
+| Kind | Total | Other | Other, middle half of comparable crates |
+|---|--:|--:|--:|
+| Library | 1.0 | 0.18 | 0.02 to 0.08 |
+| Server | 0.8 | 0.14 | 0.02 to 0.06 |
+| Screens | 0.8 | 0.09 | 0.01 to 0.04 |
 
 Each is the usual statistical outlier line (the 75th percentile plus one and a
 half times the width of the middle half), taken from comparable crates of
@@ -78,6 +78,9 @@ one decimal place and the other line to two. `--derive` prints the figures:
   screens crate in the sample switches it on, so screens take the server
   figure, and the check's report places a screens crate's total against the
   server figure's middle half too.
+
+Aim for about the middle of the comparable crates' middle half. All comments together run around
+0.3 in published library crates, and library crates aim for that too.
 
 The lines are rough. With samples this size, a few crates more or less move
 them noticeably. They guard against far too many comments, not against a few
@@ -132,10 +135,9 @@ inside the parent folder, leaving the file empty if rustloc fails. Then:
      python3 scripts/comment-density/measure.py apps <projects> <project counts>
     ) > scripts/comment-density/counts.csv
 
-If the figures `--derive` prints change, LIMITS in the check, the middle
-halves in CODE_QUALITY.md ("Comments") and the figures in this README change
-with them, in the same reviewed change. The tests fail until LIMITS and
-CODE_QUALITY.md match.
+If the figures `--derive` prints change, LIMITS in the check and the figures in
+this README change with them, in the same reviewed change. The tests fail until
+the two match.
 
 ## Upgrading rustloc
 
