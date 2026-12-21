@@ -43,7 +43,7 @@ repos:
     rev: 96031a585bdf31c77f8bd763c7932ebe04c6be77 # frozen: v3.31.0
     hooks:
       - id: vale-sync
-        entry: env VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.30.0 vale sync --if-needed --plain-progress
+        entry: env VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.31.0 vale sync --if-needed --plain-progress
       - id: vale
         args: [--output=line]
         types: [rust]
