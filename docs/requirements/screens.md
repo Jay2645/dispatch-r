@@ -31,62 +31,56 @@ way.
 - **UI-3.** The dispatcher is the model case. If trains are automated and you
   are the dispatcher, you see a screen that looks like a real dispatcher's and
   you do what a real dispatcher does.
-- **UI-4.** The cab's screen is the exception to full realism: a throttle
-  is easy to understand as it is. It may look like a locomotive's controls,
-  but this is not a remake of the game Train Simulator: no full 3D model of a
-  train or its cab. The Friendly throttle looks and works like the handheld
-  throttles model railroaders already know: a speed knob, a small display,
-  direction, and numbered function keys with their names. Each function is
-  latching (tap on, tap off) or momentary (on while held), as the roster
-  records it, and the person can change which. The brake is a handle with
-  release, lap, service and emergency positions, shown as a brake valve in
-  the Realistic look and as brake keys in the Friendly one, where the
-  emergency position is called "Stop this train": service and release work
-  the decoder's brake function where it has one; otherwise the throttle
-  slows the locomotive at the rate its momentum settings give, and the
-  decoder's own settings are never changed by braking. The brake acts on
-  every locomotive the throttle drives together as this train, a consist
-  included. The emergency position stops them at once and sets this
-  throttle's speed to zero, so moving the handle out of it starts nothing.
-  That is this train's own stop; the emergency stop of every train is
-  HW-10's.
-  The Realistic throttle matches the kind of locomotive: a steam engine's
-  backhead for steam, a control stand for a diesel. Every control on a
-  throttle stands for a command that can really be sent (speed, forward or
-  reverse, a function), or belongs to an optional module that is switched
-  on, such as the supplies module's injector. A throttle offers every
-  function the locomotive's
-  decoder has, by name, and lets the user add one the roster does not list
-  yet. The throttle and the locomotive picker show the locomotive's picture:
-  its cover photo where a photo library is connected (INV-16), otherwise the
-  roster's own image. Gauges for things no hardware reports (steam
-  pressure, brake pressure, fuel, load) show a believable reading worked
-  out from what the throttle knows: the speed asked for and the estimated
-  speed, direction, which
-  functions are on (a brake applied, the blower or compressor running), and
-  how hard and how long the locomotive has been working. Slowing under a
-  decoder's momentum is braking, so the brake gauge shows it as the brake
-  applied. The same state always gives the same reading, and a gauge never
-  changes what is sent to the locomotive. A person can hide these
-  worked-out gauges with a switch in their own menu. Where the supplies
-  module is on
-  (HW-12), the fuel, water, and tender gauges show its levels. Where real
-  readings exist, a gauge
-  shows them instead: what a decoder or detector reports back where the
-  hardware can (speed measured on the track, or a decoder's own reports
-  through RailCom). Dispatch-R adds no momentum of its own; where a decoder
-  has momentum, the throttle estimates from the decoder's own momentum
-  settings how the locomotive is slowing or speeding up, and shows that speed
-  as an estimate. The locomotive's moving speed is kept as one signed number,
-  forward positive and reverse negative, so a change of direction while it is
-  still moving shows it easing through zero before it picks up speed the other
-  way, never jumping from forward to reverse.
-- **UI-5.** The throttle has a cab view: someone remote, in another city or
-  just hidden away somewhere, sees only the camera feed from the locomotive
-  and their controls. It is part of the throttle screen, so one screen is
-  enough to drive: in the Realistic look the feed is the cab's windshield, in
-  the Friendly look a picture beside the controls. A locomotive with no camera
-  simply has no picture there.
+- **UI-4.** The cab's screen is the exception to full realism: a throttle is
+  easy to understand as it is. It may look like a locomotive's controls, but
+  this is not a remake of the game Train Simulator: no full 3D model of a train
+  or its cab. The Friendly throttle looks and works like the handheld throttles
+  model railroaders already know: a speed knob, a small display, direction, and
+  numbered function keys with their names. Each function is latching (tap on,
+  tap off) or momentary (on while held), as the roster records it, and the
+  person can change which. The brake is a handle with release, lap, service, and
+  emergency positions, shown as a brake valve in the Realistic look and as brake
+  keys in the Friendly one, where the emergency position is called "Stop this
+  train": service and release work the decoder's brake function where it has
+  one; otherwise the throttle slows the locomotive at the rate its momentum
+  settings give, and the decoder's own settings are never changed by braking.
+  The brake acts on every locomotive the throttle drives together as this train,
+  a consist included. The emergency position stops them at once and sets this
+  throttle's speed to zero, so moving the handle out of it starts nothing. That
+  is this train's own stop; the emergency stop of every train is HW-10's. The
+  Realistic throttle matches the kind of locomotive: a steam engine's backhead
+  for steam, a control stand for a diesel. Every control on a throttle stands
+  for a command that can really be sent (speed, direction, or a function), or
+  belongs to an optional module that is switched on, such as the supplies
+  module's injector. A throttle offers every function the locomotive's decoder
+  has, by name, and lets the user add one the roster does not list yet. The
+  throttle and the locomotive picker show the locomotive's picture: its cover
+  photo where a photo library is connected (INV-16), otherwise the roster's own
+  image. Gauges for things no hardware reports (steam pressure, brake pressure,
+  fuel, load) show a believable reading worked out from what the throttle knows:
+  the speed asked for and the estimated speed, direction, which functions are on
+  (a brake applied, the blower running, or the compressor running), and how hard
+  and how long the locomotive has been working. Slowing under a decoder's
+  momentum is braking, so the brake gauge shows it as the brake applied. The
+  same state always gives the same reading, and a gauge never changes what is
+  sent to the locomotive. A person can hide these worked-out gauges with a
+  switch in their own menu. Where the supplies module is on (HW-12), the fuel,
+  water, and tender gauges show its levels. Where real readings exist, a gauge
+  shows them instead: what a decoder or detector reports back where the hardware
+  can (speed measured on the track, or a decoder's own reports through RailCom).
+  Dispatch-R adds no momentum of its own; where a decoder has momentum, the
+  throttle estimates from the decoder's own momentum settings how the locomotive
+  is slowing or speeding up, and shows that speed as an estimate. The
+  locomotive's moving speed is kept as one signed number that is positive for
+  forward and negative for reverse, so a change of direction while it is still
+  moving shows it easing through zero before it picks up speed the other way,
+  never jumping from forward to reverse.
+- **UI-5.** The throttle has a cab view: someone remote sees only the camera
+  feed from the locomotive and their controls, whether they are in another city
+  or just hidden away somewhere. It is part of the throttle screen, so one
+  screen is enough to drive: in the Realistic look the feed is the cab's
+  windshield, in the Friendly look a picture beside the controls. A locomotive
+  with no camera simply has no picture there.
 - **UI-6.** The conductor's job holds a train's switch list: each car to set
   out or pick up and where, ticked off as the work is done, which records the
   car's new place, with how much is left. Where a set-out would leave a track
@@ -151,12 +145,13 @@ way.
   can belong to one railroad or be shared; a shared one follows a region and
   era chosen for it, the layout's first railroad's until someone changes it.
 - **UI-16.** Setting up the layout has a job of its own, the engineering
-  department: the track diagram, signals, switches and sensors, and the
-  layout's own automations (lights, crossings, accessories). Planning
-  operations has another, the superintendent's office: routes, trains,
-  timetables, and schedules. An automated train is set up there, and runs on a
-  schedule or is sent on demand (by the assistant or by [Home Assistant](https://www.home-assistant.io/), for
-  example); the dispatcher runs it like any other.
+  department: the track diagram, signals, switches, sensors, and the layout's
+  own automations (lights, crossings, accessories). Planning operations has
+  another, the superintendent's office: routes, trains, timetables, and
+  schedules. An automated train is set up there, and runs on a schedule or is
+  sent on demand (by the assistant or by [Home
+  Assistant](https://www.home-assistant.io/), for example); the dispatcher runs
+  it like any other.
 - **UI-17.** The home screen starts with "What do you want to do?": typing a
   task finds it, and says where it lives, so nobody has to know which job
   holds it.
@@ -165,8 +160,8 @@ way.
   task search knows both names.
 - **UI-19.** Every search in Dispatch-R works the same way and knows the
   other names things go by: a railroad's reporting mark and its names (ATSF,
-  Santa Fe), and any aliases the user adds. It is one search, built once and
-  used everywhere a list can be searched.
+  Santa Fe), and any aliases the user adds. It is one search that is built
+  once and used everywhere a list can be searched.
 - **UI-20.** The fast clock keeps a model date as well as a model time, and it
   need not be today: a layout set in another era runs on its own calendar. The
   layout has one fast clock and one model date, shared by every railroad it
@@ -200,14 +195,14 @@ way.
 - **UI-22.** Every screen, in both looks, meets the [Web Content Accessibility
   Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (WCAG) 2.2
   at level AA: it works with a screen reader, a keyboard alone, assistive
-  devices such as controllers, enlarged text and reduced motion, and
-  its text has enough contrast. The Realistic look is held to the same bar
+  devices such as controllers, enlarged text, and reduced motion. Its
+  text has enough contrast. The Realistic look is held to the same bar
   as the Friendly one. An automated screen check enforces as much of this as
   a program can judge, on every change. Every look also has a high-contrast
   setting, chosen in the person's menu or followed from the device, and works
   with the device's forced colors. Nothing depends on telling colors apart:
-  signal aspects, track occupancy and status lamps also differ by word, letter,
-  shape or position, and the checks run every screen through simulated
+  signal aspects, track occupancy, and status lamps also differ by word, letter,
+  shape, or position, and the checks run every screen through simulated
   red-green and blue-yellow color blindness. An animation always plays to its
   end before the thing it animates goes away, as a bad-order tag stays until
   its stub has torn off, while a newer state takes over an animation still
@@ -231,30 +226,29 @@ way.
   separate locomotives, not a consist that runs together. Any of them can be
   released once it has stopped.
 - **UI-26.** A throttle takes a locomotive by searching the roster (road,
-  number or name), from the person's recent and own locomotives, or by typing
-  any address, on the roster or not (HW-11 still applies). Each locomotive
-  offered shows its picture, model, address and state: free, on this throttle,
-  in the shop (with its bad order or work stage), or held on another throttle.
-  One in the shop can still be taken, to test it. One held on another of
-  Dispatch-R's throttles (a throttle page or a throttle app) can be taken over
-  by the dispatcher or stolen from that throttle, and whoever held it is told;
-  the locomotive keeps the speed and direction it had and answers the new
-  throttle from then on, and nothing else on the old throttle changes. One
+  number, or name), from the person's recent and own locomotives, or by typing
+  any address. A typed address need not be on the roster (HW-11 still applies).
+  Each locomotive offered shows its picture, model, address, and state: free, on
+  this throttle, in the shop (with its bad order or work stage), or held on
+  another throttle. One in the shop can still be taken, to test it. One held on
+  another of Dispatch-R's throttles (a throttle page or a throttle app) can be
+  taken over by the dispatcher or stolen from that throttle, and whoever held it
+  is told; the locomotive keeps the speed and direction it had and answers the
+  new throttle from then on, and nothing else on the old throttle changes. One
   held on a handheld throttle of the command station stays with it. One a
-  program holds is shown as such and cannot be taken; the automation is
-  stopped first by someone allowed to. A throttle can also be handed to
-  someone else with its locomotives. It goes only to someone whose permissions
-  let them drive those locomotives (a guest's throttle takes only what ACC-10
-  allows), and only once they accept it on a screen or throttle they have
-  open; until then it stays with the giver. The locomotives keep their speed
-  and direction within the new holder's limits, so one above a speed cap slows
-  to it, and both people are told. Where a layout has several command
-  stations, each locomotive is driven through exactly one, which the
-  computer's connection settings give or the person picks; a command is never
-  sent to every station. These states belong to the locomotive's address on
-  its command station, not to the roster entry or typed address that reached
-  it. A locomotive in a consist is shown as part of it and is taken only with
-  its whole consist.
+  program holds is shown as such and cannot be taken; the automation is stopped
+  first by someone allowed to. A throttle can also be handed to someone else
+  with its locomotives. It goes only to someone whose permissions let them drive
+  those locomotives (a guest's throttle takes only what ACC-10 allows), and only
+  once they accept it on a screen or throttle they have open; until then it
+  stays with the giver. The locomotives keep their speed and direction within
+  the new holder's limits, so one above a speed cap slows to it, and both people
+  are told. Where a layout has several command stations, each locomotive is
+  driven through exactly one, which the computer's connection settings give or
+  the person picks; a command is never sent to every station. These states
+  belong to the locomotive's address on its command station, not to the roster
+  entry or typed address that reached it. A locomotive in a consist is shown as
+  part of it and is taken only with its whole consist.
 - **UI-27.** The layout can be split among any number of dispatchers, each
   with an area of any size, from most of the railroad down to one spot such
   as a yard or a junction. One person can hold several areas side by side
@@ -266,8 +260,8 @@ way.
   someone with the permission to manage them, and an area nobody holds can
   be taken by anyone allowed to dispatch. Handing someone a local panel for
   one place is the same thing.
-- **UI-28.** The dispatcher's diagram shows each train where it is, by number
-  and direction, and can be zoomed, moved and searched to jump to a switch,
+- **UI-28.** The dispatcher's diagram shows each train's place, number, and
+  direction. The diagram can be zoomed, moved, and searched to jump to a switch,
   a signal, or a train. Where track runs off the edge of an area's diagram,
   the diagram says where it goes, and tapping that opens the next area.
   Picking a train on the diagram, the train sheet, or the radio log picks it
