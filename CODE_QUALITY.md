@@ -451,6 +451,14 @@ this line? If so, say why it is the way it is. If not, say nothing.
 - **A private item gets a comment only if it passes the test above.**
 - **Keep it short.** If an explanation runs past a dozen lines, it belongs in
   the crate's README or a decision record, with a pointer to it from the code.
+- **Write sentences a person would say,** in comments and in the text of
+  messages and errors. Keep a subject next to its verb ("The settings file is
+  not valid", not "The settings file, in its folder under the profile, is not
+  valid"). Never end the words before a colon with a preposition ("JMRI
+  keeps its files in two folders: a user-files folder and a roster folder",
+  not "The two folders a JMRI profile keeps its files in: ...").
+  [Vale](https://vale.sh/) refuses both shapes in Rust (rules in
+  `.vale/DispatchR`).
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Write ID in prose,** and a name from the code (`id`) in backticks.

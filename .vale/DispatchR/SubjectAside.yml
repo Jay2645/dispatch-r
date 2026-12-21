@@ -1,0 +1,7 @@
+# "The file, in its folder under profile/, is not valid."
+extends: existence
+message: "An aside between the subject and its verb; put the subject next to its verb."
+level: error
+nonword: true
+tokens:
+  - ', (?:in|into|on|at|from|of|to|for|with|by|under|between|among|inside|within)\b[^,.;:()]*, (?:is|are|was|were|has|have|holds?|keeps?|can|cannot|must|will)\b'
