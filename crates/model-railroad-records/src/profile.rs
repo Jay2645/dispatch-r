@@ -1,5 +1,5 @@
-//! Where a JMRI profile keeps its Operations files and its roster, worked out
-//! from its `profile.properties` files.
+//! Where a JMRI profile keeps its Operations files and its roster, as
+//! determined from its `profile.properties` files.
 
 use std::collections::HashMap;
 use std::error::Error;
@@ -17,8 +17,8 @@ const PREFIXES: [(&str, Prefix); 5] = [
     ("program:", Prefix::Program),
 ];
 
-/// A prefix, such as `home:`, that can start a path setting. Each one stands
-/// for a folder JMRI knows.
+/// A prefix that starts a path setting and names one of the folders JMRI uses,
+/// such as `home:` for the user's home folder.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Prefix {
     /// `profile:`, the profile folder.
@@ -33,7 +33,8 @@ pub enum Prefix {
     Program,
 }
 
-/// A path setting in a profile: a plain path, or a prefix followed by a path.
+/// A path setting in a profile: either a plain path or a prefix followed by a
+/// path.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PathSetting {
     /// The prefix the setting starts with, if it has one.
@@ -68,7 +69,8 @@ pub struct ProfileFolders {
     pub roster_folder: PathSetting,
 }
 
-/// A `profile.properties` file that is not a valid Java properties file.
+/// An error for a `profile.properties` file that is not a valid Java-style
+/// properties file.
 #[derive(Debug)]
 pub enum ProfileError {
     /// The shared `profile/profile.properties` is not a valid properties file.
@@ -79,13 +81,10 @@ pub enum ProfileError {
 }
 
 impl ProfileFolders {
-    /// Finds the user-files folder and the roster folder in the contents of the
-    /// shared `profile/profile.properties` and, if given, one computer's own
-    /// `profile/<computer ID>/profile.properties`.
+    /// Finds the user-files and roster folders from the shared
+    /// `profile.properties` and, optionally, one computer's own.
     ///
-    /// An older profile has only one `profile.properties`, which holds no
-    /// folder settings. To read an older profile, pass empty contents and
-    /// `None`.
+    /// For an older profile, pass empty contents and `None`.
     ///
     /// # Errors
     ///
@@ -145,9 +144,8 @@ impl fmt::Display for ProfileError {
 
 impl Error for ProfileError {}
 
-// JMRI uses a computer's own user-files setting only when the shared setting
-// does not start with `profile:` (see the section "The folder" in
-// docs/reference/jmri-inventory-files.md).
+// JMRI ignores a computer's own user-files setting when the shared one starts
+// with `profile:`.
 fn user_files(
     shared: &HashMap<String, String>,
     computer: Option<&HashMap<String, String>>,
