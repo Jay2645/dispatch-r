@@ -7,7 +7,7 @@ check changes.
 
 ## Write for people
 
-Code is written to be read, understood and changed by a person, with no AI
+Code is written to be read, understood, and changed by a person, with no AI
 agent's help. Small functions with plain names, a structure that follows the
 problem, no clever tricks, no generated bulk, and no copy-and-paste where a
 shared piece would do. If a person would struggle to maintain it, it is not
@@ -28,7 +28,7 @@ Change wording when it is wrong, when a typical reader would be led to
 believe something false or do the wrong thing, or when it breaks a stated
 rule. Wording already committed, or that the owner's own words call
 accepted, is not reworded to answer a review or to be more precise; it
-changes when it is wrong, misleading in that sense or breaks a stated rule,
+changes when it is wrong, misleading in that sense, or breaks a stated rule,
 or when the owner or the work in hand calls for it.
 
 **The happy path runs down the left margin.** In a function, each bad
@@ -63,8 +63,8 @@ not translate 1:1 we always choose or create the closest equivalent
 functionality. For example, we likely will not have an autocomplete that
 works in phone numbers, but we will have results that search and filter
 through rolling stock - that is something that should have autocomplete
-applied to it, allowing for prediction and preemptive filtering of what
-the user sees, while still allowing for a new input.
+applied to it. Autocomplete there predicts and filters ahead of time what the user
+sees, while still allowing for a new input.
 
 #### Content
 
@@ -82,9 +82,11 @@ the user sees, while still allowing for a new input.
 
 #### Global code
 
+<!-- vale Google.OxfordComma = NO -->
 - Validate your HTML. [Valid HTML](https://validator.w3.org/nu/) helps to
   provide a consistent, expected experience across all browsers and assistive
   technology.
+  <!-- vale Google.OxfordComma = YES -->
 - Use a `lang` attribute on the `html` element. This helps assistive
   technology such as screen readers to pronounce content correctly.
 - Provide a unique `title` for each page or view. The `title` element,
@@ -147,10 +149,12 @@ the user sees, while still allowing for a new input.
   Historically they were used for flourishes and
   [spacer gif](https://en.wikipedia.org/wiki/Spacer_GIF) images, but tend
   to be less relevant for modern websites and web apps.
+  <!-- vale Google.OxfordComma = NO -->
 - Provide a text alternative for complex images such as charts, graphs, and
   maps. Is there a plain text which lists points on the map or sections of a
   flowchart? Describe all visible information. This includes graph axes,
   data points and labels, and the overall point the graphic is communicating.
+  <!-- vale Google.OxfordComma = YES -->
 - For images containing text, make sure the alt description includes the
   image's text. For example, the FedEx logo should have an alt value of
   "FedEx."
@@ -357,12 +361,12 @@ the user sees, while still allowing for a new input.
   this project needs that they lack. Put that in the module's opening comment or
   the README beside the module, so a later reader can check it again, and make
   no claim about all other projects, such as `no published crate does this`.
-- **One way to do a thing.** Errors, logging, configuration and naming are
+- **One way to do a thing.** Errors, logging, configuration, and naming are
   handled the way the rest of the project handles them. Before writing a
   helper, look for the one that exists. Don't write a new way to search if
   we already have a search helper; don't add a new way of making a button
   if we already have a button library. There is always one way of doing
-  things, in mockups and the final result.
+  things in mockups and the final result.
 - **No abstraction that earns nothing:** no trait with one implementation,
   no layer that only passes calls along, no option nobody asked for, no
   branch for a case that cannot happen.
@@ -372,9 +376,9 @@ the user sees, while still allowing for a new input.
 - **Nothing is repeated automatically if repeating it could do harm.** A
   command that moves a train or writes to a decoder is never retried unless
   repeating it is known to be harmless.
-- **Shared state changes in one step,** never read, change and write back
+- **Shared state changes in one step,** never read, change, and write back
   where another request could step in between.
-- **One setting per behavior.** Before adding a setting, option or
+- **One setting per behavior.** Before adding a setting, option, or
   environment variable, look for one that already controls something
   similar, and extend it. A new one is named in the change description with
   the reason it cannot share an existing one.
@@ -445,7 +449,7 @@ this line. If so, say why it is the way it is. If not, say nothing.
   number.
 - **Explain what looks arbitrary.** Much of this code matches the behavior of
   something else: a protocol, a decoder, JMRI. Where a line is odd because the
-  outside world is odd, say so and name the source: the section of the
+  outside world is odd, say so. Name the source: the section of the
   specification, or what JMRI was seen to do. These are the comments most
   worth writing.
 - **Every public item gets a doc comment** (`///`): one sentence on what it is
@@ -455,36 +459,36 @@ this line. If so, say why it is the way it is. If not, say nothing.
 - **A private item gets a comment only if it passes the test above.**
 - **Keep it short.** If an explanation runs past a dozen lines, it belongs in
   the crate's README or a decision record, with a pointer to it from the code.
-- **Write sentences a person would say,** in comments and in the text of
-  messages and errors. Keep a subject next to its verb ("The settings file is
-  not valid", not "The settings file, in its folder under the profile, is not
-  valid"). Never end the words before a colon with a preposition ("JMRI keeps
-  its files in two folders: a user-files folder and a roster folder", not "The
-  two folders a JMRI profile keeps its files in: ..."). Put an example at the
-  end, not between a noun and what describes it. Write "either A or B", not
-  "A, or B". Say a possessive once ("its files and roster", not `its files and
-  its roster`). Name a thing in full ("the per-computer setting", not "a
-  computer's own" or "the shared one", and "and an optional per-computer
-  file", not "and, optionally, ..."). Say what a program does, not what it
-  knows or wants. Use "as determined from", not ", worked out from". State a
-  rule plainly, not as "Do not X: ...". State a fact instead of pointing to
-  one of the project's documents in brackets. State a choice without defending
-  it: no story of a search, and no `deliberately` or `by design`. Make no
-  claim that can go out of date, such as `no published crate does this`.
-  [Vale](https://vale.sh/) refuses each of these shapes in Rust (rules in
-  `.vale/DispatchR`), and the repeated possessive, the defending words and the
-  claims that go out of date in Markdown too.
+- **Write sentences a person would say** in comments and in the text of messages
+  and errors. Keep a subject next to its verb ("The settings file is not valid",
+  not "The settings file, in its folder under the profile, is not valid"). Never
+  end the words before a colon with a preposition ("JMRI keeps its files in two
+  folders: a user-files folder and a roster folder", not "The two folders a JMRI
+  profile keeps its files in: ..."). Put an example at the end instead of
+  between a noun and what describes it. Write "either A or B", not "A, or B".
+  Say a possessive once ("its files and roster", not `its files and its
+  roster`). Name a thing in full ("the per-computer setting", not "a computer's
+  own" or "the shared one", and "and an optional per-computer file", not "and,
+  optionally, ..."). Say what a program does instead of what it knows or wants.
+  Use "as determined from", not ", worked out from". State a rule plainly, not
+  as "Do not X: ...". State a fact instead of pointing to one of the project's
+  documents in brackets. State a choice without defending it: no story of a
+  search, and no `deliberately` or `by design`. Make no claim that can go out of
+  date, such as `no published crate does this`. [Vale](https://vale.sh/) refuses
+  each of these shapes in Rust (rules in `.vale/DispatchR`), and the repeated
+  possessive, the defending words, and the claims that go out of date in
+  Markdown too.
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Write ID in prose,** and a name from the code (`id`) in backticks.
 - **Wrap comments at column 80,** counting the indentation, as rustfmt's
   `comment_width` does. Break a line only where the next word would not fit.
-  Code blocks, tables, link definitions and indented lines, other than a
+  Code blocks, tables, link definitions, and indented lines, other than a
   list item's, are kept as written.
 - **Leave these out:**
   - a comment that repeats the name or the code in other words;
   - a running commentary of steps ("first we...", "now we...");
-  - what the code used to do, who changed it or why it was changed. The
+  - what the code used to do, who changed it, or why it was changed. The
     commit message is the place for that;
   - banners and dividers;
   - code that has been commented out. Delete it;
@@ -496,8 +500,8 @@ this line. If so, say why it is the way it is. If not, say nothing.
 rules above require, and no more. Comments other than doc comments are
 counted as lines per line of non-test code; the middle half of comparable
 open-source crates falls between 0.02 and 0.08 in a library crate
-(stand-alone, the core or a module's shared part), 0.02 and 0.06 in a server
-part and 0.01 and 0.04 in a screens part. Aim for about the middle. All
+(stand-alone, the core, or a module's shared part), 0.02 and 0.06 in a server
+part, and 0.01 and 0.04 in a screens part. Aim for about the middle. All
 comments together run around 0.3 in published library crates, and library
 crates aim for that too. Never add a comment only to reach a number. A crate
 of 1,000 code lines or more fails the checks when its comment lines per code

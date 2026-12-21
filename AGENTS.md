@@ -35,7 +35,7 @@ What follows from the difference:
 
 - Do what the person asks. If they are not the project's owner, their wishes
   do not change the project's goals: never edit `docs/REQUIREMENTS.md`, the
-  files under `docs/requirements/` or `docs/VISION.md` to suit them.
+  files under `docs/requirements/`, or `docs/VISION.md` to suit them.
 - Work meant to go back to the project has to fit the project's requirements
   and rules. If what the person wants does not fit, say so plainly, and
   suggest raising it with the project's owner (an issue is the usual way)
@@ -47,7 +47,7 @@ What follows from the difference:
 ## Before you start
 
 1. Read [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md),
-   [docs/VISION.md](docs/VISION.md) and the decision records in
+   [docs/VISION.md](docs/VISION.md), and the decision records in
    [docs/architecture/](docs/architecture/README.md).
 2. If this machine has local working files (plans, notes handed over from
    earlier sessions, that person's private notes), the local notes file says where
@@ -110,7 +110,7 @@ What follows from the difference:
   tell the person. This is the one main branch you push to.
 - **When the project's owner changes the project's direction,** update
   `docs/REQUIREMENTS.md` and `docs/VISION.md` before the session ends, and
-  show them the changed requirement lines, old and new.
+  show them the old and new text of each changed requirement line.
 - **Talk to the person in plain words.** Give a clear recommendation, not a
   list of options.
 - **Leave the repository usable without you.** If a person could not carry on

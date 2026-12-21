@@ -9,7 +9,7 @@ there are real ones in the repository.
 
 ## What it does
 
-For each page it visits, at 320, 360, 390, 412, 600, 768, 1024, 1280 and 1920
+For each page it visits, at 320, 360, 390, 412, 600, 768, 1024, 1280, and 1920
 pixels wide, and on a phone held sideways (844x390 and 915x412), in every look
 and every theme (light, dark and high contrast, with reduced motion requested): the start page and
 every `#view` the page links to. At every size it also opens each menu and
@@ -18,7 +18,7 @@ other controls, and checks that opened state again, with the emergency stop.
 What does not depend on colors is checked in light only, since the other
 themes draw the same page in other colors: on/off controls, typing, card
 corners and swipes at every size, and at 320 and 1280 pixels every control
-clicked, hovered and tabbed to.
+clicked, hovered, and tabbed to.
 It then repeats the layout at 200% zoom and with WCAG text spacing applied,
 and with each setting and each switched-off module.
 The reading settings (text size, font and spacing, found from the page's own `data-setting`
@@ -74,7 +74,7 @@ A run prints one line per problem per place it happens, which can be thousands
 of lines. A line has seven tab-separated fields: page, sizes, theme, look, view (with what
 was done on it, such as `after a > b` or `state:empty`), check, text. `--from-output` reads them
 back and stops with an error on a line that does not have seven fields. `--summary <file>` also writes the problems deduped into one group per
-(check, view, element), with the sizes, themes and looks where each occurs and
+(check, view, element), with the sizes, themes, and looks where each occurs and
 a count per check at the top; `--from-output <files...> --summary <file>` builds
 the same summary from saved output (several files are merged, so runs split by
 theme can be read together).
@@ -150,7 +150,7 @@ measures only the start view as it loads.
 once per page, on the served page, with its phone emulation (412 wide), in Playwright's own Chromium. Only the audits
 that judge how a page holds up on a phone run (`AUDITS` in `screencheck/lighthouse.py`): the viewport, script that
 forces layout, non-composited animations, document size, pictures (resolution, aspect ratio, missing sizes), fields
-that refuse paste and deprecated features. Each failure prints as `lighthouse:<audit>`. It takes about 15 seconds a
+that refuse paste, and deprecated features. Each failure prints as `lighthouse:<audit>`. It takes about 15 seconds a
 page and runs in quick runs too. Lighthouse 13 has no passive-listener, font-size or tap-target audit any more, so
 `min-text` and `touch-target` stay ours, and scroll-blocking listeners are not reported by anything; its
 accessibility audits are axe, which runs already. Its views are addresses of one document, so the start view stands
@@ -268,7 +268,7 @@ criterion the check covers.
 | `duplicate-action` | two controls in one view with the same name or the same target | (project rule) |
 | `content-first` | on a phone the content starts below the top third, or the view tabs wrap onto two rows | (project rule) |
 | `raw-link` | a link left in the browser's own style | (project rule) |
-| `text-outside-box` | text sticking out of its control, card or tile | 1.4.4, 1.4.10 |
+| `text-outside-box` | text sticking out of its control, card, or tile | 1.4.4, 1.4.10 |
 | `part-over-text` | a painted part (a toggle, a bar, a picture) lying over text in the same control | 1.4.3 |
 | `field-hint` | an empty field with no hint, a search field whose hint does not end in an ellipsis, or a hint wider than its field | 3.3.2 |
 | `long-language` | layout problems that appear with other shapes of text, before translation files exist: **long** (the pseudo-localization library's accented text, grown as translation grows it: labels up to 10 characters to three times, running text by a third), **right to left** (its bidi text, with the page set to `dir=rtl`), **short** (each text one to three CJK characters: controls must still meet the minimum size, and CJK must not draw as boxes) and **tall** (stacked marks above and below, as in Thai: letters whose ink is clipped by their box or line height are reported as `ink-clipped`); runs at 360 and 412, and each finding says which shape found it | 1.4.4, 1.4.10 (the translation rules) |
@@ -300,7 +300,7 @@ and whether a pointer action can be cancelled (2.5.2), no repeated entry
 (3.3.7), and accessible sign-in (3.3.8). The tool also does not try every
 combination of hover and pressed states.
 
-## Visual diffs, accessibility trees and contact sheets
+## Visual diffs, accessibility trees, and contact sheets
 
 `--baseline <folder>` saves a screenshot and the accessibility tree of every view at 412 and 1280 pixels, in
 every look and theme, as `<folder>/<page>/<look>-<theme>-<size>-<view>.png` and `.aria.yml`. A later run with
@@ -324,7 +324,7 @@ artifacts location, never in the source tree.
 
 Rows of a list or menu and links in a bar are judged by a softer rule: a
 hairline border, a faint fill, a chevron or an icon is enough; anything else
-must have a border, fill, raised shadow or underline that stands out. In
+must have a border, fill, raised shadow, or underline that stands out. In
 `tap-spacing`, siblings of one class (rows and chips of one list) are not compared:
 large ones need no gap, and small ones are caught by `touch-target`.
 
@@ -344,8 +344,8 @@ attribute or a storage key, so the real interface can follow them too.
   `dr-look` and `dr-shell-look` (the person's own look), with
   `dr-shell-look-board` and `dr-shell-defaultlook` also set for the shell mockup.
   Values are the look names, `real` and `friendly` by default.
-- **Controls.** Every control carries `data-control="<stable id>"`: the same id
-  for the same control in every look, whatever its label or shape. Ids of
+- **Controls.** Every control carries `data-control="<stable id>"`. Each control
+  keeps one id in every look even if its label or shape changes. Ids of
   repeated rows must differ per row.
 - **The screens contract.** `<page>.screens.json` beside the page (or `--contract`)
   lists each view and the `data-control` ids it must have:
@@ -407,17 +407,17 @@ attribute or a storage key, so the real interface can follow them too.
 - **Modules.** `data-module="<name>"` on the elements a module adds; switched
   off by a JSON array of names in `dr-modules-off` (`--modules-off-key`).
 - **Themes.** The theme setting (`dr-shell-theme`, `dr-theme`; `--theme-keys`) accepts `light`, `dark`, `auto` and `contrast`; the tool also asks the browser for `prefers-contrast: more` and, in its own pass, `forced-colors: active`. In the contrast theme `[contrast]` uses the WCAG AAA limits (7:1, large text 4.5:1).
-- **Color states.** `data-state="<name>"` on lamps, signal aspects and occupied/clear marks that differ by color; two with different names but the same words must still differ in lightness under protanopia, deuteranopia, tritanopia and achromatopsia.
+- **Color states.** `data-state="<name>"` on lamps, signal aspects and occupied/clear marks that differ by color; two with different names but the same words must still differ in lightness under protanopia, deuteranopia, tritanopia, and achromatopsia.
 - **Units.** `dr-units` (`--units-key`) holds `in` or `cm`.
 - **Settings.** `data-setting="<storage key>=<value>"` on each control in the
   person menu that sets look, theme, units or language; the value must survive
   a view change and a reload.
 - **Reading settings.** The controls whose `data-setting` key is a reading key
   (`dr-text`, `dr-font` and `dr-spacing`; `--reading-keys`) are the text size,
-  font and spacing a person picks. Every combination of their values is tried on
+  font, and spacing a person picks. Every combination of their values is tried on
   every view at 320, 390 and 1280 pixels, so list the values from the smallest to the largest:
   `--quick` takes the first and the last, and opened states are checked at the last.
-- **Surfaces.** `data-surface` on paper, panels, tags, sheets and bars. Once a
+- **Surfaces.** `data-surface` on paper, panels, tags, sheets, and bars. Once a
   page declares any, controls and text must sit on one (or on app chrome).
   `data-stamp` on an ink impression, which must lie fully inside its surface.
 - **Names and values.** `data-entity="<kind>:<id>"` (with `data-name`, or its
