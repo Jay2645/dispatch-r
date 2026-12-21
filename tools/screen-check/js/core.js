@@ -2,7 +2,7 @@
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
-  // Controls, for the touch, name and parity checks.
+  // Controls, for the touch, name, and parity checks.
   CONTROL_SELECTOR:
     'button, a[href], input:not([type=hidden]), select, textarea, summary, ' +
     '[role=button], [role=link], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], ' +

@@ -129,7 +129,7 @@
     };
   },
 
-  // [field-edge]: an empty text field must still show where it is, by its border or its fill, at 3:1 against
+  // [field-edge]: an empty text field must still show where it is by its border or its fill, at 3:1 against
   // what is around it (WCAG 1.4.11). Over a solid color that is judged here; over an image or gradient the
   // field becomes a candidate to measure from pixels (see edgeCandidate).
   fieldEdges() {
@@ -256,14 +256,14 @@
 
   // Where to look at the background behind an element's text, in window coordinates: the lines of
   // text with a few pixels around them, but never outside the element's own border (so its edge,
-  // shadow and the plate it sits on are left out) or outside the window.
+  // shadow, and the plate it sits on are left out) or outside the window.
   sampleRects(e) {
     const box = e.getBoundingClientRect(),
       c = getComputedStyle(e),
       range = document.createRange(),
       grow = this.PIXEL_MARGIN,
       out = [];
-    // One more pixel in from each border, for the soft edge of a border, outline or shadow.
+    // One more pixel in from each border, for the soft edge of a border, outline, or shadow.
     const edge = this.PIXEL_EDGE;
     const clip = this.clippedRect(e);
     if (!clip) return out;

@@ -1,5 +1,5 @@
 // Checks on what a screen says and how it is put together: words, repeated actions, what comes first,
-// raw links, text outside its box, parts over text and fields without hints.
+// raw links, text outside its box, parts over text, and fields without hints.
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
@@ -135,7 +135,7 @@
     return rows;
   },
 
-  // [raw-link]: a link left in the browser's own style (underlined, default blue or visited purple).
+  // [raw-link]: a link left in the browser's own style (underlined, default blue, or visited purple).
   rawLinkProblems() {
     const plain = ['rgb(0, 0, 238)', 'rgb(85, 26, 139)', 'rgb(158, 158, 255)', 'rgb(208, 173, 240)'];
     return this.showing('a[href]')
@@ -148,7 +148,7 @@
       .map((a) => ['raw-link', "a link in the browser's own style: " + this.label(a)]);
   },
 
-  // The nearest box a text sits in: a control, card or tile, or any box with a background or border.
+  // The nearest box a text sits in: a control, card, or tile, or any box with a background or border.
   nearestBox(e) {
     for (let x = e; x && x !== document.body; x = x.parentElement) {
       const c = getComputedStyle(x);
@@ -159,7 +159,7 @@
     return null;
   },
 
-  // [text-outside-box]: a text's lines must lie inside the border box of the control, card or tile it is in.
+  // [text-outside-box]: a text's lines must lie inside the border box of the control, card, or tile it is in.
   textOutsideBoxProblems() {
     const out = [],
       range = document.createRange();
@@ -188,7 +188,7 @@
       const r = f.getBoundingClientRect();
       if (r.width < 24 || r.height < 24 || r.width > document.documentElement.clientWidth * 0.95) return false;
       if (f.matches('img, picture, svg, [role=img], [data-placeholder]')) return true;
-      // a box with a picture as its background, hardly any words, no data-surface and no controls inside
+      // a box with a picture as its background, hardly any words, no data-surface, and no controls inside
       // (a textured panel or board is a surface, not a picture)
       return (
         /url\(/.test(getComputedStyle(f).backgroundImage) &&
@@ -290,8 +290,8 @@
     return out;
   },
 
-  // The hints a field lists in data-hints (a JSON array: rotating examples, other looks or states, and later
-  // every language), or null if the attribute is not such a list.
+  // The hints a field lists in data-hints, as a JSON array of rotating examples, other looks, other states,
+  // and later every language. Returns null when the attribute holds no such list.
   listedHints(f) {
     try {
       const listed = JSON.parse(f.getAttribute('data-hints') || '[]');
@@ -350,8 +350,8 @@
       e.setAttribute('placeholder', short(e.getAttribute('placeholder')));
   },
 
-  // Adds stacked marks above and below the letters of every word, as Thai and many other scripts have
-  // (tall text): a Thai word with tone marks, and combining marks piled on the last letter.
+  // Makes the text as tall as Thai and many other scripts can be. Each word is followed by a Thai word
+  // with tone marks, with combining marks piled on the Thai word's last letter.
   pseudoTallText() {
     const tall = (text) => text.replace(/[A-Za-zÀ-ÿ0-9]+/g, (w) => w + 'ปู่ที่\u0301\u0302\u0303\u0323\u0324');
     for (const n of this.pseudoTextNodes()) n.textContent = tall(n.textContent);
@@ -359,7 +359,7 @@
       e.setAttribute('placeholder', tall(e.getAttribute('placeholder')));
   },
 
-  // The visible text nodes of the page (not in scripts, styles or drawings).
+  // The visible text nodes of the page (not in scripts, styles, or drawings).
   pseudoTextNodes() {
     const found = [],
       walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -368,7 +368,7 @@
     return found;
   },
 
-  // [ink-clipped]: the letters' ink (the glyphs' real height, above and below the line box, as stacked
+  // [ink-clipped]: the letters' ink (the glyphs' real height above and below the line box, as stacked
   // marks stand) reaches past a box that clips it (overflow other than visible), or past its own line box
   // when that clips.
   inkClippedProblems() {

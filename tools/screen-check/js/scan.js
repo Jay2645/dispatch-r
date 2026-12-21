@@ -26,7 +26,7 @@
     return { problems };
   },
 
-  // The structure, naming and look checks that need no click or scroll.
+  // The structure, naming, and look checks that need no click or scroll.
   // first: the screen as loaded; checks of a filter's default value are made only then, not after clicks chose values.
   extra(phone, first) {
     return [].concat(

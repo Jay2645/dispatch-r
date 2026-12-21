@@ -1,4 +1,4 @@
-"""axe-core: the WCAG 2.0, 2.1 and 2.2 A and AA rules, run in the page."""
+"""axe-core: the WCAG 2.0, 2.1, and 2.2 A and AA rules, run in the page."""
 
 import json
 from typing import NamedTuple
@@ -68,7 +68,7 @@ def analyze(run, page, place):
 def under_chrome_only(page, rule, target):
     """True for a target-size result on a control that is only partly hidden under pinned chrome.
 
-    A control scrolled partly under the top bar, tab bar or pinned emergency stop strip is normal
+    A control scrolled partly under the top bar, tab bar, or pinned emergency stop strip is normal
     scrolling, not a small target. A control in a bar itself is judged as it is (the same rule as Alfa's).
     """
     return rule == "target-size" and js(page, f"coveredOnlyByChrome({json.dumps(target)}, {AXE_TARGET_SIZE})")

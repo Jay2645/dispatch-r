@@ -31,7 +31,7 @@ def common_style(items):
 
 
 def check_components(run):
-    """[component-style]: one kind of component (same name, state and surface) looks the same everywhere.
+    """[component-style]: one kind of component (same name, state, and surface) looks the same everywhere.
 
     A kind seen once has nothing to be compared with. With a majority, the odd ones are named against it; with
     no majority (two that differ) each is compared with the first, which is all that can be said.
@@ -67,7 +67,7 @@ def check_names_and_values(run, page):
 
 
 def check_job_navs(run):
-    """[nav-consistency]: every page lists the same jobs, in the same order, enabled or disabled alike."""
+    """[nav-consistency]: every page lists the same jobs in the same order. Each job is enabled or disabled alike."""
     for (theme, look, size), by_page in run.job_navs.items():
         first_page, first_jobs = next(iter(by_page.items()))
         for page, jobs in by_page.items():

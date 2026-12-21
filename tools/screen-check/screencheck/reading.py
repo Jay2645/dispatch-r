@@ -1,7 +1,7 @@
-"""The reading settings: text size, font and spacing a person picks, tried in every combination.
+"""The reading settings: text size, font, and spacing a person picks, tried in every combination.
 
-Text that reads well at the standard settings can squeeze, clip or overlap once the text is larger, the font is
-another one or the spacing is wider (requirement UI-39). The settings are found from the page contract: controls
+Text that reads well at the standard settings can squeeze, clip, or overlap once the text is larger, the font is
+another one, or the spacing is wider (requirement UI-39). The settings are found from the page contract: controls
 marked `data-setting="<storage key>=<value>"` whose key is one of --reading-keys. At each width every view is
 checked once with nothing set, then again with each combination; only what is new under a combination is
 reported (a problem is the same one when only its numbers differ), and the same problem under several
@@ -20,7 +20,7 @@ from .sizes import is_phone
 from .steps import find_settings
 
 READING_SIZES = ("320", "390", "1280")  # two phones and a desktop: a desktop squeezes text too
-# What the sweep looks for on each view: the layout checks, and the other ways text is squeezed, cut off or covered.
+# What the sweep looks for on each view: the layout checks, and the other ways text is squeezed, cut off, or covered.
 SWEEP_CHECKS = LAYOUT_CHECKS | {"truncate", "part-over-text", "decoration-over-text"}
 OPENERS_CLICKED = 6  # openers clicked on each view; each costs a page load and a scan
 STORED = "(keys) => Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)]))"

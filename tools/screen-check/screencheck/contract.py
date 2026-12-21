@@ -31,7 +31,7 @@ def load_contract(path):
 
 
 def union_ids(data, look):
-    """View -> every control id seen in this look, over all sizes and themes."""
+    """View -> every control id seen in this look over all sizes and themes."""
     out = defaultdict(set)
     for (_size, _theme, view), by_look in data.items():
         if look in by_look:

@@ -34,8 +34,8 @@
     return out;
   },
 
-  // [scroll-cue]: on a phone, something that scrolls sideways needs a visible cue (a fade or a
-  // chevron marked data-scroll-cue, inside or beside it), unless data-scroll-ok="<reason>".
+  // [scroll-cue]: on a phone, something that scrolls sideways needs a visible cue inside or beside
+  // it (a fade or a chevron marked data-scroll-cue), unless data-scroll-ok="<reason>".
   scrollCueProblems(phone) {
     if (!phone) return [];
     const out = [];

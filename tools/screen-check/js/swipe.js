@@ -13,7 +13,7 @@
   },
 
   // Where a swipe is not tried: something meant to be dragged (a slider, a dial, a map, marked data-drag),
-  // and pinned chrome (the emergency stop bar, the job bar, anything fixed or sticky).
+  // and pinned chrome (the emergency stop bar, the job bar, and anything fixed or sticky).
   isDragSurface(x, y) {
     const e = document.elementFromPoint(x, y);
     return !!(e && (e.closest('[data-drag]') || e.matches('input[type=range]') || this.barOf(e)));

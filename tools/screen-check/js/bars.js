@@ -37,7 +37,7 @@
   },
 
   // [estop]: showing, inside the window, at least 44x44, not covered.
-  // A showing control, other than the stop and what is inside it, with more area than the stop's box `r`.
+  // A showing control with more area than the stop's box `r`. The stop and what is inside it are not counted.
   largerControl(stop, r) {
     const area = r.width * r.height;
     return this.showing(this.CONTROL_SELECTOR).find((c) => {

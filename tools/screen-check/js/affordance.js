@@ -1,4 +1,4 @@
-// What looks clickable, tap spacing and empty space.
+// What looks clickable, tap spacing, and empty space.
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
@@ -138,13 +138,13 @@
     return out;
   },
 
-  // True if nothing visible is inside the element (no text, picture or control).
+  // True if nothing visible is inside the element (no text, picture, or control).
   isBlank(e) {
     if (e.textContent.trim() || e.matches(this.CONTROL_SELECTOR)) return false;
     return !e.querySelector('img, svg, canvas, video, input, select, textarea, ' + this.CONTROL_SELECTOR);
   },
 
-  // [empty-space]: a blank, unpainted box 80px or taller in the main column.
+  // [empty-space]: a box in the main column that is blank, unpainted, and 80px or taller.
   emptySpaceProblems() {
     const out = [],
       main = document.querySelector('main, [role=main]');

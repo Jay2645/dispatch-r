@@ -12,7 +12,7 @@ from playwright.sync_api import Error as PlaywrightError
 
 from .session import js, js_with
 
-# Hides every letter on the page (and in drawings and placeholders), with its underline and outline, so the picture
+# Hides every letter on the page (and in drawings and placeholders) with its underline and outline, so the picture
 # shows only backgrounds.
 HIDE_ALL_TEXT = (
     "*, *::before, *::after, *::placeholder {color: transparent !important; -webkit-text-fill-color: transparent !important; "

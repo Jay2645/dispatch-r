@@ -32,7 +32,7 @@ def problems(check, css, body, width="412"):
 
 
 def options_for(check, width):
-    """The options that run one check at one phone width, in one look and theme, in this process."""
+    """The options that run one check in this process, with one phone width, look, and theme."""
     return ["--widths", width, "--themes", "light", "--looks", "a", "--checks", check, "--jobs", "1"]
 
 

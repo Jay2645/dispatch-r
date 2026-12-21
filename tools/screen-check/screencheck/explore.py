@@ -1,4 +1,4 @@
-"""Opening things, clicking controls and tabbing through a view."""
+"""Opening things, clicking controls, and tabbing through a view."""
 
 import json
 import time
@@ -38,8 +38,8 @@ def wait_until_still(page):
 class Explorer:
     """Clicks what can be clicked on one view and checks each opened state.
 
-    At every size and theme: each menu, picker and data-opens control, the
-    first row of each list and a few other controls are clicked and the screen
+    At every size and theme: each menu, picker, and data-opens control, the
+    first row of each list, and a few other controls are clicked and the screen
     checked again. What controls do (on/off controls flip, typing keeps the
     focus, a card's corner works like its one control) is checked in the light
     theme only, since another theme draws the same page in other colors. In `full` mode (a few sizes only,
@@ -288,7 +288,7 @@ class Explorer:
         if not after["regions"]:
             self.report.add(self.place, "announce", f"{control} changes state but the page has no data-announce region")
         elif not after["live"]:
-            self.report.add(self.place, "announce", "a data-announce region is not aria-live, status, alert or log")
+            self.report.add(self.place, "announce", "a data-announce region is not aria-live, status, alert, or log")
         elif after["text"] == before["text"]:
             self.report.add(self.place, "announce", f"clicking {control} did not change the data-announce region")
         return self.fresh(page)

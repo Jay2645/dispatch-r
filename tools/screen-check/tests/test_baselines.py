@@ -1,5 +1,5 @@
-"""Fixture tests for --baseline, --compare and --sheet: [visual-diff] (odiff), [aria-snapshot] (Playwright's ARIA
-snapshot) and the contact sheet (reg-cli). Needs `npm ci --prefix tools/screen-check/lint`.
+"""Fixture tests for --baseline, --compare, and --sheet: [visual-diff] (odiff), [aria-snapshot] (Playwright's ARIA
+snapshot), and the contact sheet (reg-cli). Needs `npm ci --prefix tools/screen-check/lint`.
 
 python -m unittest discover tools/screen-check/tests
 """

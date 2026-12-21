@@ -1,4 +1,4 @@
-"""[alfa]: Siteimprove Alfa's ACT rules for focus, target size and text spacing, at 412 and 1280, every view.
+"""[alfa]: Siteimprove Alfa's ACT rules for focus, target size, and text spacing on every view at 412 and 1280.
 
 Alfa (pinned in lint/package.json) implements the W3C ACT rules and reads the page through its own CSS
 cascade, so it judges states the browser is not in: the focused look of every control at once. It runs in
@@ -51,7 +51,7 @@ def alfa_installed():
 
 
 def alfa_input(run, target, views, look):
-    """What lint/alfa.mjs is given: the page, its views, the sizes, the look's settings and the rules."""
+    """What lint/alfa.mjs is given: the page, its views, the sizes, the look's settings, and the rules."""
     return {
         "url": target.url,
         "views": sorted(views),

@@ -1,4 +1,4 @@
-"""One pass over every view of a page at one size, theme and look."""
+"""One pass over every view of a page at one size, theme, and look."""
 
 import json
 import urllib.parse
@@ -81,7 +81,7 @@ class Sweep:
         return {tuple(p) for p in result["problems"]} | axe.violations
 
     def check_controls(self, page, place, data):
-        """[control-id] and what later checks compare: control ids, names, value and component styles."""
+        """[control-id] and what later checks compare: control ids, names, value, and component styles."""
         controls = js(page, "controls()")
         self.report.add_all(place, [("control-id", "control has no data-control: " + m) for m in controls["missing"]])
         data[(place.size, place.theme, place.view)][place.look] = {
@@ -99,7 +99,7 @@ class Sweep:
             self.run.components[(place.theme, place.look, place.size, kind)].append((place.page, style, label))
 
     def check_estop(self, page, place):
-        """[estop]: visible, big enough and uncovered, at the top and after scrolling to the bottom."""
+        """[estop]: visible, big enough, and uncovered. The stop is checked at the top and again at the bottom."""
         if not js(page, "estopCount()"):
             return
         self.report.add_all(place, js(page, "estop()"))

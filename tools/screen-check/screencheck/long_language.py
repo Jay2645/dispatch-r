@@ -90,7 +90,7 @@ def new_when_reshaped(page, phone, call, checks):
 
 
 def check_long_language(run, target, views, look):
-    """[long-language]: what breaks when text is long, short, tall or right to left."""
+    """[long-language]: what breaks when text is long, short, tall, or right to left."""
     for size, (name, call, checks) in product(SIZES, PASSES):
         with run.browsing(size, "light", look) as ctx:
             serve_library(ctx)
