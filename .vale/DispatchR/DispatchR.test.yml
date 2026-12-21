@@ -209,3 +209,37 @@
     // If the shared user-files setting starts with `profile:`, JMRI ignores the
     // per-computer user-files setting.
   want: ""
+- name: a list with no serial comma in a document
+  format: md
+  input: |
+    The core holds no trains, cars or track.
+  contains: DispatchR.SerialComma
+- name: a list of hyphenated words with no serial comma
+  format: md
+  input: |
+    Commits made by merge, cherry-pick or rebase skip the commit check.
+  contains: DispatchR.SerialComma
+- name: a list of possessives with no serial comma
+  format: md
+  input: |
+    The code is kept in the box's, the tub's or the tote's record.
+  contains: DispatchR.SerialComma
+- name: a list in a comment broken across lines
+  format: rs
+  input: |
+    // Reads the roster, the Operations files
+    // and the panels.
+    pub struct A;
+  contains: DispatchR.SerialComma
+- name: lists with their serial commas, and pairs that are not lists
+  format: md
+  input: |
+    The core holds no trains, cars, or track.
+    Commits made by merge, cherry-pick, or rebase skip the commit check.
+    A lease belongs to the address, not to the roster entry or the throttle.
+    When the power drops, stop the trains and wait.
+    Trains, not cars or track are kept here.
+    Speed, whether forward or backward is kept.
+    Cars, even boxcars or hoppers are counted.
+    The roster, too long or too short, still loads.
+  want: ""

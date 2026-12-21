@@ -82,11 +82,11 @@ sees, while still allowing for a new input.
 
 #### Global code
 
-<!-- vale Google.OxfordComma = NO -->
+<!-- vale DispatchR.SerialComma = NO -->
 - Validate your HTML. [Valid HTML](https://validator.w3.org/nu/) helps to
   provide a consistent, expected experience across all browsers and assistive
   technology.
-  <!-- vale Google.OxfordComma = YES -->
+  <!-- vale DispatchR.SerialComma = YES -->
 - Use a `lang` attribute on the `html` element. This helps assistive
   technology such as screen readers to pronounce content correctly.
 - Provide a unique `title` for each page or view. The `title` element,
@@ -149,12 +149,12 @@ sees, while still allowing for a new input.
   Historically they were used for flourishes and
   [spacer gif](https://en.wikipedia.org/wiki/Spacer_GIF) images, but tend
   to be less relevant for modern websites and web apps.
-  <!-- vale Google.OxfordComma = NO -->
+  <!-- vale DispatchR.SerialComma = NO -->
 - Provide a text alternative for complex images such as charts, graphs, and
   maps. Is there a plain text which lists points on the map or sections of a
   flowchart? Describe all visible information. This includes graph axes,
   data points and labels, and the overall point the graphic is communicating.
-  <!-- vale Google.OxfordComma = YES -->
+  <!-- vale DispatchR.SerialComma = YES -->
 - For images containing text, make sure the alt description includes the
   image's text. For example, the FedEx logo should have an alt value of
   "FedEx."
@@ -482,6 +482,9 @@ this line. If so, say why it is the way it is. If not, say nothing.
   Markdown too.
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
+- **Use a serial comma** before the last item of a list of three or more, as
+  in "trains, cars, and track". Vale refuses a list without one in Rust and
+  in Markdown.
 - **Write ID in prose,** and a name from the code (`id`) in backticks.
 - **Wrap comments at column 80,** counting the indentation, as rustfmt's
   `comment_width` does. Break a line only where the next word would not fit.
