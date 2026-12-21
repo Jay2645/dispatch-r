@@ -42,10 +42,11 @@ and the decisions they rest on, are in 0001.
   ranges the user has named). A router or a container set up wrongly adds no
   forwarding marks, so this is a second, independent line of defence. Where a
   network setup hides the real source address, this check cannot help, and the
-  install guide has to say so. Some container setups do that, and so does a
-  proxy or a tunnel running on the Dispatch-R computer itself, whose
-  connections all come from that computer. The security review that comes
-  before Dispatch-R is first opened to the internet checks both lines by name.
+  install guide has to say so. Some container setups do that. A proxy or a
+  tunnel that runs on the Dispatch-R computer itself hides the real source
+  address, because all its connections come from that computer. The security
+  review that comes before Dispatch-R is first opened to the internet checks
+  both lines by name.
 - **Every entry point checks which address a request was sent to and which
   page sent it,** and refuses one that another site's page has made the
   browser send. The own-screen entry point needs this most: any web page open
@@ -210,16 +211,16 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 ## 11. Safety, as the structure provides it
 
 - **Emergency stop is one button that sets the speed of every train to zero.**
-  It is on every screen that can move a train (HW-10). Anyone whose
-  permissions open such a screen can press it, and so can anyone holding a
-  throttle, however limited that throttle is, and anyone who may switch track
-  power on. Dispatch-R makes the same stop itself when it has to stop its own
-  trains (below). A throttle app's own emergency-stop button, arriving over an
-  open protocol, is carried out as this stop, though the protocol itself asks
-  only for that app's trains to stop. A handheld throttle that talks straight
-  to the command station is outside Dispatch-R, and its stop button does
-  whatever the command station makes of it. Track power stays as it was,
-  wherever the command station allows (0001, section 6).
+  It is on every screen that can move a train (HW-10). Anyone can press it if
+  their permissions open such a screen, if they hold a throttle, however limited
+  that throttle is, or if they may switch track power on. Dispatch-R makes the
+  same stop itself when it has to stop its own trains (below). A throttle app's
+  own emergency-stop button, arriving over an open protocol, is carried out as
+  this stop, though the protocol itself asks only for that app's trains to stop.
+  A handheld throttle that talks straight to the command station is outside
+  Dispatch-R, and its stop button does whatever the command station makes of it.
+  Track power stays as it was, wherever the command station allows (0001,
+  section 6).
 - **It does not wait in the line.** Like any request it comes in through one
   of the ways in (section 9); what it skips is the line. The same permission
   rules are applied to it in the server shell, from what the shell already
@@ -238,12 +239,12 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   stop has been cleared (below). A person at a throttle is not affected: they
   move it, and the train moves.
 - **An emergency stop stays in force until it is cleared.** Clearing it is a
-  deliberate request with a permission of its own. A person can make that
-  request with a button or a spoken command, and so can a program that holds the
-  permission: a script that stopped everything because it detected a derailment
-  can clear the stop once the derailment has been dealt with. Until then no
-  program is given a locomotive. That the stop is standing, and that it has been
-  cleared, are both announced as events.
+  deliberate request with a permission of its own. The request can come from a
+  button, a spoken command, or a program that holds the permission: a script
+  that stopped everything because it detected a derailment can clear the stop
+  once the derailment has been dealt with. Until then no program is given a
+  locomotive. That the stop is standing, and that it has been cleared, are both
+  announced as events.
 - **A lease is a person's or a program's.** A person's is one held by a
   throttle someone is working by hand: a throttle page in a browser, or a
   throttle app on one of the open protocols. A program's is one held through a

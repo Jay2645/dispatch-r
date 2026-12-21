@@ -351,8 +351,8 @@ way.
   as "these run together" and stays quiet after. Taking any of those
   locomotives on a throttle still shows which others will answer and where
   each one is. A locomotive's decoder address and its road (cab) number are
-  separate; neither is ever taken to be the other, though the address may be
-  suggested from the number and changed. Two items with the same road and
+  separate, and Dispatch-R never takes one to be the other, though the address
+  may be suggested from the number and changed. Two items with the same road and
   number are pointed out as well, and the notice stays quiet once the person
   marks them as intended copies; copies the person numbered or coded apart
   themselves count as marked, while copies Dispatch-R numbered stay pointed

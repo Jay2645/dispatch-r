@@ -123,8 +123,8 @@ names them. When that code exists, its paths are added as deny rules to
 
 JMRI's code is GPL version 2 (with a linking exception, which does not
 apply to us because we never link JMRI), and its website and documentation
-are CC BY-SA 4.0. Neither is copied: descriptions of how JMRI behaves are
-written in our own words.
+are CC BY-SA 4.0. We copy neither of them: descriptions of how JMRI behaves
+are written in our own words.
 
 JMRI's maintainers have said that its decoder definitions and signal system
 definitions may be converted into Dispatch-R's own formats and shipped under

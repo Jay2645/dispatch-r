@@ -26,8 +26,8 @@ On top of rustloc's classes:
   in a test file of their own.
 - These folders directly inside a crate are left out: `fuzz/` and
   `benches/`, which are test code that rustloc counts as code, `xtask/`,
-  which is build tooling, and `vendor/`, which holds other people's code. So
-  are examples, and a file with `@generated` in its first 15 lines.
+  which is build tooling, and `vendor/`, which holds other people's code.
+- Examples and any file with `@generated` in its first 15 lines are left out.
 - Each crate is given two ratios: doc and other comment lines together per
   code line ("total"), and other comment lines per code line ("other").
 

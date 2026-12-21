@@ -102,9 +102,9 @@ when the direction changes, they change with it.
 11. **Work with JMRI.** Dispatch-R writes a JMRI folder the way JMRI will read
     it best, so the two can share a layout's folder.
 12. **Every word can be translated.** Language and regional railroad practice
-    are settings, thought about from the first screen. A region can arrive as
-    a module, and so can an era: a 1950s railroad's Realistic screens look
-    like the 1950s. Each module is responsible for providing its own translations.
+    are settings, thought about from the first screen. A module can bring a
+    region or an era: a 1950s railroad's Realistic screens look like the 1950s.
+    Each module is responsible for providing its own translations.
 13. **Safe Rust.** No `unsafe` in any code we control or any interface we
     provide, and we avoid it wherever possible elsewhere. Loadable plugins
     and user scripts are the only exceptions, and you have to turn each one
@@ -314,9 +314,10 @@ earlier if wanted.
 - **Moving trains is a permission, and nothing has it until you give it:** to
   a person, a guest, a program, or an automation.
 - **Switching track power on needs that same permission,** because a command
-  station can start trains again when it powers up. So does starting the fast
-  clock, switching its module on, or changing its speed or time while trains
-  run by the clock, because trains on the timetable may set off.
+  station can start trains again when it powers up. The permission to move
+  trains is also needed to start the fast clock, switch its module on, or change
+  its speed or time while trains run by the clock, because trains on the
+  timetable may set off.
 - A person's controller that drops off, such as a phone leaving Wi-Fi, has its
   trains stopped. A setting makes that a stop of every train, and for a remote
   operator, who is not in the room to say where their train stopped, that is
