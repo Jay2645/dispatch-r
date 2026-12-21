@@ -2,12 +2,12 @@
 
 Nothing is committed to Dispatch-R until someone who did not do the work has
 tried to find what is wrong with it (requirement PROJ-6 in
-[REQUIREMENTS.md](../REQUIREMENTS.md)). This applies to documents as much as
-to code. The one exception is a repository's owner who truly has nobody else
-to ask: the decision is then the owner's, as
-[CONTRIBUTING.md](../../CONTRIBUTING.md) says under "How a change gets in".
-An AI agent also has its plans and designs reviewed before it shows them to
-the person it is working for.
+[REQUIREMENTS.md](../REQUIREMENTS.md)). Documents are reviewed in the same way
+as code. The one exception is a repository's owner who truly has nobody else to
+ask: the decision is then the owner's, as
+[CONTRIBUTING.md](../../CONTRIBUTING.md) says under "How a change gets in". An
+AI agent also has its plans and designs reviewed before it shows them to the
+person it is working for.
 
 The review is adversarial on purpose. A reviewer who is told what changed, or
 why a choice was made, tends to agree with it. So the reviewer gets the work,

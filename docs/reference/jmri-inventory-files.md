@@ -235,10 +235,11 @@ A `locomotive` has `id` (the roster name, unique in the roster),
     them only where the entry already has it. Only the three `dcc` forms are
     DCC addresses. A protocol a reader does not know gives no usable address and
     is never taken as DCC.
-  - `dcc_short` is a short address and `dcc_long` a long one. A plain `dcc`
-    does not settle it: different parts of JMRI take it as long or as short,
-    so a reader treats it as not said. The same holds for an entry with only `dccAddress`,
-    where JMRI decides from the command station it is connected to.
+  - `dcc_short` is a short address and `dcc_long` a long one. A plain `dcc` does
+    not settle it: different parts of JMRI take it as long or as short, so a
+    reader treats it as not said. A reader also treats an entry with only
+    `dccAddress` as not saying whether the address is long or short, because
+    JMRI decides that from the command station it is connected to.
   - In `dcclocoaddress`, `longaddress="yes"` means long; any other value,
     or none, means short.
 - `functionlabels`: one `functionlabel` per named function, with its number,
