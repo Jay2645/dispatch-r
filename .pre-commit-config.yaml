@@ -40,7 +40,7 @@ repos:
   # builds Vale from source, so it cannot tell which release's grammars to
   # fetch; VALE_GRAMMARS_URL names the release the rev above is.
   - repo: https://github.com/vale-cli/vale
-    rev: fa4ab1466d130de17ea258e01595705a55e7de86 # frozen: v3.30.0
+    rev: 96031a585bdf31c77f8bd763c7932ebe04c6be77 # frozen: v3.31.0
     hooks:
       - id: vale-sync
         entry: env VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.30.0 vale sync --if-needed --plain-progress
@@ -57,7 +57,7 @@ repos:
   # The spelling check (settings in _typos.toml), so a word it rejects is
   # fixed before the change is pushed.
   - repo: https://github.com/crate-ci/typos
-    rev: 276087d9a4f06398b3e04825487805e2d7375888 # frozen: v1.52.2
+    rev: 530a344fe896d73d3051f14d9985d10463c95fba # frozen: v1.53.0
     hooks:
       - id: typos
         # The whole tree, as `typos` reads it when run on its own, and report
