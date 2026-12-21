@@ -1,0 +1,43 @@
+# "Trains, cars and track" with no comma before "and". The token is the first
+# one in Google.OxfordComma, from the Google style for Vale
+# (https://github.com/errata-ai/Google) under the license below, with four
+# changes: the anchor is \A, so a sentence broken across lines in a comment
+# still matches; the last item need not end the sentence; a pair opening with
+# not, never, too, whatever, whichever, whether, or even is not read as a
+# list item; and a hyphenated word or a possessive counts as a list word.
+#
+# The guards keep clauses out of the match. The comma may not close an
+# opening clause or phrase ("When the power drops, stop the trains and
+# wait."). The item may not open with a word that starts a clause, an
+# example, or a purpose (which, such as, in order to), or with a pronoun and
+# its verb. Neither item may hold a helping verb (is, has, can), which marks
+# two verbs sharing one subject.
+#
+# MIT License
+#
+# Copyright (c) 2018 - 2019 Joseph Kato
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+extends: existence
+message: "Use a serial comma before the last item in '%s'."
+level: error
+scope: sentence
+nonword: true
+tokens:
+  - '(?<!\A(?i:when|whenever|while|if|unless|until|although|though|because|since|after|before|once|whereas|whether|as|in|on|at|by|for|with|without|within|from|to|of|under|over|during|via|per|between|among|across|around|near|inside|outside|beyond|behind|above|below|despite|regardless|according|unlike|like|through|throughout|toward|towards|upon|against|amid|beside|besides|except|versus|onto|into|about|along)\b[^,]{0,80}),\s(?!(?:which|who|whom|whose|that|where|when|while|because|since|although|though|if|unless|so|but|and|or|however|therefore|thus|specifically|especially|namely|then|take|see|note|consider|make|use|either|neither|such as|for example|for instance|including|like|to|in order to|not|never|too|whatever|whichever|whether|even)\b)(?!(?i:i|you|we|they|he|she|it)\s+(?!(?:and|or)\b))(?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+ ){0,4}[\w''’-]+ (?:and|or) (?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+ ){0,4}[\w''’-]+'
