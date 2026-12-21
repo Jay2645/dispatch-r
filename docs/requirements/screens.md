@@ -1,7 +1,7 @@
 # Requirements: screens (section 5)
 
-Part of [Dispatch-R's requirements](../REQUIREMENTS.md), and kept the same
-way.
+Part of [Dispatch-R's requirements](../REQUIREMENTS.md). The section "How this
+file is kept" there covers this file too.
 
 - **UI-1.** Each screen emulates the real-world railroad job it stands for,
   wherever that is possible. The realism is selectively compressed, the way

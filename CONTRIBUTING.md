@@ -300,8 +300,8 @@ used to check files we write in JMRI's formats.
 - As this applies down to our source code, it means that every source file
   should be easy and clear to understand (this does not mean it is heavily
   commented), well-structured, and organized.
-- It also, of course, means that the output of that source code must be the
-  same way.
+- The output of that source code must also be easy and clear to understand,
+  well-structured, and organized.
 - The
   [A11Y Project provides a checklist that should be followed.](https://www.a11yproject.com/checklist/)
 

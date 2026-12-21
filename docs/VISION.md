@@ -208,8 +208,8 @@ earlier if wanted.
   type, and you can give it in scale feet or measure the model in inches or
   centimeters. Every scale works, and one collection can mix them.
 - **Packing for a show is a list you work through:** tick what you take, then
-  move everything taken to the go bag in one step, and put it all back
-  afterwards the same way.
+  move everything taken to the go bag in one step, and afterwards put it all
+  back in one step.
 - **Any list can be a table** with the columns you choose and with charts and
   counts by any field. You can save these tables as your own views. Repeated
   label codes, road numbers, and decoder addresses are flagged, and a layout or
@@ -224,7 +224,7 @@ earlier if wanted.
   can be taken away to keep elsewhere in one step. Spare parts are counted
   too, and prices are kept in your layout's own currency, as you paid them.
 - **Search knows other names:** "Santa Fe" finds ATSF, and you can add your
-  own aliases. Every search works the same way.
+  own aliases. Every list uses this one search.
 - **Away from home,** your phone can still log a new purchase and mark
   something as bad-ordered, placed on the layout, or moved. The phone hands
   all of that to Dispatch-R once the two are back in touch. This needs the

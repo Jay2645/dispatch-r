@@ -21,7 +21,7 @@
 3. **The shop is shop state, not a place.** In a folder that keeps bad-order
    reasons and work stages as tracks of a shop location, each such track is
    read as a fault or a stage, never as where the item is, and is written
-   back the same way. Out of service in JMRI is read as not in use, not as
+   back as that track. Out of service in JMRI is read as not in use, not as
    a bad order.
 4. **A car or locomotive is found in JMRI by its road and number,** and
    Dispatch-R keeps that pair unique: a code or copy number goes after the

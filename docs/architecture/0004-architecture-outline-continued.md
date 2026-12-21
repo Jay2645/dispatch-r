@@ -294,22 +294,22 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   power command only if it saw it sent after both its link and Dispatch-R were
   up. Anything held back from before is dropped and reported, which is what
   keeps a restart from starting a train.
-- **Every way in has to say what holds its lease.** A sender with no
-  connection of its own to keep alive (a command over MQTT or from Home
-  Assistant, a one-shot script, an assistant's single call) is covered by its
-  adapter's link: the lease lapses when the broker or the integration drops
-  off, not when the one message is done. So a speed set from a Home Assistant
-  dashboard holds for as long as Home Assistant is connected. An assistant is
-  treated the same way. Its lease is held by the assistant interface, not by
-  one conversation, so a train an assistant has set moving keeps its speed
-  when the conversation ends. It also means that a flow which dies behind a
-  broker that stays up, or an assistant whose conversation has ended, is not
-  noticed: the train keeps its last speed, as it would under any throttle left
-  alone. A time limit can be set on an adapter's link by those who want that
-  caught; it is off unless someone sets it. A program that drives trains
-  through the public interface with a token of its own, with no such adapter
-  in between, has to keep its lease alive itself, by holding the event stream
-  open or by renewing on a timer. The safety record says exactly how.
+- **Every way in has to say what holds its lease.** A sender with no connection
+  of its own to keep alive (a command over MQTT or from Home Assistant, a
+  one-shot script, an assistant's single call) is covered by its adapter's
+  link: the lease lapses when the broker or the integration drops off, not when
+  the one message is done. So a speed set from a Home Assistant dashboard holds
+  for as long as Home Assistant is connected. An assistant's lease is held by
+  the assistant interface, not by one conversation, so a train an assistant has
+  set moving keeps its speed when the conversation ends. It also means that a
+  flow which dies behind a broker that stays up, or an assistant whose
+  conversation has ended, is not noticed: the train keeps its last speed, as it
+  would under any throttle left alone. A time limit can be set on an adapter's
+  link by those who want that caught; it is off unless someone sets it. A
+  program that drives trains through the public interface with a token of its
+  own, with no such adapter in between, has to keep its lease alive itself, by
+  holding the event stream open or by renewing on a timer. The safety record
+  says exactly how.
 - **When Dispatch-R itself has to stop a train, it stops every train,** unless
   the train is one person's whose controller dropped off (above), or a train a
   person is driving that track power went off under, which sets it to zero

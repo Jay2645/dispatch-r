@@ -471,3 +471,19 @@
   input: |
     Power needs the permission, so does the clock.
   contains: DispatchR.PointsBack
+- name: pointing back with a closing the same way
+  format: md
+  input: |
+    A script waits for approval. An automation is handled the same way.
+  contains: DispatchR.PointsBack
+- name: pointing back with a closing in the same way
+  format: md
+  input: |
+    A car has one clone. Engines are cloned in the same way.
+  contains: DispatchR.PointsBack
+- name: the same way with its comparison stated
+  format: md
+  input: |
+    An engine is read the same way as a car. Every switch works the same way,
+    from a locomotive's horn to a module in the office.
+  want: ""
