@@ -393,7 +393,7 @@ layout's folder someone uses, works inside these:
   folder by area exists to prevent. Making the backup from the file that is
   actually there at the moment of writing keeps the overwritten copy in nearly
   every case; the storage record says how, and what window is left.
-- **JMRI lets a profile keep its user files or its roster somewhere else,**
+- **JMRI lets a profile keep its user files or roster somewhere else,**
   and its user files in a different place on each computer. Dispatch-R reads
   where they are from the profile and never assumes. What it does with a
   layout whose parts lie outside its folder (whether it can be checked out,

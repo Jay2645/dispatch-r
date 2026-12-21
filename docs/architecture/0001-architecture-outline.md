@@ -185,7 +185,7 @@ Three standing rules sit behind all of them:
   that way is seen only afterwards, as an observation. A broker used as a
   transport needs access rules of its own, and Dispatch-R warns, where it can
   tell, when one of these paths is open to guests.
-- **A script is one more such path, and that is by design.** A script is
+- **A script is one more such path.** A script is
   ordinary [Python](https://www.python.org/), and Python can do whatever the
   computer lets the program do: open the layout's files, open a command
   station's port, start other scripts. Dispatch-R does not fence scripts in.
@@ -552,10 +552,10 @@ other way it is the opposite.
   extras, which of its IDs goes with which JMRI entry, and matches them up
   again each time it loads.
 - **An entry deleted in JMRI and made again under the same road and number
-  looks like the same thing,** and keeps its ID and its history. Dispatch-R
+  looks like the same thing,** and keeps its ID and history. Dispatch-R
   has nothing to tell the two apart by.
 - **What becomes of an ID whose JMRI entry has simply gone,** with its history
-  and its Home Assistant entity, is for the inventory record.
+  and Home Assistant entity, is for the inventory record.
 - **Something new in JMRI simply gets an ID.** A car, a locomotive, a
   location, a track, a train or a route that appears in JMRI's files, with no
   ID gone missing in the same load, is new, and is given an ID with no fuss.
@@ -715,7 +715,7 @@ Arrows point at what a crate may depend on.
 The core holds only what every module needs: the ID scheme, the shape of a
 request, an event and a requester, the framework that permission rules plug
 into, the contract a module fulfils, and text lookup. It has no I/O and builds
-for the browser. **It knows nothing about trains.** (The server shell lists
+for the browser. **It has no code about trains.** (The server shell lists
 two modules as dependencies: the one that defines hardware abilities, for the
 sake of stopping, and the people module, because a sign-in is linked to a
 person. Every build carries those two, an inventory-only build included.) If
@@ -811,7 +811,7 @@ What a module declares to the shells:
   needs (section 7 says why);
 - the events it publishes;
 - the data it saves and which part of which file that is;
-- its screens and where they sit in the navigation, its settings page and its
+- its screens and where they sit in the navigation, its settings page and
   on/off switch;
 - whether it starts with the program.
 
@@ -860,7 +860,7 @@ How a module's data is saved and what it may touch:
 - Anyone can write a module as a crate of their own, publish it, and build a
   Dispatch-R that includes it.
 - **Anything specific to one manufacturer lives in crates of its own:** its
-  protocol crate and its connection module. That covers
+  protocol crate and connection module. That covers
   [Digitrax](https://www.digitrax.com/)'s LocoNet, and would cover
   [NCE](https://www.ncedcc.com/) or anyone else. Nothing depends on them
   except their one line in the program's list. If a manufacturer ever

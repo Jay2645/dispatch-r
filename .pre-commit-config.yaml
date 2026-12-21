@@ -36,7 +36,7 @@ repos:
       - id: shellcheck
         files: ^scripts/.*\.sh$
 
-  # The wording of Rust comments and strings (settings in .vale.ini). The hook
+  # The wording of Rust comments, strings and Markdown (.vale.ini). The hook
   # builds Vale from source, so it cannot tell which release's grammars to
   # fetch; VALE_GRAMMARS_URL names the release the rev above is.
   - repo: https://github.com/vale-cli/vale
@@ -46,7 +46,7 @@ repos:
         entry: env VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.31.0 vale sync --if-needed --plain-progress
       - id: vale
         args: [--output=line]
-        types: [rust]
+        types_or: [rust, markdown]
       - id: vale
         alias: vale-rules-tests
         name: the wording rules' tests
