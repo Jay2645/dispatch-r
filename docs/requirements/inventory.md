@@ -108,28 +108,28 @@ file is kept" there covers this file too.
   written is settled in the inventory record.
 - **INV-15.** Equipment kept in storage can be marked out of service in JMRI,
   locomotives as well as cars.
-- **INV-16.** "Show me all photos of this locomotive" should work. This is not
-  about Dispatch-R managing photos. It is about an integration that works
-  nicely with an outside photo library, such as [Immich](https://immich.app/),
-  which already does that job well (GOAL-4). Where one is connected, an item's
-  photos show with its record, and any of them opens to fill the screen, with
-  a tap to see it at full size. However many photos an item has, its record
-  stays short. It shows a chosen cover photo and the count. The full set opens
-  as a gallery that loads photos as they come into view and can be swiped
-  through. The photos stay in the photo library; Dispatch-R only links to them.
+- **INV-16.** "Show me all photos of this locomotive" should work. Dispatch-R
+  does not manage photos itself. The requirement is for an integration that
+  works nicely with an outside photo library, such as
+  [Immich](https://immich.app/), which already does that job well (GOAL-4).
+  Where one is connected, an item's photos show with its record, and any of them
+  opens to fill the screen, with a tap to see it at full size. However many
+  photos an item has, its record stays short. It shows a chosen cover photo and
+  the count. The full set opens as a gallery that loads photos as they come into
+  view and can be swiped through. The photos stay in the photo library;
+  Dispatch-R only links to them.
 - **INV-17.** There is a way to say "I bought this at a show" without placing
-  it anywhere yet. That is what intake is (INV-13). The thing is recorded as
-  received with no place and no label code. It waits in intake until it is
-  categorized and placed.
+  it anywhere yet. The thing goes into intake (INV-13), recorded as received
+  with no place and no label code. It stays in intake until it is categorized
+  and placed.
 - **INV-18.** A car whose label code is changed in JMRI is recognized as the
-  same car, and its record is updated without asking. This has to work
-  although road numbers repeat. The user is asked only where two cars are
-  alike in everything JMRI records, so that nothing can tell which one
-  changed.
+  same car, and its record is updated without asking. The match has to work
+  although road numbers repeat. The user is asked only where two cars are alike
+  in everything JMRI records, so that nothing can tell which one changed.
 - **INV-19.** A place can have a short name as well as its full one, for
   wherever space is tight: an arrivals board, a column of printed paperwork, a
-  phone screen. It is optional, and is offered already filled in with an
-  abbreviation of the full name, which the user can change.
+  phone screen. The short name is optional, and is offered already filled in
+  with an abbreviation of the full name, which the user can change.
 - **INV-20.** A pick list tells apart what is still to grab from what has been
   taken, and lists what has been taken. Everything taken can be moved to a
   place in one step, such as the go bag for a show, and back again: a place
@@ -240,10 +240,9 @@ file is kept" there covers this file too.
   saved. Taking it out again gives back the same columns (prices only for
   someone who may see them, INV-31).
 - **INV-30.** A wish list sits beside the collection: wanted (now or someday),
-  not sure it exists, owned, sold. It is what the "do I already own this?"
-  check shows at a show. A wish can be tied to a group (INV-37), and a group
-  can have a target size ("autoracks: 25"), so what it still needs shows
-  beside it.
+  not sure it exists, owned, sold. The "do I already own this?" check shows the
+  wish list at a show. A wish can be tied to a group (INV-37), and a group can
+  have a target size ("autoracks: 25"), so what it still needs shows beside it.
 - **INV-31.** The collection can be summed up at a glance: how many cars of
   each type, from each maker, of each road, or by any other field, as simple
   charts, counts, and shares, with totals where a field holds an amount (such

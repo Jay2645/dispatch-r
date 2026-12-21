@@ -46,39 +46,39 @@ file is kept" there covers this file too.
   settings give, and the decoder's own settings are never changed by braking.
   The brake acts on every locomotive the throttle drives together as this train,
   a consist included. The emergency position stops them at once and sets this
-  throttle's speed to zero, so moving the handle out of it starts nothing. That
-  is this train's own stop; the emergency stop of every train is HW-10's. The
-  Realistic throttle matches the kind of locomotive: a steam engine's backhead
-  for steam, a control stand for a diesel. Every control on a throttle stands
-  for a command that can really be sent (speed, direction, or a function), or
-  belongs to an optional module that is switched on, such as the supplies
-  module's injector. A throttle offers every function the locomotive's decoder
-  has, by name, and lets the user add one the roster does not list yet. The
-  throttle and the locomotive picker show the locomotive's picture: its cover
-  photo where a photo library is connected (INV-16), otherwise the roster's own
-  image. Gauges for things no hardware reports (steam pressure, brake pressure,
-  fuel, load) show a believable reading worked out from what the throttle knows:
-  the speed asked for and the estimated speed, direction, which functions are on
-  (a brake applied, the blower running, or the compressor running), and how hard
-  and how long the locomotive has been working. Slowing under a decoder's
-  momentum is braking, so the brake gauge shows it as the brake applied. The
-  same state always gives the same reading, and a gauge never changes what is
-  sent to the locomotive. A person can hide these worked-out gauges with a
-  switch in their own menu. Where the supplies module is on (HW-12), the fuel,
-  water, and tender gauges show its levels. Where real readings exist, a gauge
-  shows them instead: what a decoder or detector reports back where the hardware
-  can (speed measured on the track, or a decoder's own reports through RailCom).
-  Dispatch-R adds no momentum of its own; where a decoder has momentum, the
-  throttle estimates from the decoder's own momentum settings how the locomotive
-  is slowing or speeding up, and shows that speed as an estimate. The
-  locomotive's moving speed is kept as one signed number that is positive for
-  forward and negative for reverse, so a change of direction while it is still
-  moving shows it easing through zero before it picks up speed the other way,
-  never jumping from forward to reverse.
+  throttle's speed to zero, so moving the handle out of it starts nothing. The
+  brake's emergency position is this train's own stop; the emergency stop of
+  every train is HW-10's. The Realistic throttle matches the kind of locomotive:
+  a steam engine's backhead for steam, a control stand for a diesel. Every
+  control on a throttle stands for a command that can really be sent (speed,
+  direction, or a function), or belongs to an optional module that is switched
+  on, such as the supplies module's injector. A throttle offers every function
+  the locomotive's decoder has, by name, and lets the user add one the roster
+  does not list yet. The throttle and the locomotive picker show the
+  locomotive's picture: its cover photo where a photo library is connected
+  (INV-16), otherwise the roster's own image. Gauges for things no hardware
+  reports (steam pressure, brake pressure, fuel, load) show a believable reading
+  worked out from what the throttle knows: the speed asked for and the estimated
+  speed, direction, which functions are on (a brake applied, the blower running,
+  or the compressor running), and how hard and how long the locomotive has been
+  working. Slowing under a decoder's momentum is braking, so the brake gauge
+  shows it as the brake applied. The same state always gives the same reading,
+  and a gauge never changes what is sent to the locomotive. A person can hide
+  these worked-out gauges with a switch in their own menu. Where the supplies
+  module is on (HW-12), the fuel, water, and tender gauges show its levels.
+  Where real readings exist, a gauge shows them instead: what a decoder or
+  detector reports back where the hardware can (speed measured on the track, or
+  a decoder's own reports through RailCom). Dispatch-R adds no momentum of its
+  own; where a decoder has momentum, the throttle estimates from the decoder's
+  own momentum settings how the locomotive is slowing or speeding up, and shows
+  that speed as an estimate. The locomotive's moving speed is kept as one signed
+  number that is positive for forward and negative for reverse, so a change of
+  direction while it is still moving shows it easing through zero before it
+  picks up speed the other way, never jumping from forward to reverse.
 - **UI-5.** The throttle has a cab view: someone remote sees only the camera
   feed from the locomotive and their controls, whether they are in another city
-  or just hidden away somewhere. It is part of the throttle screen, so one
-  screen is enough to drive: in the Realistic look the feed is the cab's
+  or just hidden away somewhere. The cab view is part of the throttle screen, so
+  one screen is enough to drive: in the Realistic look the feed is the cab's
   windshield, in the Friendly look a picture beside the controls. A locomotive
   with no camera simply has no picture there.
 - **UI-6.** The conductor's job holds a train's switch list: each car to set

@@ -74,7 +74,7 @@ design and every change is measured against this file.
   - automating trains;
   - having a friend drive a train from their own phone, or by visiting a
     website.
-- **GOAL-4. Lean on what already exists.** This is a standing principle. When
+- **GOAL-4. Lean on what already exists.** As a standing principle, when
   something already built does a job better than Dispatch-R would and has a
   workable interface, Dispatch-R connects to what exists instead of rebuilding
   it. [Node-RED](https://nodered.org/) for automation is one case; a photo
@@ -468,10 +468,10 @@ The inventory and shop requirements, INV-1 onward, are in
 
 ## 14. AT Protocol
 
-- **AT-1.** AT Protocol integration is a fun extra. It is never required, and
+- **AT-1.** AT Protocol integration is a fun extra, never a requirement.
   Dispatch-R never needs an account to work.
-- **AT-2.** It is more than a sign-in button. Dispatch-R actively creates
-  records on the user's PDS.
+- **AT-2.** AT Protocol integration is more than a sign-in button. Dispatch-R
+  actively creates records on the user's PDS.
 - **AT-3.** Not everything it publishes has to be public. AT Protocol's
   permissioned data is used where it fits.
 - **AT-4.** Clubs can be part of it: sessions, crews, a club's calendar.
@@ -674,7 +674,7 @@ change any of them, but nobody reopens one without asking.
   share a road and number are numbered as INV-14 says. Amounts are kept in one
   currency per layout (INV-31).
 - Whether stored equipment is marked out of service (INV-15) is a setting for
-  each layout. It is offered, never assumed: some layouts keep cars in
+  each layout. The setting is offered, never assumed: some layouts keep cars in
   off-layout staging that trains are meant to pull from.
 
 **Order**
@@ -780,7 +780,7 @@ change any of them, but nobody reopens one without asking.
   controller dropped off or that track power went off under (HW-15), it makes
   an emergency stop: every train on the layout is set to zero, not only that
   one. A train stopped where nobody can see it is there for one that kept
-  running to hit. This covers a program losing its hold on a train it was
+  running to hit. The rule covers a program losing its hold on a train it was
   driving (not the hold an emergency stop has just ended, since nothing is
   moving by then), a module that is driving trains being switched off,
   Dispatch-R being told from outside to stop or restart while it is driving

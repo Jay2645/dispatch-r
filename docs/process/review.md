@@ -42,20 +42,20 @@ the yardstick to measure it against, and nothing else.
 
 - **Three rounds, each on the work as the last round left it.** After every
   round, make the changes, then start the next round. The only way to stop
-  early is a round whose verdict, in the reviewer's own words, is "nothing
-  needs changing". That is the reviewer's call, never yours. You decide what
-  to do about each finding. After every round, tell the person the work is for
-  what it found and what you did about it, so that they can object while it is
-  cheap. If they agree, or say nothing, the count carries on. If they overrule
-  one of your decisions, or volunteer guidance of their own that changes the
-  work under review, the count starts again from zero. Guidance that leaves
-  that work untouched does not restart it. After the third round, you make the
-  judgment call on what is still open (see "After the last round"). Decide
-  whether the remaining findings are genuine. Then decide whether to get more
-  reviews or commit the change as it stands. Tell the person what you decided;
-  they can still object, and their input on the work starts three fresh
-  rounds. A finding that would change one of the person's own decisions
-  waits for them. More rounds than three never hurt.
+  early is a round whose verdict, in the reviewer's own words, is "nothing needs
+  changing". The verdict is the reviewer's call, never yours. You decide what to
+  do about each finding. After every round, tell the person the work is for what
+  it found and what you did about it, so that they can object while it is cheap.
+  If they agree, or say nothing, the count carries on. If they overrule one of
+  your decisions, or volunteer guidance of their own that changes the work under
+  review, the count starts again from zero. Guidance that leaves that work
+  untouched does not restart it. After the third round, you make the judgment
+  call on what is still open (see "After the last round"). Decide whether the
+  remaining findings are genuine. Then decide whether to get more reviews or
+  commit the change as it stands. Tell the person what you decided; they can
+  still object, and their input on the work starts three fresh rounds. A finding
+  that would change one of the person's own decisions waits for them. More
+  rounds than three never hurt.
 - **Keep each round's fixes small.** Every edit, however small, means the
   whole change is reviewed again, so a minor finding is left as it is unless
   fixing it is worth that.
