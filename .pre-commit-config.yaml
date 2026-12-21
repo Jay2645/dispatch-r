@@ -36,14 +36,12 @@ repos:
       - id: shellcheck
         files: ^scripts/.*\.sh$
 
-  # The wording of Rust comments and strings (settings in .vale.ini). The hook
-  # builds Vale from source, so it cannot tell which release's grammars to
-  # fetch; VALE_GRAMMARS_URL names the release the rev above is.
+  # The wording of Rust comments and strings (settings in .vale.ini).
   - repo: https://github.com/vale-cli/vale
     rev: 96031a585bdf31c77f8bd763c7932ebe04c6be77 # frozen: v3.31.0
     hooks:
       - id: vale-sync
-        entry: env VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.31.0 vale sync --if-needed --plain-progress
+        entry: sh scripts/vale-sync.sh
       - id: vale
         args: [--output=line]
         types: [rust]
@@ -119,13 +117,6 @@ repos:
         language: unsupported
         pass_filenames: false
         files: ^scripts/(check-private-terms\.py|tests/test-check-private-terms\.py)$
-
-      - id: check-vale-pin
-        name: Vale's grammars come from its pinned release
-        entry: sh scripts/check-vale-pin.sh
-        language: unsupported
-        pass_filenames: false
-        files: ^\.pre-commit-config\.yaml$
 
       - id: check-comments
         name: comment policy

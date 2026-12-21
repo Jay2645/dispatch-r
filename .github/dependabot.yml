@@ -10,8 +10,7 @@
 # Dependabot cannot see the other pins, so they are bumped by hand: in
 # .github/workflows/ci.yml, the install-action `tool:` versions, aislop's npx
 # version, and the fetch-tool.sh URLs with their checksums (most of them in
-# the workflow's env); in .pre-commit-config.yaml, the Vale release in the
-# grammar URL, which scripts/check-vale-pin.sh keeps equal to the Vale rev.
+# the workflow's env).
 version: 2
 updates:
   - package-ecosystem: github-actions
