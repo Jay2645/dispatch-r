@@ -213,8 +213,8 @@ repos:
         # Show its one line even though it always passes.
         verbose: true
 
-      # The review gate (docs/process/review.md). The CI run skips the first
-      # two: it holds no review records.
+      # The review gate (docs/process/review.md). The first two check only
+      # commits and pushes that Claude Code makes, so a person and CI pass.
       - id: review-gate-commit
         name: review gate (staged change reviewed)
         entry: sh -c 'w=$(git -C "$0" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C "$0" show :scripts/run-review-gate.sh) && exec sh -c "$w" "$0/scripts/run-review-gate.sh" "$@"' . check-commit

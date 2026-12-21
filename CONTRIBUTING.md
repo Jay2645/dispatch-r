@@ -67,11 +67,8 @@ python3 scripts/check-comment-density.py
 python3 scripts/check-comment-wrap.py
 python3 scripts/check-blank-lines.py
 cargo deny check bans sources licenses
-SKIP=review-gate-commit,review-gate-push pre-commit run --all-files
+pre-commit run --all-files
 ```
-
-The two skipped hooks are the review gate (below), which only works where
-AI agents do the work; CI skips them the same way.
 
 If you change a screen, also run the screen check (it needs
 [Python](https://www.python.org/) and a [Chromium](https://www.chromium.org/)-family browser;
@@ -129,8 +126,8 @@ on its own from the repository root:
   its pull request is measured (name the branch below it instead, for a
   stacked one). Only the owner can let a bigger change through: commit it
   with `check-change-size` added to `SKIP` (for example
-  `SKIP=check-change-size,review-gate-commit,review-gate-push git commit`
-  without agents), and give its pull request the "large change" label.
+  `SKIP=check-change-size git commit`), and give its pull request the
+  "large change" label.
 - Large and stray files: the commit hooks refuse a file over 100 KB (the few
   allowed ones are listed in `.pre-commit-config.yaml`) and backup files
   (`*.bak`, `*.orig` and the like); `.gitignore` keeps caches out.
@@ -167,10 +164,9 @@ on its own from the repository root:
   `pre-commit install` makes git run them for you, before each commit and
   push, on each commit message, and after each commit (add `-f` to replace
   hooks installed some other way; run it again when the kinds of hook in
-  `default_install_hook_types` change). If you are not working through AI agents, set
-  `SKIP=review-gate-commit,review-gate-push` in your shell so the review
-  gate below stays out of your way.
-- Review gate, for AI agents: once installed as above, git refuses a commit
+  `default_install_hook_types` change).
+- Review gate, for LLM agents: once installed as above, git refuses a commit
+  that [Claude Code](https://claude.com/product/claude-code) makes
   whose change no reviewer has passed, measured from the commit it goes on
   (`docs/process/review.md`), and a push of any commit not already on a
   remote that lacks such a pass (this also catches commits made by merge,
@@ -179,9 +175,10 @@ on its own from the repository root:
   `git reset --soft HEAD~1` and commit again, not `git commit --amend`.
   The hooks go through `scripts/run-review-gate.sh`, which runs the gate as
   last committed, not the working copy. A reviewer subagent's closing verdict
-  line is recorded by a [Claude Code](https://claude.com/product/claude-code)
-  hook (`.claude/settings.json`), so the gate only makes sense where agents do
-  the work. If the gate cannot run, the
+  line is recorded by a Claude Code hook (`.claude/settings.json`). The gate
+  checks only commits and pushes made with `CLAUDE_CODE_CHILD_SESSION=1`,
+  which Claude Code (v2.1.172 and later) sets for the commands its tools
+  run, so a person's commits and pushes are not checked. If the gate cannot run, the
   Claude Code hook refuses only commands that mention a commit or a push. After any change
   to the gate or its hooks, try the installed guard before finishing: an
   ordinary command must go through and an unreviewed commit must be refused.

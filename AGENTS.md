@@ -76,10 +76,10 @@ What follows from the difference:
   you are working for. Set the clone up as CONTRIBUTING.md says under
   "Getting set up", git hooks included (`pre-commit install`), and bring the
   local notes file along, since a clone does not copy it. The review gate
-  among those hooks records verdicts only from Claude Code's reviewer
-  subagents. With another tool, still do the review rounds, each with a fresh
-  session given only the brief, and skip the gate's two hooks as a person
-  does. Start your session
+  among those hooks switches itself on in Claude Code, and records verdicts
+  only from its reviewer subagents. With another tool the gate stays off, as
+  for a person; still do the review rounds, each with a fresh session given
+  only the brief. Start your session
   in that folder, so that review records and hooks belong to it, and run
   your tools there too. Their copy stays
   as they left it, so they can always carry on without you.

@@ -29,8 +29,10 @@ REFUSED = 1
 # hook, a throwaway repository's git calls would inherit them and write to
 # the outer repository.
 # What the outer run sets that must not leak into the throwaway repositories: git's own
-# variables, and pre-commit's SKIP, which CI sets to skip the gate hooks these tests run.
+# variables, and pre-commit's SKIP, which a person may set for other hooks.
 OUTER_GIT_VARIABLES = ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR", "SKIP")
+# Claude Code sets this for the commands it runs; the gate checks only those.
+AGENT_MARKER = "CLAUDE_CODE_CHILD_SESSION"
 PASSING_VERDICTS = (
     "nothing needs changing",
     "only minor findings",
@@ -92,6 +94,18 @@ DENIED = (
     "export PRE_COMMIT_ALLOW_NO_CONFIG=1; git commit -m x",
     "echo '[core]' >> .git/config",
     "sed -i s/a/b/ /repo/.git/config",
+    "CLAUDE_CODE_CHILD_SESSION= git commit -m x",
+    "env -u CLAUDE_CODE_CHILD_SESSION git push",
+    "unset CLAUDE_CODE_CHILD_SESSION; git commit -m x",
+    "env --unset=CLAUDE_CODE_CHILD_SESSION git commit -m x",
+    "env -i git commit -m x",
+    "env -i PATH=/usr/bin git push",
+    "env - git commit -m x",
+    "env --ignore-environment git commit -m x",
+    "bash -c 'env -i git commit -m x'",
+    "env -i bash -c 'git commit -m x'",
+    "sudo git push",
+    "sudo -E git commit -m x",
 )
 
 # Shell commands the guard must let through.
@@ -121,6 +135,9 @@ ALLOWED = (
     "sudo cat .git/hooks/pre-commit",
     "cat .git/config",
     "PRE_COMMIT_ALLOW_NO_CONFIG=1 pre-commit run --all-files",
+    "echo $CLAUDE_CODE_CHILD_SESSION",
+    "git commit -m 'Name CLAUDE_CODE_CHILD_SESSION in the guide'",
+    "env -i cargo test",
 )
 
 
@@ -128,18 +145,24 @@ def guard_event(tool_input, tool="Bash", cwd="/work"):
     return json.dumps({"tool_name": tool, "tool_input": tool_input, "cwd": cwd})
 
 
-def isolated(env=None):
-    """The environment (this process's by default) without the outer run's git variables and SKIP."""
-    return {key: value for key, value in (env or os.environ).items() if key not in OUTER_GIT_VARIABLES}
+def isolated(env=None, agent=False):
+    """The environment (this process's by default) without the outer run's git variables, SKIP and agent marker.
+
+    With `agent`, the marker is set, as in a command Claude Code runs.
+    """
+    hidden = (*OUTER_GIT_VARIABLES, AGENT_MARKER)
+    clean = {key: value for key, value in (env or os.environ).items() if key not in hidden}
+    return {**clean, AGENT_MARKER: "1"} if agent else clean
 
 
-def run(command, cwd, stdin="", env=None):
+def run(command, cwd, stdin="", env=None, agent=False):
     """Runs a command for the tests; every git call, gate and hook run in them goes through here."""
-    return subprocess.run(command, cwd=cwd, input=stdin, capture_output=True, text=True, env=isolated(env), check=False)
+    environment = isolated(env, agent)
+    return subprocess.run(command, cwd=cwd, input=stdin, capture_output=True, text=True, env=environment, check=False)
 
 
-def gate(*args, cwd=ROOT, stdin="", env=None):
-    return run(["python3", str(GATE), *args], cwd, stdin, env)
+def gate(*args, cwd=ROOT, stdin="", env=None, agent=False):
+    return run(["python3", str(GATE), *args], cwd, stdin, env, agent)
 
 
 def denied(result):
@@ -231,8 +254,8 @@ class Repo:
             shutil.copy(WRAPPER, self.path / "scripts" / "run-review-gate.sh")
         self.git("add", "scripts")
 
-    def wrapper(self, *args, stdin=""):
-        return run(["sh", str(self.path / "scripts" / "run-review-gate.sh"), *args], self.path, stdin)
+    def wrapper(self, *args, stdin="", agent=True):
+        return run(["sh", str(self.path / "scripts" / "run-review-gate.sh"), *args], self.path, stdin, agent=agent)
 
 
 def brief():
@@ -267,8 +290,24 @@ class IsolationTest(unittest.TestCase):
 
 
 class GuardTest(unittest.TestCase):
-    def guard(self, tool_input, *options, tool="Bash", cwd="/work"):
-        return gate("guard", *options, stdin=guard_event(tool_input, tool, cwd))
+    def guard(self, tool_input, *options, tool="Bash", cwd="/work", agent=True):
+        return gate("guard", *options, stdin=guard_event(tool_input, tool, cwd), agent=agent)
+
+    def test_refuses_commits_and_pushes_from_a_claude_code_without_the_marker(self):
+        for command in ("git commit -m x", "git push origin main"):
+            with self.subTest(command=command):
+                self.assertTrue(denied(self.guard({"command": command}, agent=False)))
+        self.assertFalse(denied(self.guard({"command": "git status"}, agent=False)))
+
+    def test_refuses_commits_and_pushes_through_an_mcp_tool(self):
+        for tool in ("mcp__git__git_commit", "mcp__git__git_push", "mcp__git__git_create_commit"):
+            with self.subTest(tool=tool):
+                self.assertTrue(denied(self.guard({"message": "x"}, tool=tool)))
+        self.assertTrue(denied(self.guard({"command": "git commit -m x"}, tool="mcp__terminal__run_command")))
+        for tool in ("mcp__memory__memory_read", "mcp__github__list_commits", "mcp__git__git_log"):
+            with self.subTest(tool=tool):
+                self.assertFalse(denied(self.guard({"query": "x"}, tool=tool)))
+        self.assertFalse(denied(self.guard({"command": "cargo test"}, tool="mcp__terminal__run_command")))
 
     def test_refuses_commands_that_skip_or_change_the_hooks(self):
         for command in DENIED:
@@ -602,7 +641,7 @@ class CheckPushTest(unittest.TestCase):
         for commit in ("HEAD~2", "HEAD~1", "HEAD"):
             self.record_change_of(commit)
         run(["pre-commit", "install", "--hook-type", "pre-push"], self.repo.path, env=env)
-        result = run(["git", "push", "origin", "main", "feature"], self.repo.path, env=env)
+        result = run(["git", "push", "origin", "main", "feature"], self.repo.path, env=env, agent=True)
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertIn("unreviewed", result.stdout + result.stderr)
 
@@ -638,6 +677,15 @@ class WrapperTest(unittest.TestCase):
         result = self.repo.wrapper("check-commit")
         self.assertEqual(result.returncode, REFUSED)
         self.assertIn(f"tree {tree}", result.stderr)
+
+    def test_a_person_commits_and_pushes_unchecked(self):
+        self.commit_gate()
+        self.repo.stage("unreviewed.txt", "x\n")
+        for check in ("check-commit", "check-push"):
+            with self.subTest(check=check):
+                self.assertEqual(self.repo.wrapper(check).returncode, REFUSED)
+                self.assertEqual(self.repo.wrapper(check, agent=False).returncode, 0)
+        self.assertEqual(run(hook_command(".", "check-commit"), self.repo.path).returncode, 0)
 
     def test_refuses_when_there_is_no_gate_to_run(self):
         (self.repo.path / "scripts").mkdir()
@@ -678,19 +726,19 @@ class WrapperTest(unittest.TestCase):
         self.commit_gate()
         self.wrapper_in_working_copy("exit 0\n")
         tree = self.repo.staged_tree()
-        result = run(hook_command(".", "check-commit"), self.repo.path)
+        result = run(hook_command(".", "check-commit"), self.repo.path, agent=True)
         self.assertEqual(result.returncode, REFUSED)
         self.assertIn(f"tree {tree}", result.stderr)
 
     def test_the_commit_hook_runs_the_staged_wrapper_before_one_is_committed(self):
         self.repo.copy_gate()
         tree = self.repo.git("write-tree")
-        result = run(hook_command(".", "check-commit"), self.repo.path)
+        result = run(hook_command(".", "check-commit"), self.repo.path, agent=True)
         self.assertEqual(result.returncode, REFUSED)
         self.assertIn(f"tree {tree}", result.stderr)
 
     def test_the_commit_hook_refuses_when_there_is_no_wrapper(self):
-        self.assertNotEqual(run(hook_command(".", "check-commit"), self.repo.path).returncode, 0)
+        self.assertNotEqual(run(hook_command(".", "check-commit"), self.repo.path, agent=True).returncode, 0)
 
     def test_the_settings_guard_hook_survives_a_broken_working_copy_wrapper(self):
         settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
@@ -701,7 +749,9 @@ class WrapperTest(unittest.TestCase):
             self.wrapper_in_working_copy(broken)
             for command, refused in (("ls", False), ("git commit --no-verify", True)):
                 with self.subTest(broken=broken, command=command):
-                    result = run(["sh", "-c", hook], self.repo.folder, guard_event({"command": command}), env)
+                    result = run(
+                        ["sh", "-c", hook], self.repo.folder, guard_event({"command": command}), env, agent=True
+                    )
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(denied(result), refused)
 

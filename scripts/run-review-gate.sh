@@ -27,8 +27,9 @@
 #
 # Before the gate is first committed, the staged copy runs: it is part of the
 # tree under review, so the commit that adds the gate is judged by the copy
-# its reviewer read. With no gate in either, check-commit, check-push and
-# record fail, and the guard refuses only commits and pushes, as below.
+# its reviewer read. With no gate in either, check-commit and check-push (for
+# Claude Code) and record fail, and the guard refuses only commits and pushes,
+# as below.
 #
 # The guard (a Claude Code PreToolUse hook) must not lock a session out when
 # it breaks, nor let an unreviewed commit through. So if the gate cannot run
@@ -43,6 +44,15 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 gate=scripts/review-gate.py
+
+# The commit and push checks are for LLM agents. Claude Code sets
+# CLAUDE_CODE_CHILD_SESSION=1 for the commands its tools and hooks run, so a
+# commit or push it makes is checked, and one a person makes is not.
+case ${1:-} in
+check-commit | check-push)
+    [ "${CLAUDE_CODE_CHILD_SESSION:-}" = 1 ] || exit 0
+    ;;
+esac
 
 # Prints the committed gate, or the staged one before the first commit of it.
 gate_source() {
