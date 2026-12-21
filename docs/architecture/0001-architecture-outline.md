@@ -36,16 +36,17 @@ Words used here:
   package. It has its own name and version and a declared list of the crates
   it depends on, and it can be published by itself.
 - **Module:** a piece that adds something to Dispatch-R: a feature, a hardware
-  connection, an integration, or a shared part that other modules build on. It
-  is made of one or more crates, and is normally built in. The word never
+  connection, an integration, or a shared part that other modules build on. A
+  module is made of one or more crates, and is normally built in. The word never
   means Rust's `mod` here.
 - **Plugin:** a module that is loaded while Dispatch-R runs, instead of being
   built in.
 - **The install's owner:** whoever is in charge of one install of Dispatch-R
   and the layout it runs. The first sign-in made there is theirs, and it
-  holds every permission. It is a role in the program, not ownership of the
-  project. Whatever this record says the install's owner may do or allow, they
-  can pass on to someone else or to a program like any other permission.
+  holds every permission. The install's owner is a role in the program, not
+  ownership of the project. Whatever this record says the install's owner may do
+  or allow, they can pass on to someone else or to a program like any other
+  permission.
 - **Shell:** the part of the program that runs modules. There are two: one in
   the server, one in the browser. What a layout is, a shell leaves to the
   modules. Of layouts, the server shell knows only which files a JMRI folder
@@ -147,10 +148,10 @@ Three standing rules sit behind all of them:
   also be able to say "yes, within limits", as for a guest's throttle with a
   speed cap and a time limit. A later record can add a kind of answer without
   changing how the check works.
-- **A program can do whatever a person with the same permissions can do.**
-  That includes setting Dispatch-R up, installing a plugin, and confirming a
-  decoder write. For permission, the check asks what a requester is
-  permitted, never whether it is a person.
+- **A program can do whatever a person with the same permissions can do,** such
+  as setting Dispatch-R up, installing a plugin, and confirming a decoder write.
+  For permission, the check asks what a requester is permitted, never whether it
+  is a person.
 - **Nobody can give more than they hold.** A requester can never give anyone,
   itself included, a permission it does not have. What someone has passed on
   lasts only as long as they hold it themselves: the tokens and automations a
@@ -163,7 +164,7 @@ Three standing rules sit behind all of them:
   screen can hide a control the person may not use.
 - **There is no second way in.** Only a hardware connection talks to hardware,
   and only to carry out what the permission check has passed. Nothing but the
-  storage service touches the layout's folder. That is what makes "one set of
+  storage service touches the layout's folder. These two limits make "one set of
   permissions for every way of moving a train" true in the code and not just on
   paper. The exception is stopping. A request whose only effect is to stop a
   train or bring its speed to zero is never refused for lack of permission to
@@ -189,8 +190,8 @@ Three standing rules sit behind all of them:
   ordinary [Python](https://www.python.org/), and Python can do whatever the
   computer lets the program do: open the layout's files, open a command
   station's port, start other scripts. Dispatch-R does not fence scripts in.
-  It is meant to be built on, beyond what its authors thought of, and that
-  should be easy. What it asks is that someone has said a script may run
+  People should find it easy to build on Dispatch-R, beyond what its authors
+  thought of. Dispatch-R asks only that someone has said a script may run
   (below), and the office says in plain words what reach a script has.
 - **An observation is never put to the permission check.** If a member starts
   a train from a handheld throttle, and Dispatch-R would not have allowed that
@@ -216,19 +217,19 @@ locomotive. They must never be lost and are safe to send twice.
   can wait for days. So a change to something that already exists also says
   what the sender last saw ("it was on shelf 2"). If the thing has changed
   since, whether by another person or by JMRI, the request is not carried out.
-  It is shown to the person to decide. A late request never quietly puts back
-  what someone else changed. Requests that only add something, such as logging
-  a new bad order, have nothing to collide with and, if the sender is allowed
-  to make them, go through whenever the area they belong to can be written.
-  Where it cannot, the kind of request decides whether it is held or refused
-  (0004, section 12). Issuing or releasing a track warrant is the exception
-  (section 5): it is done at once or refused. It is never queued or held. A held
-  request is answered as held, never as saved, and the sender keeps it queued
-  until it is answered as saved. What they add carries an ID of its own like
-  anything else that is created, an entry in a thing's history included. So a
-  repeat that arrives after the record of request IDs has moved on still finds
-  the entry there under its ID and adds nothing. It is answered as done, and it
-  never overwrites what has been changed since.
+  The person is shown the request and decides what to do. A late request never
+  quietly puts back what someone else changed. Requests that only add something,
+  such as logging a new bad order, have nothing to collide with and, if the
+  sender is allowed to make them, go through whenever the area they belong to
+  can be written. Where it cannot, the kind of request decides whether it is
+  held or refused (0004, section 12). Issuing or releasing a track warrant is
+  the exception (section 5): it is done at once or refused, never queued or
+  held. A held request is answered as held, never as saved, and the sender keeps
+  it queued until it is answered as saved. What they add carries an ID of its
+  own like anything else that is created, an entry in a thing's history
+  included. So a repeat that arrives after the record of request IDs has moved
+  on still finds the entry there under its ID and adds nothing. The repeat is
+  answered as done and never overwrites what has been changed since.
 - **A new label code can collide, so it is treated as a change.** A device
   that creates things while offline may only use item and container codes
   that the layout has set aside for it beforehand, each scheme counted on its
@@ -337,8 +338,8 @@ locomotive. They must never be lost and are safe to send twice.
 power, throwing a switch. It passes the same permission check, and in every
 other way it is the opposite.
 
-- A live-control request is acted on at once or not at all. It is **never
-  queued for later, never retried by the server, never replayed** from a
+- A live-control request is acted on at once or not at all. Such a request is
+  **never queued for later, never retried by the server, never replayed** from a
   phone's queue, and it goes stale within moments.
 - **Anything sent to hardware is live control, whatever it also saves.**
   Writing to a decoder is the case in point. The write is live control. Saving
@@ -378,8 +379,8 @@ other way it is the opposite.
   task.** Leases, the count of emergency stops so far, and the written list of
   what is being driven (section 4) are the shell's. Every movement command
   carries the stop count it was checked under, and a connection refuses one
-  whose count is older than the latest stop. That is how a command checked
-  before a stop is never sent after it, whichever task it came from. The list
+  whose count is older than the latest stop. So a command checked before a stop
+  is never sent after the stop, whichever task the command came from. The list
   is written by the shell before a command is handed to a connection, so that
   disk write never happens in the layout's task. The line also hands route locks
   to another task to be written. The route is not given until the write is done.
@@ -407,7 +408,7 @@ other way it is the opposite.
 | | What it is | Where it lives | Survives a restart? |
 |---|---|---|---|
 | **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
-| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer or container. It is never inside the layout's folder or on a network share that other computers can read | Yes |
+| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer or container. The data folder is never inside the layout's folder or on a network share that other computers can read | Yes |
 | **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory only, apart from the two pieces written down below | No, apart from those two |
 
 - The layout's folder can be copied, checked out to a show laptop, or handed
@@ -436,45 +437,44 @@ other way it is the opposite.
   never restores a speed or turns track power back on from memory of what it
   was doing before.
 - **One scrap of live state is written down: which locomotives Dispatch-R last
-  commanded and has not since brought to a stop.** It is kept in the install's
-  data folder. A locomotive is added, and the list is on disk, before the first
-  command that gives it a speed is sent. It comes off when it is next seen at
-  zero, however it came to stop, or when Dispatch-R can see that a handheld
-  throttle has taken it over, since it is then no longer Dispatch-R's to stop.
-  Speed changes in between do not touch the list. Switching track power on
-  through Dispatch-R counts as driving too, because a command station can start
-  trains again when it powers up: a mark that Dispatch-R switched power on goes
-  on the list before that command is sent. It comes off as soon as Dispatch-R
-  has seen what that power-up set moving: each train that started goes on the
-  list in its own right, and the mark itself is cleared, so that power switched
-  on for a session in which Dispatch-R drives nothing leaves the list empty.
-  The list goes by what a locomotive was last told, not by who holds a lease on
-  it. If the program dies and comes back, as a container does within seconds,
-  and the list is not empty, it makes an emergency stop before doing anything
-  else: every train on the layout, not only the ones on the list (0004, section
-  11). With an empty list it does nothing. Without the list, a crash would leave
-  a train running with nobody holding it and a fresh server that does not know.
-  This only helps if the program comes back. It does not replace a stop that
-  works without Dispatch-R (a button on the command station, a handheld
-  throttle, the power switch), which every layout should have within reach. The
-  stopping is done as each hardware connection comes up, before that
+  commanded and has not since brought to a stop.** The list is kept in the
+  install's data folder. A locomotive is added, and the list is on disk, before
+  the first command that gives it a speed is sent. It comes off when it is next
+  seen at zero, however it came to stop, or when Dispatch-R can see that a
+  handheld throttle has taken it over, since it is then no longer Dispatch-R's
+  to stop. Speed changes in between do not touch the list. Switching track power
+  on through Dispatch-R counts as driving too, because a command station can
+  start trains again when it powers up: a mark that Dispatch-R switched power on
+  goes on the list before that command is sent. It comes off as soon as
+  Dispatch-R has seen what that power-up set moving: each train that started
+  goes on the list in its own right, and the mark itself is cleared, so that
+  power switched on for a session in which Dispatch-R drives nothing leaves the
+  list empty. The list goes by what a locomotive was last told, not by who holds
+  a lease on it. If the program dies and comes back, as a container does within
+  seconds, and the list is not empty, it makes an emergency stop before doing
+  anything else: every train on the layout, not only the ones on the list (0004,
+  section 11). With an empty list it does nothing. Without the list, a crash
+  would leave a train running with nobody holding it and a fresh server that
+  does not know. This only helps if the program comes back. It does not replace
+  a stop that works without Dispatch-R (a button on the command station, a
+  handheld throttle, the power switch), which every layout should have within
+  reach. The stopping is done as each hardware connection comes up, before that
   connection accepts any request. The safety record settles the detail.
 - **A second scrap is written down: the route locks in force,** in the
   install's data folder, so that a restart never releases a route a train has
   been given. A lock is on disk before its route is given. How locks are
   written down is for the safety record.
-- A history entry is saved as part of the change it records, whether that
-  change was requested or observed. It is never written afterwards by
-  something listening to events. Live control is not history. A train's run may
-  be summed up in one entry but is never logged notch by notch. What JMRI
-  changed while Dispatch-R was not running is entered when Dispatch-R catches
-  up, as an observed change with no exact time. History only grows, and the
-  record of request IDs is long and trimmed only by age, so both are kept in
-  pieces by period, and adding to them never rewrites a large file. An
-  observed entry that cannot be written because the folder is read-only is
-  kept in the install's data folder, which can always be written, and moved
-  into the layout when the folder can be. The office shows what is waiting.
-  The details are for the storage record.
+- A history entry is saved as part of the change it records, whether that change
+  was requested or observed. Nothing that listens to events writes an entry
+  afterwards. Live control is not history. A train's run may be summed up in one
+  entry but is never logged notch by notch. What JMRI changed while Dispatch-R
+  was not running is entered when Dispatch-R catches up, as an observed change
+  with no exact time. History only grows, and the record of request IDs is long
+  and trimmed only by age, so both are kept in pieces by period, and adding to
+  them never rewrites a large file. An observed entry that cannot be written
+  because the folder is read-only is kept in the install's data folder, which
+  can always be written, and moved into the layout when the folder can be. The
+  office shows what is waiting. The details are for the storage record.
 
 ## 5. The model in outline
 
@@ -536,7 +536,7 @@ other way it is the opposite.
   recorded. A record published publicly therefore shows that too.
 - **The code on a label is something else.** The short code on a label ("0042")
   is the user's own unique code for an item or a set. The code is kept in that
-  item's or set's record. It is what a person reads, types, and searches by. The
+  item's or set's record. People read and type the code, and search by it. The
   permanent ID works behind the scenes and is never something a person has to
   see. How label codes are given out, and what a label shows, is set out in
   [0003](0003-label-codes-layouts-and-licenses.md). (How JMRI treats the
@@ -546,9 +546,9 @@ other way it is the opposite.
   hyphen of its own is cut at that hyphen if a number follows it, and printed
   whole, code included, if anything else does.) How a code is carried in JMRI's
   fields is a setting of the layout, not built in.
-- **It is not JMRI's identifier either.** JMRI names a car by its road and
-  number, which change when a car is renumbered. Dispatch-R keeps, in its
-  extras, which of its IDs goes with which JMRI entry, and matches them up
+- **The permanent ID is not JMRI's identifier either.** JMRI names a car by its
+  road and number, which change when a car is renumbered. Dispatch-R keeps, in
+  its extras, which of its IDs goes with which JMRI entry, and matches them up
   again each time it loads.
 - **An entry deleted in JMRI and made again under the same road and number
   looks like the same thing,** and keeps its ID and history. Dispatch-R
@@ -613,7 +613,7 @@ other way it is the opposite.
   as it is, and waits in intake, the shop stage for things received and not yet
   categorized, until someone places it.
 - **Shop state.** A bad order with its reason and history, and a work stage.
-  It is a separate fact from the place.
+  Shop state is a separate fact from the place.
 - **People.** Owners of equipment, club members, crew. Names only; no
   credentials.
 - **The layout's devices.** Switches, signals, lights, and sensors, each with
@@ -643,8 +643,8 @@ build on (section 6). None of them is in the core.
 Each layer works without the ones after it, and they refer to each other only
 by ID.
 
-1. **What you own and where it sits** (equipment, places, shop state). Needs
-   no layout at all. This is the inventory.
+1. **What you own and where it sits** (equipment, places, shop state). Needs no
+   layout at all. This layer is the inventory.
 2. **The layout's devices** (accessories, signals, sensors). Needs no track
    diagram; what a signal protects may point into layer 3 where it exists.
 3. **The track** (how it joins up, blocks, occupancy).
@@ -860,7 +860,7 @@ How a module's data is saved and what it may touch:
 - Anyone can write a module as a crate of their own, publish it, and build a
   Dispatch-R that includes it.
 - **Anything specific to one manufacturer lives in crates of its own:** its
-  protocol crate and connection module. That covers
+  protocol crate and connection module. The rule covers
   [Digitrax](https://www.digitrax.com/)'s LocoNet, and would cover
   [NCE](https://www.ncedcc.com/) or anyone else. Nothing depends on them
   except their one line in the program's list. If a manufacturer ever
@@ -885,13 +885,12 @@ How a module's data is saved and what it may touch:
 - A module and a plugin are the same idea under the same contract, arriving
   two ways. Plugins are an opt-in the install's owner switches on.
 
-**The exact contract is not designed here.** It is written down as its own
-record once inventory and the first connection to real hardware both exist,
-and it is drawn from those two. No module is started before then beyond
-inventory with the shared modules it needs, the people module that sign-in
-needs, and what it takes to run the first train: the roster, a throttle with
-track power, the simulator, and that first real connection. Until then the
-rules above are the contract.
+**The exact contract is not designed here.** The contract gets a record of its
+own once inventory and the first connection to real hardware both exist, and is
+drawn from those two. No module is started before then beyond inventory with the
+shared modules it needs, the people module that sign-in needs, and what it takes
+to run the first train: the roster, a throttle with track power, the simulator,
+and that first real connection. Until then the rules above are the contract.
 
 ### The stand-alone crates
 
@@ -909,8 +908,9 @@ rules above are the contract.
   standard live with the standard: a DCC address belongs in the NMRA basics
   crate.
 - Protocol crates do no I/O. They turn bytes into messages and messages into
-  bytes; the server supplies the socket or serial port. That keeps them usable
-  in any Rust program and testable from captured messages.
+  bytes; the server supplies the socket or serial port. With no I/O of their
+  own, protocol crates stay usable in any Rust program and testable from
+  captured messages.
 - **A stand-alone crate is pulled in only where it is needed.** The JMRI files
   crate is used by the server shell's storage service and by the modules whose
   data lives in JMRI's files. Each crate that speaks a command station's or a
@@ -940,9 +940,9 @@ rules above are the contract.
 - Reach is not permission. What a program may actually do is set by its token
   (0004, section 9), and the safety rules in 0004, section 11 apply to it as to
   everyone.
-- It is JSON over ordinary HTTP, with a WebSocket for the event stream. JSON
-  because Node-RED, Python, and Home Assistant all speak it and a person can
-  read it when something goes wrong.
+- The interface is JSON over ordinary HTTP, with a WebSocket for the event
+  stream. JSON because Node-RED, Python, and Home Assistant all speak it and a
+  person can read it when something goes wrong.
 - Its types are written once in Rust and shared with the web page, so the two
   cannot drift apart.
 - **The web page does not use its framework's own server-call shortcuts.**
@@ -950,8 +950,8 @@ rules above are the contract.
   framework, and would make a later change of framework expensive.
 - From the first release that runs a train, the interface is offered to other
   programs with API tokens and a version number. Before that only Dispatch-R's
-  own web page uses it. It is marked experimental until the module-contract
-  record is written.
+  own web page uses it. The interface is marked experimental until the
+  module-contract record is written.
 
 ## 8. The screens
 
@@ -997,7 +997,7 @@ rules above are the contract.
 - **No word a person reads is written into the code.** Every piece of text has
   a key, and the words live in plain files that a translator can edit without
   knowing Rust.
-- This covers everything: screens, printed paperwork, notifications, error
+- The rule covers everything: screens, printed paperwork, notifications, error
   messages, and the names Dispatch-R gives things in Home Assistant. Printed
   paperwork includes manifests and switch lists.
 - A sentence is stored whole, with marked gaps for the parts that vary. Text
