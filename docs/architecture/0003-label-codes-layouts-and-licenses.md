@@ -26,7 +26,7 @@
    formats and shipped under the project's license, with credit to JMRI.**
 
 The project's owner has decided each point, and the requirements record them
-(INV-6, INV-8, INV-10, INV-14, INV-23, INV-25 and INV-36; UI-15, UI-21, INV-22
+(INV-6, INV-8, INV-10, INV-14, INV-23, INV-25, and INV-36; UI-15, UI-21, INV-22,
 and INV-42; HW-8; JMRI-6 and section 17).
 
 ## 1. Label codes

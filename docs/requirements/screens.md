@@ -193,22 +193,21 @@ way.
   high contrast, and the checks run each look in each. At least one look
   always stays switched on.
 - **UI-22.** Every screen, in both looks, meets the [Web Content Accessibility
-  Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (WCAG) 2.2
-  at level AA: it works with a screen reader, a keyboard alone, assistive
-  devices such as controllers, enlarged text, and reduced motion. Its
-  text has enough contrast. The Realistic look is held to the same bar
-  as the Friendly one. An automated screen check enforces as much of this as
-  a program can judge, on every change. Every look also has a high-contrast
-  setting, chosen in the person's menu or followed from the device, and works
-  with the device's forced colors. Nothing depends on telling colors apart:
+  Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (WCAG) 2.2 at
+  level AA: it works with a screen reader, a keyboard alone, assistive devices
+  such as controllers, enlarged text, and reduced motion. Its text has enough
+  contrast. The Realistic look is held to the same bar as the Friendly one. An
+  automated screen check enforces as much of this as a program can judge, on
+  every change. Every look also has a high-contrast setting and works with the
+  device's forced colors. The high-contrast setting is chosen in the person's
+  menu or followed from the device. Nothing depends on telling colors apart:
   signal aspects, track occupancy, and status lamps also differ by word, letter,
   shape, or position, and the checks run every screen through simulated
   red-green and blue-yellow color blindness. An animation always plays to its
-  end before the thing it animates goes away, as a bad-order tag stays until
-  its stub has torn off, while a newer state takes over an animation still
-  running, so only the latest is drawn; with reduced motion there is no
-  animation to wait for. An animation never holds back a command or a
-  stop, only what is drawn.
+  end before the thing it animates goes away, as a bad-order tag stays until its
+  stub has torn off, while a newer state takes over an animation still running,
+  so only the latest is drawn; with reduced motion there is no animation to wait
+  for. An animation never holds back a command or a stop, only what is drawn.
 - **UI-23.** Anything that can be filtered offers only choices that match
   something in the records, and each filter narrows the others. When the
   choices narrow to one record, that record is shown. Entering a new record
@@ -226,29 +225,30 @@ way.
   separate locomotives, not a consist that runs together. Any of them can be
   released once it has stopped.
 - **UI-26.** A throttle takes a locomotive by searching the roster (road,
-  number, or name), from the person's recent and own locomotives, or by typing
-  any address. A typed address need not be on the roster (HW-11 still applies).
-  Each locomotive offered shows its picture, model, address, and state: free, on
-  this throttle, in the shop (with its bad order or work stage), or held on
-  another throttle. One in the shop can still be taken, to test it. One held on
-  another of Dispatch-R's throttles (a throttle page or a throttle app) can be
-  taken over by the dispatcher or stolen from that throttle, and whoever held it
-  is told; the locomotive keeps the speed and direction it had and answers the
-  new throttle from then on, and nothing else on the old throttle changes. One
-  held on a handheld throttle of the command station stays with it. One a
-  program holds is shown as such and cannot be taken; the automation is stopped
-  first by someone allowed to. A throttle can also be handed to someone else
-  with its locomotives. It goes only to someone whose permissions let them drive
-  those locomotives (a guest's throttle takes only what ACC-10 allows), and only
-  once they accept it on a screen or throttle they have open; until then it
-  stays with the giver. The locomotives keep their speed and direction within
-  the new holder's limits, so one above a speed cap slows to it, and both people
-  are told. Where a layout has several command stations, each locomotive is
-  driven through exactly one, which the computer's connection settings give or
-  the person picks; a command is never sent to every station. These states
-  belong to the locomotive's address on its command station, not to the roster
-  entry or typed address that reached it. A locomotive in a consist is shown as
-  part of it and is taken only with its whole consist.
+  number, or name), from the person's recent locomotives, from their own
+  locomotives, or by typing any address. A typed address need not be on the
+  roster (HW-11 still applies). Each locomotive offered shows its picture,
+  model, address, and state: free, on this throttle, in the shop (with its bad
+  order or work stage), or held on another throttle. One in the shop can still
+  be taken, to test it. One held on another of Dispatch-R's throttles (a
+  throttle page or a throttle app) can be taken over by the dispatcher or stolen
+  from that throttle, and whoever held it is told; the locomotive keeps the
+  speed and direction it had and answers the new throttle from then on, and
+  nothing else on the old throttle changes. One held on a handheld throttle of
+  the command station stays with it. One a program holds is shown as such and
+  cannot be taken; the automation is stopped first by someone allowed to. A
+  throttle can also be handed to someone else with its locomotives. It goes only
+  to someone whose permissions let them drive those locomotives (a guest's
+  throttle takes only what ACC-10 allows), and only once they accept it on a
+  screen or throttle they have open; until then it stays with the giver. The
+  locomotives keep their speed and direction within the new holder's limits, so
+  one above a speed cap slows to it, and both people are told. Where a layout
+  has several command stations, each locomotive is driven through exactly one,
+  which the computer's connection settings give or the person picks; a command
+  is never sent to every station. These states belong to the locomotive's
+  address on its command station, not to the roster entry or typed address that
+  reached it. A locomotive in a consist is shown as part of it and is taken only
+  with its whole consist.
 - **UI-27.** The layout can be split among any number of dispatchers, each
   with an area of any size, from most of the railroad down to one spot such
   as a yard or a junction. One person can hold several areas side by side

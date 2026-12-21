@@ -77,7 +77,7 @@ on its own from the repository root:
   `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_QUALITY.md`, this file, or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.
 - Source lint: `npm ci --prefix tools/screen-check/lint` once; the screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
-- The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli) and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up; Alfa runs `node` from the path).
+- The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli), and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up; Alfa runs `node` from the path).
 - Change size: `sh scripts/check-change-size.sh` fails when what is staged
   is over 400 changed lines, tests included (lock files are not counted);
   `sh scripts/check-change-size.sh origin/main` measures a branch the way
@@ -142,8 +142,7 @@ on its own from the repository root:
   ordinary command must go through and an unreviewed commit must be refused.
   A change sent in from outside is reviewed
   as a pull request instead, by the owner (`CONTRIBUTING.md`, "How a change gets in", step 4). Branch
-  protection, [Gerrit](https://www.gerritcodereview.com/)'s review labels and
-  [git-appraise](https://github.com/google/git-appraise) all record reviews on
+  protection, [Gerrit](https://www.gerritcodereview.com/)'s review labels, and [git-appraise](https://github.com/google/git-appraise) all record reviews on
   a server or in git notes, after a change is committed; none of them can stop
   an agent from committing an unreviewed tree on its own machine, which is
   the one thing the gate is for.

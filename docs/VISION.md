@@ -70,10 +70,10 @@ when the direction changes, they change with it.
 6. **Works offline and owns its data.** At home or at a show, Dispatch-R needs
    no cloud account and no internet, and every online feature is an opt-in
    extra.
-7. **Safe by default.** Safety comes first, both on the railroad and - if the
-   program is hosted - on the server. There is an emergency stop on every screen
-   that can move a train, and one set of permissions covers every way of moving
-   a train through Dispatch-R, so that nothing moves a train without having been
+7. **Safe by default.** Safety comes first on the railroad, and on the server
+   too if the program is hosted. There is an emergency stop on every screen that
+   can move a train, and one set of permissions covers every way of moving a
+   train through Dispatch-R, so that nothing moves a train without having been
    given the permission to.
 8. **Hardware plugs in.** [DCC-EX](https://dcc-ex.com/) and
    [Digitrax](https://www.digitrax.com/)
@@ -89,15 +89,15 @@ when the direction changes, they change with it.
    file-format pieces are stand-alone [Rust](https://www.rust-lang.org/)
    crates the hobby can reuse. Other people can add their own modules, either
    built in or loaded as plugins.
-10. **Lean on what already exists.** Where something already built does a job
-   better than we would, and has a workable interface, Dispatch-R connects to
-   it and does not rebuild it: [Node-RED](https://nodered.org/) for visual
-   automation, a photo library for photos,
-   [Home Assistant](https://www.home-assistant.io/) for the smart home. The
-   same goes for code: a published Rust crate that does most of a job is used,
-   not rewritten. Note that dependencies must be audited for safety and security,
-   and if an unpatched CVE is found in a dependency it must be mitigated ASAP,
-   even if it means we roll our own version (temporarily or permanently).
+10. **Lean on what already exists.** Dispatch-R connects to anything already
+    built that does a job better than we would and has a workable interface.
+    Dispatch-R does not rebuild such things: [Node-RED](https://nodered.org/)
+    for visual automation, a photo library for photos, [Home
+    Assistant](https://www.home-assistant.io/) for the smart home. The same goes
+    for code: a published Rust crate that does most of a job is used, not
+    rewritten. Note that dependencies must be audited for safety and security,
+    and if an unpatched CVE is found in a dependency it must be mitigated ASAP,
+    even if it means we roll our own version (temporarily or permanently).
 11. **Work with JMRI.** Dispatch-R writes a JMRI folder the way JMRI will read
     it best, so the two can share a layout's folder.
 12. **Every word can be translated.** Language and regional railroad practice
@@ -273,11 +273,11 @@ earlier if wanted.
   measurement.
 - Dispatch-R is a **polite guest on LocoNet.** It shows trains run from
   handheld throttles and does not take a locomotive away from one.
-- **Each manufacturer's system is a separate piece.** LocoNet support is
-  written independently, from Digitrax's published Personal Edition and other
-  public descriptions; it is published under the project's license, as other
-  open-source LocoNet projects are, and the license question has been put to
-  Digitrax. The rest of Dispatch-R builds and runs without it. The same goes
+- **Each manufacturer's system is a separate piece.** LocoNet support is written
+  independently. The code is based on Digitrax's published Personal Edition and
+  other public descriptions. It is published under the project's license, as
+  other open-source LocoNet projects are, and the license question has been put
+  to Digitrax. The rest of Dispatch-R builds and runs without it. The same goes
   for any other manufacturer's protocol. If one ever had to be withdrawn, the
   rest would be untouched.
 - Other command stations follow as people ask for them.
@@ -353,10 +353,10 @@ earlier if wanted.
   only.
 - Everything essential works over plain Wi-Fi with no internet and no
   certificates, because that is what a show is like.
-- If you want to reach your layout over the internet, you can put it behind
-  your own HTTPS address. Apart from a short, stated list (the sign-in
-  page itself, for one), every address asks for sign-in or an invite, and
-  nobody needs an account anywhere else.
+- If you want to reach your layout over the internet, you can put it behind your
+  own HTTPS address. Every address asks for sign-in or an invite, apart from a
+  short, stated list (the sign-in page itself, for one), and nobody needs an
+  account anywhere else.
 
 ## Clubs and shows
 
