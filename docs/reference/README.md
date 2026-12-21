@@ -6,8 +6,8 @@ these descriptions, with JMRI's source closed. The rule, and how to write one,
 is in [CONTRIBUTING.md](../../CONTRIBUTING.md) under
 "JMRI: match it, never copy it".
 
-A description says what the program does, not how its classes are arranged. It
-is reviewed like any other change.
+A description says what the program does, not how its classes are arranged. Each
+description is reviewed like any other change.
 
 To consult JMRI for a description, clone it somewhere outside this repository:
 

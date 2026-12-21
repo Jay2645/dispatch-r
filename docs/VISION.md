@@ -137,9 +137,9 @@ later.
 
 | Job | What you do there | The Realistic look |
 |---|---|---|
-| **The cab** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is a handheld throttle like the ones railroaders already use. It is a throttle, not a 3D train simulator. |
+| **The cab** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is a handheld throttle like the ones railroaders already use. The cab is a throttle, not a 3D train simulator. |
 | **Conductor** | Work the train: its paperwork, its switch list, reporting in | A conductor's switch list on a clipboard, and reports called in to the dispatcher |
-| **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. It is the model case for the realistic screens. A dispatcher can also hand someone a local panel for one place, as an interlocking tower would have. |
+| **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. The dispatcher's desk is the model case for the realistic screens. A dispatcher can also hand someone a local panel for one place, as an interlocking tower would have. |
 | **Yardmaster** | Sort cars and make up trains | Yard lists and track boards |
 | **Superintendent** | Plan operations: routes, trains, timetables, schedules, and the trains that run themselves | The superintendent's timetables and bulletins |
 | **Engineering** | Build and maintain the layout: the track diagram, signals, switches, sensors, and the layout's own automations | A drafting table of blueprints |
@@ -227,11 +227,11 @@ if wanted.
   add your own aliases. Every list uses this one search.
 - **Away from home,** your phone can still log a new purchase and mark
   something as bad-ordered, placed on the layout, or moved. The phone hands
-  all of that to Dispatch-R once the two are back in touch. This needs the
-  page saved to the phone beforehand, which in turn needs your layout to have
-  an HTTPS address. A read-only copy of your collection and wish list is saved
-  with the page, so "do I already own this?" works with no connection, and it
-  is refreshed whenever the phone is back in touch.
+  all of that to Dispatch-R once the two are back in touch. The page has to be
+  saved to the phone beforehand, which in turn needs your layout to have an
+  HTTPS address. A read-only copy of your collection and wish list is saved with
+  the page, so "do I already own this?" works with no connection, and it is
+  refreshed whenever the phone is back in touch.
 
 ## Living with JMRI
 
@@ -276,11 +276,11 @@ if wanted.
   handheld throttles and does not take a locomotive away from one.
 - **Each manufacturer's system is a separate piece.** LocoNet support is written
   independently. The code is based on Digitrax's published Personal Edition and
-  other public descriptions. It is published under the project's license, as
-  other open-source LocoNet projects are, and the license question has been put
-  to Digitrax. The rest of Dispatch-R builds and runs without it, and without
-  any other manufacturer's protocol. If one ever had to be withdrawn, the rest
-  would be untouched.
+  other public descriptions. The code is published under the project's license,
+  as other open-source LocoNet projects are, and the license question has been
+  put to Digitrax. The rest of Dispatch-R builds and runs without it, and
+  without any other manufacturer's protocol. If one ever had to be withdrawn,
+  the rest would be untouched.
 - Other command stations follow as people ask for them.
 - **Every connection can be watched.** For troubleshooting, the messages on
   each connection can be shown in plain words, with their raw bytes, and
@@ -288,9 +288,9 @@ if wanted.
 
 ## Safety
 
-- This is a project that is potentially exposed to the open internet. It uses
-  secure practices to ensure that the hosted server is safe from attackers
-  (where possible), and adopts best practices to keep devices and data safe.
+- Dispatch-R is potentially exposed to the open internet. It uses secure
+  practices to ensure that the hosted server is safe from attackers (where
+  possible), and adopts best practices to keep devices and data safe.
 - Emergency stop is on every screen that can move a train through Dispatch-R,
   such as a throttle, the dispatcher's desk, a local panel, speed matching, or
   sending an automated train: one button that sets the speed of every train to
@@ -327,7 +327,7 @@ if wanted.
   it is one person's whose controller dropped off or that track power went off
   under. Not every part of a layout
   can be seen, and a train stopped out of sight is there for one that kept
-  running to hit. This covers a program losing its hold on a train it was
+  running to hit. The rule covers a program losing its hold on a train it was
   driving, a module that is driving trains being switched off, Dispatch-R
   being told from outside to stop or restart while it is driving trains (by
   the operating system, a container, or a person), and Dispatch-R coming back
@@ -411,8 +411,8 @@ as at a show.
 - **Scripts are Python.** The aim, if a check of the licensing allows it, is a
   scripting interface that follows the calls JMRI scripts commonly use, so
   that simple JMRI scripts can be converted. Ones that build Java windows
-  cannot. That does not stop someone in the future from building a plugin that
-  enables such support!
+  cannot. Someone could still build a plugin in the future that enables such
+  support!
 
 ## An AI assistant, if you bring one
 

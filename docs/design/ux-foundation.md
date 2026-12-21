@@ -131,16 +131,16 @@ other look shows it and lets the person send it or discard it ([record
 Before a screen is finished, its information, functions, and the changes it
 allows are listed side by side for both looks and the two lists match.
 
-- **Realistic** presents a real railroad. It is modeled on what the real
-  job uses, in the railroad's region: a dispatcher's desk, a yard check
-  sheet, a bad-order card, a switch list, a locomotive's control stand. It
-  is drawn as those objects look: card stock and ledger paper, a clipboard,
-  a tag on a string, and a painted panel with levers and lamps. Apart from the
-  frame and the help (section 2), every element on a Realistic screen stands
-  for something that exists in real life, and its designer can say what: a
-  location picker is the tabbed yard check sheets on a clipboard, not a row
-  of invented buttons. It uses the job's own words.
-- **Friendly** presents a model railroad. It is plain: lists, clear
+- **Realistic** presents a real railroad. The look is modeled on what the real
+  job uses, in the railroad's region: a dispatcher's desk, a yard check sheet, a
+  bad-order card, a switch list, a locomotive's control stand. Realistic screens
+  are drawn as those objects look: card stock and ledger paper, a clipboard, a
+  tag on a string, and a painted panel with levers and lamps. Apart from the
+  frame and the help (section 2), every element on a Realistic screen stands for
+  something that exists in real life, and its designer can say what: a location
+  picker is the tabbed yard check sheets on a clipboard, not a row of invented
+  buttons. It uses the job's own words.
+- **Friendly** presents a model railroad. The look is plain: lists, clear
   buttons, everyday words, nothing to learn first.
 - **The look is each person's own setting,** in their menu. It follows them
   to any device they sign in on and stays as chosen when they change job.
@@ -181,7 +181,7 @@ Two separate settings (record 0001, "Translation, from the first screen";
 
 ## 5. The emergency stop
 
-- It is on every screen from which a train can be set moving: throttles,
+- The stop is on every screen from which a train can be set moving: throttles,
   the dispatcher's screens, local panels, speed matching, running on the
   main, and sending an automated train (`HW-10`).
 - **On a screen without the full bar,** a compact red stop key sits beside
@@ -204,7 +204,7 @@ Two separate settings (record 0001, "Translation, from the first screen";
   edge, the stop sits directly above that bar, so the navigation stays at the
   edge where it is on every other screen. It never covers another control: the
   page leaves room for it.
-- It is never disabled and never asks "are you sure?".
+- The stop is never disabled and never asks "are you sure?".
 - **Clearing it** is offered and accepted only for people and programs with
   the permission to clear it (`HW-10`); a guest's throttle shows the stop but
   no way to clear it.

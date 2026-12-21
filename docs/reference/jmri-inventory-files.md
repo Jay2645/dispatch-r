@@ -2,8 +2,8 @@
 
 What a [JMRI](https://www.jmri.org/) layout folder keeps about the collection,
 in the files Dispatch-R reads for its inventory: the locations, the cars, the
-Operations list of locomotives, and the roster. It is drawn from real layout
-folders written by JMRI 5.x and from JMRI's help pages on
+Operations list of locomotives, and the roster. This description is drawn from
+real layout folders written by JMRI 5.x and from JMRI's help pages on
 [Operations](https://www.jmri.org/help/en/package/jmri/jmrit/operations/Operations.shtml)
 and the
 [roster](https://www.jmri.org/help/en/html/apps/DecoderPro/Roster.shtml). It
