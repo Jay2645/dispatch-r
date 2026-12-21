@@ -1,4 +1,4 @@
-// Facts about the page, read for checks that compare views, looks and modules.
+// Facts about the page, read for checks that compare views, looks, and modules.
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
@@ -49,7 +49,7 @@
     for (const e of document.querySelectorAll('[data-value]')) {
       if (!this.visible(e)) continue;
       const c = getComputedStyle(e);
-      // Family, weight, colors and border style tell one kind of value from another; its size and
+      // Family, weight, colors, and border style tell one kind of value from another; its size and
       // spacing may change with where it is drawn.
       const sig = [c.fontFamily, c.fontWeight, c.color, c.backgroundColor, c.borderTopStyle, c.borderTopColor].join(
         ' | ',

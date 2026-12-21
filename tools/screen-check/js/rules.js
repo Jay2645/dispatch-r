@@ -23,7 +23,7 @@
   ],
 
   // Elements whose text is an option or picker label: no parentheses in them.
-  // Menus, listboxes, sheets and dialogs: what opens over the page.
+  // Menus, listboxes, sheets, and dialogs: what opens over the page.
   POPUP: '.menu, [role=menu], [role=listbox], [role=dialog]',
   // Widths from here up are desktop; the pinned emergency stop strip may be this tall at most.
   WIDE: 1000,
@@ -59,7 +59,7 @@
   PICTURE_TEXT_MAX: 40, // a box with a background picture and more words than this is a card, not a picture frame
   INDICATOR_MAX: 64, // a thing this small or smaller replaying an animation is a state indicator, not a rebuilt view
   REPLAY_VIEW_SHARE: 0.5, // replayed animations over this share of the window count as the whole view
-  // Where parentheses are not allowed in text: option and picker labels, list rows and cards.
+  // Where parentheses are not allowed in text: option and picker labels, list rows, and cards.
   ROW_SELECTOR: 'li, tr, [data-card], [role=listitem], [role=row]',
   OPTION_SELECTOR:
     'option, [role=option], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=radio], [role=tab]',

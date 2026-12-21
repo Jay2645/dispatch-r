@@ -74,7 +74,7 @@ def build_parser(description):
         help="compare screenshots and accessibility trees against a folder saved with --baseline; differing views are reported and, with --sheet, shown",
     )
     ap.add_argument(
-        "--deep-widths", default="320,1280", help="sizes where every control is clicked, hovered and tabbed to (slow)"
+        "--deep-widths", default="320,1280", help="sizes where every control is clicked, hovered, and tabbed to (slow)"
     )
     ap.add_argument(
         "--contract",
@@ -134,7 +134,7 @@ def split_list(text):
 
 
 def sweep_page(run, pool, index, plan):
-    """Sweeps every view at every size, theme and look, in the pool. Returns (views found, control data)."""
+    """Sweeps every view at every size, theme, and look, in the pool. Returns (views found, control data)."""
     name = plan.targets[index].name
     items = [
         ("sweep", index, (Place(name, size, theme, look), size in plan.deep_sizes and theme == "light"))
@@ -230,7 +230,7 @@ def main(description):
 
 
 class Plan(NamedTuple):
-    """What to check: the pages, and the sizes, themes and looks to check them at."""
+    """What to check: the pages, and the sizes, themes, and looks to check them at."""
 
     targets: list
     files: dict

@@ -20,7 +20,7 @@ class Pages(NamedTuple):
 
 def read_pages(args, server):
     """The pages to check, served by `server`. None if a file is missing, or a web address is given without
-    --simulated: the tool clicks, toggles and double-taps every control, which on a server connected to a
+    --simulated: the tool clicks, toggles, and double-taps every control, which on a server connected to a
     command station would drive real trains."""
     targets, wrapped, files = [], set(), {}
     for arg in args.pages:

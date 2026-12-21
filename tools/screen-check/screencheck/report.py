@@ -11,7 +11,7 @@ from .sizes import sort_key
 
 @dataclass(frozen=True)
 class Place:
-    """Where a check ran: a page at a size, theme and look, on one view."""
+    """Where a check ran: a page at a size, theme, and look, on one view."""
 
     page: str
     size: str
@@ -90,7 +90,7 @@ class Report:
             self.add(place, check, msg)
 
     def problems_for(self, place):
-        """The (check, text) pairs found at one page, size, theme, look and view."""
+        """The (check, text) pairs found at one page, size, theme, look, and view."""
         wanted = (place.page, place.theme, place.look, place.label())
         return [(c, m) for (*where, c, m), sizes in self.rows.items() if tuple(where) == wanted and place.size in sizes]
 

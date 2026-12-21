@@ -1,4 +1,4 @@
-// Keyboard focus, hover contrast, forced-colors boundaries and motion.
+// Keyboard focus, hover contrast, forced-colors boundaries, and motion.
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({

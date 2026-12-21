@@ -16,7 +16,7 @@ def swipe(page, client, x, y, dx, dy):
     """A touch drag from (x, y) by (dx, dy) sent through the browser's input pipeline (negative moves the content up or left).
 
     Input.synthesizeScrollGesture was tried first; in headless Chromium its touch gesture fires a touch start
-    and end but never scrolls anything, so the drag is sent as touch start, a series of moves and touch end.
+    and end but never scrolls anything, so the drag is sent as touch start, a series of moves, and touch end.
     """
     client.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
     for step in range(1, SWIPE_STEPS + 1):

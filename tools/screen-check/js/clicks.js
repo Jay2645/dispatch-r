@@ -30,7 +30,8 @@
     ];
   },
 
-  // A short fingerprint of the screen state: address, the controls and headings showing, and which are chosen.
+  // A short fingerprint of the screen state: the address, which controls and headings are showing, and
+  // which of them are chosen.
   // Two clicks that lead to the same state have the same fingerprint, so it is checked once.
   signature() {
     const ids = [...document.querySelectorAll('[data-control]')]
@@ -85,7 +86,7 @@
     };
   },
 
-  // True for a control that is already chosen (pressed, selected, checked or current): clicking it
+  // True for a control that is already chosen (pressed, selected, checked, or current): clicking it
   // correctly changes nothing.
   isChosen(e) {
     const on = (a) => e.getAttribute(a) === 'true';
@@ -135,10 +136,10 @@
     window.__scMark = document.timeline.currentTime;
   },
 
-  // [replayed-animation]: after an interaction that did not change the view, animations and transitions
-  // that started on something other than the clicked control (and its own parts and small state
-  // indicator) mean the view was rebuilt or restyled around it: flagged when one holds the control or
-  // together they cover most of the window.
+  // [replayed-animation]: an interaction that did not change the view is followed by animations and
+  // transitions that started on something other than the clicked control (and its own parts and small
+  // state indicator). Such animations mean the view was rebuilt or restyled around the control. The check
+  // flags these animations when one holds the control or when together they cover most of the window.
   replayedAnimationProblems(control) {
     const ctl = this.showing('[data-control="' + control + '"]')[0];
     if (!ctl) return [];
@@ -262,7 +263,7 @@
     return out;
   },
 
-  // The element a data-opens value names, by id or as a CSS selector: {element} or {error}.
+  // The element a data-opens value names by id or as a CSS selector: {element} or {error}.
   opensTarget(ref) {
     const byId = document.getElementById(ref);
     if (byId) return { element: byId };

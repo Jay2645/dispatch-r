@@ -1,5 +1,5 @@
 """Layout checks again with Roboto, the font an Android phone shows for the system font, at the
-normal text size, at 130% (a phone's larger text setting) and at 200% (the largest it offers).
+normal text size, at 130% (a phone's larger text setting), and at 200% (the largest it offers).
 
 A desktop browser draws system-ui with another font, and a phone owner may have made the text bigger, so
 a word that fits here can split on a phone.
@@ -96,7 +96,7 @@ def collect_causes(run, ctx, target, setup, views):
 
 
 def check_phone_font(run, target, views, look):
-    """[phone-font]: cut off, overlapping, past the edge or broken words that appear with Roboto."""
+    """[phone-font]: cut off, overlapping, past the edge, or broken words that appear with Roboto."""
     try:
         font = roboto_file().read_bytes()
     except OSError as error:  # no network, or a file that does not match its hash

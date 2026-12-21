@@ -2,7 +2,7 @@
 
 Lighthouse (pinned in lint/package.json) loads the served page once, on an emulated phone, in Playwright's
 own Chromium, and runs only the audits in AUDITS. Its views are #addresses of one document, so the start
-view stands for all of them. Lighthouse 13 no longer has the font-size, tap-targets or passive event
+view stands for all of them. Lighthouse 13 no longer has the font-size, tap-targets, or passive event
 listener audits, so `min-text` and `touch-target` stay ours. Its accessibility audits are axe, which runs
 already.
 """
@@ -77,7 +77,7 @@ def run_lighthouse(url, chromium):
 
 
 def item_label(item):
-    """What one item of an audit's details points at: an element, a script or a picture."""
+    """What one item of an audit's details points at: an element, a script, or a picture."""
     node = item.get("node") or {}
     return node.get("selector") or node.get("snippet") or item.get("url") or item.get("source", {}).get("url", "")
 

@@ -1,6 +1,6 @@
 """[aria-snapshot]: each view's accessibility tree, saved with --baseline and matched with --compare.
 
-The tree (roles, names, states and link targets, as a screen reader gets them) is Playwright's ARIA
+The tree (roles, names, states, and link targets, as a screen reader gets them) is Playwright's ARIA
 snapshot, and the match is Playwright's own `to_match_aria_snapshot`. A baseline file is the snapshot with
 `/children: deep-equal` on top, so an added element counts as a change as well as a missing one. It is plain
 YAML and may be edited by hand: a name that changes by itself (a clock) can be written as a /regex/.

@@ -80,7 +80,7 @@ def check_tap(ctx, target, place, report, kind_selector_budget):
 
 
 def check_speed(run, target, views, look):
-    """[slow]: every view settles, scrolls and answers taps within budget, on a slow phone."""
+    """[slow]: every view settles, scrolls, and answers taps within budget, on a slow phone."""
     with run.browsing("412", "light", look) as ctx:
         for view in sorted(views):
             place = Place(target.name, "412", "light", look, view)

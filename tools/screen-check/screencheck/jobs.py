@@ -1,7 +1,7 @@
 """The work, cut into items that run in one process or in several.
 
 An item is a tuple whose first part says what it is: (kind, page index, payload): ("looks", index, None), ("sweep",
-index, (place, full)), ("steps", index, (look, views, size, step)) or ("reading", index, (look, views, size)). Each
+index, (place, full)), ("steps", index, (look, views, size, step)), or ("reading", index, (look, views, size)). Each
 worker process has its own browser and page server, and runs one item at a
 time with a fresh Run, so items cannot disturb each other. The result of an
 item is a plain dictionary that the main process merges into its own Run.
@@ -27,7 +27,7 @@ from .sweep import Sweep
 
 RECYCLE_AFTER = 25  # items a browser handles before it is replaced by a fresh one
 ATTEMPTS = 2  # an item is tried again once if the browser closes or times out under it
-_worker = {}  # this process's browser, pages and options, set up by start_worker
+_worker = {}  # this process's browser, pages, and options, set up by start_worker
 
 
 def start_worker(args):
@@ -75,7 +75,7 @@ def new_run():
 
 
 def find_looks(run, target):
-    """The looks to check: --looks, else the page's data-looks, else real and friendly."""
+    """The looks come from --looks, else from the page's data-looks. Without either, they are real and friendly."""
     if run.args.looks:
         return [look for look in run.args.looks.split(",") if look]
     with run.browsing("412", "light", "real") as ctx:
@@ -113,7 +113,7 @@ def do_looks(run, target, _payload):
 
 
 def do_sweep(run, target, place_and_full):
-    """Checks every view of the page at one size, theme and look."""
+    """Checks every view of the page at one size, theme, and look."""
     place, full = place_and_full
     data = defaultdict(dict)
     views = Sweep(run, target, place, full).run_all(data)
@@ -135,7 +135,7 @@ def do_reading(run, target, look_views_size):
 
 
 def do_speed(run, target, look_and_views):
-    """[slow] for one look: render time, long tasks while scrolling and tap speed."""
+    """[slow] for one look: render time, long tasks while scrolling, and tap speed."""
     look, views = look_and_views
     check_speed(run, target, views, look)
     return {}

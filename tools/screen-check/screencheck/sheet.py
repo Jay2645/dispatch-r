@@ -2,7 +2,7 @@
 
 The sweep saves the screenshots in <sheet>/actual (visual.save_for_sheet). reg-cli (pinned in
 lint/package.json) lays them out in <sheet>/index.html; with --compare it sets each beside its baseline,
-with a difference picture, a slider and a blink view, and lists changed views first. The problems
+with a difference picture, a slider, and a blink view, and lists changed views first. The problems
 themselves are in the tool's output and --summary, not on the sheet.
 """
 

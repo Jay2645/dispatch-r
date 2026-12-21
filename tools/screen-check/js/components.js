@@ -4,7 +4,7 @@
 ({
   // How a control's text is aligned as drawn, from the lines of text against the control's content box:
   // 'left' (touching the left, space on the right), 'right', 'center' (equal gaps), 'full' (the text
-  // fills the line) or 'other'. A control with several lines takes the commonest class that is not 'full'.
+  // fills the line), or 'other'. A control with several lines takes the commonest class that is not 'full'.
   visualAlignment(e) {
     const c = getComputedStyle(e),
       box = e.getBoundingClientRect(),

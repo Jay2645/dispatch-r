@@ -48,7 +48,7 @@ def js(page, expr):
 
 
 def js_with(page, method, argument):
-    """Calls a page-side method with one argument (a number, a list or a dict), e.g. ("meanLuma", base64 text)."""
+    """Calls a page-side method with one argument (a number, a list, or a dict), e.g. ("meanLuma", base64 text)."""
     return page.evaluate("(argument) => " + CALL + "." + method + "(argument)", argument)
 
 
@@ -90,7 +90,7 @@ class Run:
         self.own_hosts = set()  # host:port of the tool's own server, the only one a page may reach (see context)
 
     def context(self, size, theme, look, extra=None, once=False):
-        """A browser context at a size, with the look and theme set before the page loads (see storage_script)."""
+        """A browser context at a size. storage_script sets the look and theme before the page loads."""
         width, height = dims(size)
         ctx = self.browser.new_context(
             viewport={"width": width, "height": height},
@@ -141,7 +141,7 @@ class Run:
             ctx.close()
 
     def open(self, ctx, target, place, perf=False):
-        """Opens one view on a fresh page, recording console errors and requests to other hosts."""
+        """Opens one view on a fresh page and records console errors and requests to other hosts."""
         page = ctx.new_page()
         if place.theme == "contrast":
             emulate_media(page, prefers_contrast="more")
@@ -182,7 +182,7 @@ class Run:
         return self.open(ctx, target, place)
 
     def _watch(self, page, target, place):
-        """Reports console errors, uncaught exceptions and requests to other hosts."""
+        """Reports console errors, uncaught exceptions, and requests to other hosts."""
         seen = set()
         host = urllib.parse.urlparse(target.url).netloc
 

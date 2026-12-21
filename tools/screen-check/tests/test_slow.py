@@ -2,7 +2,7 @@
 
     python -m unittest discover tools/screen-check/tests
 
-The slow page does a lot of arithmetic on load, on every scroll and on every tap, which the
+The slow page does a lot of arithmetic on load, on every scroll, and on every tap, which the
 4 times slower CPU stretches past the budgets. The numbers are generous so the test does not
 depend on how fast the machine is.
 """
