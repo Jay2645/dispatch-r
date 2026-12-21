@@ -28,8 +28,8 @@ RULES = (
     "R111",  # target size 44 by 44 (2.5.5), the project's own size
     "R113",  # target size 24 by 24 or spaced (2.5.8)
     "R91",  # letter spacing in a style attribute is not !important (1.4.12)
-    "R92",  # word spacing likewise
-    "R93",  # line height likewise
+    "R92",  # word spacing in a style attribute is not !important (1.4.12)
+    "R93",  # line height in a style attribute is not !important (1.4.12)
 )
 # R65 never fails by itself: when it finds no style that changes on focus, it asks a person. That question
 # is the finding.

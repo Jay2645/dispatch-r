@@ -1,5 +1,5 @@
-"""Speed on a slow phone: render time, a fling's frame times and long tasks, and how fast a tap is answered
-(the emergency stop faster than the rest).
+"""Speed on a slow phone: render time, frame times in a fling, long tasks in a fling, and how fast a tap is answered.
+The emergency stop has a shorter limit than the other controls.
 
 The CPU is slowed four times at a phone width. Run it alone (one job): other work on the
 machine would slow the page and make every number worse.

@@ -1,4 +1,4 @@
-"""Fixture tests for the [slow] check: a deliberately slow page, and a fast one.
+"""Fixture tests for the [slow] check: one slow page and one fast page.
 
     python -m unittest discover tools/screen-check/tests
 

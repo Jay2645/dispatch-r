@@ -30,14 +30,21 @@ where the lines around it are unchanged keeps its record, and any other
 difference (a reverted line, whitespace, a file mode) needs a new review.
 
 A second Claude Code hook, the guard, refuses a tool call that would switch
-those hooks off: `--no-verify` or `-n` on a commit or push; `SKIP=` naming a
-gate hook or the change-size check (only the owner lets a bigger change
-through); a GIT_CONFIG_*, PRE_COMMIT_ALLOW_NO_CONFIG, or
-CLAUDE_CODE_CHILD_SESSION setting, `env -i`, `sudo`, or a
-`git -c core.hooksPath`, on a commit or push; `pre-commit uninstall`; any
-change to core.hooksPath; and writing to git's hooks folder, .git/config, or
-the review records, by a shell command or by Write, Edit, or NotebookEdit; and
-an MCP tool that commits or pushes, by its name or its input.
+those hooks off:
+
+- a commit with `-n`;
+- a commit or push with `--no-verify`, `env -i`, `sudo`, or
+  `git -c core.hooksPath`;
+- a commit or push that sets a GIT_CONFIG_* variable,
+  PRE_COMMIT_ALLOW_NO_CONFIG, or CLAUDE_CODE_CHILD_SESSION;
+- `SKIP=` naming a gate hook or the change-size check (only the owner lets a
+  bigger change through);
+- `pre-commit uninstall`;
+- any change to core.hooksPath;
+- a shell command, Write, Edit, or NotebookEdit that writes to git's hooks
+  folder, .git/config, or the review records;
+- an MCP tool whose name or input shows that it commits or pushes.
+
 A Write or Edit that leaves .pre-commit-config.yaml without the gate's two
 hooks is refused too; a shell command that edits that file is not judged.
 

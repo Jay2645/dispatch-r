@@ -67,7 +67,7 @@ def emulate_media(page, **features):
 
 @dataclass(frozen=True)
 class Target:
-    """A page to check: its short name and its address."""
+    """The short name and address of a page to check."""
 
     name: str
     url: str

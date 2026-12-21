@@ -22,8 +22,8 @@ How a term matches, ignoring case:
     a letter or digit, `_` included, and is also tried split at each change from lower to
     upper case and between letters and digits, so a name is found in `sample_for_name`,
     `nameLayout`, `NAME_HOST`, and `name2`, but not inside a longer word.
-A license file's copyright line may carry a term, and so may the repository's own address
-(`repository` in Cargo.toml), though anything else on that line is still checked.
+A term may appear in a license file's copyright line and in the repository address
+(`repository` in Cargo.toml). The rest of the line that holds the address is still checked.
 
 Why our own: gitleaks and git-secrets take regular expressions, so the plain list would have
 to be turned into patterns on every run, and neither splits identifiers into words, which

@@ -358,14 +358,15 @@ this line. If so, say why it is the way it is. If not, say nothing.
   date, such as `no published crate does this`. State each rule in its own words
   instead of pointing back at something said earlier (`the same goes for`,
   `such a thing`, `and so does`, `likewise`). [Vale](https://vale.sh/) refuses
-  each of these shapes in Rust (rules in `.vale/DispatchR`). In Markdown, Vale
-  refuses the repeated possessive, the defending words, the claims that go out
-  of date, and the sentences that point back.
+  each of these shapes in Rust (rules in `.vale/DispatchR`). In Markdown and in
+  the comments of Python, shell, YAML, and TOML files, Vale refuses the repeated
+  possessive, the defending words, the claims that go out of date, and the
+  sentences that point back.
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Use a serial comma** before the last item of a list of three or more, as
-  in "trains, cars, and track". Vale refuses a list without one in Rust and
-  in Markdown.
+  in "trains, cars, and track". Vale refuses a list without one in Rust,
+  in Markdown, and in the comments of Python, shell, YAML, and TOML files.
 - **Write ID in prose,** and a name from the code (`id`) in backticks.
 - **Wrap comments at column 80,** counting the indentation, as rustfmt's
   `comment_width` does. Break a line only where the next word would not fit.

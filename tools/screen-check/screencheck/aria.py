@@ -1,4 +1,4 @@
-"""[aria-snapshot]: each view's accessibility tree, saved with --baseline and matched with --compare.
+"""[aria-snapshot]: saves the accessibility tree of each view with --baseline and matches it with --compare.
 
 The tree (roles, names, states, and link targets, as a screen reader gets them) is Playwright's ARIA
 snapshot, and the match is Playwright's own `to_match_aria_snapshot`. A baseline file is the snapshot with

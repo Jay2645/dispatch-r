@@ -12,8 +12,8 @@
 # Say what the goal is in plain words instead. See CONTRIBUTING.md, "Write for
 # someone who has only this repository".
 #
-# The check is deliberately simple. It will not catch everything, and the
-# review before each commit does the rest. Run it from the repository root:
+# The check will not catch everything, and the review before each commit does
+# the rest. Run it from the repository root:
 #
 #     sh scripts/check-plain-text.sh
 #

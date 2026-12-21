@@ -1,5 +1,6 @@
-# Cases for the rules beside this file, each read as Rust or Markdown with the
-# project's settings in .vale.ini. Run with `vale test --coverage .vale`.
+# Cases for the rules beside this file. Vale reads each one in the format the
+# case names, with the project's settings in .vale.ini. Run them with
+# `vale test --coverage .vale`.
 - name: an aside in a doc comment
   format: rs
   input: |
@@ -486,4 +487,73 @@
   input: |
     An engine is read the same way as a car. Every switch works the same way,
     from a locomotive's horn to a module in the office.
+  want: ""
+- name: a list in a Python docstring
+  format: py
+  input: |
+    def read():
+        """Reads the trains, cars and track."""
+  contains: DispatchR.SerialComma
+- name: a sentence broken across Python comment lines
+  format: py
+  input: |
+    # A script waits for approval. The same
+    # goes for an automation.
+    waits = True
+  contains: DispatchR.PointsBack
+- name: a sentence broken across shell comment lines
+  format: sh
+  input: |
+    # A script waits for approval. The same
+    # goes for an automation.
+    waits=1
+  contains: DispatchR.PointsBack
+- name: a sentence broken across YAML comment lines
+  format: yml
+  input: |
+    # A script waits for approval. The same
+    # goes for an automation.
+    waits: true
+  contains: DispatchR.PointsBack
+- name: a sentence broken across TOML comment lines
+  format: toml
+  input: |
+    # A script waits for approval. The same
+    # goes for an automation.
+    waits = true
+  contains: DispatchR.PointsBack
+- name: a shell string and a shape refused only in Rust
+  format: sh
+  input: |
+    # Run it with:
+    echo "trains, cars and track"
+  want: ""
+- name: a Python string that is not a docstring
+  format: py
+  input: |
+    names = "trains, cars and track"
+  want: ""
+- name: a list in backticks in a Python comment
+  format: py
+  input: |
+    # Run `trains, cars and track` now.
+    waits = True
+  want: ""
+- name: a list in backticks in a shell comment
+  format: sh
+  input: |
+    # Run `trains, cars and track` now.
+    waits=1
+  want: ""
+- name: a list in backticks in a YAML comment
+  format: yml
+  input: |
+    # Run `trains, cars and track` now.
+    waits: true
+  want: ""
+- name: a list in backticks in a TOML comment
+  format: toml
+  input: |
+    # Run `trains, cars and track` now.
+    waits = true
   want: ""

@@ -68,7 +68,7 @@ expect() {
 expect "every tracked file" "$everywhere"
 expect "only the files named" "$in_python" a.py
 
-# A grep that refuses -P, as on macOS or a minimal system.
+# A stand-in for the grep on macOS or a minimal system, which refuses -P.
 mkdir fake-bin
 real_grep=$(command -v grep)
 cat >fake-bin/grep <<SH
