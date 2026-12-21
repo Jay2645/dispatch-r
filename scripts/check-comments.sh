@@ -15,12 +15,15 @@
 #   - a to-do with nothing after it, whether or not it carries a name in
 #     brackets;
 #   - an ordinary comment that runs on for more than MAX_LINES lines;
+#   - a doc comment that runs on for more than MAX_DOC_LINES lines of text
+#     outside its "# Errors", "# Panics", and "# Safety" sections (blank
+#     lines and example code are not counted);
 #   - an emoji or decorative symbol (box drawing, arrows, sparkles) in a
 #     comment in a Rust, Python or JavaScript file.
 #
 # Only line comments are read. Everything but the emoji check reads the
-# "//" comments in Rust files (doc comments too, except for the length
-# limit); the emoji check also reads "//" comments in JavaScript and "#"
+# "//" comments in Rust files (doc comments too, which have a length limit
+# of their own); the emoji check also reads "//" comments in JavaScript and "#"
 # comments in Python, and skips what is inside a string on the same line. A
 # string that runs over several lines is not followed. The check cannot tell
 # whether a comment says anything useful, or whether it is still true. The
@@ -34,7 +37,9 @@
 # below the comment, which a prose linter such as Vale never sees. Vale could
 # carry the word rules (ID, the change-story phrases), but it would be one
 # more program every contributor installs for two short word lists that this
-# script, which already reads the comments, can check itself.
+# script, which already reads the comments, can check itself. Clippy's
+# too_long_first_doc_paragraph measures only a doc comment's first paragraph,
+# so it would pass a short first sentence followed by a long second paragraph.
 #
 # The patterns are deliberately narrow, so a hit is nearly always real. If one
 # is not, reword the comment. The emoji check needs GNU grep with -P. Run it
@@ -54,6 +59,10 @@ set -f
 # The longest an ordinary (non-doc) comment may run. A longer explanation
 # belongs in the crate's README or a decision record.
 MAX_LINES=12
+# The longest the text of an item's doc comment may run, outside its Errors,
+# Panics, and Safety sections. CODE_QUALITY.md asks for one sentence on what
+# the item is for.
+MAX_DOC_LINES=3
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo "check-comments: run this inside the git repository" >&2
@@ -177,6 +186,37 @@ found=$(
                 }
                 doc_lines = 0
             }
+        ' "$file"
+    done
+
+    # The text of a `///` doc comment, outside example code and outside the
+    # Errors, Panics, and Safety sections. Any other heading counts as text,
+    # so a made-up section cannot carry a long explanation past the limit.
+    # Blank doc lines between paragraphs are not counted.
+    for file in $files; do
+        [ -f "$file" ] || continue
+        awk -v max="$MAX_DOC_LINES" -v file="$file" '
+            function report() {
+                if (text > max) {
+                    printf "%s:%d: a doc comment of %d lines   <- longer than %d lines; say what the item is for in a sentence\n", file, start, text, max
+                }
+                text = 0; skipped = 0; fenced = 0; open = 0
+            }
+            /^[[:space:]]*\/\/\/([^\/]|$)/ {
+                if (!open) { open = 1; start = NR }
+                line = $0
+                sub(/^[[:space:]]*\/\/\/[[:space:]]?/, "", line)
+                if (line ~ /^(```|~~~)/) { fenced = !fenced; next }
+                if (fenced) next
+                if (line ~ /^# (Errors|Panics|Safety)[[:space:]]*$/) { skipped = 1; next }
+                if (line ~ /^# Examples?[[:space:]]*$/) { skipped = 0; next }
+                if (line ~ /^#/) skipped = 0
+                if (skipped) next
+                if (line ~ /[^[:space:]]/) text++
+                next
+            }
+            { if (open) report() }
+            END { if (open) report() }
         ' "$file"
     done
 

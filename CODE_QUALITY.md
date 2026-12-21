@@ -450,8 +450,10 @@ this line. If so, say why it is the way it is. If not, say nothing.
   worth writing.
 - **Every public item gets a doc comment** (`///`): one sentence on what it is
   for, in the caller's terms. Add what errors it returns, and an example where
-  the use is not obvious. Every crate, and every Rust module in it, opens with
-  a short paragraph (`//!`) saying what it is for.
+  the use is not obvious. A `///` doc comment runs at most three lines of
+  text outside its Errors, Panics, and Safety sections, not counting example
+  code. Every crate, and every Rust module in it, opens with a short
+  paragraph (`//!`) saying what it is for.
 - **A private item gets a comment only if it passes the test above.**
 - **Keep it short.** If an explanation runs past a dozen lines, it belongs in
   the crate's README or a decision record, with a pointer to it from the code.
@@ -511,17 +513,16 @@ few. Which crates are compared, and how, is in
 `scripts/comment-density/README.md`.
 
 What is checked for you: a public item with no doc comment, a public function
-that can fail with no "Errors" section, a broken link between doc comments
-(the compiler, [clippy](https://github.com/rust-lang/rust-clippy) and
-`cargo doc`), and banners, running commentary, change stories, commented-out
-code, empty to-dos, over-long comments, "id" written in prose (prose says ID;
-the name in the code goes in backticks) and one-line doc comments that only
-repeat the name below them (`scripts/check-comments.sh`, which
-reads the `//` comments in Rust, and looks for emoji and decorative symbols in
-[Python](https://www.python.org/) and JavaScript comments too), and a crate
-of 1,000 code lines or more with far more comments than comparable published
-and open-source crates of its kind (`scripts/check-comment-density.py`, which
-never fails a crate for too few), and a comment line that is too wide or
-broken early (`scripts/check-comment-wrap.py`). Whether a
-comment says anything useful, and whether it is still true, is for the
-reviewer.
+that can fail with no "Errors" section, a broken link between doc comments (the
+compiler, [clippy](https://github.com/rust-lang/rust-clippy), and `cargo doc`),
+and banners, running commentary, change stories, commented-out code, empty
+to-dos, over-long comments, over-long doc comments, "id" written in prose (prose
+says ID; the name in the code goes in backticks), and one-line doc comments that
+only repeat the name below them (`scripts/check-comments.sh`, which reads the
+`//` comments in Rust, and looks for emoji and decorative symbols in
+[Python](https://www.python.org/) and JavaScript comments too), and a crate of
+1,000 code lines or more with far more comments than comparable published and
+open-source crates of its kind (`scripts/check-comment-density.py`, which never
+fails a crate for too few), and a comment line that is too wide or broken early
+(`scripts/check-comment-wrap.py`). Whether a comment says anything useful, and
+whether it is still true, is for the reviewer.
