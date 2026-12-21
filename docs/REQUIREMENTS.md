@@ -206,7 +206,8 @@ The screens' requirements, UI-1 onward, are in
   [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)
   ([Firefox](https://www.firefox.com/)) and [WebKit](https://webkit.org/)
   ([Safari](https://www.apple.com/safari/)), and so in every browser built on
-  them, such as Chrome and Edge.
+  them, such as Chrome and Edge. Screens use only web features that are
+  [Baseline](https://web.dev/baseline) "widely available".
 
 ## 7. Inventory and the shop
 

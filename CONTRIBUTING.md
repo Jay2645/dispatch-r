@@ -496,9 +496,13 @@ used to check files we write in JMRI's formats.
    those sizes. `tools/screen-check` runs these checks, and more, on a page
    for you; its README says how. Not done yet: running it in Gecko and
    WebKit, which ACC-12 needs so that every screen is checked in all three
-   engines; it runs in Chromium only. When a person finds a screen problem
-   the checker missed, the fix includes a new check, or a sharper one, that
-   would have caught it, so the same mistake cannot come back unnoticed.
+   engines; it runs in Chromium only. Screens use only web features that
+   are Baseline "widely available" (ACC-12);
+   [MDN](https://developer.mozilla.org/) shows each feature's Baseline
+   status, and the screen check does not lint for it yet. When a person
+   finds a screen problem the checker missed, the fix includes a new check,
+   or a sharper one, that would have caught it, so the same mistake cannot
+   come back unnoticed.
 2. **Add tests with new logic.** Code for a protocol needs tests built from
    real messages: ones captured from the hardware, or the examples a published
    specification gives. Every bug fixed comes with a test that fails
