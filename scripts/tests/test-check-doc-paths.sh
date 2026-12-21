@@ -21,7 +21,7 @@ repo=$(mktemp -d)
 trap 'rm -rf "$repo"' EXIT
 cd "$repo" || exit 2
 git init -q -b main .
-mkdir -p .github/workflows docs notes scripts/tests src
+mkdir -p .github/workflows docs/process notes scripts/tests src
 
 cat >AGENTS.md <<'MD'
 # Agents
@@ -49,6 +49,11 @@ Good: CONTRIBUTING.md, under "Rules".
 Broken: CONTRIBUTING.md, under "Gone".
 Good: under "Rules" in CONTRIBUTING.md.
 Broken: see "Absent" in CONTRIBUTING.md.
+MD
+cat >docs/process/checks.md <<'MD'
+# Checks
+
+Run `scripts/nowhere.sh`.
 MD
 cat >README.md <<'MD'
 # Project
@@ -91,6 +96,7 @@ echo draft >notes/draft.txt
 untracked='is not tracked by git; `git add` it if it belongs in the repository, or fix the name'
 expected="AGENTS.md: \`notes/draft.txt\` $untracked
 AGENTS.md: \`scripts/missing.sh\` $untracked
+docs/process/checks.md: \`scripts/nowhere.sh\` $untracked
 .github/workflows/ci.yml: \`scripts/*.py\` matches no file git tracks
 .github/workflows/ci.yml: \`scripts/gone.sh\` $untracked
 CODE_QUALITY.md:4: CONTRIBUTING.md has no heading \"Nope\"
@@ -124,6 +130,7 @@ echo 'Run `scripts/tool.sh`; see `notes/draft.txt`.' >>AGENTS.md
 sed -i '3d' AGENTS.md
 echo '## Nope' >>CONTRIBUTING.md
 expect "with fixes not yet staged" "AGENTS.md: \`notes/draft.txt\` $untracked
+docs/process/checks.md: \`scripts/nowhere.sh\` $untracked
 .github/workflows/ci.yml: \`scripts/*.py\` matches no file git tracks
 .github/workflows/ci.yml: \`scripts/gone.sh\` $untracked
 CODE_QUALITY.md:6: CONTRIBUTING.md has no heading \"Gone\"
@@ -138,6 +145,7 @@ git rm -q --cached CODE_QUALITY.md
 expect "a guide git does not track" "AGENTS.md: \`notes/draft.txt\` $untracked
 AGENTS.md: \`scripts/missing.sh\` $untracked
 CODE_QUALITY.md: this guide is missing, or not tracked by git; \`git add\` it
+docs/process/checks.md: \`scripts/nowhere.sh\` $untracked
 .github/workflows/ci.yml: \`scripts/*.py\` matches no file git tracks
 .github/workflows/ci.yml: \`scripts/gone.sh\` $untracked
 docs/guide.md:5: docs/README.md has no heading \"Project\"

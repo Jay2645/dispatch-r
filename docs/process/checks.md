@@ -1,0 +1,181 @@
+# Checks
+
+The checks Dispatch-R runs on a change, nightly or by hand, with the command
+that runs each on your own machine. Most of the rules they enforce are in
+[CONTRIBUTING.md](../../CONTRIBUTING.md) and [CODE_QUALITY.md](../../CODE_QUALITY.md);
+the rest are stated below.
+
+Before you call a change finished, all of these must pass. The automatic
+checks that run on every change do the same, and also search the code for
+`unsafe` as a second guard. They treat every compiler warning as an error, in
+the build and the tests as well, so clear any warning these commands print.
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo build -p dispatchrr-core --target wasm32-unknown-unknown
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
+sh scripts/check-comments.sh
+sh scripts/check-change-size.sh origin/main
+sh scripts/check-plain-text.sh
+python3 scripts/check-private-terms.py
+sh scripts/check-crate-lints.sh
+python3 scripts/check-comment-density.py
+python3 scripts/check-comment-wrap.py
+python3 scripts/check-blank-lines.py
+cargo deny check bans sources licenses
+pre-commit run --all-files
+```
+
+If you change a screen, also run the
+[screen check](../../tools/screen-check/README.md). It needs
+[Python](https://www.python.org/) and a [Chromium](https://www.chromium.org/)-family browser.
+
+The automatic checks also keep the code easy to read. Each of these can be run
+on its own from the repository root:
+
+- [Rust](https://www.rust-lang.org/): `cargo clippy --workspace --all-targets` also warns about functions
+  that are too long, too tangled or nested too deeply (limits in `clippy.toml`),
+  and about leftover `dbg!` and `println!` in library code.
+- Python, everywhere in the repository: `pip install -r tools/requirements-dev.txt`,
+  then [ruff](https://docs.astral.sh/ruff/)'s `pre-commit run ruff-check --all-files` and
+  `pre-commit run ruff-format --all-files` (limits and rules in `ruff.toml`,
+  including early-exit style, print and security rules) and
+  `vulture tools/ scripts/ --min-confidence 80 --exclude node_modules` (unused code,
+  [vulture](https://github.com/jendrikseipp/vulture)).
+- JavaScript in `tools/`: after `npm ci --prefix tools/screen-check/lint`,
+  `npx --prefix tools/screen-check/lint eslint --config tools/screen-check/lint/eslint.config.mjs tools/screen-check/js`
+  and `npx --prefix tools/screen-check/lint prettier --check "tools/screen-check/js/*.js" "tools/screen-check/js/init/*.js" "tools/screen-check/lint/*.mjs"` (formatting)
+  ([ESLint](https://eslint.org/), [Prettier](https://prettier.io/)).
+- Copy and paste: `npx --prefix tools/screen-check/lint jscpd` ([jscpd](https://github.com/kucherenko/jscpd)) fails if any block is duplicated.
+- [Node](https://nodejs.org/) package licenses: `(cd tools/screen-check/lint && npx --no-install licensee --errors-only)`
+  ([licensee](https://github.com/jslicense/licensee.js)) checks them against
+  `tools/screen-check/lint/.licensee.json`.
+- Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) wants `#[expect(lint, reason = "...")]`
+  rather than `#[allow]`; `sh scripts/check-suppressions.sh` wants a reason of
+  three or more words beside every `# noqa`, after its codes or on the line
+  just above; `sh scripts/check-comments.sh` also rejects emoji and decorative
+  symbols in comments.
+- Comments: `python3 scripts/check-comment-density.py` (needs
+  [rustloc](https://github.com/arthur-debert/rustloc) 0.29.0:
+  `cargo install rustloc@0.29.0 --locked`) fails a crate
+  of 1,000 code lines or more with far more comments than comparable crates
+  of its kind; `scripts/comment-density/README.md` says how it counts.
+  `python3 scripts/check-comment-wrap.py` fails a Rust comment line that runs
+  past column 80 or is broken early.
+- Spacing: `python3 scripts/check-blank-lines.py` fails a multi-line `if`,
+  `match`, or loop with no blank line before or after it.
+- Crate direction: `python3 scripts/check-architecture.py` fails if a
+  stand-alone crate depends on a `dispatchrr-` crate.
+- Wording: [Vale](https://vale.sh/) refuses the sentence shapes in Rust
+  comments and strings, and some of them in Markdown (CODE_QUALITY.md,
+  "Comments"). The commit hooks install it; `pre-commit run vale-sync`
+  fetches the Rust grammar it needs, then `pre-commit run vale --all-files`
+  runs it and the rules' own tests.
+- Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
+  `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_QUALITY.md`, this file or a workflow is not tracked by git,
+  or if a heading named beside a Markdown file's name does not exist.
+- Source lint: `npm ci --prefix tools/screen-check/lint` once; the screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
+- The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli) and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up; Alfa runs `node` from the path).
+- Change size: `sh scripts/check-change-size.sh` fails when what is staged
+  is over 400 changed lines, tests included (lock files are not counted);
+  `sh scripts/check-change-size.sh origin/main` measures a branch the way
+  its pull request is measured (name the branch below it instead, for a
+  stacked one). Only the owner can let a bigger change through: commit it
+  with `check-change-size` added to `SKIP` (for example
+  `SKIP=check-change-size git commit`), and give its pull request the
+  "large change" label.
+- Large and stray files: the commit hooks refuse a file over 100 KB (the few
+  allowed ones are listed in `.pre-commit-config.yaml`) and backup files
+  (`*.bak`, `*.orig` and the like); `.gitignore` keeps caches out.
+- Secrets: `gitleaks git --redact --no-banner .` (install [gitleaks](https://github.com/gitleaks/gitleaks))
+  looks for passwords, tokens and keys, in the history too.
+- Dependencies and features: `cargo machete` ([cargo-machete](https://github.com/bnjbvr/cargo-machete))
+  finds unused dependencies, and `cargo hack --each-feature --no-dev-deps check --workspace`
+  ([cargo-hack](https://github.com/taiki-e/cargo-hack)) builds each feature on its own, so a
+  module can be switched off.
+- Words, TOML and links: `pre-commit run typos --all-files` ([typos](https://github.com/crate-ci/typos), at the version the commit hooks pin; American English; project words in `_typos.toml`),
+  `taplo fmt --check` ([Taplo](https://taplo.tamasfe.dev/)) for TOML formatting, and `git ls-files -z -- '*.md' | xargs -0 lychee --offline --no-progress`
+  ([lychee](https://lychee.cli.rs/)) for links
+  to files in the repository (the nightly run also follows links to other sites).
+- Tests: `cargo nextest run --workspace` ([cargo-nextest](https://nexte.st)) runs the
+  tests, and `cargo test --doc --workspace` the doctests, which nextest does not run.
+- Workflow files: `zizmor --offline .github/workflows` ([zizmor](https://docs.zizmor.sh/)) and
+  `actionlint` ([actionlint](https://github.com/rhysd/actionlint)) check them for
+  mistakes and security weaknesses; every action is pinned by commit.
+- The screen check's own tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
+- The check scripts' own tests, each on a throwaway repository: every
+  `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-private-terms.py`,
+  `python3 scripts/tests/test-check-comment-density.py`
+  (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
+  `python3 scripts/tests/test-check-blank-lines.py`,
+  `python3 scripts/tests/test-review-gate.py`
+  and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
+  known caller of the review gate (`.claude/settings.json`,
+  `.pre-commit-config.yaml` and `scripts/tests/review-gate-callers.txt`) uses
+  an option the gate no longer has.
+- Editors: `.editorconfig` sets encoding, line ends and indentation.
+- Before a commit: the [pre-commit](https://pre-commit.com) framework runs
+  the fast checks on what is staged (`.pre-commit-config.yaml`).
+  `pre-commit run --all-files` runs them on everything, and
+  `pre-commit install` makes git run them for you, before each commit and
+  push, on each commit message, and after each commit (add `-f` to replace
+  hooks installed some other way; run it again when the kinds of hook in
+  `default_install_hook_types` change).
+- Review gate, for LLM agents: once installed as above, git refuses a commit
+  that [Claude Code](https://claude.com/product/claude-code) makes
+  whose change no reviewer has passed, measured from the commit it goes on
+  (`docs/process/review.md`), and a push of any commit not already on a
+  remote that lacks such a pass (this also catches commits made by merge,
+  cherry-pick or rebase, which skip the commit check). The commit check
+  measures from HEAD, so to change the last commit use
+  `git reset --soft HEAD~1` and commit again, not `git commit --amend`.
+  The hooks go through `scripts/run-review-gate.sh`, which runs the gate as
+  last committed, not the working copy. A reviewer subagent's closing verdict
+  line is recorded by a Claude Code hook (`.claude/settings.json`). The gate
+  checks only commits and pushes made with `CLAUDE_CODE_CHILD_SESSION=1`,
+  which Claude Code (v2.1.172 and later) sets for the commands its tools
+  run, so a person's commits and pushes are not checked. If the gate cannot run, the
+  Claude Code hook refuses only commands that mention a commit or a push. After any change
+  to the gate or its hooks, try the installed guard before finishing: an
+  ordinary command must go through and an unreviewed commit must be refused.
+  A change sent in from outside is reviewed
+  as a pull request instead, by the owner (`CONTRIBUTING.md`, "How a change gets in", step 4). Branch
+  protection, [Gerrit](https://www.gerritcodereview.com/)'s review labels and
+  [git-appraise](https://github.com/google/git-appraise) all record reviews on
+  a server or in git notes, after a change is committed; none of them can stop
+  an agent from committing an unreviewed tree on its own machine, which is
+  the one thing the gate is for.
+- On a pull request: `git diff origin/main... > changes.diff` then
+  `cargo mutants --in-diff changes.diff` mutates only the changed code.
+- Nightly only: `cargo mutants --workspace` (needs
+  [cargo-mutants](https://mutants.rs)) changes the code to see whether a test
+  notices, [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov)'s `cargo llvm-cov --workspace --lcov --output-path lcov.info`
+  followed by `cargo crap --workspace --lcov lcov.info --fail-above --threshold 30`
+  ([cargo-crap](https://github.com/minikin/cargo-crap)) fails on complicated,
+  poorly tested functions, and `cargo deny check advisories` looks for newly
+  published security advisories.
+- Advisory only: the automatic checks also run the [aislop](https://github.com/scanaislop/aislop)
+  detector and put what it finds in the job summary; it never fails a run.
+- On a pull request, the automatic checks add a note listing test assertions
+  that were changed or removed next to a code change; `.github/pull_request_template.md`
+  has the checklist.
+
+The workspace also promises to build with an older Rust: the version named by
+`rust-version` in `Cargo.toml`. Check that with exactly that version from [rustup](https://rustup.rs/), putting
+the number from `Cargo.toml` in place of `1.86` below:
+
+```sh
+rustup toolchain install 1.86 --profile minimal
+cargo +1.86 build --workspace --all-targets --locked
+cargo +1.86 test --workspace --locked
+```
+
+If a change needs a newer Rust than that, raise `rust-version` in the same
+change and say why in the commit message.
+
+(`cargo fmt --all`, without `--check`, fixes the formatting for you. The
+`cargo deny` check needs [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), which
+`cargo install cargo-deny` installs. The commands are written for a POSIX
+shell; on Windows, run them in Git Bash or WSL.)

@@ -11,7 +11,7 @@ Each line points at the rule it checks.
 
 - [ ] Run and used, not only tested: CONTRIBUTING.md, "How a change gets in", step 5.
 - [ ] Tests check behavior, failed first, and take their expected values from outside the code: CODE_QUALITY.md, "Tests".
-- [ ] No hidden error, no warning switched off without a reason: CODE_QUALITY.md, "Shape", and CONTRIBUTING.md, "Getting set up".
+- [ ] No hidden error, no warning switched off without a reason: CODE_QUALITY.md, "Shape", and `docs/process/checks.md`.
 - [ ] Protected code (emergency stop, permission checks, `unsafe`) re-read: CONTRIBUTING.md, "Protected code".
 - [ ] Screens checked with `tools/screen-check`: CONTRIBUTING.md, "How a change gets in", step 1.
 - [ ] Any new setting, option or environment variable is named here, with why an existing one would not do: CODE_QUALITY.md, "Shape".
