@@ -272,6 +272,176 @@
     code. Never rebuild a program. That holds for crates too. Never retry a
     write. The same is true of reads.
   contains: DispatchR.PointsBack
+- name: pointing back with so does
+  format: md
+  input: |
+    Switching power on needs that permission. So does starting the clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with likewise
+  format: md
+  input: |
+    A changed script waits for approval. A changed automation waits likewise.
+  contains: DispatchR.PointsBack
+- name: pointing back with so and another verb
+  format: md
+  input: |
+    Switching power on needs that permission. So must starting the clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with so too
+  format: md
+  input: |
+    Switching power on needs that permission. So, too, does the clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with nor or neither
+  format: md
+  input: |
+    A guest cannot move trains. Nor does a guest switch power.
+  contains: DispatchR.PointsBack
+- name: pointing back with an opening neither
+  format: md
+  input: |
+    A guest cannot move trains. Neither is a script allowed to.
+  contains: DispatchR.PointsBack
+- name: pointing back with a joined neither
+  format: md
+  input: |
+    A guest cannot move trains, and neither can a script.
+  contains: DispatchR.PointsBack
+- name: pointing back with in the same way
+  format: md
+  input: |
+    A script waits for approval. In the same way, an automation waits.
+  contains: DispatchR.PointsBack
+- name: pointing back with an ending as well
+  format: md
+  input: |
+    Switching power on needs that permission. Starting the clock does as well.
+  contains: DispatchR.PointsBack
+- name: pointing back to a pronoun
+  format: md
+  input: |
+    A person can press it, and so can you.
+  contains: DispatchR.PointsBack
+- name: pointing back to a quantifier
+  format: md
+  input: |
+    Power is off, as are all clocks.
+  contains: DispatchR.PointsBack
+- name: pointing back with a joined gerund
+  format: md
+  input: |
+    Power needs that permission, and so does starting the clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with a joined plural
+  format: md
+  input: |
+    A guest cannot drive, nor can scripts.
+  contains: DispatchR.PointsBack
+- name: pointing back with an opening and so
+  format: md
+  input: |
+    Power needs that permission. And so does the clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with an opening but neither
+  format: md
+  input: |
+    A guest cannot drive. But neither can a script.
+  contains: DispatchR.PointsBack
+- name: pointing back with and so do before a gerund list
+  format: md
+  input: |
+    A throttle's controls act at once in both, and so do setting a signal to stop,
+    turning track power off, and anything whose only effect is to stop a train.
+  contains: DispatchR.PointsBack
+- name: pointing back with an opening so does before a gerund
+  format: md
+  input: |
+    Switching track power on needs that same permission. So does starting the
+    fast clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with an opening so does and a name
+  format: md
+  input: |
+    The button uses the first. So does Dispatch-R itself in every case where it
+    has to stop trains.
+  contains: DispatchR.PointsBack
+- name: pointing back with the same way and a closing likewise
+  format: md
+  input: |
+    An automation that has changed or arrived the same way waits for approval
+    likewise.
+  contains: DispatchR.PointsBack
+- name: pointing back with and so does anything
+  format: md
+  input: |
+    An integration module starts switched off, and so does anything that would
+    put entries into someone's calendar.
+  contains: DispatchR.PointsBack
+- name: pointing back with a joined as does and a name
+  format: md
+  input: |
+    A tap anywhere closes a display, as does Escape on a keyboard.
+  contains: DispatchR.PointsBack
+- name: pointing back with an opening likewise
+  format: md
+  input: |
+    A script waits for approval. Likewise, an automation waits.
+  contains: DispatchR.PointsBack
+- name: pointing back with likewise before a comma
+  format: md
+  input: |
+    A script waits for approval. An automation waits likewise, unless allowed.
+  contains: DispatchR.PointsBack
+- name: pointing back with and so does
+  format: md
+  input: |
+    Switching power on needs that permission, and so does the clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with as does
+  format: md
+  input: |
+    A tap closes the display, as does Escape.
+  contains: DispatchR.PointsBack
+- name: pointing back with a joined so can
+  format: md
+  input: |
+    A person can press it, and so can a program.
+  contains: DispatchR.PointsBack
+- name: pointing back with a joined so is
+  format: md
+  input: |
+    Power is off, and so is the clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with a joined nor or neither
+  format: md
+  input: |
+    A guest cannot move trains, nor does a guest switch power.
+  contains: DispatchR.PointsBack
+- name: pointing back after a semicolon
+  format: md
+  input: |
+    Turn power off; so does the clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with a joined as is
+  format: md
+  input: |
+    Power is off, as is the clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with a joined so too
+  format: md
+  input: |
+    Power needs it, but so, too, does the clock.
+  contains: DispatchR.PointsBack
+- name: pointing back with similarly
+  format: md
+  input: |
+    A script waits for approval. Similarly, an automation waits.
+  contains: DispatchR.PointsBack
+- name: pointing back with an ending does too
+  format: md
+  input: |
+    Switching power on needs that permission. Starting the clock does too.
+  contains: DispatchR.PointsBack
 - name: the same rules stated in their own words
   format: md
   input: |
@@ -279,5 +449,25 @@
     connects to it instead of rebuilding it. Every screen is made for a phone
     as much as for a desktop. Such things as cars and locomotives load first.
     The bag that goes to a show is packed first. A reason that holds for every
-    crate is given.
+    crate is given. So the script runs only once someone allows it. Neither
+    track nor power changes. Both runs pass, and so are safe. The car stops,
+    as can happen when power fails. Each car is weighed, as is usual.
+    Two cards are alike, and likewise colored cars may share a track.
+    Similarly named crates are refused. Power is off, so have a backup ready.
+    Reads are slow, so do the reads first.
   want: ""
+- name: pointing back with likewise before the verb
+  format: md
+  input: |
+    An automation likewise waits for approval.
+  contains: DispatchR.PointsBack
+- name: pointing back with similarly before the verb
+  format: md
+  input: |
+    An automation similarly waits for approval.
+  contains: DispatchR.PointsBack
+- name: pointing back with a comma and so
+  format: md
+  input: |
+    Power needs the permission, so does the clock.
+  contains: DispatchR.PointsBack
