@@ -50,8 +50,7 @@ cargo test --workspace
 The automatic checks, with the command for each, are in
 [docs/process/checks.md](docs/process/checks.md). For git to run the quick
 ones before each commit, run `pip install -r tools/requirements-dev.txt`, then
-[pre-commit](https://pre-commit.com)'s `pre-commit install`. If you work
-without LLM agents, set `SKIP=review-gate-commit,review-gate-push` in your shell.
+[pre-commit](https://pre-commit.com)'s `pre-commit install`.
 
 The checks come with a few rules:
 
