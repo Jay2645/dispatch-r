@@ -380,8 +380,8 @@ The screen check holds every entry to these rules where it can (`help-text`).
   every on/off setting is one switch that works and reads the same way, from a
   locomotive's horn to a module in the office. The switch can wear variants
   where the setting calls for them, such as a pull cord in a steam cab or a
-  lever on a dispatcher's panel, as long as each variant shows its name and
-  whether it is on in the same way. Every searchable list is the same list
+  lever on a dispatcher's panel. Every variant shows its name and whether it is
+  on, and shows them in one style. Every searchable list is the same list
   too: one piece that searches, narrows, and pages (or that scrolls and draws
   only the rows on screen, for a working list scoped to one area), which each
   screen fills with its own rows and dresses in its own look. A new control is

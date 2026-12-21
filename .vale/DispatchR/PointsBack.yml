@@ -19,3 +19,4 @@ tokens:
   - ', as (?:does|do|did|is|are|was|were|can|could|will|would|should|may|might|must|has|have|had) (?:the|a|an|any|anyone|anything|every|everyone|everything|each|its|their|this|that|these|those|one|some|I|you|we|they|he|she|it|both|all|many|most|other|others|several|\d+|[A-Z][\w-]*|[a-z]+ing|[a-z]+s)'
   - '\b(?:likewise|similarly)\b(?!\s+\w+ed\b)'
   - '\b(?:does|do|did|is|are|was|were|can|could|will|would|should|may|might|must|has|have|had),? (?:too|as well)(?=[.!?]?\s*\z)'
+  - '\bthe same way(?=[.!?]?\s*\z)'

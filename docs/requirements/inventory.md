@@ -1,7 +1,7 @@
 # Requirements: inventory and the shop (section 7)
 
-Part of [Dispatch-R's requirements](../REQUIREMENTS.md), and kept the same
-way.
+Part of [Dispatch-R's requirements](../REQUIREMENTS.md). The section "How this
+file is kept" there covers this file too.
 
 - **INV-1.** New rolling stock is easy to record: categorize it, say where it
   is stored (on or off the layout), and record which industries it serves.
@@ -312,8 +312,8 @@ way.
 - **INV-40.** Collections already kept in JMRI keep their own conventions. A
   folder that uses JMRI tracks for spots or bad-order reasons, locations for
   storage places, or label codes and notes written into the comment field, is
-  understood as it is, and saving keeps those conventions so JMRI still reads
-  the folder the same way.
+  understood as it is, and saving keeps those conventions, so JMRI reads the
+  folder as it did before.
 - **INV-41.** A storage planner helps someone set up or reorganize. Given the
   containers they have and their sizes, and what they own, it proposes what
   goes where: full boxes apart from empty ones, a home for new arrivals, room
