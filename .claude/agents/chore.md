@@ -18,7 +18,7 @@ you says exactly what to do. Do that and nothing more.
 - Never open [JMRI](https://www.jmri.org/)'s source.
 - Nothing private in what you write: follow "Write for someone who has only
   this repository" in `CONTRIBUTING.md`.
-- Run the checks in `CONTRIBUTING.md` ("Getting set up") that your change can
+- Run the checks in `docs/process/checks.md` that your change can
   affect, and fix what fails.
 - Do not commit or push.
 

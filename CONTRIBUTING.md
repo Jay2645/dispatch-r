@@ -2,7 +2,7 @@
 
 This file is for anyone who works on Dispatch-R, whether a person or an AI
 coding agent. It assumes nothing but this repository: every rule is written
-out here, and nothing depends on a tool or a note you do not have.
+out in the repository, and nothing depends on a tool or a note you do not have.
 
 ## Where things are
 
@@ -46,9 +46,6 @@ toolchain and the extra components by itself.
 cargo build --workspace
 cargo test --workspace
 ```
-
-The automatic checks, with the command for each, are in
-[docs/process/checks.md](docs/process/checks.md).
 
 ## AI/LLM Policy
 
@@ -259,9 +256,10 @@ used to check files we write in JMRI's formats.
   keeps a private list of words (names, places, addresses; one per line below
   a line holding only `---`) in `docs/process/private-terms.local.md`, or in
   the file named by `DISPATCH_R_PRIVATE_TERMS`,
-  `python3 scripts/check-private-terms.py` refuses any of them in a file, a
-  file name or (as a commit hook) a commit message. Neither catches
-  everything; the review does the rest.
+  `python3 scripts/check-private-terms.py` refuses any of them in a file or
+  a file name. Run it yourself before you commit, since the automatic
+  checks do not have your list. Neither catches everything; the review does
+  the rest.
 - **Everything is written for someone who does not have access to an LLM.**
   This is not an afterthought; it is the primary way of writing things in this
   repository. LLMs are the special case, and by default everything is focused
@@ -338,10 +336,13 @@ used to check files we write in JMRI's formats.
    specification gives. Every bug fixed comes with a test that fails
    without the fix; a screen problem gets its check in `tools/screen-check`.
    `CODE_QUALITY.md` says what makes a test worth having.
-3. **Run the checks** in `docs/process/checks.md`. Checks earn their
-   keep: the ones run on every change finish in about 20 minutes, slower
-   ones run nightly, and a check that has caught nothing in about 50
-   changes is reviewed and dropped unless it guards safety. So that catches
+3. **Let the checks run.** The checks in `docs/process/checks.md` run by
+   themselves on every pull request and every push to main, the slower ones
+   nightly. You run two yourself: the screen check in step 1, and
+   `python3 scripts/check-private-terms.py` if you keep a private word list.
+   Checks earn their keep: the ones run on every change finish in
+   about 20 minutes, and a check that has caught nothing in about 50 changes
+   is reviewed and dropped unless it guards safety. So that catches
    can be counted, each one is noted where the fix is recorded: in the pull
    request, or, for work committed directly, in one line of the commit
    message ("Caught by: check-comments"). That line is a note about a tool,
@@ -366,7 +367,8 @@ used to check files we write in JMRI's formats.
      where they will see it.
 5. **Commit** with an imperative summary line and a short body saying why.
    Keep each change small and about one thing: at most 400 changed lines,
-   tests included, and one pull request per change. A change much larger than
+   tests included, and one pull request per change. Only the owner can let a
+   bigger change through. A change much larger than
    its purpose needs is a warning sign, and is split or trimmed before it goes
    in. Everyone who has their name
    on the commit is responsible for that code. Just because an LLM authored a

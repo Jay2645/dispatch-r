@@ -356,7 +356,7 @@ should change, leave it out, and if nothing is left, say so plainly.
      not hold the change;
    - no gate line at all when any finding matters.
 
-   Where the review gate is installed (see CONTRIBUTING.md), a commit is
+   Where the review gate is installed (see `docs/process/checks.md`), a commit is
    refused unless its change, measured from the commit it goes on, matches
    one that such a line passed, so never write one for a tree you did not
    read in full. When the work changes the
