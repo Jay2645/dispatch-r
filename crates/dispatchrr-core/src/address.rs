@@ -7,18 +7,9 @@ const SHORT_MAX: u16 = 127;
 /// Highest valid long (extended) address. Anything above it is reserved.
 const LONG_MAX: u16 = 10_239;
 
-/// A mobile decoder address.
-///
-/// Short addresses are 1–127; long addresses are 1–10239. Short address 0 is
-/// the broadcast address, which every decoder on the track obeys, so no
-/// locomotive has that address. Long address 0 can be encoded, but a 0 is far
-/// more likely to be a missing number than a locomotive, so
-/// [`DccAddress::long`] refuses 0 and [`DccAddress::long_zero`] makes long
-/// address 0 on purpose. A value of this type is always an address a decoder
-/// can hold: the only way to make one is through the constructors here.
-///
-/// Addresses sort with every short address first, then every long one, each by
-/// number.
+/// A mobile decoder address, either short (1–127) or long (0–10239). Every
+/// value is one a decoder can hold, and every short address sorts before every
+/// long one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct DccAddress(Kind);
 
@@ -34,10 +25,9 @@ enum Kind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum DccAddressError {
-    /// 0 is refused by every constructor that reads a number. Short address 0
-    /// is the broadcast address, which every decoder obeys. A long address of 0
-    /// is nearly always a missing number. [`DccAddress::long_zero`] makes long
-    /// address 0 when someone means that address.
+    /// Address 0. Short address 0 is the broadcast address, and a long 0 is
+    /// more likely a missing number than a locomotive.
+    /// [`DccAddress::long_zero`] makes long address 0 on purpose.
     Zero,
     /// Above 127 for a short address.
     ShortOutOfRange(u16),
@@ -93,19 +83,15 @@ impl DccAddress {
         }
     }
 
-    /// Long address 0, which [`DccAddress::long`] refuses.
-    ///
-    /// Use this only where a person or a file names long address 0 outright,
-    /// such as a JMRI roster entry marked long with number 0. Every constructor
-    /// that reads a typed number refuses 0.
+    /// Long address 0, for use only when a person or a file names long address
+    /// 0, such as a JMRI roster entry marked long with number 0.
     pub fn long_zero() -> Self {
         Self(Kind::Long(0))
     }
 
-    /// Picks short for 1–127 and long for anything larger, which is what a bare
-    /// number most often means. Some command stations draw the line lower, at
-    /// 100, so use [`DccAddress::short`] or [`DccAddress::long`] when the
-    /// caller knows which is meant.
+    /// Picks short for 1–127 and long for larger numbers, the usual reading of
+    /// a bare number. Some command stations switch to long at 100, so a caller
+    /// that knows the kind uses [`DccAddress::short`] or [`DccAddress::long`].
     ///
     /// # Errors
     ///
