@@ -112,8 +112,9 @@ on its own from the repository root:
   `SKIP=check-change-size git commit`), then give its pull request the "large
   change" label.
 - Large and stray files: the commit hooks refuse a file over 100 KB (the few
-  allowed ones are listed in `.pre-commit-config.yaml`) and backup files
-  (`*.bak`, `*.orig`, and the like); `.gitignore` keeps caches out.
+  allowed ones are listed in `.pre-commit-config.yaml`).
+  `sh scripts/check-ignored-files.sh` refuses a file that `.gitignore` lists,
+  such as a private note (`*.local.md`), a plan, or a backup copy.
 - Old backups: after every commit, a hook removes backups older than 14 days,
   but only while no tracked file has an uncommitted change and every commit
   made before the backup is already on a remote. `sh scripts/clean-backups.sh`

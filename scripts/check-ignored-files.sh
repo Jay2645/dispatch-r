@@ -1,0 +1,19 @@
+#!/bin/sh
+# Checks that no file .gitignore lists is staged or committed. Git leaves such
+# files out by itself, but `git add -f` puts one in all the same. Run it from
+# the repository root:
+#
+#     sh scripts/check-ignored-files.sh
+#
+# It names each file, and exits with status 1 if there is one.
+
+set -u
+
+# Only this repository's .gitignore files count, not a person's own settings.
+files=$(git ls-files --cached --ignored --exclude-per-directory=.gitignore) || exit 2
+[ -n "$files" ] || exit 0
+
+echo "These files are listed in .gitignore and must not be committed."
+echo "Take each one out with: git rm --cached <file>"
+printf '%s\n' "$files"
+exit 1

@@ -74,13 +74,14 @@ repos:
 
   - repo: local
     hooks:
-      # Editor and merge leftovers never go in: the copy to keep goes in
-      # the backups folder beside the repository.
-      - id: no-backup-files
-        name: no backup files
-        entry: backup files do not belong in the repository; move them out
-        language: fail
-        files: (\.bak|\.bak-[^/]*|\.orig|\.rs\.bk|~)$|^backups/
+      # Private notes, working files, and backup copies stay out even when
+      # `git add -f` staged them.
+      - id: check-ignored-files
+        name: no file that .gitignore lists
+        entry: sh scripts/check-ignored-files.sh
+        language: unsupported
+        pass_filenames: false
+        always_run: true
 
       - id: cargo-fmt
         name: cargo fmt

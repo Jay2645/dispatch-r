@@ -35,8 +35,7 @@ __pycache__/
 *.pyc
 
 # Backup copies and merge leftovers. Copies worth keeping go in the backups
-# folder beside the repository; the no-backup-files hook in
-# .pre-commit-config.yaml refuses these even when forced in with git add -f.
+# folder beside the repository.
 *.bak
 *.bak-*
 *.orig
