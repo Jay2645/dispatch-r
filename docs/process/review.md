@@ -188,9 +188,9 @@ the goal is.
 - A statement about something the project does not do, or once considered,
   where no reader would have expected it. The documents say what is done.
 - Committed text that defends a choice beyond the argument CODE_QUALITY.md
-  asks for (how a search was done, praise for a chosen tool, an answer to an
-  objection nobody raised), or a claim about all other projects, such as `no
-  published crate does this`.
+  asks for (how a search was done, praise for a chosen tool, or an answer to
+  an objection nobody raised), or a claim about all other projects, such as
+  `no published crate does this`.
 - A document that names another project for the first time without linking
   to it.
 - In code, anything against [CODE_QUALITY.md](../../CODE_QUALITY.md), and
@@ -293,9 +293,9 @@ a user, an operator, a maintainer or the owner. It does the wrong thing,
 loses data, confuses a reader in a way that would lead them astray, breaks
 the build, or breaks a rule the project or its owner has set. Leave out pure
 wording preferences, edge cases nobody would realistically hit, and readings
-that only an overly literal reader would take (for example, "this
-sentence is unconditional" when the context makes the scope plain). If you
-want to mention one anyway, put it under minor findings in one line; minor
+that take a sentence more literally than its context allows (for example,
+"this sentence is unconditional" when the context makes the scope plain). If
+you want to mention one anyway, put it under minor findings in one line; minor
 findings never hold a change. Wording a person reads (on a screen, in the
 translation files or in a document) is a finding only when it is wrong,
 misleading, or breaks a stated rule (such as saying only what needs saying),

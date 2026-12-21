@@ -714,21 +714,21 @@ Arrows point at what a crate may depend on.
 
 The core holds only what every module needs: the ID scheme, the shape of a
 request, an event and a requester, the framework that permission rules plug
-into, the contract a module fulfils, and text lookup. It has no I/O and builds
-for the browser. **It has no code about trains.** (The server shell lists
-two modules as dependencies: the one that defines hardware abilities, for the
-sake of stopping, and the people module, because a sign-in is linked to a
-person. Every build carries those two, an inventory-only build included.) If
-something is needed by several modules but not by all of them, it does not go
-in the core; it becomes a module that those modules list as a dependency.
+into, the contract a module fulfils, and text lookup. The core does no I/O and
+builds for the browser. **Trains, cars, and track are left to the modules.**
+(The server shell depends on the module that defines hardware abilities, for the
+sake of stopping, and on the people module, because a sign-in is linked to a
+person. Every build carries both, an inventory-only build included.) If
+something is needed by several modules but not by all of them, it does not go in
+the core; it becomes a module that those modules list as a dependency.
 
 Crates that are specific to Dispatch-R carry the prefix `dispatchrr-`, so
 they cannot be confused with anyone else's. The existing `dispatchrr-core`
 crate becomes this tiny core. The DCC address type it holds moves out to the
 [NMRA](https://www.nmra.org/) basics crate when that crate exists.
 
-Around the core sit two shells, which run the modules. They know nothing
-about trains, cars or track either:
+Around the core sit the server shell and the web shell, which run the modules.
+Like the core, the shells leave trains, cars, and track to the modules.
 
 - **the server shell:** the storage service, the permission check, the event
   stream, sign-in and tokens, and the web server with its entry points. The

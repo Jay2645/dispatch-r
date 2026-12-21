@@ -102,8 +102,8 @@ design and every change is measured against this file.
 - **RULE-1. No `unsafe`.** In the owner's words: "any API we provide and any
   code we control does not use `unsafe`, and we avoid `unsafe` functions
   whenever possible elsewhere." Try everything else before writing unsafe
-  code. Two carve-outs are allowed, because the user switches each on
-  knowingly: loading plugins, and running user scripts.
+  code. Loading plugins and running user scripts are the only exceptions,
+  because the user has to switch each one on.
 - **RULE-2. License.** The project is `MIT OR Apache-2.0`. The license can be
   changed as needed, for the whole project or for one crate. A change is made
   with the owner's agreement, and keeps to the terms under which anyone else

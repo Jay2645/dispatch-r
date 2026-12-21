@@ -103,9 +103,9 @@ when the direction changes, they change with it.
     a module, and so can an era: a 1950s railroad's Realistic screens look
     like the 1950s. Each module is responsible for providing its own translations.
 13. **Safe Rust.** No `unsafe` in any code we control or any interface we
-    provide, and we avoid it wherever possible elsewhere. The only carve-outs
-    are two things you turn on knowingly: loadable plugins and user
-    scripts.
+    provide, and we avoid it wherever possible elsewhere. Loadable plugins
+    and user scripts are the only exceptions, and you have to turn each one
+    on.
 14. **Permissive license (MIT or Apache-2.0).** JMRI compatibility comes from
     matching its file formats, protocols and behavior, never from copying its
     code.

@@ -21,9 +21,9 @@ Remember that humans must be able to work fully in this repository without
 the assistance of an AI agent.
 
 **Words stay plain.** Text a person reads (on a screen, in the translation
-files or in a document) is not rewritten to be more precise or to answer a
-reviewer in advance: no qualifiers, hedges or caveats added only as cover,
-and nothing spelled out that is already implied or said in the same place.
+files, or in a document) is not rewritten to be more precise or to answer a
+reviewer in advance. A qualifier, hedge, or caveat stays out unless a reader
+needs it, and so does anything already implied or said in the same place.
 Change wording when it is wrong, when a typical reader would be led to
 believe something false or do the wrong thing, or when it breaks a stated
 rule. Wording already committed, or that the owner's own words call
@@ -347,14 +347,13 @@ the user sees, while still allowing for a new input.
 - **Small and plain.** A function does one thing and fits on a screen; a
   name says what the thing is or does. Limits are in `clippy.toml` and
   `ruff.toml`.
-- **The standard path first.** Where a mainstream tool, library or the
-  platform already does the job, use it instead of building our own, and
-  prefer the established project to a thin wrapper around it. Anything we do
-  build ourselves comes with its argument, in a sentence or two: the tools it
-  was compared with, by name, and what this project needs that they lack. The
-  argument goes in the module's opening comment or the README beside it, so it
-  can be checked again later. It makes no claim about all other projects, such
-  as `no published crate does this`.
+- **The standard path first.** Where a mainstream tool, library, or the platform
+  already does the job, use it instead of building our own, and prefer the
+  established project to a thin wrapper around it. Anything we build ourselves
+  comes with a sentence or two that names the tools we compared and says what
+  this project needs that they lack. Put that in the module's opening comment or
+  the README beside the module, so a later reader can check it again, and make
+  no claim about all other projects, such as `no published crate does this`.
 - **One way to do a thing.** Errors, logging, configuration and naming are
   handled the way the rest of the project handles them. Before writing a
   helper, look for the one that exists. Don't write a new way to search if
@@ -381,8 +380,8 @@ the user sees, while still allowing for a new input.
   path goes. Matching [JMRI](https://www.jmri.org/)'s files is a requirement,
   not a fallback, and once a release is out, files people saved with it stay
   readable.
-- **Delete what you replace.** No dead code, no commented-out code, no
-  second copy kept as a spare.
+- **Delete what you replace.** No dead code, no commented-out code, and no
+  second copy.
 - **Fix the cause where it starts,** not each place it shows up. No sleep or
   timeout added to paper over a race, and no warning silenced instead of
   fixed.
@@ -434,9 +433,9 @@ the user sees, while still allowing for a new input.
 
 ## Comments
 
-The test for any comment: would a competent [Rust](https://www.rust-lang.org/)
-programmer who has never worked with model railroads or JMRI be surprised
-by this line? If so, say why it is the way it is. If not, say nothing.
+For any comment, ask whether a competent [Rust](https://www.rust-lang.org/)
+programmer with no model railroad or JMRI background would be surprised by
+this line. If so, say why it is the way it is. If not, say nothing.
 
 - **Say why, not what.** The code already says what it does. A comment earns
   its place by giving a reason, a limit, a trap, or the unit and range of a

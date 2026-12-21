@@ -254,8 +254,8 @@ added as deny rules to `.claude/settings.json` and listed there.
   add it on your own.
 - A dependency may use `unsafe` inside itself. Where two would do, prefer the
   safer one.
-- Two deliberate exceptions exist, because a user switches each on knowingly:
-  loading plugins, and running user scripts. If either ever needs `unsafe`, it
+- Loading plugins and running user scripts are the two exceptions, because a
+  user has to switch each one on. If either ever needs `unsafe`, that code
   goes in a small crate of its own and nowhere else.
 - If one of those two ever does need it, its crate does not take the
   workspace's lint settings: it restates them, allows `unsafe` only at named

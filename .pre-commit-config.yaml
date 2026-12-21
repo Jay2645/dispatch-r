@@ -36,7 +36,7 @@ repos:
       - id: shellcheck
         files: ^scripts/.*\.sh$
 
-  # The wording of Rust comments, strings and Markdown (.vale.ini). The hook
+  # The wording of Rust comments, strings, and Markdown (.vale.ini). The hook
   # builds Vale from source, so it cannot tell which release's grammars to
   # fetch; VALE_GRAMMARS_URL names the release the rev above is.
   - repo: https://github.com/vale-cli/vale
