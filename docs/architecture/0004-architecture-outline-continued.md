@@ -23,7 +23,7 @@ and the decisions they rest on, are in 0001.
   - the calendar link: long, unguessable, replaceable, and offered on the
     local network only unless the user opens it up;
   - roster pictures for throttle apps, on the local network only;
-  - the web page's own files (its code, loader, styles and translations),
+  - the web page's own files (its code, loader, styles, and translations),
     which carry nothing about any layout;
   - once AT Protocol sign-in exists, the few files and the return address it
     needs.
@@ -64,10 +64,10 @@ and the decisions they rest on, are in 0001.
   network between them. The install guide has to say how to encrypt it.
 - A computer with no screen of its own, such as a container, has the
   own-screen entry point switched off.
-- **Some things are never offered over the internet,** whatever the sign-in:
-  the Node-RED editor, editing a script, saying that a script may run, the
-  setting that lets every script run, installing or changing a plugin, and the
-  open throttle protocols. A token cannot carry the permission for any of them
+- **Some things are never offered over the internet,** whatever the sign-in: the
+  Node-RED editor, editing a script, saying that a script may run, the setting
+  that lets every script run, the open throttle protocols, and installing a
+  plugin or changing one. A token cannot carry the permission for any of them
   over the internet either.
 
 ### Sessions
@@ -76,10 +76,10 @@ and the decisions they rest on, are in 0001.
 which entry points will accept it.**
 
 - **A password can be typed at any entry point,** the plain-http one on the
-  local network included. Anything typed over plain http can be read by
-  whoever is listening on that network, so on a network shared with strangers,
-  as at a show, a pairing code or an invite is the better way in, and the
-  sign-in page says so when the connection is not encrypted.
+  local network included. Anything typed over plain http can be read by whoever
+  is listening on that network, so a pairing code or an invite is the safer way
+  to sign in where strangers share the network, as at a show. The sign-in page
+  says so when the connection is not encrypted.
 - A session made over **plain http**, however it was made, is good at the
   plain-http entry point only.
 - A session made by a full sign-in at **either HTTPS entry point** is good at
@@ -95,7 +95,7 @@ which entry points will accept it.**
 
 ### API tokens for programs
 
-Home Assistant, Node-RED, an assistant and anyone's own script use the same
+Home Assistant, Node-RED, an assistant, and anyone's own script use the same
 interface as the web page, and none of them can type a password. They use API
 tokens of the ordinary kind.
 
@@ -142,7 +142,7 @@ WiThrottle and its kind have no sign-in to give, and club members must be able
 to use the throttle apps they know without one. So:
 
 - a device on an open protocol is a requester with a *device role*: owner,
-  member or guest, and an unknown device is a guest. A device role says only
+  member, or guest, and an unknown device is a guest. A device role says only
   what a throttle may do over that protocol; the role called owner is not the
   standing of the install's owner;
 - a device names itself, so its role is a convenience and not a lock. That is
@@ -152,7 +152,7 @@ to use the throttle apps they know without one. So:
 
 ### Requesters
 
-A requester is: who (a person, or a named program, automation or integration),
+A requester is: who (a person, or a named program, automation, or integration),
 what they are allowed (a role, or a token's permissions), the device, and the
 entry point or adapter they came through. A script, a flow, and an assistant
 are each a requester in their own right, so that the history shows which of
@@ -202,7 +202,7 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 - A connection is a stand-alone protocol crate plus a thin transport (network,
   serial, MQTT). What it sees on the layout comes back as observations, so a
   train run from a handheld throttle shows up on every screen.
-- Home Assistant is also a connection: its lights, plugs, sensors, cameras and
+- Home Assistant is also a connection: its lights, plugs, sensors, cameras, and
   speakers are accessories and sensors like any others.
 - **Each manufacturer's connection stands alone** (0001, section 6). Nothing
   else is built on the assumption that a particular one is present.
@@ -238,22 +238,22 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   stop has been cleared (below). A person at a throttle is not affected: they
   move it, and the train moves.
 - **An emergency stop stays in force until it is cleared.** Clearing it is a
-  deliberate request with a permission of its own. A person can make it, with
-  a button or a spoken command, and so can a program that holds the
-  permission: a script that stopped everything because it detected a
-  derailment can clear the stop once the derailment has been dealt with. Until
-  then no program is given a locomotive. That the stop is standing, and that
-  it has been cleared, are both announced as events.
+  deliberate request with a permission of its own. A person can make that
+  request with a button or a spoken command, and so can a program that holds the
+  permission: a script that stopped everything because it detected a derailment
+  can clear the stop once the derailment has been dealt with. Until then no
+  program is given a locomotive. That the stop is standing, and that it has been
+  cleared, are both announced as events.
 - **A lease is a person's or a program's.** A person's is one held by a
   throttle someone is working by hand: a throttle page in a browser, or a
   throttle app on one of the open protocols. A program's is one held through a
   token, or by an automation, a script, or a flow. What comes in with no sender
   named, as over MQTT, is settled by the safety record.
 - **A controller holds a lease on what it controls.** A throttle page on a
-  phone, a remote operator and a running automation each hold a lease on their
+  phone, a remote operator, and a running automation each hold a lease on their
   trains. A lease ends when the controller's connection goes away (for a
   throttle page driven with a game controller, also when that controller
-  is unplugged, runs flat or switches itself off), or when the
+  is unplugged, runs flat, or switches itself off), or when the
   requester loses the permission to drive: a token is taken away or runs out,
   its parent token is taken away, or the person behind a token or an
   automation loses that permission. A train whose lease has ended is stopped,
@@ -338,7 +338,7 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   The safety record sets out the rules.
 - **Switching track power on needs the same permission as moving trains,**
   because a command station can start trains again when it powers up.
-- **Starting the fast clock, changing its speed, date or time, or switching
+- **Starting the fast clock, changing its speed, date, or time, or switching
   its module on, while trains run by it needs it too,** because trains on the
   timetable may set off. After a restart the fast clock comes back
   stopped (UI-20).
@@ -368,8 +368,8 @@ layout's folder someone uses, works inside these:
   the record, written the way JMRI will read it best (0001, section 5).
 - **An area set read-only is never written, whatever is asked.** A request that
   would write there is refused with that reason, or, for the kinds of request
-  that only add something (a new locomotive while another program still owns
-  the roster, a new bad order), held and written when the area opens; never a
+  that only add something (a new locomotive while another program still owns the
+  roster, a new bad order), is held and written when the area opens; never a
   track warrant, which is refused (0001, section 5). A held request is kept in
   the extras where those can be written. Where they cannot, the sender's own
   copy is the only one, which is why a sender keeps a held request until it is
@@ -411,7 +411,7 @@ layout's folder someone uses, works inside these:
   carried through. They are never read into a fixed set of fields and written
   back out, which would silently drop what a newer JMRI added.
 - Each file is saved whole. Nothing in the folder needs a lock, a change
-  notification, file permissions or links between files, because a network
+  notification, file permissions, or links between files, because a network
   share may provide none of them. Changes made by other programs are found by
   looking.
 - Changes are gathered for a moment and written together, and always written
@@ -423,14 +423,14 @@ layout's folder someone uses, works inside these:
   unnoticed.** JMRI knows nothing of a check-out, so the home copy may have
   been edited while the layout was away. Check-in compares it with what was
   checked out and asks before replacing anything.
-- **The storage service knows the folder by area** (operations, the roster,
-  the layout tables, the panels), and each area can be set read-only. The
-  areas are Dispatch-R's own division of a layout and do not follow from how
-  JMRI lays out its files. How each area falls onto those files, and what is
-  done where JMRI keeps two of them in one file, belongs to saving and is for
-  the storage record. The extras are read-only only when the whole folder is.
-  That is how a folder is shared with a JMRI that is still running: Dispatch-R
-  writes only the areas it has been given.
+- **The storage service knows the folder by area** (operations, the roster, the
+  layout tables, the panels), and each area can be set read-only. The areas are
+  Dispatch-R's own division of a layout and do not follow from how JMRI lays out
+  its files. The storage record settles how each area falls onto those files, as
+  part of saving. It also settles what is done where JMRI keeps two areas in one
+  file. The extras are read-only only when the whole folder is. That is how a
+  folder is shared with a JMRI that is still running: Dispatch-R writes only the
+  areas it has been given.
 - The whole layout is small enough to hold in memory: tens of thousands of
   items at the largest (ARCH-8). That is why no database is needed, and why a
   database file, which needs locking, never appears in the folder.
@@ -461,10 +461,10 @@ layout's folder someone uses, works inside these:
   connections come up without anyone opening a screen. Dispatch-R itself can
   be set to start when the computer does.
 - **One server runs one layout.** A second layout on the same computer is a
-  second copy of the program with its own two folders. The railroads one
-  layout models share its server. This keeps sign-ins, entry points and
-  hardware connections unambiguous, and nothing in the ID scheme prevents
-  lifting the limit later.
+  second copy of the program with its own two folders. The railroads one layout
+  models share its server. This keeps sign-ins, entry points, and hardware
+  connections unambiguous, and nothing in the ID scheme prevents lifting the
+  limit later.
 
 ## 15. What the first pieces of work need from this
 
@@ -492,9 +492,9 @@ layout's folder someone uses, works inside these:
   kept. Nothing outside may build on what it serves: things are addressed by
   JMRI's identifiers there, and that changes when permanent IDs arrive. Its
   words are already in translation files.
-- **The first version that writes to a layout** builds the permission check,
-  the event stream, the layout and install kinds of state, the entry points
-  and sign-in for real.
+- **The first version that writes to a layout** builds the permission check, the
+  event stream, the kinds of state for the layout and the install, and the entry
+  points and sign-in for real.
 - **The first version that runs a train** adds the first hardware connection,
-  live state and leases, and opens the public interface to other programs,
-  with API tokens. The module-contract record is written straight after it.
+  live state, and leases, and opens the public interface to other programs, with
+  API tokens. The module-contract record is written straight after it.

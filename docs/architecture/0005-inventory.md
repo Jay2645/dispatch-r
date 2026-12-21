@@ -12,12 +12,12 @@
    location, track, or place that differs. Dispatch-R proposes them
    from what it finds and the person confirms them before anything is read
    that way.
-2. **Places are one tree, and JMRI's locations and tracks stay as they
-   are within it.** Each JMRI location and track of the storage or layout
-   role is a place, at whatever depth the person puts it. Places JMRI has
-   no level for (a room above a location, a tote between a location and its
-   boxes, a box in a tub) live in Dispatch-R's extras. Where JMRI and
-   Dispatch-R disagree about where an item is, JMRI's track wins.
+2. **Places are one tree, and JMRI's locations and tracks stay as they are
+   within it.** Each JMRI location and track of the storage or layout role is a
+   place, at whatever depth the person puts it. Places JMRI has no level for (a
+   room above a location, a tote that sits between a location and its boxes, or
+   a box in a tub) live in Dispatch-R's extras. Where JMRI and Dispatch-R
+   disagree about where an item is, JMRI's track wins.
 3. **The shop is shop state, not a place.** In a folder that keeps bad-order
    reasons and work stages as tracks of a shop location, each such track is
    read as a fault or a stage, never as where the item is, and is written
@@ -27,8 +27,9 @@
    Dispatch-R keeps that pair unique: a code or copy number goes after the
    road number in the forms INV-14 sets out.
 5. **A locomotive known only from the roster is shown as equipment and is
-   entered in JMRI's Operations list only when it is given a place,** with
-   the road and number JMRI's pairing will match to its roster entry.
+   entered in JMRI's Operations list only when it is given a place.** The
+   Operations entry carries the road and number that JMRI's pairing will match
+   to the locomotive's roster entry.
 6. **A kind of equipment is JMRI's car or locomotive type.** A layout can
    group types into wider kinds of its own (cabooses, maintenance of way);
    types are never renamed.
@@ -41,7 +42,7 @@
    new to pair it with, goes to the trash.
 
 The requirements this answers are INV-8 to INV-10, INV-12 to INV-15, INV-18, INV-23, INV-24,
-INV-38, INV-40, INV-48 and INV-53, within records
+INV-38, INV-40, INV-48, and INV-53, within records
 [0001](0001-architecture-outline.md) (section 5) and
 [0003](0003-label-codes-layouts-and-licenses.md). What JMRI's files hold is
 described in [jmri-inventory-files](../reference/jmri-inventory-files.md).
@@ -88,9 +89,9 @@ proposal already filled in, costs the person a minute.
   the tree. A track stays inside
   its location, but either may sit at any depth: a room can be added above a
   location, and a tote between a location and its tracks. Places JMRI has no
-  level for, a box as a place (0003), and a container's code, home place and
+  level for, a box as a place (0003), and a container's code, home place, and
   "away" state (INV-23) are kept in the extras.
-- **Adding or moving a place never removes, renames or re-levels a JMRI
+- **Adding or moving a place never removes, renames, or re-levels a JMRI
   location or track.** Where a move cannot be shown in JMRI as it stands,
   the person is asked before anything is written.
 - **What JMRI is told:** an item in a place that is not a JMRI track is
@@ -103,10 +104,10 @@ proposal already filled in, costs the person a minute.
   Dispatch-R remembers stands, including a place with no JMRI track and the
   place of an item on a shop track.
 - **An item that is part of a planned move in JMRI** (on a train, with a
-  destination or schedule, in a kernel or consist, or with a clone, as the
-  reference description lists) is moved only after the person is told what
-  JMRI's trains will do about it and agrees; nothing is taken off a train,
-  and no kernel or consist is split, without asking.
+  destination, with a schedule, in a kernel, in a consist, or with a clone, as
+  the reference description lists) is moved only after the person is told what
+  JMRI's trains will do about it and agrees; nothing is taken off a train, and
+  no kernel or consist is split, without asking.
 - **Room** (INV-12): a JMRI track counted by length writes its length to
   JMRI, in the layout's length unit, as JMRI expects. Any other count (slots,
   a place that is not a JMRI track, or none) is kept in the extras, and JMRI's
@@ -130,10 +131,10 @@ proposal already filled in, costs the person a minute.
   bad orders live in the extras alone.
 - Where an item has more than one fault, or a fault and a stage, JMRI's shop
   track shows the one the person picks; the rest are in the extras.
-- Out of service, read from a car or a locomotive, means it is not in use:
-  stored where the role is storage, following the shop track where the
-  role is shop, out of use where it stands on the layout. It is never read
-  as a bad order by itself.
+- When JMRI marks a car or a locomotive out of service, the item is not in use:
+  stored where the role is storage, following the shop track where the role is
+  shop, or out of use where it stands on the layout. It is never read as a bad
+  order by itself.
 - A bad order that puts an item out of service (INV-38) also marks it out of
   service in JMRI, so the train builder leaves it alone; a "runs, but needs a
   tweak" bad order does not. Marking it repaired (INV-53) undoes only what
@@ -146,13 +147,13 @@ proposal already filled in, costs the person a minute.
   item Dispatch-R puts in JMRI's Operations lists has a road and number no
   other entry shares, joined form included.
 - Where codes go after the road number, an item's JMRI road number is its
-  number, a hyphen and its code, with an item number after that where a set
+  number, a hyphen, and its code, with an item number after that where a set
   needs one (INV-8).
-- Where codes are not used there, copies that share a road and number are
-  numbered `-1`, `-2` and so on, as JMRI's own guide suggests for cars
-  (INV-14). Where a layout's codes could be mistaken for copy numbers, copies
-  are numbered `-(1)`, `-(2)` instead; JMRI also leaves those off printed
-  paperwork. Which form a layout uses is one of its settings.
+- Where codes are not used there, copies get `-1`, `-2`, and so on after their
+  shared road and number, as JMRI's own guide suggests for cars (INV-14). Where
+  a layout's codes could be mistaken for copy numbers, copies are numbered
+  `-(1)`, `-(2)` instead; JMRI also leaves those off printed paperwork. Which
+  form a layout uses is one of its settings.
 - Dispatch-R records, for each item, which part of its JMRI road number is
   its own number, which is a code and which is a copy number, so nothing is
   read twice.
@@ -165,7 +166,7 @@ proposal already filled in, costs the person a minute.
   is there, and its DCC side from the roster. Dispatch-R keeps its own link
   between the two (0001 section 5).
 - A locomotive in the roster and not in Operations is still a piece of
-  equipment: it is shown, found and listed like any other, with no place.
+  equipment: it is shown, found, and listed like any other, with no place.
   It is entered in Operations when the person gives it a place or puts it on
   a shop track, because that is when JMRI needs to know about it.
 - **Pairing what is already there.** An Operations engine and a roster entry
@@ -208,18 +209,18 @@ proposal already filled in, costs the person a minute.
 
 ## 8. Entries that change or disappear in JMRI
 
-- **A relabel is matched by rule** (0001 section 5, INV-18). In one load,
-  where entries have gone and others appeared, they are paired one for one
-  on road, type and base number (the road number without its code and copy
-  number). Where several fit, the item number decides, then everything else
-  JMRI keeps for a car (such as color, length, owner, date built, weight,
-  comment and where it stands); only entries alike in all of it are listed
-  for the person to pair.
+- **A relabel is matched by rule** (0001 section 5, INV-18). In one load, where
+  entries have gone and others appeared, they are paired one for one on road,
+  type, and base number (the road number without its code and copy number).
+  Where several fit, the item number decides, then everything else JMRI keeps
+  for a car (such as color, length, owner, date built, weight, comment, and
+  where it stands); only entries alike in all of it are listed for the person to
+  pair.
 - **Any other gone entry, where new entries appeared in the same load,** is
   listed with them for the person to pair, as 0001 section 5 says (a
   renumbering, a corrected road name).
 - **Only a thing with nothing new to pair it with goes to the trash**
-  (INV-48), with its history, extras and last JMRI entries as read,
+  (INV-48), with its history, extras, and last JMRI entries as read,
   so restoring it writes them back. For a locomotive, that is when both its
   Operations and roster entries have gone; losing one only drops that
   side. Its [Home Assistant](https://www.home-assistant.io/) entity is marked
@@ -227,23 +228,23 @@ proposal already filled in, costs the person a minute.
   road and number, it is the same thing and leaves the trash (0001 section
   5); this never applies to a record deleted in Dispatch-R.
 - **Places follow the same rules.** A JMRI location or track is matched by
-  JMRI's own id, so renaming it keeps it. One whose entry has gone is listed
-  for pairing with any new location or track in the same load; only when
-  nothing new appeared does it go to the trash, together with the places and
-  the record of the items Dispatch-R keeps under it, so that restoring it
-  puts them back. Emptying the trash, by
-  the person, is what ends it.
+  JMRI's own id, so renaming it keeps it. One whose entry has gone is listed for
+  pairing with any new location or track in the same load; only when nothing new
+  appeared does it go to the trash. The places and the record of the items that
+  Dispatch-R keeps under the location or track go with it, so that restoring the
+  location or track puts them back. Emptying the trash, by the person, is what
+  ends it.
 
 ## What the read-only screen shows
 
-The first inventory screen opens a folder Dispatch-R has never written. It
-shows JMRI's two levels, locations and tracks, with their roles, items keyed
-by JMRI's road and number, label codes where the confirmed setting says they
-are, the still-to-label list where codes are used, faults and stages from
-the shop tracks, and the next code (one past the highest in use, 0003). It
-accepts no requests, so its role and code settings are given when it is
-installed: the install step prints Dispatch-R's proposal for the folder, and
-the installer confirms or changes it. Until they do, the screen shows JMRI's
-locations, tracks, and road numbers as they are, and Dispatch-R applies no
-roles or codes to them. The first time Dispatch-R writes the folder, the
-confirmed settings move into its extras.
+The first inventory screen opens a folder Dispatch-R has never written. It shows
+JMRI's locations and the tracks in each, with their roles, items keyed by JMRI's
+road and number, label codes where the confirmed setting says they are, the
+still-to-label list where codes are used, each item's faults and stages from the
+shop tracks, and the next code (one past the highest in use, 0003). It accepts
+no requests, so its role and code settings are given when it is installed: the
+install step prints Dispatch-R's proposal for the folder, and the installer
+confirms or changes it. Until they do, the screen shows JMRI's locations,
+tracks, and road numbers as they are, and Dispatch-R applies no roles or codes
+to them. The first time Dispatch-R writes the folder, the confirmed settings
+move into its extras.
