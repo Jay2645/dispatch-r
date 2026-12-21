@@ -1,0 +1,10 @@
+# "Operations files and its roster"
+extends: existence
+message: "'%s' repeats the possessive; say it once, as in 'its files and roster'."
+level: error
+ignorecase: true
+tokens:
+  - '\bits [\w-]+(?: [\w-]+)? (?:and|or) its\b'
+  - '\btheir [\w-]+(?: [\w-]+)? (?:and|or) their\b'
+  - '\bour [\w-]+(?: [\w-]+)? (?:and|or) our\b'
+  - '\byour [\w-]+(?: [\w-]+)? (?:and|or) your\b'

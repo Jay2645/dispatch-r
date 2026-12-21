@@ -1,4 +1,4 @@
-# Cases for the rules beside this file, each read as Rust through the
+# Cases for the rules beside this file, each read as Rust or Markdown with the
 # project's settings in .vale.ini. Run with `vale test --coverage .vale`.
 - name: an aside in a doc comment
   format: rs
@@ -21,7 +21,7 @@
 - name: code in backticks is not prose
   format: rs
   input: |
-    /// Reads `a, in b, is c` and the profile's own file.
+    /// Reads `a, in b, is c` and the per-computer file.
   want: ""
 - name: a phrase ending in a preposition before a colon
   format: rs
@@ -64,13 +64,13 @@
 - name: a phrase tacked on after a comma
   format: rs
   input: |
-    //! Where a JMRI profile keeps its Operations files and its roster, worked out
+    //! Where a JMRI profile keeps its Operations files and roster, worked out
     //! from its `profile.properties` files.
   contains: DispatchR.TackedOnParticiple
 - name: as determined from
   format: rs
   input: |
-    //! Where a JMRI profile keeps its Operations files and its roster, as
+    //! Where a JMRI profile keeps its Operations files and roster, as
     //! determined from its `profile.properties` files.
   want: ""
 - name: an example wedged before a clause
@@ -105,12 +105,11 @@
     /// A path setting in a profile: either a plain path or a prefix followed by a
     /// path.
   want: ""
-- name: a source note for test values
+- name: a source note tacked on after a comma
   format: rs
   input: |
     // Expected bytes, taken from a captured message.
-    // The values below, read from the DCC-EX documentation, are the reply.
-  want: ""
+  contains: DispatchR.TackedOnParticiple
 - name: an order not to do something in a string
   format: rs
   input: |
@@ -132,24 +131,81 @@
   format: rs
   input: |
     /// The reply carries the address (see section 2.1 of S-9.2.1).
-    // The decoder remembers the last speed it was sent.
   want: ""
+- name: a decoder that remembers
+  format: rs
+  input: |
+    // The decoder remembers the last speed it was sent.
+  contains: DispatchR.Personified
 - name: a pointer to a document written as code or a link
   format: rs
   input: |
     // JMRI ignores it (see the section "The folder" in `docs/reference/x.md`).
+    // The order matters (see the crate README).
   contains: DispatchR.SeeTheSection
-- name: an aside with no example, and a participle in mid-sentence
+- name: an aside with no example
   format: rs
   input: |
     /// This means, for example, that a train stops at the signal.
-    /// The check byte, computed from the bytes before it, ends every message.
   want: ""
+- name: a participle in mid-sentence
+  format: rs
+  input: |
+    /// The check byte, computed from the bytes before it, ends every message.
+  contains: DispatchR.TackedOnParticiple
 - name: a wrapped line that starts with never, and a cited specification
   format: rs
   input: |
     /// The value is read once and
     /// never changes: it is fixed.
     // The speed byte is odd (see the section "Speed steps" in NMRA S-9.2).
-    // The order matters (see the crate README).
+  want: ""
+- name: the story of a search for an existing crate
+  format: rs
+  input: |
+    //! A search of crates.io found no crate that reads JMRI profiles: the only
+    //! result is a WiThrottle client. So this crate is new.
+  contains: DispatchR.Defensive
+- name: a claim about other crates that can go out of date
+  format: md
+  input: |
+    No published crate reads JMRI profiles.
+  contains: DispatchR.StaleClaim
+- name: a choice defended as deliberate
+  format: rs
+  input: |
+    //! This crate is deliberately free of I/O.
+  contains: DispatchR.Defensive
+- name: defensive text in a document
+  format: md
+  input: |
+    A search of crates.io found no crate that reads JMRI profiles.
+  contains: DispatchR.Defensive
+- name: a possessive said twice
+  format: rs
+  input: |
+    //! Where a JMRI profile keeps its Operations files and its roster.
+  contains: DispatchR.RepeatedPossessive
+- name: an optional thing in an aside, named only as someone's own
+  format: rs
+  input: |
+    /// Finds the folders from the shared `profile.properties` and, optionally,
+    /// one computer's own.
+  contains: DispatchR.OptionalAside
+- name: a thing named only as someone's own, or as the shared one
+  format: rs
+  input: |
+    // JMRI ignores a computer's own user-files setting when the shared one
+    // starts with `profile:`.
+  contains: DispatchR.ElidedNoun
+- name: the same sentences reworded
+  format: rs
+  input: |
+    // The expected bytes come from a captured message.
+    //! It reads the properties files with java-properties.
+    //! Where a JMRI profile keeps its Operations files and roster.
+    /// Finds the folders from the shared `profile.properties` and an optional
+    /// per-computer `profile.properties`.
+    // If the shared user-files setting starts with `profile:`, JMRI ignores the
+    // per-computer user-files setting.
   want: ""

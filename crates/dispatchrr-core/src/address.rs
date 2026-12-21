@@ -94,11 +94,10 @@ impl DccAddress {
 
     /// Long address 0, which [`DccAddress::long`] refuses.
     ///
-    /// A decoder can be set to it, so there has to be a way to say so on
-    /// purpose. Use it where someone has asked for it by name, such as an
-    /// advanced setting, or where a file records it outright, as a JMRI roster
-    /// entry marked long with number 0 does. Never use it to make sense of a
-    /// bare number someone typed.
+    /// A decoder can be set to it. Use it where someone has asked for it by
+    /// name, such as an advanced setting, or where a file records it outright,
+    /// as a JMRI roster entry marked long with number 0 does. Never use it to
+    /// make sense of a bare number someone typed.
     pub fn long_zero() -> Self {
         Self(Kind::Long(0))
     }

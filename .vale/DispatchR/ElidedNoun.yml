@@ -1,0 +1,9 @@
+# "JMRI ignores a computer's own user-files setting when the shared one starts
+# with profile:."
+extends: existence
+message: "'%s' leaves the reader to work out what is meant; name it plainly, as in 'the per-computer setting'."
+level: error
+ignorecase: true
+tokens:
+  - '\b\w+[''’]s own\b'
+  - '\bthe (?:shared|other|same|new|old|first|second|last|next|local|per-computer|main|original) one\b'

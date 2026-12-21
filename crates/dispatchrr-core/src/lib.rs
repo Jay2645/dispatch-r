@@ -1,9 +1,8 @@
 //! The small core that Dispatch-R's modules build on.
 //!
-//! This crate is deliberately free of I/O, async runtimes, and UI code so it
-//! can be used by the server, the command-station drivers, and (compiled to
-//! WebAssembly) the browser front end alike. It is meant to hold only what all
-//! of Dispatch-R's modules share.
+//! This crate has no I/O, async runtimes or UI code, so the server, the
+//! command-station drivers and the browser front end (compiled to WebAssembly)
+//! can all use it. It holds only what all of Dispatch-R's modules share.
 //!
 //! The DCC address type is the exception. It belongs with the other NMRA DCC
 //! basics, and it stays here only until there is a crate for those.

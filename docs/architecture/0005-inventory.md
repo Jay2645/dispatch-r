@@ -219,9 +219,9 @@ proposal already filled in, costs the person a minute.
   listed with them for the person to pair, as 0001 section 5 says (a
   renumbering, a corrected road name).
 - **Only a thing with nothing new to pair it with goes to the trash**
-  (INV-48), with its history, its extras and its last JMRI entries as read,
+  (INV-48), with its history, extras and last JMRI entries as read,
   so restoring it writes them back. For a locomotive, that is when both its
-  Operations and its roster entries have gone; losing one only drops that
+  Operations and roster entries have gone; losing one only drops that
   side. Its [Home Assistant](https://www.home-assistant.io/) entity is marked
   unavailable, not deleted. If the entry comes back in JMRI under the same
   road and number, it is the same thing and leaves the trash (0001 section

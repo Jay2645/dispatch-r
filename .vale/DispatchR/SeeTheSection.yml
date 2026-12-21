@@ -1,4 +1,5 @@
 # "(see the section "The folder" in docs/reference/jmri-inventory-files.md)"
+# Vale reads inline code as asterisks, so a path in backticks shows as \*+.
 extends: existence
 message: "A pointer to one of the project's documents in brackets; state the fact, or point to it in a sentence of its own."
 level: error
@@ -7,3 +8,4 @@ ignorecase: true
 tokens:
   - '\(see [^)]*(?:docs/|\.md\b)'
   - '\(see (?:the )?section \x22[^\x22]*\x22 in \*+\)'
+  - '\(see (?:the )?(?:crate |module )?(?:README|decision record|record \d+)\b'

@@ -38,7 +38,7 @@ design and every change is measured against this file.
   track, if any, and everything that goes with it (the equipment, where it
   is stored, the people). Dispatch-R keeps a layout as one folder, laid out
   as [JMRI](https://www.jmri.org/) lays out a profile, with its own name and
-  its own scale.
+  scale.
 - **Railroad:** one of the railroads a layout models, real or made up, with
   its own name, herald, paperwork, region and era. A layout models one
   railroad or several (UI-15).
@@ -103,7 +103,7 @@ design and every change is measured against this file.
   code we control does not use `unsafe`, and we avoid `unsafe` functions
   whenever possible elsewhere." Try everything else before writing unsafe
   code. Two carve-outs are allowed, because the user switches each on
-  deliberately: loading plugins, and running user scripts.
+  knowingly: loading plugins, and running user scripts.
 - **RULE-2. License.** The project is `MIT OR Apache-2.0`. The license can be
   changed as needed, for the whole project or for one crate. A change is made
   with the owner's agreement, and keeps to the terms under which anyone else
@@ -372,7 +372,7 @@ The inventory and shop requirements, INV-1 onward, are in
   the record keeps who confirmed it.
 - **HW-20.** A locomotive placed on the programming track can be identified
   where the command station can read back: Dispatch-R reads its address and
-  its decoder's maker and version, then opens the record with that address,
+  the decoder's maker and version, then opens the record with that address,
   among the layout's own locomotives and those visiting it, with a choice
   where several share it. Where none has it, or the address is a decoder's
   factory default, the person picks the locomotive from the roster, those
