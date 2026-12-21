@@ -4,7 +4,7 @@ Dispatch-R aims to do everything [JMRI](https://www.jmri.org/) does, with an
 interface built around the railroader instead of around the software's
 internals. JMRI is powerful but hard to find your way around: many windows,
 tabs and settings in places nobody would think to look. Dispatch-R should feel
-simple, direct and obvious.
+simple, direct, and obvious.
 
 This file is the picture of where the project is going. The exact
 requirements are in [REQUIREMENTS.md](REQUIREMENTS.md). Both are kept current:
@@ -44,14 +44,14 @@ when the direction changes, they change with it.
    task needs no setup, and the advanced settings stay out of its way. Every
    screen is plain and obvious to someone who is not at home with computers:
    large targets, whole cards to tap, and only the words that are needed.
-   Every screen has a help key that, when asked, tours its controls and says
+   Every screen has a help key that tours its controls when asked and says
    what each one does.
 4. **Made for everyone.** Model railroading is for everyone, and Dispatch-R
    strives to support inclusion. Many model railroaders are older or have a
    disability; some may no longer travel to shows or visit friends' layouts. Every
    screen, in every look, works with a screen reader, a keyboard alone, assistive
-   devices such as controllers, large text, high contrast, reduced motion and any
-   kind of color vision, to the
+   devices such as controllers, large text, high contrast, reduced motion, and
+   any kind of color vision, to the
    [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) 2.2 AA standard,
    enforced with automated project-level checks. It goes further than the
    standard where people need it: each person can choose a font and spacing
@@ -87,8 +87,8 @@ when the direction changes, they change with it.
    entry in the list of modules, where it can be switched back on. Switching
    off the Realistic module means no Realistic look. The protocol and
    file-format pieces are stand-alone [Rust](https://www.rust-lang.org/)
-   crates the hobby can reuse. Other people can add their own modules, built
-   in or loaded as plugins.
+   crates the hobby can reuse. Other people can add their own modules, either
+   built in or loaded as plugins.
 10. **Lean on what already exists.** Where something already built does a job
    better than we would, and has a workable interface, Dispatch-R connects to
    it and does not rebuild it: [Node-RED](https://nodered.org/) for visual
@@ -145,7 +145,7 @@ later.
 | **The shop** | Inventory, repairs, the locomotive roster, decoder programming, speed matching | A railroad's own paperwork: bad-order cards, repair-track lists |
 | **The office** | Run the company: set up connections, people and integrations, the layout's name, and each railroad's name and herald | The railroad's general office, where management and the bookkeepers sit, which in practice means forms and ledgers. |
 
-Displays for onlookers, such as an arrivals board, work at a show and at home
+An arrivals board and other displays for onlookers work at a show and at home
 when showing the layout to friends. They stand apart from the jobs.
 
 ## What a railroader will be able to do
@@ -155,12 +155,12 @@ In the order it is being built:
 | | Goal | Notes |
 |---|---|---|
 | 1 | **Know what you own and where it is** | Every locomotive and car can have a place: on the layout, a shelf, a box, a bag packed for a show. Find it by its label code or road and number, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
-| 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle, on PC and phone. |
+| 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle on PC and phone. |
 | 3 | **Control the layout and share it** | Switches, sensors, lights and simple routes, and a code you can hand a friend so that they can drive. |
-| 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal or fuel along the way. |
+| 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal, or fuel along the way. |
 | 5 | **Program a locomotive** | Read and write decoder settings, on the programming track or on the main, with the handful people change first up front; identify a locomotive set on the programming track; and an easy way to speed match two locomotives. |
 | 6 | **Tie into the smart home** | Home Assistant and [MQTT](https://mqtt.org/) in both directions; lights that follow the fast clock; accessories of every kind. |
-| 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, routes lined by tapping where they start and end, the dispatcher's desk, and a radio between crews, the dispatcher and automated trains. |
+| 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, routes lined by tapping where they start and end, the dispatcher's desk, and a radio between crews, the dispatcher, and automated trains. |
 | 8 | **Automation** | Trains that run themselves, visual flows, scripts. |
 | 9 | **Share the hobby** | Optional [AT Protocol](https://atproto.com/) records, and friends operating from afar. |
 
@@ -208,11 +208,11 @@ earlier if wanted.
 - **Packing for a show is a list you work through:** tick what you take, then
   move everything taken to the go bag in one step, and put it all back
   afterwards the same way.
-- **Any list can be a table** with the columns you choose, saved as your own
-  views, with charts and counts by any field. Repeated label codes, road
-  numbers and decoder addresses are flagged, and a layout or club that sets
-  standards (couplers, wheels, weight) sees what still falls short. Car cards
-  for operating sessions print straight from the collection.
+- **Any list can be a table** with the columns you choose and with charts and
+  counts by any field. You can save these tables as your own views. Repeated
+  label codes, road numbers, and decoder addresses are flagged, and a layout or
+  club that sets standards (couplers, wheels, weight) sees what still falls
+  short. Car cards for operating sessions print straight from the collection.
 - **Packing for a show shows what you can run:** the weight so far and the
   room left in each carry case, which trains you can make up from what is
   packed, and what has not been out in a while. A group of cars can have a
@@ -265,8 +265,8 @@ earlier if wanted.
 
 ## Hardware
 
-- **DCC-EX** and **Digitrax LocoNet** come first, over the network and over
-  USB.
+- **DCC-EX** and **Digitrax LocoNet** come first. Both connect over the network
+  and over USB.
 - The **[IoTT](https://myiott.org/) Stick** is a named target: found on the
   network, used as a way onto LocoNet, and its [PurpleHat](https://myiott.org/) read for speed
   measurement.
@@ -309,7 +309,7 @@ earlier if wanted.
   name. A limited throttle for the public, with a speed cap and a time limit,
   is therefore offered as a web page only.
 - **Moving trains is a permission, and nothing has it until you give it:** to
-  a person, a guest, a program or an automation.
+  a person, a guest, a program, or an automation.
 - **Switching track power on needs that same permission,** because a command
   station can start trains again when it powers up. So does starting the fast
   clock, changing its speed or time, or switching its module on while trains run by
@@ -339,7 +339,7 @@ earlier if wanted.
   close them.
 - If Dispatch-R itself crashes, trains keep their last speed. So every layout
   needs a stop within reach that does not depend on Dispatch-R: a button on
-  the command station, a handheld throttle or the power switch.
+  the command station, a handheld throttle, or the power switch.
 
 ## Phones and guests
 
@@ -361,8 +361,8 @@ earlier if wanted.
 Easy operation for train clubs at shows is a design goal.
 
 - No internet and no venue Wi-Fi needed: a travel router and a laptop.
-- The layout goes to the show as one folder, checked out to the laptop and
-  checked back in afterwards. While it is out, the home copy is read-only.
+- The layout goes to the show as one folder that is checked out to the laptop
+  and checked back in afterwards. While it is out, the home copy is read-only.
 - Members check a locomotive in for the day, keep the throttle apps they know,
   or skip signing in altogether and use the club's own throttles.
 - The public can get a supervised "drive this train" throttle with a speed cap
@@ -380,13 +380,13 @@ as at a show.
 
 - **Your layout in Home Assistant:** every locomotive as a device, track
   power and current, switches and sensors, the fast clock and a "layout sun",
-  trains and their status.
+  and trains and their status.
 - **Your home in Dispatch-R:** any Home Assistant light, plug, sensor, speaker
   or camera can be a layout accessory. Room lights follow the layout's day and
   night; a speaker announces arrivals; a camera feeds the cab view.
-- **Home Assistant can run the layout too.** Its automations can manage
-  trains, timetables, schedules and dispatching, under the same permissions
-  and safety rules as a person.
+- **Home Assistant can run the layout too.** Under the same permissions and
+  safety rules as a person, its automations can manage trains, timetables,
+  schedules, and dispatching.
 - **Everything is switchable.** Each kind of thing Dispatch-R puts into Home
   Assistant has its own toggle, and the ones that could clutter your day
   (to-do lists, calendar entries, notifications) start off.

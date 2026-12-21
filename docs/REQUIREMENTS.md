@@ -27,7 +27,7 @@ design and every change is measured against this file.
   this repository. Section 17 lists the design decisions already made, so they
   are not reopened by accident.
 - **Nothing personal is in it,** or in any other committed file: no names, no
-  addresses, nothing about anyone's home, network, layout, collection or club.
+  addresses, nothing about anyone's home, network, layout, collection, or club.
   PROJ-5 lists the three places where a name may appear. Whoever runs a copy
   of this project keeps such details in files named `*.local.md`, which are
   never committed.
@@ -36,17 +36,17 @@ design and every change is measured against this file.
 
 - **Layout:** one model railroad, or a collection kept without track: its
   track, if any, and everything that goes with it (the equipment, where it
-  is stored, the people). Dispatch-R keeps a layout as one folder, laid out
-  as [JMRI](https://www.jmri.org/) lays out a profile, with its own name and
-  scale.
+  is stored, the people). Dispatch-R keeps a layout as one folder with its own
+  name and scale, laid out as [JMRI](https://www.jmri.org/) lays out a
+  profile.
 - **Railroad:** one of the railroads a layout models, real or made up, with
-  its own name, herald, paperwork, region and era. A layout models one
+  its own name, herald, paperwork, region, and era. A layout models one
   railroad or several (UI-15).
 - **Box:** the packaging one item or set came in, such as the box a locomotive
   was sold in. N scale calls it a jewel case, and screens say so for N-scale
   items (UI-9). A code on its label is that of the item or set it belongs to.
 - **Container:** anything that holds boxes or loose models for storage or
-  travel, such as a tote, a tub, a drawer or a foam carry case. Any container
+  travel, such as a tote, a tub, a drawer, or a foam carry case. Any container
   kept for storage, carry cases included, may have a container code of its own
   (INV-23).
 
@@ -83,7 +83,7 @@ design and every change is measured against this file.
   adds a helper crate of its own on top for the rest. Dependencies are
   audited for safety and security, and an unpatched security flaw found in
   one is mitigated as soon as possible, even if that means replacing it with
-  our own code, for a while or for good.
+  our own code for a while or for good.
 
 ## 2. Order of work
 
@@ -105,13 +105,13 @@ design and every change is measured against this file.
   code. Loading plugins and running user scripts are the only exceptions,
   because the user has to switch each one on.
 - **RULE-2. License.** The project is `MIT OR Apache-2.0`. The license can be
-  changed as needed, for the whole project or for one crate. A change is made
+  changed for the whole project or for one crate as needed. A change is made
   with the owner's agreement, and keeps to the terms under which anyone else
   has contributed.
 - **RULE-3. JMRI's code is off limits; JMRI compatibility is wanted.** JMRI is
   licensed under version 2 of the GPL only (with a linking exception), so its
   source is never copied or translated. Reading and
-  writing JMRI's files, speaking its protocols and matching its behavior are
+  writing JMRI's files, speaking its protocols, and matching its behavior are
   all part of the project. Licensing must not come back later as "we can't do
   this, it is too close to JMRI".
 - **RULE-4. While developing and testing: no real hardware, and no live data,
@@ -156,7 +156,7 @@ design and every change is measured against this file.
 The screens' requirements, UI-1 onward, are in
 [requirements/screens.md](requirements/screens.md).
 
-## 6. Phones, browsers and reach
+## 6. Phones, browsers, and reach
 
 - **ACC-1.** A friend can drive a train from their own phone, or by visiting a
   website.
@@ -255,7 +255,7 @@ The inventory and shop requirements, INV-1 onward, are in
   project lives on.
 - **HW-10.** An emergency stop is a button that sets the speed of all trains
   to zero. Every screen that can move a train has it, such as a throttle, the
-  dispatcher's desk, a local panel, speed matching, running a locomotive and
+  dispatcher's desk, a local panel, speed matching, running a locomotive, and
   sending an automated train. On a throttle it is the largest control, and so
   it is on every other such screen except the dispatcher's desk and a local
   panel. There it is easy to find, still at least a touch target in size,
@@ -269,7 +269,7 @@ The inventory and shop requirements, INV-1 onward, are in
   raises an event, and it ends the hold that programs have on their
   locomotives: an automation cannot simply carry on afterwards with its next
   speed change, it has to ask for the locomotive again. It gets one only once
-  the stop has been cleared. Clearing is a deliberate act, by a person or a
+  the stop has been cleared. Clearing is a deliberate act by a person or a
   program that has been given the permission to clear it: a script that
   stopped everything because it detected a derailment can clear the stop once
   the derailment is dealt with, and an engineer can clear it with a spoken
@@ -280,8 +280,8 @@ The inventory and shop requirements, INV-1 onward, are in
   nearly always a missing number. It can still be set on purpose, from an
   advanced setting.
 - **HW-12.** An optional module keeps locomotives supplied: when a
-  locomotive is set up, it can be given how long it runs between taking on
-  water, coal, fuel or gas, in model time or distance. While it runs, its
+  locomotive is set up, it can be given a model time or a distance to run
+  between taking on water, coal, fuel, or gas. While it runs, its
   supplies go down, the throttle's fuel or tender gauges show them, and it is
   due at a water tank, coal tower or fuel rack when they run low. Filling up
   at one puts them back. On a steam throttle, an injector handle moves water
@@ -303,7 +303,7 @@ The inventory and shop requirements, INV-1 onward, are in
   Dispatch-R, grants a crew's request for clearance, the route they asked for
   is lined as if set from the panel, and the crew hears the grant only once it
   is lined; if it cannot be lined, both are told and nothing is granted. A
-  message read from AT Protocol never counts as a grant, a release or a report
+  message read from AT Protocol never counts as a grant, a release, or a report
   that a train is clear. The log can be narrowed to one train, and each
   dispatcher's area can have its own channel.
 - **HW-14.** A command station can be connected and disconnected from the
@@ -338,7 +338,7 @@ The inventory and shop requirements, INV-1 onward, are in
 - **HW-18.** Dispatch-R interlocks the switches and signals it controls the
   way real railways do: a switch does not move under a train, in a locked
   route or inside a track warrant in force (other than for the crew holding
-  it); a signal clears only over a route that is lined, clear and free of any
+  it); a signal clears only over a route that is lined, clear, and free of any
   conflicting or opposing route or warrant; a route a train has been given
   stays locked ahead of it until the train has cleared it, and only a route no
   train has yet entered is released after a set time. A block whose occupancy
@@ -395,7 +395,7 @@ The inventory and shop requirements, INV-1 onward, are in
 
 ## 9. The friction to remove
 
-- **SETUP-1.** Inventory, the roster and planning work with the layout
+- **SETUP-1.** Inventory, the roster, and planning work with the layout
   switched off. Nobody should need a second copy of the software, and a shared
   folder between the two, just to do inventory.
 
@@ -421,7 +421,7 @@ The inventory and shop requirements, INV-1 onward, are in
 - **HA-3.** Every kind of thing Dispatch-R puts into Home Assistant can be
   switched off individually, so it never clutters to-do lists and the like.
 - **HA-4.** Home Assistant automations can run the layout too: manage
-  trains, timetables, schedules and dispatching. Whether that goes through the
+  trains, timetables, schedules, and dispatching. Whether that goes through the
   API or more directly is open.
 - **HA-5.** Dispatch-R always assumes the operator may have no smart home at
   all, as at a show. Nothing outside the Home Assistant work depends on one.
@@ -439,7 +439,7 @@ The inventory and shop requirements, INV-1 onward, are in
 - **AUTO-5.** A scripting language in the spirit of JMRI's
   [Jython](https://www.jython.org/) would be good to have, and if possible
   existing Jython scripts can be read, so that they can be converted.
-- **AUTO-6.** Timetables are in scope, as part of operations or automation.
+- **AUTO-6.** Timetables are in scope as part of operations or automation.
 - **AUTO-7.** With the fast clock on, a scheduled train runs on chosen days
   of the week, and on the model date's weekday trains that do not run that
   day are shown as not running today.
@@ -564,7 +564,7 @@ The inventory and shop requirements, INV-1 onward, are in
   - Work done by an AI agent reaches the main branch only through a pull
     request, which a person reviews and merges. Nothing is committed without
     a person in the loop: someone has followed the work and reacted to it,
-    corrected it or steered it. A person need not approve each commit.
+    corrected it, or steered it. A person need not approve each commit.
   - A person's change is reviewed by at least one other person. A change sent
     in from outside is reviewed that way by the owner, who reviews and merges
     every pull request.
@@ -615,7 +615,7 @@ change any of them, but nobody reopens one without asking.
   switched it on. Every optional module can be switched off in the office's
   settings. Once it is off, everything about it disappears except its own
   entry in the office's list of modules, where it can be switched back on:
-  no screen shows any other button, menu entry, empty space or setting for
+  no screen shows any other button, menu entry, empty space, or setting for
   it, and the program otherwise looks and works as if it had never been
   built in. The fast clock and the Node-RED automations are optional modules
   like the rest. With the fast clock off, nothing that runs by it is
@@ -629,7 +629,7 @@ change any of them, but nobody reopens one without asking.
   person writes on a label is for people, not a key, and JMRI's own
   identifiers stay JMRI's.
 - Home Assistant gets a real integration. Everything in it can be switched
-  off, and to-do lists, calendar entries and notifications start off.
+  off, and to-do lists, calendar entries, and notifications start off.
 - Node-RED for visual flows, Python for scripts.
 - Dispatch-R has no AI of its own; the user brings an assistant.
 - AT Protocol records have an audience: everyone, a group, or only you.
@@ -713,7 +713,7 @@ change any of them, but nobody reopens one without asking.
   the local network only unless the user opens it up, roster pictures for
   throttle apps on the local network, and the files AT Protocol sign-in needs)
   and, until sign-in is built, the read-only inventory screen. That screen is
-  offered on the local network only, never through a reverse proxy or a
+  offered on the local network only and never through a reverse proxy or a
   tunnel. The exception ends with the first version that has sign-in.
 - The open throttle protocols (WiThrottle and the like) have no sign-in of
   their own. They are offered on the local network only, never through a

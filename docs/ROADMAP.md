@@ -13,13 +13,13 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Requirements, vision, contribution rules and how work is reviewed | done |
+| Requirements, vision, contribution rules, and how work is reviewed | done |
 | Architecture outline ([record 0001](architecture/0001-architecture-outline.md)) | done |
 | Automatic checks: formatting, lints, tests, a browser build of the core, documentation, comment policy, private references, no `unsafe`, dependency licenses, the oldest supported [Rust](https://www.rust-lang.org/) | done |
 | A mirror of the repository on [Tangled](https://tangled.org/) (PROJ-2) | done |
 | The choice of translation tool ([record 0002](architecture/0002-translation.md)) | done |
 | The look and navigation of the program: jobs and their Friendly names, the task search and one shared search with aliases, the Realistic and Friendly looks as modules for a region and an era, heralds and several railroads on one layout, the words used (UI-15, UI-17 to UI-19, UI-21) | in progress |
-| The screen checker (`tools/screen-check`): layout, accessibility with [axe](https://github.com/dequelabs/axe-core), contrast, wording and speed checks, with long, short and tall text, in Chromium, Gecko and WebKit, with a lint for web features that are not Baseline "widely available", in stylesheets, markup, the browser calls the screen code makes and the WebAssembly features the compiled screens use (ACC-12) | next |
+| The screen checker (`tools/screen-check`): layout, accessibility with [axe](https://github.com/dequelabs/axe-core), contrast, wording, and speed checks, with long, short, and tall text, in Chromium, Gecko, and WebKit, with a lint for web features that are not Baseline "widely available", in stylesheets, markup, the browser calls the screen code makes, and the WebAssembly features the compiled screens use (ACC-12) | next |
 
 ## Know what you own and where it is
 
@@ -34,15 +34,15 @@ it, and this file changes with it.
 | Inventory you can change, recording and moving: record a new car with the next label code, move things and their boxes, bad-order them and keep their repair history, groups and pick lists, parts and supplies, move history, a trash for deleted records, rotation hints and a train builder, routine care and documents, all written back so JMRI sees it (INV-1 to INV-11, INV-13 to INV-26, INV-32, INV-33, INV-36 to INV-40, INV-42, INV-46 to INV-48, INV-50 to INV-55) | later |
 | Inventory you can change, collection views and imports: the collection by road and country, for sale, at a glance, an insurance report, spreadsheets in and out, tables with saved views, duplicates and equipment standards, car cards (INV-28, INV-29, INV-31, INV-35, INV-43 to INV-45, INV-56) | later |
 | Inventory you can change, storage planning: how full places are, what fits where, and a planner for setting up or reorganizing (INV-12, INV-41) | later |
-| Inventory away from home: mark something bad-ordered, on the layout or moved, or log a purchase, on a phone with no connection, and send it when back in reach; a read-only copy of the collection and the wish list on the phone, so "do I already own this?" works offline (INV-27, INV-30, INV-49); printed labels; photos through a photo library | later |
+| Inventory away from home: mark something bad-ordered, on the layout, or moved, or log a purchase, on a phone with no connection, and send it when back in reach; a read-only copy of the collection and the wish list on the phone, so "do I already own this?" works offline (INV-27, INV-30, INV-49); printed labels; photos through a photo library | later |
 
 ## Pick a train and run it
 
 | Piece | Status |
 |---|---|
-| The track record, the safety record and the hardware record | later |
+| The track record, the safety record, and the hardware record | later |
 | The [LocoNet](https://www.digitrax.com/support/loconet/home/) license question, sent to [Digitrax](https://www.digitrax.com/); any terms Digitrax offers applied to the LocoNet crates (HW-8) | in progress |
-| Roster, throttle and phone throttle, with the simulated command station | later |
+| Roster, throttle, and phone throttle, with the simulated command station | later |
 | LocoNet as the first hardware connection, and the [WiThrottle](https://withrottle.com/) server for existing throttle apps | later |
 | The public interface opened to other programs, with API tokens (ACC-6, ACC-7) | later |
 
@@ -50,15 +50,15 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Switches, sensors, lights and track power; locations from tag readers, with their moves kept in the history (INV-34, INV-46) | later |
+| Switches, sensors, lights, and track power; locations from tag readers, with their moves kept in the history (INV-34, INV-46) | later |
 | Guests driving from their own phones; people and permissions | later |
 
 ## Real railroading
 
 | Piece | Status |
 |---|---|
-| Industries, routes and trains, car forwarding, manifests and switch lists | later |
-| Locomotive supplies: water, coal and fuel, and where to take them on (HW-12) | later |
+| Industries, routes and trains, car forwarding, manifests, and switch lists | later |
+| Locomotive supplies: water, coal, and fuel, and where to take them on (HW-12) | later |
 | Timetables and a fast clock that keeps a model date as well as a model time (UI-20) | later |
 
 ## Before decoder programming
@@ -94,7 +94,7 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| A track diagram, signals that follow occupancy, the dispatcher's desk, and the radio between crews, the dispatcher and automated trains (HW-13) | later |
+| A track diagram, signals that follow occupancy, the dispatcher's desk, and the radio between crews, the dispatcher, and automated trains (HW-13) | later |
 
 ## Automation
 
@@ -113,6 +113,6 @@ it, and this file changes with it.
 | Piece | Status |
 |---|---|
 | Installers and automatic updates | later |
-| Finding and installing other people's extensions (ARCH-7): files such as scripts, flows and translations first | later |
+| Finding and installing other people's extensions (ARCH-7): files such as scripts, flows, and translations first | later |
 | Loadable plugins, and then compiled plugins from the extension catalog | later |
 | More LocoNet USB interfaces, and programming Digitrax boards | later |

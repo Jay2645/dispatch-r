@@ -1,4 +1,4 @@
-# 0003. Label codes, layouts and licenses
+# 0003. Label codes, layouts, and licenses
 
 **Status:** Accepted
 
@@ -14,7 +14,7 @@
    its own.
 2. **A layout is one folder, and it may model several railroads.** The folder
    is laid out as [JMRI](https://www.jmri.org/) lays out a profile. Each
-   railroad the layout models has its own name, herald, paperwork, region and
+   railroad the layout models has its own name, herald, paperwork, region, and
    era. IDs are unique within the layout, and the layout's own ID makes them
    unique in the world. The scale belongs to the layout, and an item may carry
    its own.
@@ -44,7 +44,7 @@ model in a swapped box into a different model.
 - **The short code on a label ("0042") is the user's own unique code for an
   item or a set** (repeats that arrive from a spreadsheet or a JMRI folder are
   kept and pointed out, INV-44). It is kept in that item's or set's record. It
-  is what a person reads, types and searches by. The permanent ID works behind
+  is what a person reads, types, and searches by. The permanent ID works behind
   the scenes, as 0001 says.
 - **A box may carry a label.** A code on a box's label is the code of the
   item or set it belongs to. A set and its box share the set's code, and an
@@ -68,10 +68,11 @@ model in a swapped box into a different model.
   label. Item codes and container codes each count on their own.
 - **An item with no label code is an ordinary state.** For someone who uses
   label codes it has not been found or coded yet, or has just been bought and
-  waits in intake; someone who does not use them, for the whole layout or for
-  some places, never sees those items as waiting for a code (INV-14).
-- **Copies that share a road and number in JMRI's files, coded or not,**
-  are kept apart there as INV-14 sets out.
+  waits in intake; someone who does not use them never sees those items as
+  waiting for a code, whether for the whole layout or only for some places
+  (INV-14).
+- **Copies that share a road and number in JMRI's files** are kept apart
+  there as INV-14 sets out, whether they are coded or not.
 
 ## 2. Layouts and railroads
 
@@ -81,8 +82,8 @@ One layout often models more than one railroad: two railroads side by side,
 or a railroad and the line it interchanges with. Some things belong to the
 railroad a person is looking at: its name, its herald, its paperwork, and the
 region and era its Realistic screens follow. Others belong to the whole
-layout: the folder, the IDs, the collection and where it is kept, the
-scale, the people. Label codes run across the whole layout, because the
+layout: the folder, the IDs, the scale, the people, and the collection and
+where it is kept. Label codes run across the whole layout, because the
 railroads it models share the same boxes and shelves (INV-10).
 
 ### How it works
@@ -90,12 +91,12 @@ railroads it models share the same boxes and shelves (INV-10).
 - **The layout** is one model railroad, or a collection kept without track:
   its track, if any, and everything that goes with it (the equipment, where it
   is stored, the people). Dispatch-R keeps it as one folder, laid out as JMRI
-  lays out a profile, with a name and a permanent ID of its own. One server
-  runs one layout.
-- **A railroad** is one of the railroads a layout models, real or made up. It
-  is a thing in the layout with its own ID, name, herald, paperwork, region
+  lays out a profile. The layout has a name and a permanent ID of its own. One
+  server runs one layout.
+- **A railroad** is one of the real or made-up railroads a layout models. It
+  is a thing in the layout with its own ID, name, herald, paperwork, region,
   and era. A train's or a car's paperwork carries the herald of the railroad
-  it belongs to. Places, the shop and the dispatcher's desk can belong to one
+  it belongs to. Places, the shop, and the dispatcher's desk can belong to one
   railroad or be shared (UI-15). A shared one follows a region and era chosen
   for it, the layout's first railroad's until someone changes it. The layout
   has one fast clock and one model date, shared by every railroad (UI-20).
@@ -123,7 +124,7 @@ removes it and the rest builds and runs as before.
 
 ### How it works
 
-- The LocoNet crates are written, published and released under the
+- The LocoNet crates are written, published, and released under the
   project's license like the rest.
 - The license question has been put to Digitrax. If Digitrax offers terms, the
   LocoNet crates take them on. If Digitrax asks for LocoNet to be

@@ -13,7 +13,7 @@ way.
   presents a model railroad, among the looks that are switched on:
   with the Realistic module switched off, there is no Realistic look. Which
   one a person sees is their own setting, kept in their personal menu. The two
-  always show the same information, offer the same functions and allow the
+  always show the same information, offer the same functions, and allow the
   same changes. Beyond presentation, how a change is made may differ where
   that fits the look's purpose: the Friendly look works like a model
   railroad's panel (press a button and it happens), the Realistic look like a
@@ -70,7 +70,7 @@ way.
   changes what is sent to the locomotive. A person can hide these
   worked-out gauges with a switch in their own menu. Where the supplies
   module is on
-  (HW-12), the fuel, water and tender gauges show its levels. Where real
+  (HW-12), the fuel, water, and tender gauges show its levels. Where real
   readings exist, a gauge
   shows them instead: what a decoder or detector reports back where the
   hardware can (speed measured on the track, or a decoder's own reports
@@ -141,12 +141,12 @@ way.
   and is checked on both, a phone-sized screen included, before it is called
   finished.
 - **UI-15.** A railroad can have its own herald (logo). It shows beside the
-  railroad's name wherever that appears, on its paperwork and on its displays.
+  railroad's name wherever that appears, on its paperwork, and on its displays.
   One layout can model several railroads (two railroads side by side, say).
   The layout has its own name, shown in the top bar beside the herald of every
   railroad it models, small and side by side (as many as fit, then "+N" for
   the rest), each herald named for its railroad for screen readers. Each
-  railroad modeled has its own name, herald, paperwork, region and era
+  railroad modeled has its own name, herald, paperwork, region, and era
   (UI-21), and a train's or car's paperwork carries the herald of the railroad
   it belongs to. Places, the shop and the dispatcher's desk can belong to one
   railroad or be shared; a shared one follows a region and era chosen for
@@ -155,7 +155,7 @@ way.
   department: the track diagram, signals, switches and sensors, and the
   layout's own automations (lights, crossings, accessories). Planning
   operations has another, the superintendent's office: routes, trains,
-  timetables and schedules. An automated train is set up there, and runs on a
+  timetables, and schedules. An automated train is set up there, and runs on a
   schedule or is sent on demand (by the assistant or by [Home Assistant](https://www.home-assistant.io/), for
   example); the dispatcher runs it like any other.
 - **UI-17.** The home screen starts with "What do you want to do?": typing a
@@ -213,8 +213,8 @@ way.
   end before the thing it animates goes away, as a bad-order tag stays until
   its stub has torn off, while a newer state takes over an animation still
   running, so only the latest is drawn; with reduced motion there is no
-  animation to wait for. An animation holds back only what is drawn, never
-  a command or a stop.
+  animation to wait for. An animation never holds back a command or a
+  stop, only what is drawn.
 - **UI-23.** Anything that can be filtered offers only choices that match
   something in the records, and each filter narrows the others. When the
   choices narrow to one record, that record is shown. Entering a new record
@@ -227,7 +227,7 @@ way.
   look is the plainer, standardized version, for those who prefer it. No
   touch is taken out of the Realistic look unless something requires it.
 - **UI-25.** One throttle can hold several locomotives and switch between
-  them with one tap. Each keeps the speed, direction and functions it was
+  them with one tap. Each keeps the speed, direction, and functions it was
   given, and the throttle always shows which of them are moving. These are
   separate locomotives, not a consist that runs together. Any of them can be
   released once it has stopped.
@@ -252,12 +252,13 @@ way.
   to it, and both people are told. Where a layout has several command
   stations, each locomotive is driven through exactly one, which the
   computer's connection settings give or the person picks; a command is never
-  sent to every station. These states belong to the address on its command
-  station, whichever roster entry or typed address reaches it. A locomotive in
-  a consist is shown as part of it and is taken only with its whole consist.
+  sent to every station. These states belong to the locomotive's address on
+  its command station, not to the roster entry or typed address that reached
+  it. A locomotive in a consist is shown as part of it and is taken only with
+  its whole consist.
 - **UI-27.** The layout can be split among any number of dispatchers, each
   with an area of any size, from most of the railroad down to one spot such
-  as a yard or a junction. One person can hold several areas, side by side
+  as a yard or a junction. One person can hold several areas side by side
   or across several windows or screens. Each switch and signal belongs to
   one area at a time, and is changed only by whoever holds that area or by
   someone with the permission to work every area; the holder, or the area's
@@ -268,16 +269,16 @@ way.
   one place is the same thing.
 - **UI-28.** The dispatcher's diagram shows each train where it is, by number
   and direction, and can be zoomed, moved and searched to jump to a switch,
-  a signal or a train. Where track runs off the edge of an area's diagram,
+  a signal, or a train. Where track runs off the edge of an area's diagram,
   the diagram says where it goes, and tapping that opens the next area.
-  Picking a train on the diagram, the train sheet or the radio log picks it
+  Picking a train on the diagram, the train sheet, or the radio log picks it
   out in all three. An overview shows every area as a
   small diagram with its occupancy and trouble shown by more than color;
   tapping one opens that area. It doubles as each desk's map of where it
   is, and can open as a display across several screens. Where a camera
   integration gives feeds, the overview can show them too.
 - **UI-29.** A status strip sums up the whole layout: track power,
-  connections, stopped trains and alarms.
+  connections, stopped trains, and alarms.
 - **UI-30.** The dispatcher's train sheet lists the trains in that area with
   their engine, where each is, what it is waiting for and its status, and a
   route a train is waiting for can be set or cleared from its row. The
@@ -310,7 +311,7 @@ way.
   the trains that run on it, and can be changed there. The map and timetable
   can be narrowed by route, direction and kind, and a large timetable is
   shown a route or subdivision at a time, as real employee timetables are.
-- **UI-36.** Every switch, signal and sensor has a record: its address and
+- **UI-36.** Every switch, signal, and sensor has a record: its address and
   hardware, and for a switch its motor, feedback and normal position, for a
   signal its heads, the way it faces and what it protects, for a sensor what
   it detects and where it is wired. In layout setup, tapping one on the track plan opens it;
@@ -322,7 +323,7 @@ way.
   screens and displays, which have no person or device language of their
   own.
 - **UI-38.** A list that has grown long, of locomotives, trains, places,
-  connections, modules or anything else, starts from search, recent and the
+  connections, modules, or anything else, starts from search, recent, and the
   person's own, then filters and pages; it never lays out every record at
   once. A working list scoped to one area, such as a train sheet or a yard's
   tracks, holds every row and scrolls, drawing only the rows on screen. A
@@ -336,7 +337,7 @@ way.
   choices), wider spacing between letters, words, lines and paragraphs,
   contrast, motion, whether sounds play, and number help (UI-41). Every
   screen in every look still works with the largest text and the widest
-  spacing, with nothing cut off or overlapping.
+  spacing, and nothing is cut off or overlapping.
 - **UI-40.** The first time a person signs in to a new account, before
   anything else, they are offered a short walk-through of the settings
   that change how the screens look and read, including their look,
@@ -360,7 +361,7 @@ way.
   never changes a train's speed. A stick at rest sends nothing. On a screen
   that can move a train, one fixed button takes the focus straight to the
   emergency stop from anywhere, so the next press makes it. A game
-  controller that is unplugged, runs flat or switches itself off while
+  controller that is unplugged, runs flat, or switches itself off while
   someone drives a train with it counts as their connection going away
   ([requirements](../REQUIREMENTS.md) section 17). Switch
   devices and voice control work too, because every control can be reached
@@ -387,5 +388,5 @@ way.
   open, a tap only explains a control, but anything that stops a train or
   turns track power off still acts at once, and the emergency stop is never
   covered.
-- **UI-46.** A throttle shows the train's speed without scrolling, at every
-  screen size and in both looks.
+- **UI-46.** At every screen size and in both looks, a throttle shows the
+  train's speed without scrolling.

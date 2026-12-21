@@ -14,11 +14,11 @@ Words used here:
 
 - **Layout:** one model railroad, or a collection kept without track: its
   track, if any, and everything that goes with it (the equipment, where it is
-  stored, the people). Dispatch-R keeps it as one folder, laid out as
-  [JMRI](https://www.jmri.org/) lays out a profile, with a name and a
-  permanent ID of its own.
+  stored, the people). Dispatch-R keeps it as one folder with a name and a
+  permanent ID of its own, laid out as [JMRI](https://www.jmri.org/) lays out
+  a profile.
 - **Railroad:** one of the railroads a layout models, real or made up, with
-  its own name, herald, paperwork, region and era
+  its own name, herald, paperwork, region, and era
   ([0003](0003-label-codes-layouts-and-licenses.md)).
 - **Request:** someone or something asking for a change ("move this car to
   shelf 3", "set this locomotive to speed 40"). A request can be refused.
@@ -134,7 +134,7 @@ Three standing rules sit behind all of them:
    EMERGENCY STOP skips the line: straight to the hardware.
 ```
 
-## 1. Requests, observations and the permission check
+## 1. Requests, observations, and the permission check
 
 - **A request** says what should change. It carries an ID of its own, chosen
   by whoever sent it. The server attaches the requester itself, from the entry
@@ -147,7 +147,7 @@ Three standing rules sit behind all of them:
   speed cap and a time limit. A later record can add a kind of answer without
   changing how the check works.
 - **A program can do whatever a person with the same permissions can do.**
-  That includes setting Dispatch-R up, installing a plugin and confirming a
+  That includes setting Dispatch-R up, installing a plugin, and confirming a
   decoder write. For permission, the check asks what a requester is
   permitted, never whether it is a person.
 - **Nobody can give more than they hold.** A requester can never give anyone,
@@ -171,7 +171,7 @@ Three standing rules sit behind all of them:
   (HW-10) can make one, and so can anyone who holds a throttle, however
   limited that throttle is or has become (a guest whose time has run out still
   holds it). It still has to come in the way every request does: through
-  sign-in, an invite, a token, an adapter or an open throttle protocol. Who
+  sign-in, an invite, a token, an adapter, or an open throttle protocol. Who
   else may stop a train, such as a requester with no throttle at all, is for
   the safety record. An emergency stop, the stop when a controller drops off
   and the stop after a crash are never held up by anything (0004, section 11).
@@ -222,7 +222,7 @@ locomotive. They must never be lost and are safe to send twice.
   to make them, go through whenever the area they belong to can be written.
   Where it cannot, 0004, section 12 says which requests are held and which are
   refused. Issuing or releasing a track warrant is the exception (section 5):
-  it is done at once or refused, never queued or held. A held request is
+  it is done at once or refused. It is never queued or held. A held request is
   answered as held, never as saved, and the sender keeps it queued until it is
   answered as saved. What they add carries an ID of its own like anything else
   that is created, an entry in a thing's history included. So a repeat that
@@ -234,7 +234,7 @@ locomotive. They must never be lost and are safe to send twice.
   that the layout has set aside for it beforehand, each scheme counted on its
   own. One that has used them up records the new item with no label code yet,
   and, where label codes are used, the code is given when the device is back
-  in reach. A request to create an item, a set or a container whose code is
+  in reach. A request to create an item, a set, or a container whose code is
   already taken is shown to the person; it never goes through by itself.
 - **Work that spreads across modules is one change.** When a module, while
   carrying out a request, sends further requests to other modules (building a
@@ -401,7 +401,7 @@ other way it is the opposite.
   disk does not have.
 - The logic that decides things has no clock and makes no random numbers of
   its own. The time and any new ID are handed in from outside, so the same
-  code runs in the server, in the browser and in tests.
+  code runs in the server, in the browser, and in tests.
 
 ## 4. Three kinds of state
 
@@ -430,8 +430,8 @@ other way it is the opposite.
   differs from one computer to the next, so a layout arriving on a show
   laptop asks which connections to use there and never assumes the home ones.
   Dispatch-R keeps its own choice of connections with the install. JMRI keeps
-  its connection settings inside the folder too, partly shared and partly in a
-  subfolder for each computer. What Dispatch-R reads from those and what it
+  its connection settings inside the folder too. Some are shared, and some are
+  in a subfolder for each computer. What Dispatch-R reads from those and what it
   writes to them is for the storage record.
 - Live state is rebuilt by asking the hardware after a restart. Dispatch-R
   never restores a speed or turns track power back on from memory of what it
@@ -493,17 +493,17 @@ other way it is the opposite.
   below, and that layout publishes no AT Protocol record for it.) Nothing is
   ever given a second key for a second purpose.
 - **The format is AT Protocol's TID,** the form AT Protocol gives to record
-  keys that are generated. It is 13 characters, lowercase letters and the
-  digits 2 to 7, the first of them from a shorter list (2 to 7 and a to j),
-  made from the time and a little randomness. It is chosen because it is
-  lowercase and short, and so is also safe in a web address, an MQTT topic, a
-  Home Assistant identifier and a file name on a disk that ignores capitals.
-  Any AT Protocol record type that carries a thing is declared to take this
-  kind of key. A layout's own profile is keyed by the layout's ID, and
-  every published record carries the layout's ID too. Before it writes a
-  record, Dispatch-R checks that the record already there, if any, belongs to
-  the same layout. If it does not, nothing is written and the person is
-  told. That check is what keeps two layouts published by one person from
+  keys that are generated. A TID is 13 characters made from the time and a
+  little randomness. Its characters are lowercase letters and the digits 2 to
+  7, and the first comes from a shorter list (2 to 7 and a to j). This format
+  is chosen because TIDs are lowercase and short, and so are also safe in a web
+  address, an MQTT topic, a Home Assistant identifier, and a file name on a
+  disk that ignores capitals. Any AT Protocol record type that carries a thing
+  is declared to take this kind of key. A layout's own profile is keyed by the
+  layout's ID, and every published record carries the layout's ID too. Before
+  it writes a record, Dispatch-R checks that the record already there, if any,
+  belongs to the same layout. If it does not, nothing is written and the person
+  is told. That check is what keeps two layouts published by one person from
   writing over each other.
 - **In Home Assistant, the hidden unique ID** that Home Assistant keeps for
   each entity is the layout's ID and the thing's ID together, joined by a
@@ -528,7 +528,7 @@ other way it is the opposite.
   ID, which would be a second key for one physical thing. What a visiting
   thing is given when it comes from no Dispatch-R layout at all, as a
   member's locomotive kept in JMRI or on paper does, is for the show record.
-  Where a single key has to do, as in a web address, an MQTT topic or Home
+  Where a single key has to do, as in a web address, an MQTT topic, or Home
   Assistant's hidden ID, the two are written together, layout first with a
   hyphen between, which is how Home Assistant's hidden ID is made for every
   thing anyway. The layout it is visiting never publishes an AT Protocol
@@ -537,7 +537,7 @@ other way it is the opposite.
   recorded. A record published publicly therefore shows that too.
 - **The code on a label is something else.** The short code on a label ("0042")
   is the user's own unique code for an item or a set, kept in that item's or
-  set's record. It is what a person reads, types and searches by. The permanent
+  set's record. It is what a person reads, types, and searches by. The permanent
   ID works behind the scenes and is never something a person has to see. How
   label codes are given out, and what a label shows, is set out in
   [0003](0003-label-codes-layouts-and-licenses.md). (How JMRI treats the
@@ -572,10 +572,10 @@ other way it is the opposite.
   car relabeled in JMRI comes back with a different label code and everything
   else the same. Road numbers repeat as a matter of course under such a
   scheme, so the rule pairs entries one for one: it settles a relabel when one
-  entry has gone missing and one has appeared that agree on road, type and
-  base number. Where several fit at once, the item number and the other things
-  JMRI holds for a car (its color, length, owner, date built and the like)
-  tell them apart. Only when two entries are alike in everything JMRI records
+  entry has gone missing and one has appeared that agree on road, type, and
+  base number. The item number and the other things JMRI holds for a car (its
+  color, length, owner, date built, and the like) tell them apart where several
+  fit at once. Only when two entries are alike in everything JMRI records
   is the user asked (INV-18). The inventory record sets the rules out.
 - A check-out is a deliberate, marked copy that shares the layout's ID. Any
   other copy of a folder, such as one made to try something out, must not be
@@ -623,16 +623,16 @@ other way it is the opposite.
   signal belongs to one area at a time (UI-27).
 - **The track.** How track is joined together, the blocks it is divided into,
   and what occupies them.
-- **Operations.** Industries, routes, trains, schedules and timetables, built
-  on places and equipment. Every train has a kind, such as passenger, freight,
-  local or mixed (UI-34), and a scheduled train has the days of the week it
-  runs (AUTO-7). Both are kept in JMRI's own fields where JMRI has them, and in
-  the extras where it does not. A track warrant (UI-31) is the dispatcher's
-  paperwork, kept with the layout; it is a different thing from JMRI's warrants
-  for running a train automatically, which belong to automation. Its track is
-  held from the moment the line takes it, and issuing or releasing one is never
-  queued, held or carried out late (sections 1 and 8; 0004, section 12). The
-  storage and safety records say how.
+- **Operations.** Industries, routes, trains, schedules, and timetables. They
+  are built on places and equipment. Every train has a kind, such as passenger,
+  freight, local, or mixed (UI-34), and a scheduled train has the days of the
+  week it runs (AUTO-7). Both are kept in JMRI's own fields where JMRI has them,
+  and in the extras where it does not. A track warrant (UI-31) is the
+  dispatcher's paperwork, kept with the layout; it is a different thing from
+  JMRI's warrants for running a train automatically, which belong to automation.
+  Its track is held from the moment the line takes it, and issuing or releasing
+  one is never queued, held, or carried out late (sections 1 and 8; 0004,
+  section 12). The storage and safety records say how.
 - **Model time.** The fast clock.
 
 Each of these parts of the model is a module of its own, which other modules
@@ -835,7 +835,7 @@ How a module's data is saved and what it may touch:
   by forbidding file-system calls in crates that have no business making
   them), not by good intentions alone.
 - An integration module starts switched off, and so does anything that would
-  put entries into someone's to-do list, calendar or notifications.
+  put entries into someone's to-do list, calendar, or notifications.
 - A switched-off module handles no requests and shows no screens. Its data
   stays in the folder untouched. Switching a module off also switches off the
   modules that list it as a dependency, and the office says so first.
@@ -853,8 +853,8 @@ How a module's data is saved and what it may touch:
 - The top-level crate is little more than a list: these modules, in the two
   shells. A different list is a different program: everything, inventory only,
   a club's show build.
-- One list drives both things that get built from it, the server program and
-  the web page. How a single list does that is for the module-contract record.
+- One list drives both the server program and the web page, which are built
+  from it. How a single list does that is for the module-contract record.
   Until that record exists, the program simply names its modules twice, once
   for each of the two.
 - Anyone can write a module as a crate of their own, publish it, and build a
@@ -890,7 +890,7 @@ record once inventory and the first connection to real hardware both exist,
 and it is drawn from those two. No module is started before then beyond
 inventory with the shared modules it needs, the people module that sign-in
 needs, and what it takes to run the first train: the roster, a throttle with
-track power, the simulator and that first real connection. Until then the
+track power, the simulator, and that first real connection. Until then the
 rules above are the contract.
 
 ### The stand-alone crates
@@ -926,7 +926,7 @@ rules above are the contract.
   running it, and running a train. There is no private back channel for our
   own screens, so if a screen can do it, the interface can do it.
 - **The interface is produced from what the modules declare.** Each request
-  and each question comes with its name, the shape of its data, a description
+  and each question comes with its name, the shape of its data, a description,
   and the permission it needs. From those descriptions come the interface
   itself, its documentation, and the assistant interface
   ([MCP](https://modelcontextprotocol.io/)). Nothing has to be added a second
@@ -934,7 +934,7 @@ rules above are the contract.
   behind the screens.
 - **The same reach is there for Home Assistant,
   [Node-RED](https://nodered.org/) and scripts.** A Home Assistant automation
-  can manage trains, timetables, schedules and dispatching through the
+  can manage trains, timetables, schedules, and dispatching through the
   interface. The devices and controls Home Assistant shows are chosen by hand
   on top of that.
 - Reach is not permission. What a program may actually do is set by its token
@@ -960,7 +960,7 @@ rules above are the contract.
   needs, from the Dispatch-R computer itself. Nothing is fetched from the
   internet.
 - **The Realistic and Friendly looks show the same information, offer the same
-  functions and allow the same changes.** A look never has abilities the other
+  functions, and allow the same changes.** A look never has abilities the other
   lacks. Beyond presentation, how a change is made may differ where that fits
   the look's purpose: the Friendly look works like a model railroad's panel,
   where pressing a button makes it happen, and the Realistic look like a real
@@ -979,7 +979,7 @@ rules above are the contract.
   if a group partly fails, the person is shown exactly which parts went
   through, and a signal clears only once its route is lined (HW-18). Live
   control and track warrants are never sent offline or late. How a group is
-  carried, ordered and aged is for the interface and safety records.
+  carried, ordered, and aged is for the interface and safety records.
 - A screen's list of views and controls (UI-21) may mark a control as one that
   only some looks have, such as a CTC machine's Code button, as long as the
   function behind it is reachable in every look.
@@ -1030,7 +1030,7 @@ depends on it.
 | **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out and check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
-| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; which clock leads when a command station also broadcasts one; what runs on a helper machine (HW-17) and how it connects to the server. How LocoNet is written, licensed and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
+| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; which clock leads when a command station also broadcasts one; what runs on a helper machine (HW-17) and how it connects to the server. How LocoNet is written, licensed, and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
 | **The interface record.** The public interface as other programs see it: how requests, answers and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream and catching up after a gap, and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
 | **The safety record.** The interlocking rules in full (HW-18) and how route locks are written down so that a restart does not release them; when a program's own route on track with no detection ends; how long a staged change may wait before it is confirmed again; whether an approved flow may carry a request a person made from farther away; permissions and safety rules for trains and track power, including who may stop a train besides those whose permissions open a screen that can move a train, who hold a throttle or who may switch track power on, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group; which decoder writes on the main are refused (HW-19) | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |

@@ -9,7 +9,7 @@
    (storage, the shop, the layout itself) and where it carries label codes
    (nowhere, after the road number, or in the comment field) are settings of
    the layout, with a default for the whole layout and exceptions for any
-   location, track or place that differs. Dispatch-R proposes them
+   location, track, or place that differs. Dispatch-R proposes them
    from what it finds and the person confirms them before anything is read
    that way.
 2. **Places are one tree, and JMRI's locations and tracks stay as they
@@ -139,7 +139,7 @@ proposal already filled in, costs the person a minute.
   tweak" bad order does not. Marking it repaired (INV-53) undoes only what
   the bad order changed in JMRI.
 
-## 4. Road numbers, codes and copies
+## 4. Road numbers, codes, and copies
 
 - JMRI finds a car or a locomotive by its road and number joined, and keeps
   only one entry for each (the reference description says how). So every
@@ -192,8 +192,8 @@ proposal already filled in, costs the person a minute.
 
 - An item's kind is its JMRI type (Boxcar, Hopper, Diesel), so JMRI's
   train builder and Dispatch-R's pick lists agree.
-- A layout can group types into kinds of its own, such as cabooses or
-  maintenance-of-way equipment, for pick lists and summaries. The groups
+- For pick lists and summaries, a layout can group types into kinds of its
+  own, such as cabooses or maintenance-of-way equipment. The groups
   live in the extras; the types themselves are left as JMRI has them.
 - A thing that is not rolling stock (INV-24) has a kind of Dispatch-R's own
   and is not entered in JMRI's Operations lists.
@@ -244,6 +244,6 @@ the shop tracks, and the next code (one past the highest in use, 0003). It
 accepts no requests, so its role and code settings are given when it is
 installed: the install step prints Dispatch-R's proposal for the folder, and
 the installer confirms or changes it. Until they do, the screen shows JMRI's
-locations, tracks and road numbers as they are, with no roles or codes
-applied. The first time Dispatch-R writes the folder, the confirmed settings
-move into its extras.
+locations, tracks, and road numbers as they are, and Dispatch-R applies no
+roles or codes to them. The first time Dispatch-R writes the folder, the
+confirmed settings move into its extras.
