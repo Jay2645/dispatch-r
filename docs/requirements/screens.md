@@ -92,7 +92,7 @@ way.
   car's new place, with how much is left. Where a set-out would leave a track
   holding more cars than it has room for, the list says so before the work
   starts. The conductor reports the train's progress to the dispatcher (on
-  duty, leaving or arriving at a place, work done, tied up), and picks which
+  duty, leaving a place, arriving at one, work done, tied up), and picks which
   train to work from the trains running. On a phone with no connection, ticks
   and reports wait and are sent when it is back in touch, as INV-49 says.
 - **UI-7.** Realistic screens follow North American practice first. There is a
@@ -107,7 +107,7 @@ way.
   screen readers. A display opened for onlookers can be locked, so that
   neither closes it, until whoever opened it, or anyone with the
   permission to manage displays, unlocks it from their own device. Among the
-  displays are an arrivals board (time, train, where it comes from, track and
+  displays are an arrivals board (time, train, where it comes from, track, and
   status, using places' short names where space is tight, one station to a
   board, paging through more rows than fit) and, with the fast clock on, a
   layout clock (its time and the model date). A display shows a change as it
@@ -120,21 +120,20 @@ way.
   such as a heading, uses the layout's scale.
 - **UI-10.** The Realistic look is skeuomorphic: it is drawn as the real
   objects of the job look, such as paper forms on a clipboard, a tag on a
-  string, a control stand or a dispatcher's panel. Every element on a
+  string, a control stand, or a dispatcher's panel. Every element on a
   Realistic job's working surface stands for something that exists in real
   life, and anyone should be able to say what. Elements shared across
   screens are the exceptions: the search, the personal menu, the top bar,
   the emergency stop where a screen has one (HW-10), the help (UI-45), and a
   display's closing hint.
 - **UI-11.** Everything is very obvious. Many model railroaders are older and
-  not at home with computers. Anything that can be tapped looks like it, the
-  whole card or row is the target and not a few words inside it, and targets
-  are large.
+  not at home with computers. Anything that can be tapped looks like it, and
+  targets are large. The whole card or row is the target, not a few words
+  inside it.
 - **UI-12.** Screens say only what needs saying. If removing a piece of text
-  costs the user nothing they need to act on, it is removed: no explanations
-  of how a screen works until the person asks for help (UI-45), no fixed
-  maximums or ranges beside a value, no label that repeats the control beside
-  it.
+  costs the user nothing they need to act on, it is removed: no fixed maximums
+  or ranges beside a value, no explanations of how a screen works until the
+  person asks for help (UI-45), no label that repeats the control beside it.
 - **UI-13.** Screens name [JMRI](https://www.jmri.org/) only where a person needs to know about it,
   such as when opening or handing over a folder.
 - **UI-14.** Every screen is built for phones and for desktop computers alike,
@@ -144,13 +143,13 @@ way.
   railroad's name wherever that appears, on its paperwork, and on its displays.
   One layout can model several railroads (two railroads side by side, say).
   The layout has its own name, shown in the top bar beside the herald of every
-  railroad it models, small and side by side (as many as fit, then "+N" for
-  the rest), each herald named for its railroad for screen readers. Each
-  railroad modeled has its own name, herald, paperwork, region, and era
-  (UI-21), and a train's or car's paperwork carries the herald of the railroad
-  it belongs to. Places, the shop and the dispatcher's desk can belong to one
-  railroad or be shared; a shared one follows a region and era chosen for
-  it, the layout's first railroad's until someone changes it.
+  railroad it models. The heralds are small and sit side by side (as many as
+  fit, then "+N" for the rest), and each herald is named for its railroad for
+  screen readers. Each railroad modeled has its own name, herald, paperwork,
+  region, and era (UI-21), and a train's or car's paperwork carries the herald
+  of the railroad it belongs to. Places, the shop, and the dispatcher's desk
+  can belong to one railroad or be shared; a shared one follows a region and
+  era chosen for it, the layout's first railroad's until someone changes it.
 - **UI-16.** Setting up the layout has a job of its own, the engineering
   department: the track diagram, signals, switches and sensors, and the
   layout's own automations (lights, crossings, accessories). Planning
@@ -176,12 +175,12 @@ way.
   paperwork about the real collection (pick lists, repairs) shows the real
   date. Wherever a date matters, its
   weekday is shown with it. The office sets the fast clock's speed and the
-  model date and time. Anyone with the permission to can stop the clock,
-  with a stop and run knob on the dispatcher's clock and in the office.
-  Starting it again, changing its speed, date or time, or switching the fast
-  clock module on, while trains run by it needs the permission to move
-  trains, since trains on the timetable may set off. After any restart the
-  fast clock comes back stopped.
+  model date and time. The dispatcher's clock and the office each have a stop
+  and run knob, and anyone with the permission to can stop the clock. Starting
+  it again, changing its speed, date, or time, or switching the fast clock
+  module on, while trains run by it needs the permission to move trains, since
+  trains on the timetable may set off. After any restart the fast clock comes
+  back stopped.
 - **UI-21.** A Realistic look belongs to a region and an era: a railroad of
   the 1950s gets the paper and machines of the 1950s, a modern one a modern
   dispatch screen. Both region and era can be swapped by installing a module
@@ -280,53 +279,54 @@ way.
 - **UI-29.** A status strip sums up the whole layout: track power,
   connections, stopped trains, and alarms.
 - **UI-30.** The dispatcher's train sheet lists the trains in that area with
-  their engine, where each is, what it is waiting for and its status, and a
-  route a train is waiting for can be set or cleared from its row. The
-  dispatcher records when each train passes each station. A
-  long sheet scrolls inside itself, not the page. Times are model time while
-  the fast clock is on, otherwise real time.
+  their engine, where each is, what it is waiting for, and its status. A route
+  a train is waiting for can be set or cleared from its row. The dispatcher
+  records when each train passes each station. A long sheet scrolls inside
+  itself, not the page. Times are model time while the fast clock is on,
+  otherwise real time.
 - **UI-31.** Where the railroad's region and era use them, the dispatcher
   issues track warrants: written permission for a train to occupy a stretch of
   track, filled in on that era's form. A warrant that overlaps one still in
-  force, or a route set, locked or signaled for another train, or track where
+  force, or a route set, locked, or signaled for another train, or track where
   detection shows another train or has lost its reading, is refused, and its
-  track stays held until it is released: no route, signal or train is sent
-  into it (HW-18). Its track is held from the moment it is issued, and
-  issuing or releasing one is never queued, held or carried out late: it is
-  done at once or refused.
+  track stays held until it is released: no route, signal, or train is sent
+  into it (HW-18). Its track is held from the moment it is issued, and issuing
+  or releasing one is never queued, held, or carried out late: it is done at
+  once or refused.
 - **UI-32.** The yardmaster's job shows what is on each yard track, how many
-  cars it holds and where they are bound, and makes up and breaks down
-  trains: each make-up or break-down lists the moves it takes and how full
-  the track will be afterwards, and ends with the train's switch list.
+  cars it holds, and where they are bound. The same job makes up and breaks
+  down trains: each make-up or break-down lists the moves it takes and how
+  full the track will be afterwards, and ends with the train's switch list.
 - **UI-33.** A change that has been sent shows that it is on its way until
   the layout answers, as a CTC machine's Code lamp stays lit.
-- **UI-34.** Every train has a kind (such as passenger, freight, local or
-  mixed), shown by a word and a small symbol beside its number on the
-  superintendent's map and timetable and on the dispatcher's train sheet.
+- **UI-34.** Every train has a kind (such as passenger, freight, local, or
+  mixed). A word and a small symbol beside the train's number show its kind on
+  the superintendent's map and timetable and on the dispatcher's train sheet.
 - **UI-35.** The superintendent's office shows a system map with each
   train's run, a card for each train (kind, where from and to, days while
   the fast clock is on, engine, its work, whether it runs itself), the
   employee timetable with mileposts, and the railroad's named routes with
   their lengths. A route lists its stops in order, with their mileposts, and
   the trains that run on it, and can be changed there. The map and timetable
-  can be narrowed by route, direction and kind, and a large timetable is
+  can be narrowed by route, direction, and kind, and a large timetable is
   shown a route or subdivision at a time, as real employee timetables are.
 - **UI-36.** Every switch, signal, and sensor has a record: its address and
-  hardware, and for a switch its motor, feedback and normal position, for a
-  signal its heads, the way it faces and what it protects, for a sensor what
-  it detects and where it is wired. In layout setup, tapping one on the track plan opens it;
-  on the dispatcher's diagram, tapping a switch or signal sets it, sent at
-  once in the Friendly look and, apart from setting a signal to stop, with
-  that look's send step in the Realistic one, such as a CTC machine's Code
-  button (UI-2). A list that can be searched and filtered finds any of them.
-- **UI-37.** The office sets the layout's default language, used on shared
-  screens and displays, which have no person or device language of their
-  own.
+  hardware; for a switch its motor, feedback, and normal position; for a
+  signal its heads, the way it faces, and what it protects; and for a sensor
+  what it detects and where it is wired. Tapping one on the track plan in
+  layout setup opens it; tapping a switch or signal on the dispatcher's
+  diagram sets it, sent at once in the Friendly look and, apart from setting a
+  signal to stop, with that look's send step in the Realistic one, such as a
+  CTC machine's Code button (UI-2). A list that can be searched and filtered
+  finds any of them.
+- **UI-37.** The office sets the layout's default language. Shared screens and
+  displays use that language, since they have no person or device language of
+  their own.
 - **UI-38.** A list that has grown long, of locomotives, trains, places,
   connections, modules, or anything else, starts from search, recent, and the
   person's own, then filters and pages; it never lays out every record at
-  once. A working list scoped to one area, such as a train sheet or a yard's
-  tracks, holds every row and scrolls, drawing only the rows on screen. A
+  once. A train sheet, a yard's tracks, and any other working list scoped to
+  one area hold every row and scroll, drawing only the rows on screen. A
   screen showing a whole area, or the overview of every area, of a layout of
   the largest size the project aims at (ARCH-8) still opens promptly on a
   mid-range phone, within a time the screen checks hold it to.
@@ -334,23 +334,23 @@ way.
   starting from what their device asks for where it says, and the settings
   they change follow them to every device they sign in on: text size, the font (a font
   made for readers with dyslexia and a plain, very legible one among the
-  choices), wider spacing between letters, words, lines and paragraphs,
+  choices), wider spacing between letters, words, lines, and paragraphs,
   contrast, motion, whether sounds play, and number help (UI-41). Every
   screen in every look still works with the largest text and the widest
   spacing, and nothing is cut off or overlapping.
 - **UI-40.** The first time a person signs in to a new account, before
   anything else, they are offered a short walk-through of the settings
-  that change how the screens look and read, including their look,
-  language and units, with each change shown as it is made. It can be
-  skipped at once and run again from the personal menu. A guest invited to
-  drive is not held up by it: their phone's own settings apply, and the
-  same choices are in their menu.
+  that change how the screens look and read, including their look, language,
+  and units, with each change shown as it is made. It can be skipped at once
+  and run again from the personal menu. A guest invited to drive is not held
+  up by it: their phone's own settings apply, and the same choices are in
+  their menu.
 - **UI-41.** Nobody needs to be good with numbers. The program does the
-  arithmetic: no screen asks a person to add, subtract, convert units or
-  work out a decoder's bits in their head. A person who turns on number
-  help also sees each amount they act on, such as a speed, a time due, a
-  distance or a count, as words, a gauge or a position, in a form that
-  belongs in their look.
+  arithmetic: no screen asks a person to add, subtract, convert units, or work
+  out a decoder's bits in their head. A person who turns on number help also
+  sees each amount they act on, such as a speed, a time due, a distance, or a
+  count, as words, a gauge, or a position, in a form that belongs in their
+  look.
 - **UI-42.** Every screen can be used with a game controller as fully as
   with a keyboard, using the browser's standard controller support: the
   direction pad or stick moves to the next control in that direction, one
@@ -372,8 +372,8 @@ way.
   Where more than one way joins them, Dispatch-R lines the most direct one
   that is free; another can be had by naming a track to go through.
   A yard's own panel also offers one key for each yard track, which lines
-  the ladder to that track. A route is lined whole or not at all: when it cannot
-  be lined, nothing moves and the person is told what is in the way.
+  the ladder to that track. A route is lined whole or not at all: when it
+  cannot be lined, nothing moves, and the person is told what is in the way.
 - **UI-44.** Whoever holds an area, or may work every area, can in one step
   set every signal in it to stop and put every switch back to normal, as at
   the end of a session. HW-18 still applies to each switch, and any switch or
