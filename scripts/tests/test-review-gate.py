@@ -146,7 +146,7 @@ def guard_event(tool_input, tool="Bash", cwd="/work"):
 
 
 def isolated(env=None, agent=False):
-    """The environment (this process's by default) without the outer run's git variables, SKIP and agent marker.
+    """The environment (this process's by default) without the outer run's git variables, SKIP, and agent marker.
 
     With `agent`, the marker is set, as in a command Claude Code runs.
     """
@@ -156,7 +156,7 @@ def isolated(env=None, agent=False):
 
 
 def run(command, cwd, stdin="", env=None, agent=False):
-    """Runs a command for the tests; every git call, gate and hook run in them goes through here."""
+    """Runs a command for the tests; every git call, gate, and hook run in them goes through here."""
     environment = isolated(env, agent)
     return subprocess.run(command, cwd=cwd, input=stdin, capture_output=True, text=True, env=environment, check=False)
 

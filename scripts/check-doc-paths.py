@@ -3,13 +3,13 @@
 
 Three kinds of pointer are checked:
 
-- every `path/in/backticks` in AGENTS.md, CLAUDE.md, CONTRIBUTING.md and CODE_QUALITY.md that
+- every `path/in/backticks` in AGENTS.md, CLAUDE.md, CONTRIBUTING.md, and CODE_QUALITY.md that
   looks like a repository path;
 - every repository path named in .github/workflows/*.yml;
 - every heading named beside a Markdown file's name, in any of the three forms the project
   writes: the file name followed by ("Heading") in brackets, the file name followed by a
   comma and under "Heading", or under "Heading" in the file name. Those are looked for in
-  all the project's text files: prose, shell and Python scripts, Rust comments, workflows.
+  all the project's text files: prose, Rust comments, workflows, and shell and Python scripts.
 
 A heading's file is looked for beside the file that names it first, as a Markdown link
 would be, and then from the repository's root.
@@ -102,7 +102,7 @@ def untracked_message(where, path):
 
 
 def looks_like_repo_path(text):
-    """True for `dir/file`, `dir/` and `file.md`, but not for commands, globs or URLs."""
+    """True for `dir/file`, `dir/`, and `file.md`, but not for commands, globs, or URLs."""
     if text.startswith(OTHER_PROJECTS) or not PATH_LIKE.match(text):
         return False
     return "/" in text or text.endswith(FILE_ENDINGS)

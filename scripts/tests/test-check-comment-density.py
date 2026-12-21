@@ -50,7 +50,7 @@ class Kinds(unittest.TestCase):
 
 
 class Lines(unittest.TestCase):
-    """Each line, just over and just under, for each kind."""
+    """Comment counts just over and just under each limit, for each kind of crate."""
 
     def test_just_over_a_total_line_fails_and_just_under_passes(self):
         for kind, name in (("library", "a"), ("server", "a-server"), ("screens", "a-screens")):
@@ -252,7 +252,7 @@ def documented_module(number: int, why_every: int) -> str:
     where a line follows an outside rule.
     """
     parts = [
-        "//! Reads frames of a bus protocol.\n//!\n//! A frame is an opcode byte, a length byte and the data.\n\n",
+        "//! Reads frames of a bus protocol.\n//!\n//! A frame is an opcode byte, a length byte, and the data.\n\n",
         "/// Why a frame was refused.\n#[derive(Debug, PartialEq)]\npub enum FrameError {\n",
         "    /// The frame is shorter than its length byte says.\n    Short,\n}\n\n",
     ]

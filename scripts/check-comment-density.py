@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fails a crate that has far more comments than comparable crates of its kind.
 
-Run it from the repository root. It needs cargo, git and rustloc 0.29.0:
+Run it from the repository root. It needs cargo, git, and rustloc 0.29.0:
 
     python3 scripts/check-comment-density.py [--rustloc PATH] [--summary FILE]
     python3 scripts/check-comment-density.py --derive
@@ -23,7 +23,7 @@ Why our own: no maintained tool compares a crate's comments against other
 crates. The counting is rustloc's. It is the one Rust line counter found that
 reads `'"'` correctly and treats `cfg(all(test, ...))` and `mod tests;` files
 as tests (tokei and cargo-warloc do not; the README has the comparison). This
-script adds only the kinds, the lines and a guard against skipped files.
+script adds only the kinds, the lines, and a guard against skipped files.
 """
 
 import argparse
@@ -76,7 +76,7 @@ EXCEPTIONS: dict[str, str] = {}
 
 @dataclass
 class Counts:
-    """Non-test code lines, doc-comment lines and other comment lines of one crate."""
+    """Non-test code lines, doc-comment lines, and other comment lines of one crate."""
 
     code: int = 0
     docs: int = 0
@@ -90,7 +90,7 @@ class Counts:
 
 
 class ToolFailed(Exception):
-    """cargo, git or rustloc could not be run, or rustloc skipped a file."""
+    """cargo, git, or rustloc could not be run, or rustloc skipped a file."""
 
 
 def kind_of(crate: str) -> str:

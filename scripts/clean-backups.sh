@@ -31,7 +31,7 @@
 # The pre-commit framework runs --hook after every commit
 # (.pre-commit-config.yaml, stage post-commit), so a hook run never fails.
 #
-# Why our own: tmpreaper, tmpwatch and systemd-tmpfiles remove old files on a
+# Why our own: tmpreaper, tmpwatch, and systemd-tmpfiles remove old files on a
 # timer, but none of them knows whether the work a backup protects has been
 # committed and pushed, which is the whole condition here.
 

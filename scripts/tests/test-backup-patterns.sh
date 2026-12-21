@@ -1,8 +1,8 @@
 #!/bin/sh
 # Tests the backup-file patterns on a throwaway repository: .gitignore must
 # ignore, and the no-backup-files hook in .pre-commit-config.yaml must refuse,
-# backup copies (*.bak, *.bak-*, *.orig, *~, rustfmt's *.rs.bk and the
-# top-level backups/), and both must leave alone a source folder that happens
+# backup copies (*.bak, *.bak-*, *.orig, *~, rustfmt's *.rs.bk, and
+# the top-level backups/), and both must leave alone a source folder that happens
 # to be named backups. It needs pre-commit (pip install pre-commit). Run it
 # from the repository root:
 #

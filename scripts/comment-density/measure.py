@@ -11,8 +11,8 @@ counts.csv has one.
 
 Each file belongs to the nearest folder above it whose Cargo.toml has a
 [package] table. In the apps sample a crate is screens if its Cargo.toml names
-dioxus, leptos, yew, sycamore or freya, and server otherwise; a crate under an
-examples, xtask, fuzz, bench or test folder is left out. Each file is counted
+dioxus, leptos, yew, sycamore, or freya, and server otherwise; a crate under an
+examples, xtask, fuzz, bench, or test folder is left out. Each file is counted
 or left out by the check's own rule (`counted()`). A crate is left out if rustloc did not read every file git tracks in it,
 or if it has under 1,000 code lines. Apps are numbered, not named, in the
 output.
@@ -38,8 +38,8 @@ _spec = importlib.util.spec_from_file_location(
 check = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check)
 # Folders anywhere in a cloned project that hold no crate of its own to measure:
-# the check's left-out folders, plus build output and Node packages, which a
-# clone has only if they were committed.
+# the check's left-out folders, build output, and Node packages. A clone has
+# build output and Node packages only if they were committed.
 NOT_MEASURED = check.LEFT_OUT_FOLDERS | {"target", "node_modules"}
 
 FIELDS = ("kind", "project", "documented", "code", "docs", "comments")
