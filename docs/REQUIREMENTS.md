@@ -8,9 +8,9 @@ design and every change is measured against this file.
 - **It states the current position only.** When the owner changes or adds
   something, this file and [VISION.md](VISION.md) are updated together, so
   that VISION.md reflects everything agreed. The text carries no dates, no
-  "previously" and no mention of reviews.
-- **The owner sees every change to this file,** old line and new, so that a
-  misheard requirement is caught by the one person who can catch it.
+  "previously", and no mention of reviews.
+- **The owner sees the old and new text of every change to this file,** so
+  that a misheard requirement is caught by the one person who can catch it.
 - **Each requirement has an ID** such as `INV-3`. IDs are never renumbered or
   reused. New ones go at the end of their section. A withdrawn one is deleted.
 - **Two sections have files of their own,** so that no file grows too long
@@ -39,9 +39,9 @@ design and every change is measured against this file.
   is stored, the people). Dispatch-R keeps a layout as one folder with its own
   name and scale, laid out as [JMRI](https://www.jmri.org/) lays out a
   profile.
-- **Railroad:** one of the railroads a layout models, real or made up, with
-  its own name, herald, paperwork, region, and era. A layout models one
-  railroad or several (UI-15).
+- **Railroad:** one of the real or made-up railroads a layout models, with its
+  own name, herald, paperwork, region, and era. A layout models one railroad
+  or several (UI-15).
 - **Box:** the packaging one item or set came in, such as the box a locomotive
   was sold in. N scale calls it a jewel case, and screens say so for N-scale
   items (UI-9). A code on its label is that of the item or set it belongs to.
@@ -56,14 +56,14 @@ design and every change is measured against this file.
   over time, with a much better interface. JMRI is hard to find your way
   around: many panels and tabs, and things tucked away in odd places.
 - **GOAL-2.** The railroader comes first. All of these should be simple,
-  straightforward and obvious:
+  straightforward, and obvious:
   - picking a train to run;
   - "programming a new train", which means setting up a new locomotive's
     decoder;
   - managing track switches, and talking to command stations such as
     [DCC-EX](https://dcc-ex.com/) and [Digitrax](https://www.digitrax.com/);
-  - getting new rolling stock: categorizing it, storing it on or off the
-    layout, recording which industries it serves;
+  - getting new rolling stock: categorizing it, recording which industries it
+    serves, and storing it on or off the layout;
   - generating manifests and doing "real" railroading;
   - syncing smart lights to the fast clock;
   - managing accessories;
@@ -135,14 +135,14 @@ design and every change is measured against this file.
   without issues.
 - **JMRI-6.** JMRI's decoder library should be usable with as little friction
   as possible, including at a show with no internet. The definitions can
-  always be brought up to date: Dispatch-R ships a converted set, under its
-  own license and crediting JMRI (section 17), can fetch and convert JMRI's
-  latest decoder and signal definitions on demand when online (an opt-in, off
-  until someone switches it on, like every online feature), and can import
-  them from a JMRI installation or a downloaded archive when offline. It shows
-  how old its set is, and keeps the shipped set as the fallback. The project
-  keeps a script that does the same fetch and conversion and shows what
-  changed, for review before each release.
+  always be brought up to date: Dispatch-R ships a converted set under the
+  project's license with credit to JMRI (section 17), can fetch and convert
+  JMRI's latest decoder and signal definitions on demand when online (an
+  opt-in, off until someone switches it on, like every online feature), and
+  can import them from a JMRI installation or a downloaded archive when
+  offline. It shows how old its set is, and keeps the shipped set as the
+  fallback. The project keeps a script that does the same fetch and conversion
+  and shows what changed, for review before each release.
 - **JMRI-7.** Where a JMRI feature is left out, the documents say in plain
   words what a user loses.
 - **JMRI-8. Work with JMRI.** As a guiding rule, look at how JMRI will
@@ -187,14 +187,14 @@ The screens' requirements, UI-1 onward, are in
 - **ACC-10.** A guest's throttle drives only the locomotives it is handed,
   and can stop them and make the emergency stop. It cannot connect hardware,
   switch track power, change the roster, take other locomotives, see the
-  collection, log bad orders or use the radio unless whoever invited the
+  collection, log bad orders, or use the radio unless whoever invited the
   guest gives it that permission. Someone allowed to invite can let a guest
   drive with a short code, good until a time set when it is given, and on the
   local network only unless whoever gives it says otherwise: the guest types
   the code into Dispatch-R and gets one throttle, with the locomotives they
   are handed.
 - **ACC-11.** The office lists the people of the layout, each with a role
-  (such as dispatcher, engineer or shop crew) and the permissions it gives,
+  (such as dispatcher, engineer, or shop crew) and the permissions it gives,
   which can also be changed one by one, and shows whether each has joined.
   Someone allowed to invite people invites a person with a role: the invite is
   a link or code shown on screen, handed over any way, and where the install
@@ -204,7 +204,7 @@ The screens' requirements, UI-1 onward, are in
 - **ACC-12.** Every screen works in each of the three major browser
   engines: [Chromium](https://www.chromium.org/),
   [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)
-  ([Firefox](https://www.firefox.com/)) and [WebKit](https://webkit.org/)
+  ([Firefox](https://www.firefox.com/)), and [WebKit](https://webkit.org/)
   ([Safari](https://www.apple.com/safari/)), and so in every browser built on
   them, such as Chrome and Edge. Screens use only web features that are
   [Baseline](https://web.dev/baseline) "widely available".
@@ -260,22 +260,22 @@ The inventory and shop requirements, INV-1 onward, are in
   it is on every other such screen except the dispatcher's desk and a local
   panel. There it is easy to find, still at least a touch target in size,
   while most of the space serves the job, unless a throttle is attached to
-  that screen (either can have one beside its switches, shown or hidden, until
-  it is closed or handed to someone else); then it is the largest control
-  there too. Any other screen whose top bar can switch track power on shows a
-  compact stop key beside the power switch whenever track power is on or its
-  state is unknown, and anyone who may switch track power on can press it; on
-  a phone the key stays in view even when the top bar slides away. The stop
-  raises an event, and it ends the hold that programs have on their
-  locomotives: an automation cannot simply carry on afterwards with its next
-  speed change, it has to ask for the locomotive again. It gets one only once
-  the stop has been cleared. Clearing is a deliberate act by a person or a
-  program that has been given the permission to clear it: a script that
-  stopped everything because it detected a derailment can clear the stop once
-  the derailment is dealt with, and an engineer can clear it with a spoken
-  command. The stop does nothing else. In particular it leaves track power as
-  it was, wherever the command station allows, and a person at a throttle can
-  still drive.
+  that screen (either can have one beside its switches until it is closed or
+  handed to someone else, and the throttle stays attached while hidden); then
+  it is the largest control there too. Any other screen whose top bar can
+  switch track power on shows a compact stop key beside the power switch
+  whenever track power is on or its state is unknown, and anyone who may
+  switch track power on can press it; on a phone the key stays in view even
+  when the top bar slides away. The stop raises an event, and it ends the hold
+  that programs have on their locomotives: an automation cannot simply carry
+  on afterwards with its next speed change, it has to ask for the locomotive
+  again. It gets one only once the stop has been cleared. Clearing is a
+  deliberate act by a person or a program that has been given the permission
+  to clear it: a script that stopped everything because it detected a
+  derailment can clear the stop once the derailment is dealt with, and an
+  engineer can clear it with a spoken command. The stop does nothing else. In
+  particular it leaves track power as it was, wherever the command station
+  allows, and a person at a throttle can still drive.
 - **HW-11.** A long address of 0 is refused in ordinary use, because a zero is
   nearly always a missing number. It can still be set on purpose, from an
   advanced setting.
@@ -283,13 +283,13 @@ The inventory and shop requirements, INV-1 onward, are in
   locomotive is set up, it can be given a model time or a distance to run
   between taking on water, coal, fuel, or gas. While it runs, its
   supplies go down, the throttle's fuel or tender gauges show them, and it is
-  due at a water tank, coal tower or fuel rack when they run low. Filling up
+  due at a water tank, coal tower, or fuel rack when they run low. Filling up
   at one puts them back. On a steam throttle, an injector handle moves water
   from the tender into the boiler, shown in the water glass. Running low
   never stops or slows a train by
   itself; it only warns. Layouts that do not want it leave the module off.
 - **HW-13.** An optional radio module carries messages between crews, the
-  dispatcher and automated trains: a crew asks for clearance, a train reports
+  dispatcher, and automated trains: a crew asks for clearance, a train reports
   it is in the clear, an automated train calls the dispatcher when it is held.
   Realistic shows it as a radio with channels and a log of calls; Friendly
   shows it as a chat. Either way a person can type anything, as in a chat
@@ -326,25 +326,25 @@ The inventory and shop requirements, INV-1 onward, are in
   then it can be released. No other locomotive is put on the throttle unless
   the person picks one.
 - **HW-17.** One layout can use many command-station and bus connections at
-  once, some reached through helper machines on the network (such as a
-  small computer beside a section of the layout), while one server keeps the
-  layout. Its events keep up with about 1,300 trains reporting where they
-  are. When any connection or helper machine, a command station's included,
-  is lost while Dispatch-R is driving any train, every screen says so and
-  the emergency stop is made at once through every connection still
-  reached, and through the lost one as soon as it is back. The office lists
-  every computer on the layout, Dispatch-R's own included, what each runs,
-  its state and when it was last heard from.
+  once, some reached through helper machines on the network (such as a small
+  computer beside a section of the layout), while one server keeps the layout.
+  Its events keep up with about 1,300 trains reporting where they are. If
+  Dispatch-R loses any connection or helper machine, a command station's
+  included, while Dispatch-R is driving any train, every screen says so. The
+  emergency stop is then made at once through every connection still reached,
+  and through the lost one as soon as it is back. The office lists every
+  computer on the layout, Dispatch-R's own included, with what each runs, its
+  state, and when it was last heard from.
 - **HW-18.** Dispatch-R interlocks the switches and signals it controls the
   way real railways do: a switch does not move under a train, in a locked
-  route or inside a track warrant in force (other than for the crew holding
+  route, or inside a track warrant in force (other than for the crew holding
   it); a signal clears only over a route that is lined, clear, and free of any
   conflicting or opposing route or warrant; a route a train has been given
   stays locked ahead of it until the train has cleared it, and only a route no
   train has yet entered is released after a set time. A block whose occupancy
   is not known counts as occupied. This holds for every change Dispatch-R
   makes, whether asked for (a tap on a diagram, a lever, a route from the
-  train sheet, a radio grant, a local panel, an automation or another program)
+  train sheet, a radio grant, a local panel, an automation, or another program)
   or made by a module or plugin on its own; the safety record sets the rules
   out in full. Two allowances fit model layouts. On track with no detection, a
   person's own tap or route made from the local network counts as their word
@@ -365,7 +365,7 @@ The inventory and shop requirements, INV-1 onward, are in
   every decoder on that address, so Dispatch-R first names the other
   locomotives it knows answer it, and refuses a write that could change a
   locomotive someone else holds, or leave a moving one out of its throttle's
-  reach (a new address, direction, speed steps or a reset); the safety record
+  reach (a new address, direction, speed steps, or a reset); the safety record
   sets out which writes those are. A confirmed value is saved to the record
   of the locomotive it was confirmed on, and offered, marked unconfirmed, for
   the others. Within either, Dispatch-R picks the way of reading and writing
@@ -382,16 +382,16 @@ The inventory and shop requirements, INV-1 onward, are in
   the decoder's maker and version, then opens the record with that address,
   among the layout's own locomotives and those visiting it, with a choice
   where several share it. Where none has it, or the address is a decoder's
-  factory default, the person picks the locomotive from the roster, those
-  with no address or needing programming first, or starts a new record
-  filled in with what was read, with the decoder models that match to pick
-  from.
+  factory default, the person either picks the locomotive from the roster or
+  starts a new record filled in with what was read, with the decoder models
+  that match to pick from. The roster offered there lists first the
+  locomotives that have no address or need programming.
 - **HW-21.** Someone with the permission to manage connections can watch the
   messages passing on each connection, each described in plain words with its
   raw bytes beside it, narrow them to the kinds wanted, and save them to a
   file to share when asking for help. The saved file leaves out passwords,
-  keys, network addresses, the names of people and devices, and the raw bytes
-  of any message it cannot describe.
+  keys, network addresses, people's names, device names, and the raw bytes of
+  any message it cannot describe.
 
 ## 9. The friction to remove
 
@@ -506,9 +506,9 @@ The inventory and shop requirements, INV-1 onward, are in
 - **ARCH-7.** People can find and install extensions other people have made,
   in the manner of the [Home Assistant Community Store](https://hacs.xyz/).
   The catalog is an opt-in online feature, off until someone switches it on.
-  There is no store for the project to run: authors tag their repositories
-  with an agreed topic, on [GitHub](https://github.com/) first and on
-  [Tangled](https://tangled.org/) once it can search by topic. Dispatch-R
+  There is no store for the project to run: authors tag their repositories on
+  [GitHub](https://github.com/) with an agreed topic, and on
+  [Tangled](https://tangled.org/) once Tangled can search by topic. Dispatch-R
   searches those tags, and whoever has the permission to install installs a
   chosen release. The person sees the release's tag, and the exact commit
   behind it is recorded, so an installed extension never changes unless
@@ -525,7 +525,7 @@ The inventory and shop requirements, INV-1 onward, are in
 - **ARCH-8.** Every design is tried against the largest layouts as well as
   against a shelf of cars. The largest is taken to be
   [Miniatur Wunderland](https://www.miniatur-wunderland.com/)'s size: 13,000
-  cars, an estimated 5,000 locomotives, 3,752 switches, 1,434 signals and
+  cars, an estimated 5,000 locomotives, 3,752 switches, 1,434 signals, and
   1,321 trains. Tests load a layout of that size and check that it still
   works.
 
@@ -569,7 +569,7 @@ The inventory and shop requirements, INV-1 onward, are in
     in from outside is reviewed that way by the owner, who reviews and merges
     every pull request.
 - **PROJ-7. Nothing committed depends on something outside the repository.** A
-  committed file never points at a plan, a phase number, a work-package ID or
+  committed file never points at a plan, a phase number, a work-package ID, or
   the contents of any other private working note. It never carries a to-do
   that says "implement in" some numbered phase, or calls something "planned
   for" one. It says in plain English what the goal is, so that a person who
@@ -618,11 +618,10 @@ change any of them, but nobody reopens one without asking.
   no screen shows any other button, menu entry, empty space, or setting for
   it, and the program otherwise looks and works as if it had never been
   built in. The fast clock and the Node-RED automations are optional modules
-  like the rest. With the fast clock off, nothing that runs by it is
-  offered: no model date or time, no trains run on their timetable and
-  nothing follows the clock; paperwork for running trains shows the real
-  date and time. Trains can still be automated in other ways, such as from
-  Home Assistant.
+  like the rest. With the fast clock off, nothing that runs by it is offered:
+  no model date or time, no trains run on their timetable, and nothing follows
+  the clock; paperwork for running trains shows the real date and time. Trains
+  can still be automated in other ways, such as from Home Assistant.
 - One permanent ID per thing, used everywhere a key is needed, in the
   strictest form a key will ever have to take: the TID, which is the format AT
   Protocol gives to record keys it generates (ARCH-3). The label code a
@@ -665,8 +664,8 @@ change any of them, but nobody reopens one without asking.
 **Inventory**
 
 - Inventory is built before the rest of operations. It covers physical places,
-  boxes and containers, bad orders and work stages, read from the way a
-  layout's folder already keeps them in JMRI.
+  boxes, containers, bad orders, and work stages. Inventory reads them from
+  the way a layout's folder already keeps them in JMRI.
 - The read-only inventory screen opens a live JMRI folder, read-only, so its
   owner can look things up while still doing inventory in JMRI.
 - The next label code offered is one past the highest in use anywhere in
@@ -674,9 +673,9 @@ change any of them, but nobody reopens one without asking.
   that happens to be unused is not handed out unless the user says it may be,
   because it may already be written on a label. Each scheme (item codes,
   container codes) counts on its own.
-- Labels and label codes are optional (INV-6, INV-14, INV-25), copies that
-  share a road and number are numbered as INV-14 says, and amounts are kept
-  in one currency per layout (INV-31).
+- Labels and label codes are optional (INV-6, INV-14, INV-25). Copies that
+  share a road and number are numbered as INV-14 says. Amounts are kept in one
+  currency per layout (INV-31).
 - Whether stored equipment is marked out of service (INV-15) is a setting for
   each layout. It is offered, never assumed: some layouts keep cars in
   off-layout staging that trains are meant to pull from.
@@ -687,7 +686,7 @@ change any of them, but nobody reopens one without asking.
   programming: the second hardware connection, and the part of the Home
   Assistant work that lets a layout already run through JMRI switch over
   without losing what it has there (its locomotives, track power, switches,
-  sensors and fast clock as Home Assistant entities, with the commands that go
+  sensors, and fast clock as Home Assistant entities, with the commands that go
   with them). LocoNet is the first hardware connection, and DCC-EX's own
   protocol the second. LocoNet is a shared bus: the command station and every
   program on it see the same messages, so Dispatch-R can drive a train beside
@@ -697,13 +696,13 @@ change any of them, but nobody reopens one without asking.
 **Security**
 
 - Secrets belong to the install, not to the layout: passwords, sign-in
-  sessions, the one-time setup code, and the keys for Home Assistant, MQTT,
-  AT Protocol and any mail server are kept outside the layout's folder. They
-  are never copied by a check-out, never carried along with the folder, and
-  never handed to JMRI with it.
+  sessions, the one-time setup code, and the keys for Home Assistant, MQTT, AT
+  Protocol, and any mail server are kept outside the layout's folder. They are
+  never copied by a check-out, never carried along with the folder, and never
+  handed to JMRI with it.
 - Wherever the layout's folder is one someone uses, the read-only inventory
   screen is given it read-only by whatever serves the folder to the program (a
-  read-only mount, file permissions or the file share), so that "cannot change
+  read-only mount, file permissions, or the file share), so that "cannot change
   anything" does not rest on the code being right.
 - The server may face the internet. Every web address asks for sign-in or an
   invite. The exceptions are a short fixed list (the sign-in and invite pages,
@@ -721,13 +720,19 @@ change any of them, but nobody reopens one without asking.
   The role a throttle app is given is a convenience, not a lock: any app can
   copy another's name. So a limited throttle for the public is offered as a
   web page only.
-- Never offered over the internet, whatever the sign-in: the Node-RED editor,
-  editing a script, saying that a script may run, the setting that lets every
-  script run, approving a flow or a script (AUTO-8), releasing an interlocking
-  lock, confirming a block clear, and letting a program other than an approved
-  flow or script act on track with no detection (HW-18), installing plugins,
-  installing or updating extensions from the catalog, and the open throttle
-  protocols.
+- Never offered over the internet, whatever the sign-in:
+  - the Node-RED editor;
+  - editing a script;
+  - saying that a script may run;
+  - the setting that lets every script run;
+  - approving a flow or a script (AUTO-8);
+  - releasing an interlocking lock;
+  - confirming a block clear;
+  - letting a program other than an approved flow or script act on track with
+    no detection (HW-18);
+  - installing plugins;
+  - installing or updating extensions from the catalog;
+  - the open throttle protocols.
 - A script runs once someone who may allow it has said that it may, and one
   that has changed or arrived from elsewhere needs that word again. An install
   can instead be set to let every script run without asking. A script is not
@@ -738,14 +743,14 @@ change any of them, but nobody reopens one without asking.
 
 **Safety**
 
-- Moving a train is a permission. A person, a guest, a token, an automation or
-  a Home Assistant install can move trains only if it has been given that
+- Moving a train is a permission. A person, a guest, a token, an automation,
+  or a Home Assistant install can move trains only if it has been given that
   permission.
 - Switching track power on needs the same permission as moving trains, because
   a command station can start trains again when it powers up.
-- Starting the fast clock, changing its speed, date or time, or switching its
-  module on, while trains run by it, needs that permission too, because
-  trains on the timetable may set off (UI-20).
+- While trains run by the fast clock, the permission to move trains is also
+  needed to start the clock, to switch its module on, or to change its speed,
+  date, or time, because trains on the timetable may set off (UI-20).
 - Stopping is never refused for lack of permission to move trains. Anyone whose
   permissions open a screen that can move a train, or who holds a throttle
   however limited, can stop a train and can make the emergency stop.
@@ -759,7 +764,7 @@ change any of them, but nobody reopens one without asking.
   remote operator, who is not in the room, it starts at every train. Remote
   means reaching Dispatch-R over the internet at the time; someone out of
   sight but on the local network counts as in the room. A speed set over MQTT,
-  from Home Assistant or by an assistant holds for as long as that way in to
+  from Home Assistant, or by an assistant holds for as long as that way in to
   Dispatch-R is up; by default it has no time limit of its own. For an
   assistant, that does not end with the conversation: a train it set moving
   keeps running afterwards. So a flow or a script behind MQTT or Home
@@ -782,7 +787,7 @@ change any of them, but nobody reopens one without asking.
   driving (not the hold an emergency stop has just ended, since nothing is
   moving by then), a module that is driving trains being switched off,
   Dispatch-R being told from outside to stop or restart while it is driving
-  any train (by the operating system, a container or a person), and Dispatch-R
+  any train (by the operating system, a container, or a person), and Dispatch-R
   coming back from a crash to find it had been driving trains. If it is
   driving nothing, it stops nothing. After any restart it never turns track
   power on or resumes a train by itself, and the fast clock comes back stopped
@@ -798,7 +803,7 @@ plugins can be loaded, anyone may build one that fills one of these gaps.
   Dispatch-R. They stay in the folder untouched and still run in JMRI. So
   anything a JMRI setup does through them, a script run at startup for
   instance, stops while Dispatch-R has the layout. LogixNG is one of the
-  largest pieces of JMRI; Dispatch-R offers its own recipes, Node-RED and
+  largest pieces of JMRI; Dispatch-R offers its own recipes, Node-RED, and
   Python for the same jobs. A simple script may be convertible to Dispatch-R's
   Python; one that builds Java windows is not.
 - A track diagram edited in Dispatch-R does not show those edits in JMRI's
