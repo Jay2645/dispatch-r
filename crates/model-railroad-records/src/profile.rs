@@ -1,5 +1,5 @@
-//! Where a JMRI profile keeps its Operations files and its roster, as
-//! determined from its `profile.properties` files.
+//! Where a JMRI profile keeps its Operations files and roster, as determined
+//! from its `profile.properties` files.
 
 use std::collections::HashMap;
 use std::error::Error;
@@ -75,14 +75,14 @@ pub struct ProfileFolders {
 pub enum ProfileError {
     /// The shared `profile/profile.properties` is not a valid properties file.
     Shared(PropertiesError),
-    /// One computer's own `profile/<computer ID>/profile.properties` is not a
-    /// valid properties file.
+    /// A per-computer `profile/<computer ID>/profile.properties` is not a valid
+    /// properties file.
     Computer(PropertiesError),
 }
 
 impl ProfileFolders {
     /// Finds the user-files and roster folders from the shared
-    /// `profile.properties` and, optionally, one computer's own.
+    /// `profile.properties` and an optional per-computer `profile.properties`.
     ///
     /// For an older profile, pass empty contents and `None`.
     ///
@@ -136,7 +136,7 @@ impl fmt::Display for ProfileError {
             ),
             ProfileError::Computer(error) => write!(
                 f,
-                "a computer's own profile.properties is not a valid properties file: {error}"
+                "a per-computer profile.properties is not a valid properties file: {error}"
             ),
         }
     }
@@ -144,8 +144,8 @@ impl fmt::Display for ProfileError {
 
 impl Error for ProfileError {}
 
-// JMRI ignores a computer's own user-files setting when the shared one starts
-// with `profile:`.
+// If the shared user-files setting starts with `profile:`, JMRI ignores the
+// per-computer user-files setting.
 fn user_files(
     shared: &HashMap<String, String>,
     computer: Option<&HashMap<String, String>>,

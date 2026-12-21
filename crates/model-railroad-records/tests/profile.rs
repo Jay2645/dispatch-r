@@ -126,5 +126,5 @@ fn the_shared_error_message_names_the_shared_file() {
 #[test]
 fn the_computer_error_message_names_a_computer_file() {
     let message = read("", Some("key=\\u12")).unwrap_err().to_string();
-    assert!(message.starts_with("a computer's own profile.properties"));
+    assert!(message.starts_with("a per-computer profile.properties"));
 }
