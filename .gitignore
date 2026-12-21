@@ -48,6 +48,6 @@ __pycache__/
 # the requirements carry what gets built.
 /docs/design/mockups/
 
-# What `vale sync` downloads: the grammar Vale reads Rust with, and its notes.
+# What `vale sync` downloads: the grammars Vale reads code with, and its notes.
 .vale/config/grammars/
 .vale/.vale-config/

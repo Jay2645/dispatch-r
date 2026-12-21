@@ -3,9 +3,9 @@
 # throwaway repository. A doc comment with six lines of text before any
 # heading is reported. A doc comment whose extra lines sit under a made-up
 # "# Notes" heading is reported too, whether the heading comes before or after
-# "# Errors". So is prose under "# Examples". A short doc comment is not
-# reported, and neither are lines under "# Errors" or example code with no
-# heading before it. Run it from the repository root:
+# "# Errors". Prose under "# Examples" is reported. A short doc comment, lines
+# under "# Errors", and example code with no heading before it are not
+# reported. Run it from the repository root:
 #
 #     sh scripts/tests/test-check-doc-length.sh
 

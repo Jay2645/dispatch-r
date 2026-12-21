@@ -4,7 +4,7 @@
 # Copies are kept there, outside the repository, before a file is overwritten
 # or deleted, so they can never be committed by accident.
 #
-# Each backup is a new folder of its own, named for the date and what it
+# Each backup is a new folder of its own whose name gives the date and what it
 # protects (2026-11-27-check-scripts, say). Anything added to an existing
 # folder keeps that folder alive, so one folder used for everything never ages
 # out. A file lying loose in the backups folder is reported, never removed.
@@ -14,9 +14,9 @@
 #   - nothing in it has changed for 14 days;
 #   - no tracked file has an uncommitted change (`git diff HEAD` is empty),
 #     since a backup may hold the only copy of what that file was;
-#   - every commit made before the backup, on any branch or a detached HEAD,
-#     is on a remote, as the remote-tracking branches stand now, so a push
-#     that failed counts for nothing. A commit made after the backup does not
+#   - a remote holds every commit made before the backup on any branch or a
+#     detached HEAD. The remote-tracking branches decide this, so a push that
+#     failed counts for nothing. A commit made after the backup does not
 #     hold it back.
 #
 # Copies of files git has never tracked are not protected past 14 days; the
@@ -81,8 +81,8 @@ fi
 if [ -n "$changed" ]; then
     stop 0 "kept every backup: a tracked file has an uncommitted change"
 fi
-# The commit time (seconds since 1970) of each commit, on a branch or the
-# checked-out one, that is on no remote.
+# The commit time (seconds since 1970) of each commit that is on a branch or
+# checked out but on no remote.
 if ! unpushed=$(git -C "$root" log --branches HEAD --not --remotes --format=%ct); then
     stop 2 "could not list the commits not on a remote; nothing was removed"
 fi

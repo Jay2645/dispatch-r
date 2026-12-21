@@ -149,10 +149,10 @@ jobs:
           MSRV: ${{ steps.msrv.outputs.version }}
         run: cargo "+$MSRV" test --workspace --locked
 
-  # Python must be free of unused code, the screen checker's JavaScript and
-  # settings files formatted and linted, and nothing copied and pasted (the Rust crates are included in
-  # that search). Ruff runs with the
-  # pre-commit hooks in the check job. Each tool is pinned to one version.
+  # Python must be free of unused code. The screen checker's JavaScript and
+  # settings files must be formatted and linted. No code may be copied and
+  # pasted, including in the Rust crates. Ruff runs with the pre-commit hooks in
+  # the check job. Each tool is pinned to one version.
   tools-lint:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -401,9 +401,9 @@ jobs:
       # --cap-lints=true as in the nightly mutants job above.
       - run: cargo mutants --in-diff changes.diff --cargo-arg=--locked --cap-lints=true
 
-  # How much of the code the tests run, and which functions are both
-  # complicated and badly covered: cargo-crap's CRAP score, from cyclomatic
-  # complexity and line coverage. A function scoring above 30 fails the job.
+  # How much of the code the tests run, and which functions are both complicated
+  # and badly covered. The CRAP score from cargo-crap combines cyclomatic
+  # complexity with line coverage. A function scoring above 30 fails the job.
   coverage:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

@@ -8,9 +8,9 @@
 # otherwise refuse every commit (and, through the guard, every command), and
 # an unreviewed edit could weaken the very gate meant to catch it.
 #
-# The same holds for this file, so no hook runs it from the working copy
-# either. Every hook runs it with this command, REPOSITORY being the
-# repository's folder (`.` in .pre-commit-config.yaml):
+# An unreviewed edit to this file could weaken the gate too, so no hook runs it
+# from the working copy. Every hook runs it with this command, REPOSITORY being
+# the repository's folder (`.` in .pre-commit-config.yaml):
 #
 #     sh -c 'w=$(git -C "$0" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C "$0" show :scripts/run-review-gate.sh) && exec sh -c "$w" "$0/scripts/run-review-gate.sh" "$@"' REPOSITORY check-commit
 #

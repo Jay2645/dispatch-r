@@ -36,7 +36,8 @@ repos:
       - id: shellcheck
         files: ^scripts/.*\.sh$
 
-  # The wording of Rust comments, strings, and Markdown (settings in .vale.ini).
+  # The wording of Markdown, Rust comments, Rust strings, and the comments in
+  # Python, shell, YAML, and TOML files (settings in .vale.ini).
   - repo: https://github.com/vale-cli/vale
     rev: 96031a585bdf31c77f8bd763c7932ebe04c6be77 # frozen: v3.31.0
     hooks:
@@ -44,7 +45,7 @@ repos:
         entry: sh scripts/vale-sync.sh
       - id: vale
         args: [--output=line]
-        types_or: [rust, markdown]
+        types_or: [rust, markdown, python, shell, yaml, toml]
       - id: vale
         alias: vale-rules-tests
         name: the wording rules' tests

@@ -41,10 +41,10 @@
 # too_long_first_doc_paragraph measures only a doc comment's first paragraph,
 # so it would pass a short first sentence followed by a long second paragraph.
 #
-# The patterns are deliberately narrow, so a hit is nearly always real. If one
-# is not, reword the comment. The emoji check needs GNU grep with -P. Run it
-# from the repository root, with no arguments for every tracked file, or with
-# the files to read:
+# The patterns are narrow, so a hit is nearly always real. If one is not, reword
+# the comment. The emoji check needs GNU grep with -P. Run it from the
+# repository root, with no arguments for every tracked file, or with the files
+# to read:
 #
 #     sh scripts/check-comments.sh [file ...]
 #
@@ -189,9 +189,9 @@ found=$(
         ' "$file"
     done
 
-    # The text of a `///` doc comment, outside example code and outside the
-    # Errors, Panics, and Safety sections. Any other heading counts as text,
-    # so a made-up section cannot carry a long explanation past the limit.
+    # The text of a `///` doc comment. Example code is left out, along with the
+    # Errors, Panics, and Safety sections. Any other heading counts as text, so
+    # a made-up section cannot carry a long explanation past the limit.
     # Blank doc lines between paragraphs are not counted.
     for file in $files; do
         [ -f "$file" ] || continue

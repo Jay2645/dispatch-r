@@ -73,7 +73,7 @@ class NeverPressesWhatCouldMoveATrain(unittest.TestCase):
             f'<button data-control="pop" onclick="window.open(\'http://localhost:{port}/popup\')">Pop</button>'
             f"<script>new WebSocket('ws://localhost:{port}/')</script>"
         )
-        # Every pass that presses or loads a page: the click pass, the slow-phone taps and the look reloads.
+        # Every pass that presses or loads a page: the click pass, the slow-phone taps, and the look reloads.
         checks = "dead-control,no-network,slow,look-persists"
         try:
             lines = run_tool(HEAD % ("", body), *options_for(checks, "412"))

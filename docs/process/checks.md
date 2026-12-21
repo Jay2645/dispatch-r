@@ -89,9 +89,10 @@ on its own from the repository root:
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Wording: [Vale](https://vale.sh/) refuses the sentence shapes in Rust
-  comments and strings, and some of them in Markdown (CODE_QUALITY.md,
-  "Comments"). The commit hooks install it; `pre-commit run vale-sync`
-  fetches the Rust grammar it needs, then `pre-commit run vale --all-files`
+  comments and strings, and some of them in Markdown and in the comments of
+  Python, shell, YAML, and TOML files (CODE_QUALITY.md, "Comments"). The
+  commit hooks install it; `pre-commit run vale-sync` fetches the grammars it
+  needs, then `pre-commit run vale --all-files`
   runs it and the rules' own tests.
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
   `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_QUALITY.md`, this file, or a workflow is not tracked by git,
