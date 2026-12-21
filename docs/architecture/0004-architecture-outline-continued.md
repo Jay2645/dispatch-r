@@ -54,7 +54,7 @@ and the decisions they rest on, are in 0001.
 - The two HTTPS entry points answer only to a reverse proxy that presents that
   entry point's secret. If Dispatch-R holds the certificate itself, with no
   proxy, that listener follows the rules for the internet.
-- **The local HTTPS entry point starts switched off.** It is switched on only
+- **The local HTTPS entry point starts switched off,** and is switched on only
   once the proxy is known to send it local visitors and nobody else. A proxy
   that cannot tell the two kinds of visitor apart sends everything to the
   internet entry point. The check made from outside before Dispatch-R is
@@ -104,17 +104,17 @@ tokens of the ordinary kind.
   made: read the inventory, drive trains, change settings, manage connections,
   and so on. It need not match any person's role.
 - **A token can be taken away at any time** without disturbing the others, and
-  can be given an end date. It is shown once when made, and kept only in a
+  can be given an end date. A token is shown once when made, and kept only in a
   form that cannot be read back.
 - **Each token is a requester in its own right,** so the rules and the history
   can tell which program did what.
 - **A token says where it may be used.** The default is the local network
   only. A token handed out over plain http can never be used over the
   internet.
-- **A token may be allowed to make other tokens.** This is what lets an
-  assistant, once the install's owner has allowed it, set up another
-  connection by itself, such as joining Dispatch-R to Home Assistant with
-  nobody copying a key by hand. These limits apply:
+- **A token may be allowed to make other tokens.** Once the install's owner has
+  allowed it, an assistant can set up another connection by itself, such as
+  joining Dispatch-R to Home Assistant with nobody copying a key by hand. These
+  limits apply:
   - it can pass on only permissions it holds itself, never more;
   - a token it makes can be used in no more places than it can, and lasts no
     longer. A token that works only on the local network can never make one
@@ -146,8 +146,8 @@ to use the throttle apps they know without one. So:
   member, or guest, and an unknown device is a guest. A device role says only
   what a throttle may do over that protocol; the role called owner is not the
   standing of the install's owner;
-- a device names itself, so its role is a convenience and not a lock. That is
-  why a limited throttle for the public is offered as a web page only;
+- a device names itself, so its role is a convenience and not a lock. For this
+  reason a limited throttle for the public is offered as a web page only;
 - these protocols are offered on the local network only and never through a
   proxy or over the internet.
 
@@ -163,13 +163,13 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 
 ## 10. Hardware
 
-- **A connection is a path to a command station or a bus.** It is a module
-  that offers some of a set of abilities: throttle, track power, accessories,
-  sensors, programming, clock, and measurements such as speed and current. The
-  set is defined in one place, a shared module of its own that every
-  connection and every module that drives hardware lists, and it grows only
-  there. A module that needs a
-  reading asks for the ability, never for one manufacturer's crate.
+- **A connection is a path to a command station or a bus.** Each connection is a
+  module that offers some of a set of abilities: throttle, track power,
+  accessories, sensors, programming, clock, and measurements such as speed and
+  current. The set is defined in one place, a shared module of its own that
+  every connection and every module that drives hardware lists, and it grows
+  only there. A module that needs a reading asks for the ability, never for one
+  manufacturer's crate.
 - The server reaches a command station through a network bridge at the
   layout, the station's own network port, or a USB or serial cable. Over the
   network, nothing of ours has to be installed on a computer at the layout, so
@@ -211,16 +211,16 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 ## 11. Safety, as the structure provides it
 
 - **Emergency stop is one button that sets the speed of every train to zero.**
-  It is on every screen that can move a train (HW-10). Anyone can press it if
-  their permissions open such a screen, if they hold a throttle, however limited
-  that throttle is, or if they may switch track power on. Dispatch-R makes the
-  same stop itself when it has to stop its own trains (below). A throttle app's
-  own emergency-stop button, arriving over an open protocol, is carried out as
-  this stop, though the protocol itself asks only for that app's trains to stop.
-  A handheld throttle that talks straight to the command station is outside
-  Dispatch-R, and its stop button does whatever the command station makes of it.
-  Track power stays as it was, wherever the command station allows (0001,
-  section 6).
+  Every screen that can move a train has the button (HW-10). Anyone can press it
+  if their permissions open such a screen, if they hold a throttle, however
+  limited that throttle is, or if they may switch track power on. Dispatch-R
+  makes the same stop itself when it has to stop its own trains (below). A
+  throttle app's own emergency-stop button, arriving over an open protocol, is
+  carried out as this stop, though the protocol itself asks only for that app's
+  trains to stop. A handheld throttle that talks straight to the command station
+  is outside Dispatch-R, and its stop button does whatever the command station
+  makes of it. Track power stays as it was, wherever the command station allows
+  (0001, section 6).
 - **It does not wait in the line.** Like any request it comes in through one
   of the ways in (section 9); what it skips is the line. The same permission
   rules are applied to it in the server shell, from what the shell already
@@ -229,8 +229,8 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   afterwards. Each connection sends it at once and throws away every movement
   command it had queued. A movement command that passed the permission check
   before the stop is never sent after it.
-- **It is announced as an event,** like anything else that happens, so every
-  screen, automation, and integration knows.
+- **The stop is announced as an event,** like anything else that happens, so
+  every screen, automation, and integration knows.
 - **It ends every lease held by a program.** The server shell ends them at the
   moment the stop goes out, not when the layout's task hears of it. An
   automation, a flow, a script, or an assistant that was driving a train cannot
@@ -270,17 +270,17 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 - **How much is stopped depends on who was driving.** Driving a train means
   having last commanded it through Dispatch-R, until it is next seen at zero,
   however it came to stop, or is seen to have been taken over by a handheld
-  throttle. That is what the list in 0001, section 4 records. A lease on a
-  locomotive that is standing still ends quietly, and nothing is stopped. When
-  the lease was a program's and it was driving, Dispatch-R makes an emergency
-  stop of every train, because nobody may know where that train has come to
-  rest (below). When it was a person's, only that person's trains are stopped
-  by default: someone in the room knows where their train is and can say so. A
-  setting makes that the full stop as well. A remote operator is not in the
-  room to say so, so for one the full stop is the default. Remote here means a
-  controller whose connection is arriving through the internet entry point at
-  the time, wherever its session was first made. Someone out of sight but on
-  the local network counts as in the room.
+  throttle. The list in 0001, section 4 records the locomotives driven in this
+  sense. A lease on a locomotive that is standing still ends quietly, and
+  nothing is stopped. When the lease was a program's and it was driving,
+  Dispatch-R makes an emergency stop of every train, because nobody may know
+  where that train has come to rest (below). When it was a person's, only that
+  person's trains are stopped by default: someone in the room knows where their
+  train is and can say so. A setting makes that the full stop as well. A remote
+  operator is not in the room to say so, so for one the full stop is the
+  default. Remote here means a controller whose connection is arriving through
+  the internet entry point at the time, wherever its session was first made.
+  Someone out of sight but on the local network counts as in the room.
 - **A connection that drops while Dispatch-R is driving trains through it
   leaves them running where no throttle and no stop button can reach them.**
   When any connection or helper machine, a command station's included, is
@@ -333,10 +333,10 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   stop while it is driving trains (the operating system, a container, a
   person), it makes that emergency stop first.
 - **Every switch and signal Dispatch-R controls is interlocked as HW-18 sets
-  out,** for every change that reaches one, whatever asked for it. That includes
-  a module's or plugin's own actions. The interlocking is checked in the line,
-  so no way in goes around it. Paths that reach the track without Dispatch-R are
-  outside it. The safety record sets out the rules.
+  out,** for every change that reaches one, whatever asked for it. A module's or
+  plugin's own actions are interlocked too. The interlocking is checked in the
+  line, so no way in goes around it. Paths that reach the track without
+  Dispatch-R are outside it. The safety record sets out the rules.
 - **Switching track power on needs the same permission as moving trains,**
   because a command station can start trains again when it powers up.
 - **Starting the fast clock, changing its speed, date, or time, or switching
@@ -380,8 +380,8 @@ layout's folder someone uses, works inside these:
   Dispatch-R was doing with it:**
   - A file Dispatch-R only reads is reloaded, and the file wins.
   - A file that is caught in the middle of someone else's save, missing, or not
-    readable is not a change at all. It is tried again and the last good copy
-    kept. It is never shown as an empty layout.
+    readable is not a change at all. Dispatch-R tries the file again and keeps
+    the last good copy. The file is never shown as an empty layout.
   - A file Dispatch-R writes, changed by another program, trips the write
     guard: Dispatch-R stops writing, goes read-only, warns, and lists which of
     its own changes were undone so they can be applied again. It does not
@@ -390,8 +390,8 @@ layout's folder someone uses, works inside these:
   it writes, so a lock cannot keep the two programs apart, and Dispatch-R can
   only look. It looks again immediately before every save, and it keeps a
   backup of the copy it replaces. A save by another program that lands in the
-  instant between that look and the write can still be overwritten. That can
-  only happen while two programs are writing the same file, which sharing a
+  instant between that look and the write can still be overwritten. Such a loss
+  can only happen while two programs are writing the same file, which sharing a
   folder by area exists to prevent. Making the backup from the file that is
   actually there at the moment of writing keeps the overwritten copy in nearly
   every case. The method, and the window that is left, are for the storage
@@ -430,12 +430,12 @@ layout's folder someone uses, works inside these:
   Dispatch-R's own division of a layout and do not follow from how JMRI lays out
   its files. The storage record settles how each area falls onto those files, as
   part of saving. It also settles what is done where JMRI keeps two areas in one
-  file. The extras are read-only only when the whole folder is. That is how a
-  folder is shared with a JMRI that is still running: Dispatch-R writes only the
-  areas it has been given.
+  file. The extras are read-only only when the whole folder is. To share a
+  folder with a JMRI that is still running, Dispatch-R writes only the areas it
+  has been given.
 - The whole layout is small enough to hold in memory: tens of thousands of
-  items at the largest (ARCH-8). That is why no database is needed, and why a
-  database file, which needs locking, never appears in the folder.
+  items at the largest (ARCH-8). So no database is needed, and a database file,
+  which needs locking, never appears in the folder.
 
 ## 13. The no-unsafe rule in the structure
 
@@ -464,9 +464,9 @@ layout's folder someone uses, works inside these:
   be set to start when the computer does.
 - **One server runs one layout.** A second layout on the same computer is a
   second copy of the program with its own two folders. The railroads one layout
-  models share its server. This keeps sign-ins, entry points, and hardware
-  connections unambiguous, and nothing in the ID scheme prevents lifting the
-  limit later.
+  models share its server. One server for each layout keeps sign-ins, entry
+  points, and hardware connections unambiguous, and nothing in the ID scheme
+  prevents lifting the limit later.
 
 ## 15. What the first pieces of work need from this
 

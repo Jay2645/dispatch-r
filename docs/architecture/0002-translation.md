@@ -13,9 +13,9 @@ railroad's region swaps in its own
 words for railroad terms on top of the person's language. A make-believe language, produced from the
 English text, shows up any words that were written into the code by mistake.
 
-This fills in what the architecture outline
-([0001](0001-architecture-outline.md), "Translation, from the first screen")
-left to this record, which settles the tool and the layout of the text files.
+This record settles the tool and the layout of the text files, which the
+architecture outline ([0001](0001-architecture-outline.md), "Translation, from
+the first screen") left open.
 
 ## Why Fluent
 
@@ -31,11 +31,11 @@ these.
   message by the translator, not in our code. English can say "1 item" and
   "3 items"; a language with four plural forms writes four.
 - **Terms.** A message can refer to a term (`{ -box }`). Changing the term in
-  one place changes every message that uses it. That is how a region or a
-  scale renames railroad things without rewriting every sentence (below). A
-  term can carry attributes, such as its grammatical gender, that a language's
-  sentences choose their articles and endings by, so swapping a term keeps the
-  grammar right.
+  one place changes every message that uses it. A region or a scale can then
+  rename railroad things without rewriting every sentence (below). A term can
+  carry attributes, such as its grammatical gender, that a language's sentences
+  choose their articles and endings by, so swapping a term keeps the grammar
+  right.
 - **The crates are the reference implementation.** `fluent-bundle` and
   `fluent-pseudo` come from the Project Fluent organization and are licensed
   `Apache-2.0 OR MIT`. They are pure Rust, build for the browser
@@ -101,9 +101,8 @@ crates/dispatchrr-web-shell/
   Every key starts with its area, so two crates' keys never collide.
 - **`dispatchrr-railroad-terms` defines the terms many modules share** (box, bad
   order, yard, switch list), once per language. A term's entry holds that
-  language's ordinary word and any attributes its grammar needs. It is a small
-  shared crate of text files and nothing else, so a server part and a screens
-  part can both list it.
+  language's ordinary word and any attributes its grammar needs. The crate holds
+  only text files, so a server part and a screens part can both list it.
 - **A module adds terms of its own** in its shared part, in a `terms.ftl`
   beside its messages, with names that start with its area (`-inventory-...`)
   so that they cannot collide with anyone else's. A module from outside the

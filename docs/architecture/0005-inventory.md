@@ -133,8 +133,8 @@ proposal already filled in, costs the person a minute.
   track shows the one the person picks; the rest are in the extras.
 - When JMRI marks a car or a locomotive out of service, the item is not in use:
   stored where the role is storage, following the shop track where the role is
-  shop, or out of use where it stands on the layout. It is never read as a bad
-  order by itself.
+  shop, or out of use where it stands on the layout. JMRI's mark is never read
+  as a bad order by itself.
 - A bad order that puts an item out of service (INV-38) also marks it out of
   service in JMRI, so the train builder leaves it alone; a "runs, but needs a
   tweak" bad order does not. Marking it repaired (INV-53) undoes only what
@@ -165,9 +165,9 @@ proposal already filled in, costs the person a minute.
   is there, and its DCC side from the roster. Dispatch-R keeps its own link
   between the two (0001 section 5).
 - A locomotive in the roster and not in Operations is still a piece of
-  equipment: it is shown, found, and listed like any other, with no place.
-  It is entered in Operations when the person gives it a place or puts it on
-  a shop track, because that is when JMRI needs to know about it.
+  equipment: it is shown, found, and listed like any other, with no place. The
+  locomotive is entered in Operations when the person gives it a place or puts
+  it on a shop track, because that is when JMRI needs to know about it.
 - **Pairing what is already there.** An Operations engine and a roster entry
   already in the folder are linked by JMRI's own pairing first, then by base
   number (the road number without its code or copy number) against the

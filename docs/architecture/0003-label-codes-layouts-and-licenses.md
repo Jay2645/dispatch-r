@@ -43,9 +43,9 @@ in a swapped box into a different model.
 
 - **The short code on a label ("0042") is the user's own unique code for an
   item or a set** (repeats that arrive from a spreadsheet or a JMRI folder are
-  kept and pointed out, INV-44). It is kept in that item's or set's record. It
-  is what a person reads, types, and searches by. The permanent ID works behind
-  the scenes, as 0001 says.
+  kept and pointed out, INV-44). The code is kept in that item's or set's
+  record. People read and type the code, and search by it. The permanent ID
+  works behind the scenes, as 0001 says.
 - **A box may carry a label.** A code on a box's label is the code of the
   item or set it belongs to. A set and its box share the set's code, and an
   item in a set may carry an item number after it, as in `12345-0042-1`.
@@ -93,13 +93,14 @@ railroads it models share the same boxes and shelves (INV-10).
   equipment, where it is stored, the people). Dispatch-R keeps a layout as one
   folder, laid out as JMRI lays out a profile. The layout has a name and a
   permanent ID of its own. One server runs one layout.
-- **A railroad** is one of the real or made-up railroads a layout models. It
-  is a thing in the layout with its own ID, name, herald, paperwork, region,
-  and era. A train's or a car's paperwork carries the herald of the railroad
-  it belongs to. Places, the shop, and the dispatcher's desk can belong to one
-  railroad or be shared (UI-15). A shared one follows a region and era chosen
-  for it, the layout's first railroad's until someone changes it. The layout
-  has one fast clock and one model date, shared by every railroad (UI-20).
+- **A railroad** is one of the real or made-up railroads a layout models. A
+  railroad is a thing in the layout with its own ID, name, herald, paperwork,
+  region, and era. A train's or a car's paperwork carries the herald of the
+  railroad it belongs to. Places, the shop, and the dispatcher's desk can belong
+  to one railroad or be shared (UI-15). A shared one follows a region and era
+  chosen for it, the layout's first railroad's until someone changes it. The
+  layout has one fast clock and one model date, shared by every railroad
+  (UI-20).
 - **IDs are unique within the layout,** and the layout's own ID makes them
   unique in the world. An ID that arrives from another layout is always read
   together with the ID of the layout it came from.
