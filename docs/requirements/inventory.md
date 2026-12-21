@@ -22,19 +22,19 @@ file is kept" there covers this file too.
   programming) are not offered for a car, nor a car's (a coupler, too light)
   for a locomotive.
 - **INV-6.** Where label codes are used, a short code (its label code)
-  identifies each item or set and is kept in its record. The code belongs to
-  the item or set, not to its box: a code on a box's label is the code of the
-  item or set it belongs to, and the user can always type it. A label can be
-  handwriting on something removable. The person chooses whether to label at
+  identifies each item or set and is kept in its record. The code belongs to the
+  item or set, not to its box, so a code on a box's label is the code of the
+  item or set the box belongs to. The user can always type the code. A label can
+  be handwriting on something removable. The person chooses whether to label at
   all and whether to use label codes, and can make each choice for the whole
   layout or for some places. What a label shows is also the person's choice.
 - **INV-7.** Nothing is applied to a model or its packaging in a way that
   hurts resale. Labels are non-destructive.
 - **INV-8.** A layout's own numbering scheme is used as it is. The first one
   supported:
-  - The label code is the unique thing. A road number is not: several cars
-    can carry the same one, and the label code, with an item number where
-    needed, is what tells them apart.
+  - The label code is the unique thing. A road number is not, because several
+    cars can carry the same one. The label code, with an item number where
+    needed, tells them apart.
   - In [JMRI](https://www.jmri.org/) the label code is stored after the road number. A car numbered
     12345 with label code 0042 has the JMRI road number `12345-0042`, and its
     label reads "0042" with the road and type.
@@ -114,13 +114,12 @@ file is kept" there covers this file too.
   which already does that job well (GOAL-4). Where one is connected, an item's
   photos show with its record, and any of them opens to fill the screen, with
   a tap to see it at full size. However many photos an item has, its record
-  stays short: it shows a chosen cover photo and the count, and the full set
-  opens as a gallery that loads photos as they come into view and can be
-  swiped through. The photos stay in the photo library; Dispatch-R only links
-  to them.
+  stays short. It shows a chosen cover photo and the count. The full set opens
+  as a gallery that loads photos as they come into view and can be swiped
+  through. The photos stay in the photo library; Dispatch-R only links to them.
 - **INV-17.** There is a way to say "I bought this at a show" without placing
-  it anywhere yet. That is what intake is (INV-13): the thing is recorded as
-  received with no place and no label code, and waits there until it is
+  it anywhere yet. That is what intake is (INV-13). The thing is recorded as
+  received with no place and no label code. It waits in intake until it is
   categorized and placed.
 - **INV-18.** A car whose label code is changed in JMRI is recognized as the
   same car, and its record is updated without asking. This has to work
@@ -157,11 +156,11 @@ file is kept" there covers this file too.
   shelf, and a model in its box is at that place; a model out of its box has
   its own place, and its box stays where it is (INV-36). Places of every kind
   (a room, a shelf, a drawer, a tote, a tub, a box) are one tree of any depth,
-  and the screens show them as that tree: a place can be added inside any
-  other place or at the top level, and moving a place moves everything inside
-  it. A place can carry a note on its conditions, such as an unheated shed or
-  a liner that may harm paint over time, and can be marked as hard to get to
-  (behind the layout, in the attic), which a pick list shows.
+  and the screens show them as that tree. A place can be added inside any other
+  place or at the top level. Moving a place moves everything inside it. A place
+  can carry a note on its conditions, such as an unheated shed or a liner that
+  may harm paint over time, and can be marked as hard to get to (behind the
+  layout, in the attic), which a pick list shows.
 - **INV-24.** Things that are not rolling stock, such as piggyback trailers,
   shipping containers (as models), loads, structures, signals, and other
   accessories, can be inventoried like anything else: given a label code, a
@@ -175,24 +174,24 @@ file is kept" there covers this file too.
   boxes on a shelf, loose in lined drawers, one per cell in divided storage
   tubs, in foam carry cases, parked in a staging yard, standing on top of a
   cabinet, or no system at all. A row of track on a shelf or rack is a place
-  with an order and a length, like a yard track: it shows how full it is in
-  feet of track and which car sits where along it, and "on display" is a state
-  of its own beside stored, on the layout, and in the shop. Some people store
-  whole trains together (a tray or case per train, "tray 1 of 2"), so a place
-  can be tied to a train and pulling it brings out the whole train; others
-  keep each stored car's card or waybill in a pocket at its slot, so a slot
-  can carry the car's paperwork too. A place can also hold things in no order
-  at all, such as a carry bag whose contents get shuffled at a show: what is
-  in it is known, without positions. A place and a label code are optional;
-  nothing refuses to save without them. Labels are gently encouraged: the app
-  suggests a label code, prints a label for whatever the person chooses to
-  label, showing what they choose (the road and number, the label code, or a
-  list of everything a container holds, such as a bin of one train's empty
-  boxes), and shows what still has no label code (leaving out wherever the
-  person has chosen not to use codes), and finding a labeled item is the
-  reward. Using no labels at all is a complete way of working, and a box
-  marked in the person's own way (a sticky note, writing on its end) can have
-  that marking recorded, so a search finds it.
+  with an order and a length, like a yard track. It shows how full it is in feet
+  of track and which car sits where along it. "On display" is a state of its own
+  beside stored, on the layout, and in the shop. Some people store whole trains
+  together (a tray or case per train, "tray 1 of 2"), so a place can be tied to
+  a train and pulling it brings out the whole train; others keep each stored
+  car's card or waybill in a pocket at its slot, so a slot can carry the car's
+  paperwork too. A place can also hold things in no order at all, such as a
+  carry bag whose contents get shuffled at a show: what is in it is known,
+  without positions. A place and a label code are optional; nothing refuses to
+  save without them. Labels are gently encouraged: the app suggests a label
+  code, prints a label for whatever the person chooses to label, showing what
+  they choose (the road and number, the label code, or a list of everything a
+  container holds, such as a bin of one train's empty boxes), and shows what
+  still has no label code (leaving out wherever the person has chosen not to use
+  codes), and finding a labeled item is the reward. Using no labels at all is a
+  complete way of working, and a box marked in the person's own way (a sticky
+  note, writing on its end) can have that marking recorded, so a search finds
+  it.
 - **INV-26.** A record starts small and grows. Beyond the basics, a person can
   switch on groups of fields as they need them: purchase and sale (where,
   when, price, condition when bought, the condition of the model, who owns it
@@ -221,11 +220,10 @@ file is kept" there covers this file too.
   read-only copy of the collection and the wish list is saved on the phone
   with the offline page, so the check works with no connection, and it is
   refreshed whenever the phone is back in touch with Dispatch-R. Permissions
-  govern the copy: only a person allowed to see the collection gets it, and
-  prices and values are left out unless that person may see them. The copy is
-  removed when they sign out, or, when that permission is withdrawn, the next
-  time the phone is in touch. It also expires after a set time with no
-  contact.
+  govern the copy. Only a person allowed to see the collection gets it. Prices
+  and values are left out unless that person may see them. The copy is removed
+  when they sign out, or, when that permission is withdrawn, the next time the
+  phone is in touch. It also expires after a set time with no contact.
 - **INV-28.** The collection can be seen by road (reporting mark) and by
   country, as a for-sale list, and split between what is in service on the
   layout and what is stored, for people who rotate equipment.
@@ -404,10 +402,10 @@ file is kept" there covers this file too.
   layout, or moved. The changes wait on the phone and are sent when it is back
   in touch with Dispatch-R, and anything that changed meanwhile on both sides
   is shown to the person to settle, never overwritten silently.
-- **INV-50.** Dispatch-R can suggest what to rotate in: what has not been to a
-  show or on the layout for a while, and groups (INV-37) that are short of a
-  member, whether one is bad-ordered, missing, or sold, or the group is below
-  its target size (INV-30).
+- **INV-50.** Dispatch-R can suggest what to rotate in. Suggestions include what
+  has not been to a show or on the layout for a while. Groups (INV-37) are
+  suggested when they are short of a member, whether one is bad-ordered,
+  missing, or sold, or the group is below its target size (INV-30).
 - **INV-51.** From what is packed, or in any place, Dispatch-R shows which
   trains can be made up and how long each would be, either by group or by
   counting cars of chosen kinds, so a person can see before leaving whether what
@@ -425,10 +423,10 @@ file is kept" there covers this file too.
   record or the shop. A task can repeat after a set time or, for a locomotive,
   a set running time, and what is due is listed with the shop's other work
   (INV-38). A locomotive's running time is the one JMRI keeps in its roster
-  entry, where it has one: time run under JMRI and under Dispatch-R both add
-  to it, and it can be corrected by hand. A place can carry a repeating task
-  too, such as renewing the drying packets in a tub. With no tasks set up,
-  nothing is ever due.
+  entry, where it has one. Time run under JMRI and under Dispatch-R both add to
+  the running time. A person can correct it by hand. A place can carry a
+  repeating task too, such as renewing the drying packets in a tub. With no
+  tasks set up, nothing is ever due.
 - **INV-55.** Documents can be kept with a record, such as a model's or a
   decoder's instruction sheet or a parts diagram: stored in Dispatch-R's own
   part of the layout's folder, or linked from elsewhere, and opened from the

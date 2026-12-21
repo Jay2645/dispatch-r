@@ -152,15 +152,15 @@ file is kept" there covers this file too.
   sent on demand (by the assistant or by [Home
   Assistant](https://www.home-assistant.io/), for example); the dispatcher runs
   it like any other.
-- **UI-17.** The home screen starts with "What do you want to do?": typing a
-  task finds it, and says where it lives, so nobody has to know which job
-  holds it.
+- **UI-17.** The home screen starts with "What do you want to do?" Typing a task
+  finds the task and shows where it lives, so nobody has to know which job holds
+  it.
 - **UI-18.** In the Friendly look, every job also goes by a plain name (the
   office is "Settings", the superintendent "Trains & schedules"), and the
   task search knows both names.
-- **UI-19.** Every search in Dispatch-R works the same way and knows the
-  other names things go by: a railroad's reporting mark and its names (ATSF,
-  Santa Fe), and any aliases the user adds. It is one search that is built
+- **UI-19.** Every search in Dispatch-R works the same way and knows the other
+  names things go by. A railroad can be found by its reporting mark or by a name
+  (ATSF, Santa Fe). Any alias the user adds works as well. The search is built
   once and used everywhere a list can be searched.
 - **UI-20.** The fast clock keeps a model date as well as a model time, and it
   need not be today: a layout set in another era runs on its own calendar. The
@@ -288,9 +288,9 @@ file is kept" there covers this file too.
   or releasing one is never queued, held, or carried out late: it is done at
   once or refused.
 - **UI-32.** The yardmaster's job shows what is on each yard track, how many
-  cars it holds, and where they are bound. The same job makes up and breaks
-  down trains: each make-up or break-down lists the moves it takes and how
-  full the track will be afterwards, and ends with the train's switch list.
+  cars it holds, and where they are bound. The same job makes up and breaks down
+  trains. Each make-up or break-down lists the moves it takes and how full the
+  track will be afterwards. Each one ends with the train's switch list.
 - **UI-33.** A change that has been sent shows that it is on its way until
   the layout answers, as a CTC machine's Code lamp stays lit.
 - **UI-34.** Every train has a kind (such as passenger, freight, local, or
@@ -336,9 +336,9 @@ file is kept" there covers this file too.
   anything else, they are offered a short walk-through of the settings
   that change how the screens look and read, including their look, language,
   and units, with each change shown as it is made. It can be skipped at once
-  and run again from the personal menu. A guest invited to drive is not held
-  up by it: their phone's own settings apply, and the same choices are in
-  their menu.
+  and run again from the personal menu. A guest invited to drive is not held up
+  by it. Their phone's own settings apply, and the same choices are in their
+  menu.
 - **UI-41.** Nobody needs to be good with numbers. The program does the
   arithmetic: no screen asks a person to add, subtract, convert units, or work
   out a decoder's bits in their head. A person who turns on number help also
@@ -361,7 +361,7 @@ file is kept" there covers this file too.
   devices and voice control work too, because every control can be reached
   from the keyboard and answers to the words it shows.
 - **UI-43.** On the dispatcher's diagram and a local panel, a whole route can
-  be lined by tapping the track where it starts and then where it ends:
+  be lined by tapping the track where it starts and then where it ends.
   Dispatch-R works out the switches between, and HW-18 applies to every one.
   Where more than one way joins them, Dispatch-R lines the most direct one
   that is free; another can be had by naming a track to go through.
