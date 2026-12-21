@@ -3,8 +3,8 @@
 ## Out of scope (left for later)
 
 ## Checks that caught something
-One line per catch: the check's name and what it caught. CONTRIBUTING.md,
-"How a change gets in", step 3, counts these to decide which checks stay.
+One line per catch: the check's name and what it caught. These are counted to
+decide which checks stay (`docs/process/checks.md`).
 
 ## Checklist
 Each line points at the rule it checks.

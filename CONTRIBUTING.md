@@ -67,9 +67,7 @@ that decide who may do what. A change to protected code is made only for a task
 that names it, and is tested against the case that must be refused as well as
 the one that must work. The emergency stop, the sign-in checks, the permission
 checks, and either exception to the no-unsafe rule get the closest reading of
-all in review. AI coding agents may not edit protected files unless their task
-names them. When that code exists, its paths are added as deny rules to
-`.claude/settings.json` and listed there.
+all in review.
 
 ### Safe Rust
 
@@ -82,13 +80,8 @@ names them. When that code exists, its paths are added as deny rules to
   safer one.
 - Loading plugins and running user scripts are the two exceptions, because a
   user has to switch each one on. If either ever needs `unsafe`, that code
-  goes in a small crate of its own and nowhere else.
-- If one of those two ever does need it, its crate does not take the
-  workspace's lint settings: it restates them, allows `unsafe` only at named
-  places, and is added to the two checks that guard the rule. The path of its
-  `Cargo.toml` goes in the `exempt` list in `scripts/check-crate-lints.sh`,
-  and the search for `unsafe` in `.github/workflows/ci.yml` leaves it out
-  with `--exclude-dir=<the crate's folder name>`.
+  goes in a small crate of its own and nowhere else. The steps are in
+  `docs/process/checks.md`.
 - No panics in library code: no `unwrap()`, `expect()`, `panic!`,
   `unreachable!`, `todo!`, `unimplemented!`, or unchecked indexing outside
   tests. Return an error. Clippy warns about each of these; an `assert!` or
@@ -103,21 +96,12 @@ names them. When that code exists, its paths are added as deny rules to
   you need does not fit.
 - Fonts shipped with Dispatch-R may also be under the
   [SIL Open Font License](https://openfontlicense.org/) 1.1, used unmodified.
-- The list is checked automatically, for every crate in `Cargo.lock`,
-  including the ones a dependency pulls in: `deny.toml` holds it, and
-  `cargo deny check licenses` fails on anything else. Whoever reviews a change
-  looks at any change to `deny.toml`.
 - Tools used only while developing, never shipped or linked into
   Dispatch-R (the screen check's Node packages, for example), may carry any
-  open-source license. One exception is named: the `sentry` package, under
-  the source-available FSL-1.1-Apache-2.0 license, which Lighthouse brings
-  in for its crash reports. The CI checks the Node packages' licenses
-  against the list in `tools/screen-check/lint/.licensee.json` and fails on
-  anything else.
+  open-source license.
 - A new dependency needs a reason in the change's description, and a look
   at the crate itself: that it really exists under that exact name (not a
-  look-alike), is maintained, and is widely used. `cargo deny` also checks
-  known security advisories and where crates come from.
+  look-alike), is maintained, and is widely used.
 
 ### JMRI: match it, never copy it
 
@@ -137,8 +121,7 @@ used to check files we write in JMRI's formats.
 - Dispatch-R reads and writes JMRI's files, speaks its protocols, and
   matches its behavior where that helps users. File formats, protocols,
   algorithms, and behavior can be matched freely.
-- JMRI's source is under version 2 of the GPL only (with a linking exception)
-  and this project is not. So never translate code line by line from JMRI,
+- Never translate code line by line from JMRI,
   [DCC-EX](https://dcc-ex.com/)'s firmware, or any other copyleft project, and
   never copy their structure, comments, or text.
 - The way to work, in two separate steps:
@@ -158,14 +141,8 @@ used to check files we write in JMRI's formats.
   rule above.
 - **Work with JMRI.** Before deciding how to save something, look at how JMRI
   will read it, and save it the way that makes the most sense to JMRI.
-- To consult JMRI for the first step, clone it somewhere outside this
-  repository:
-  `git clone --depth 1 https://github.com/JMRI/JMRI.git`. The areas that
-  matter most: `java/src/jmri/jmrix/dccpp` (DCC-EX),
-  `java/src/jmri/jmrix/loconet` ([Digitrax](https://www.digitrax.com/)),
-  `java/src/jmri/jmrit/operations` (cars, trains, paperwork),
-  `java/src/jmri/jmrit/roster`, `java/src/jmri/jmrit/symbolicprog` (decoder
-  programming), `java/src/jmri/jmrit/dispatcher`, and `xml/decoders`.
+- For the first step, [docs/reference/README.md](docs/reference/README.md)
+  has the command that clones JMRI and a list of the folders that matter most.
 
 ### Real layouts and real data
 
@@ -179,15 +156,8 @@ used to check files we write in JMRI's formats.
   shows what it would do, and the dry run goes first. Check that a change
   did what it should before calling it done.
 - Backups go outside the repository, in the folder beside it named after it
-  with "-backups" on the end, so they can
-  never be committed. After every commit, a hook removes backups older than
-  14 days, but only while no tracked file has an uncommitted change and every
-  commit made before the backup is already on a remote; `sh scripts/clean-backups.sh`
-  lists what it would remove. Copies of files git never tracks are not kept
-  past 14 days, so those rely on the computer's own backups. Each backup is
-  a new folder of its own whose name gives the date and what it protects;
-  adding to an old folder keeps it alive, and a file left loose in the backups
-  folder is never removed.
+  with "-backups" on the end, so they can never be committed. Each backup is a
+  new folder of its own whose name gives the date and what it protects.
 
 ### Lean on what already exists
 
@@ -251,14 +221,6 @@ used to check files we write in JMRI's formats.
 - Whoever runs a copy of this project keeps their own details and working
   notes in files named `*.local.md`, and in the working folders listed in
   `.gitignore`. Those are never committed.
-- `sh scripts/check-plain-text.sh` catches the common slips. Where the owner
-  keeps a private list of words (names, places, addresses; one per line below
-  a line holding only `---`) in `docs/process/private-terms.local.md`, or in
-  the file named by `DISPATCH_R_PRIVATE_TERMS`,
-  `python3 scripts/check-private-terms.py` refuses any of them in a file or
-  a file name. Run it yourself before you commit, since the automatic
-  checks do not have your list. Neither catches everything; the review does
-  the rest.
 - **Everything is written for someone who does not have access to an LLM.**
   This is not an afterthought; it is the primary way of writing things in this
   repository. LLMs are the special case, and by default everything is focused
@@ -276,7 +238,7 @@ used to check files we write in JMRI's formats.
 - **One current answer.** When something changes, edit the text that states
   it, in every document that states it, so that no two passages disagree.
   Never keep the old text beside a note that it was replaced: git history
-  keeps it. A pre-commit check catches the usual wording of such notes.
+  keeps it.
 
 ### Write for accessibility
 
@@ -313,52 +275,30 @@ used to check files we write in JMRI's formats.
    looks and in both light and dark (a browser's device toolbar is enough),
    with every menu, list, picker, and dialog on it opened and every hover and
    selected state tried, in each of the three major browser engines:
-   Chromium, Gecko (Firefox), and WebKit (Safari). Where no browser of an
-   engine is installed, [Playwright](https://playwright.dev/)'s builds stand
-   in: after the screen check's setup (its README), run
-   `python -m playwright install firefox webkit`, then
-   `python -m playwright open -b webkit --viewport-size "390, 844" <page>`
-   (or `-b firefox`, and any size). Nothing may be cut off, scroll
-   sideways, sit on top of something else, or be hard to read, at any of
-   those sizes. `tools/screen-check` runs these checks, and more, on a page
-   for you; its README says how. Not done yet: running it in Gecko and
-   WebKit, which ACC-12 needs so that every screen is checked in all three
-   engines; it runs in Chromium only. Screens use only web features that
-   are Baseline "widely available" (ACC-12);
-   [MDN](https://developer.mozilla.org/) shows each feature's Baseline
-   status, and the screen check does not lint for it yet. When a person
-   finds a screen problem the checker missed, the fix includes a new check,
-   or a sharper one, that would have caught it, so the same mistake cannot
-   come back unnoticed.
+   Chromium, Gecko (Firefox), and WebKit (Safari). Nothing may be cut off,
+   scroll sideways, sit on top of something else, or be hard to read, at any
+   of those sizes. `tools/screen-check` runs these checks, and more, on a page
+   for you in Chromium; its README covers that and the other two engines.
+   Screens use only web features that are Baseline "widely available"
+   (ACC-12); [MDN](https://developer.mozilla.org/) shows each feature's
+   Baseline status. When a person finds a screen problem the checker missed,
+   the fix includes a new check, or a sharper one, that would have caught it.
 2. **Add tests with new logic.** Code for a protocol needs tests built from
    real messages: ones captured from the hardware, or the examples a published
    specification gives. Every bug fixed comes with a test that fails
    without the fix; a screen problem gets its check in `tools/screen-check`.
    `CODE_QUALITY.md` says what makes a test worth having.
 3. **Let the checks run.** The checks in `docs/process/checks.md` run by
-   themselves on every pull request and every push to main, the slower ones
-   nightly. You run two yourself: the screen check in step 1, and
-   `python3 scripts/check-private-terms.py` if you keep a private word list.
-   Checks earn their keep: the ones run on every change finish in
-   about 20 minutes, and a check that has caught nothing in about 50 changes
-   is reviewed and dropped unless it guards safety. So that catches
-   can be counted, each one is noted where the fix is recorded: in the pull
-   request, or, for work committed directly, in one line of the commit
-   message ("Caught by: check-comments"). That line is a note about a tool,
-   not a review result.
-   Where an established, maintained checker already does a job
-   ([axe](https://github.com/dequelabs/axe-core) for accessibility, and clippy
-   and [ruff](https://docs.astral.sh/ruff/) for code), use it rather than
-   writing our own; our own checks cover only what is particular to this
-   project.
+   themselves on every pull request. You run two yourself: the screen check
+   in step 1, and `python3 scripts/check-private-terms.py` if you keep a
+   private word list. Note in the pull request each problem a check caught
+   ("Caught by: check-comments"), so that catches can be counted.
 4. **Get it reviewed.** The review is done by someone who did not do the work
    and has not been told what to expect. How to do that, and what the reviewer
    looks for, is in [docs/process/review.md](docs/process/review.md). Documents
    are reviewed in the same way as code.
    - Work done directly in the project's own repository is reviewed before it
      is committed.
-   - Work done by an LLM agent also goes in as a pull request, which a person
-     reviews and merges ([AI_POLICY.md](AI_POLICY.md)).
    - A change sent in from outside is reviewed as a pull request by the
      owner, who reviews and merges every pull request.
    - If there is truly nobody else to review it, the decision belongs to
@@ -378,18 +318,14 @@ used to check files we write in JMRI's formats.
    code better than before, not merely no worse. "Done" means the thing was
    run and used the way a person would use it, not only that the checks pass.
 6. **Publishing is in the owner's hands.** Do not push to the project's
-   repositories unless the owner has asked you to. An LLM agent pushes only
-   a branch of its own to GitHub and opens a pull request from it; a person merges it
-   into the main branch. Before anything is published, the commits about to
-   go out are checked the same way as the files, messages included: no
-   personal details and no private references. (`git log -p` over the
-   unpublished commits shows them.) Whoever pushes the main branch does it
-   as a fast-forward and never forces a push. The repository is mirrored on
-   [Tangled](https://tangled.org/): after each merge, the same main branch
-   is pushed there too, unchanged, so the two stay the same. An LLM agent
-   normally makes that push; with no agent at work, whoever merged makes it.
-   If the automatic checks then fail on what was pushed, fix it with a new
-   commit.
+   repositories unless the owner has asked you to. Before anything is
+   published, the commits about to go out are checked the same way as the
+   files, messages included: no personal details and no private references.
+   (`git log -p` over the unpublished commits shows them.) Whoever pushes the
+   main branch does it as a fast-forward and never forces a push. After each
+   merge, whoever merged pushes the same main branch, unchanged, to the
+   project's mirror on [Tangled](https://tangled.org/). If the automatic checks
+   then fail on what was pushed, fix it with a new commit.
 
 When the project's direction changes,
 [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) and

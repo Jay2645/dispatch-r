@@ -19,8 +19,5 @@
       "Unlicense"
     ]
   },
-  "packages": {
-    "sentry": "0.50.0"
-  },
   "corrections": true
 }

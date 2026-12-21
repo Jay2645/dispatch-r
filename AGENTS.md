@@ -71,13 +71,17 @@ What follows from the difference:
   Whatever you have read stays with you, so an agent that has opened JMRI's
   source for a part must not write that part. The agent that writes it is
   given the written description and nothing from JMRI's source.
+- **Protected code.** Never edit a protected file (CONTRIBUTING.md, "Protected
+  code") unless your task names it. When protected code is first added, add
+  its paths as deny rules to `.claude/settings.json`.
 - **Your own folder.** Work in a clone of your own, in a folder whose name
   says plainly that it is an agent's, never in the working copy of the person
   you are working for. Set the clone up as CONTRIBUTING.md says under
   "Getting set up", then install the git hooks with
   `pip install -r tools/requirements-dev.txt` and `pre-commit install` (what
   they run is in `docs/process/checks.md`), and bring the local notes file
-  along, since a clone does not copy it. The review gate
+  along, since a clone does not copy it. One of the
+  hooks deletes old backups, copies of files git never tracked included. The review gate
   among those hooks switches itself on in Claude Code, and records verdicts
   only from its reviewer subagents. With another tool the gate stays off, as
   for a person; still do the review rounds, each with a fresh session given
@@ -106,7 +110,7 @@ What follows from the difference:
   may; otherwise leave the branch ready for the person you are working for
   to publish.
 - **The Tangled mirror is yours to keep up,** when you work for the
-  project's owner. When GitHub's main branch is ahead of the
+  project's owner, in place of whoever merged. When GitHub's main branch is ahead of the
   [Tangled](https://tangled.org/) mirror's, push it there:
   fetch it from GitHub first, then push it unchanged, as a fast-forward
   only. If the push is refused because the two have gone apart, stop and
