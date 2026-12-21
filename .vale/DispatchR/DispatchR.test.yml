@@ -673,3 +673,50 @@
   input: |
     Say why, not what.
   want: ""
+- name: a note that text is superseded
+  format: md
+  input: |
+    This section is superseded by the inventory record.
+  contains: DispatchR.HistoryNote
+- name: a note that a record was replaced
+  format: md
+  input: |
+    Record 0003 is replaced by a newer one.
+  contains: DispatchR.HistoryNote
+- name: a note of what a document replaces
+  format: md
+  input: |
+    This table lists what it replaces in the outline.
+  contains: DispatchR.HistoryNote
+- name: a note of what the text used to say
+  format: md
+  input: |
+    This rule used to allow two crates.
+  contains: DispatchR.HistoryNote
+- name: a note that a choice was dropped
+  format: md
+  input: |
+    A phone app was considered and dropped.
+  contains: DispatchR.HistoryNote
+- name: a feature left out, with the reason
+  format: md
+  input: |
+    The web panel from JMRI is not planned, because Node-RED does that job.
+  want: ""
+- name: a thing on the railroad that was replaced
+  format: md
+  input: |
+    The decoder was replaced by a newer one, so its CVs are read again. A train
+    that was considered late is no longer listed.
+  want: ""
+- name: a noun used for a purpose
+  format: md
+  input: |
+    This is the rule used to pick a platform.
+  want: ""
+- name: a data record replaced by a program
+  format: rs
+  input: |
+    /// The inventory record was replaced by another program during the read.
+    pub struct A;
+  want: ""

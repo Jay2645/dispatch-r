@@ -1,0 +1,11 @@
+# "This section is superseded by the inventory record."
+extends: existence
+message: "'%s' tells what the text or the plan used to be; state what is true now and leave the history to git."
+level: error
+ignorecase: true
+tokens:
+  - 'super[sc]ed(?:e|es|ed|ing)'
+  - 'what it replaces in'
+  - '(?:section|record|requirement|rule|text|paragraph|sentence|document|decision)(?: \d+)? (?:is|was|has been) replaced by'
+  - '(?:section|record|requirement|rule|text|paragraph|sentence|document|decision)(?: \d+)? (?:previously|formerly|used to (?:be|say|state|allow|require))'
+  - '(?:was|were|been) considered (?:and|but) (?:dropped|rejected)'

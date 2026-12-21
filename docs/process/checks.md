@@ -59,8 +59,8 @@ on its own from the repository root:
   `DISPATCH_R_PRIVATE_TERMS`. The automatic checks do not have the list, so run
   this one yourself. `sh scripts/check-plain-text.sh` catches the common slips
   without a list. Neither catches everything; the review does the rest.
-- Notes that text was replaced: the commit hooks refuse the usual wording of
-  such notes.
+- Notes that text was replaced: Vale refuses the usual wording of such notes
+  (`.vale/DispatchR/HistoryNote.yml`).
 - Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) wants `#[expect(lint, reason = "...")]`
   rather than `#[allow]`; `sh scripts/check-suppressions.sh` wants a reason of
   three or more words beside every `# noqa`, either after its codes or on
