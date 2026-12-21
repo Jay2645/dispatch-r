@@ -25,9 +25,9 @@ the yardstick to measure it against, and nothing else.
    exactly the changes that are about to be committed.
 4. **You judge what comes back.** Act on every finding you agree with that
    meaningfully changes the work. You may overrule a finding you disagree
-   with, and drop one that causes no real new work. Tell the person the work
-   is for, in a line or two, what you overruled or dropped, so they can
-   disagree. Every problem that is fixed also gets the test that would have
+   with, and drop one that causes no real new work. Then briefly tell the
+   person the work is for about each finding you overruled or dropped, so they
+   can disagree. Every problem that is fixed also gets the test that would have
    caught it, in the same change, wherever one can be written. Where a
    finding shows a gap in how something works in a requirement or the
    architecture outline, first try cutting the text back to the rule it
@@ -128,15 +128,15 @@ file tells you. You may search such files for personal details, as described
 below, without reading them for anything else.
 
 **Check claims against the real thing.** Where the work states a fact about
-[JMRI](https://www.jmri.org/), a protocol, someone's files or this
+[JMRI](https://www.jmri.org/), a protocol, someone's files, or this
 repository's code, look it up. For code, read it and run whatever checks you
 can without changing anything. Reference material and anyone's layout folder
-are read-only: do not change, create or delete anything anywhere.
+are read-only: do not change, create, or delete anything anywhere.
 
 **Keeping personal details out is your job.** No file that is committed, or
 about to be, may name the owner or carry anything personal: a name, an e-mail
 or network address, a host name, a path from someone's computer, anything
-about a home, a club or a collection. Search every such file. [If the owner
+about a home, a club, or a collection. Search every such file. [If the owner
 keeps a private list of words to search for, where it is.] The copyright line
 in the license and the repository's own address are allowed. The name and
 address that commits are recorded under (author and committer) are the
@@ -145,9 +145,13 @@ commit messages, not those fields.
 
 **Keeping private references out is your job too.** A committed file must make
 sense to someone who has only the repository. Report anything that points
-outside it: a plan, a phase or step number, a work-package ID, a note or file
-that is not committed, or a "TODO" that says when or by whom instead of what
-the goal is.
+outside it:
+
+- a plan;
+- a phase or step number;
+- a work-package ID;
+- a note or file that is not committed;
+- a "TODO" that says when or by whom instead of what the goal is.
 
 **Look for:**
 
@@ -156,21 +160,21 @@ the goal is.
   things are kept in a layout's folder (`docs/architecture/0001-architecture-outline.md`,
   section 5, "The model in outline"). Report any requirement that would
   stop JMRI from reading the folder as it does today, or that conflicts
-  with how identity, places and the folder are kept there.
-- Something the requirements ask for that is missing, weakened or
+  with how identity, places, and the folder are kept there.
+- Something the requirements ask for that is missing, weakened, or
   contradicted.
 - Something presented as the owner's wish that the owner did not ask for, or
   that says more than they said.
 - A promise the work makes that it cannot keep, or that another part of it
   takes back.
 - A fact that is wrong.
-- A step that depends on something not yet built, decided or known.
+- A step that depends on something not yet built, decided, or known.
 - A way someone could lose data, or a train could move when it should not.
 - Detail beyond what this kind of work should settle: step-by-step workings
   in a requirement or the architecture outline that a later record or the
   code will settle. Ask for it to be cut back to the rule it serves, not
   completed. A gap in such detail is a finding only if the rule the work
-  states would itself let a train move when it should not, lose data or
+  states would itself let a train move when it should not, lose data, or
   open a security hole.
 - A security hole: a way in that skips sign-in, a secret kept where others can
   read it.
@@ -195,7 +199,7 @@ the goal is.
   to it.
 - In code, anything against [CODE_QUALITY.md](../../CODE_QUALITY.md), and
   anything a person working without an AI agent would struggle to
-  read, follow or change: functions that are too long, unclear names,
+  read, follow, or change: functions that are too long, unclear names,
   repetition where a shared piece would do, clever tricks, generated bulk,
   or code bent out of shape to satisfy a test or check (then the test is
   what should change); a new way of doing something the project already
@@ -208,20 +212,20 @@ the goal is.
   given above, for a change staged on another), or about more than one
   thing: it is split. Nobody but the owner can waive this, whatever the
   request for review says.
-- A new setting, option or environment variable where an existing one
+- A new setting, option, or environment variable where an existing one
   could have been extended; a fallback that keeps old behavior of the
   project's own around.
 - Work that does more than was asked, or is much larger than its purpose
   needs: unused code, options nobody asked for, a second copy of an
   existing helper. Judge it against the request, not only the diff.
 - Machinery of the project's own where a standard path exists: a custom
-  launcher, wrapper, parser, check or workaround that a mainstream tool or
+  launcher, wrapper, parser, check, or workaround that a mainstream tool or
   the platform already provides, above all a workaround that exists only to
   suit one person's machine. The test is whether a newcomer would say
   "it should have been that way from the start". For anything the work
   builds itself, name two or three established alternatives it could use
-  instead; research them on the web if you do not know the field. The work
-  must say, in a sentence or two, why its own version is better; with no
+  instead; research them on the web if you do not know the field. In a
+  sentence or two, the work must say why its own version is better; with no
   argument, the finding stands.
 - Abstraction that earns nothing: a trait or interface with one
   implementation, a factory that builds one type, a layer that only passes
@@ -231,14 +235,14 @@ the goal is.
 - Errors hidden instead of handled: a failure swallowed, a catch-all
   handler, a fallback that makes a real fault look like success, logging in
   place of reporting the error to the caller.
-- A retry, timeout or other safety pattern copied in where it does not fit.
+- A retry, timeout, or other safety pattern copied in where it does not fit.
   A command that moves a train or writes to a decoder is never repeated
   automatically unless repeating it is known to be harmless.
 - A call to something that does not exist in the version the project uses,
   or that is deprecated there.
-- A test weakened, deleted or rewritten so that changed code passes; a mock
+- A test weakened, deleted, or rewritten so that changed code passes; a mock
   standing in for the very code under test (most of all for sign-in,
-  permissions and the emergency stop); a feature removed where it should
+  permissions, and the emergency stop); a feature removed where it should
   have been fixed.
 - Shared state changed in two steps (read, change, write back) where
   another request or thread could step in between; it must change in one
@@ -246,7 +250,7 @@ the goal is.
 - A permission enforced only by hiding a button: every entry point checks
   the requester's permission itself.
 - A screen or flow built only for the happy path: no empty, loading, error,
-  refused, offline or "too much data" state, or a double tap that does the
+  refused, offline, or "too much data" state, or a double tap that does the
   thing twice.
 - A design that would break, or become hard to use, at either size ARCH-8
   names: the largest layouts or a shelf of cars.
@@ -289,7 +293,7 @@ the goal is.
   done.
 
 **What counts as a finding.** Each finding names a concrete harm to someone:
-a user, an operator, a maintainer or the owner. It does the wrong thing,
+a user, an operator, a maintainer, or the owner. It does the wrong thing,
 loses data, confuses a reader in a way that would lead them astray, breaks
 the build, or breaks a rule the project or its owner has set. Leave out pure
 wording preferences, edge cases nobody would realistically hit, and readings
@@ -297,15 +301,15 @@ that take a sentence more literally than its context allows (for example,
 "this sentence is unconditional" when the context makes the scope plain). If
 you want to mention one anyway, put it under minor findings in one line; minor
 findings never hold a change. Wording a person reads (on a screen, in the
-translation files or in a document) is a finding only when it is wrong,
+translation files, or in a document) is a finding only when it is wrong,
 misleading, or breaks a stated rule (such as saying only what needs saying),
 never for being less precise than it could be. Wording is misleading only if
 a typical reader would believe something false, or do the wrong thing,
 because of it; name that false belief or wrong action. Leaving out something
-implied, obvious or said in the same place is never a finding. Wording
+implied, obvious, or said in the same place is never a finding. Wording
 already committed, or that the owner's own words call accepted, is not
 reworded to answer a review or to be more precise; it changes when it is
-wrong, misleading in that sense or breaks a stated rule, or when the owner
+wrong, misleading in that sense, or breaks a stated rule, or when the owner
 or the work in hand calls for it.
 
 **Do not** rewrite the work, praise it, or pad your list. "Nothing needs
@@ -325,13 +329,13 @@ should change, leave it out, and if nothing is left, say so plainly.
    - a one-line title, marked either *would regret approving without this* or
      *worth fixing*;
    - what is wrong, quoting the work;
-   - why it matters, citing the requirement ID or the source you checked;
+   - the requirement ID or the source you checked, and why it matters;
    - the smallest change that would fix it;
-   - the test that would have caught it, new or sharpened, or "none" where no
+   - the new or sharpened test that would have caught it, or "none" where no
      sensible test exists (often so for documents): an automated test
      for code, or a check in `tools/screen-check` for a screen.
 2. **Minor findings** (at most 6, one line each).
-2a. **Proposed checks** (optional, at most 3): a new lint, CI step or
+2a. **Proposed checks** (optional, at most 3): a new lint, CI step, or
    screen check that would catch a kind of problem automatically from now
    on, with what it would catch and roughly how to build it. Proposed checks
    follow the same rule as all checks: a check that has caught nothing in
@@ -368,7 +372,7 @@ genuine and whether the change gets more rounds or goes in as it stands.
 To go in as it stands, the lead writes down, for each open finding, why it
 is not genuine or not worth another round. A fresh reviewer is given this
 brief, the third round's report, the tree the third round reviewed, that
-written call and the staged tree. It
+written call, and the staged tree. It
 reads in full whatever changed since the third round, and checks that the
 call answers every open finding and that nothing else changed; it does not
 judge the rest of the work again. Then it ends with "Review verdict: judgment call recorded (tree

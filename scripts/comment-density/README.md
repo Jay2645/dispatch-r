@@ -14,7 +14,7 @@ Lines are counted by [rustloc](https://github.com/arthur-debert/rustloc)
   trailing `//` comment is code.
 - **Tests:** code in `#[cfg(test)]` items (`cfg(all(test, ...))` too) and in
   files under `tests/`. Not counted.
-- **Doc comments:** lines that are only `///`, `//!`, `/** */` or `/*! */`.
+- **Doc comments:** lines that are only `///`, `//!`, `/** */`, or `/*! */`.
 - **Other comments:** lines that are only `//` or `/* */`.
 
 On top of rustloc's classes:
@@ -79,7 +79,7 @@ one decimal place and the other line to two. `--derive` prints the figures:
   figure, and the check's report places a screens crate's total against the
   server figure's middle half too.
 
-The lines are rough: with samples this size, a few crates more or less move
+The lines are rough. With samples this size, a few crates more or less move
 them noticeably. They guard against far too many comments, not against a few
 lines too many.
 
@@ -96,10 +96,10 @@ code lines.
   the `project` column. They are every model-railroad protocol or format
   crate, one per repository, found on [crates.io](https://crates.io/) on 2026-11-27 (by searching for loconet, dcc,
   nmra, railroad, railway, model railway, marklin, z21, lenz, xpressnet,
-  openlcb, lcc, dcc-ex, withrottle, railcom, srcp, xtrakcad, cbus, vlcb and
+  openlcb, lcc, dcc-ex, withrottle, railcom, srcp, xtrakcad, cbus, vlcb, and
   merg), and for each of a list of other device and bus protocols (Modbus,
   NMEA 0183, u-blox UBX, CAN DBC, MIDI, Art-Net, sACN, DMX/RDM, KNX, BACnet,
-  COBS, S.Bus, UDS/OBD-II, J1939, Firmata, HDLC, MQTT, IEC 60870-5-104 and
+  COBS, S.Bus, UDS/OBD-II, J1939, Firmata, HDLC, MQTT, IEC 60870-5-104, and
   AX.25), the most-downloaded crate that encodes or decodes it without doing
   I/O. Crates under 1,000 code lines were measured but are not in this file.
 - **Server and screens:** every crate of every Rust project listed in
@@ -112,7 +112,7 @@ code lines.
   `d68e47045eaf3fa9ab6b3a68ce7e4ae8618f9a7e`, as each stood on 2026-11-27. A
   crate is screens if it depends on [Dioxus](https://dioxuslabs.com/),
   [Leptos](https://leptos.dev/), [Yew](https://yew.rs/),
-  [Sycamore](https://sycamore.dev/) or [Freya](https://freyaui.dev/), and
+  [Sycamore](https://sycamore.dev/), or [Freya](https://freyaui.dev/), and
   server otherwise. Projects are numbered, not named: many are people's own
   sites. 10 projects could not be cloned or read by rustloc at all, and 116
   crates in 20 others were left out because rustloc did not read every file,
