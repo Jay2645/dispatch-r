@@ -22,7 +22,7 @@ profile folder but need not be:
 - `profile/`: the profile's shared settings (`profile/profile.properties`),
   and one folder per computer that has opened it, named by an ID JMRI gives
   that computer, each with its own `profile.properties`. These are Java
-  properties files (colons, backslashes and other characters are escaped),
+  properties files (colons, backslashes, and other characters are escaped),
   so they are read with a standard properties parser.
 - The key `jmri-implementation.user-files` sets the user-files folder. The
   shared value is read first, and a missing shared value counts as
@@ -35,8 +35,8 @@ profile folder but need not be:
   user-files folder.
 - A folder setting is a path, or a prefix followed by a path: `profile:`
   (the profile folder), `preference:` (the user-files folder),
-  `settings:`, `home:` and `program:` (JMRI's settings folder, the user's
-  home folder and JMRI's own install). These are read from the files, never
+  `settings:`, `home:`, and `program:` (JMRI's settings folder, the user's
+  home folder, and JMRI's own install). These are read from the files, never
   assumed: a profile may keep its user files in a different folder on each
   computer.
 - `operations/`, in the user-files folder: the Operations files. Each is
@@ -51,31 +51,31 @@ profile folder but need not be:
 - `roster.xml`, the roster's index, and `roster/`, one XML file per
   locomotive, in the roster folder.
 
-The Operations files carry an XML declaration, a stylesheet line and a
-document type line before the root, and a comment naming the JMRI version that
-wrote them. Roster files carry a stylesheet line, and their root points to
-JMRI's schema with `xsi:noNamespaceSchemaLocation`; those written by older
-JMRI versions may also carry a document type line. The stylesheet, document
-type paths point into JMRI's own install, and the schema is a jmri.org
-address; none of them is ever fetched. All of this is kept as it is when a
-file is written back. JMRI keeps the previous version of `roster.xml` and of
-each roster file beside it with `.bak` added, as for the Operations files, and
-a writer keeps the same convention.
+The Operations files carry an XML declaration, a stylesheet line, and a document
+type line before the root. They also carry a comment naming the JMRI version
+that wrote them. Roster files carry a stylesheet line, and their root points to
+JMRI's schema with `xsi:noNamespaceSchemaLocation`; those written by older JMRI
+versions may also carry a document type line. The stylesheet, document type
+paths point into JMRI's own install, and the schema is a jmri.org address; none
+of them is ever fetched. All of this is kept as it is when a file is written
+back. JMRI keeps the previous version of `roster.xml` and of each roster file
+beside it with `.bak` added, as for the Operations files, and a writer keeps the
+same convention.
 
 ## Locations and tracks: `operations/OperationsLocationRoster.xml`
 
 Under `locations`, one `location` element per location, and inside it one
 `track` element per track. JMRI has only these two levels; a folder that keeps
-storage in JMRI uses a location for a room, a shelf unit or a "storage"
-heading, and its tracks for the boxes, drawers or shelves.
+storage in JMRI uses a location for a room, a shelf unit, or a "storage"
+heading, and its tracks for the boxes, drawers, or shelves.
 
 - `location`: `id` (a short number, unique in the file), `name`, `comment`
   (free text; JMRI may store simple HTML formatting in it), and operating
-  settings (`ops`, `dir`, `switchList` and others) that inventory does not
+  settings (`ops`, `dir`, `switchList`, and others) that inventory does not
   use. A `types` child lists the car and locomotive types the location accepts
   (`carType`, `locoType`, each with a `name`).
 - `track`: `id` (the location's id, the letter `s`, then a number, such as
-  `12s3`), `name`, `trackType` (`Spur`, `Yard`, `Interchange` or `Staging`,
+  `12s3`), `name`, `trackType` (`Spur`, `Yard`, `Interchange`, or `Staging`,
   capitalized as shown; older folders may instead have `locType`, with
   `Siding` for a spur, which JMRI still reads), `length` and `moves`, with its
   own `types` list.
@@ -93,9 +93,9 @@ heading, and its tracks for the boxes, drawers or shelves.
 Under `cars`, one `car` per car. Before it come the lists JMRI offers in its
 pickers: `roads`, `types`, `colors`, `lengths`, `owners`, `loads`, the
 `newKernels` list of kernels (cars kept together), and `options`. A writer
-that gives a car a road, type, color, length or owner not yet in its list
+that gives a car a road, type, color, length, or owner not yet in its list
 adds it to that list too. The lists name their entries differently (`road`,
-`type`, `color` and `owner` by a `name` attribute, `length` by `value`).
+`type`, `color`, and `owner` by a `name` attribute, `length` by `value`).
 
 A `car` has:
 
@@ -114,11 +114,11 @@ A `car` has:
   writes either, and refuses a road and number whose joined id is already in
   use; a reader keys a car by its road name and number joined, as JMRI does,
   not by a stored `id` that may be stale.
-- `type` (such as Boxcar, Hopper or Autorack, one of the `types` list),
+- `type` (such as Boxcar, Hopper, or Autorack, one of the `types` list),
   `length` (scale, in the layout's unit), `color`, `weight` (in ounces as a
-  model), `weightTons`, `built` (free text, usually a year, sometimes a
+  model), `weightTons`, `built` (free text, usually a year but sometimes a
   month and year), `owner`, `comment` (free text).
-- Where it is: `locationId` and `secLocationId`, the ids of its location
+- Where it is: `locationId` and `secLocationId` are the ids of its location
   and track. A car at no location has neither; `locUnknown="true"` marks
   one whose location is not known. A car may also have a `locationId` with no
   `secLocationId`: it is at that location on no track. JMRI writes that for
@@ -130,21 +130,21 @@ A `car` has:
   `nextDestTrackId`), the route it is on (`routeLocationId`,
   `routeDestinationId`, `routePath`), a spur schedule it is under
   (`scheduleId`, `wait`, `pickupId`, `nextLoad`), and where to return it
-  empty or loaded (`rweDestId`, `rwlDestId` and their track and load
+  empty or loaded (`rweDestId`, `rwlDestId`, and their track and load
   attributes). A car with any of these set, a `train`, or a clone (below)
   is part of a planned move: moving it in inventory changes what JMRI's
   trains will do, and the inventory record settles how that is handled,
   for a car in a kernel too.
 - Where it has been, which inventory keeps as it is: `lastLocationId`,
   `lastTrackId`, `lastTrainId`, `lastRouteId`, the `previous…` attributes,
-  `divisionId`, `pickupTime` and `setoutTime`.
+  `divisionId`, `pickupTime`, and `setoutTime`.
 - `outOfService="true"` when the car is out of service. Folders that keep
   stored cars in JMRI often mark them so, so that JMRI's train builder
   leaves them alone.
 - Operating state that inventory reads but does not change: `load`,
   `train` and `trainId` (the train it is assigned to), `kernel` and
   `leadKernel`, `blocking`, `passenger`, `caboose`, `fred`, `moves`,
-  `date`, `selected`, `value` and `rfid`.
+  `date`, `selected`, `value`, and `rfid`.
 
 **Clones.** While a train built through a quick-service track exists, JMRI
 adds a second `car` with `clone="true"`: a stand-in, not a physical item.
@@ -153,22 +153,22 @@ of at least four digits, and kernel members are cloned the same way. The clone
 stands where the car really is and carries the train; the original has
 already been moved to where it is going. When the train is reset, JMRI
 puts the original back where the clone is and deletes the clone. So a
-reader never lists a clone as an item, finds its original by road and the
-number before the clone suffix, and shows the original where the clone
-is. Engines are cloned the same way.
+reader never lists a clone as an item. The reader finds the clone's original by
+road and the number before the clone suffix, and shows the original where the
+clone is. Engines are cloned the same way.
 
 ## Locomotives in Operations: `operations/OperationsEngineRoster.xml`
 
-The same pattern for locomotives: the lists `models`, `types`, `lengths`
+The same pattern for locomotives: the lists `models`, `types`, `lengths`,
 and `newConsists`, then under `engines` one `engine` each, with `id`,
 `roadName`, `roadNumber` (unique together, as for cars, with `id` formed
 the same way), `model`, `type` (such as Diesel or Steam),
 `length`, `weightTons`, `hp`, `bUnit` (a cab-less unit), `color`, `built`,
-`owner`, `comment`, `locationId`, `secLocationId` and `locUnknown` (read as
+`owner`, `comment`, `locationId`, `secLocationId`, and `locUnknown` (read as
 for cars, a location with no track included), `outOfService`, and
 `consist` and `leadConsist`.
 
-`type`, `length`, `hp`, `weightTons` and `bUnit` belong to the model, not
+`type`, `length`, `hp`, `weightTons`, and `bUnit` belong to the model, not
 to the locomotive: JMRI keeps one value of each per model name, applies the
 last one it reads for a model to every engine of that model, and writes that
 value onto all of them on its next save. An empty value counts as one read
@@ -177,7 +177,7 @@ engine left out as a repeat of an earlier one still gives its values to the
 model. JMRI also fills in its own values
 for model names it knows when they are missing. An engine with an empty
 `model` keeps its `type` and `length`, but JMRI drops its `hp`,
-`weightTons` and `bUnit` and writes them back empty. So a writer changes these
+`weightTons`, and `bUnit` and writes them back empty. So a writer changes these
 for the whole model, or changes the engine's `model`, and a reader takes
 them as the model's.
 
@@ -218,18 +218,18 @@ A `locomotive` has `id` (the roster name, unique in the roster),
   no `number` child. The `locomotive` element's `dccAddress` attribute is
   read only when there is no `locoaddress`. A `number` that is not a whole
   number, an empty one included, gives no address. A whole `number` whose
-  `protocol` is missing, empty or not one JMRI knows makes JMRI stop reading
+  `protocol` is missing, empty, or not one JMRI knows makes JMRI stop reading
   the roster at that entry (the entries and groups after it are not read,
   and a later save from that JMRI writes the shortened roster back); a reader takes such an entry as having no
   address, and a writer never writes one. A writer that changes the address
-  sets every copy (`number`, `protocol`, `dcclocoaddress`'s `number` and
-  `longaddress`, and `dccAddress`), in both the index and the locomotive's
-  own file; it clears an address by leaving `number`, `protocol`,
-  `dcclocoaddress`'s `number` and `dccAddress` empty, as JMRI does (JMRI's
+  sets every copy in both the index and the locomotive's own file
+  (`number`, `protocol`, `dcclocoaddress`'s `number` and `longaddress`, and
+  `dccAddress`); it clears an address by leaving `number`, `protocol`,
+  `dcclocoaddress`'s `number`, and `dccAddress` empty, as JMRI does (JMRI's
   own schema does not allow that empty number, so a schema check flags
   files JMRI itself writes).
   - Among the protocols are `dcc_short`, `dcc_long`, `dcc`, `selectrix`,
-    `motorola`, `mfx`, `m4`, `openlcb`, `tmcc1`, `tmcc2` and `lgb`, and newer
+    `motorola`, `mfx`, `m4`, `openlcb`, `tmcc1`, `tmcc2`, and `lgb`, and newer
     JMRI versions may add more. `tmcc1` and `tmcc2` are known only to JMRI
     5.16 and later (and the 5.15 test releases), so a writer writes one of
     them only where the entry already has it. Only the three `dcc` forms are
@@ -242,7 +242,7 @@ A `locomotive` has `id` (the roster name, unique in the roster),
   - In `dcclocoaddress`, `longaddress="yes"` means long; any other value,
     or none, means short.
 - `functionlabels`: one `functionlabel` per named function, with its number,
-  whether it latches (`lockable`) and its text.
+  whether it latches (`lockable`), and its text.
 - `attributepairs`: key and value pairs (`keyvaluepair`, with `key` and
   `value`). Some are the person's own; JMRI also keeps its own here:
   `OperatingDuration` (seconds the locomotive has been run),
@@ -268,7 +268,7 @@ kept as it is.
 
 ## What has to survive a write
 
-Every element, attribute, comment and processing instruction that Dispatch-R
+Every element, attribute, comment, and processing instruction that Dispatch-R
 does not change is written back as it was, in its place. Free-text fields
 (names, comments, road numbers) are kept byte for byte, including any
 formatting markup JMRI stored in them.

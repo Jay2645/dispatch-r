@@ -82,7 +82,7 @@ covered by this rule.
 
 - An LLM agent's work reaches the main branch only through a pull request. A
   person reviews it, asks for changes, and merges it. An agent never pushes
-  to the main branch on [GitHub](https://github.com/) and never merges a pull request, its own or
+  to the main branch on [GitHub](https://github.com/) and never merges its own pull request or
   anyone else's. Once a person has merged, an agent copies
   GitHub's main branch, unchanged, to the
   [Tangled](https://tangled.org/) mirror.
