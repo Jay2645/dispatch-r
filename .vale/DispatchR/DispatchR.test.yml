@@ -720,3 +720,48 @@
     /// The inventory record was replaced by another program during the read.
     pub struct A;
   want: ""
+- name: an instruction addressed to an agent
+  format: md
+  input: |
+    If you are an LLM coding agent, start with the vision.
+  contains: DispatchR.AgentOnly
+- name: an instruction for working without agents
+  format: md
+  input: |
+    If you work without LLM agents, turn the setting off.
+  contains: DispatchR.AgentOnly
+- name: a rule that only an agent follows
+  format: md
+  input: |
+    An LLM agent must never push to the main branch.
+  contains: DispatchR.AgentOnly
+- name: a review step for a subagent
+  format: md
+  input: |
+    Give the brief to a new subagent.
+  contains: DispatchR.AgentOnly
+- name: a tool that only an agent sets up
+  format: md
+  input: |
+    The review gate records each verdict.
+  contains: DispatchR.AgentOnly
+- name: a rule for a person who uses an LLM
+  format: md
+  input: |
+    If you use an LLM, you must know what each change does.
+  want: ""
+- name: a link to the rules for agents
+  format: md
+  input: |
+    AGENTS.md has the extra instructions for LLM coding agents.
+  want: ""
+- name: a rule for the assistant a railroader uses
+  format: md
+  input: |
+    An LLM must have the same permission a person needs.
+  want: ""
+- name: a station agent on a railroad
+  format: md
+  input: |
+    The station agent must hand the crew their orders.
+  want: ""
