@@ -454,6 +454,10 @@ this line? If so, say why it is the way it is. If not, say nothing.
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Write ID in prose,** and a name from the code (`id`) in backticks.
+- **Wrap comments at column 80,** counting the indentation, as rustfmt's
+  `comment_width` does. Break a line only where the next word would not fit.
+  Code blocks, tables, link definitions and indented lines, other than a
+  list item's, are kept as written.
 - **Leave these out:**
   - a comment that repeats the name or the code in other words;
   - a running commentary of steps ("first we...", "now we...");
@@ -494,6 +498,7 @@ reads the `//` comments in Rust, and looks for emoji and decorative symbols in
 [Python](https://www.python.org/) and JavaScript comments too), and a crate
 of 1,000 code lines or more with far more comments than comparable published
 and open-source crates of its kind (`scripts/check-comment-density.py`, which
-never fails a crate for too few). Whether a
+never fails a crate for too few), and a comment line that is too wide or
+broken early (`scripts/check-comment-wrap.py`). Whether a
 comment says anything useful, and whether it is still true, is for the
 reviewer.

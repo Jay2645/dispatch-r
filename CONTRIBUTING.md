@@ -64,6 +64,7 @@ sh scripts/check-plain-text.sh
 python3 scripts/check-private-terms.py
 sh scripts/check-crate-lints.sh
 python3 scripts/check-comment-density.py
+python3 scripts/check-comment-wrap.py
 cargo deny check bans sources licenses
 SKIP=review-gate-commit,review-gate-push pre-commit run --all-files
 ```
@@ -105,6 +106,8 @@ on its own from the repository root:
   `cargo install rustloc@0.29.0 --locked`) fails a crate
   of 1,000 code lines or more with far more comments than comparable crates
   of its kind; `scripts/comment-density/README.md` says how it counts.
+  `python3 scripts/check-comment-wrap.py` fails a Rust comment line that runs
+  past column 80 or is broken early.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
@@ -142,7 +145,8 @@ on its own from the repository root:
 - The check scripts' own tests, each on a throwaway repository: every
   `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-private-terms.py`,
   `python3 scripts/tests/test-check-comment-density.py`
-  (needs rustloc), `python3 scripts/tests/test-review-gate.py`
+  (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
+  `python3 scripts/tests/test-review-gate.py`
   and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
   known caller of the review gate (`.claude/settings.json`,
   `.pre-commit-config.yaml` and `scripts/tests/review-gate-callers.txt`) uses

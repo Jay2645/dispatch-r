@@ -14,12 +14,11 @@ const LONG_MAX: u16 = 10_239;
 /// never a locomotive's. Long address 0 can be encoded, but
 /// [`DccAddress::long`] refuses it: a zero is far more likely to be a missing
 /// number than a locomotive. [`DccAddress::long_zero`] makes it for the rare
-/// time it is really meant. A value of this type is always an address a
-/// decoder can hold: the only way to make one is through the constructors
-/// here.
+/// time it is really meant. A value of this type is always an address a decoder
+/// can hold: the only way to make one is through the constructors here.
 ///
-/// Addresses sort with every short address first, then every long one, each
-/// by number.
+/// Addresses sort with every short address first, then every long one, each by
+/// number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct DccAddress(Kind);
 
@@ -83,8 +82,8 @@ impl DccAddress {
     ///
     /// # Errors
     ///
-    /// [`DccAddressError::Zero`] for 0, and
-    /// [`DccAddressError::LongOutOfRange`] for anything above 10239.
+    /// [`DccAddressError::Zero`] for 0, and [`DccAddressError::LongOutOfRange`]
+    /// for anything above 10239.
     pub fn long(n: u16) -> Result<Self, DccAddressError> {
         match n {
             0 => Err(DccAddressError::Zero),
@@ -97,22 +96,22 @@ impl DccAddress {
     ///
     /// A decoder can be set to it, so there has to be a way to say so on
     /// purpose. Use it where someone has asked for it by name, such as an
-    /// advanced setting, or where a file records it outright, as a JMRI
-    /// roster entry marked long with number 0 does. Never use it to make
-    /// sense of a bare number someone typed.
+    /// advanced setting, or where a file records it outright, as a JMRI roster
+    /// entry marked long with number 0 does. Never use it to make sense of a
+    /// bare number someone typed.
     pub fn long_zero() -> Self {
         Self(Kind::Long(0))
     }
 
-    /// Picks short for 1–127 and long for anything larger, which is what a
-    /// bare number most often means. Some command stations draw the line
-    /// lower, at 100, so use [`DccAddress::short`] or [`DccAddress::long`]
-    /// when the caller knows which is meant.
+    /// Picks short for 1–127 and long for anything larger, which is what a bare
+    /// number most often means. Some command stations draw the line lower, at
+    /// 100, so use [`DccAddress::short`] or [`DccAddress::long`] when the
+    /// caller knows which is meant.
     ///
     /// # Errors
     ///
-    /// [`DccAddressError::Zero`] for 0, and
-    /// [`DccAddressError::LongOutOfRange`] for anything above 10239.
+    /// [`DccAddressError::Zero`] for 0, and [`DccAddressError::LongOutOfRange`]
+    /// for anything above 10239.
     pub fn from_number(n: u16) -> Result<Self, DccAddressError> {
         if n <= SHORT_MAX {
             Self::short(n)

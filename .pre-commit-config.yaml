@@ -116,6 +116,19 @@ repos:
         always_run: true
         stages: [pre-commit]
 
+      - id: check-comment-wrap
+        name: Rust comments wrapped at 80
+        entry: python3 scripts/check-comment-wrap.py
+        language: unsupported
+        types: [rust]
+
+      - id: comment-wrap-tests
+        name: the comment wrap check's tests
+        entry: python3 scripts/tests/test-check-comment-wrap.py
+        language: unsupported
+        pass_filenames: false
+        files: ^scripts/(check-comment-wrap\.py|tests/test-check-comment-wrap\.py)$
+
       - id: check-suppressions
         name: every noqa has a reason
         entry: sh scripts/check-suppressions.sh
