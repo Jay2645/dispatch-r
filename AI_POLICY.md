@@ -89,5 +89,5 @@ covered by this rule.
 - Pull requests may be stacked, or the work kept on a branch of its own.
 - An agent works in a folder of its own, never in the working copy of the
   person it works for, so they can always carry on without the agent.
-  [AGENTS.md](AGENTS.md) says how, along with the rest of the instructions
-  for agents.
+  The steps are in [AGENTS.md](AGENTS.md), along with the rest of the
+  instructions for agents.

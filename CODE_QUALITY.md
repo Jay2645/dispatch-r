@@ -183,11 +183,12 @@ this line. If so, say why it is the way it is. If not, say nothing.
   search, and no `deliberately` or `by design`. Make no claim that can go out of
   date, such as `no published crate does this`. State each rule in its own words
   instead of pointing back at something said earlier (`the same goes for`,
-  `such a thing`, `and so does`, `likewise`). [Vale](https://vale.sh/) refuses
-  each of these shapes in Rust (rules in `.vale/DispatchR`). In Markdown and in
-  the comments of Python, shell, YAML, and TOML files, Vale refuses the repeated
-  possessive, the defending words, the claims that go out of date, and the
-  sentences that point back.
+  `such a thing`, `and so does`, `likewise`). Point to a document with "See X for
+  Y". [Vale](https://vale.sh/) refuses each of these shapes in Rust (rules in
+  `.vale/DispatchR`). In Markdown and in the comments of Python, shell, YAML, and
+  TOML files, Vale refuses the repeated possessive, the defending words, the
+  claims that go out of date, the sentences that point back, and the documents
+  that say how.
 - **A test's name says what it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Use a serial comma** before the last item of a list of three or more, as

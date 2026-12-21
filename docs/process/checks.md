@@ -70,7 +70,7 @@ on its own from the repository root:
   [rustloc](https://github.com/arthur-debert/rustloc) 0.29.0:
   `cargo install rustloc@0.29.0 --locked`) fails a crate
   of 1,000 code lines or more with far more comments than comparable crates
-  of its kind; `scripts/comment-density/README.md` says how it counts.
+  of its kind, counted as in `scripts/comment-density/README.md`.
   `python3 scripts/check-comment-wrap.py` fails a Rust comment line that runs
   past column 80 or is broken early.
 - Spacing: `python3 scripts/check-blank-lines.py` fails a multi-line `if`,

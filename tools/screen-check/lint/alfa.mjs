@@ -1,5 +1,5 @@
 // Runs Siteimprove Alfa's ACT rules on the views of one page and prints what fails, as one JSON array of
-// [size, view, rule, element, message]. Called by screencheck/alfa.py, which says why. Alfa reads a page
+// [size, view, rule, element, message]. Called by screencheck/alfa.py. Alfa reads a page
 // through Node Playwright, so this opens its own Chromium (the same build the Python side installs).
 // Standard input is JSON: {url, views, sizes: [[label, width, height, phone]], storage, rules, askedMeansFail,
 // chromeExempt: {rule: size}, call}: `call` is the screen check's page-side code (session.CALL), used to tell a

@@ -61,7 +61,7 @@ Words used here:
 
 1. **One server program holds the layout in memory, and nothing else in
    Dispatch-R changes it.** There is no database. JMRI may change the same
-   folder; 0004, section 12 says how the two share it.
+   folder; how the two share it is settled in 0004, section 12.
 2. **Everything that changes the layout joins one orderly line.** A request
    passes a single permission check. An observation is taken as fact. Nothing
    reaches the hardware or the files any other way from inside Dispatch-R's
@@ -174,8 +174,8 @@ Three standing rules sit behind all of them:
   token, an adapter, or an open throttle protocol. Who else may stop a train,
   such as a requester with no throttle at all, is for the safety record. An
   emergency stop, the stop when a controller drops off and the stop after a
-  crash are never held up by anything (0004, section 11). Section 6 says how the
-  build helps hold the line.
+  crash are never held up by anything (0004, section 11). The way Dispatch-R is
+  put together helps hold the line (section 6).
 - **Some paths to the track do not pass through Dispatch-R at all,** and it
   cannot police them: a handheld throttle that talks by cable or by radio
   straight to the command station, the command station's own network port, a
@@ -220,15 +220,15 @@ locomotive. They must never be lost and are safe to send twice.
   what someone else changed. Requests that only add something, such as logging
   a new bad order, have nothing to collide with and, if the sender is allowed
   to make them, go through whenever the area they belong to can be written.
-  Where it cannot, 0004, section 12 says which requests are held and which are
-  refused. Issuing or releasing a track warrant is the exception (section 5):
-  it is done at once or refused. It is never queued or held. A held request is
-  answered as held, never as saved, and the sender keeps it queued until it is
-  answered as saved. What they add carries an ID of its own like anything else
-  that is created, an entry in a thing's history included. So a repeat that
-  arrives after the record of request IDs has moved on still finds the entry
-  there under its ID and adds nothing. It is answered as done, and it never
-  overwrites what has been changed since.
+  Where it cannot, the kind of request decides whether it is held or refused
+  (0004, section 12). Issuing or releasing a track warrant is the exception
+  (section 5): it is done at once or refused. It is never queued or held. A held
+  request is answered as held, never as saved, and the sender keeps it queued
+  until it is answered as saved. What they add carries an ID of its own like
+  anything else that is created, an entry in a thing's history included. So a
+  repeat that arrives after the record of request IDs has moved on still finds
+  the entry there under its ID and adds nothing. It is answered as done, and it
+  never overwrites what has been changed since.
 - **A new label code can collide, so it is treated as a change.** A device
   that creates things while offline may only use item and container codes
   that the layout has set aside for it beforehand, each scheme counted on its
@@ -414,8 +414,8 @@ other way it is the opposite.
 - The layout's folder can be copied, checked out to a show laptop, or handed
   to JMRI, and none of Dispatch-R's secrets travel with it. JMRI's own
   connection settings can hold a password, such as one for an MQTT broker;
-  those are JMRI's, they stay where JMRI put them, and the storage record says
-  what a check-out does with them.
+  those are JMRI's, they stay where JMRI put them, and what a check-out does
+  with them is for the storage record.
 - A person's name on a car or a crew list is layout data. That person's
   password or paired phone is install data. A sign-in is linked to the person
   it is for by that person's ID in the layout, which is also what the record
@@ -453,17 +453,17 @@ other way it is the opposite.
   it. If the program dies and comes back, as a container does within seconds,
   and the list is not empty, it makes an emergency stop before doing anything
   else: every train on the layout, not only the ones on the list (0004, section
-  11 says why). With an empty list it does nothing. Without the list, a crash
-  would leave a train running with nobody holding it and a fresh server that
-  does not know. This only helps if the program comes back. It does not replace
-  a stop that works without Dispatch-R (a button on the command station, a
-  handheld throttle, the power switch), which every layout should have within
-  reach. The stopping is done as each hardware connection comes up, before that
+  11). With an empty list it does nothing. Without the list, a crash would leave
+  a train running with nobody holding it and a fresh server that does not know.
+  This only helps if the program comes back. It does not replace a stop that
+  works without Dispatch-R (a button on the command station, a handheld
+  throttle, the power switch), which every layout should have within reach. The
+  stopping is done as each hardware connection comes up, before that
   connection accepts any request. The safety record settles the detail.
 - **A second scrap is written down: the route locks in force,** in the
   install's data folder, so that a restart never releases a route a train has
-  been given. A lock is on disk before its route is given. The safety record
-  says how.
+  been given. A lock is on disk before its route is given. How locks are
+  written down is for the safety record.
 - A history entry is saved as part of the change it records, whether that
   change was requested or observed. It is never written afterwards by
   something listening to events. Live control is not history: a train's run
@@ -475,7 +475,7 @@ other way it is the opposite.
   observed entry that cannot be written because the folder is read-only is
   kept in the install's data folder, which can always be written, and moved
   into the layout when the folder can be. The office shows what is waiting.
-  The storage record says how.
+  The details are for the storage record.
 
 ## 5. The model in outline
 
@@ -579,9 +579,9 @@ other way it is the opposite.
   is the user asked (INV-18). The inventory record sets the rules out.
 - A check-out is a deliberate, marked copy that shares the layout's ID. Any
   other copy of a folder, such as one made to try something out, must not be
-  mistaken for the original by a phone's queue or a check-in; the storage
-  record says how the two are told apart. Until a copy has been told apart
-  from the original, it sends nothing to Home Assistant, MQTT, or AT Protocol,
+  mistaken for the original by a phone's queue or a check-in; how the two are
+  told apart is for the storage record. Until a copy has been told apart from
+  the original, it sends nothing to Home Assistant, MQTT, or AT Protocol,
   where it would overwrite the original's entries under the same IDs. A copy
   that is kept as a layout of its own gets a new ID for the layout and for
   every thing in it before it serves or publishes anything, because a record
@@ -632,7 +632,7 @@ other way it is the opposite.
   JMRI's warrants for running a train automatically, which belong to automation.
   Its track is held from the moment the line takes it, and issuing or releasing
   one is never queued, held, or carried out late (sections 1 and 8; 0004,
-  section 12). The storage and safety records say how.
+  section 12). The details are for the storage and safety records.
 - **Model time.** The fast clock.
 
 Each of these parts of the model is a module of its own, which other modules
@@ -746,10 +746,10 @@ Like the core, the shells leave trains, cars, and track to the modules.
   one person's controller drops off (0004, section 11). Using the first also
   makes the connection drop every movement command it had queued. The second
   stops one person's train when their controller drops off. Where a command
-  station's only stop-everything message also changes track power, the hardware
-  record says what its connection does instead. What the shell holds for each
-  train is a handle it never looks inside. So it knows one thing about a layout
-  and no more: that what is on it can be stopped;
+  station's only stop-everything message also changes track power, what its
+  connection does instead is for the hardware record. What the shell holds for
+  each train is a handle it never looks inside. So it knows one thing about a
+  layout and no more: that what is on it can be stopped;
 - **the web shell:** navigation by job, the office, the look switch, language,
   and the emergency stop control, which every screen that can move a train
   places, and, as a compact key beside the power switch while track power is
@@ -807,7 +807,7 @@ What a module declares to the shells:
 
 - the requests it handles and the questions it answers, each with a name, the
   shape of its data, a sentence saying what it does, and the permission it
-  needs (section 7 says why);
+  needs (section 7);
 - the events it publishes;
 - the data it saves and which part of which file that is;
 - its screens and where they sit in the navigation, and its settings page and
@@ -842,8 +842,8 @@ How a module's data is saved and what it may touch:
 - **Switching a module off that is driving trains makes an emergency stop
   first.** Every lease held by an automation the module runs, or by one that
   goes off with it, is ended, and every train on the layout is stopped (0004,
-  section 11 says why) while the connections that reach them are still on. The
-  office says so before it happens. Switching a connection module off while
+  section 11) while the connections that reach them are still on. The office
+  says so before it happens. Switching a connection module off while
   Dispatch-R is driving any train is disconnecting it (HW-14): it asks first,
   and the stop is sent through every connection, that one included, before the
   connection goes.

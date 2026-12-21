@@ -309,7 +309,7 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   program that drives trains through the public interface with a token of its
   own, with no such adapter in between, has to keep its lease alive itself, by
   holding the event stream open or by renewing on a timer. The safety record
-  says exactly how.
+  settles the detail.
 - **When Dispatch-R itself has to stop a train, it stops every train,** unless
   the train is one person's whose controller dropped off (above), or a train a
   person is driving that track power went off under, which sets it to zero
@@ -374,8 +374,8 @@ layout's folder someone uses, works inside these:
   track warrant, which is refused (0001, section 5). A held request is kept in
   the extras where those can be written. Where they cannot, the sender's own
   copy is the only one, which is why a sender keeps a held request until it is
-  told it is saved. The storage record says which requests are held and how a
-  person sees what is waiting.
+  told it is saved. Which requests are held, and how a person sees what is
+  waiting, are for the storage record.
 - **When a file changes outside Dispatch-R, what happens depends on what
   Dispatch-R was doing with it:**
   - A file Dispatch-R only reads is reloaded, and the file wins.
@@ -394,7 +394,8 @@ layout's folder someone uses, works inside these:
   only happen while two programs are writing the same file, which sharing a
   folder by area exists to prevent. Making the backup from the file that is
   actually there at the moment of writing keeps the overwritten copy in nearly
-  every case; the storage record says how, and what window is left.
+  every case. The method, and the window that is left, are for the storage
+  record.
 - **JMRI lets a profile keep its user files or roster somewhere else,**
   and its user files in a different place on each computer. Dispatch-R reads
   where they are from the profile and never assumes. What it does with a

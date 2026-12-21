@@ -6,8 +6,8 @@ Dispatch-R is model railroad control and operations software in
 
 **The project's rules are in [CONTRIBUTING.md](CONTRIBUTING.md), and what good
 code looks like is in [CODE_QUALITY.md](CODE_QUALITY.md). They apply to you
-exactly as they apply to a person.** Read both before anything else, and
-[AI_POLICY.md](AI_POLICY.md), which says how LLMs may be used here.
+exactly as they apply to a person.** Read both before anything else, along with
+the rules for using LLMs in [AI_POLICY.md](AI_POLICY.md).
 
 This file adds only what is particular to working as an agent. A person never
 needs it.
@@ -25,11 +25,11 @@ These are two different things. Keep them apart.
   project's owner. They may equally be someone working in their own copy who
   means to send their work back to the project.
 
-A local notes file, if this machine has one (`AGENTS.local.md`, or
-`CLAUDE.local.md` for a tool that reads that name), says which of the two they are,
-and anything else about them. That file is never committed. If there is no
-such file, ask. Until you know, treat the person as someone who is not the
-project's owner.
+This machine may have a local notes file: `AGENTS.local.md`, or
+`CLAUDE.local.md` for a tool that reads that name. Look there for which of the
+two they are, and for anything else about them. That file is never committed. If
+there is no local notes file, ask. Until you know, treat the person as someone
+who is not the project's owner.
 
 What follows from the difference:
 
@@ -50,8 +50,8 @@ What follows from the difference:
    [docs/VISION.md](docs/VISION.md), and the decision records in
    [docs/architecture/](docs/architecture/README.md).
 2. If this machine has local working files (plans, notes handed over from
-   earlier sessions, that person's private notes), the local notes file says where
-   they are. Read the ones it tells you to. They are never committed, and
+   earlier sessions, that person's private notes), find them through the local
+   notes file and read the ones it tells you to. They are never committed, and
    nothing you commit may mention them.
 3. If you were started as a reviewer, follow the brief you were given and
    ignore steps 1 and 2.

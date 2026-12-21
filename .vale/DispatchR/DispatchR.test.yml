@@ -557,3 +557,119 @@
     # Run `trains, cars and track` now.
     waits = true
   want: ""
+- name: a linked file that says how
+  format: md
+  input: |
+    [AI_POLICY.md](AI_POLICY.md) says how LLMs may be used.
+  contains: DispatchR.DocumentSays
+- name: a linked record that says where
+  format: md
+  input: |
+    [Decision record 2](docs/a.md) says where the files go.
+  contains: DispatchR.DocumentSays
+- name: a file in backticks that says what
+  format: md
+  input: |
+    `CODE_QUALITY.md` says what makes a test worth having.
+  contains: DispatchR.DocumentSays
+- name: a README in brackets that says how
+  format: md
+  input: |
+    Run the check on the page (its README says how).
+  contains: DispatchR.DocumentSays
+- name: a section that says which
+  format: md
+  input: |
+    Where it cannot, 0004, section 12 says which requests are held.
+  contains: DispatchR.DocumentSays
+- name: a record that says how, across two lines
+  format: md
+  input: |
+    A lock is on disk before its route is given. The safety record
+    says how.
+  contains: DispatchR.DocumentSays
+- name: a record that sets out which
+  format: md
+  input: |
+    The safety record sets out which writes those are.
+  contains: DispatchR.DocumentSays
+- name: a file that explains why, after a comma
+  format: md
+  input: |
+    Read the policy in `AI_POLICY.md`, which explains why.
+  contains: DispatchR.DocumentSays
+- name: a script that says where, in a shell comment
+  format: sh
+  input: |
+    # The copy is made elsewhere (scripts/copy.sh says
+    # where).
+  contains: DispatchR.DocumentSays
+- name: a README that says how, in a doc comment
+  format: rs
+  input: |
+    //! Counts the lines. The README says
+    //! how they are counted.
+  contains: DispatchR.DocumentSays
+- name: a README that says how, in a docstring
+  format: py
+  input: |
+    def f():
+        """Count lines. README.md beside this file says how."""
+  contains: DispatchR.DocumentSays
+- name: a record named by its number alone
+  format: md
+  input: |
+    Every train is stopped, and 0004 says why.
+  contains: DispatchR.DocumentSays
+- name: this file says how, with a word between
+  format: md
+  input: |
+    This file also says how the checks run.
+  contains: DispatchR.DocumentSays
+- name: a file that says how, with the break before which
+  format: rs
+  input: |
+    //! Counts the lines. See README.md,
+    //! which says how they are counted.
+  contains: DispatchR.DocumentSays
+- name: this file says how, with the break inside it
+  format: sh
+  input: |
+    # Counts the lines, as this
+    # file says how.
+  contains: DispatchR.DocumentSays
+- name: a file with an aside in brackets
+  format: md
+  input: |
+    A notes file (`A.local.md`, or `B.local.md` for a tool that reads it), says which.
+  contains: DispatchR.DocumentSays
+- name: a file in bold that shows how
+  format: md
+  input: |
+    **CONTRIBUTING.md** shows how a change gets in.
+  contains: DispatchR.DocumentSays
+- name: a pointer to a file for a topic
+  format: md
+  input: |
+    See `CODE_QUALITY.md` for what makes a test worth having.
+  want: ""
+- name: a locomotive's record that shows where
+  format: md
+  input: |
+    A locomotive's record shows where it is kept.
+  want: ""
+- name: a topic left to a record
+  format: md
+  input: |
+    How locks are written down is for the safety record.
+  want: ""
+- name: a person or a program that says why
+  format: md
+  input: |
+    The office says why a car is held, and a reviewer says what is wrong.
+  want: ""
+- name: an order to say why
+  format: md
+  input: |
+    Say why, not what.
+  want: ""

@@ -121,4 +121,4 @@ When something is committed, it must be done so in a way that LLMs can
 disappear tomorrow and the project will still survive and thrive.
 See [CODE_QUALITY.md](CODE_QUALITY.md) for details.
 
-[AI_POLICY.md](AI_POLICY.md) says how LLMs may be used in this project.
+The rules for using LLMs in this project are in [AI_POLICY.md](AI_POLICY.md).
