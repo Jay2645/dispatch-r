@@ -3,7 +3,7 @@
 Dispatch-R aims to do everything [JMRI](https://www.jmri.org/) does, with an
 interface built around the railroader instead of around the software's
 internals. JMRI is powerful but hard to find your way around: many windows,
-tabs and settings in places nobody would think to look. Dispatch-R should feel
+tabs, and settings in places nobody would think to look. Dispatch-R should feel
 simple, direct, and obvious.
 
 This file is the picture of where the project is going. The exact
@@ -16,9 +16,9 @@ when the direction changes, they change with it.
   layout's data, talks to its hardware, and serves every screen as a web page:
   on the PC, on your phone, on a guest's phone. Nothing has to be installed on
   a phone.
-- **Dispatch-R keeps working when the layout's power is off.** Inventory,
-  the roster and operations planning work with no command station connected.
-  When the layout powers up, Dispatch-R reconnects by itself.
+- **Dispatch-R keeps working when the layout's power is off.** Inventory, the
+  roster, and operations planning work with no command station connected. When
+  the layout powers up, Dispatch-R reconnects by itself.
 - **Your folder is a JMRI folder.** Open an existing JMRI folder and it just
   works, and you can stop Dispatch-R and carry on in JMRI with nothing to
   export.
@@ -65,10 +65,10 @@ when the direction changes, they change with it.
    by opening a web page or scanning a code. Throttle apps people already use
    keep working. Every screen is made for a phone as much as for a desktop
    computer, and is tried on both, in each major browser engine: Chromium,
-   Gecko (Firefox) and WebKit (Safari), using only web features those
+   Gecko (Firefox), and WebKit (Safari), using only web features those
    browsers have all had for about two and a half years.
-6. **Works offline and owns its data.** It needs no cloud account and no
-   internet, at home or at a show, and every online feature is an opt-in
+6. **Works offline and owns its data.** At home or at a show, Dispatch-R needs
+   no cloud account and no internet, and every online feature is an opt-in
    extra.
 7. **Safe by default.** Safety comes first, both on the railroad and - if the
    program is hosted - on the server. There is an emergency stop on every screen
@@ -109,7 +109,7 @@ when the direction changes, they change with it.
     and user scripts are the only exceptions, and you have to turn each one
     on.
 14. **Permissive license (MIT or Apache-2.0).** JMRI compatibility comes from
-    matching its file formats, protocols and behavior, never from copying its
+    matching its file formats, protocols, and behavior, never from copying its
     code.
 15. **An open book to build on.** Dispatch-R does not decide what you may do
     with it. A script is ordinary [Python](https://www.python.org/), the
@@ -140,10 +140,10 @@ later.
 | **Conductor** | Work the train: its paperwork, its switch list, reporting in | A conductor's switch list on a clipboard, and reports called in to the dispatcher |
 | **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. It is the model case for the realistic screens. A dispatcher can also hand someone a local panel for one place, as an interlocking tower would have. |
 | **Yardmaster** | Sort cars and make up trains | Yard lists and track boards |
-| **Superintendent** | Plan operations: routes, trains, timetables and schedules, and the trains that run themselves | The superintendent's timetables and bulletins |
-| **Engineering** | Build and maintain the layout: the track diagram, signals, switches and sensors, and the layout's own automations | A drafting table of blueprints |
+| **Superintendent** | Plan operations: routes, trains, timetables, schedules, and the trains that run themselves | The superintendent's timetables and bulletins |
+| **Engineering** | Build and maintain the layout: the track diagram, signals, switches, sensors, and the layout's own automations | A drafting table of blueprints |
 | **The shop** | Inventory, repairs, the locomotive roster, decoder programming, speed matching | A railroad's own paperwork: bad-order cards, repair-track lists |
-| **The office** | Run the company: set up connections, people and integrations, the layout's name, and each railroad's name and herald | The railroad's general office, where management and the bookkeepers sit, which in practice means forms and ledgers. |
+| **The office** | Run the company: set up connections, people, integrations, the layout's name, and each railroad's name and herald | The railroad's general office, where management and the bookkeepers sit, which in practice means forms and ledgers. |
 
 An arrivals board and other displays for onlookers work at a show and at home
 when showing the layout to friends. They stand apart from the jobs.
@@ -156,9 +156,9 @@ In the order it is being built:
 |---|---|---|
 | 1 | **Know what you own and where it is** | Every locomotive and car can have a place: on the layout, a shelf, a box, a bag packed for a show. Find it by its label code or road and number, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
 | 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle on PC and phone. |
-| 3 | **Control the layout and share it** | Switches, sensors, lights and simple routes, and a code you can hand a friend so that they can drive. |
-| 4 | **Real railroading** | Industries, routes and trains, car forwarding, manifests and switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal, or fuel along the way. |
-| 5 | **Program a locomotive** | Read and write decoder settings, on the programming track or on the main, with the handful people change first up front; identify a locomotive set on the programming track; and an easy way to speed match two locomotives. |
+| 3 | **Control the layout and share it** | Switches, sensors, lights, simple routes, and a code you can hand a friend so that they can drive. |
+| 4 | **Real railroading** | Industries, routes, trains, car forwarding, manifests, switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal, or fuel along the way. |
+| 5 | **Program a locomotive** | Read and write decoder settings on the programming track or on the main, with the handful people change first up front; identify a locomotive set on the programming track; and an easy way to speed match two locomotives. |
 | 6 | **Tie into the smart home** | Home Assistant and [MQTT](https://mqtt.org/) in both directions; lights that follow the fast clock; accessories of every kind. |
 | 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, routes lined by tapping where they start and end, the dispatcher's desk, and a radio between crews, the dispatcher, and automated trains. |
 | 8 | **Automation** | Trains that run themselves, visual flows, scripts. |
@@ -172,16 +172,17 @@ earlier if wanted.
 
 ## Inventory tracks the physical thing
 
-- **Places nest:** room, shelf, tote or tub, box. A model in its box is
+- **Places nest** as deep as you keep them: a box can sit in a tub, the tub in
+  a tote, the tote on a shelf, and the shelf in a room. A model in its box is
   wherever the box is; a model out of its box has its own place, and its box
   stays where it is. A place can say how much it holds, so Dispatch-R can
   suggest where a new car fits, and can have a short name for tight spaces
   such as an arrivals board.
-- **An item or set can have a short label code,** and you can always type
-  it. Labels are recommended, not required: write the code on a removable
-  label, add the road and number, or use no labels at all. Printed QR labels
-  are an optional shortcut. Nothing has to be stuck to a model or its
-  original packaging, so resale value is safe.
+- **An item or set can have a short label code,** and you can always type it.
+  Labels are recommended, not required: you can use no labels at all, write
+  the code on a removable label, or add the road and number. Printed QR labels
+  are an optional shortcut. Nothing has to be stuck to a model or its original
+  packaging, so resale value is safe.
 - **Where a thing is and what is wrong with it are separate facts.** A car can
   be bad-ordered and still have a home.
 - **Logging a bad order is quick enough to do in the middle of a show:** pick
@@ -197,7 +198,7 @@ earlier if wanted.
   a photo library that already does that job well,
   [Immich](https://immich.app/) first. Dispatch-R shows them with the item's
   record and links to them in the library; the photos stay there.
-- **Pick lists narrow down easily:** by type, road and model maker, and for
+- **Pick lists narrow down easily:** by type, road, and model maker, and for
   locomotives by steam or diesel and the real locomotive's builder.
 - **Each piece of rolling stock shows the rows you choose,** and one piece
   can have rows of its own, which can be added by default to every piece
@@ -223,13 +224,13 @@ earlier if wanted.
   too, and prices are kept in your layout's own currency, as you paid them.
 - **Search knows other names:** "Santa Fe" finds ATSF, and you can add your
   own aliases. Every search works the same way.
-- **Away from home,** your phone can still mark something bad-ordered, on
-  the layout or moved, and log a new purchase, and hand it all to Dispatch-R
-  when it is back in reach. This needs the page
-  saved to the phone beforehand, which in turn needs your layout to have an
-  HTTPS address. A read-only copy of your collection and wish list is saved
-  with the page, so "do I already own this?" works with no connection, and
-  it is refreshed whenever the phone is back in touch.
+- **Away from home,** your phone can still log a new purchase and mark
+  something as bad-ordered, placed on the layout, or moved. The phone hands
+  all of that to Dispatch-R once the two are back in touch. This needs the
+  page saved to the phone beforehand, which in turn needs your layout to have
+  an HTTPS address. A read-only copy of your collection and wish list is saved
+  with the page, so "do I already own this?" works with no connection, and it
+  is refreshed whenever the phone is back in touch.
 
 ## Living with JMRI
 
@@ -290,7 +291,7 @@ earlier if wanted.
   secure practices to ensure that the hosted server is safe from attackers
   (where possible), and adopts best practices to keep devices and data safe.
 - Emergency stop is on every screen that can move a train through Dispatch-R,
-  such as a throttle, the dispatcher's desk, a local panel, speed matching or
+  such as a throttle, the dispatcher's desk, a local panel, speed matching, or
   sending an automated train: one button that sets the speed of every train to
   zero. A throttle app's own emergency-stop button does the same. Any other
   screen that can switch track power on has a compact stop key beside the
@@ -298,22 +299,23 @@ earlier if wanted.
   that talks straight to the command station does whatever that command
   station makes of its stop button. Everything is told that it happened, and
   an automation that was driving a train has to ask for that locomotive again
-  before it can move it. It gets it back only once the stop has been cleared,
-  by a person or a program you have given the permission to clear it.
+  before it can move it. The automation gets the locomotive back only once the
+  stop has been cleared by a person or a program you have given the permission
+  to clear it.
 - Every way of moving a train through Dispatch-R, whether a screen, a throttle
-  app, Home Assistant, a flow, a script or an assistant, goes through the same
+  app, Home Assistant, a flow, a script, or an assistant, goes through the same
   permission check.
 - A throttle app cannot prove who it is, so the role it is given is a
   convenience, not a lock: on the local network, any throttle app can do
   whatever you allow any device to do, because it can take another device's
-  name. A limited throttle for the public, with a speed cap and a time limit,
-  is therefore offered as a web page only.
+  name. A limited throttle for the public is therefore offered as a web page
+  only, and has a speed cap and a time limit.
 - **Moving trains is a permission, and nothing has it until you give it:** to
   a person, a guest, a program, or an automation.
 - **Switching track power on needs that same permission,** because a command
   station can start trains again when it powers up. So does starting the fast
-  clock, changing its speed or time, or switching its module on while trains run by
-  it, because trains on the timetable may set off.
+  clock, switching its module on, or changing its speed or time while trains
+  run by the clock, because trains on the timetable may set off.
 - A person's controller that drops off, such as a phone leaving Wi-Fi, has its
   trains stopped. A setting makes that a stop of every train, and for a remote
   operator, who is not in the room to say where their train stopped, that is
@@ -326,7 +328,7 @@ earlier if wanted.
   running to hit. This covers a program losing its hold on a train it was
   driving, a module that is driving trains being switched off, Dispatch-R
   being told from outside to stop or restart while it is driving trains (by
-  the operating system, a container or a person), and Dispatch-R coming back
+  the operating system, a container, or a person), and Dispatch-R coming back
   from a crash. If it was driving nothing, it does nothing.
 - After a restart Dispatch-R never turns track power back on or resumes a
   train by itself.
@@ -379,11 +381,12 @@ high. None of it is needed: everything else works with no smart home at all,
 as at a show.
 
 - **Your layout in Home Assistant:** every locomotive as a device, track
-  power and current, switches and sensors, the fast clock and a "layout sun",
-  and trains and their status.
-- **Your home in Dispatch-R:** any Home Assistant light, plug, sensor, speaker
-  or camera can be a layout accessory. Room lights follow the layout's day and
-  night; a speaker announces arrivals; a camera feeds the cab view.
+  power, track current, switches, sensors, the fast clock, a "layout sun", and
+  trains and their status.
+- **Your home in Dispatch-R:** any Home Assistant light, plug, sensor,
+  speaker, or camera can be a layout accessory. Room lights follow the
+  layout's day and night; a speaker announces arrivals; a camera feeds the cab
+  view.
 - **Home Assistant can run the layout too.** Under the same permissions and
   safety rules as a person, its automations can manage trains, timetables,
   schedules, and dispatching.
@@ -412,8 +415,8 @@ as at a show.
 ## An AI assistant, if you bring one
 
 Dispatch-R has no AI of its own. It offers an interface through which an
-assistant can do anything a person can: set Dispatch-R up, run it, act as
-dispatcher or crew, run a train, help program a decoder. How much a given
+assistant can do anything a person can: set Dispatch-R up, run it, run a
+train, help program a decoder, and act as dispatcher or crew. How much a given
 assistant may actually do is set by the permissions you give it, and it obeys
 the same safety rules as everyone else. "Set the Super Chief to 50" sets that
 train's throttle to 50%, and "send the Super Chief to Chicago" starts an
@@ -449,7 +452,7 @@ A few things JMRI does are done differently here, or left to JMRI:
   scripts, do not run in Dispatch-R. They stay in your folder and still run in
   JMRI, but whatever they did for your layout (a script run at startup, say)
   stops while Dispatch-R is in charge. For the same jobs Dispatch-R offers its
-  own recipes, Node-RED and Python, and a simple script may be convertible.
+  own recipes, Node-RED, and Python. A simple script may be convertible.
 - A track diagram you edit in Dispatch-R does not change the drawing in JMRI's
   Layout Editor, though the blocks and signals behind it are written back.
 - A program that talks to JMRI's own web or JSON interface still needs JMRI.
