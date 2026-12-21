@@ -47,9 +47,9 @@ cargo build --workspace
 cargo test --workspace
 ```
 
-[docs/process/checks.md](docs/process/checks.md) lists the automatic checks,
-with the command for each. For git to run the quick ones before each commit,
-run `pip install -r tools/requirements-dev.txt`, then
+The automatic checks, with the command for each, are in
+[docs/process/checks.md](docs/process/checks.md). For git to run the quick
+ones before each commit, run `pip install -r tools/requirements-dev.txt`, then
 [pre-commit](https://pre-commit.com)'s `pre-commit install`. If you work
 without LLM agents, set `SKIP=review-gate-commit,review-gate-push` in your shell.
 
@@ -61,9 +61,9 @@ The checks come with a few rules:
 - The workspace builds with the Rust named by `rust-version` in
   `Cargo.toml`. If a change needs a newer one, raise `rust-version` in the
   same change and say why in the commit message.
-- Files over 100 KB are refused, apart from those `.pre-commit-config.yaml` lists.
-- If you change a screen, run the screen check as well
-  (`tools/screen-check/README.md` says how).
+- Files over 100 KB are refused, unless allowed in `.pre-commit-config.yaml`.
+- If you change a screen, also run the
+  [screen check](tools/screen-check/README.md).
 
 ## AI/LLM Policy
 

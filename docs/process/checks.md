@@ -1,8 +1,8 @@
 # Checks
 
 The checks Dispatch-R runs on a change, nightly or by hand, with the command
-that runs each on your own machine. [CONTRIBUTING.md](../../CONTRIBUTING.md) and
-[CODE_QUALITY.md](../../CODE_QUALITY.md) hold the rules they enforce.
+that runs each on your own machine. The rules they enforce are in
+[CONTRIBUTING.md](../../CONTRIBUTING.md) and [CODE_QUALITY.md](../../CODE_QUALITY.md).
 
 Before you call a change finished, all of these must pass. The automatic
 checks that run on every change do the same, and also search the code for
@@ -29,9 +29,9 @@ SKIP=review-gate-commit,review-gate-push pre-commit run --all-files
 The two skipped hooks are the review gate (below), which only works where
 AI agents do the work; CI skips them the same way.
 
-If you change a screen, also run the screen check (it needs
-[Python](https://www.python.org/) and a [Chromium](https://www.chromium.org/)-family browser;
-`tools/screen-check/README.md` says how).
+If you change a screen, also run the
+[screen check](../../tools/screen-check/README.md). It needs
+[Python](https://www.python.org/) and a [Chromium](https://www.chromium.org/)-family browser.
 
 The automatic checks also keep the code easy to read. Each of these can be run
 on its own from the repository root:
