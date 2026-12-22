@@ -44,8 +44,8 @@ its [Rust](https://www.rust-lang.org/) "Comments" figure and cannot leave tests 
 [cargo-warloc](https://github.com/Maximkaaa/cargo-warloc)
 leaves test comments out but matches only an exact `#[cfg(test)]`. Both
 miscount a file containing the character literal `'"'`, which turned up in
-about 3% of the sample's lines; in one crate it hid nearly all of its doc
-comments. rustloc read every such file correctly.
+about 3% of the sample's lines; in one crate it hid nearly every doc comment.
+rustloc read every such file correctly.
 
 ## The kinds and their lines
 

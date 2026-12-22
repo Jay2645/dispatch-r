@@ -55,7 +55,7 @@ design and every change is measured against this file.
 - **GOAL-1.** Dispatch-R does everything [JMRI](https://www.jmri.org/) does,
   over time, with a much better interface. JMRI is hard to find your way around,
   because it has many panels and tabs and tucks things away in odd places.
-- **GOAL-2.** The railroader comes first. All of these should be simple,
+- **GOAL-2.** The railroader comes first. These jobs should be simple,
   straightforward, and obvious:
   - picking a train to run;
   - "programming a new train", which means setting up a new locomotive's
@@ -522,9 +522,8 @@ The inventory and shop requirements, INV-1 onward, are in
 - **ARCH-8.** Every design is tried against the largest layouts as well as
   against a shelf of cars. The largest is taken to be
   [Miniatur Wunderland](https://www.miniatur-wunderland.com/)'s size: 13,000
-  cars, an estimated 5,000 locomotives, 3,752 switches, 1,434 signals, and
-  1,321 trains. Tests load a layout of that size and check that it still
-  works.
+  cars, about 5,000 locomotives, 3,752 switches, 1,434 signals, and 1,321
+  trains. Tests load a layout of that size and check that it still works.
 
 ## 16. The project in public
 

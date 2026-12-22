@@ -223,14 +223,14 @@ if wanted.
   packed, and what has not been out in a while. A group of cars can have a
   target size on the wish list ("autoracks: 25").
 - **Nothing is lost by accident.** Every move is kept as history. A deleted
-  record waits in a trash until you empty it. You can take away a copy of
-  everything, to keep elsewhere, in one step. Spare parts are counted too, and
-  prices are kept in your layout's own currency, as you paid them.
+  record waits in a trash until you empty it. You can copy everything in one
+  step, to keep elsewhere. Spare parts are counted too, and prices are kept in
+  your layout's own currency, as you paid them.
 - **Search accepts other names.** Searching for "Santa Fe" finds ATSF. You can
   add your own aliases. Every list uses this one search.
 - **Away from home,** your phone can still log a new purchase and mark
   something as bad-ordered, placed on the layout, or moved. The phone hands
-  all of that to Dispatch-R once the two are back in touch. The page has to be
+  these changes to Dispatch-R once the two are back in touch. The page has to be
   saved to the phone beforehand, which in turn needs your layout to have an
   HTTPS address. A read-only copy of your collection and wish list is saved with
   the page, so "do I already own this?" works with no connection, and it is

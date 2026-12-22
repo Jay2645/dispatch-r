@@ -243,9 +243,8 @@ outside it:
   standing in for the very code under test (most of all for sign-in,
   permissions, and the emergency stop); a feature removed where it should
   have been fixed.
-- Shared state changed in two steps (read, change, write back) where
-  another request or thread could step in between; it must change in one
-  step.
+- Shared state changed in two steps (read, change, write back) where another
+  request or thread could step in; it must change in one step.
 - A permission enforced only by hiding a button: every entry point checks
   the requester's permission itself.
 - A screen or flow built only for the happy path: no empty, loading, error,
@@ -312,9 +311,9 @@ wrong, misleading in that sense, or breaks a stated rule, or when the owner
 or the work in hand calls for it.
 
 **Do not** rewrite the work, praise it, or pad your list. "Nothing needs
-changing" is a good result, and a welcome one. Do not make findings up in
-order to have something to report. If you do not feel strongly that a thing
-should change, leave it out, and if nothing is left, say so plainly.
+changing" is a good result, and a welcome one. Do not make findings up to have
+something to report. If you do not feel strongly that a thing should change,
+leave it out, and if nothing is left, say so plainly.
 
 **Reply in this form:**
 

@@ -229,16 +229,14 @@ Two separate settings (record 0001, "Translation, from the first screen";
   room a desktop screen gives. Touch targets are at least 44 pixels square.
   A screen is not finished until it has been tried in both looks and in light
   and dark, at phone size, at desktop size, and at the tablet and narrow-window
-  sizes in between, with its menus, lists, pickers, and dialogs open and
-  its hover and selected states tried: nothing cut off, nothing scrolling
-  sideways, nothing hidden behind something else, nothing hard to read. The
-  one exception to scrolling sideways is a framed panel, such as a
-  dispatcher's panel too large for the screen, which may scroll inside its
-  own frame. Long words, long names, and
-  every column of a table fit or wrap at every one of those sizes, and
-  nothing a person must reach, such as the emergency stop, scrolls out of
-  reach on a phone. A throttle shows the train's speed without scrolling
-  (`UI-46`).
+  sizes between them, with its menus, lists, pickers, and dialogs open and its
+  hover and selected states tried: nothing cut off, nothing scrolling sideways,
+  nothing hidden behind something else, nothing hard to read. The one exception
+  to scrolling sideways is a framed panel, such as a dispatcher's panel too
+  large for the screen, which may scroll inside its own frame. Long words, long
+  names, and every column of a table fit or wrap at all those sizes, and nothing
+  a person must reach, such as the emergency stop, scrolls out of reach on a
+  phone. A throttle shows the train's speed without scrolling (`UI-46`).
 - **Every screen has its other states designed too:** empty, loading,
   error, not allowed, offline (the layout or the server unreachable) and
   far more items than usual. Tapping a button twice by accident never does
@@ -266,8 +264,8 @@ Two separate settings (record 0001, "Translation, from the first screen";
   person must notice, such as track power going off or an emergency stop,
   are announced to screen readers as well as shown. An optional module can
   speak alerts aloud; screens never speak by themselves.
-- **Motion is short and optional:** none at all for anyone who asks for
-  reduced motion, in their own setting or, by default, on their device.
+- **Motion is short and optional:** none for anyone who asks for reduced motion,
+  in their own setting or, by default, on their device.
 - **Beyond the standard,** each person can change the font, spacing, text
   size, and number help. A new account starts with an optional walk-through
   of their settings, and a game controller works every screen

@@ -32,10 +32,9 @@ vs.
 > "I rode my jetski and made some gnarly waves"
 
 [Here is a great article on the subject and word choices to avoid.](https://buttondown.com/maiht3k/archive/how-to-talk-about-ai-without-adding-to-the/)
-Note some of the suggestions go a bit far, but you will see language such as
-"LLM" used instead of "AI" across the project (except in specific cases like
-the phrase "AI slop"), and it is encouraged that contributors also adopt that
-language.
+Note some suggestions go a bit far, but you will see language such as "LLM" used
+instead of "AI" across the project (except in specific cases like the phrase "AI
+slop"), and it is encouraged that contributors also adopt that language.
 
 ## Humans working with LLMs
 

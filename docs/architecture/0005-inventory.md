@@ -214,7 +214,7 @@ proposal already filled in, costs the person a minute.
   type, and base number (the road number without its code and copy number).
   Where several fit, the item number decides, then everything else JMRI keeps
   for a car (such as color, length, owner, date built, weight, comment, and
-  where it stands); only entries alike in all of it are listed for the person to
+  where it stands); only entries alike in all these are listed for the person to
   pair.
 - **Any other gone entry, where new entries appeared in the same load,** is
   listed with them for the person to pair, as 0001 section 5 says (a
