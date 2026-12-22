@@ -47,6 +47,11 @@ class SourceChecks(unittest.TestCase):
         css = ".card .name { color: var(--ink); }\n.name { color: var(--accent); }"
         self.assertEqual(lines(css, '<div class="card"><p class="name">x</p></div>', "stylelint"), [])
 
+    def test_justified_text_is_flagged_and_a_centered_label_passes(self):
+        justified = lines("p { text-align: justify; }", "<p>x</p>", "stylelint")
+        self.assertIn("a11y/no-text-align-justify", "\n".join(justified))
+        self.assertEqual(lines("button { text-align: center; }", "<p>x</p>", "stylelint"), [])
+
 
 if __name__ == "__main__":
     unittest.main()
