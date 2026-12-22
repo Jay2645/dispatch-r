@@ -44,8 +44,9 @@ design and every change is measured against this file.
   own name, herald, paperwork, region, and era. A layout models one railroad
   or several (UI-15).
 - **Box:** the packaging one item or set came in, such as the box a locomotive
-  was sold in. N scale calls it a jewel case, and screens say so for N-scale
-  items (UI-9). A code on its label is that of the item or set it belongs to.
+  was sold in. In N scale the box is called a jewel case, and screens use that
+  name for N-scale items (UI-9). A code on its label is that of the item or set
+  it belongs to.
 - **Container:** anything that holds boxes or loose models for storage or
   travel, such as a tote, a tub, a drawer, or a foam carry case. Any container
   kept for storage, carry cases included, may have a container code of its own
@@ -143,7 +144,7 @@ design and every change is measured against this file.
   offline. It shows how old its set is, and keeps the shipped set as the
   fallback. The project keeps a script that does the same fetch and conversion
   and shows what changed, for review before each release.
-- **JMRI-7.** Where a JMRI feature is left out, the documents say in plain
+- **JMRI-7.** Where a JMRI feature is left out, the documents explain in plain
   words what a user loses.
 - **JMRI-8. Work with JMRI.** As a guiding rule, look at how JMRI will
   interpret the data, and always provide it in the way that makes the most
@@ -160,8 +161,8 @@ The screens' requirements, UI-1 onward, are in
 
 - **ACC-1.** A friend can drive a train from their own phone, or by visiting a
   website.
-- **ACC-2.** Documents say plainly what "phone" means each time: a web page,
-  an existing throttle app such as
+- **ACC-2.** A document that mentions a "phone" also explains what
+  the phone runs: a web page, an existing throttle app such as
   [Engine Driver](https://enginedriver.mstevetodd.com/), or something new.
   (Section 17 records the answer.)
 - **ACC-3.** Dispatch-R may be reachable from the internet. Because of that,
@@ -188,11 +189,11 @@ The screens' requirements, UI-1 onward, are in
   and can stop them and make the emergency stop. It cannot connect hardware,
   switch track power, change the roster, take other locomotives, see the
   collection, log bad orders, or use the radio unless whoever invited the
-  guest gives it that permission. Someone allowed to invite can let a guest
-  drive with a short code, good until a time set when it is given, and on the
-  local network only unless whoever gives it says otherwise: the guest types
-  the code into Dispatch-R and gets one throttle, with the locomotives they
-  are handed.
+  guest gives it that permission. A guest can drive with a short code from
+  anyone who has permission to invite guests. That person picks when the code
+  expires. The code works only on the local network, unless the person also lets
+  it work over the internet. The guest types the code into Dispatch-R and gets
+  one throttle, with the locomotives they are handed.
 - **ACC-11.** The office lists the people of the layout, each with a role
   (such as dispatcher, engineer, or shop crew) and the permissions it gives,
   which can also be changed one by one, and shows whether each has joined.
@@ -328,9 +329,9 @@ The inventory and shop requirements, INV-1 onward, are in
 - **HW-17.** One layout can use many command-station and bus connections at
   once, some reached through helper machines on the network (such as a small
   computer beside a section of the layout), while one server keeps the layout.
-  Its events keep up with about 1,300 trains reporting where they are. If
-  Dispatch-R loses any connection or helper machine, a command station's
-  included, while Dispatch-R is driving any train, every screen says so. The
+  Its events keep up with about 1,300 trains reporting where they
+  are. When a helper machine or a connection to the layout fails while
+  Dispatch-R is driving a train, every screen shows what was lost. The
   emergency stop is then made at once through every connection still reached,
   and through the lost one the moment it is back. The office lists every
   computer on the layout, including the one that runs Dispatch-R, with what
@@ -408,9 +409,10 @@ The inventory and shop requirements, INV-1 onward, are in
   and rely on the Digitrax system the club already has.
 - **CLUB-4.** A club may meet over video calls and keep a calendar. Dispatch-R
   should tie in with club life somehow; how far to take it is open.
-- **CLUB-5.** When a file or a record has to pass from one person to another
-  (a breakage slip going to a car's owner, for example), the design says
-  exactly how it gets there.
+- **CLUB-5.** People sometimes have to hand a file or a record to someone else.
+  A breakage slip, for example, goes to the car's owner. If a feature has a
+  handover like this, its design explains exactly how one person sends the file
+  or record and how the other person gets it.
 
 ## 11. Home Assistant and smart home
 
@@ -443,19 +445,26 @@ The inventory and shop requirements, INV-1 onward, are in
 - **AUTO-7.** With the fast clock on, a scheduled train runs on chosen days
   of the week, and on the model date's weekday trains that do not run that
   day are shown as not running today.
-- **AUTO-8.** Layout setup lists the layout's automations, whether Node-RED
-  flows or [Python](https://www.python.org/) scripts, each with a switch to turn it on or off, what it says
-  it works on, and a way to open it in Node-RED or the script editor. A new flow
-  is started in Node-RED. Turning a flow or a script on is approving it to act
-  through Dispatch-R, as section 17 says for scripts, and is never offered over
-  the internet. Turning one off withdraws that approval, so whatever it sends to
-  Dispatch-R is refused, even where the flow itself keeps running in Node-RED,
-  except a stop, which is never refused. Turning off one that is driving a train
-  ends its hold with the emergency stop, as section 17 says for a program losing
-  its hold. Each approved flow or script acts with a token of its own, and
-  turning one off revokes that token; flows in one Node-RED, and scripts, can
-  still reach whatever else they can reach (section 17), and where another flow
-  in the same Node-RED is still on, the list says so beside the one turned off.
+- **AUTO-8.** An automation is a Node-RED flow or a
+  [Python](https://www.python.org/) script. Layout setup lists all the
+  automations on the layout. Every automation has a switch to turn it on or
+  off, and a way to open it in Node-RED or the script editor. If the author
+  of an automation has described the parts of the layout it works on, the list
+  shows that description too. A new flow is started in Node-RED. Turning on
+  a flow or a script approves it. An approved flow or script can act through
+  Dispatch-R. See section 17 for the rules that scripts follow. Nobody can
+  turn on a flow or a script over the internet. Turning off a flow or a script
+  withdraws its approval. After that, the only thing Dispatch-R accepts from
+  the flow or script is a stop, even if the flow keeps running in Node-RED.
+  Turning off a flow or a script while it drives a train sets off the emergency
+  stop. The same happens when any other program loses its hold on a train it is
+  driving (section 17). Dispatch-R gives a separate token to each approved flow
+  or script, and revokes that token when someone turns the flow or script off.
+  Without the token, a flow or a script can no longer act through Dispatch-R.
+  It can still reach anything else it could reach before, such as another flow
+  in the same Node-RED or a separate connection to the layout (section 17). If
+  one flow is off while another flow in the same Node-RED is still on, the list
+  shows a message like "Another flow is still on" next to the one that is off.
 
 ## 13. AI assistant
 
@@ -531,10 +540,10 @@ The inventory and shop requirements, INV-1 onward, are in
 
 - **PROJ-2.** The repository is mirrored to Tangled: whenever the main branch
   on GitHub changes, the same main branch is pushed to Tangled, unchanged.
-- **PROJ-3.** The README says plainly that the project is co-written with
-  the help of LLMs and why, that a person stays in the loop so that nothing
-  committed is fully vibe-coded, and points to the contribution rules and the
-  AI policy.
+- **PROJ-3.** The README explains plainly that the project is co-written with
+  the help of LLMs, and gives the reason. The README also explains that a person
+  stays in the loop so that nothing committed is fully vibe-coded, and points to
+  the contribution rules and the AI policy.
 - **PROJ-5. Nothing personal is committed.** Anything committed is scrubbed of
   personal details, and no committed file refers to the owner by name. Anyone
   should be able to fork the project and work with it. Whoever runs a repository
@@ -570,19 +579,18 @@ The inventory and shop requirements, INV-1 onward, are in
     every pull request.
 - **PROJ-7. Nothing committed depends on something outside the repository.** A
   committed file never points at a plan, a phase number, a work-package ID, or
-  the contents of any other private working note. It never carries a to-do
-  that says "implement in" some numbered phase, or calls something "planned
-  for" one. It uses plain English to say what the goal is, so that a
-  person who forks the project can pick the work up. Reviewers check this,
-  and an automatic check helps.
+  the contents of any other private working note. When a committed file mentions
+  unfinished work, it describes the goal in simple words and never gives a phase
+  number. A person who forks the project can then pick the work up. Reviewers
+  check this, and an automatic check helps.
 - **PROJ-8. Written for people.** Everything committed assumes that every LLM
   disappeared tomorrow and people had to carry the work on.
 - **PROJ-10. Say what is done, not what is not.** The documents describe what
   the project does. They record what it is not doing only where a reader
   would otherwise be left wondering why.
 - **PROJ-11.** The project has a comment policy. Comments are as detailed as the
-  code needs and no more, so the project does not fill up with comments that say
-  nothing. As much of the policy as a program can judge is checked
+  code needs and no more, so the project does not fill up with comments
+  that nobody needs. As much of the policy as a program can judge is checked
   automatically. Once a crate is big enough to compare, the automatic checks
   fail it when it has far more comments than comparable crates of its kind.
   That count never fails a crate for having too few comments, and only the
@@ -673,9 +681,9 @@ change any of them, but nobody reopens one without asking.
   that happens to be unused is handed out only if the user says it may be,
   because it may already be written on a label. Each scheme (item codes,
   container codes) counts on its own.
-- Labels and label codes are optional (INV-6, INV-14, INV-25). Copies that
-  share a road and number are numbered as INV-14 says. Amounts are kept in one
-  currency per layout (INV-31).
+- Labels and label codes are optional (INV-6, INV-14, INV-25). A collection can
+  have several models with the same road and number. See INV-14 for the ways to
+  tell them apart. Amounts are kept in one currency per layout (INV-31).
 - Whether stored equipment is marked out of service (INV-15) is a setting for
   each layout. The setting is offered, never assumed: some layouts keep cars in
   off-layout staging that trains are meant to pull from.
@@ -734,8 +742,9 @@ change any of them, but nobody reopens one without asking.
   - the open throttle protocols.
 - A script runs once someone who may allow it has said that it may, and one
   that has changed or arrived from elsewhere needs that word again. An install
-  can instead be set to let every script run without asking. A script is not
-  fenced in (ARCH-6), and what it goes on to start is its own affair.
+  can instead be set to let every script run without asking. A script can do
+  things outside Dispatch-R, such as start other programs (ARCH-6). Dispatch-R
+  does not control what those programs do.
 - A token that may create other tokens (ACC-7) can pass on only what it holds
   itself.
 - A security review comes before each step that exposes more.
@@ -758,9 +767,10 @@ change any of them, but nobody reopens one without asking.
   app is carried out as the same stop of every train.
 - A person's controller whose connection goes away, such as a phone that drops
   off the network, has its trains stopped. Whether that stops only those
-  trains or every train is a setting. It starts at only those trains, because
-  someone in the room knows where their train stopped and can say so. For a
-  remote operator, who is not in the room, it starts at every train. Remote
+  trains or every train is a setting. By default, only those
+  trains stop, because someone in the room knows where their
+  train stopped and can tell everyone else. For a remote operator,
+  who is not in the room, every train stops by default. Remote
   means reaching Dispatch-R over the internet at the time; someone out of
   sight but on the local network counts as in the room. A speed set over MQTT,
   from Home Assistant, or by an assistant holds for as long as that way in to
@@ -794,8 +804,9 @@ change any of them, but nobody reopens one without asking.
 
 ### Where Dispatch-R parts ways with JMRI
 
-Someone coming from JMRI will expect these, so the documents say plainly what
-they lose (JMRI-7). Any of these choices can be revisited if the owner asks, and
+Dispatch-R leaves out some JMRI features and changes how others work.
+They are listed below, and the documents explain plainly what a user loses
+(JMRI-7). Any of these choices can be revisited if the owner asks, and
 once plugins can be loaded, anyone may build one that fills one of these gaps.
 
 - JMRI's Logix and LogixNG rules, and its Jython scripts, do not run in
