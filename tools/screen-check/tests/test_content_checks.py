@@ -127,6 +127,35 @@ class RawLink(unittest.TestCase):
         self.assertEqual(problems("raw-link", css, '<a href="#x">Styled link</a>'), [])
 
 
+class Autofocus(unittest.TestCase):
+    def test_a_field_that_takes_focus_as_the_page_loads_is_flagged(self):
+        self.assertTrue(problems("autofocus", "", '<input aria-label="Find a car" autofocus>'))
+
+    def test_a_field_in_a_dialog_may_take_focus(self):
+        self.assertEqual(problems("autofocus", "", '<dialog open><input aria-label="Name" autofocus></dialog>'), [])
+
+    def test_a_field_in_a_popover_may_take_focus(self):
+        body = '<div popover style="display: block"><input aria-label="Name" autofocus></div>'
+        self.assertEqual(problems("autofocus", "", body), [])
+
+
+class TooltipOnly(unittest.TestCase):
+    def test_words_found_only_in_a_tooltip_are_flagged(self):
+        self.assertTrue(problems("tooltip-only", "", '<button title="Stops every train">Stop</button>'))
+
+    def test_a_title_on_a_drawing_is_flagged(self):
+        self.assertTrue(problems("tooltip-only", "", '<svg width="50" height="50" title="Yard"></svg>'))
+
+    def test_a_tooltip_that_repeats_what_is_typed_in_a_field_passes(self):
+        self.assertEqual(problems("tooltip-only", "", '<input value="Santa Fe" title="Santa Fe">'), [])
+
+    def test_a_tooltip_that_repeats_the_words_on_screen_passes(self):
+        self.assertEqual(problems("tooltip-only", "", '<p title="Santa Fe Railway">Santa Fe  Railway</p>'), [])
+
+    def test_a_frame_may_be_named_by_its_title(self):
+        self.assertEqual(problems("tooltip-only", "", '<iframe title="Yard camera" srcdoc="Yard"></iframe>'), [])
+
+
 class TextOutsideBox(unittest.TestCase):
     CSS = "button {width: 70px; white-space: nowrap; font: 16px sans-serif}"
 
