@@ -34,10 +34,7 @@
 # and none of them has a rule for banners, running commentary, or change
 # stories. ruff's ERA001 and clippy find some commented-out code, but not in the
 # forms below. The "only repeats the name" check needs the code line below the
-# comment, which a prose linter such as Vale never sees. Vale could carry the
-# word rules (ID, the change-story phrases), but it would be one more program
-# every contributor installs for two short word lists that this script, which
-# already reads the comments, can check itself. Clippy's
+# comment, which a prose linter such as Vale never sees. Clippy's
 # too_long_first_doc_paragraph measures only a doc comment's first paragraph, so
 # it would pass a short first sentence followed by a long second paragraph.
 #

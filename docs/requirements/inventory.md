@@ -336,9 +336,10 @@ this file" there covers this file too.
   of thing kept (cars of one scale or one road, locomotives, passenger cars,
   books) or for everything. A view can group rows by any fields in turn
   (diesel, then builder, then model), show a small photo on each row, and be
-  printed or exported. A view's rows and cells can be marked by rules the
-  person sets, such as marking for sale or sold, work still to do, or a yes or
-  a no. A list of recently opened records sits beside it.
+  printed or exported. The person can set rules that mark a view's rows and
+  cells, for example to show which items are for sale, sold, or waiting for
+  work, or whether a cell holds a yes or a no. A list of recently opened records
+  sits beside it.
 - **INV-44.** Possible duplicates are pointed out: two items or sets with the
   same label code (other than the members of one set, INV-8), two items with
   the same road and name (a named sleeper or locomotive), and two locomotives

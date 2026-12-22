@@ -68,9 +68,9 @@ in a swapped box into a different model.
   label. Item codes and container codes each count on their own.
 - **An item with no label code is an ordinary state.** For someone who uses
   label codes it has not been found or coded yet, or has just been bought and
-  waits in intake; someone who does not use them never sees those items as
-  waiting for a code, whether for the whole layout or only for some places
-  (INV-14).
+  waits in intake. A person can also leave label codes out of the whole layout,
+  or out of some places only (INV-14), and never sees the items there as waiting
+  for a code.
 - **Copies that share a road and number in JMRI's files** are kept apart
   there as INV-14 sets out, whether they are coded or not.
 
