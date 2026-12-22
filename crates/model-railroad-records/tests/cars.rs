@@ -2,9 +2,9 @@
 //! `docs/reference/jmri-inventory-files.md` or how a value that cannot be read
 //! is handled.
 
-use model_railroad_records::{Car, OperationsFileError, RollingStock, RollingStockList, read_cars};
+use model_railroad_records::{Car, RecordFileError, RollingStock, RollingStockList, read_cars};
 
-fn read(cars: &str) -> Result<RollingStockList<Car>, OperationsFileError> {
+fn read(cars: &str) -> Result<RollingStockList<Car>, RecordFileError> {
     let file = format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/xsl" href="/xml/XSLT/operations-cars.xsl"?>
@@ -133,7 +133,6 @@ fn a_file_with_no_cars_element_is_an_error() {
     let error = read_cars(b"<operations-config><locations /></operations-config>").unwrap_err();
     assert_eq!(
         error.to_string(),
-        "the file given as OperationsCarRoster.xml has no cars element, \
-         so it is some other Operations file"
+        "OperationsCarRoster.xml has no cars element"
     );
 }

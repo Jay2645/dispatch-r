@@ -3,8 +3,8 @@
 
 use roxmltree::Node;
 
-use crate::operations_file::{
-    OperationsFileError, attribute_or_empty, children, length, read_list,
+use crate::record_file::{
+    RecordFile, RecordFileError, attribute_or_empty, children, length, read_list,
 };
 
 /// A JMRI location, such as a town on the layout or a room where cars are
@@ -58,13 +58,11 @@ pub enum TrackType {
 /// Returns an error if the contents are not UTF-8, are not well-formed XML,
 /// have a root element other than `operations-config`, or have no `locations`
 /// element.
-pub fn read_locations(contents: &[u8]) -> Result<Vec<Location>, OperationsFileError> {
-    read_list(
-        contents,
-        "OperationsLocationRoster.xml",
-        "locations",
-        |locations| children(locations, "location").map(location).collect(),
-    )
+pub fn read_locations(contents: &[u8]) -> Result<Vec<Location>, RecordFileError> {
+    let file = RecordFile::operations("OperationsLocationRoster.xml", "locations");
+    read_list(contents, file, |locations| {
+        children(locations, "location").map(location).collect()
+    })
 }
 
 fn location(node: Node<'_, '_>) -> Location {

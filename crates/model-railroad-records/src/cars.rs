@@ -2,7 +2,7 @@
 
 use roxmltree::Node;
 
-use crate::operations_file::{OperationsFileError, attribute_or_empty, children, read_list};
+use crate::record_file::{RecordFile, RecordFileError, attribute_or_empty, children, read_list};
 use crate::rolling_stock::{RollingStock, RollingStockList, rolling_stock};
 
 /// A car in JMRI's Operations.
@@ -28,8 +28,9 @@ pub struct Car {
 /// Returns an error if the contents are not UTF-8, are not well-formed XML,
 /// have a root element other than `operations-config`, or have no `cars`
 /// element.
-pub fn read_cars(contents: &[u8]) -> Result<RollingStockList<Car>, OperationsFileError> {
-    read_list(contents, "OperationsCarRoster.xml", "cars", |cars| {
+pub fn read_cars(contents: &[u8]) -> Result<RollingStockList<Car>, RecordFileError> {
+    let file = RecordFile::operations("OperationsCarRoster.xml", "cars");
+    read_list(contents, file, |cars| {
         RollingStockList::new(children(cars, "car").map(car), |car| &car.common)
     })
 }

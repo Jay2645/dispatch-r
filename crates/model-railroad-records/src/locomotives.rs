@@ -13,8 +13,8 @@ use std::collections::HashMap;
 
 use roxmltree::Node;
 
-use crate::operations_file::{
-    OperationsFileError, attribute_or_empty, children, length, read_list,
+use crate::record_file::{
+    RecordFile, RecordFileError, attribute_or_empty, children, length, read_list,
 };
 use crate::rolling_stock::{RollingStock, RollingStockList, rolling_stock};
 
@@ -49,20 +49,14 @@ pub struct Locomotive {
 /// Returns an error if the contents are not UTF-8, are not well-formed XML,
 /// have a root element other than `operations-config`, or have no `engines`
 /// element.
-pub fn read_locomotives(
-    contents: &[u8],
-) -> Result<RollingStockList<Locomotive>, OperationsFileError> {
-    read_list(
-        contents,
-        "OperationsEngineRoster.xml",
-        "engines",
-        |engines| {
-            let nodes: Vec<Node<'_, '_>> = children(engines, "engine").collect();
-            let models = model_values(&nodes);
-            let all = nodes.into_iter().map(|node| locomotive(node, &models));
-            RollingStockList::new(all, |locomotive| &locomotive.common)
-        },
-    )
+pub fn read_locomotives(contents: &[u8]) -> Result<RollingStockList<Locomotive>, RecordFileError> {
+    let file = RecordFile::operations("OperationsEngineRoster.xml", "engines");
+    read_list(contents, file, |engines| {
+        let nodes: Vec<Node<'_, '_>> = children(engines, "engine").collect();
+        let models = model_values(&nodes);
+        let all = nodes.into_iter().map(|node| locomotive(node, &models));
+        RollingStockList::new(all, |locomotive| &locomotive.common)
+    })
 }
 
 const MODEL_ATTRIBUTES: [&str; 5] = ["type", "length", "hp", "weightTons", "bUnit"];

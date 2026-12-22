@@ -1,4 +1,4 @@
-//! The checks and helpers shared by the readers of JMRI's Operations files.
+//! The checks and helpers shared by the readers of JMRI's XML files.
 
 use std::error::Error;
 use std::fmt;
@@ -6,9 +6,9 @@ use std::str::Utf8Error;
 
 use roxmltree::{Document, Node, ParsingOptions};
 
-/// Why the contents of one of JMRI's Operations files could not be read.
+/// Why the contents of one of JMRI's XML files could not be read.
 #[derive(Debug)]
-pub enum OperationsFileError {
+pub enum RecordFileError {
     /// The file is not UTF-8 text.
     NotUtf8 {
         /// The file's name, such as `OperationsLocationRoster.xml`.
@@ -23,75 +23,101 @@ pub enum OperationsFileError {
         /// Where and why the XML could not be read.
         error: roxmltree::Error,
     },
-    /// The root element is not `operations-config`.
+    /// The root element is not the one the file should have.
     WrongRoot {
         /// The file's name, such as `OperationsLocationRoster.xml`.
         file: &'static str,
         /// The name of the root element found.
         root: String,
+        /// The name of the root element the file should have.
+        expected: &'static str,
     },
-    /// The file does not have the element that holds its list.
+    /// The file has no list element, such as `locations`.
     MissingList {
         /// The file's name, such as `OperationsLocationRoster.xml`.
         file: &'static str,
-        /// The name of the missing element, such as `locations`.
+        /// The name of the missing list element.
         element: &'static str,
     },
 }
 
-impl fmt::Display for OperationsFileError {
+impl fmt::Display for RecordFileError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            OperationsFileError::NotUtf8 { file, error } => {
+            RecordFileError::NotUtf8 { file, error } => {
                 write!(f, "{file} is not UTF-8 text: {error}")
             }
-            OperationsFileError::NotXml { file, error } => {
+            RecordFileError::NotXml { file, error } => {
                 write!(f, "{file} is not well-formed XML: {error}")
             }
-            OperationsFileError::WrongRoot { file, root } => write!(
+            RecordFileError::WrongRoot {
+                file,
+                root,
+                expected,
+            } => write!(
                 f,
-                "the file given as {file} is not a JMRI Operations file: \
-                 its root element is {root}, not operations-config"
+                "{file} should have the root element {expected}, but it has {root}"
             ),
-            OperationsFileError::MissingList { file, element } => write!(
-                f,
-                "the file given as {file} has no {element} element, \
-                 so it is some other Operations file"
-            ),
+            RecordFileError::MissingList { file, element } => {
+                write!(f, "{file} has no {element} element")
+            }
         }
     }
 }
 
-impl Error for OperationsFileError {}
+impl Error for RecordFileError {}
 
-/// Checks the contents of the Operations file named `file`, then calls `read`
-/// with the element that holds the file's list. The element borrows from the
-/// parsed document, so it cannot be returned.
+/// The name of one of JMRI's XML files, its root element, and its list element,
+/// such as `locations`.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct RecordFile {
+    pub name: &'static str,
+    pub root: &'static str,
+    pub list: &'static str,
+}
+
+impl RecordFile {
+    pub(crate) fn operations(name: &'static str, list: &'static str) -> RecordFile {
+        RecordFile {
+            name,
+            root: "operations-config",
+            list,
+        }
+    }
+}
+
+/// Checks the contents of `file`, then calls `read` with its list element.
 pub(crate) fn read_list<T>(
     contents: &[u8],
-    file: &'static str,
-    element: &'static str,
+    file: RecordFile,
     read: impl FnOnce(Node<'_, '_>) -> T,
-) -> Result<T, OperationsFileError> {
+) -> Result<T, RecordFileError> {
+    let name = file.name;
     let text = std::str::from_utf8(contents)
-        .map_err(|error| OperationsFileError::NotUtf8 { file, error })?;
-    // JMRI's Operations files have a document type line, which roxmltree
-    // refuses by default.
+        .map_err(|error| RecordFileError::NotUtf8 { file: name, error })?;
+    // JMRI's XML files may have a document type line, which roxmltree refuses
+    // by default.
     let options = ParsingOptions {
         allow_dtd: true,
         ..ParsingOptions::default()
     };
     let document = Document::parse_with_options(text, options)
-        .map_err(|error| OperationsFileError::NotXml { file, error })?;
+        .map_err(|error| RecordFileError::NotXml { file: name, error })?;
     let root = document.root_element();
 
-    if root.tag_name().name() != "operations-config" {
-        let root = root.tag_name().name().to_owned();
-        return Err(OperationsFileError::WrongRoot { file, root });
+    if root.tag_name().name() != file.root {
+        return Err(RecordFileError::WrongRoot {
+            file: name,
+            root: root.tag_name().name().to_owned(),
+            expected: file.root,
+        });
     }
 
-    let Some(list) = children(root, element).next() else {
-        return Err(OperationsFileError::MissingList { file, element });
+    let Some(list) = children(root, file.list).next() else {
+        return Err(RecordFileError::MissingList {
+            file: name,
+            element: file.list,
+        });
     };
     Ok(read(list))
 }
