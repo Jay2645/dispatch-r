@@ -1,0 +1,18 @@
+id: keeps-old-behavior
+invalid:
+  - fn read_legacy_roster() {}
+  - struct LegacyRoster;
+  - let roster = file.legacy;
+  - mod legacy;
+  - |
+    #[deprecated]
+    fn read_roster() {}
+  - |
+    #[deprecated(note = "use `Roster::read`")]
+    fn read_roster() {}
+valid:
+  - fn read_roster() {}
+  - let version = jmri.old_version;
+  - |
+    // TODO: read a legacy decoder file from JMRI.
+    fn read_decoder() {}
