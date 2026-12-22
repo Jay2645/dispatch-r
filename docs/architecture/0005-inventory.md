@@ -176,22 +176,24 @@ proposal already filled in, costs the person a minute.
   it on a shop track, because that is when JMRI needs a record of it.
 - **Pairing what is already there.** Dispatch-R links Operations engines to
   roster entries in two steps. First it links those with the same road name
-  and the same full road number. Then, among what is left, it links those with
-  the same road name and base number (the road number without its code or copy
-  number), as long as at least one of the two has no code or copy number. In
-  each step, it links an engine and a roster entry only when neither fits any
-  other. Everything still unpaired is listed for the person to pair or to
-  confirm as separate. Likely matches are suggested, such as a road number that
-  equals a DCC address (INV-44). Until the person answers, the read-only screen
-  marks these entries as unpaired.
+  and the same full road number. Then, among the entries that fit nothing in
+  the first step, it links those with the same road name and base number (the
+  road number without its code or copy number), as long as at least one of the
+  two has no code or copy number. In each step, it links an engine and a
+  roster entry only when neither fits any other. An entry with an empty road
+  name, road number, or base number fits nothing. Everything still unpaired is
+  listed for the person to pair or to confirm as separate. Likely matches are
+  suggested, such as a road number that equals a DCC address (INV-44). Until
+  the person answers, the read-only screen marks these entries as unpaired.
 - **Counting unpaired locomotives.** Within either list, each entry is a
-  different locomotive. An unpaired engine and an unpaired roster entry that
-  fit each other in either step may be the same locomotive, so Dispatch-R
-  counts the fewest locomotives that the entries can stand for. For example,
-  one engine and two roster entries for ATSF 2650 count as two locomotives.
-  Many rosters leave the road name empty, so for the count an empty road name
-  fits any other. An entry that fits nothing else counts as one. A DCC address
-  does not affect the count.
+  different locomotive. An unpaired engine and an unpaired roster entry with
+  the same road name may be the same locomotive if their full road numbers
+  match, or if their base numbers match and at least one has no code or copy
+  number. Dispatch-R counts the fewest locomotives that the entries can stand
+  for. For example, one engine and two roster entries for ATSF 2650 count as
+  two locomotives. Many rosters leave the road name empty, so for the count an
+  empty road name fits any other. An entry that fits nothing else counts as
+  one. A DCC address does not affect the count.
 - Its Operations road and number are chosen, where they can be, so that JMRI
   pairs the locomotive with its roster entry. Where codes go after the road
   number, the numbers differ, so JMRI cannot pair them by itself: the person is
