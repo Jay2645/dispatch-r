@@ -26,9 +26,9 @@ this file" there covers this file too.
   to the item or set and stays with it when the box changes, so a code on
   a box's label is the code of the item or set the box belongs to. The
   user can always type the code. A label can be handwriting on something
-  removable. The person chooses whether to label at all and whether to use
-  label codes, and can make each choice for the whole layout or for some
-  places. What a label shows is also the person's choice.
+  removable. The person decides whether to label at all. They also decide
+  whether to use label codes. Either decision can cover the whole layout or only
+  some places. What goes on a label is up to them.
 - **INV-7.** Nothing is applied to a model or its packaging in a way that
   hurts resale. Labels are non-destructive.
 - **INV-8.** The numbering scheme a layout already has is used as it is. The
@@ -53,27 +53,30 @@ this file" there covers this file too.
   out or typed is unique across everything kept in one layout's folder
   (repeats that come in from elsewhere are kept and pointed out, INV-44),
   since one layout can model several railroads that share the same boxes, and
-  short enough to write by hand. Where label codes are used, looking up a code
-  that no item carries says so, and shows the next code to use, and the codes
-  given out most recently are listed with what each is on.
+  short enough to write by hand. Where label codes are used, a person can look
+  up any code. If no item carries the code, Dispatch-R shows a message such as
+  "No item has this code", along with the next code to use. A list shows the
+  codes given out most recently. Each code is beside the item or set it belongs
+  to.
 - **INV-11.** A car that arrives in the mail, or is bought at a show, can be
   inventoried quickly. A record can be copied to start a new one, and several
   alike items (a run of numbered cars, a set) can be recorded in one step,
   each with its own number, and, where label codes are used, its own code
   unless they are one set sharing the set's code (INV-8).
 - **INV-12.** The system can suggest a place with room for a new item. A
-  place can say how much it holds as a count of boxes or a length of shelf
-  space, and shows how full it is. Given a container's inside measurements,
-  it estimates how many things fit, from the sizes of what goes in (a box,
-  or a car's length at its scale), and the person can correct the
-  number. Common storage products (a hobby tote, a drawer unit, a divided
+  person can record the number of boxes a place has room for, or the length of
+  its shelves. Dispatch-R then shows how full the place is. Given a container's
+  inside measurements, it estimates how many things fit, from the sizes of what
+  goes in (a box, or a car's length at its scale), and the person can correct
+  the number. Common storage products (a hobby tote, a drawer unit, a divided
   tray) can be picked by name with their sizes already filled in, from a list
   that comes with Dispatch-R and that a person can add to. Because real
   contents come in many shapes (single boxes, set boxes, loose loads), how
   full a container is comes from the space its actual contents take, each by
-  its own size where known, and is always shown as an estimate. It also says
-  whether a chosen thing fits at all, and how long the room left will
-  last at the rate things have been arriving. Fit is judged by a thing's
+  its own size where known, and is always shown as an estimate. Before putting
+  something away, a person can check that it will fit in the place they
+  have in mind. Dispatch-R also looks at how fast things have been arriving,
+  and estimates when the space will run out. Fit is judged by a thing's
   longest side and not only by volume (a long set box does not fit a shorter
   tub however empty it is).
 - **INV-13.** The shop has stages of work as well as faults. The stages are:
@@ -95,9 +98,10 @@ this file" there covers this file too.
   the roster is also put in JMRI's operations is settled in the inventory
   record. By default, copies are numbered the way the JMRI guide suggests for
   cars (3150-1, 3150-2). The numbering is a visible setting of the layout
-  (JMRI-8). Dispatch-R records which suffixes are copy numbers and which are
-  label codes, and where a layout's codes could look like copy numbers, the copy
-  form is set to differ from them while staying one that JMRI leaves off
+  (JMRI-8). Dispatch-R records whether each suffix is a copy number or a
+  label code. Some layouts have codes that could look like copy numbers.
+  On those layouts, Dispatch-R writes copy numbers in a style that nobody
+  could mistake for a label code. JMRI still leaves those copy numbers off
   printed paperwork. No number already in JMRI changes unless the person
   accepts the change, the data JMRI holds for an item is never lost short of
   emptying the trash (INV-48), and a locomotive's roster entry stays in JMRI's
@@ -167,10 +171,11 @@ this file" there covers this file too.
   shipping containers (as models), loads, structures, signals, and other
   accessories, can be inventoried like anything else: given a label code, a
   place, and a record, without being entered as cars. A load can be recorded
-  as on a car, moving with it, and be moved from one car to another. How that
-  is kept, and whether it also sets the car's load in JMRI, is settled in
-  the inventory record. The record of which car carries a load is never
-  changed behind the person's back.
+  as on a car, moving with it, and be moved from one car to another. JMRI keeps
+  a note of each car's load. Dispatch-R keeps a link between a load and the car
+  it is on. See decision record [0005](../architecture/0005-inventory.md) for
+  more about that link and about JMRI's note. The record of which car carries a
+  load is never changed behind the person's back.
 - **INV-25.** Every way people keep a collection works, not just one: cars
   lined up on display shelves or on racks of storage track, in their original
   boxes on a shelf, loose in lined drawers, one per cell in divided storage
@@ -294,8 +299,9 @@ this file" there covers this file too.
   two different trains). Pulling a group shows which of its members are
   already out, in the go bag, on the layout, or in the shop, and lists only
   what is left to grab.
-- **INV-38.** A bad order says how bad it is. "Runs, but needs a tweak" (speed
-  matching, a car that is a little light) is kept apart from "out of service",
+- **INV-38.** Each bad order has a level that shows how bad the
+  problem is. "Runs, but needs a tweak" (speed matching, a car
+  that is a little light) is kept apart from "out of service",
   so the quick fixes are easy to find and the equipment can still be used with
   care. The work still to do can be listed quickest first, so a spare half
   hour clears a few. Loose parts that belong with a bad order, such as a screw
@@ -314,12 +320,13 @@ this file" there covers this file too.
   storage places, or label codes and notes written into the comment field, is
   understood as it is, and saving keeps those conventions, so JMRI reads the
   folder as it did before.
-- **INV-41.** A storage planner helps someone set up or reorganize. Given the
-  containers they have and their sizes, and what they own, it proposes what
-  goes where: full boxes apart from empty ones, a home for new arrivals, room
-  for bad orders to grow, oversized sets where they fit, and which containers
-  are left unused. Each suggestion shows the arithmetic behind it, and the
-  person can change any of it before accepting.
+- **INV-41.** A storage planner helps someone set up or reorganize. The planner
+  proposes a place for everything the person owns, once it has a list of their
+  containers and the size of each one. Full boxes and empty ones are kept
+  apart, and oversized sets go where they fit. Some space is left free for new
+  arrivals, and some for bad orders still to come. The plan ends with a list of
+  any containers the person does not need. Each suggestion shows the arithmetic
+  behind it, and the person can change any of it before accepting.
 - **INV-42.** Every scale works, not only N. The range runs from the smallest
   scales to garden railways and ride-on (live steam) scales: Z, N, TT, HO, S,
   O, large scale, the ride-on scales, and narrow-gauge variants such as HOn3
@@ -328,10 +335,10 @@ this file" there covers this file too.
   is what turns scale feet into real inches or centimeters, sets the usual box
   sizes used to estimate how much a container holds, and fills in usual
   lengths when recording. A scale that is not listed can be added by giving
-  its ratio. One layout can mix gauges, such as HO standard gauge beside HOn3,
-  including dual-gauge track that carries both: each item has its gauge, each
-  track says which gauges it carries, and operations never send a car onto
-  track it cannot run on.
+  its ratio. One layout can mix gauges, such as HO standard gauge beside HOn3.
+  Dual-gauge track, which carries both, works too. Dispatch-R records the gauge
+  of every item and every track. For dual-gauge track, it records both gauges.
+  Operations never send a car onto track it cannot run on.
 - **INV-43.** Any list of the collection can also be shown as a table, like
   the spreadsheets many people keep today: a column per field, with the
   columns, their order, sorting, and filters chosen by the person and kept as
@@ -340,9 +347,9 @@ this file" there covers this file too.
   books) or for everything. A view can group rows by any fields in turn
   (diesel, then builder, then model), show a small photo on each row, and be
   printed or exported. The person can set rules that mark a view's rows and
-  cells, for example to show which items are for sale, sold, or waiting for
-  work, or whether a cell holds a yes or a no. A list of recently opened records
-  sits beside it.
+  cells. For example, one rule might mark the items that are for sale, sold, or
+  waiting for work. In a column of yes-or-no answers, another rule might give
+  each answer its own mark. A list of recently opened records sits beside it.
 - **INV-44.** Possible duplicates are pointed out: two items or sets with the
   same label code (other than the members of one set, INV-8), two items with
   the same road and name (a named sleeper or locomotive), and two locomotives
@@ -424,7 +431,7 @@ this file" there covers this file too.
   and lubricate the trucks, clean the wheels, check the couplers, service a
   locomotive), each with the date it was last done, ticked off from the item's
   record or the shop. A task can repeat after a set time or, for a locomotive,
-  a set running time, and what is due is listed with the shop's other work
+  a set running time. Tasks that are due are listed with the shop's other work
   (INV-38). A locomotive's running time is the one JMRI keeps in its roster
   entry, where it has one. Time run under JMRI and under Dispatch-R both add to
   the running time. A person can correct it by hand. A place can carry a

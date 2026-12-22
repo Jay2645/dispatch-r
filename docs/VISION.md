@@ -43,8 +43,7 @@ requirements are kept current: when the direction changes, they change with it.
    task needs no setup, and the advanced settings stay out of its way. Every
    screen is plain and obvious to someone who is not at home with computers:
    large targets, whole cards to tap, and only the words that are needed.
-   Every screen has a help key that tours its controls when asked and says
-   what each one does.
+   Press the help key on any screen for a tour that explains each control.
 4. **Made for everyone.** Model railroading is for everyone, and Dispatch-R
    strives to support inclusion. Many model railroaders are older or have a
    disability; some may no longer travel to shows or visit friends' layouts. Every
@@ -178,9 +177,9 @@ can also come earlier if wanted.
 - **Places nest** as deep as you keep them: a box can sit in a tub, the tub in
   a tote, the tote on a shelf, and the shelf in a room. A model in its box is
   wherever the box is; a model out of its box has its own place, and its box
-  stays where it is. A place can say how much it holds, so Dispatch-R can
-  suggest where a new car fits, and can have a short name for tight spaces
-  such as an arrivals board.
+  stays where it is. You can record how much a place holds, so Dispatch-R can
+  suggest where a new car fits. You can give a place a short name too, for
+  screens with little room for text, such as an arrivals board.
 - **An item or set can have a short label code,** and you can always type it.
   Labels are recommended, but you can use no labels at all, write
   the code on a removable label, or add the road and number. Printed QR labels
@@ -218,9 +217,10 @@ can also come earlier if wanted.
   club that sets standards (couplers, wheels, weight) gets a list of what still
   falls short. Car cards for operating sessions print straight from the
   collection.
-- **Packing for a show shows what you can run:** the weight so far and the
-  room left in each carry case, which trains you can make up from what is
-  packed, and what has not been out in a while. A group of cars can have a
+- **Dispatch-R helps you pack for a show.** As you add models, it shows
+  the weight so far and the room left in each carry case. It also lists
+  the trains you could run with what you have packed. A second list shows
+  the models that have not been out in a while. A group of cars can have a
   target size on the wish list ("autoracks: 25").
 - **Nothing is lost by accident.** Every move is kept as history. A deleted
   record waits in a trash until you empty it. You can copy everything in one
@@ -252,8 +252,8 @@ can also come earlier if wanted.
   public jmriusers list. JMRI's original files are never copied into the
   repository.
 - When Dispatch-R opens a folder holding something it will not run or show,
-  it says so at once. "If you are coming from JMRI", below, lists what that
-  can be.
+  it warns you at once. You can find a list of these things below, in the
+  section "If you are coming from JMRI".
 - **Where changes can be lost,** stated plainly:
   - Running both programs on the same folder at the same moment. Dispatch-R
     watches for it, stops writing, and lists what you need to redo. It looks
@@ -341,9 +341,9 @@ can also come earlier if wanted.
   going through it. A handheld throttle that talks straight to the command
   station, a network port built into the command station, the servers that an
   IoTT Stick runs, and anyone who can publish LocoNet messages to an MQTT broker
-  are all outside its rules. Dispatch-R points out the ones it detects, such as
-  a command station or a Stick that answers on the network, and says how to
-  close them.
+  are all outside its rules. Dispatch-R warns you about the ones it finds, such
+  as a command station or a Stick that accepts connections from the network. The
+  warning explains how to turn those connections off.
 - If Dispatch-R itself crashes, trains keep their last speed. Every layout needs
   a stop within reach that does not depend on Dispatch-R: a button on the
   command station, a handheld throttle, or the power switch.

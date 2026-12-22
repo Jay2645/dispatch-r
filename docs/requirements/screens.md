@@ -85,12 +85,12 @@ this file" there covers this file too.
   with no camera simply has no picture there.
 - **UI-6.** The conductor's job holds a train's switch list: each car to set
   out or pick up and where, ticked off as the work is done, which records the
-  car's new place, with how much is left. Where a set-out would leave a track
-  holding more cars than it has room for, the list says so before the work
-  starts. The conductor reports the train's progress to the dispatcher (on
+  car's new place, with how much is left. Before the work starts, the list
+  warns the conductor if a set-out would put more cars on a track than fit
+  there. The conductor reports the train's progress to the dispatcher (on
   duty, leaving a place, arriving at one, work done, tied up), and picks which
-  train to work from the trains running. On a phone with no connection, ticks
-  and reports wait and are sent when it is back in touch, as INV-49 says.
+  train to work from the trains running. A phone with no connection keeps the
+  ticks and reports, and sends them once it reconnects (INV-49).
 - **UI-7.** Realistic screens follow North American practice first. A setting,
   or hook, lets another region (British practice, for example) be added later. A
   region can be delivered as a module, and the setting offers the regions
@@ -125,8 +125,8 @@ this file" there covers this file too.
 - **UI-11.** Everything is obvious. Many model railroaders are older and not at
   home with computers. Anything that can be tapped looks like it, and targets
   are large. The whole card or row is the target, not a few words inside it.
-- **UI-12.** Screens say only what needs saying. If removing a piece of text
-  costs the user nothing they need to act on, it is removed. A value has no
+- **UI-12.** Screens show only the words a person needs. If removing a piece of
+  text costs the user nothing they need to act on, it is removed. A value has no
   fixed maximum or range beside it, and no label repeats the control beside it.
   A screen explains how it works only when the person asks for help (UI-45).
 - **UI-13.** Screens name [JMRI](https://www.jmri.org/) only where a person needs to know about it,
@@ -264,8 +264,8 @@ this file" there covers this file too.
   one place is the same thing.
 - **UI-28.** The dispatcher's diagram shows each train's place, number, and
   direction. The diagram can be zoomed, moved, and searched to jump to a switch,
-  a signal, or a train. Where track runs off the edge of an area's diagram,
-  the diagram says where it goes, and tapping that opens the next area.
+  a signal, or a train. Where track runs off the edge of an area's diagram, the
+  diagram names the place it goes to, and tapping the name opens the next area.
   Picking a train on the diagram, the train sheet, or the radio log picks it
   out in all three. An overview shows every area as a
   small diagram with its occupancy and trouble shown by more than color.
@@ -289,11 +289,11 @@ this file" there covers this file too.
   into it (HW-18). Its track is held from the moment it is issued, and issuing
   or releasing one is never queued, held, or carried out late: it is done at
   once or refused.
-- **UI-32.** The yardmaster's job shows what is on each yard track, how many
-  cars it holds, and where they are bound. The same job makes up and breaks down
-  trains. Each make-up or break-down lists the moves it takes and how full the
-  track will be afterwards. The make-up or break-down ends with the
-  train's switch list.
+- **UI-32.** The yardmaster's job has a list for each yard track. The list shows
+  everything on the track, the number of cars, and the destination of each car.
+  The same job makes up and breaks down trains. Each make-up or break-down lists
+  the moves it takes and how full the track will be afterwards. The make-up or
+  break-down ends with the train's switch list.
 - **UI-33.** A change that has been sent shows that it is on its way until
   the layout answers, as a CTC machine's Code lamp stays lit.
 - **UI-34.** Every train has a kind (such as passenger, freight, local, or
@@ -327,9 +327,10 @@ this file" there covers this file too.
   rows on screen. A screen showing a whole area, or the overview of every area,
   of a layout of the largest size the project aims at (ARCH-8) still opens
   promptly on a mid-range phone, within a time the screen checks hold it to.
-- **UI-39.** Each person sets how the screens read, in their personal menu,
-  starting from what their device asks for where it says, and the settings
-  they change follow them to every device where they sign in. The settings
+- **UI-39.** Each person has a personal menu with settings that make the
+  screens easier to read. If a person has already chosen a setting on their
+  device, such as large text, Dispatch-R starts with that choice. The settings
+  a person changes follow them to every device where they sign in. The settings
   are text size, the font (a font made for readers with dyslexia and a
   plain, legible one among the choices), wider spacing between letters,
   words, lines, and paragraphs, contrast, motion, whether sounds play, and
