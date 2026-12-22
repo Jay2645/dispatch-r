@@ -6,7 +6,8 @@ on:
   pull_request:
   # The nightly run does only the slow jobs. It runs mutation testing, measures
   # coverage, looks for known security problems in dependencies, checks links to
-  # other sites, and reads files saved by the newest JMRI.
+  # other sites, reads files saved by the newest JMRI, and compares the mirror
+  # with the main branch.
   schedule:
     - cron: "17 3 * * *"
   # A manual run starts the checks a change gets and the nightly ones, except
@@ -283,6 +284,24 @@ jobs:
           lychee-x86_64-unknown-linux-gnu/lychee
       # Tracked Markdown only, as in the hygiene job.
       - run: git ls-files -z -- '*.md' | xargs -0 "$RUNNER_TEMP/lychee" --no-progress
+
+  # The main branch is pushed to the mirror by hand after a merge, and a missed
+  # push shows up here. The address is the repository variable MIRROR_URL, and
+  # a fork without that variable skips the job.
+  mirror:
+    if: >-
+      vars.MIRROR_URL != '' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: main
+          fetch-depth: 0
+      - env:
+          MIRROR_URL: ${{ vars.MIRROR_URL }}
+        run: sh scripts/check-mirror.sh "$MIRROR_URL"
 
   # Every night, the newest JMRI release saves the made-up railroad from the
   # tests, and the tests read the files. When the job fails, the name of the
