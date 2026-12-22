@@ -1,11 +1,9 @@
 //! The locations and tracks in JMRI's
 //! `operations/OperationsLocationRoster.xml`.
 
-use std::error::Error;
-use std::fmt;
-use std::str::Utf8Error;
+use roxmltree::Node;
 
-use roxmltree::{Document, Node, ParsingOptions};
+use crate::operations_file::{OperationsFileError, attribute_or_empty, children, read_list};
 
 /// A JMRI location, such as a town on the layout or a room where cars are
 /// stored.
@@ -49,21 +47,6 @@ pub enum TrackType {
     Staging,
 }
 
-/// Why the contents of `operations/OperationsLocationRoster.xml` could not be
-/// read.
-#[derive(Debug)]
-pub enum LocationsError {
-    /// The file is not UTF-8 text.
-    NotUtf8(Utf8Error),
-    /// The file is not well-formed XML.
-    NotXml(roxmltree::Error),
-    /// The root element is not `operations-config`. The value is the name of
-    /// the root element found.
-    WrongRoot(String),
-    /// The file has no `locations` element.
-    NoLocations,
-}
-
 /// Reads the locations and their tracks from the contents of
 /// `operations/OperationsLocationRoster.xml`. A missing ID, name, or comment is
 /// read as empty text.
@@ -73,66 +56,13 @@ pub enum LocationsError {
 /// Returns an error if the contents are not UTF-8, are not well-formed XML,
 /// have a root element other than `operations-config`, or have no `locations`
 /// element.
-pub fn read_locations(contents: &[u8]) -> Result<Vec<Location>, LocationsError> {
-    let text = std::str::from_utf8(contents).map_err(LocationsError::NotUtf8)?;
-    // JMRI's Operations files have a document type line, which roxmltree
-    // refuses by default.
-    let options = ParsingOptions {
-        allow_dtd: true,
-        ..ParsingOptions::default()
-    };
-    let document = Document::parse_with_options(text, options).map_err(LocationsError::NotXml)?;
-    let root = document.root_element();
-
-    if root.tag_name().name() != "operations-config" {
-        return Err(LocationsError::WrongRoot(root.tag_name().name().to_owned()));
-    }
-
-    let Some(locations) = children(root, "locations").next() else {
-        return Err(LocationsError::NoLocations);
-    };
-    Ok(children(locations, "location").map(location).collect())
-}
-
-impl fmt::Display for LocationsError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            LocationsError::NotUtf8(error) => {
-                write!(f, "OperationsLocationRoster.xml is not UTF-8 text: {error}")
-            }
-            LocationsError::NotXml(error) => {
-                write!(
-                    f,
-                    "OperationsLocationRoster.xml is not well-formed XML: {error}"
-                )
-            }
-            LocationsError::WrongRoot(root) => write!(
-                f,
-                "the file given as OperationsLocationRoster.xml is not a JMRI Operations file: \
-                 its root element is {root}, not operations-config"
-            ),
-            LocationsError::NoLocations => write!(
-                f,
-                "the file given as OperationsLocationRoster.xml has no locations element, \
-                 so it is some other Operations file"
-            ),
-        }
-    }
-}
-
-impl Error for LocationsError {}
-
-fn children<'a, 'input>(
-    parent: Node<'a, 'input>,
-    name: &'static str,
-) -> impl Iterator<Item = Node<'a, 'input>> {
-    parent
-        .children()
-        .filter(move |child| child.has_tag_name(name))
-}
-
-fn attribute_or_empty(node: Node<'_, '_>, attribute: &str) -> String {
-    node.attribute(attribute).unwrap_or_default().to_owned()
+pub fn read_locations(contents: &[u8]) -> Result<Vec<Location>, OperationsFileError> {
+    read_list(
+        contents,
+        "OperationsLocationRoster.xml",
+        "locations",
+        |locations| children(locations, "location").map(location).collect(),
+    )
 }
 
 fn location(node: Node<'_, '_>) -> Location {

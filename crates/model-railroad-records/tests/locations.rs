@@ -2,9 +2,9 @@
 //! `docs/reference/jmri-inventory-files.md` or how a value that cannot be read
 //! is handled.
 
-use model_railroad_records::{Location, LocationsError, Track, TrackType, read_locations};
+use model_railroad_records::{Location, OperationsFileError, Track, TrackType, read_locations};
 
-fn read(locations: &str) -> Result<Vec<Location>, LocationsError> {
+fn read(locations: &str) -> Result<Vec<Location>, OperationsFileError> {
     let file = format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/xsl" href="/xml/XSLT/operations-locations.xsl"?>
@@ -18,7 +18,7 @@ fn read(locations: &str) -> Result<Vec<Location>, LocationsError> {
     read_locations(file.as_bytes())
 }
 
-fn tracks(tracks: &str) -> Result<Vec<Track>, LocationsError> {
+fn tracks(tracks: &str) -> Result<Vec<Track>, OperationsFileError> {
     let locations = read(&format!(
         r#"<location id="1" name="Shelf">{tracks}</location>"#
     ))?;
@@ -116,19 +116,25 @@ fn a_missing_or_unreadable_value_is_left_empty() {
 #[test]
 fn a_file_that_is_not_well_formed_xml_is_an_error() {
     let error = read(r#"<location id="1">"#).unwrap_err();
-    assert!(matches!(error, LocationsError::NotXml(_)));
+    assert!(matches!(error, OperationsFileError::NotXml { .. }));
+    let message = error.to_string();
+    assert!(message.starts_with("OperationsLocationRoster.xml is not well-formed XML: "));
 }
 
 #[test]
 fn a_file_that_is_not_utf8_is_an_error() {
     let error = read_locations(b"<operations-config>\xff</operations-config>").unwrap_err();
-    assert!(matches!(error, LocationsError::NotUtf8(_)));
+    assert!(matches!(error, OperationsFileError::NotUtf8 { .. }));
+    let message = error.to_string();
+    assert!(message.starts_with("OperationsLocationRoster.xml is not UTF-8 text: "));
 }
 
 #[test]
 fn a_file_whose_root_is_not_operations_config_is_an_error() {
     let error = read_locations(b"<roster-config />").unwrap_err();
-    assert!(matches!(error, LocationsError::WrongRoot(ref root) if root == "roster-config"));
+    assert!(
+        matches!(error, OperationsFileError::WrongRoot { ref root, .. } if root == "roster-config")
+    );
     assert_eq!(
         error.to_string(),
         "the file given as OperationsLocationRoster.xml is not a JMRI Operations file: \
@@ -139,5 +145,9 @@ fn a_file_whose_root_is_not_operations_config_is_an_error() {
 #[test]
 fn a_file_with_no_locations_element_is_an_error() {
     let error = read_locations(b"<operations-config><cars /></operations-config>").unwrap_err();
-    assert!(matches!(error, LocationsError::NoLocations));
+    assert_eq!(
+        error.to_string(),
+        "the file given as OperationsLocationRoster.xml has no locations element, \
+         so it is some other Operations file"
+    );
 }
