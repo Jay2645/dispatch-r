@@ -673,6 +673,74 @@
   input: |
     Say why, not what.
   want: ""
+- name: a colon, then two statements
+  format: md
+  input: |
+    The checks earn their keep: slow ones run at night, and unused ones are dropped.
+  contains: DispatchR.ColonPair
+- name: a colon, then two things split over lines
+  format: sh
+  input: |
+    # What this reads: each run of line
+    # comments, and each string.
+  contains: DispatchR.ColonPair
+- name: a colon, then a thing with an aside, and another
+  format: md
+  input: |
+    It comes with an argument: the tools it was compared with, by name, and what they lack.
+  contains: DispatchR.ColonPair
+- name: a colon, then brackets holding a list, and another thing
+  format: rs
+  input: |
+    /// Reads two folders: the first (cars, engines), and the roster.
+    pub struct A;
+  contains: DispatchR.ColonPair
+- name: a colon pair in a docstring
+  format: py
+  input: |
+    def f():
+        """What to check: the pages, and the sizes."""
+  contains: DispatchR.ColonPair
+- name: a colon, then a pair with no comma
+  format: md
+  input: |
+    JMRI keeps its files in two folders: a user-files folder and a roster folder.
+  want: ""
+- name: a colon, then a list of three
+  format: md
+  input: |
+    The layout holds three things: trains, cars, and track.
+  want: ""
+- name: a colon, then a quotation
+  format: md
+  input: |
+    The owner wrote: "use a safe crate, and avoid the rest".
+  want: ""
+- name: a colon, then a list of three places
+  format: md
+  input: |
+    A label prints in three places: on a phone, on a desktop, and on a tablet.
+  want: ""
+- name: a colon, then a list of three states
+  format: md
+  input: |
+    A car has three states: loaded, in transit, and delivered.
+  want: ""
+- name: a colon, then a list of three ways
+  format: md
+  input: |
+    A record is found in three ways: by number, by name, and by place.
+  want: ""
+- name: a colon, then a list of three places and times
+  format: md
+  input: |
+    The bell rings in three cases: at home, on request, and after a fault.
+  want: ""
+- name: a colon, then a list of three questions
+  format: md
+  input: |
+    The message has three parts: what to build, where it goes, and how to tell it is done.
+  want: ""
 - name: a note that text is superseded
   format: md
   input: |

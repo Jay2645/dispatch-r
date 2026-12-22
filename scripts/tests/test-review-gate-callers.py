@@ -1,6 +1,6 @@
-"""Checks every known caller of the review gate: each must run it the one
-way that never trusts the working copy (LOADER below), and its arguments must
-still parse, so an option cannot be removed while a hook still passes it.
+"""Checks every known caller of the review gate. Each must run the gate the one
+way that never trusts the working copy (LOADER below). Its arguments must still
+parse, so an option cannot be removed while a hook still passes it.
 
 The callers are the hook commands in .claude/settings.json, the `entry:`
 lines of .pre-commit-config.yaml, the machine-level callers listed in

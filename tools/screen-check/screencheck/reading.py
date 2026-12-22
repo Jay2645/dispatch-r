@@ -20,7 +20,7 @@ from .sizes import is_phone
 from .steps import find_settings
 
 READING_SIZES = ("320", "390", "1280")  # two phones and a desktop: a desktop squeezes text too
-# What the sweep looks for on each view: the layout checks, and the other ways text is squeezed, cut off, or covered.
+# On each view the sweep runs the layout checks and looks for other ways text is squeezed, cut off, or covered.
 SWEEP_CHECKS = LAYOUT_CHECKS | {"truncate", "part-over-text", "decoration-over-text"}
 OPENERS_CLICKED = 6  # openers clicked on each view; each costs a page load and a scan
 STORED = "(keys) => Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)]))"
@@ -145,8 +145,8 @@ def new_in_states(defaults, changed):
 def new_under_settings(run, target, views, place, combinations, largest):
     """{cause: [first place, text, times seen]} for the problems the defaults do not have, over every combination.
 
-    Opened states are compared only at the largest combination (each key's last value): they cost a click and a
-    scan each, and the largest settings squeeze them most.
+    Opened states are compared only at the largest combination (each key's last value). They cost a click and a
+    scan each. The largest settings squeeze them most.
     """
     defaults, stored = problems_by_view(run, target, views, place, None, opened=True)
     causes = {}

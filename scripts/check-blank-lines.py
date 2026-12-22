@@ -15,7 +15,7 @@ a line of its own at the same indent. The block ends at the first line at that
 indent that starts with `}` and does not go on with `else`.
 
 Why our own: rustfmt sets blank lines only by a count for the whole file
-(`blank_lines_lower_bound`, nightly only), and clippy has no lint for spacing
+(`blank_lines_lower_bound`, nightly only). Clippy has no lint for spacing
 between statements. ESLint's padding-line-between-statements does this job for
 JavaScript only.
 

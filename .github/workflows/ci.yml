@@ -9,8 +9,8 @@ on:
   schedule:
     - cron: "17 3 * * *"
   # A manual run starts the checks a change gets and the nightly ones, except
-  # the two that need a pull request to compare against: mutation testing of
-  # the changed code, and the note on changed test assertions.
+  # mutation testing of the changed code and the note on changed test
+  # assertions. Those two need a pull request to compare against.
   workflow_dispatch:
 
 # A newer push to the same pull request makes the older run pointless, so it

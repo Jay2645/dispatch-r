@@ -7,7 +7,7 @@
 #   - a running commentary of steps ("Step 1:", "Now we ...");
 #   - a comment that tells the story of a change ("previously this", "we
 #     now", "after review");
-#   - "id" as a word in a comment: prose says ID, and the name in the code
+#   - "id" as a word in a comment, where prose uses ID and the name in the code
 #     goes in backticks;
 #   - a one-line doc comment that only repeats the name of the item below
 #     it ("/// The name." over `pub name: String`);

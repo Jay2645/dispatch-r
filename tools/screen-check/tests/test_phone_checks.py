@@ -1,4 +1,4 @@
-"""Fixture tests for the checks found on a phone: each page breaks the rule, and a twin keeps it.
+"""Fixture tests for the checks found on a phone. Each page breaks the rule, and a twin page keeps it.
 
     python -m unittest discover tools/screen-check/tests
 
@@ -150,7 +150,7 @@ PINNED_STOP = "#stop {position: fixed; left: 0; right: 0; bottom: 0; height: 60p
 
 
 class EstopRules(unittest.TestCase):
-    """The design's rules for the stop: never disabled, and on a throttle larger than any other control."""
+    """The stop is never disabled. On a throttle it is larger than any other control."""
 
     def test_a_stop_in_a_faded_out_bar_is_not_showing(self):
         body = '<div style="opacity: 0"><button id="stop" data-estop>Stop</button></div>'

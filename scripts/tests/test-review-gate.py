@@ -28,8 +28,8 @@ REFUSED = 1
 # to, some of them absolute (GIT_INDEX_FILE for `git commit -a`). Run from a
 # hook, a throwaway repository's git calls would inherit them and write to
 # the outer repository.
-# What the outer run sets that must not leak into the throwaway repositories: git's own
-# variables, and pre-commit's SKIP, which a person may set for other hooks.
+# The outer run sets git's own variables, and a person may set pre-commit's SKIP for
+# other hooks. The throwaway repositories must not see any of these variables.
 OUTER_GIT_VARIABLES = ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR", "SKIP")
 # Claude Code sets this for the commands it runs; the gate checks only those.
 AGENT_MARKER = "CLAUDE_CODE_CHILD_SESSION"

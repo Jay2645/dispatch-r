@@ -40,7 +40,7 @@ def toggle_looks_same(page, control):
 
 
 def check_forced_colors(run, ctx, target, place):
-    """[forced-colors]: every control has a boundary, and a toggle's two states look different."""
+    """[forced-colors]: every control has a boundary. A toggle's two states look different."""
     page = forced_page(run, ctx, target, place)
     run.report.add_all(place, js(page, "boundaries()"))
     for control in js(page, "toggles()"):

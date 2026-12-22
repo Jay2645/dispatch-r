@@ -15,8 +15,8 @@ def style_differences(a, b):
 def common_style(items):
     """(page, style, count) of the style most items share, within the tolerance: the reference for the others.
 
-    Not the first one seen: which page or view finishes first is chance, and a single odd scene must not be
-    taken as the standard the rest are judged by. Ties go to the earliest. `count` is how many share it.
+    Which page or view finishes first is chance, so being seen first is not enough. A single odd scene must
+    not be taken as the standard the rest are judged by. Ties go to the earliest. `count` is how many share it.
     """
     clusters = []  # [page, style, count]
     for page, style, _label in items:
@@ -52,7 +52,7 @@ def check_components(run):
 
 
 def check_names_and_values(run, page):
-    """[entity-name] and [value-style]: the same thing has one name, and one kind of value one look."""
+    """[entity-name] and [value-style]: the same thing has one name. One kind of value has one look."""
     for entity, names in run.entities[page].items():
         if len(names) > 1:
             shown = " / ".join(f'"{n}"' for n in sorted(names))
