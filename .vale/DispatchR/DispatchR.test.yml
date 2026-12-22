@@ -1069,10 +1069,10 @@
   input: |
     How locks are written down is for the safety record.
   want: ""
-- name: a person or a program that says why
+- name: a person who says why
   format: md
   input: |
-    The office says why a car is held, and a reviewer says what is wrong.
+    The dispatcher says why a car is held, and a reviewer says what is wrong.
   want: ""
 - name: an order to say why
   format: md

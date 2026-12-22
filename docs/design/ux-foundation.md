@@ -35,20 +35,19 @@ Friendly look each job also goes by a plain name (`UI-18`).
   throttle in the other. It can be shown or hidden, closed, or handed to
   someone else (`UI-26`).
 - **The home screen** opens with "What do you want to do?": typing a task
-  finds it and says where it lives. Below that it offers the jobs, and above
+  finds it and shows where it lives. Below that it offers the jobs, and above
   them the few things the person does most often, as plain actions: "Find
   rolling stock", "Run a train", "Log a bad order". An action opens the job
   that owns it. The search's hint shows a different example task each
   time Home opens.
-- **Home is one tap away on every screen except a display,** on a control
-  that says "Home", at every size, and tapping the layout's name goes there
-  too. The
+- **Every screen except a display has a "Home" button,** on a phone as
+  well as on a desktop. Tapping the layout's name goes there too. The
   phone's or browser's Back button steps back through the screens the person
   visited, so no one gets stranded in a job they wandered into.
 - **A person sees the jobs their permissions allow,** and can hide the others.
   A guest with a throttle sees only the cab's screens.
-- **A job a module adds** takes its place in the same list. A module says
-  which job its screens belong to; it does not add a menu of its own.
+- **A job a module adds** takes its place in the same list. A module names the
+  job that its screens belong to, and never adds a menu of its own.
 - **Displays for onlookers,** such as an arrivals board, are full-screen views
   with no navigation and no controls at all. They are not a job, so the home
   screen lists them in a group of their own. Each display opens in the look the
@@ -105,11 +104,12 @@ varied, made-up examples, never one person's setup.
   driving trains makes the emergency stop first, after asking (`HW-14`).
   The same switch is also on the throttle and dispatcher screens. On a
   screen without the emergency stop bar, a compact stop key sits beside the
-  switch (section 5). With no command station connected the top bar says so
-  instead.
-- **The layout being off is normal.** The status line says which connections
-  are up ("Command station: not connected"); it is never shown as an error,
-  and every screen that does not need the layout keeps working.
+  switch (section 5). With no command station connected, the top bar has a
+  notice in place of the switch.
+- **The layout being off is normal.** The status line lists the state of each
+  connection ("Command station: not connected"). A layout that is off is never
+  shown as an error, and every screen that does not need the layout keeps
+  working.
 - **Nothing the screens need comes from the internet.** Fonts, icons, and
   pictures are served by Dispatch-R itself.
 
@@ -137,10 +137,10 @@ allows are listed side by side for both looks and the two lists match.
   are drawn as those objects look: card stock and ledger paper, a clipboard, a
   tag on a string, and a painted panel with levers and lamps. Apart from the
   frame and the help (section 2), every element on a Realistic screen stands for
-  something that exists in real life, and its designer can say what: a location
-  picker is the tabbed yard check sheets on a clipboard, because a row of
-  invented buttons would stand for nothing real. It uses the words that
-  people in the job use.
+  something that exists in real life. Whoever designs an element must be able to
+  name that real object. For example, a location picker is drawn as tabbed yard
+  check sheets on a clipboard. A row of invented buttons would stand for nothing
+  real. The Realistic look uses the words that people in the job use.
 - **Friendly** presents a model railroad. The look is plain: lists, clear
   buttons, everyday words, nothing to learn first.
 - **Each person sets the look for themselves,** in their menu. It follows them
@@ -209,11 +209,12 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
 - **Clearing it** is offered and accepted only for people and programs with
   the permission to clear it (`HW-10`); a guest's throttle shows the stop but
   no way to clear it.
-- **While a stop is in force,** every screen of everyone it affects says so,
-  in words as well as color, with who can clear it, until it is cleared.
-- **When it is cleared,** the notice on every affected screen changes to say
-  it has been cleared, and by whom, then goes away. Clearing starts no
-  train: each stays stopped until it is driven again.
+- **While a stop is in force,** everyone it affects sees a notice on every
+  screen. The notice uses words as well as color, names who can clear the stop,
+  and stays until the stop is cleared.
+- **When it is cleared,** the notice on every affected screen changes to show
+  who cleared it, then goes away. Clearing starts no train: each stays stopped
+  until it is driven again.
 - **The brake on a throttle** has an emergency position that stops only
   that train; the Friendly look labels it "Stop this train", so it is never
   mistaken for the emergency stop.
@@ -251,8 +252,8 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
 - **Light, dark, and high contrast,** following the device unless the person
   chooses. Every look supplies all three, and works with the device's forced
   colors (such as Windows high contrast).
-- **Color never carries meaning alone.** A bad order is red and also says
-  "Bad order"; a status is a word as well as a dot; a signal lamp or an
+- **Color never carries meaning alone.** A bad order is red and also has the
+  words "Bad order"; a status is a word as well as a dot; a signal lamp or an
   occupied block also differs by letter, shape, or position, so a person who
   cannot tell red from green reads it as easily as anyone.
 - **Text has enough contrast** to read on a phone in a bright room, and to read
@@ -291,7 +292,7 @@ translation files.
 | **Label code** | The short code written on a label, such as `0042`, or a container's letters. Unique across the layout, and always typeable. Never called a box number, since the code belongs to the item, not its box. | In the first supported scheme, the part of the road number after the hyphen (`INV-8`) |
 | **Item number** | A number that separates items in one box that share a road number, as in `-2` | The last part of the road number |
 | **Copy number** | A number that separates copies that share a road name and number, as in `-1` and `-2` in `3150-1`, `3150-2` (`INV-14`) | The last part of the road number |
-| **Rolling stock** | Any locomotive, car, or other piece of equipment that runs on the rails. A record or list that may hold any of them says rolling stock, not car (`INV-59`). | Cars and engines are kept in separate rosters |
+| **Rolling stock** | Any locomotive, car, or other piece of equipment that runs on the rails. Use this name in place of "car" when a record or list can also hold other equipment (`INV-59`). | Cars and engines are kept in separate rosters |
 | **Road name, road number** | What is painted on the model. Road numbers can repeat. | The same |
 | **Intake** | The shop stage for something received but not yet sorted out. It may have no place and no label code yet. | However the folder records it (`INV-40`); one common convention is a track for each stage at a location set aside for the shop |
 | **Bad order** | A fault recorded against a thing. The record gives the reason and how bad it is: it runs but needs a tweak, or it is out of service until fixed (`INV-38`) | However the folder records it (`INV-40`); one common convention is a track named for the reason |
@@ -309,12 +310,12 @@ translation files.
 Rules for the help key's text about a control (in the tour and in "What's
 this?"):
 
-- **Say what it is, or what pressing it does.** A thing gets a definition,
-  as a glossary would: "Where the dispatcher sits." A control that acts on
-  the layout, a train, or a record starts with its verb: "Turns track power
-  on or off for the whole layout." The entry for a control that only opens
-  help, a mode, or a view never says it turns it on or off, opens it, or
-  shows it: "Help for one control."
+- **An entry either defines a thing or describes the effect of a control.** A
+  thing gets a definition, as a glossary would: "Where the dispatcher sits." A
+  control that acts on the layout, a train, or a record starts with its verb:
+  "Turns track power on or off for the whole layout." Some controls only open
+  help, a mode, or a view. For these, name what the person will see: "Help for
+  one control." Leave out verbs such as "opens", "shows", and "turns on".
 - **One plain sentence,** two at most, of no more than 25 words.
 - **Leave out steps, dashes, lists after a colon, and pointing at the screen.**
 - **Stop when it is said:** no tail that sells the feature ("so you can"),
@@ -381,8 +382,9 @@ The screen check holds every entry to these rules where it can (`help-text`).
   every on/off setting is one switch that works and reads the same way, from a
   locomotive's horn to a module in the office. The switch can wear variants
   where the setting calls for them, such as a pull cord in a steam cab or a
-  lever on a dispatcher's panel. Every variant shows its name and whether it is
-  on, and shows them in one style. Every searchable list is the same list
+  lever on a dispatcher's panel. On every variant, people can read
+  the setting's name and see whether it is on or off. The lettering
+  is the same on all variants. Every searchable list is the same list
   too: one piece that searches, narrows, and pages (or that scrolls and draws
   only the rows on screen, for a working list scoped to one area), which each
   screen fills with its own rows and dresses in its own look. A new control is

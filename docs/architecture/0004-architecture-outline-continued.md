@@ -80,18 +80,18 @@ which entry points will accept it.**
   plain http on the local network. Anything typed over plain http can be read
   by whoever is listening on that network. Signing in with a pairing code or an
   invite is safer where strangers share the network, as at a show.
-  The sign-in page says so when the connection is not encrypted.
+  The sign-in page warns people when the connection is not encrypted.
 - A session made over **plain http**, however it was made, is good at the
   plain-http entry point only.
 - A session made by a full sign-in at **either HTTPS entry point** is good at
   both. The web page on a phone, signed in on the local network, keeps working
   when the phone leaves. The page is still limited over the internet, where some
   things are never offered.
-- **An invite says where it may be used,** as a token does. Unless the person
-  who made it says otherwise, it works only at the entry point it was first
-  used at. A guest invited on the local network is then not also let in from
-  the internet. A guest's short code works on the local network only unless the
-  person who made it says otherwise (ACC-10).
+- **The person who makes an invite can choose the entry points where it works,**
+  as with a token. If the person leaves that open, the invite works only at
+  the entry point where it is first used. A guest invited on the local network
+  is then not also let in from the internet. A guest's short code works on the
+  local network only, unless the person who made it chooses otherwise (ACC-10).
 - A session made at **the same-computer entry point** is good there only.
 
 ### API tokens for programs
@@ -111,9 +111,9 @@ none of them can type a password. They use API tokens of the ordinary kind.
   a form that cannot be read back.
 - **Each token is a requester in its own right,** so the rules and the history
   can tell which program did what.
-- **A token says where it may be used.** The default is the local network
-  only. A token handed out over plain http can never be used over the
-  internet.
+- **A token works only at the entry points set for it.** The default is the
+  local network only. A token handed out over plain http can never be used over
+  the internet.
 - **A token may be allowed to make other tokens.** Once the install's
   owner has allowed it, an assistant can set up another connection by
   itself. It can join Dispatch-R to Home Assistant, for one, with nobody
@@ -148,7 +148,7 @@ WiThrottle and its kind have no sign-in to give. Club members must be able to
 use the throttle apps they know without one. These rules cover those apps:
 
 - a device on an open protocol is a requester with a *device role*: owner,
-  member, or guest, and an unknown device is a guest. A device role says
+  member, or guest, and an unknown device is a guest. A device role covers
   only what a throttle may do over that protocol. The role called owner is
   not the standing of the install's owner;
 - a device names itself, so its role is for convenience and cannot keep
@@ -203,8 +203,7 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   typed address reached it. Choosing by where the locomotive is standing
   is a refinement for when the track model exists.
 - **An accessory or a sensor is tied to a named system,** as in JMRI's tables.
-  Each computer's connection settings say which of its connections serves that
-  name.
+  Each computer's connection settings match the name to one of its connections.
 - The built-in simulated command station is a connection like any other, so
   everything can be built and tested with no layout.
 - A connection is a stand-alone protocol crate plus a thin transport (network,
@@ -284,17 +283,18 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   Dispatch-R makes an emergency stop of every train, because nobody may know
   where that train has come to rest (below). When it was a person's, only that
   person's trains are stopped by default. Someone in the room knows where their
-  train is and can say so. A setting makes that the full stop as well. A remote
-  operator is not in the room to say so, so for one the full stop is the
-  default. Remote here means a controller whose connection is arriving through
-  the internet entry point at the time, wherever its session was first made.
-  Someone out of sight but on the local network counts as in the room.
+  train is and can tell the others. A setting makes that the full stop as well.
+  Remote operators are not in the room to see where their train is, so the full
+  stop is the default for them. Remote here means a controller whose connection
+  is arriving through the internet entry point at the time, wherever its session
+  was first made. Someone out of sight but on the local network counts as in the
+  room.
 - **A connection that drops while Dispatch-R is driving trains through it
-  leaves them running where no throttle and no stop button can reach them.**
-  When any connection or helper machine, a command station's included, is
-  lost while Dispatch-R is driving any train, every screen says so at once.
-  The emergency stop is made at once through every connection still reached.
-  The lost one gets the stop the moment it is back, before it accepts
+  leaves them running where no throttle and no stop button can reach them.** If
+  Dispatch-R loses a command station, a helper machine, or any other connection
+  to the layout while it is driving a train, every screen shows at once what
+  was lost. The emergency stop is made at once through every connection still
+  reached. The lost one gets the stop the moment it is back, before it accepts
   anything else, as after a crash (0001, section 4; HW-17).
 - **A command that was waiting when a link came up is never acted on.** A
   broker can hold a message and hand it over the moment Dispatch-R connects.
@@ -383,8 +383,8 @@ layout's folder someone uses, works inside these:
   warrant is never held, and is refused (0001, section 5). A held request is
   kept in the extras where those can be written. Where they cannot, the only
   copy is the one the sender has, which is why a sender keeps a held request
-  until it is told it is saved. Which requests are held, and how a person
-  sees what is waiting, are for the storage record.
+  until it is told it is saved. The storage record will settle which requests
+  are held and how a person sees what is waiting.
 - **When a file changes outside Dispatch-R, what happens depends on what
   Dispatch-R was doing with it:**
   - A file Dispatch-R only reads is reloaded, and the file wins.
@@ -407,12 +407,12 @@ layout's folder someone uses, works inside these:
   record.
 - **JMRI lets a profile keep its user files or roster somewhere else,**
   and its user files in a different place on each computer. Dispatch-R reads
-  where they are from the profile and never assumes. What it does with a
-  layout whose parts lie outside its folder (whether it can be checked out,
-  and where its extras go) is for the storage record.
+  where they are from the profile and never assumes. The storage record will
+  settle what Dispatch-R does with a layout whose parts lie outside its folder.
+  It will cover checking out such a layout and finding a place for its extras.
 - **A save that fails is never hidden.** The layout goes read-only, the
-  person is told, and the change is listed as not saved. No screen says that
-  a layout change happened until the change is on disk.
+  person is told, and the change is listed as not saved. No screen shows a
+  layout change as done until the change is on disk.
 - The facts that only Dispatch-R keeps go in the extras subfolder, as plain
   files.
 - **A folder stays in the version of JMRI's file formats it was found in.**
@@ -486,12 +486,12 @@ layout's folder someone uses, works inside these:
   places are a shared-model module, and inventory is a feature module that lists
   it. The web page fetches its data the way the public interface later will.
   It accepts no requests at all, so it leaves out the permission check, the
-  extras, and IDs. The folder it reads is one that JMRI is still writing. It
-  must already treat a file caught mid-save as section 12 says: try again, keep
-  the last good copy, and never show an empty layout. Where it runs against a
-  folder someone uses, that folder is given to it read-only by whatever serves
-  the folder to the program (a read-only mount, file permissions, or the file
-  share), so "cannot change anything" does not rest on our code being right.
+  extras, and IDs. The folder it reads is one that JMRI is still writing.
+  Sometimes JMRI is still saving a file when the page reads it. The page must
+  then try again, keep the last good copy, and never show an empty layout
+  (section 12). The page must not be able to change a folder that someone uses.
+  Mount the folder read-only, or block writes with file permissions or in the
+  file share's settings. Then a bug in our code cannot change anyone's files.
   The screen runs without sign-in, on the plain-http entry point only. It
   already makes that entry point's three refusals: anything carrying a proxy's
   forwarding marks, anything from an address that is not local, and anything

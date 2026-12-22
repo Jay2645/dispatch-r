@@ -98,9 +98,9 @@ proposal already filled in, costs the person a minute.
   written on the nearest JMRI track above it, so the lists in JMRI still show
   it in the right box or on the right shelf. With no JMRI track above it, it
   has no location or track in JMRI.
-- **A move made in JMRI wins.** Where JMRI's location or track for an item
-  differs from what Dispatch-R last read or wrote for it, the item is where
-  JMRI says, and the change is shown to the person. Otherwise the place
+- **A move made in JMRI wins.** If JMRI's location or track for an item differs
+  from what Dispatch-R last read or wrote for it, Dispatch-R puts the item
+  where JMRI has it and shows the change to the person. Otherwise the place
   Dispatch-R has on record stands, including a place with no JMRI track and the
   place of an item on a shop track.
 - **An item that is part of a planned move in JMRI** (on a train, with a
@@ -222,7 +222,7 @@ proposal already filled in, costs the person a minute.
 - A load (INV-24) is an item with a record and, if wanted, a label code. Its
   place may be a car. The load then moves with that car, and moves to another
   car only when a person moves it.
-- JMRI's load field on a car says whether operations treats the car as empty
+- JMRI's load field on a car decides whether operations treats the car as empty
   or loaded. A person can change it from operations, and inventory never does.
 
 ## 8. Entries that change or disappear in JMRI
@@ -234,9 +234,10 @@ proposal already filled in, costs the person a minute.
   for a car (such as color, length, owner, date built, weight, comment, and
   where it stands). Only entries alike in all these are listed for the person to
   pair.
-- **Any other gone entry, where new entries appeared in the same load,** is
-  listed with them for the person to pair, as 0001 section 5 says (a
-  renumbering, a corrected road name).
+- **In any other case where an entry disappears as new entries appear,**
+  Dispatch-R lists the old and new entries together, and the person pairs them.
+  For example, someone may have changed the road number or corrected the road
+  name. See section 5 of 0001.
 - **Only a thing with nothing new to pair it with goes to the trash**
   (INV-48), with its history, extras, and last JMRI entries as read,
   so restoring it writes them back. For a locomotive, that is when both its
@@ -260,7 +261,7 @@ It shows:
 
 - JMRI's locations and the tracks in each, with their roles;
 - items keyed by JMRI's road and number;
-- label codes where the confirmed setting says they are;
+- label codes, once the person has confirmed where the folder keeps them;
 - the still-to-label list where codes are used;
 - each item's faults and stages from the shop tracks;
 - which locomotives are still unpaired;

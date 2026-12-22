@@ -28,8 +28,8 @@ each of these.
 
 - **A sentence is one message,** with named gaps (`{ $code }`) and the choices
   a language needs (plural forms, grammatical gender) written inside the
-  message by the translator, not in our code. English can say "1 item" and
-  "3 items". A language with four plural forms writes four.
+  message by the translator, not in our code. English needs two forms, "1 item"
+  and "3 items". A language with four plural forms writes four.
 - **Terms.** A message can refer to a term (`{ -box }`). Changing the term in
   one place changes every message that uses it. A region or a scale can then
   rename railroad things without rewriting every sentence (below). The sentences
@@ -133,7 +133,7 @@ crates/dispatchrr-web-shell/
 
 ### Language and region
 
-- **Language belongs to the person or the device,** as the outline says. The
+- **Language belongs to the person or the device** (0001). The
   lookup tries the person's language first and falls back to American English
   for any message not yet translated, so a half-finished translation still
   shows a complete screen. A message that refers to a term its language does
@@ -227,8 +227,8 @@ crates/dispatchrr-web-shell/
 
 ### Text that is not for a person
 
-- The `Display` and `Debug` text of a library type is for developers and logs,
-  and stays in English in the code, as `CONTRIBUTING.md` says.
+- The `Display` and `Debug` text of a library type is for developers and logs.
+  That text stays in English in the code. See `CONTRIBUTING.md`.
 - Names that Dispatch-R gives things outside itself (in Home Assistant, on
   printed paperwork) are words a person reads, so they come from the files too.
 
