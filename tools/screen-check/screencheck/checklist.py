@@ -60,7 +60,7 @@ CHECKS = {
     "text-spacing": "clipping or overlap when WCAG text spacing is applied",
     "focus-not-obscured": "a focused control hidden under a sticky bar or the pinned emergency stop",
     "affordance": "a control that looks like plain text, or has no pointer cursor (nothing flat is clickable)",
-    "visual-diff": "a view whose pixels changed against a saved baseline (--baseline, --compare); compared by odiff, which skips anti-aliased edges",
+    "visual-diff": "a view whose pixels changed against a saved baseline (--baseline, --compare), apart from anti-aliased edges",
     "aria-snapshot": "a view whose accessibility tree (roles, names, states, link targets) changed against a saved baseline (--baseline, --compare); Playwright's ARIA snapshot, matched strictly",
     "forced-colors": "a control with no boundary, or a state that looks the same, with forced colors on",
     "color-blind": "states that differ only by color and look alike under a color-vision simulation",
