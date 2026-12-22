@@ -6,8 +6,8 @@ on:
   pull_request:
   # The nightly run does only the slow jobs. It runs mutation testing, measures
   # coverage, looks for known security problems in dependencies, checks links to
-  # other sites, reads files saved by the newest JMRI, and compares the mirror
-  # with the main branch.
+  # other sites, reads files saved by the newest JMRI, compares the mirror with
+  # the main branch, and looks for text copied from JMRI.
   schedule:
     - cron: "17 3 * * *"
   # A manual run starts the checks a change gets and the nightly ones, except
@@ -340,6 +340,24 @@ jobs:
         run: sh scripts/save-sample-railroad.sh "$RUNNER_TEMP/JMRI"
       - name: Read the railroad
         run: cargo test -p model-railroad-records --locked
+
+  # JMRI's words may not be copied (CONTRIBUTING.md, "JMRI: match it, never copy
+  # it"). Every night, this job downloads the current JMRI and looks for its
+  # sentences in our files.
+  copied-text:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Clone JMRI
+        run: git clone --quiet --depth 1 https://github.com/JMRI/JMRI.git "$RUNNER_TEMP/JMRI"
+      - name: No passage copied from JMRI
+        run: python3 scripts/check-copied-text.py "$RUNNER_TEMP/JMRI"
 
   # Advisory only: aislop looks for signs of careless or generated code. Its
   # findings are judgment calls, so it writes to the job summary and never

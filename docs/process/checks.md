@@ -118,6 +118,9 @@ on its own from the repository root:
   file, or folder named after JMRI or
   [DecoderPro](https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml),
   apart from files in `docs/reference/` and layout folders that end in `.jmri`.
+  `python3 scripts/check-copied-text.py <clone of JMRI>` runs every night. The
+  script fails if one of our files has ten or more words in a row that are also in
+  JMRI's code, sample scripts, help pages, or screen text.
 - Crate settings: `sh scripts/check-crate-lints.sh` fails if a crate does not take
   each setting under `[workspace.package]` in `Cargo.toml` from there.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
@@ -182,6 +185,7 @@ on its own from the repository root:
   `python3 scripts/tests/test-check-personal-details.py`,
   `python3 scripts/tests/test-check-comment-density.py`
   (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
+  `python3 scripts/tests/test-check-copied-text.py`,
   `pre-commit run blank-lines-tests --all-files`,
   `pre-commit run ast-grep-tests --all-files`,
   `python3 scripts/tests/test-review-gate.py`,
