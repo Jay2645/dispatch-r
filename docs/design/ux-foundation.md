@@ -279,7 +279,7 @@ translation files.
 
 | Word | Means | In [JMRI](https://www.jmri.org/) |
 |---|---|---|
-| **Layout** | The model railroad as Dispatch-R knows it: one folder with its track and hardware | A profile |
+| **Layout** | The model railroad as Dispatch-R records it: one folder with its track and hardware | A profile |
 | **Railroad** | A railroad the layout models, with its own name, herald, and paperwork. A layout can model several. Region and era belong to each railroad (`UI-21`). | |
 | **Job** | One of the eight areas in section 1, each with its Friendly name there | |
 | **Look** | Realistic or Friendly | |
@@ -287,8 +287,8 @@ translation files.
 | **Box** (N scale: **Jewel case**) | The packaging one item or a set lives in, such as the box it came in, and may carry a label; the item's scale chooses the word | Not a separate thing: in the first supported numbering scheme the label code rides in the road number (`INV-8`) |
 | **Label** | The label on a box or a container, where one is used | |
 | **Label code** | The short code written on a label, such as `0042`, or a container's letters. Unique across the layout, and always typeable. Never called a box number, since the code belongs to the item, not its box. | In the first supported scheme, the part of the road number after the hyphen (`INV-8`) |
-| **Item number** | Tells apart items in one box that share a road number, as in `-2` | The last part of the road number |
-| **Copy number** | Tells apart copies that share a road name and number, as in `-1` and `-2` in `3150-1`, `3150-2` (`INV-14`) | The last part of the road number |
+| **Item number** | A number that separates items in one box that share a road number, as in `-2` | The last part of the road number |
+| **Copy number** | A number that separates copies that share a road name and number, as in `-1` and `-2` in `3150-1`, `3150-2` (`INV-14`) | The last part of the road number |
 | **Rolling stock** | Any locomotive, car, or other piece of equipment that runs on the rails. A record or list that may hold any of them says rolling stock, not car (`INV-59`). | Cars and engines are kept in separate rosters |
 | **Road name, road number** | What is painted on the model. Road numbers can repeat. | The same |
 | **Intake** | The shop stage for something received but not yet sorted out. It may have no place and no label code yet. | However the folder records it (`INV-40`); one common convention is a track for each stage at a location set aside for the shop |
@@ -320,10 +320,10 @@ this?"):
   who") or adds a second clause, and no short order at the end. A "so"
   joins two halves only in a warning: "Dispatch-R can't reach your command
   station, so nothing you do here will move a train until it's connected."
-- **Things don't talk.** A form, screen, board, or signal never says, shows,
-  tells, knows, wants, or decides. Write around it every time; the screen
-  check lets through a signal showing a quoted aspect only so that a
-  rulebook name is not flagged.
+- **Things don't talk.** A form, screen, board, or signal never takes a verb
+  such as `says`, `shows`, `tells`, `knows`, `wants`, or `decides`. Write around
+  it every time; the screen check lets through a signal showing a quoted aspect
+  only so that a rulebook name is not flagged.
 
 The screen check holds every entry to these rules where it can (`help-text`).
 
@@ -396,8 +396,8 @@ The screen check holds every entry to these rules where it can (`help-text`).
   something new, such as a wish-list item, is the exception: it offers
   every value.
 - **One search, everywhere.** Every list that can be searched uses the same
-  search, which knows aliases (a road's reporting mark and its names, and
-  the user's own) and tolerates small typing slips.
+  search, which accepts aliases (a road's reporting mark and its names, and the
+  user's own) and tolerates small typing slips.
 - **Say only what needs saying.** If removing a piece of text costs the
   person nothing they need to act, remove it. Show a control's value, not its
   fixed maximum or range (a speed of "34", not "34 of 126"); counts that

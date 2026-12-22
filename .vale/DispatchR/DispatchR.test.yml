@@ -138,6 +138,35 @@
   input: |
     // The decoder remembers the last speed it was sent.
   contains: DispatchR.Personified
+- name: a document that gives a mind to JMRI
+  format: md
+  input: |
+    The track stays in what [JMRI](https://www.jmri.org/) sees.
+  contains: DispatchR.Personified
+- name: crates that know nothing
+  format: md
+  input: |
+    Protocols are stand-alone crates that know nothing of trains.
+  contains: DispatchR.Personified
+- name: a program that does not notice
+  format: md
+  input: |
+    A script can die, and the adapter does not notice.
+  contains: DispatchR.Personified
+- name: a server that doesn't know
+  format: md
+  input: |
+    The server doesn't know the train.
+  contains: DispatchR.Personified
+- name: people who see and know
+  format: md
+  input: |
+    A guest with a throttle sees only the cab. Someone in the room knows where
+    the train is, and a person who turns on number help also sees the count. The
+    conductor sees the switch list, the engineer knows the signal, and the
+    yardmaster and the superintendent want a report. Superintendents that
+    know the layout can skip the tour.
+  want: ""
 - name: a pointer to a document written as code or a link
   format: rs
   input: |

@@ -90,8 +90,8 @@ impl DccAddress {
     }
 
     /// Picks short for 1–127 and long for larger numbers, the usual reading of
-    /// a bare number. Some command stations switch to long at 100, so a caller
-    /// that knows the kind uses [`DccAddress::short`] or [`DccAddress::long`].
+    /// a bare number. Some command stations switch to long at 100, so where the
+    /// kind is known, use [`DccAddress::short`] or [`DccAddress::long`].
     ///
     /// # Errors
     ///

@@ -1,8 +1,12 @@
-# "Each one stands for a folder JMRI knows."
+# "Each one stands for a folder JMRI knows" gives a program a mind. A person can
+# know, want, and see, so the second pattern passes a verb with a word for a
+# person just before it. Similar tools: Google.Anthropomorphism refuses
+# only "sees" and "tells", and refuses them of a person too.
 extends: existence
-message: "A program or a piece of code that knows, wants or thinks; say what it does instead."
+message: "'%s' gives a mind to a thing; say what the thing does."
 level: error
 ignorecase: true
 nonword: true
 tokens:
-  - '\b(?:JMRI|Dispatch-R|it|the (?:program|code|crate|server|client|check|tool|script|computer|decoder|command station))\s+(?:knows?|wants?|thinks?|believes?|understands?|cares?|remembers?)\b'
+  - '\b(?:JMRI|Dispatch-R|it|the (?:program|code|crate|server|client|check|tool|script|computer|decoder|command station))\s+(?:knows?|wants?|thinks?|believes?|understands?|cares?|remembers?|sees|hears|notices|tells)\b'
+  - '(?<!\b(?:agent|anybody|anyone|author|brakeman|child|children|conductor|contributor|crew|dispatcher|engineer|everybody|everyone|friend|guest|human|maintainer|member|modeler|nobody|operator|owner|people|person|programmer|railroader|reader|reviewer|she|he|someone|somebody|superintendent|trainmaster|user|visitor|who|whoever|yardmaster|you|they|we)s?\b[^.,;:?!]{0,35})\b(?:knows|wants|thinks|believes|understands|cares|remembers|sees|hears|notices|tells|(?:does\snot|doesn''t)\s(?:see|hear|notice|tell)|(?:does|does\snot|doesn''t|can|cannot|can''t|needs\sto)\s(?:know|want|think|believe|understand|care|remember)|(?:crates|modules|programs|screens|shells|tools|that|which)\s(?:know|want|think|believe|understand|care|remember|see|hear|tell))\b'
