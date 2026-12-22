@@ -97,8 +97,8 @@ all in review.
 - Fonts shipped with Dispatch-R may also be under the
   [SIL Open Font License](https://openfontlicense.org/) 1.1, used unmodified.
 - Tools used only while developing, never shipped or linked into
-  Dispatch-R (the screen check's Node packages, for example), may carry any
-  open-source license.
+  Dispatch-R (the screen check's [Node](https://nodejs.org/) packages, for example),
+  may carry any open-source license.
 - A new dependency needs a reason in the change's description, and a look
   at the crate itself: that it really exists under that exact name (not a
   look-alike), is maintained, and is widely used.
@@ -214,7 +214,8 @@ we write in JMRI's formats.
   names some later stage of a plan, but "Not done yet: reading the roster. The
   roster is needed before a locomotive can be picked from a list."
 - **Link other projects.** The first time a document names another project,
-  it links to that project's website or its GitHub repository, or both.
+  it links to that project's website or its [GitHub](https://github.com/) repository,
+  or both.
 - **No personal details.** No names of people and no e-mail or network
   addresses. No host names or file paths from someone's computer, and nothing
   about anyone's home, club, or collection. Use made-up examples.
@@ -276,7 +277,10 @@ we write in JMRI's formats.
    looks and in both light and dark (a browser's device toolbar is enough),
    with every menu, list, picker, and dialog on it opened and every hover and
    selected state tried, in each of the three major browser engines:
-   Chromium, Gecko (Firefox), and WebKit (Safari). Nothing may be cut off,
+   [Chromium](https://www.chromium.org/),
+   [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)
+   ([Firefox](https://www.firefox.com/)), and
+   [WebKit](https://webkit.org/) (Safari). Nothing may be cut off,
    scroll sideways, sit on top of something else, or be hard to read, at any
    of those sizes. `tools/screen-check` runs these checks, and more, on a page
    for you in Chromium; its README covers that and the other two engines.

@@ -44,7 +44,7 @@ a long time (a page with a dozen views: well over an hour); use `--quick` while 
 
 ## Running the tool
 
-Install once (Python 3.10 or newer, Node 22.22 or newer; reg-cli needs at least 22.12):
+Install once ([Python](https://www.python.org/) 3.10 or newer, [Node](https://nodejs.org/) 22.22 or newer; [reg-cli](https://github.com/reg-viz/reg-cli) needs at least 22.12):
 
 ```sh
 python -m venv .venv && . .venv/bin/activate
@@ -68,7 +68,7 @@ look for the once-per-page steps) across N browsers working at once; the
 default is half the CPUs. Problems from all of them are merged into one report
 and one summary. Before calling a page clean, run the full sweep as well as `--quick`.
 
-Each worker starts Playwright's own Chromium, the same browser the automatic checks install.
+Each worker starts [Playwright](https://playwright.dev/)'s own [Chromium](https://www.chromium.org/), the same browser the automatic checks install.
 Install it once with `python -m playwright install chromium`.
 
 A run prints one line per problem per place it happens, which can be thousands
@@ -80,7 +80,7 @@ a count per check at the top; `--from-output <files...> --summary <file>` builds
 the same summary from saved output (several files are merged, so runs split by
 theme can be read together).
 
-The source lint and Lighthouse do not depend on the theme, so they run only when
+The source lint and [Lighthouse](https://github.com/GoogleChrome/lighthouse) do not depend on the theme, so they run only when
 the light theme is asked for.
 
 A page given as a web address is refused unless `--simulated` is given too: the tool presses every control
@@ -99,7 +99,8 @@ like the real thing. Its `lang` is then the tool's, so `lang` is not checked.
 
 ### Trying a page in Firefox and Safari's engines
 
-The tool runs in Chromium only. For Gecko (Firefox) and WebKit (Safari), open
+The tool runs in Chromium only. For [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)
+([Firefox](https://www.firefox.com/)) and [WebKit](https://webkit.org/) (Safari), open
 the page yourself. Where no browser of an engine is installed,
 [Playwright](https://playwright.dev/)'s builds stand in, at any window size:
 
@@ -248,7 +249,7 @@ criterion the check covers.
 | `text-spacing` | clipping or overlap when WCAG text spacing is applied | 1.4.12 |
 | `focus-not-obscured` | a focused control hidden under a sticky bar or the pinned emergency stop | 2.4.11 |
 | `affordance` | a control that looks like plain text, or has no pointer cursor (nothing flat is clickable) | (project rule: nothing flat is clickable) |
-| `visual-diff` | a view whose pixels changed against a saved baseline (--baseline, --compare); compared by odiff, which skips anti-aliased edges | (project rule) |
+| `visual-diff` | a view whose pixels changed against a saved baseline (--baseline, --compare); compared by [odiff](https://github.com/dmtrKovalenko/odiff), which skips anti-aliased edges | (project rule) |
 | `aria-snapshot` | a view whose accessibility tree (roles, names, states, link targets) changed against a saved baseline (--baseline, --compare); Playwright's ARIA snapshot, matched strictly | 1.3.1, 4.1.2 (a change for a person to review) |
 | `forced-colors` | a control with no boundary, or a state that looks the same, with forced colors on | 1.4.1, 1.4.11 |
 | `color-blind` | states that differ only by color and look alike under a color-vision simulation | 1.4.1, 1.4.11 |
@@ -296,7 +297,7 @@ criterion the check covers.
 and the project asks 44px, so `touch-target` is the stricter. Content that scrolls under a bar in the middle of a page is normal, so `fixed-covers` judges the top and the bottom of the scroll only. `orientation`
 (1.3.4) is covered by the two phone-sideways sizes, on which every check runs.
 
-The page-side checks are in `js/`, in one file per kind of work. They follow the project's style by hand: a bad condition is an early exit, nesting stays shallow, and nothing is printed to the console. Prettier (pinned, in the automatic checks) keeps the formatting.
+The page-side checks are in `js/`, in one file per kind of work. They follow the project's style by hand: a bad condition is an early exit, nesting stays shallow, and nothing is printed to the console. [Prettier](https://prettier.io/) (pinned, in the automatic checks) keeps the formatting.
 
 To add a check, write a method in `js/` that returns `[name, text]`
 pairs and call it from `scan()` or `extra()` (or write a step in `screencheck/` and add it to `LOOK_STEPS` in `screencheck/jobs.py`), then
@@ -446,7 +447,7 @@ attribute or a storage key, so the real interface can follow them too.
 - **Mockups.** `data-mockup` once on a page that is a mockup, which allows the
   phrase "not in this mockup".
 - **Exemptions.** `data-check-skip` on a control the click check must not press;
-  `data-live` on what changes by itself (a clock); `data-jmri-ok` where JMRI
+  `data-live` on what changes by itself (a clock); `data-jmri-ok` where [JMRI](https://www.jmri.org/)
   may be named; `data-copy-ok` to skip the wording check on an element;
   `data-real-date` on a real (not model) date; `data-tap-ok`
   on a group of controls that may touch; `data-display` on a full-screen

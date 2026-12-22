@@ -64,8 +64,11 @@ when the direction changes, they change with it.
 5. **Any device, no install for guests.** A friend drives from their own phone
    by opening a web page or scanning a code. Throttle apps people already use
    keep working. Every screen is made for a phone as much as for a desktop
-   computer, and is tried on both, in each major browser engine: Chromium,
-   Gecko (Firefox), and WebKit (Safari), using only web features those
+   computer, and is tried on both, in each major browser engine:
+   [Chromium](https://www.chromium.org/),
+   [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)
+   ([Firefox](https://www.firefox.com/)), and
+   [WebKit](https://webkit.org/) (Safari), using only web features those
    browsers have all had for about two and a half years.
 6. **Works offline and owns its data.** At home or at a show, Dispatch-R needs
    no cloud account and no internet, and every online feature is an opt-in
