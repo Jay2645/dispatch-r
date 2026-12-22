@@ -146,7 +146,8 @@ def hits_in_file(name, matcher, repository):
     else:
         try:
             content = path.read_bytes()
-        except FileNotFoundError:
+        except (FileNotFoundError, IsADirectoryError):
+            # A submodule is a folder, but Git lists it like a file.
             return found
         except OSError as error:
             return [*found, f"{name}:0: could not be read: {error}"]

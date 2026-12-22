@@ -11,6 +11,7 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parent.parent / "check-copied-text.py"
 TEN = "every caboose on the hill needs a brake check today"
 JAVA = "java/src/jmri/Caboose.java"
+ENV = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
 
 
 def write(folder, files):
@@ -22,14 +23,13 @@ def write(folder, files):
 
 class CopiedText(unittest.TestCase):
     def check(self, ours, theirs):
-        env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
         with tempfile.TemporaryDirectory() as repo, tempfile.TemporaryDirectory() as clone:
             write(repo, ours)
             write(clone, theirs)
-            subprocess.run(["git", "init", "-q"], cwd=repo, env=env, check=True)
-            subprocess.run(["git", "add", "."], cwd=repo, env=env, check=True)
+            subprocess.run(["git", "init", "-q"], cwd=repo, env=ENV, check=True)
+            subprocess.run(["git", "add", "."], cwd=repo, env=ENV, check=True)
             command = [sys.executable, str(SCRIPT), clone]
-            result = subprocess.run(command, cwd=repo, env=env, capture_output=True, text=True, check=False)
+            result = subprocess.run(command, cwd=repo, env=ENV, capture_output=True, text=True, check=False)
         return result.returncode, result.stdout + result.stderr
 
     def assert_reported(self, ours, theirs, passage=TEN):
@@ -86,6 +86,20 @@ class CopiedText(unittest.TestCase):
     def test_a_web_address_is_not_a_passage(self):
         address = "https://example.com/" + TEN.replace(" ", "/")
         self.assert_passes({"a.md": address}, {JAVA: address})
+
+    def test_a_submodule_is_skipped(self):
+        commit = ["git", "-c", "user.name=a", "-c", "user.email=a@example.com", "commit", "-q", "--allow-empty"]
+        with tempfile.TemporaryDirectory() as repo, tempfile.TemporaryDirectory() as clone:
+            railroad = Path(repo, "railroad")
+            write(clone, {JAVA: TEN})
+            subprocess.run(["git", "init", "-q", str(railroad)], env=ENV, check=True)
+            subprocess.run([*commit, "-m", "Empty"], cwd=railroad, env=ENV, check=True)
+            subprocess.run(["git", "init", "-q"], cwd=repo, env=ENV, check=True)
+            subprocess.run(["git", "add", "railroad"], cwd=repo, env=ENV, check=True, capture_output=True)
+            write(railroad, {"notes.md": TEN})
+            command = [sys.executable, str(SCRIPT), clone]
+            result = subprocess.run(command, cwd=repo, env=ENV, capture_output=True, text=True, check=False)
+        self.assertEqual((result.returncode, result.stdout + result.stderr), (0, ""))
 
     def test_a_folder_without_jmri_is_an_error(self):
         status, output = self.check({"a.md": TEN}, {"README.md": TEN})

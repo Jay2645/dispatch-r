@@ -97,6 +97,15 @@ class PrivateTerms(unittest.TestCase):
         (self.repo / "gone.txt").unlink()
         self.assertEqual(self.run_check(), 0)
 
+    def test_a_submodule_is_skipped(self):
+        railroad = self.repo / "railroad"
+        commit = ["git", "-c", "user.name=a", "-c", "user.email=a@example.com", "commit", "-q", "--allow-empty"]
+        subprocess.run(["git", "init", "-q", str(railroad)], check=True, env=CLEAN_ENV)
+        subprocess.run([*commit, "-m", "Empty"], cwd=railroad, check=True, env=CLEAN_ENV)
+        subprocess.run(["git", "add", "railroad"], cwd=self.repo, check=True, env=CLEAN_ENV)
+        self.write("railroad/owner.txt", "Quillfeather\n")
+        self.assertEqual(self.run_check(), 0)
+
     def test_a_listed_word_in_a_file_name_is_reported(self):
         self.assert_reported("nothing\n", name="notes-quillfeather.txt")
 

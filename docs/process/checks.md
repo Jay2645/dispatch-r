@@ -245,6 +245,11 @@ on its own from the repository root:
   `cargo install gungraun-runner --locked --version <the version in Cargo.lock>`. If a
   change is worth the extra work, raise the limit in
   `crates/model-railroad-records/benches/mega.rs` in the same change.
+- `cargo test -p model-railroad-records --test other_layouts` reads railroads that
+  other modelers published. The test for a railroad you have not downloaded is
+  shown as ignored. See
+  [other-layouts/README.md](../../other-layouts/README.md) for how to download them.
+  The nightly run downloads them all, and fails if one is missing.
 - On a pull request: `git diff origin/main... > changes.diff` then
   `cargo mutants --in-diff changes.diff` mutates only the changed code.
 - Nightly only: `cargo mutants --workspace` (needs

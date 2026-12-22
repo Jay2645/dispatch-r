@@ -48,7 +48,9 @@ def runs(found):
 
 def our_files():
     listing = subprocess.run(["git", "ls-files", "-z", "--", ".", *SKIPPED], capture_output=True, text=True, check=True)
-    return {name: words(Path(name).read_text(errors="replace")) for name in listing.stdout.split("\0") if name}
+    # A submodule is a folder, but Git lists it like a file.
+    files = [name for name in listing.stdout.split("\0") if Path(name).is_file()]
+    return {name: words(Path(name).read_text(errors="replace")) for name in files}
 
 
 def jmri_file_for_each_shared_run(folder, our_runs):
