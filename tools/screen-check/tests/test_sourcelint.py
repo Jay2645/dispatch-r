@@ -29,6 +29,11 @@ class SourceChecks(unittest.TestCase):
     def test_clean_markup_has_none(self):
         self.assertEqual(lines("", "<p>Fine</p>", "html-validate"), [])
 
+    def test_a_table_needs_a_caption(self):
+        table = "<table>%s<tbody><tr><td>Boxcar</td></tr></tbody></table>"
+        self.assertIn("must have <caption>", "\n".join(lines("", table % "", "html-validate")))
+        self.assertEqual(lines("", table % "<caption>Cars in the yard</caption>", "html-validate"), [])
+
     def test_orphan_declarations_after_a_rule_are_a_css_syntax_error(self):
         css = ".a { color: var(--ink); }\n  background: red;\n}\n"
         found = lines(css, "<p>x</p>", "stylelint")

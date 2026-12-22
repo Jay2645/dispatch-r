@@ -4,8 +4,8 @@ A developer tool that opens a page in a real browser and checks that every
 screen holds up at phone, tablet, and desktop sizes, in both looks, and in
 light and dark. It also checks every screen against WCAG 2.2 level AA. It runs
 on design mockups kept beside the repository today and is meant to run on the
-real web interface later. The automatic checks run its own tests on every
-change; they will sweep screens once there are real ones in the repository.
+real web interface later. The automatic checks will run its own tests and sweep
+screens once there are real screens in the repository.
 
 ## Coverage
 
@@ -240,7 +240,7 @@ criterion the check covers.
 | `truncate` | text cut with an ellipsis where not allowed | 1.4.4, 1.4.10 |
 | `no-network` | a request to another host; every request and web socket to a server other than the tool's own is also stopped unless --simulated is given | (project rule) |
 | `layout-shift` | layout shifting after load | (project rule) |
-| `html-validate` | markup problems in the page source, found before the browser starts (shown as html-validate:<rule>): duplicate ids, misused ARIA, redundant roles, elements with a native equivalent, unlabeled form controls | 4.1.1, 4.1.2 (markup that assistive technology reads) |
+| `html-validate` | markup problems in the page source, found before the browser starts (shown as html-validate:<rule>): duplicate ids, misused ARIA, redundant roles, elements with a native equivalent, unlabeled form controls, tables with no caption | 1.3.1, 4.1.1, 4.1.2 (markup that assistive technology reads) |
 | `stylelint` | CSS problems in the page source (shown as stylelint:<rule>): raw colors and fonts where a token belongs, syntax errors, physical instead of logical properties, slow animation properties, outline removed, justified text, and motion without a reduced-motion query | (project rule) |
 | `equal-access` | IBM Equal Access rule failures at 412 and 1280 (ace.js, definite failures only; shown as equal-access:<rule>), a second opinion beside axe | many: the WCAG 2.2 A and AA success criteria the IBM rules map to |
 | `axe` | every rule of axe-core's WCAG 2.0, 2.1, and 2.2 A and AA sets (shown as axe:<rule>) | many: 1.1.1, 1.3.1, 1.4.3, 2.4.x, 2.5.8, 3.1.1, 4.1.2, and the rest of the axe-core WCAG 2.0, 2.1, and 2.2 A and AA rules |
