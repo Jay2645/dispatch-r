@@ -1,8 +1,8 @@
 #!/bin/sh
 # Checks that every "# noqa" in the project's Python, and every file-wide
-# "# ruff: noqa", says why the warning is switched off. The reason is three or
-# more words, either after the rule codes on the same line or in a comment on
-# the line just above:
+# "# ruff: noqa", has a reason beside it. The reason is three or more words,
+# either after the rule codes on the same line or in a comment on the line just
+# above:
 #
 #     # The argument list is fixed, never taken from a user.
 #     subprocess.run(["git", "status"])  # noqa: S603

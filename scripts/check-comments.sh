@@ -25,17 +25,17 @@
 # of their own); the emoji check also reads "//" comments in JavaScript and "#"
 # comments in Python, and skips what is inside a string on the same line. A
 # string that runs over several lines is not followed. The check cannot tell
-# whether a comment says anything useful, or whether it is still true. The
-# review before each commit judges that. Missing doc comments are caught
-# separately, by the compiler's `missing_docs` warning.
+# whether a comment is useful and still true. The review before each commit
+# judges that. Missing doc comments are caught separately, by the compiler's
+# `missing_docs` warning.
 #
-# Similar tools: clippy, ruff, and ESLint check code, not what a comment says,
-# and none of them has a rule for banners, running commentary, or change
-# stories. ruff's ERA001 and clippy find some commented-out code, but not in the
-# forms below. The "only repeats the name" check needs the code line below the
-# comment, which a prose linter such as Vale never reads. Clippy's
-# too_long_first_doc_paragraph measures only a doc comment's first paragraph, so
-# it would pass a short first sentence followed by a long second paragraph.
+# Clippy, ruff, and ESLint do a similar job for code. None of them has a rule
+# for banners, running commentary, or change stories. ruff's ERA001 and clippy
+# find some commented-out code, but not in the forms below. The "only repeats
+# the name" check needs the code line below the comment, which a prose linter
+# such as Vale never reads. Clippy's too_long_first_doc_paragraph measures only
+# a doc comment's first paragraph, so it would pass a short first sentence
+# followed by a long second paragraph.
 #
 # The patterns are narrow, so a hit is nearly always real. If one is not, reword
 # the comment. The emoji check needs GNU grep with -P. Run it from the

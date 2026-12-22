@@ -6,8 +6,8 @@ lengthened as translation lengthens it (short labels to three times, running tex
 TRANSLATION_GROWTH in js/rules.js). The library's "bidi" strategy writes each text right to left, with the
 page's `dir` set to `rtl` so the layout mirrors. The library has no short or tall shape, so those two are
 ours: short (each text is one to three CJK characters) and tall (stacked marks above and below the letters,
-as Thai has). Each shape reruns the layout checks at phone widths, and each finding says which shape found
-it.
+as Thai has). The layout checks run again at phone widths for each shape, and a finding names the shape
+that caused it.
 """
 
 import re
@@ -40,7 +40,7 @@ LOADER = f"import {{ pseudoLocalizeString }} from '{ROUTE}localize.js'; window._
 
 
 def pseudo_installed():
-    """True if the pinned pseudo-localization library is there; otherwise says how to get it."""
+    """Checks that the pinned pseudo-localization library is installed, and prints how to install it if it is missing."""
     if (LIBRARY / "localize.js").exists():
         return True
     complain("pseudo-localization is not installed: run `npm ci --prefix tools/screen-check/lint`")

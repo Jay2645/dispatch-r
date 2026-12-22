@@ -18,7 +18,7 @@ _RUN = """() => new ace.Checker().check(document, [%s]).then(report => report.re
 
 
 def ace_installed():
-    """True if the engine script is there; otherwise says how to get it."""
+    """Checks that the engine script is installed, and prints how to install it if it is missing."""
     if ACE_SCRIPT.exists():
         return True
     complain("IBM Equal Access is not installed: run `npm ci --prefix tools/screen-check/lint`")

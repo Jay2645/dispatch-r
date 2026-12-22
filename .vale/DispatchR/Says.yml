@@ -1,0 +1,9 @@
+# "The number is whatever the file says." Only a person can say something. For a
+# file, write what is in it: "The number is the one in the file."
+extends: existence
+message: "'%s' makes a thing talk; write what the thing holds, gives, or prints."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '(?<!\b(?:agent|anybody|anyone|author|brakeman|child|children|conductor|contributor|crew|dispatcher|engineer|everybody|everyone|friend|guest|human|maintainer|member|modeler|nobody|operator|owner|people|person|programmer|railroader|reader|reviewer|she|he|someone|somebody|superintendent|trainmaster|user|visitor|who|whoever|yardmaster|you|they|we)s?\s(?:(?:who|also|always|never|once|only|then|themselves)\s)?)\b(?:says|(?:does\snot|doesn''t|did\snot|do\snot|cannot|can|may|must|should|will|would)\ssay|(?:that|which|checks|comments|crates|documents|files|messages|modules|names|pages|programs|records|requirements|rules|screens|settings|tests|tools)\ssay|(?:crate|document|file|message|module|page|program|record|requirement|rule|screen|test|tool)s?\ssaid)\b'

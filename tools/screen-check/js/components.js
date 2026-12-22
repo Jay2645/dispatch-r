@@ -102,9 +102,9 @@
     return e.closest('[data-component]') || e.parentElement || e;
   },
 
-  // [same-job-same-component]: on/off controls share one data-component, whatever their style (a
-  // data-variant says the style differs on purpose), and behave alike: role=switch, a visible name and
-  // visible ON/OFF text. (That the state flips on activation is tried in the click pass.)
+  // [same-job-same-component]: all on/off controls use the same data-component. A control that looks different on
+  // purpose has a data-variant. Every control needs role=switch, a visible name, and visible text for its
+  // state, such as ON or OFF. The click pass clicks each control and checks that the state changes.
   sameJobProblems() {
     const out = [],
       toggles = this.onOffControls(),

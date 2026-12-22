@@ -43,7 +43,7 @@ TIMEOUT_SECONDS = 900
 
 
 def alfa_installed():
-    """True if node and the pinned Alfa packages are there; otherwise says how to get them."""
+    """Checks that node and the pinned Alfa packages are installed, and prints the install command if anything is missing."""
     if shutil.which("node") and (LINT / "node_modules" / "@siteimprove" / "alfa-rules").exists():
         return True
     complain("alfa is not installed: needs node and `npm ci --prefix tools/screen-check/lint`")

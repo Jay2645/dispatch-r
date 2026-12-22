@@ -4,7 +4,7 @@ normal text size, at 130% (a phone's larger text setting), and at 200% (the larg
 A desktop browser draws system-ui with another font, and a phone owner may have made the text bigger, so
 a word that fits here can split on a phone.
 The font file is downloaded once into the user's cache (never into the repository) and checked
-against a known hash. If it cannot be had, the run says so as a tool error and goes on without this check.
+against a known hash. If the download fails or the hash does not match, the run reports a tool error and skips this check.
 """
 
 import base64
@@ -81,7 +81,6 @@ def count_cause(causes, here, check, msg):
 
 
 def more_places(count):
-    """The words that say a problem was seen in `count` places, or nothing for one."""
     return f" and {count - 1} more places" if count > 1 else ""
 
 

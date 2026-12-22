@@ -28,9 +28,9 @@ every view at 320, 390, and 1280 pixels (these widths are its own, whatever
 `--widths` or `--quick` say), in light, in each look. The layout checks,
 `truncate`, `part-over-text`, and `decoration-over-text` run with nothing set and again with each
 combination, and only a problem that is new under a combination is reported, as `reading-settings`,
-with the check in brackets before its text. The same problem on several views, opened states, or
-combinations is one line, which names the first place (and the first combination, such as
-`settings:dr-text=150,dr-font=dyslexic`) and says how many more places had it. Each view's first six
+with the check in brackets before its text. A problem on several views, opened states, or
+combinations is reported on one line. The line gives the first place, the first combination (such as
+`settings:dr-text=150,dr-font=dyslexic`), and a count of the other places. Each view's first six
 openers (menus, pickers, and controls that open something, each clicked on a freshly loaded view) are
 compared only at the largest combination, the last value of each key, to keep the run short; an
 opened state shows only what its view does not already have, and a view with more openers gets a
@@ -128,7 +128,7 @@ ARIA, redundant roles, elements with a native equivalent) and
 accessibility (outline removal, justified text, and motion without a
 reduced-motion query). They are pinned in `lint/package.json`; install once with
 `npm ci --prefix tools/screen-check/lint` (needs Node 22.22 or newer). Without
-them the run stops and says how to install them, like every other outside tool. Findings print as `html-validate:<rule>` and `stylelint:<rule>`, on the view
+them the run stops and prints how to install them, as it does for every other outside tool. Findings print as `html-validate:<rule>` and `stylelint:<rule>`, on the view
 `#source`, with the line number; `--checks html-validate,stylelint` runs only these and takes seconds. A CSS syntax error
 stops stylelint at that file (the browser also ignores the broken rule). They
 judge the source; the rendered checks judge what is drawn, so both are kept.
@@ -291,7 +291,7 @@ criterion the check covers.
 | `phone-font` | layout problems (cut off, overlapping, past the edge, broken words) that appear on a 360 or 412 phone once system fonts are replaced by Roboto, at 100%, 130%, and 200% text; the font (SIL Open Font License) is downloaded once into the user's cache, checked by hash, and never stored in the repository | 1.4.4, 1.4.10 |
 | `cut-short` | part of a page left unchecked because a limit was reached: the click pass on a view ran out of time, the page has more views than the tool visits, or it has none of the reading settings the reading sweep needs | (the tool, not the page) |
 | `tool-error` | part of the work the tool could not finish (the browser closed or timed out, twice); the failed item is tried again once with a fresh browser, and each worker's browser is replaced after 25 items | (the tool, not the page) |
-| `words` | wording the glossary or words.json says is never used | (project rule: the glossary) |
+| `words` | wording that the glossary or words.json rules out | (project rule: the glossary) |
 | `help-text` | a control's help entry (`data-help`) that points at the screen, switches, opens, or shows help, a tour, a view, a look, the settings, or the rule book instead of saying what it is, walks through steps, lists items after a colon, sells the feature, describes the reader, trails off into a second clause, makes an object talk, ends on a short command, uses a dash, or runs past two sentences or 25 words; nothing excuses one (rules in `screencheck/help_text.py`) | (UX foundation: help text) |
 | `duplicate-action` | two controls in one view with the same name or the same target | (project rule) |
 | `content-first` | on a phone the content starts below the top third, or the view tabs wrap onto two rows | (project rule) |
@@ -303,7 +303,7 @@ criterion the check covers.
 | `text-outside-box` | text sticking out of its control, card, or tile | 1.4.4, 1.4.10 |
 | `part-over-text` | a painted part (a toggle, a bar, a picture) lying over text in the same control | 1.4.3 |
 | `field-hint` | an empty field with no hint, a search field whose hint does not end in an ellipsis, or a hint wider than its field | 3.3.2 |
-| `long-language` | layout problems that appear with other shapes of text, before translation files exist: **long** (the pseudo-localization library's accented text, grown as translation grows it: labels up to 10 characters to three times, running text by a third), **right to left** (its bidi text, with the page set to `dir=rtl`), **short** (each text one to three CJK characters, where controls must still meet the minimum size and CJK must not draw as boxes), and **tall** (stacked marks above and below, as in Thai: letters whose ink is clipped by their box or line height are reported as `ink-clipped`); runs at 360 and 412, and each finding says which shape found it | 1.4.4, 1.4.10 (the translation rules) |
+| `long-language` | layout problems that appear with other shapes of text, before translation files exist: **long** (the pseudo-localization library's accented text, grown as translation grows it: labels up to 10 characters to three times, running text by a third), **right to left** (its bidi text, with the page set to `dir=rtl`), **short** (each text one to three CJK characters, where controls must still meet the minimum size and CJK must not draw as boxes), and **tall** (stacked marks above and below, as in Thai: letters whose ink is clipped by their box or line height are reported as `ink-clipped`); runs at 360 and 412, and each finding names the text shape that caused it | 1.4.4, 1.4.10 (the translation rules) |
 | `console` | console errors and uncaught exceptions | (project rule) |
 | `lighthouse` | Google Lighthouse's mobile audits on each page's start view, on an emulated phone (shown as lighthouse:<audit>): no phone viewport, script that forces layout, animations that are not composited, an oversized document, pictures that are blurry, squashed, or unsized, fields that refuse paste, deprecated features | 1.4.4, 1.4.10 (viewport), 2.2.2 (project rule: speed) |
 | `alfa` | Siteimprove Alfa's ACT rules at 412 and 1280 on every view (shown as alfa:<rule>): a control with no focus indicator in any style (SIA-R65), a target under 44px (R111) or under 24px and crowded (R113), text spacing locked with !important in a style attribute (R91 to R93) | 2.4.7, 2.5.5, 2.5.8, 1.4.12 |
@@ -325,7 +325,7 @@ These WCAG criteria need a person to look: captions and descriptions for any
 audio or video (1.2.x), whether alt text and names are meaningful (1.1.1,
 2.4.6), whether the reading order of a drawing such as a track diagram makes
 sense (1.3.2), non-text contrast of drawn parts (1.4.11), whether instructions
-rely on shape or position (1.3.3), whether error messages say how to fix the
+rely on shape or position (1.3.3), whether error messages explain how to fix the
 problem (3.3.1, 3.3.3), whether help and navigation are consistent between
 views (3.2.3, 3.2.6), whether a gesture has a simple alternative (2.5.1, 2.5.7),
 whether a pointer action can be cancelled (2.5.2), whether anything

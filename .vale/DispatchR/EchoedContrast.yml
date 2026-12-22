@@ -1,6 +1,6 @@
 # "JMRI keeps one type per model, not per locomotive."
 extends: existence
-message: "'%s' says a thing twice, once by what it is not; state the fact once."
+message: "The reader does not need the contrast in '%s'. Give the fact, and end the sentence there."
 level: error
 ignorecase: true
 scope: sentence

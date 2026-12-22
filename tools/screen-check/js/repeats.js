@@ -95,7 +95,7 @@
     return out;
   },
 
-  // [status-words]: a status must say something in words.
+  // [status-words]: a status must have words.
   statusWordProblems() {
     return this.showing('[data-status]')
       .filter((e) => !/[\p{L}\p{N}]/u.test(this.visibleWords(e)))

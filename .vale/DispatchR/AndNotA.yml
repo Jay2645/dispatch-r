@@ -1,7 +1,7 @@
 # "Its role is a convenience and not a lock." ai-tells.ContrastiveFormulas
 # refuses the same shape with a comma and "not".
 extends: existence
-message: "'%s' says what a thing is by what it is not; state the fact instead."
+message: "'%s' describes a thing by what it is not; state the fact instead."
 level: error
 ignorecase: true
 scope: sentence

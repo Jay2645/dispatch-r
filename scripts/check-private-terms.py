@@ -4,8 +4,8 @@
 The owner keeps a list of personal details (names, places, host names, addresses) that must
 never be committed, in docs/process/private-terms.local.md or the file named by
 DISPATCH_R_PRIVATE_TERMS. The list itself is never committed. Its terms come one per line
-below a line holding only `---`. With no list on this computer there is nothing to search,
-and the check says so and passes. Run it from the repository root:
+below a line holding only `---`. With no list on this computer there is nothing to search for,
+so the check prints a note and passes. Run it from the repository root:
 
     python3 scripts/check-private-terms.py
     python3 scripts/check-private-terms.py --message .git/COMMIT_EDITMSG

@@ -87,7 +87,7 @@ def git_hooks_folder():
 
 
 def parse_error(parser, arguments):
-    """What argparse says is wrong with the arguments, or None if they parse."""
+    """The error argparse prints for the arguments, or None if they parse."""
     errors = io.StringIO()
     try:
         with contextlib.redirect_stderr(errors):

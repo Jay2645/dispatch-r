@@ -2,8 +2,8 @@
 # Downloads a release archive (.tar.gz), refuses it unless its SHA-256 is the
 # one given, and unpacks one program from it into a folder. The automatic
 # checks use it for tools that taiki-e/install-action does not carry. With
-# --dry-run it downloads and checks the archive and says where it would write
-# the program, but writes nothing. Usage:
+# --dry-run it downloads and checks the archive and prints where the program
+# would go, but writes nothing. Usage:
 #
 #     sh scripts/fetch-tool.sh [--dry-run] <folder> <archive URL> <sha256> <program's path in the archive>
 #

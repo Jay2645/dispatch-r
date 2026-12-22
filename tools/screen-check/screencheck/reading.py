@@ -64,7 +64,7 @@ def without_defaults(combinations, stored):
 
 
 def note_for(combination):
-    """What a problem line says about the settings it was found with."""
+    """Lists the reading settings that caused a problem. The report prints this list on the problem's line."""
     return "settings:" + ",".join(f"{key}={value}" for key, value in combination.items())
 
 
@@ -129,8 +129,9 @@ def causes_of(problems):
 def new_in_states(defaults, changed):
     """{state: [(check, text)]}: what a view or opened state has under settings that it did not have at the defaults.
 
-    An opened state is compared with the same state at the defaults, or with its own view there if the defaults
-    do not have it, and what its own view has under these settings is taken away, so it never repeats its view's line.
+    An opened state is compared with the same state at the defaults. Some states open only under the
+    changed settings. Each of those is compared with its view at the default settings. Sometimes a view and its
+    opened state have the same problem under the changed settings. The report then lists the problem once, for the view.
     """
     found = {}
     for state, problems in changed.items():

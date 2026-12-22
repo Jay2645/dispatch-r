@@ -2,7 +2,7 @@
 
 Both run from the packages pinned in lint/package.json (`npm ci --prefix tools/screen-check/lint`). A page
 given as a web address has no source file here, so it is skipped. Without the packages the run stops and
-says how to install them, as it does for the other outside tools.
+prints how to install them, as it does for the other outside tools.
 """
 
 import json
@@ -23,7 +23,7 @@ STYLELINT_EXIT = (0, 2)  # 2: problems found
 
 
 def sourcelint_installed():
-    """True if node and both pinned linters are there; otherwise says how to get them."""
+    """Checks that node and both pinned linters are installed, and prints the install command if anything is missing."""
     if shutil.which("node") and (BIN / "stylelint").exists() and (BIN / "html-validate").exists():
         return True
     complain("html-validate and stylelint are not installed: needs node and `npm ci --prefix tools/screen-check/lint`")

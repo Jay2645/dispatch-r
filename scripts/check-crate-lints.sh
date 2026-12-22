@@ -11,7 +11,7 @@
 #
 #     sh scripts/check-crate-lints.sh
 #
-# It says what is wrong, and exits with status 1 if anything is.
+# The script prints what is wrong, and exits with status 1 if anything is.
 
 set -u
 

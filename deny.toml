@@ -1,7 +1,8 @@
-# What a dependency may be: which licenses it may carry (the rule is in
-# CONTRIBUTING.md, under "Licenses"), whether it has a known security problem,
-# whether we depend on two versions of it, and where it comes from. cargo-deny
-# checks these things with two commands:
+# The rules for our dependencies. Every crate we depend on needs an allowed
+# license and a source we trust. cargo-deny refuses a crate with a known security
+# problem, and warns when we depend on two versions of one crate. The license
+# rule is under "Licenses" in CONTRIBUTING.md. To check our dependencies
+# against these rules, run these commands:
 #
 #     cargo deny check bans sources licenses
 #     cargo deny check advisories    (security advisories, also run nightly)

@@ -1,10 +1,10 @@
 """The work, cut into items that run in one process or in several.
 
-An item is a tuple whose first part says what it is: (kind, page index, payload): ("looks", index, None), ("sweep",
-index, (place, full)), ("steps", index, (look, views, size, step)), or ("reading", index, (look, views, size)). Each
-worker process has its own browser and page server, and runs one item at a
-time with a fresh Run, so items cannot disturb each other. The result of an
-item is a plain dictionary that the main process merges into its own Run.
+An item is a tuple of (kind, page index, payload). The tuple is one of ("looks", index, None), ("sweep", index,
+(place, full)), ("steps", index, (look, views, size, step)), ("reading", index, (look, views, size)), and
+("speed", index, (look, views)). Each worker process has its own browser and page server, and runs one item at a
+time with a fresh Run, so items cannot disturb each other. The result of an item is a plain dictionary that the
+main process merges into its own Run.
 """
 
 import atexit

@@ -62,7 +62,8 @@
     return on ? this.text(on, 40) : null;
   },
 
-  // [filter-default]: a filter starts at "All" (or empty) unless data-default-reason says why not.
+  // [filter-default]: a filter starts at "All" (or empty). If it starts at another choice,
+  // data-default-reason explains that choice.
   filterDefaultProblems() {
     const out = [];
     for (const e of this.showing('[data-filter]')) {
@@ -221,8 +222,8 @@
     return [r.left + r.width / 2, r.top + r.height / 2];
   },
 
-  // Whether the results are empty now: true or false, or null if the page does not say
-  // (it marks a count with data-result-count, or the list of results with data-results).
+  // A page marks its result count with data-result-count, or its list of results with data-results.
+  // This returns true if there are no results, false if there are some, and null if the page has neither mark.
   resultsEmpty() {
     const count = this.showing('[data-result-count]')[0];
     if (count) return parseInt(count.textContent.replace(/[^0-9]/g, '') || '0', 10) === 0;

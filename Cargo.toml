@@ -17,7 +17,8 @@ categories = ["science::robotics", "games"]
 # dependency needs unsafe internally that is fine; our crates may not, apart
 # from the two exceptions named under "Safe Rust" in CONTRIBUTING.md.
 unsafe_code = "forbid"
-# Every public item says what it is for. See "Comments" in CODE_QUALITY.md.
+# Every public item has a comment on what it is for. See "Comments" in
+# CODE_QUALITY.md.
 missing_docs = "warn"
 missing_debug_implementations = "warn"
 rust_2018_idioms = { level = "warn", priority = -1 }
@@ -41,7 +42,8 @@ indexing_slicing = "warn"
 cognitive_complexity = "warn"
 # Deeply nested blocks hide the main path; use early returns.
 excessive_nesting = "warn"
-# A one-letter name says nothing. clippy.toml lists the few that are allowed.
+# A one-letter name leaves the reader guessing. clippy.toml lists the few that
+# are allowed.
 min_ident_chars = "warn"
 # A failure goes back to the caller with its cause, and is never dropped.
 let_underscore_must_use = "warn"
@@ -52,7 +54,8 @@ unused_result_ok = "warn"
 dbg_macro = "warn"
 print_stdout = "warn"
 print_stderr = "warn"
-# A switched-off lint says why: `#[expect(lint, reason = "...")]`, never a
-# bare `#[allow]`. An expect also warns once the lint no longer fires.
+# To switch off a lint, write `#[expect(lint, reason = "...")]`, because a bare
+# `#[allow]` gives no reason. An expect also warns once the lint no longer
+# fires.
 allow_attributes = "warn"
 allow_attributes_without_reason = "warn"
