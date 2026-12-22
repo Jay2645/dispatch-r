@@ -4,3 +4,7 @@
 *.png binary
 *.ico binary
 *.icns binary
+
+# Tells GitHub to fold these files in a pull request. JMRI generated them, and
+# they are too long to read there.
+crates/model-railroad-records/tests/layouts/mega.jmri/**/*.xml linguist-generated
