@@ -16,8 +16,8 @@
 set -u
 
 # Crates allowed to keep lint settings of their own, one path per line. The
-# only crates that may ever be listed are the two the no-unsafe rule makes
-# room for: the one that loads plugins and the one that runs user scripts.
+# no-unsafe rule makes room for the crate that loads plugins and the crate that
+# runs user scripts, so only those may ever be listed.
 exempt=''
 
 status=0

@@ -1,8 +1,8 @@
-# Dependabot proposes updates for the actions in the workflows, the Rust
-# crates (Cargo.lock), the hook revisions in .pre-commit-config.yaml, the
-# Python requirements files in tools/ and the screen check's Node packages.
-# A release is only proposed once it is a week old, so a version that is
-# pulled soon after publishing is never picked up.
+# Dependabot proposes updates for the actions in the workflows, the Rust crates
+# (Cargo.lock), the hook revisions in .pre-commit-config.yaml, the Python
+# requirements files in tools/, and the screen check's Node packages. A release
+# is proposed only once it is a week old, so a version that is withdrawn in its
+# first week is never picked up.
 #
 # The Node packages include the checks' own tools (prettier, jscpd,
 # licensee, ESLint), pinned in tools/screen-check/lint/package.json.

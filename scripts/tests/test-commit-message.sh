@@ -22,7 +22,7 @@ git init -q .
 cp "$config" .
 git add .pre-commit-config.yaml
 
-# expect STATUS HOOK MESSAGE: runs one hook on a commit message.
+# `expect STATUS HOOK MESSAGE` runs one hook on a commit message.
 expect() {
     printf '%b' "$3" >message
     said=$(pre-commit run "$2" --hook-stage commit-msg --commit-msg-filename message 2>&1)

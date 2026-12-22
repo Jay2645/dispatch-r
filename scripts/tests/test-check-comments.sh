@@ -1,8 +1,8 @@
 #!/bin/sh
-# Tests the emoji check in scripts/check-comments.sh on a throwaway
-# repository: a decorative symbol in a comment is reported, in Python, Rust,
-# and JavaScript (.js and .mjs), and one inside a string is not, even when the
-# string holds "#" or "//". Given file names, it reads only those. Without a
+# Tests the emoji check in scripts/check-comments.sh on a throwaway repository:
+# a decorative symbol in a comment is reported, in Python, Rust, and JavaScript
+# (.js and .mjs), and one inside a string is not, even when the string holds "#"
+# or "//". When the script gets file names, it reads only those files. Without a
 # grep that takes -P it must fail and say so, not pass in silence. Run it from
 # the repository root:
 #

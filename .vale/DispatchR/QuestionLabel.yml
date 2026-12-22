@@ -1,7 +1,7 @@
 # "What kind of work it is: code" is "Kind of work: code", and "Why our own:
 # rustfmt skips it" is "Similar tools: rustfmt skips it".
 extends: existence
-message: "'%s': label the thing with a plain name, not a question about 'it'."
+message: "'%s': this label is a question about 'it'. Use a plain name for the thing."
 level: error
 nonword: true
 ignorecase: true

@@ -1,23 +1,22 @@
 #!/bin/sh
 # Checks the comments in Rust, Python, and JavaScript source against the parts
 # of the comment policy that a program can judge. The policy is in
-# CODE_QUALITY.md, under "Comments". This looks for:
+# CODE_QUALITY.md, under "Comments". The script refuses:
 #
 #   - banners and dividers;
 #   - a running commentary of steps ("Step 1:", "Now we ...");
-#   - a comment about how the code changed ("previously this", "we now",
-#     "after review");
+#   - a comment about how the code changed (`previously this`, `we now`,
+#     `after review`);
 #   - "id" as a word in a comment, where prose uses ID and the name in the code
 #     goes in backticks;
 #   - a one-line doc comment that only repeats the name of the item below
 #     it ("/// The name." over `pub name: String`);
 #   - code that has been commented out;
-#   - a to-do with nothing after it, whether or not it carries a name in
-#     brackets;
-#   - an ordinary comment that runs on for more than MAX_LINES lines;
-#   - a doc comment that runs on for more than MAX_DOC_LINES lines of text
-#     outside its "# Errors", "# Panics", and "# Safety" sections (blank
-#     lines and example code are not counted);
+#   - a to-do with nothing after it, even one with a name in brackets;
+#   - an ordinary comment with more lines than MAX_LINES;
+#   - a doc comment with more lines of text than MAX_DOC_LINES. The "# Errors",
+#     "# Panics", and "# Safety" sections, blank lines, and example code are not
+#     counted;
 #   - an emoji or decorative symbol (box drawing, arrows, sparkles) in a
 #     comment in a Rust, Python, or JavaScript file.
 #
@@ -88,7 +87,7 @@ rust_char="'(?:[^'\\\\]|\\\\.)'"
 # shellcheck disable=SC2016 # the backticks are JavaScript's, not the shell's
 template='`(?:[^`\\]|\\.)*`'
 # From the start of the line, code and whole strings, then the comment marker
-# and a symbol after it. A lone "'" in Rust is a lifetime.
+# and a symbol after it. In Rust, a "'" with no partner starts a lifetime.
 python_comment="^(?:[^\"'#]|$double|$single)*+#.*$symbol"
 rust_comment="^(?:[^\"'/]|/(?!/)|$double|$rust_char|')*+//.*$symbol"
 js_comment="^(?:[^\"'\`/]|/(?!/)|$double|$single|$template)*+//.*$symbol"

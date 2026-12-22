@@ -3,16 +3,17 @@
 # also touches code that is not a test. A test that quietly gets weaker next to
 # a code change is what a reviewer most needs to see. Every changed Rust,
 # Python, JavaScript, and shell file is read, even one that is not a test file,
-# because Rust keeps unit tests in the same file as the code. This only prints a
-# note (Markdown, for a job summary); it fails only when it cannot work out the
-# change, so a missing base is never mistaken for "nothing to note". Usage:
+# because Rust keeps unit tests in the same file as the code. The script only
+# prints a note (Markdown, for a job summary). It fails only when it cannot work
+# out the change, so a missing base is never mistaken for "nothing to note".
+# Usage:
 #
 #     sh scripts/changed-assertions.sh origin/main
 #
 # Similar tools: cargo-mutants judges whether tests got weaker, on every pull
-# request. That takes minutes and answers "is a mutation caught?", not "which
-# assertions did this change touch?". This lists the assertion lines a diff
-# removed so that a reviewer reads them, and makes no judgment.
+# request. cargo-mutants takes minutes, and it does not list the assertions that
+# a change touched. This script lists the assertion lines that a diff removed,
+# for a reviewer to judge.
 
 set -u
 

@@ -1,10 +1,10 @@
 #!/bin/sh
-# Tests scripts/check-suppressions.sh on a throwaway repository. Exactly the
-# "# noqa" comments, and file-wide "# ruff: noqa" ones, with no reason must be
-# reported: a reason is three or more words after the codes, or a comment of
-# three or more words on the line just above. Other suppressions are left to
-# the linters that own them. Given file names, it reads only those. Run it
-# from the repository root:
+# Tests scripts/check-suppressions.sh on a throwaway repository. The script must
+# report every "# noqa" that gives no reason, whether it covers one line or a
+# whole file. It must report nothing else. A reason is three or more words,
+# either after the codes or in a comment on the line just above. Other
+# suppressions are left to the linters that own them. When the script gets file
+# names, it reads only those files. Run it from the repository root:
 #
 #     sh scripts/tests/test-check-suppressions.sh
 

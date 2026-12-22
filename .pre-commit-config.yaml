@@ -1,11 +1,10 @@
 # The fast checks, run by the pre-commit framework (https://pre-commit.com) on
-# what is staged. Run them all by hand with:
+# what is staged. To run them all by hand:
 #
 #     pre-commit run --all-files
 #
-# and have git run them before every commit and push, check each commit
-# message, and clean up old backups after every commit, with
-# (default_install_hook_types below names all four):
+# To have git run them before every commit and push, check each commit message,
+# and clean up old backups after every commit:
 #
 #     pre-commit install
 #
@@ -27,8 +26,8 @@ repos:
         # --enforce-all checks every file it is given, not only newly added
         # ones, so `pre-commit run --all-files` checks the whole tree.
         args: [--maxkb=100, --enforce-all]
-        # Two files are allowed over 100 KB. npm writes the lockfile. JMRI saved
-        # the locations of TechLine, a layout kept for tests.
+        # The lockfile and the test layout may be over 100 KB. npm writes the
+        # lockfile, and JMRI saved the layout.
         exclude: ^(tools/screen-check/lint/package-lock\.json|crates/model-railroad-records/tests/layouts/techline\.jmri/operations/OperationsLocationRoster\.xml)$
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
@@ -78,8 +77,9 @@ repos:
     rev: ac9205aa5fb2a3f132f5f4eeccb0085667fb9f61 # frozen: varcon-core-v5.0.8
     hooks:
       - id: typos
-        # The whole tree, as `typos` reads it when run on its own, and report
-        # only; the hook's own default would rewrite the files it is given.
+        # This spelling check normally corrects the files that changed. With the
+        # settings here, it checks every file in the repository and only reports
+        # what it finds.
         args: []
         pass_filenames: false
         always_run: true
@@ -109,9 +109,10 @@ repos:
         pass_filenames: false
         always_run: true
 
-      # JMRI's names are its own, so nothing here is named after JMRI or
-      # DecoderPro. The descriptions of JMRI in docs/reference/ may be, and
-      # JMRI's own layout folders end in `.jmri`.
+      # The names JMRI and DecoderPro belong to JMRI, so no file of ours is
+      # named after them. The hook allows the descriptions of JMRI in
+      # docs/reference/. It also allows the layout folders that JMRI saved,
+      # which end in `.jmri`.
       - id: jmri-names
         name: no file or folder named after JMRI
         entry: Name it for what it does, not after JMRI or DecoderPro (CONTRIBUTING.md, "Crates").
@@ -155,9 +156,10 @@ repos:
         language: unsupported
         stages: [commit-msg]
 
-      # Similar tools: committed 1.1.12 refuses "added", but not "Added". git-sumi
-      # has no rule for a missing body. gitlint covers all three, but needs the
-      # same pattern for "Added". pre-commit's own pygrep adds no tool.
+      # Similar tools: committed 1.1.12 refuses "added", but not "Added".
+      # git-sumi has no rule for a missing body. gitlint covers all three, but
+      # needs the same pattern for "Added". pygrep comes with pre-commit, so
+      # this hook adds no tool.
       - id: commit-summary
         name: a commit summary such as "Add the roster", with no period
         entry: '\A\n*((?i:(Add|Fix|Updat|Chang|Renam|Remov|Mov|Mak|Us|Refus|Replac|Keep|Correct|Support|Clean|Creat|Implement)(e?s|e?d|ing)(?![\w-]))|[^\n]*\.$)'
@@ -319,8 +321,10 @@ repos:
         # Show its one line even though it always passes.
         verbose: true
 
-      # The review gate (docs/process/review.md). The first two check only
-      # commits and pushes that Claude Code makes, so a person and CI pass.
+      # Refuses a commit or a push that no reviewer has passed
+      # (docs/process/review.md). The first two hooks check only commits and
+      # pushes that Claude Code makes, so they let through everything from a
+      # person or from CI.
       - id: review-gate-commit
         name: review gate (staged change reviewed)
         entry: sh -c 'w=$(git -C "$0" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C "$0" show :scripts/run-review-gate.sh) && exec sh -c "$w" "$0/scripts/run-review-gate.sh" "$@"' . check-commit

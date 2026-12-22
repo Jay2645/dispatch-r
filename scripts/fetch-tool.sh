@@ -7,16 +7,16 @@
 #
 #     sh scripts/fetch-tool.sh [--dry-run] <folder> <archive URL> <sha256> <program's path in the archive>
 #
-# Each tool's published installer works in a different way.
-# lychee-action and gitleaks-action run a third party's action code inside the
-# job (gitleaks-action also needs a license key for an organization's
-# repositories), and actionlint's download script is fetched and run from the
-# network. taiki-e/install-action, used for every tool it carries, falls back to
+# Each tool's published installer works in a different way. lychee-action and
+# gitleaks-action run a third party's action code inside the job
+# (gitleaks-action also needs a license key for an organization's repositories),
+# and actionlint's download script is fetched and run from the network.
+# taiki-e/install-action, used for every tool it carries, falls back to
 # cargo-binstall for the rest, which checks no hash we chose. aqua and ubi are
 # installers of their own to set up first: aqua with its registry and checksum
-# files, ubi picking a release asset by name. This script gives every such tool
-# one way in: a fixed archive, a SHA-256 written in the workflow, and no code
-# but our own.
+# files, ubi picking a release asset by name. This script covers the tools that
+# install-action lacks. The workflow gives it the address of one archive and the
+# SHA-256 that the archive must match.
 
 set -eu
 

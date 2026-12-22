@@ -830,11 +830,30 @@
   input: |
     A decoder keeps its own address. This address is set on the programming track.
   want: ""
-- name: a shell string and a shape refused only in Rust
+- name: a shell string
+  format: sh
+  input: |
+    echo "trains, cars and track"
+  want: ""
+- name: a shell comment with a colon after a preposition
   format: sh
   input: |
     # Run it with:
-    echo "trains, cars and track"
+    waits=1
+  contains: DispatchR.ColonAfterPreposition
+- name: a rule from a package, in a YAML comment
+  format: yml
+  input: |
+    # This reads the list.
+    waits: true
+  contains: GlobalEnglish.BarePronoun
+- name: an example command in a shell comment
+  format: sh
+  input: |
+    # Fails when a change is too big. The command to run it is:
+    #
+    #     sh scripts/check-change-size.sh origin/main
+    waits=1
   want: ""
 - name: a Python string that is not a docstring
   format: py
