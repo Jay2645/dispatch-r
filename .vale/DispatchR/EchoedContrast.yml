@@ -1,0 +1,8 @@
+# "JMRI keeps one type per model, not per locomotive."
+extends: existence
+message: "'%s' says a thing twice, once by what it is not; state the fact once."
+level: error
+ignorecase: true
+scope: sentence
+tokens:
+  - '(?<!\b[Nn]ot )\b(?<word>about|across|against|around|as|at|by|for|from|how|in|into|of|on|over|per|through|to|under|when|where|with)\b[^,.;:]*, (?:and )?not \k<word>\b(?: [\w-]+){0,3}'

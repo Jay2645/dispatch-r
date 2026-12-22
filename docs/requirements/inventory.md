@@ -22,12 +22,13 @@ this file" there covers this file too.
   programming) are not offered for a car, nor a car's (a coupler, too light)
   for a locomotive.
 - **INV-6.** Where label codes are used, a short code (its label code)
-  identifies each item or set and is kept in its record. The code belongs to the
-  item or set, not to its box, so a code on a box's label is the code of the
-  item or set the box belongs to. The user can always type the code. A label can
-  be handwriting on something removable. The person chooses whether to label at
-  all and whether to use label codes, and can make each choice for the whole
-  layout or for some places. What a label shows is also the person's choice.
+  identifies each item or set and is kept in its record. The code belongs
+  to the item or set and stays with it when the box changes, so a code on
+  a box's label is the code of the item or set the box belongs to. The
+  user can always type the code. A label can be handwriting on something
+  removable. The person chooses whether to label at all and whether to use
+  label codes, and can make each choice for the whole layout or for some
+  places. What a label shows is also the person's choice.
 - **INV-7.** Nothing is applied to a model or its packaging in a way that
   hurts resale. Labels are non-destructive.
 - **INV-8.** A layout's own numbering scheme is used as it is. The first one
@@ -392,8 +393,8 @@ this file" there covers this file too.
   the person empties it. While it waits there, its JMRI entries, roster file
   included, are kept as they were but left out of JMRI's files. Restoring it
   writes them back unchanged, unless that would repeat a road and number,
-  which is handled as in INV-14. Because the record was deleted in Dispatch-R,
-  not in JMRI, it is never paired with a new JMRI entry by any rule (a road
+  which is handled as in INV-14. Because Dispatch-R deleted the record and
+  JMRI did not, it is never paired with a new JMRI entry by any rule (a road
   and number made again, as [0001](../architecture/0001-architecture-outline.md)
   section 5 allows for an entry deleted in JMRI, or a relabel): any possible
   match is shown to the person, who chooses whether to restore the record onto

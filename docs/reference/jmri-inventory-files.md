@@ -40,8 +40,8 @@ profile folder but need not be:
   home folder, and JMRI's own install). These are read from the files, never
   assumed: a profile may keep its user files in a different folder on each
   computer.
-- `operations/`, in the user-files folder: the Operations files. Each is
-  an XML document whose root is `operations-config`. JMRI keeps the
+- `operations/`, in the user-files folder: the Operations files. Each file
+  is an XML document whose root is `operations-config`. JMRI keeps the
   version from before the last save beside each one with `.bak` added (a
   writer keeps the same convention), may keep dated copies under
   `operations/autoBackups/`, and may keep manual copies under
@@ -168,17 +168,17 @@ the same way), `model`, `type` (such as Diesel or Steam),
 for cars, a location with no track included), `outOfService`, and
 `consist` and `leadConsist`.
 
-`type`, `length`, `hp`, `weightTons`, and `bUnit` belong to the model, not
-to the locomotive: JMRI keeps one value of each per model name, applies the
-last one it reads for a model to every engine of that model, and writes that
-value onto each of those engines on its next save. An empty value counts as one
-read and replaces the model's value; an attribute that is left out does not. An
-engine left out as a repeat of an earlier one still gives its values to the
-model. JMRI also fills in its own values for some model names when they are
-missing. An engine with an empty `model` keeps its `type` and `length`, but JMRI
-drops its `hp`, `weightTons`, and `bUnit` and writes them back empty. A writer
-changes these for the whole model, or changes the engine's `model`, and a reader
-takes them as the model's.
+`type`, `length`, `hp`, `weightTons`, and `bUnit` are values of the model
+as a whole: JMRI keeps one value of each per model name, applies the last
+one it reads for a model to every engine of that model, and writes that
+value onto each of those engines on its next save. An empty value counts
+as one read and replaces the model's value; an attribute that is left out
+does not. An engine left out as a repeat of an earlier one still
+gives its values to the model. JMRI also fills in its own values for some
+model names when they are missing. An engine with an empty `model` keeps its
+`type` and `length`, but JMRI drops its `hp`, `weightTons`, and `bUnit` and
+writes them back empty. A writer changes these for the whole model, or
+changes the engine's `model`, and a reader takes them as the model's.
 
 This list is separate from the roster. A locomotive may be in either or
 both, and the files hold no link between an Operations engine and a roster

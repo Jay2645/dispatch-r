@@ -40,7 +40,7 @@ CHECKS = {
     "focus": "a control that shows nothing when it has keyboard focus",
     "keyboard": "a control Tab cannot reach, a focus trap, a tab order that jumps up within a column (a jump to the next column on the right is fine), or a menu Escape does not close",
     "hover-selected": "hovered or selected text with too little contrast",
-    "surface": "controls or text drawn straight on the page background, not on a data-surface",
+    "surface": "controls or text drawn straight on the page background, with no data-surface under them",
     "field-edge": "a text field whose border or fill is not 3:1 against what is around it, so an empty one cannot be seen",
     "stamp": "an ink stamp not fully inside its surface",
     "repeat": 'the same text twice in a row or card, a code (`data-value`) said again beside it ("A1" next to "Box A1"), or repeated log entries',
@@ -202,7 +202,7 @@ WCAG = {
     "alfa": "2.4.7, 2.5.5, 2.5.8, 1.4.12",
 }
 
-# Checks found only by their own steps, not by looking at a screen.
+# Checks that need a step of their own.
 STEP_ONLY = {
     "equal-access",
     "html-validate",

@@ -221,9 +221,9 @@ this file" there covers this file too.
   look is the plainer, standardized version, for those who prefer it. No
   touch is taken out of the Realistic look unless something requires it.
 - **UI-25.** One throttle can hold several locomotives and switch between
-  them with one tap. Each keeps the speed, direction, and functions it was
-  given, and the throttle always shows which of them are moving. Each is a
-  separate locomotive, and they do not run together as a consist does. Any
+  them with one tap. Each locomotive keeps the speed, direction, and functions
+  it was given, and the throttle always shows which of them are moving. The
+  locomotives are separate, and do not run together as a consist does. Any
   of them can be released once it has stopped.
 - **UI-26.** A throttle takes a locomotive by searching the roster (road,
   number, or name), from the person's recent locomotives, from their own
@@ -247,7 +247,7 @@ this file" there covers this file too.
   has several command stations, each locomotive is driven through exactly one,
   which the computer's connection settings give or the person picks. A command
   is never sent to every station. These states belong to the locomotive's
-  address on its command station, not to the roster entry or typed address that
+  address on its command station, whichever roster entry or typed address
   reached it. A locomotive in a consist is shown as part of it and is taken only
   with its whole consist.
 - **UI-27.** The layout can be split among any number of dispatchers, each
@@ -291,7 +291,8 @@ this file" there covers this file too.
 - **UI-32.** The yardmaster's job shows what is on each yard track, how many
   cars it holds, and where they are bound. The same job makes up and breaks down
   trains. Each make-up or break-down lists the moves it takes and how full the
-  track will be afterwards. Each one ends with the train's switch list.
+  track will be afterwards. The make-up or break-down ends with the
+  train's switch list.
 - **UI-33.** A change that has been sent shows that it is on its way until
   the layout answers, as a CTC machine's Code lamp stays lit.
 - **UI-34.** Every train has a kind (such as passenger, freight, local, or

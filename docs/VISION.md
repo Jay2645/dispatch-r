@@ -7,8 +7,8 @@ tabs, and settings in places nobody would think to look. Dispatch-R should feel
 simple, direct, and obvious.
 
 This file is the picture of where the project is going. The exact
-requirements are in [REQUIREMENTS.md](REQUIREMENTS.md). Both are kept current:
-when the direction changes, they change with it.
+requirements are in [REQUIREMENTS.md](REQUIREMENTS.md). This file and the
+requirements are kept current: when the direction changes, they change with it.
 
 ## The idea in brief
 
@@ -34,11 +34,11 @@ when the direction changes, they change with it.
    modeled on what the real job uses and drawn as those real objects look
    (every element of the job's working surface is something that exists in
    real life), and a simplified Friendly look. The Realistic look presents a
-   real railroad, the Friendly look a model railroad. Both do the same things,
-   each in a way that fits its own world, and while both are switched on you can
-   switch between them at any time. The realism is selectively compressed, as
-   modelers compress scenery: jobs a model railroad does not need apart are
-   merged.
+   real railroad, the Friendly look a model railroad. The looks do the
+   same things, each in a way that fits its own world, and while both are
+   switched on you can switch between them at any time. The realism is
+   selectively compressed, as modelers compress scenery: jobs a model
+   railroad does not need apart are merged.
 3. **Obvious over configurable.** The defaults are chosen so that the common
    task needs no setup, and the advanced settings stay out of its way. Every
    screen is plain and obvious to someone who is not at home with computers:

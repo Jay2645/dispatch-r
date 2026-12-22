@@ -61,8 +61,8 @@ yardstick to measure it against, and nothing else.
 - **Keep the change the same size.** Your own new ideas that arrive during
   review go in a change of their own when they can stand alone, not into
   the one under review.
-- Several changes can be under review at once. Each is the smallest piece
-  that stands on its own, and is committed once it passes. Stage each one on top
+- Several changes can be under review at once. Each change is the smallest piece
+  that stands on its own. Commit each one once it passes. Stage each one on top
   of the one before it (a separate index file, so its tree is fixed before the
   earlier one is committed), review each on its own, and commit them in order.
   When an earlier one lands, rebuild the later ones by replaying their own patch
@@ -184,7 +184,7 @@ outside it:
 - A thing a person could not do from the instructions given, or that can only
   be done by an AI agent.
 - A review status, or an account of what changed and why, written into the
-  work itself. Neither belongs there.
+  work itself, where it does not belong.
 - Wording that could not be followed, or that would mislead (as "What
   counts as a finding" says).
 - A statement about something the project does not do, or once considered,

@@ -90,7 +90,7 @@ def _on_look(check):
     return lambda run, target, views, place: check(run, target, views, place.look)
 
 
-# The steps made once per look, each with the checks it finds. Each one is a separate item, so they spread
+# The steps made once per look, each with the checks it finds. Each step is a separate item, so they spread
 # over the workers instead of running one after another.
 LOOK_STEPS = (
     (("look-persists",), steps.check_look_persists),

@@ -84,8 +84,8 @@ together run around 0.3 in published library crates, and library crates aim for
 that too.
 
 The lines are rough. With samples this size, a few crates more or less move
-them noticeably. They guard against far too many comments, not against a few
-lines too many.
+them noticeably. They guard against far too many comments, and let a few
+lines too many pass.
 
 A crate whose comments are right although over a line is listed in
 `EXCEPTIONS` in the check with the reason beside it. Only the project's owner
