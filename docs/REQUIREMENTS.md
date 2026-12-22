@@ -13,10 +13,11 @@ design and every change is measured against this file.
   that a misheard requirement is caught by the one person who can catch it.
 - **Each requirement has an ID** such as `INV-3`. IDs are never renumbered or
   reused. New ones go at the end of their section. A withdrawn one is deleted.
-- **Two sections have files of their own,** so that no file grows too long
-  to work with: section 5 in [requirements/screens.md](requirements/screens.md)
-  and section 7 in [requirements/inventory.md](requirements/inventory.md).
-  They are part of this file, and everything said here applies to them.
+- **Sections 5 and 7 have files of their own,** so that no file grows too
+  long to work with. Section 5 is in
+  [requirements/screens.md](requirements/screens.md) and section 7 is in
+  [requirements/inventory.md](requirements/inventory.md). They are part of
+  this file, and everything said here applies to them.
 - **Only what is wanted goes in this file.** How it is built is in the decision
   records under [architecture/](architecture/README.md).
 - **These are the project's goals, and only its owner changes them.** The
@@ -90,10 +91,9 @@ design and every change is measured against this file.
 - **ORD-1.** Inventory comes first, before driving trains. The rest of
   operations does not have to come with it.
 - **ORD-2.** The first usable thing is a read-only inventory screen.
-- **ORD-3.** The two riskiest bets are tested early, before much is built on
-  them. The first is that a web page written in
-  [Rust](https://www.rust-lang.org/) works well on a phone. The second is that
-  real JMRI accepts files Dispatch-R has written.
+- **ORD-3.** Early tests, before much is built, check that a web page written
+  in [Rust](https://www.rust-lang.org/) works well on a phone, and that real
+  JMRI accepts files Dispatch-R has written. Those are the riskiest bets.
 - **ORD-4.** After inventory: the basics (roster, throttle, phone throttle,
   turnouts, power), then operations, then decoder programming, then smart
   home, then dispatching with automation.
@@ -345,13 +345,13 @@ The inventory and shop requirements, INV-1 onward, are in
   counts as occupied. The interlocking covers every change Dispatch-R makes,
   whether asked for (a tap on a diagram, a lever, a route from the train sheet,
   a radio grant, a local panel, an automation, or another program) or made by a
-  module or plugin on its own; the safety record sets the rules out in full. Two
-  allowances fit model layouts. On track with no detection, a person's own tap
-  or route made from the local network counts as their word that the track is
-  clear, and a route there ends when the dispatcher or the crew reports the
-  train clear of it; one from farther away waits for someone on the local
-  network to confirm. A program's own route there counts as its word that the
-  track is clear, as its author set it to, since a simple loop needs no
+  module or plugin on its own; the safety record sets the rules out in full.
+  Model layouts get these allowances. On track with no detection, a
+  person's own tap or route made from the local network counts as their word
+  that the track is clear, and a route there ends when the dispatcher or the
+  crew reports the train clear of it; one from farther away waits for someone on
+  the local network to confirm. A program's own route there counts as its word
+  that the track is clear, as its author set it to, since a simple loop needs no
   detection: a flow or script once approved (AUTO-8), any other program once the
   layout's setup lets it act there. All the other rules above still apply. A
   switch without feedback counts as lined once the command station accepts the
@@ -535,10 +535,9 @@ The inventory and shop requirements, INV-1 onward, are in
   AI policy.
 - **PROJ-5. Nothing personal is committed.** Anything committed is scrubbed of
   personal details, and no committed file refers to the owner by name. Anyone
-  should be able to fork the project and work with it. Three things identify
-  whoever runs a repository and are allowed: the copyright line in the
-  license, the repository's own address, and the name and address the owner's
-  commits are recorded under.
+  should be able to fork the project and work with it. Whoever runs a repository
+  may be identified only by the copyright line in the license, the repository's
+  own address, and the name and address the owner's commits are recorded under.
 - **PROJ-6. Everything is reviewed before it is committed.** Every design
   document and every change, code included, gets an adversarial review by
   someone unbiased, who did not do the work. Keeping personal details out is
@@ -596,8 +595,8 @@ change any of them, but nobody reopens one without asking.
   app of its own and needs no change to Engine Driver; existing throttle apps
   simply connect.
 - The screens are built with [Dioxus](https://dioxuslabs.com/), compiled to
-  [WebAssembly](https://webassembly.org/). Three pieces are not Rust, each
-  because someone else's rules require it: the Node-RED node package
+  [WebAssembly](https://webassembly.org/). The only pieces not in Rust are
+  there because someone else's rules require it: the Node-RED node package
   (JavaScript); the Home Assistant integration (Python), which is a real
   project of its own and needs upkeep as Home Assistant changes; and the few
   lines of JavaScript a browser needs for the phone's offline queue.
@@ -620,9 +619,9 @@ change any of them, but nobody reopens one without asking.
   from Home Assistant.
 - One permanent ID per thing, used everywhere a key is needed, in the
   strictest form a key will ever have to take: the TID, which is the format AT
-  Protocol gives to record keys it generates (ARCH-3). The label code a
-  person writes on a label is for people, not a key, and JMRI's own
-  identifiers stay JMRI's.
+  Protocol gives to record keys it generates (ARCH-3). The label code a person
+  writes on a label is never used as a key, because it is there for people.
+  JMRI's own identifiers stay JMRI's.
 - Home Assistant gets a real integration. Everything in it can be switched
   off, and to-do lists, calendar entries, and notifications start off.
 - Node-RED for visual flows, Python for scripts.
@@ -678,8 +677,8 @@ change any of them, but nobody reopens one without asking.
 
 ### Order
 
-- Two pieces are built just before decoder programming, which changes the order
-  in ORD-4. One is the second hardware connection. The other is the part of the
+- The second hardware connection is built just before decoder programming,
+  which changes the order in ORD-4. The other work done then is the part of the
   Home Assistant work that lets a layout already run through JMRI switch over
   without losing what it has there (its locomotives, track power, switches,
   sensors, and fast clock as Home Assistant entities, with the commands that go
@@ -713,9 +712,9 @@ change any of them, but nobody reopens one without asking.
 - The open throttle protocols (WiThrottle and the like) have no sign-in of
   their own. They are offered on the local network only, never through a
   proxy.
-  The role a throttle app is given is a convenience, not a lock: any app can
-  copy another's name. For the public, a limited throttle is offered as a web
-  page only.
+  The role a throttle app is given is for convenience, and cannot keep
+  anyone out, because any app can copy another's name. For the public, a
+  limited throttle is offered as a web page only.
 - Never offered over the internet, whatever the sign-in:
   - the Node-RED editor;
   - editing a script;

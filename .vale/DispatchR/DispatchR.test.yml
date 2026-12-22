@@ -502,7 +502,7 @@
     crate is given. The script runs only once someone allows it. Neither
     track nor power changes. Both runs pass, and so are safe. The car stops,
     as can happen when power fails. Each car is weighed, as is usual.
-    Two cards are alike, and likewise colored cars may share a track.
+    The cards are alike, and likewise colored cars may share a track.
     Similarly named crates are refused. Power is off, so have a backup ready.
     Reads are slow, so do the reads first.
   want: ""
@@ -666,6 +666,26 @@
   input: |
     The panel is plain, with no labels, no colors, and no sounds.
   contains: ai-tells.ContrastiveNegation
+- name: what a thing is, set against what it is not
+  format: md
+  input: |
+    A label code is for people, not a key.
+  contains: ai-tells.ContrastiveFormulas
+- name: what a thing is, joined to what it is not
+  format: md
+  input: |
+    The role is a convenience and not a lock.
+  contains: DispatchR.AndNotA
+- name: what things are, joined to what they are not
+  format: md
+  input: |
+    They are separate crates, instead of optional features of one crate.
+  contains: DispatchR.AndNotA
+- name: a count of what comes next
+  format: md
+  input: |
+    Three things decide the route.
+  contains: ai-tells.CataphoricForecasting
 - name: an idiom
   format: md
   input: |
@@ -742,7 +762,7 @@
   input: |
     ## Safe Rust
 
-    ## Two looks: Realistic and Friendly
+    ## The looks: Realistic and Friendly
 
     ## Real layouts and real data
   want: ""

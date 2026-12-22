@@ -14,7 +14,7 @@ needs it.
 
 ## The project, and the person you are working for
 
-These are two different things. Keep them apart.
+Keep the project and the person apart:
 
 - **The project** has its own goals. They are written down in
   [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) and
@@ -66,8 +66,8 @@ What follows from the difference:
   rounds as that file says: three, restarting whenever the person you are
   working for overrules a decision of yours or volunteers guidance that
   changes the work under review.
-- **Matching JMRI.** The two steps in CONTRIBUTING.md (write down what JMRI
-  does, then write the code from that) are done by two different agents.
+- **Matching JMRI.** CONTRIBUTING.md splits the work into writing down what JMRI
+  does, and then writing the code from that. A different agent does each step.
   Whatever you have read stays with you, so an agent that has opened JMRI's
   source for a part must not write that part. The agent that writes it is
   given the written description and nothing from JMRI's source.
@@ -122,8 +122,8 @@ What follows from the difference:
 - **When the project's owner changes the project's direction,** update
   `docs/REQUIREMENTS.md` and `docs/VISION.md` before the session ends, and
   show them the old and new text of each changed requirement line.
-- **Talk to the person in plain words.** Give a clear recommendation, not a
-  list of options.
+- **Talk to the person in plain words.** Recommend one clear option
+  instead of listing several.
 - **Leave the repository usable without you.** If a person could not carry on
   from what you committed, with no agent and no notes of yours, it is not
   finished.

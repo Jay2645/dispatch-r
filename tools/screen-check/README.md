@@ -136,7 +136,7 @@ not report, are judged by `slow`.
 
 `equal-access` injects [accessibility-checker-engine](https://github.com/IBMa/equal-access) (`ace.js`, Apache-2.0,
 pinned in `lint/package.json`) next to axe and reports its definite failures (not "needs review") at 412 and 1280,
-as `equal-access:<rule-id>`. The two engines read a page differently, so each finds things the other misses, and
+as `equal-access:<rule-id>`. These engines read a page differently, so each finds things the other misses, and
 both run.
 
 ### axe-core
@@ -180,8 +180,8 @@ and 24px or spaced (R113), and text spacing locked with `!important` in a style 
 the page through its own CSS cascade, so it judges the focused look of every control without pressing Tab. It runs
 `lint/alfa.mjs` in Node, so it needs `node` on the path. The script drives the same Chromium build through Node
 Playwright. Each finding prints as `alfa:sia-r<n>`. A target-size finding (R111, R113) for a target whose covered
-part lies under pinned chrome (a fixed or sticky bar) is dropped, as axe's `target-size` is: that is scrolling under
-a bar, not a small target. If Alfa fails on a view, that view gets a `tool-error` with Alfa's message and the other views are
+part lies under pinned chrome (a fixed or sticky bar) is dropped, as axe's `target-size` is. The target
+is only scrolled under the bar. If Alfa fails on a view, that view gets a `tool-error` with Alfa's message and the other views are
 still checked. Our own `focus`, `touch-target`, and `text-spacing` stay, because Alfa covers none of them fully: R65 takes any
 change of text color as a focus indicator and cannot see a focus style set by script, where `focus` compares
 how a control looks before and after a Tab press reaches it; R111 exempts controls inside a line of text and checks only views as loaded, where

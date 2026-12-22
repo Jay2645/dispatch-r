@@ -147,10 +147,10 @@ A `car` has:
   `date`, `selected`, `value`, and `rfid`.
 
 **Clones.** While a train built through a quick-service track exists, JMRI adds
-a second `car` or `engine` with `clone="true"`: a stand-in, not a physical
-item. Its road number is the original's, then a hyphen, `(Clone)`, and at
-least four digits. Every car in a kernel and every engine in a consist
-gets a clone. The clone stands where the car or engine is on the layout
+a second `car` or `engine` with `clone="true"`. The copy stands in for a
+physical item. Its road number is the original's, then a hyphen,
+`(Clone)`, and at least four digits. Every car in a kernel and every engine in a
+consist gets a clone. The clone stands where the car or engine is on the layout
 and carries the train; the original has already been moved to where it is
 going. When the train is reset, JMRI puts the original back where the
 clone is and deletes the clone. A reader never lists a clone as an item.

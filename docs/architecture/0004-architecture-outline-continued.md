@@ -11,7 +11,7 @@ and the decisions they rest on, are in 0001.
 
 ### Entry points
 
-- The four entry points are four separate listeners: the computer's own screen
+- Each entry point is a separate listener: the computer's own screen
   (reachable only from the computer itself), plain http on the local network,
   HTTPS from the local network, and HTTPS from the internet.
 - **No entry point serves anything without sign-in or an invite,** and no web
@@ -146,8 +146,9 @@ to use the throttle apps they know without one. These rules cover those apps:
   member, or guest, and an unknown device is a guest. A device role says only
   what a throttle may do over that protocol; the role called owner is not the
   standing of the install's owner;
-- a device names itself, so its role is a convenience and not a lock. For this
-  reason a limited throttle for the public is offered as a web page only;
+- a device names itself, so its role is for convenience and cannot keep
+  anyone out. For this reason a limited throttle for the public is offered
+  as a web page only;
 - these protocols are offered on the local network only and never through a
   proxy or over the internet.
 
