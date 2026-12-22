@@ -59,7 +59,7 @@ the comment field; or no codes at all (INV-40, INV-25). Guessing wrong would
 show a car as lost, or read a road number as a code. Asking once, with a
 proposal already filled in, costs the person a minute.
 
-### How it works
+### Rules
 
 - **Each JMRI location has a role:** layout (where trains run: operations
   owns it), storage (where things are kept), or shop (its tracks are faults

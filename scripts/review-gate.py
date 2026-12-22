@@ -1,7 +1,7 @@
 """Refuse a commit or push whose change no reviewer has passed.
 
-Every change is reviewed before it is committed (CONTRIBUTING.md, "How a
-change gets in"). This script makes that hard to skip by accident. A reviewer
+Every change is reviewed before it is committed (CONTRIBUTING.md, "Steps for
+every change"). This script makes that hard to skip by accident. A reviewer
 briefed as docs/process/review.md says ends its report with a line such as
 
     Review verdict: nothing needs changing (tree <tree>, base <base>)
@@ -19,15 +19,15 @@ check measures from HEAD, so `git commit --amend` is judged against the
 commit it replaces; to change the last commit, `git reset --soft HEAD~1`
 and commit again.
 
-Why the change and not the tree: changes are stacked and each is committed
-as soon as it passes, so the later ones are rebuilt on the new main. A tree
-alone cannot tell a rebuild that replays its own patch from one that copies
-whole files and so undoes what landed first. The fingerprint is git's own
-`git patch-id --verbatim`, the ID git uses to spot the same change applied
-somewhere else. The ID leaves out line numbers and blob hashes. It keeps every
-added, removed, and context line, whitespace included. So a patch replayed
-where the lines around it are unchanged keeps its record, and any other
-difference (a reverted line, whitespace, a file mode) needs a new review.
+Each record is of a change and not a tree. Changes are stacked, and each is
+committed as soon as it passes, so the later ones are rebuilt on the new main. A
+tree alone cannot tell a rebuild that replays its own patch from one that copies
+whole files and so undoes what landed first. The fingerprint is git's own `git
+patch-id --verbatim`, the ID git uses to spot the same change applied somewhere
+else. The ID leaves out line numbers and blob hashes. It keeps every added,
+removed, and context line, whitespace included. So a patch replayed where the
+lines around it are unchanged keeps its record, and any other difference (a
+reverted line, whitespace, a file mode) needs a new review.
 
 Some Claude Code sessions run no hooks from this repository, such as a
 project's cloud threads (https://code.claude.com/docs/en/claude-projects). There
@@ -83,7 +83,7 @@ The git hooks are installed with
 in review-records/ in git's common folder, which every worktree of the
 repository shares, outside the repository's files.
 
-Why a gate of our own: GitHub's branch protection, Gerrit's review labels, and
+Similar tools: GitHub's branch protection, Gerrit's review labels, and
 git-appraise all record a review on a server or in git notes, after the change
 has been committed and sent. None of them can stop an agent from committing an
 unreviewed tree on its own machine, which is the one thing this gate is for. A

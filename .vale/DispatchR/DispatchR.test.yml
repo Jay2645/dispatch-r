@@ -587,6 +587,73 @@
   input: |
     [Decision record 2](docs/a.md) says where the files go.
   contains: DispatchR.DocumentSays
+- name: a heading that asks how about "it"
+  format: md
+  input: |
+    ## How you tried it
+  contains: DispatchR.QuestionHeading
+- name: a heading that runs "it"
+  format: md
+  input: |
+    ## 14. Running it
+  contains: DispatchR.QuestionHeading
+- name: a column heading that asks what "it" holds
+  format: md
+  input: |
+    | Job | What it holds |
+    |---|---|
+    | Drive | The throttle |
+  contains: DispatchR.QuestionHeading
+- name: a heading that sets "it" up
+  format: md
+  input: |
+    ## Setting it up
+  contains: DispatchR.QuestionHeading
+- name: headings that name the thing
+  format: md
+  input: |
+    ## How you tested
+    
+    ## Pick a train and run it
+    
+    ## How this project is made
+
+    ## Where items are kept
+
+    ## How themes work
+    
+    ## Contents
+  want: ""
+- name: a label that asks what "it" is
+  format: md
+  input: |
+    **What kind of work it is:** a record on storage.
+  contains: DispatchR.QuestionLabel
+- name: a label that asks why "our own"
+  format: sh
+  input: |
+    # Why our own: rustfmt joins no lines.
+  contains: DispatchR.QuestionLabel
+- name: a label that asks where "it" has been, with a comma
+  format: md
+  input: |
+    - Where it has been, which inventory keeps as it is: `lastLocationId`.
+  contains: DispatchR.QuestionLabel
+- name: a label that asks why
+  format: sh
+  input: |
+    # Why the committed copy: the gate decides what may be committed.
+  contains: DispatchR.QuestionLabel
+- name: labels that name the thing
+  format: md
+  input: |
+    **Kind of work:** a record on storage. Similar tools: rustfmt joins no lines.
+  want: ""
+- name: a claim about every maintained tool
+  format: md
+  input: |
+    No maintained tool compares a crate's comments.
+  contains: DispatchR.StaleClaim
 - name: a file in backticks that says what
   format: md
   input: |

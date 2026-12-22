@@ -39,7 +39,7 @@ same model (INV-36). What a person looks for is the item, so its code stays with
 it, whichever box it is in. A code that belonged to the box would turn a model
 in a swapped box into a different model.
 
-### How it works
+### Rules
 
 - **The short code on a label ("0042") is the user's own unique code for an
   item or a set** (repeats that arrive from a spreadsheet or a JMRI folder are
@@ -86,7 +86,7 @@ layout: the folder, the IDs, the scale, the people, and the collection and
 where it is kept. Label codes run across the whole layout, because the
 railroads it models share the same boxes and shelves (INV-10).
 
-### How it works
+### Rules
 
 - **The layout** is one model railroad, or a collection kept without track. A
   layout includes any track it has and everything that goes with it (the
@@ -123,7 +123,7 @@ of its own that nothing else depends on (0001, section 6), so if Digitrax
 asks for it to be withdrawn, taking its line out of the program's list
 removes it and the rest builds and runs as before.
 
-### How it works
+### Details
 
 - The LocoNet crates are written, published, and released under the
   project's license like the rest.
@@ -144,7 +144,7 @@ into Dispatch-R's own formats and shipped under this project's license, with
 credit. Shipping a converted set means decoder programming works at a show
 with no internet and no JMRI installed (JMRI-6).
 
-### How it works
+### Rules
 
 - The definitions are converted into Dispatch-R's own formats and shipped
   with the program, under the project's license.

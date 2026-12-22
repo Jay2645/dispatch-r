@@ -191,11 +191,13 @@ on its own from the repository root:
   to the gate or its hooks, try the installed guard before finishing: an
   ordinary command must go through and an unreviewed commit must be refused.
   A change sent in from outside is reviewed
-  as a pull request instead, by the owner (`CONTRIBUTING.md`, "How a change gets in", step 4). Branch
-  protection, [Gerrit](https://www.gerritcodereview.com/)'s review labels, and [git-appraise](https://github.com/google/git-appraise) all record reviews on
-  a server or in git notes, after a change is committed; none of them can stop
-  an agent from committing an unreviewed tree on its own machine, which is
-  the one thing the gate is for.
+  as a pull request instead, by the owner (`CONTRIBUTING.md`, "Steps for every
+  change", step 4). Branch protection,
+  [Gerrit](https://www.gerritcodereview.com/)'s review labels, and
+  [git-appraise](https://github.com/google/git-appraise) all record reviews on a
+  server or in git notes, after a change is committed; none of them can stop an
+  agent from committing an unreviewed tree on its own machine, which is the one
+  thing the gate is for.
 - On a pull request: `git diff origin/main... > changes.diff` then
   `cargo mutants --in-diff changes.diff` mutates only the changed code.
 - Nightly only: `cargo mutants --workspace` (needs

@@ -3,10 +3,10 @@
 # Code's hooks, taking the gate from the last commit rather than the working
 # copy. Arguments go to the gate unchanged; see its opening comment.
 #
-# Why the committed copy: the gate decides what may be committed, so the copy
-# that runs is one that was itself reviewed. A half-edited working copy would
-# otherwise refuse every commit (and, through the guard, every command), and
-# an unreviewed edit could weaken the very gate meant to catch it.
+# The gate decides what may be committed, so the copy that runs is one that was
+# itself reviewed. A half-edited working copy would otherwise refuse every
+# commit (and, through the guard, every command), and an unreviewed edit could
+# weaken the very gate meant to catch it.
 #
 # An unreviewed edit to this file could weaken the gate too, so no hook runs it
 # from the working copy. Every hook runs it with this command, REPOSITORY being
@@ -18,12 +18,12 @@
 # scripts/tests/test-review-gate-callers.py checks that every known hook uses
 # exactly this form.
 #
-# Why this instead of something standard: pre-commit's own way to run a
-# pinned, reviewed hook is a hook repository with a `rev:`, which would put
-# the gate in a separate repository and need a rev bump for every change to
-# it. A plain `git show HEAD:... | python3 -` cannot tell a missing gate from
-# one that passed, since python3 runs an empty script happily; the `&&` above
-# and the check below make a missing copy a failure.
+# The standard path: pre-commit runs a pinned, reviewed hook from a hook
+# repository with a `rev:`, which would put the gate in a separate repository
+# and need a rev bump for every change to it. A plain
+# `git show HEAD:... | python3 -` cannot tell a missing gate from one that
+# passed, since python3 runs an empty script happily; the `&&` above and the
+# check below make a missing copy a failure.
 #
 # Before the gate is first committed, the staged copy runs: it is part of the
 # tree under review, so the commit that adds the gate is judged by the copy

@@ -59,7 +59,7 @@ The alternative most people would expect is
 by the English sentence, and its plural support covers numbers only, with no
 equivalent of Fluent's terms, which the region setting relies on.
 
-## How it works
+## Design
 
 ### Messages and keys
 
@@ -116,7 +116,7 @@ crates/dispatchrr-web-shell/
   scale's modelers call something else, with the attributes their grammar
   needs, and never add a term.
 
-### How the files are put together
+### Loading the files
 
 - The program, which is a list of modules, gathers the files of every crate
   it includes. For each language that makes one set of messages (in Fluent's

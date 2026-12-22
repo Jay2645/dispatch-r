@@ -135,7 +135,7 @@ Realistic looks follow North American practice first; a region setting is
 there from the start so other practice (British, for example) can be added
 later.
 
-| Job | What you do there | The Realistic look |
+| Job | Work | The Realistic look |
 |---|---|---|
 | **The cab** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is a handheld throttle like the ones railroaders already use. The cab is a throttle, not a 3D train simulator. |
 | **Conductor** | Work the train: its paperwork, its switch list, reporting in | A conductor's switch list on a clipboard, and reports called in to the dispatcher |
@@ -155,7 +155,7 @@ In the order it is being built:
 
 | | Goal | Notes |
 |---|---|---|
-| 1 | **Know what you own and where it is** | Every locomotive and car can have a place: on the layout, a shelf, a box, a bag packed for a show. Find it by its label code or road and number, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
+| 1 | **Keep track of your collection and its places** | Every locomotive and car can have a place: on the layout, a shelf, a box, a bag packed for a show. Find it by its label code or road and number, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
 | 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle on PC and phone. |
 | 3 | **Control the layout and share it** | Switches, sensors, lights, simple routes, and a code you can hand a friend so that they can drive. |
 | 4 | **Real railroading** | Industries, routes, trains, car forwarding, manifests, switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal, or fuel along the way. |

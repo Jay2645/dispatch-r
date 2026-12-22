@@ -4,7 +4,7 @@ The rules are in docs/design/ux-foundation.md, section 7, "Help text". A signal 
 aspect ('The signal shows "Stop"') is let through only so that a rulebook name is not flagged.
 Nothing excuses an entry: one the rules catch is reworded.
 
-Why rules of our own: a prose linter such as Vale (https://vale.sh/) could read these entries as
+Similar tools: a prose linter such as Vale (https://vale.sh/) could read these entries as
 well, but it is one more program in everyone's setup for about a dozen patterns. Once the help
 lives in translation files, a linter run on those files is worth weighing again.
 Add a line to RULES to catch another.

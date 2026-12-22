@@ -7,7 +7,7 @@ on design mockups kept beside the repository today and is meant to run on the
 real web interface later. The automatic checks run its own tests on every
 change; they will sweep screens once there are real ones in the repository.
 
-## What it does
+## Coverage
 
 For each page, the tool visits the start page and every `#view` the page links
 to. It visits each of them in every look and every theme (light, dark, and high
@@ -42,7 +42,7 @@ then a count. The exit status is 1 if there is any problem. Slow-phone speed (`s
 A full run takes
 a long time (a page with a dozen views: well over an hour); use `--quick` while you work.
 
-## Running it
+## Running the tool
 
 Install once (Python 3.10 or newer, Node 22.22 or newer; reg-cli needs at least 22.12):
 
@@ -194,7 +194,7 @@ it in step; `--list-checks` prints the names). The third column is the WCAG 2.2 
 criterion the check covers.
 
 <!-- checks-table:start -->
-| Name | What it catches | WCAG 2.2 |
+| Name | Problem | WCAG 2.2 |
 |---|---|---|
 | `clipped` | text cut off by its own box or by a frame around it | 1.4.4, 1.4.10 |
 | `edge` | anything past, or within 8px of, the window edge | 1.4.10 |

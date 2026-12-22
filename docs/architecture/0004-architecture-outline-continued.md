@@ -31,11 +31,10 @@ and the decisions they rest on, are in 0001.
   The first read-only inventory screen is one temporary exception more; see
   section 15.
 - **A request belongs to the entry point it arrived at.** Nothing in the
-  request can raise its standing. What a request says about itself can only
-  lower it: a request at the own-screen or plain-http entry point that carries
-  a proxy's forwarding marks is refused, because it means a proxy or a router
-  has been pointed at the wrong place, and outside traffic would otherwise be
-  treated as local.
+  request can raise its standing; the standing can only be lowered. A request at
+  the own-screen or plain-http entry point that carries a proxy's forwarding
+  marks is refused, because it means a proxy or a router has been pointed at the
+  wrong place, and outside traffic would otherwise be treated as local.
 - **The local entry points also check where a connection comes from.** The
   own-screen and plain-http entry points, and the open throttle protocols,
   refuse any connection whose source address is not a local one (or one of the
@@ -85,8 +84,8 @@ which entry points will accept it.**
   plain-http entry point only.
 - A session made by a full sign-in at **either HTTPS entry point** is good at
   both. The web page on a phone, signed in on the local network, keeps working
-  when the phone leaves. What it may do over the internet is still limited:
-  some things are never offered there.
+  when the phone leaves. The page is still limited over the internet, where some
+  things are never offered.
 - **An invite says where it may be used,** as a token does. Unless the person
   who made it says otherwise, it works only at the entry point it was first
   used at, so a guest invited on the local network is not also let in from the
@@ -208,7 +207,7 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 - **Each manufacturer's connection stands alone** (0001, section 6). Nothing
   else is built on the assumption that a particular one is present.
 
-## 11. Safety, as the structure provides it
+## 11. Safety
 
 - **Emergency stop is one button that sets the speed of every train to zero.**
   Every screen that can move a train has the button (HW-10). Anyone can press it
@@ -449,7 +448,7 @@ layout's folder someone uses, works inside these:
   change to it is something a reviewer looks at.
 - When choosing a dependency, a safe one is preferred.
 
-## 14. Running it
+## 14. Running Dispatch-R
 
 - One executable with the web page built in. It needs two folders: the
   layout's folder and the install's data folder.
@@ -468,7 +467,7 @@ layout's folder someone uses, works inside these:
   points, and hardware connections unambiguous, and nothing in the ID scheme
   prevents lifting the limit later.
 
-## 15. What the first pieces of work need from this
+## 15. Needs of the first pieces of work
 
 - **The read-only inventory screen** comes first. It must already respect the
   crate layout: the JMRI file reader in a stand-alone crate; equipment and

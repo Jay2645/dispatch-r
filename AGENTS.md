@@ -101,7 +101,7 @@ What follows from the difference:
   once the review rounds are finished, every check in
   `docs/process/checks.md` has passed, and the commits about to go out,
   messages included, are clear of personal details and private references.
-  Then open a pull request. Under "How you tried it" in its form, also give the
+  Then open a pull request. Under "How you tested" in its form, also give the
   evidence that a new test failed before the change, and add one line for each
   problem a check caught ("Caught by: check-comments"), so that catches can be
   counted.

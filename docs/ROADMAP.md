@@ -21,7 +21,7 @@ it, and this file changes with it.
 | The look and navigation of the program: jobs and their Friendly names; the task search and one shared search with aliases; the Realistic and Friendly looks as modules for a region and an era; heralds and several railroads on one layout; and the words used (UI-15, UI-17 to UI-19, UI-21) | in progress |
 | The screen checker (`tools/screen-check`): layout, accessibility with [axe](https://github.com/dequelabs/axe-core), contrast, wording, and speed checks, with long, short, and tall text, in Chromium, Gecko, and WebKit, with a lint for web features that are not Baseline "widely available", in stylesheets, markup, the browser calls the screen code makes, and the WebAssembly features the compiled screens use (ACC-12) | next |
 
-## Know what you own and where it is
+## Keep track of your collection and its places
 
 | Piece | Status |
 |---|---|
@@ -108,7 +108,7 @@ it, and this file changes with it.
 |---|---|
 | [AT Protocol](https://atproto.com/) records, operators from afar | later |
 
-## Alongside, when they are wanted
+## Alongside the rest
 
 | Piece | Status |
 |---|---|

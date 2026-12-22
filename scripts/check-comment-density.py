@@ -19,11 +19,10 @@ crates' counts in scripts/comment-density/counts.csv. The tests check that
 LIMITS matches them. See scripts/comment-density/README.md for how those
 counts were made and how the lines are drawn.
 
-Why our own: no maintained tool compares a crate's comments against other
-crates. The counting is rustloc's. It is the one Rust line counter found that
-reads `'"'` correctly and treats `cfg(all(test, ...))` and `mod tests;` files
-as tests (tokei and cargo-warloc do not; the README has the comparison). This
-script adds only the kinds, the lines, and a guard against skipped files.
+rustloc does the counting. It reads `'"'` correctly and treats
+`cfg(all(test, ...))` and `mod tests;` files as tests (tokei and cargo-warloc do
+not; the README has the comparison). This script adds only the kinds, the lines,
+and a guard against skipped files.
 """
 
 import argparse

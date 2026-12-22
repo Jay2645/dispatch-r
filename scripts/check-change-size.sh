@@ -11,7 +11,7 @@
 #     sh scripts/check-change-size.sh origin/main
 #     GIT_INDEX_FILE=.git/upper-index sh scripts/check-change-size.sh --cached <tree of the change below>
 #
-# Why our own: the size actions on GitHub's marketplace (such as
+# Similar tools: the size actions on GitHub's marketplace (such as
 # pr-size-labeler) judge a pull request once it is open; none runs before a
 # commit, where a too-big change is cheapest to split. git already counts the
 # lines; this adds the limit.
@@ -35,6 +35,6 @@ changed=$(printf '%s\n' "$numstat" | awk -F '\t' '
 
 if [ "$changed" -gt "$limit" ]; then
     echo "check-change-size: $changed changed lines, over the limit of $limit." >&2
-    echo "check-change-size: split it into changes that each stand on their own (CONTRIBUTING.md, \"How a change gets in\")." >&2
+    echo "check-change-size: split it into changes that each stand on their own (CONTRIBUTING.md, \"Steps for every change\")." >&2
     exit 1
 fi

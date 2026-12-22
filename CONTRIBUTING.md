@@ -4,15 +4,15 @@ This file is for anyone who works on Dispatch-R, whether a person or an AI
 coding agent. It assumes nothing but this repository. Every rule is written out
 here. Nothing depends on a tool or a note you do not have.
 
-## Where things are
+## Files and folders
 
 | | |
 |---|---|
 | [README.md](README.md) | What the project is |
-| [docs/VISION.md](docs/VISION.md) | Where it is going, in plain words |
-| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | What it must do. Every requirement has an ID, and every change is measured against the requirements. |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | The order it is being built in, and where each piece stands |
-| [docs/architecture/](docs/architecture/README.md) | Decision records on how it is built and why |
+| [docs/VISION.md](docs/VISION.md) | The project's direction, in plain words |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | The requirements. Each one has an ID, and every change is measured against the requirements. |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | The build order and the status of each piece |
+| [docs/architecture/](docs/architecture/README.md) | Decision records on the design and the reasons for it |
 | [docs/process/review.md](docs/process/review.md) | How a change is reviewed before it is committed |
 | [AI_POLICY.md](AI_POLICY.md) | How LLMs may be used here |
 | [AGENTS.md](AGENTS.md) | Extra instructions for LLM coding agents |
@@ -268,7 +268,7 @@ we write in JMRI's formats.
 - The
   [A11Y Project provides a checklist that should be followed.](https://www.a11yproject.com/checklist/)
 
-## How a change gets in
+## Steps for every change
 
 1. **Try every screen you change on a phone-sized screen, a desktop one,
    and the tablet and narrow-window sizes in between** (at least 320, 360, 390,

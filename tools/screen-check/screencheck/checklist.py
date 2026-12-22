@@ -273,6 +273,6 @@ AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practi
 
 def markdown_table():
     """The README's table of checks, one row per entry in CHECKS."""
-    rows = ["| Name | What it catches | WCAG 2.2 |", "|---|---|---|"]
+    rows = ["| Name | Problem | WCAG 2.2 |", "|---|---|---|"]
     rows += [f"| `{name}` | {text} | {WCAG[name]} |" for name, text in CHECKS.items()]
     return "\n".join(rows)

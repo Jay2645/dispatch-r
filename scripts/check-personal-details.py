@@ -8,8 +8,8 @@ names to check only those:
 
 It prints each detail with its file and line, and exits with status 1 if there is one.
 
-Why our own: gitleaks and pre-commit's pygrep hooks search files for patterns too. This check
-also looks up which network addresses are reserved, and tells the writer what to use instead.
+Similar tools: gitleaks and pre-commit's pygrep hooks search files for patterns too. This check also
+looks up which network addresses are reserved, and tells the writer what to use instead.
 """
 
 import ipaddress
