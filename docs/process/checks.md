@@ -90,8 +90,9 @@ on its own from the repository root:
   indented lines, other than a list item's, are kept as written.
 - Spacing: `pre-commit run check-blank-lines --all-files` fails a multi-line
   `if`, `match`, or loop with no blank line before or after it.
-- Empty tests: [ast-grep](https://ast-grep.github.io/) refuses a Rust test whose
-  only assertions are `is_ok()`, `is_some()`, or `!is_empty()`.
+- Code structure: [ast-grep](https://ast-grep.github.io/) refuses a Rust test whose
+  only assertions are `is_ok()`, `is_some()`, or `!is_empty()`, and a Rust file
+  that does not open with a `//!` comment.
   `pre-commit run ast-grep --all-files` runs it on its own.
 - `unsafe` code: the workspace's lints forbid it, `sh scripts/check-crate-lints.sh`
   fails if a crate does not take those lints, and `.github/workflows/ci.yml`
