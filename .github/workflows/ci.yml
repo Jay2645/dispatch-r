@@ -108,9 +108,9 @@ jobs:
         run: sh scripts/changed-assertions.sh "origin/$BASE_REF" >> "$GITHUB_STEP_SUMMARY"
       # A second guard for the no-unsafe rule, which holds even if the lint
       # settings are edited. A crate that CONTRIBUTING.md ("Safe Rust") allows
-      # to use unsafe is left out with --exclude-dir=<its folder name>. The
-      # search also trips on the word followed by a bracket in a comment;
-      # reword the comment if it does.
+      # to use unsafe is left out with --exclude-dir=<its folder name>. A
+      # comment that has `unsafe` right before a bracket fails this check too,
+      # and has to be reworded.
       - name: No unsafe in our crates
         run: "! grep -rnE --include='*.rs' '\\bunsafe[[:space:]]*(\\{|\\(|fn|impl|trait|extern)|#\\[(no_mangle|export_name)' crates/"
       # Every dependency's license has to be on the list in deny.toml; duplicate

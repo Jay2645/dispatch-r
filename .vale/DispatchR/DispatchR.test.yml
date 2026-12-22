@@ -1374,6 +1374,56 @@
   input: |
     // FIXME: read the roster.
   contains: DispatchR.UnfinishedWork
+- name: two short orders in one sentence
+  format: md
+  input: |
+    Give the fact, and end the sentence there.
+  contains: DispatchR.TwoOrders
+- name: two short orders with no comma
+  format: rs
+  input: |
+    // Give the fact and end the sentence there.
+  contains: DispatchR.TwoOrders
+- name: one order with a reason
+  format: md
+  input: |
+    Stop the train before the switch, because the points may still be moving.
+  want: ""
+- name: two steps in the order they happen
+  format: md
+  input: |
+    Open the roster and pick a locomotive.
+  want: ""
+- name: a script that prints what is wrong
+  format: sh
+  input: |
+    # The script prints what is wrong, and exits with status 1 if anything is.
+  contains: DispatchR.WhatIsWrong
+- name: a clause that stops at its verb
+  format: sh
+  input: |
+    # The script prints a warning if anything is.
+  contains: DispatchR.CutShort
+- name: an exit status before its condition
+  format: sh
+  input: |
+    # Lists every problem it finds. The exit status is 1 if there are any.
+  contains: DispatchR.ExitStatus
+- name: a list of exit statuses with the conditions last
+  format: py
+  input: |
+    # Exit status: 0 if every crate passes.
+  contains: DispatchR.ExitStatus
+- name: a nonzero status before its condition
+  format: py
+  input: |
+    # The function returns a nonzero exit status if the browser cannot start.
+  contains: DispatchR.ExitStatus
+- name: an exit status after its condition
+  format: sh
+  input: |
+    # Lists every found problem. If anything is wrong, the script exits with status 1.
+  want: ""
 - name: a file that says something
   format: rs
   input: |

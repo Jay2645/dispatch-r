@@ -404,6 +404,10 @@ brief below to a brand-new subagent, and to another one after each round of
 fixes, until every sentence passes. After a round of fixes, the next reader
 judges only the sentences that were rebuilt.
 
+Do the full review after the last reader passes the text. A rebuilt comment can
+read well and still be wrong about the code, and only the full review compares
+the two.
+
 The first command prints the text to read, from every staged file of code or
 settings. The second prints which lines the change adds or edits. Before the
 first time, run `pre-commit run vale-sync`.
@@ -434,6 +438,20 @@ Mark every sentence that:
 - leaves you asking "which one?" or "of what?", such as
   `Each comes from the last one`;
 - says what something is by what it is not.
+
+Then ask one more question of each sentence. Picture a programmer who runs
+model trains, explaining the code to a friend. Would that person write this
+sentence by hand? If the answer is no, mark the sentence, even when its meaning
+is clear. The owner sent back each of these:
+
+- `The DCC address of a roster entry, and whether it is short or long.`
+- `The number is whatever the file says, even if DCC has no such address.`
+- `Give the fact, and end the sentence there.`
+- `The script prints what is wrong, and exits with status 1 if anything is.`
+- `Lists every problem it finds. The exit status is 1 if there are any.`
+
+The owner wrote this in place of the last two: `Lists every found problem. If
+anything is wrong, the script exits with status 1.`
 
 A clumsy sentence is a finding here even when it is correct, and it holds the
 change. Quote it, say what stopped you, and suggest a sentence built another

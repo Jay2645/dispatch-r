@@ -1,7 +1,7 @@
 # "(see the section "The folder" in docs/reference/jmri-inventory-files.md)"
 # Vale reads inline code as asterisks, so a path in backticks shows as \*+.
 extends: existence
-message: "A pointer to one of the project's documents in brackets; state the fact, or point to it in a sentence of its own."
+message: "These brackets only point to a project document. Use a sentence instead, such as 'See CONTRIBUTING.md for the license rule.'"
 level: error
 nonword: true
 ignorecase: true

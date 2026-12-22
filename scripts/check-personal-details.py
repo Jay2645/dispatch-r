@@ -6,7 +6,7 @@ names to check only those:
     python3 scripts/check-personal-details.py
     python3 scripts/check-personal-details.py README.md
 
-It prints each detail with its file and line, and exits with status 1 if there is one.
+Lists every found problem. If anything is wrong, the script exits with status 1.
 
 Similar tools: gitleaks and pre-commit's pygrep hooks search files for patterns too. This check also
 looks up which network addresses are reserved, and names what to use instead.

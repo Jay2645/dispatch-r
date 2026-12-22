@@ -20,7 +20,7 @@ To check every tracked Rust file, run from the repository root:
 
     pre-commit run check-blank-lines --all-files
 
-Prints each finding and exits with status 1 if there is one.
+Lists every found problem. If anything is wrong, the script exits with status 1.
 """
 
 import sys

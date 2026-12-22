@@ -5,7 +5,8 @@
 #
 #     sh scripts/check-ignored-files.sh
 #
-# It names each file, and exits with status 1 if there is one.
+# Lists every found problem. If anything is wrong, the script exits with status
+# 1.
 
 set -u
 

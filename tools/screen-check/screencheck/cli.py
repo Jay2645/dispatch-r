@@ -252,7 +252,7 @@ BROWSER_CHECKS = [
 
 
 def check_in_browser(args, report, plan):
-    """Opens the pages in browsers and runs the checks that need one. Returns a nonzero exit status if it cannot."""
+    """Opens the pages in browsers and runs the checks that need one. If a browser does not start, the function returns 2."""
     try:
         pool = WorkPool(args, args.jobs)
     except PlaywrightError as error:

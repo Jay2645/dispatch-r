@@ -12,8 +12,10 @@ so the check prints a note and passes. Run it from the repository root:
 
 It reads every text file git tracks or would track (a link's target path, not the file it
 points to; files holding a NUL byte, such as images, are not searched), and the files'
-names; with --message, only that commit message. It prints each line that holds a term and exits with status 1 if there
-is one, and with status 2 if the list cannot be read.
+names; with --message, only that commit message.
+
+Lists every found problem. If anything is wrong, the script exits with status 1.
+If the list cannot be read, the script exits with status 2.
 
 How a term matches, ignoring case:
   - A term that starts or ends with punctuation (`10.0.`, `/home/someone/`) matches

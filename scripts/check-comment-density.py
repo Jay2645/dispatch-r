@@ -10,9 +10,11 @@ For every workspace crate it counts doc-comment lines and other comment lines
 per line of non-test code, using rustloc. A crate with 1,000 or more code lines
 fails when either ratio passes the line for its kind (LIMITS). A crate never
 fails for having too few comments. The table of every crate is printed, and is
-added to FILE as well when one is given (the CI job summary). Exit status: 0 if
-every crate passes, 1 if one is over a line, 2 if a tool could not be run or
-rustloc skipped a file.
+added to FILE as well when one is given (the CI job summary).
+
+Lists every found problem. If anything is wrong, the script exits with status 1.
+If git, cargo, or rustloc cannot run, the script exits with status 2. It does the
+same if rustloc skips a file.
 
 --derive prints the lines and middle halves worked out from the comparable
 crates' counts in scripts/comment-density/counts.csv. The tests check that

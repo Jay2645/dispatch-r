@@ -17,9 +17,11 @@ file, or with the files to read:
 
     python3 scripts/check-comment-wrap.py [file ...]
 
-It prints each finding and exits with status 1 if there is one. An editor's
-rewrap command with the width set to 80 fixes the wrapping (`:set textwidth=80`
-then `gq` in Vim, or Rewrap in VS Code).
+Lists every found problem. If anything is wrong, the script exits with status
+1.
+
+An editor's rewrap command with the width set to 80 fixes the wrapping (`:set
+textwidth=80` then `gq` in Vim, or Rewrap in VS Code).
 """
 
 import re

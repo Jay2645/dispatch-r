@@ -38,7 +38,7 @@ opened state shows only what its view does not already have, and a view with mor
 none is found there is no sweep. `--quick` tries only the first and last value of each key.
 
 Each problem is printed on one line, as seven tab-separated fields (the check's name is the sixth),
-then a count. The exit status is 1 if there is any problem. Slow-phone speed (`slow`) is not judged under `--jobs`: it runs after the rest with one worker, because other work on the machine would slow the page. A scroll or resize listener that forces layout is not detected statically (it cannot be told reliably); the frame times of the fling show its effect instead.
+then a count. If anything is wrong, the tool exits with status 1. Slow-phone speed (`slow`) is not judged under `--jobs`: it runs after the rest with one worker, because other work on the machine would slow the page. A scroll or resize listener that forces layout is not detected statically (it cannot be told reliably); the frame times of the fling show its effect instead.
 
 A full run takes
 a long time (a page with a dozen views: well over an hour); use `--quick` while you work.

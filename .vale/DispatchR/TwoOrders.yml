@@ -1,0 +1,12 @@
+# "Give the fact, and end the sentence there." The sentence joins two short orders
+# and never explains what to change. A better order is "Delete the words after the
+# comma." The rule passes a normal instruction with a longer second step, such as
+# "Write the number on the box, and put the box back on the shelf."
+extends: existence
+message: "'%s' joins two short orders. Tell the reader exactly what to change, as in 'Delete the words after the comma.'"
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '(?<=^|[.!?;:]\s)(?:add|answer|ask|build|call|change|check|choose|close|come|commit|compare|copy|count|cut|delete|describe|do|drop|edit|end|explain|find|finish|fix|follow|get|give|go|hold|judge|keep|leave|let|link|list|look|make|mark|measure|move|name|open|pass|pick|point|press|print|prove|pull|push|put|quote|raise|read|rebuild|remove|repeat|replace|report|return|rewrite|run|save|say|see|send|set|show|skip|split|start|state|stay|stop|store|take|tell|test|throw|treat|try|turn|update|use|wait|work|write)\b[^,;:.!?]{1,80},\sand\s(?:then\s)?(?:add|answer|ask|build|call|change|check|choose|close|come|commit|compare|copy|count|cut|delete|describe|do|drop|edit|end|explain|find|finish|fix|follow|get|give|go|hold|judge|keep|leave|let|link|list|look|make|mark|measure|move|name|open|pass|pick|point|press|print|prove|pull|push|put|quote|raise|read|rebuild|remove|repeat|replace|report|return|rewrite|run|save|say|see|send|set|show|skip|split|start|state|stay|stop|store|take|tell|test|throw|treat|try|turn|update|use|wait|work|write)\b(?:\s[^\s,;:.!?]+){0,4}[.;!]'
+  - '(?<=^|[.!?;:]\s)(?:add|answer|ask|build|call|change|check|choose|close|come|commit|compare|copy|count|cut|delete|describe|do|drop|edit|end|explain|find|finish|fix|follow|get|give|go|hold|judge|keep|leave|let|link|list|look|make|mark|measure|move|name|open|pass|pick|point|press|print|prove|pull|push|put|quote|raise|read|rebuild|remove|repeat|replace|report|return|rewrite|run|save|say|see|send|set|show|skip|split|start|state|stay|stop|store|take|tell|test|throw|treat|try|turn|update|use|wait|work|write)\b[^,;:.!?]{1,80}\sand\s(?:end|finish|stop)\b[^,;:.!?]{0,40}\bthere[.;!]'

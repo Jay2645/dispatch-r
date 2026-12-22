@@ -18,8 +18,10 @@
 #     sh scripts/check-plain-text.sh
 #     sh scripts/check-plain-text.sh --message .git/COMMIT_EDITMSG
 #
-# With --message, it reads only that commit message. It prints every offending
-# line and exits with status 1 if there is one.
+# With --message, it reads only that commit message.
+#
+# Lists every found problem. If anything is wrong, the script exits with status
+# 1.
 
 set -u
 

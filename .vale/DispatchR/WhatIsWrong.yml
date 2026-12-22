@@ -1,0 +1,9 @@
+# This rule refuses "The script prints what is wrong." The word "problem" is
+# plainer, as in "Lists every found problem."
+extends: existence
+message: "Rewrite '%s' with the word 'problem', as in 'Lists every found problem.'"
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:lists?|names?|prints?|reports?|returns?|shows?|writes?)\swhat(?:[''’]s|\s(?:is|was))\swrong\b'
