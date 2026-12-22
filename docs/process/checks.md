@@ -58,7 +58,9 @@ on its own from the repository root:
   `docs/process/private-terms.local.md` or the file named by
   `DISPATCH_R_PRIVATE_TERMS`. The automatic checks do not have the list, so run
   this one yourself. `sh scripts/check-plain-text.sh` catches the common slips
-  without a list. Neither catches everything; the review does the rest.
+  without a list, such as a link to a chat with an LLM. The commit hooks run
+  both on the commit message too. Neither catches everything; the review does
+  the rest.
 - Personal details: `python3 scripts/check-personal-details.py` refuses an e-mail
   address, an IPv4 address, a home folder, and a web address or login on a home
   network. Those reserved for examples pass, and so does `/home/someone`.

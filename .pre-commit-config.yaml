@@ -104,6 +104,12 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: check-plain-text-message
+        name: no private references in the commit message
+        entry: sh scripts/check-plain-text.sh --message
+        language: unsupported
+        stages: [commit-msg]
+
       - id: check-personal-details
         name: no e-mail address, network address, or home folder
         entry: python3 scripts/check-personal-details.py
