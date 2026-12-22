@@ -253,11 +253,12 @@ The children of a `locomotive`:
     them only where the entry already has it. Only the three `dcc` forms are
     DCC addresses. A protocol a reader does not know gives no usable address and
     is never taken as DCC.
-  - `dcc_short` is a short address and `dcc_long` a long one. A plain `dcc` does
-    not settle it: different parts of JMRI take it as long or as short, so a
-    reader treats it as not said. A reader also treats an entry with only
-    `dccAddress` as not saying whether the address is long or short, because
-    JMRI decides that from the command station it is connected to.
+  - `dcc_short` is a short address and `dcc_long` a long one. JMRI is
+    inconsistent about a plain `dcc`: some parts of JMRI treat the address as
+    long and others as short. Some entries have a `dccAddress` and no
+    `locoaddress`. For those, JMRI decides between short and long by looking at
+    which command station is connected. A reader only sees the file, so it
+    cannot tell which kind of address a plain `dcc` or a `dccAddress` is.
   - In `dcclocoaddress`, `longaddress="yes"` means long; any other value,
     or none, means short.
 - `functionlabels`: one `functionlabel` per named function, with its number,

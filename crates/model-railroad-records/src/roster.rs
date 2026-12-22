@@ -13,7 +13,8 @@ const ROSTER_FILE: RecordFile = RecordFile {
 /// What JMRI writes in `roster.xml` for each line break in a comment.
 const LINE_BREAK: &str = "<?p?>";
 
-/// A locomotive in JMRI's roster. Operations keeps its own list of locomotives.
+/// A locomotive in JMRI's roster. The same locomotive may also be in the
+/// Operations files.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RosterEntry {
     /// The name JMRI lists this locomotive under. Every entry has a different
@@ -37,25 +38,28 @@ pub struct RosterEntry {
     pub decoder_family: String,
     /// The decoder's model in JMRI's decoder library.
     pub decoder_model: String,
-    /// The DCC address, or `None` if the file gives no usable one.
+    /// The locomotive's DCC address. You get `None` for a locomotive that runs
+    /// on another system, such as Selectrix, and for an address that is missing
+    /// or malformed.
     pub address: Option<RosterAddress>,
 }
 
-/// The DCC address of a roster entry, and whether it is short or long. The
-/// number is whatever the file says, even if DCC has no such address.
+/// A DCC address from the roster. DCC has both short and long addresses, so a
+/// short 3 and a long 3 are different addresses. The number is not
+/// range-checked, so a bad roster can give you a short 5000.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RosterAddress {
     /// A short address.
     Short(u32),
     /// A long address.
     Long(u32),
-    /// The file does not say whether this address is short or long.
+    /// This address could be short or long.
     Unspecified(u32),
 }
 
 /// Reads the contents of `roster.xml` and returns the entries in the order they
-/// appear there. Any text that is missing from an entry comes back as an empty
-/// string.
+/// appear there. A road name or any other text left blank in the roster comes
+/// back as an empty string.
 ///
 /// # Errors
 ///
