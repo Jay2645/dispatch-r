@@ -44,6 +44,8 @@
       this.duplicateActionProblems(),
       this.contentFirstProblems(phone),
       this.rawLinkProblems(),
+      this.autofocusProblems(),
+      this.tooltipOnlyProblems(),
       this.textOutsideBoxProblems(),
       this.textOverPictureProblems(),
       this.partOverTextProblems(),

@@ -148,6 +148,25 @@
       .map((a) => ['raw-link', "a link in the browser's own style: " + this.label(a)]);
   },
 
+  // [autofocus]: a control that takes focus as the page loads, which moves a screen reader past what comes
+  // first. A dialog or popover is the exception: its control takes focus only when it opens.
+  autofocusProblems() {
+    return this.showing('[autofocus]')
+      .filter((e) => !e.closest('dialog, [popover]'))
+      .map((e) => ['autofocus', 'takes keyboard focus as the page loads: ' + this.label(e)]);
+  },
+
+  // [tooltip-only]: a title attribute with words the element does not show.
+  tooltipOnlyProblems() {
+    const out = [];
+    for (const e of this.showing('[title]:not(iframe)')) {
+      const title = e.getAttribute('title').trim().replace(/\s+/g, ' ');
+      if (!this.text(e, Infinity).includes(title) && e.value !== title)
+        out.push(['tooltip-only', 'only a tooltip says "' + title + '": ' + this.label(e)]);
+    }
+    return out;
+  },
+
   // The nearest box a text sits in: a control, card, or tile, or any box with a background or border.
   nearestBox(e) {
     for (let x = e; x && x !== document.body; x = x.parentElement) {

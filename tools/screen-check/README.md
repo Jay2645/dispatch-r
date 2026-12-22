@@ -284,6 +284,8 @@ criterion the check covers.
 | `duplicate-action` | two controls in one view with the same name or the same target | (project rule) |
 | `content-first` | on a phone the content starts below the top third, or the view tabs wrap onto two rows | (project rule) |
 | `raw-link` | a link left in the browser's own style | (project rule) |
+| `autofocus` | a control outside a dialog or popover that takes keyboard focus as the page loads | 2.4.3 |
+| `tooltip-only` | words that show only in a `title` tooltip, which touch and keyboard users never see (a frame's title is its name, so it is allowed) | 2.1.1 |
 | `text-outside-box` | text sticking out of its control, card, or tile | 1.4.4, 1.4.10 |
 | `part-over-text` | a painted part (a toggle, a bar, a picture) lying over text in the same control | 1.4.3 |
 | `field-hint` | an empty field with no hint, a search field whose hint does not end in an ellipsis, or a hint wider than its field | 3.3.2 |
