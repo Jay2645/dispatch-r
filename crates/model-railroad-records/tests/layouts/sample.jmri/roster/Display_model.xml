@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="/xml/XSLT/locomotive.xsl" type="text/xsl"?>
+<locomotive-config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://jmri.org/xml/schema/locomotive-config.xsd">
+  <!--Written by JMRI version 5.18+R8d00df2a97 on Tue Dec 22 09:27:37 UTC 2026-->
+  <locomotive id="Display model" fileName="Display_model.xml" roadNumber="" roadName="" mfg="" owner="" model="" dccAddress="" comment="" developerID="" manufacturerID="" productID="" decoderModes="" maxSpeed="100" imageFilePath="" iconFilePath="" URL="" IsShuntingOn="" locoDataEnabled="false">
+    <dateUpdated>2026-12-22T09:27:37.972+00:00</dateUpdated>
+    <decoder model="" family="" comment="" maxFnNum="28" />
+    <locoaddress>
+      <dcclocoaddress number="" longaddress="no" />
+      <number />
+      <protocol />
+    </locoaddress>
+    <functionlabels />
+    <soundlabels />
+    <values>
+      <decoderDef />
+    </values>
+  </locomotive>
+</locomotive-config>
