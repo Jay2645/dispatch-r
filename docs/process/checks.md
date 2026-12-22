@@ -199,18 +199,15 @@ on its own from the repository root:
 - Advisory only: the automatic checks also run the [aislop](https://github.com/scanaislop/aislop)
   detector and put what it finds in the job summary; it never fails a run.
 - On a pull request, the automatic checks add a note listing test assertions
-  that were changed or removed next to a code change; `.github/pull_request_template.md`
-  has the checklist.
+  that were changed or removed next to a code change.
 
 The checks that run on every change finish in about 20 minutes. A check that has
 caught nothing in about 50 changes is reviewed and dropped unless it guards
-safety. So that catches can be counted, each one is noted where the fix is
-recorded: in the pull request, or, for work committed directly, in one line of
-the commit message ("Caught by: check-comments"). That line is a note about a
-tool, not a review result. Where an established, maintained checker already does
-a job ([axe](https://github.com/dequelabs/axe-core) for accessibility, and
-clippy and ruff for code), use it rather than writing our own; our own checks
-cover only what is particular to this project.
+safety. LLM agents note each catch in their pull requests, so that catches can
+be counted. Where an established, maintained checker already does a job
+([axe](https://github.com/dequelabs/axe-core) for accessibility, and clippy and
+ruff for code), use it rather than writing our own; our own checks cover only
+what is particular to this project.
 
 The workspace also promises to build with an older Rust: the version named by
 `rust-version` in `Cargo.toml`. Check that with exactly that version from [rustup](https://rustup.rs/), putting
