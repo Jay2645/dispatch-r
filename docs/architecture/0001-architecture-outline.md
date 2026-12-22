@@ -47,8 +47,8 @@ Words used here:
   ownership of the project. Whatever this record says the install's owner may do
   or allow, they can pass on to someone else or to a program like any other
   permission.
-- **Shell:** the part of the program that runs modules. There are two: one in
-  the server, one in the browser. What a layout is, a shell leaves to the
+- **Shell:** the part of the program that runs modules. One shell runs in the
+  server and one in the browser. What a layout is, a shell leaves to the
   modules. Of layouts, the server shell knows only which files a JMRI folder
   has; through the module that defines hardware abilities, how to have a train
   stopped; and through the people module, who a sign-in is for.
@@ -61,7 +61,7 @@ Words used here:
 ## The decisions, in one page
 
 1. **One server program holds the layout in memory, and nothing else in
-   Dispatch-R changes it.** There is no database. JMRI may change the same
+   Dispatch-R changes it.** No database is used. JMRI may change the same
    folder; how the two share it is settled in 0004, section 12.
 2. **Everything that changes the layout joins one orderly line.** A request
    passes a single permission check. An observation is taken as fact. Nothing
@@ -72,9 +72,9 @@ Words used here:
    install (secrets and this computer's settings), and the live state of the
    layout (in memory only, apart from the list of trains being driven and the
    route locks in force, which section 4 describes).
-4. **Every thing has one permanent ID, in one format, used everywhere.** There
-   is never a second key for the same thing. The format is chosen for the
-   strictest place an ID will ever be used.
+4. **Every thing has one permanent ID, in one format, used everywhere.** A thing
+   never has a second key. The format is chosen for the strictest place an ID
+   will ever be used.
 5. **One record per physical thing.** A locomotive is one thing, even though
    JMRI keeps it in separate files.
 6. **One public interface covers everything a person can do,** and the web
@@ -157,26 +157,26 @@ Three standing rules sit behind all of them:
   lasts only as long as they hold it themselves: the tokens and automations a
   person set up lose whatever permissions that person loses. The one exception
   is the declared actions of a module that someone has switched on, described
-  below. So a program's permissions can only have come from someone who had
-  them, and "everything a person can do" never becomes "anything at all".
+  below. A program's permissions can only have come from someone who had them,
+  and "everything a person can do" never becomes "anything at all".
 - Those rules are plain logic with no I/O, in code that also builds for the
   browser. The server is the authority. The same rules run in the browser so a
   screen can hide a control the person may not use.
-- **There is no second way in.** Only a hardware connection talks to hardware,
-  and only to carry out what the permission check has passed. Nothing but the
-  storage service touches the layout's folder. These two limits make "one set of
-  permissions for every way of moving a train" true in the code and not just on
-  paper. The exception is stopping. A request whose only effect is to stop a
-  train or bring its speed to zero is never refused for lack of permission to
-  move trains. Anyone can make one if either their permissions open a screen
-  that can move a train (HW-10) or they hold a throttle, however limited that
-  throttle is or has become (a guest whose time has run out still holds it). It
-  still has to come in the way every request does: through sign-in, an invite, a
-  token, an adapter, or an open throttle protocol. Who else may stop a train,
-  such as a requester with no throttle at all, is for the safety record. An
-  emergency stop, the stop when a controller drops off and the stop after a
-  crash are never held up by anything (0004, section 11). The way Dispatch-R is
-  put together helps hold the line (section 6).
+- **The permission check is the only way in.** Only a hardware connection talks
+  to hardware, and only to carry out what the permission check has passed.
+  Nothing but the storage service touches the layout's folder. These two limits
+  make "one set of permissions for every way of moving a train" true in the code
+  and not just on paper. The exception is stopping. A request whose only effect
+  is to stop a train or bring its speed to zero is never refused for lack of
+  permission to move trains. Anyone can make one if either their permissions
+  open a screen that can move a train (HW-10) or they hold a throttle, however
+  limited that throttle is or has become (a guest whose time has run out still
+  holds it). It still has to come in the way every request does: through
+  sign-in, an invite, a token, an adapter, or an open throttle protocol. Who
+  else may stop a train, such as a requester with no throttle at all, is for the
+  safety record. An emergency stop, the stop when a controller drops off and the
+  stop after a crash are never held up by anything (0004, section 11). The way
+  Dispatch-R is put together helps hold the line (section 6).
 - **Some paths to the track do not pass through Dispatch-R at all,** and it
   cannot police them: a handheld throttle that talks by cable or by radio
   straight to the command station, the command station's own network port, a
@@ -211,13 +211,13 @@ locomotive. They must never be lost and are safe to send twice.
   phone, once told "saved", can forget the request.
 - **Every layout change says what should be so, not "one more".** "This car
   is on shelf 3", never "move it along one". A request that creates something
-  carries the new thing's ID, chosen by the sender. So carrying out the same
+  carries the new thing's ID, chosen by the sender. Carrying out the same
   request twice leaves the layout exactly as carrying it out once.
 - **Safe to send twice is not the same as safe to send late.** A phone's queue
-  can wait for days. So a change to something that already exists also says
-  what the sender last saw ("it was on shelf 2"). If the thing has changed
-  since, whether by another person or by JMRI, the request is not carried out.
-  The person is shown the request and decides what to do. A late request never
+  can wait for days, so a change to something that already exists also says what
+  the sender last saw ("it was on shelf 2"). If the thing has changed since,
+  whether by another person or by JMRI, the request is not carried out. The
+  person is shown the request and decides what to do. A late request never
   quietly puts back what someone else changed. Requests that only add something,
   such as logging a new bad order, have nothing to collide with and, if the
   sender is allowed to make them, go through whenever the area they belong to
@@ -227,8 +227,8 @@ locomotive. They must never be lost and are safe to send twice.
   held. A held request is answered as held, never as saved, and the sender keeps
   it queued until it is answered as saved. What they add carries an ID of its
   own like anything else that is created, an entry in a thing's history
-  included. So a repeat that arrives after the record of request IDs has moved
-  on still finds the entry there under its ID and adds nothing. The repeat is
+  included. A repeat that arrives after the record of request IDs has moved on
+  still finds the entry there under its ID and adds nothing. The repeat is
   answered as done and never overwrites what has been changed since.
 - **A new label code can collide, so it is treated as a change.** A device
   that creates things while offline may only use item and container codes
@@ -276,7 +276,7 @@ locomotive. They must never be lost and are safe to send twice.
   from that folder is exactly what was fingerprinted, because the storage
   service hands the engine the approved files. The engine writes nothing into
   the layout's folder, Python's own cache included. How that is done is for the
-  scripting record. The folder may sit on a share that others can write to. So a
+  scripting record. The folder may sit on a share that others can write to. A
   script runs only once someone who may allow it has said that it may, and one
   that has changed outside Dispatch-R, or has arrived in a folder from somewhere
   else, needs that word again. The install's owner can instead set the install
@@ -284,19 +284,18 @@ locomotive. They must never be lost and are safe to send twice.
   is its own affair. An automation also waits for approval when it has changed
   outside Dispatch-R or arrived in a folder from somewhere else.
 - **A change that touches several files cannot be saved in one stroke,** and no
-  network share offers a way to make it so. So before the first file is
-  written, a note of the whole change is written in the extras, and it is
-  cleared when the last file is done. Whenever a save stops partway, whether
-  the program was cut off or a file would not write while it was running, that
-  note is used to finish the change or to undo the part already written, before
-  anything else happens. First, though, each file is compared with what the
-  note expected. If another program has changed one in the meantime (someone
-  carried on in JMRI after a crash), nothing is finished or undone: it is a
-  case for the write guard in 0004, section 12, and the user is shown what was
-  left unapplied. If neither can be done, the user is shown exactly which parts
-  were saved and which were not, never a blanket "not saved". Any change that
-  had been worked out on top of the failed one fails with it. The storage
-  record designs this.
+  network share offers a way to make it so. Before the first file is written, a
+  note of the whole change is written in the extras, and it is cleared when the
+  last file is done. Whenever a save stops partway, whether the program was cut
+  off or a file would not write while it was running, that note is used to
+  finish the change or to undo the part already written, before anything else
+  happens. First, though, each file is compared with what the note expected. If
+  another program has changed one in the meantime (someone carried on in JMRI
+  after a crash), nothing is finished or undone: it is a case for the write
+  guard in 0004, section 12, and the user is shown what was left unapplied. If
+  neither can be done, the user is shown exactly which parts were saved and
+  which were not, never a blanket "not saved". Any change that had been worked
+  out on top of the failed one fails with it. The storage record designs this.
 - The IDs of requests already carried out are **kept with the layout**, in
   the extras, and are written only after the change itself is on disk. They
   survive a restart and travel with a check-out, for at least as long as a
@@ -326,9 +325,9 @@ locomotive. They must never be lost and are safe to send twice.
   browser allows only for a page loaded over HTTPS.
 - **Dispatch-R never drops a queued request silently.** If it is refused, or
   the phone has to sign in again first, it stays on the phone and the person
-  is shown it. A browser can still clear a page's storage by itself, and no
-  code of ours runs when it does. So the page asks the browser to keep its
-  storage, and always shows how many requests are waiting.
+  is shown it. A browser can still clear a page's storage by itself, and no code
+  of ours runs when it does. The page asks the browser to keep its storage, and
+  always shows how many requests are waiting.
 - **A queued request does not wait for ever.** Past a set age it is no longer
   sent by itself; the person is shown it and decides. The IDs of requests
   already carried out are kept at least that long, so a late repeat is always
@@ -379,7 +378,7 @@ other way it is the opposite.
   task.** Leases, the count of emergency stops so far, and the written list of
   what is being driven (section 4) are the shell's. Every movement command
   carries the stop count it was checked under, and a connection refuses one
-  whose count is lower than the shell's. So a command checked before a stop is
+  whose count is lower than the shell's. A command checked before a stop is
   never sent after the stop, whichever task the command came from. The list is
   written by the shell before a command is handed to a connection, so that disk
   write never happens in the layout's task. The line also hands route locks to
@@ -484,13 +483,13 @@ other way it is the opposite.
   locomotive, car, place, box, storage container, person, train, route,
   piece of track, each entry in a thing's history (a bad order, a repair),
   and the layout itself.
-- **There is exactly one ID per thing.** The same ID is used in the extras, in
-  the public interface, in a web address, in Home Assistant (with the
-  layout's ID in front of it there), and as the key of a record published
-  through AT Protocol. (A thing that belongs to another layout is addressed
-  by a pair of IDs wherever the layout it is visiting uses it, as described
-  below, and that layout publishes no AT Protocol record for it.) Nothing is
-  ever given a second key for a second purpose.
+- **Each thing has exactly one ID.** The same ID is used in the extras, in the
+  public interface, in a web address, in Home Assistant (with the layout's ID in
+  front of it there), and as the key of a record published through AT Protocol.
+  (A thing that belongs to another layout is addressed by a pair of IDs wherever
+  the layout it is visiting uses it, as described below, and that layout
+  publishes no AT Protocol record for it.) Nothing is ever given a second key
+  for a second purpose.
 - **The format is AT Protocol's TID,** the form AT Protocol gives to record
   keys that are generated. A TID is 13 characters made from the time and a
   little randomness. Its characters are lowercase letters and the digits 2 to
@@ -542,7 +541,7 @@ other way it is the opposite.
   [0003](0003-label-codes-layouts-and-licenses.md). (How JMRI treats the
   convention of putting a code after the road number: when it prints a road
   number, it drops everything after the first hyphen if the piece that follows
-  is a whole number or begins with a left parenthesis. So a road number with a
+  is a whole number or begins with a left parenthesis. A road number with a
   hyphen of its own is cut at that hyphen if a number follows it, and printed
   whole, code included, if anything else does.) How a code is carried in JMRI's
   fields is a setting of the layout, not built in.
@@ -748,8 +747,8 @@ Like the core, the shells leave trains, cars, and track to the modules.
   stops one person's train when their controller drops off. Where a command
   station's only stop-everything message also changes track power, what its
   connection does instead is for the hardware record. What the shell holds for
-  each train is a handle it never looks inside. So it knows one thing about a
-  layout and no more: that what is on it can be stopped;
+  each train is a handle it never looks inside. The shell knows one thing about
+  a layout and no more: that what is on it can be stopped;
 - **the web shell:** navigation by job, the office, the look switch, language,
   and the emergency stop control, which every screen that can move a train
   places, and, as a compact key beside the power switch while track power is
@@ -923,8 +922,8 @@ and that first real connection. Until then the rules above are the contract.
 ## 7. The public interface
 
 - **One interface covers everything a person can do:** setting Dispatch-R up,
-  running it, and running a train. There is no private back channel for our
-  own screens, so if a screen can do it, the interface can do it.
+  running it, and running a train. Our own screens have no private back channel,
+  so if a screen can do it, the interface can do it.
 - **The interface is produced from what the modules declare.** Each request
   and each question comes with its name, the shape of its data, a description,
   and the permission it needs. From those descriptions come the interface

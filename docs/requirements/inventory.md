@@ -118,10 +118,10 @@ file is kept" there covers this file too.
   the count. The full set opens as a gallery that loads photos as they come into
   view and can be swiped through. The photos stay in the photo library;
   Dispatch-R only links to them.
-- **INV-17.** There is a way to say "I bought this at a show" without placing
-  it anywhere yet. The thing goes into intake (INV-13), recorded as received
-  with no place and no label code. It stays in intake until it is categorized
-  and placed.
+- **INV-17.** A person can say "I bought this at a show" without placing the
+  thing anywhere yet. What they bought goes into intake (INV-13), recorded as
+  received with no place and no label code. It stays in intake until it is
+  categorized and placed.
 - **INV-18.** A car whose label code is changed in JMRI is recognized as the
   same car, and its record is updated without asking. The match has to work
   although road numbers repeat. The user is asked only where two cars are alike

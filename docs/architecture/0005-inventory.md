@@ -142,9 +142,10 @@ proposal already filled in, costs the person a minute.
 
 ## 4. Road numbers, codes, and copies
 
-- JMRI finds a car or a locomotive by its road and number joined, and keeps
-  only one entry for each. So every item Dispatch-R puts in JMRI's Operations
-  lists has a road and number no other entry shares, joined form included.
+- JMRI finds a car or a locomotive by its road and number joined, and keeps only
+  one entry for each. To keep them all, every item Dispatch-R puts in JMRI's
+  Operations lists has a road and number no other entry shares, joined form
+  included.
 - Where codes go after the road number, an item's JMRI road number is its
   number, a hyphen, and its code, with an item number after that where a set
   needs one (INV-8).

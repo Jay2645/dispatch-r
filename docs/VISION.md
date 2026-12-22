@@ -71,10 +71,10 @@ when the direction changes, they change with it.
    no cloud account and no internet, and every online feature is an opt-in
    extra.
 7. **Safe by default.** Safety comes first on the railroad, and on the server
-   too if the program is hosted. There is an emergency stop on every screen that
-   can move a train, and one set of permissions covers every way of moving a
-   train through Dispatch-R, so that nothing moves a train without having been
-   given the permission to.
+   too if the program is hosted. Every screen that can move a train has an
+   emergency stop, and one set of permissions covers every way of moving a train
+   through Dispatch-R, so that nothing moves a train without having been given
+   the permission to.
 8. **Hardware plugs in.** [DCC-EX](https://dcc-ex.com/) and
    [Digitrax](https://www.digitrax.com/)
    [LocoNet](https://www.digitrax.com/support/loconet/home/) first, behind one
@@ -341,13 +341,13 @@ if wanted.
   all outside its rules. Dispatch-R points out the ones it can see, such as a
   command station or a Stick that answers on the network, and says how to
   close them.
-- If Dispatch-R itself crashes, trains keep their last speed. So every layout
-  needs a stop within reach that does not depend on Dispatch-R: a button on
-  the command station, a handheld throttle, or the power switch.
+- If Dispatch-R itself crashes, trains keep their last speed. Every layout needs
+  a stop within reach that does not depend on Dispatch-R: a button on the
+  command station, a handheld throttle, or the power switch.
 
 ## Phones and guests
 
-- A phone opens the Dispatch-R web page. There is no Dispatch-R phone app.
+- A phone opens the Dispatch-R web page, with no phone app to install.
 - [Engine Driver](https://enginedriver.mstevetodd.com/) and
   [WiThrottle](https://withrottle.com/) apps connect unchanged, and the server
   they connect to can start by itself whenever Dispatch-R starts. Those apps

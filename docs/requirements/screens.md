@@ -89,10 +89,10 @@ file is kept" there covers this file too.
   duty, leaving a place, arriving at one, work done, tied up), and picks which
   train to work from the trains running. On a phone with no connection, ticks
   and reports wait and are sent when it is back in touch, as INV-49 says.
-- **UI-7.** Realistic screens follow North American practice first. There is a
-  setting, or hook, so another region (British practice, for example) can be
-  added later. A region can be delivered as a module, and the setting offers
-  the regions installed.
+- **UI-7.** Realistic screens follow North American practice first. A setting,
+  or hook, lets another region (British practice, for example) be added later. A
+  region can be delivered as a module, and the setting offers the regions
+  installed.
 - **UI-8.** Displays for onlookers, such as an arrivals board, are wanted at
   shows and at home when showing the layout to friends. They stand on their
   own, apart from any job's screens. A display shows no controls: its look is
@@ -182,7 +182,7 @@ file is kept" there covers this file too.
   or a user's plugin, without changing the rest of the program. The first
   built is North American practice of the 1990s. Every look, Friendly
   included, is a module of its own built on the same list of views and
-  controls, which belongs to the screens and not to any look. So the first two
+  controls, which belongs to the screens and not to any look. The first two
   looks prove the arrangement, and a later one (German practice of the 1910s,
   say) works by being installed. Every look module must pass the same
   automated screen checks before it is accepted, and the checks compare each

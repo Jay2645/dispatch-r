@@ -120,7 +120,7 @@ tokens of the ordinary kind.
     longer. A token that works only on the local network can never make one
     that works over the internet;
   - every token it makes is listed under it, and taking the parent away takes
-    those away too. So a connection that an assistant's token set up, to Home
+    those away too. A connection that an assistant's token set up, to Home
     Assistant for one, ends when the assistant's token does, and its trains
     are stopped (section 11). The office shows which tokens hang on which;
   - whether a token may make tokens at all is a permission the install's owner
@@ -140,7 +140,7 @@ list does it, so throttle apps find it without anyone opening a screen.
 
 **The open throttle protocols are the stated exception to sign-in.**
 WiThrottle and its kind have no sign-in to give, and club members must be able
-to use the throttle apps they know without one. So:
+to use the throttle apps they know without one. These rules cover those apps:
 
 - a device on an open protocol is a requester with a *device role*: owner,
   member, or guest, and an unknown device is a guest. A device role says only
@@ -290,43 +290,42 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   anything else, as after a crash (0001, section 4; HW-17).
 - **A command that was waiting when a link came up is never acted on.** A
   broker can hold a message and hand it over the moment Dispatch-R connects,
-  and such a message has no time on it. So an adapter acts on a movement or
-  power command only if it saw it sent after both its link and Dispatch-R were
-  up. Anything held back from before is dropped and reported, which is what
-  keeps a restart from starting a train.
+  and such a message has no time on it. An adapter acts on a movement or power
+  command only if it saw it sent after both its link and Dispatch-R were up.
+  Anything held back from before is dropped and reported, which is what keeps a
+  restart from starting a train.
 - **Every way in has to say what holds its lease.** A sender with no connection
   of its own to keep alive (a command over MQTT or from Home Assistant, a
   one-shot script, an assistant's single call) is covered by its adapter's
   link: the lease lapses when the broker or the integration drops off, not when
-  the one message is done. So a speed set from a Home Assistant dashboard holds
-  for as long as Home Assistant is connected. An assistant's lease is held by
-  the assistant interface, not by one conversation, so a train an assistant has
-  set moving keeps its speed when the conversation ends. It also means that a
-  flow which dies behind a broker that stays up, or an assistant whose
-  conversation has ended, is not noticed: the train keeps its last speed, as it
-  would under any throttle left alone. A time limit can be set on an adapter's
-  link by those who want that caught; it is off unless someone sets it. A
-  program that drives trains through the public interface with a token of its
-  own, with no such adapter in between, has to keep its lease alive itself, by
-  holding the event stream open or by renewing on a timer. The safety record
-  settles the detail.
+  the one message is done. A speed set from a Home Assistant dashboard holds for
+  as long as Home Assistant is connected. An assistant's lease is held by the
+  assistant interface, not by one conversation, so a train an assistant has set
+  moving keeps its speed when the conversation ends. It also means that a flow
+  which dies behind a broker that stays up, or an assistant whose conversation
+  has ended, is not noticed: the train keeps its last speed, as it would under
+  any throttle left alone. A time limit can be set on an adapter's link by those
+  who want that caught; it is off unless someone sets it. A program that drives
+  trains through the public interface with a token of its own, with no such
+  adapter in between, has to keep its lease alive itself, by holding the event
+  stream open or by renewing on a timer. The safety record settles the detail.
 - **When Dispatch-R itself has to stop a train, it stops every train,** unless
   the train is one person's whose controller dropped off (above), or a train a
   person is driving that track power went off under, which sets it to zero
   (below). Not every part of a layout can be seen, and a train stopped out of
-  sight is there for one that kept running to hit. So in each of these cases it
-  makes an emergency stop, and every train on the layout is set to zero, trains
-  run from handheld throttles included: a program's lease ends; a module that
-  is driving trains is switched off; a connection is lost while Dispatch-R is
-  driving any train (above); someone disconnects a command station, or switches
-  a connection module off, while Dispatch-R is driving any train, which asks
-  first and sends the stop through every connection, that one included, before
-  letting go (HW-14); track power goes off while a program is driving a train
-  on that track (below); Dispatch-R is told to shut down or restart while it is
-  driving any train; or it comes back from a crash and finds that it had been
-  (0001, section 4). Its own trains are those last commanded through it, by
-  whatever way in. If it is driving nothing, it stops nothing, and a shutdown
-  or a crash leaves the layout as it was.
+  sight is there for one that kept running to hit. In each of these cases
+  Dispatch-R makes an emergency stop, and every train on the layout is set to
+  zero, trains run from handheld throttles included: a program's lease ends; a
+  module that is driving trains is switched off; a connection is lost while
+  Dispatch-R is driving any train (above); someone disconnects a command
+  station, or switches a connection module off, while Dispatch-R is driving any
+  train, which asks first and sends the stop through every connection, that one
+  included, before letting go (HW-14); track power goes off while a program is
+  driving a train on that track (below); Dispatch-R is told to shut down or
+  restart while it is driving any train; or it comes back from a crash and finds
+  that it had been (0001, section 4). Its own trains are those last commanded
+  through it, by whatever way in. If it is driving nothing, it stops nothing,
+  and a shutdown or a crash leaves the layout as it was.
 - **Dispatch-R does not update or restart itself while a train is moving:**
   any train it knows to be moving, whether one of its own or one it can see
   being run from a handheld throttle. When something outside it tells it to
@@ -435,7 +434,7 @@ layout's folder someone uses, works inside these:
   folder with a JMRI that is still running, Dispatch-R writes only the areas it
   has been given.
 - The whole layout is small enough to hold in memory: tens of thousands of
-  items at the largest (ARCH-8). So no database is needed, and a database file,
+  items at the largest (ARCH-8). No database is needed, and a database file,
   which needs locking, never appears in the folder.
 
 ## 13. The no-unsafe rule in the structure

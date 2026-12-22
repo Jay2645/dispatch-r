@@ -126,8 +126,8 @@ design and every change is measured against this file.
 ## 4. JMRI compatibility
 
 - **JMRI-1.** A new Dispatch-R project does not depend on JMRI in any way.
-- **JMRI-2.** Someone can close Dispatch-R and switch to JMRI with no
-  friction. There is no "export" button.
+- **JMRI-2.** Someone can close Dispatch-R and switch to JMRI with no friction
+  and no "export" button.
 - **JMRI-3.** Someone can open an existing JMRI folder and it just works.
 - **JMRI-4.** How the internals achieve that is open. Dispatch-R may keep
   extra data that JMRI does not read.
@@ -504,22 +504,21 @@ The inventory and shop requirements, INV-1 onward, are in
 - **ARCH-7.** People can find and install extensions other people have made,
   in the manner of the [Home Assistant Community Store](https://hacs.xyz/).
   The catalog is an opt-in online feature, off until someone switches it on.
-  There is no store for the project to run. Authors tag their repositories with
-  an agreed topic on [GitHub](https://github.com/), and also on
-  [Tangled](https://tangled.org/) once Tangled can search by topic. Dispatch-R
-  searches those tags, and whoever has the permission to install installs a
-  chosen release. The person sees the release's tag, and the exact commit
-  behind it is recorded, so an installed extension never changes unless
-  someone chooses to update it. The download comes from the author's
-  repository over the internet, but the request to install can only be made by
-  someone on the local network, never through the internet entry point, as for
-  plugins (section 17). Nothing in the catalog is checked by the project, and
-  the person installing takes on all the risk. They see one plain warning when
-  they install. An update never installs by itself. Extensions that are only
-  files come first (Python scripts, Node-RED flows, translation packs); compiled
-  plugins come last, once plugins can be loaded at all. The rules for plugins
-  and scripts still hold: a script still needs someone's agreement before it
-  runs.
+  The project runs no store. Authors tag their repositories with an agreed topic
+  on [GitHub](https://github.com/), and also on [Tangled](https://tangled.org/)
+  once Tangled can search by topic. Dispatch-R searches those tags, and whoever
+  has the permission to install installs a chosen release. The person sees the
+  release's tag, and the exact commit behind it is recorded, so an installed
+  extension never changes unless someone chooses to update it. The download
+  comes from the author's repository over the internet, but the request to
+  install can only be made by someone on the local network, never through the
+  internet entry point, as for plugins (section 17). Nothing in the catalog is
+  checked by the project, and the person installing takes on all the risk. They
+  see one plain warning when they install. An update never installs by itself.
+  Extensions that are only files come first (Python scripts, Node-RED flows,
+  translation packs); compiled plugins come last, once plugins can be loaded at
+  all. The rules for plugins and scripts still hold: a script still needs
+  someone's agreement before it runs.
 - **ARCH-8.** Every design is tried against the largest layouts as well as
   against a shelf of cars. The largest is taken to be
   [Miniatur Wunderland](https://www.miniatur-wunderland.com/)'s size: 13,000
@@ -578,8 +577,8 @@ The inventory and shop requirements, INV-1 onward, are in
 - **PROJ-10. Say what is done, not what is not.** The documents describe what
   the project does. They do not record things it is not doing, unless a reader
   would otherwise be left wondering why.
-- **PROJ-11.** There is a comment policy. Comments are as detailed as the code
-  needs and no more, so the project does not fill up with comments that say
+- **PROJ-11.** The project has a comment policy. Comments are as detailed as the
+  code needs and no more, so the project does not fill up with comments that say
   nothing. As much of the policy as a program can judge is checked
   automatically. Once a crate is big enough to compare, the automatic checks
   fail it when it has far more comments than comparable crates of its kind.
@@ -594,9 +593,9 @@ change any of them, but nobody reopens one without asking.
 ### The program
 
 - One always-on server program with a web interface. No desktop-app shell.
-- The phone side is a web page in the phone's browser. There is no Dispatch-R
-  phone app and no change to Engine Driver; existing throttle apps simply
-  connect.
+- The phone side is a web page in the phone's browser. Dispatch-R has no phone
+  app of its own and needs no change to Engine Driver; existing throttle apps
+  simply connect.
 - The screens are built with [Dioxus](https://dioxuslabs.com/), compiled to
   [WebAssembly](https://webassembly.org/). Three pieces are not Rust, each
   because someone else's rules require it: the Node-RED node package
@@ -715,8 +714,8 @@ change any of them, but nobody reopens one without asking.
   their own. They are offered on the local network only, never through a
   proxy.
   The role a throttle app is given is a convenience, not a lock: any app can
-  copy another's name. So a limited throttle for the public is offered as a
-  web page only.
+  copy another's name. For the public, a limited throttle is offered as a web
+  page only.
 - Never offered over the internet, whatever the sign-in:
   - the Node-RED editor;
   - editing a script;
@@ -764,10 +763,10 @@ change any of them, but nobody reopens one without asking.
   from Home Assistant, or by an assistant holds for as long as that way in to
   Dispatch-R is up; by default it has no time limit of its own. For an
   assistant, that does not end with the conversation: a train it set moving
-  keeps running afterwards. So a flow or a script behind MQTT or Home
-  Assistant that dies while that link stays up, or an assistant that has gone,
-  is not noticed, and its train keeps its last speed. A time limit can be set
-  on such a way in by those who want that caught.
+  keeps running afterwards. Dispatch-R does not notice a flow or a script behind
+  MQTT or Home Assistant that dies while that link stays up, or an assistant
+  that has gone, and its train keeps its last speed. A time limit can be set on
+  such a way in by those who want that caught.
 - Paths that reach the track without going through Dispatch-R are outside its
   control.
 - An assistant or a Home Assistant automation can do whatever a person with
@@ -797,12 +796,12 @@ they lose (JMRI-7). Each can be revisited if the owner asks, and once
 plugins can be loaded, anyone may build one that fills one of these gaps.
 
 - JMRI's Logix and LogixNG rules, and its Jython scripts, do not run in
-  Dispatch-R. They stay in the folder untouched and still run in JMRI. So
-  anything a JMRI setup does through them, a script run at startup for
-  instance, stops while Dispatch-R has the layout. LogixNG is one of the
-  largest pieces of JMRI; Dispatch-R offers its own recipes, Node-RED, and
-  Python for the same jobs. A simple script may be convertible to Dispatch-R's
-  Python; one that builds Java windows is not.
+  Dispatch-R. They stay in the folder untouched and still run in JMRI. Anything
+  a JMRI setup does through them, a script run at startup for instance, stops
+  while Dispatch-R has the layout. LogixNG is one of the largest pieces of JMRI;
+  Dispatch-R offers its own recipes, Node-RED, and Python for the same jobs. A
+  simple script may be convertible to Dispatch-R's Python; one that builds Java
+  windows is not.
 - A track diagram edited in Dispatch-R does not show those edits in JMRI's
   Layout Editor. The tables behind it (blocks, signals) are written back; the
   drawing is not, because that format is the hardest in JMRI to write.

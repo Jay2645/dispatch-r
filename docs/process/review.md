@@ -10,8 +10,8 @@ AI agent also has its plans and designs reviewed before it shows them to the
 person it is working for.
 
 The review is adversarial on purpose. A reviewer who is told what changed, or
-why a choice was made, tends to agree with it. So the reviewer gets the work,
-the yardstick to measure it against, and nothing else.
+why a choice was made, tends to agree with it. The reviewer gets the work, the
+yardstick to measure it against, and nothing else.
 
 ## If you did the work
 

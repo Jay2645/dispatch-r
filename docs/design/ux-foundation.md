@@ -70,10 +70,10 @@ varied, made-up examples, never one person's setup.
   many as fit and "+N"; each herald's accessible name is its railroad's
   name), a status line for the
   layout's connections, and the person's own menu (their look, language,
-  units, theme, reading settings, and sign-in). There is no drop-down for
-  jobs. On a phone, the top bar slides away while the page scrolls down
-  and returns when it scrolls up, when anything in it has focus, or when track power or a
-  connection changes; with reduced motion it hides and returns without
+  units, theme, reading settings, and sign-in). The top bar has no drop-down for
+  jobs. On a phone, the top bar slides away while the page scrolls down and
+  returns when it scrolls up, when anything in it has focus, or when track power
+  or a connection changes; with reduced motion it hides and returns without
   sliding.
 - **On a phone,** a bar along the bottom goes to Home and to the jobs. The
   person's most used jobs each have their own place on the bar. "More jobs"
