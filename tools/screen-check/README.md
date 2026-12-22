@@ -37,7 +37,7 @@ opened state shows only what its view does not already have, and a view with mor
 none is found there is no sweep. `--quick` tries only the first and last value of each key.
 
 Each problem is printed on one line, as seven tab-separated fields (the check's name is the sixth),
-then a count. The exit status is 1 if there is any problem. Slow-phone speed (`slow`) is not judged under `--jobs`: it runs after the rest with a single worker, because other work on the machine would slow the page. A scroll or resize listener that forces layout is not detected statically (it cannot be told reliably); the frame times of the fling show its effect instead.
+then a count. The exit status is 1 if there is any problem. Slow-phone speed (`slow`) is not judged under `--jobs`: it runs after the rest with one worker, because other work on the machine would slow the page. A scroll or resize listener that forces layout is not detected statically (it cannot be told reliably); the frame times of the fling show its effect instead.
 
 A full run takes
 a long time (a page with a dozen views: well over an hour); use `--quick` while you work.
@@ -312,9 +312,9 @@ sense (1.3.2), non-text contrast of drawn parts (1.4.11), whether instructions
 rely on shape or position (1.3.3), whether error messages say how to fix the
 problem (3.3.1, 3.3.3), whether help and navigation are consistent between
 views (3.2.3, 3.2.6), whether a gesture has a simple alternative (2.5.1, 2.5.7),
-whether a pointer action can be cancelled (2.5.2), no repeated entry
-(3.3.7), and accessible sign-in (3.3.8). The tool also does not try every
-combination of hover and pressed states.
+whether a pointer action can be cancelled (2.5.2), whether anything
+has to be entered twice (3.3.7), and accessible sign-in (3.3.8). The tool also
+does not try every combination of hover and pressed states.
 
 ## Visual diffs, accessibility trees, and contact sheets
 

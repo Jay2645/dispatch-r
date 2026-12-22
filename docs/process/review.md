@@ -34,8 +34,8 @@ yardstick to measure it against, and nothing else.
    it.
 5. **How many rounds.** For a person's change, one reviewer is enough. Work
    done by an AI agent gets three rounds; see below.
-6. **Nothing about the review goes into the repository:** no "reviewed" line
-   in a document, no review results in a commit message.
+6. **Nothing about the review goes into the repository.** Keep a "reviewed"
+   line out of documents, and review results out of commit messages.
 
 ### If you are an AI agent
 
@@ -265,7 +265,7 @@ outside it:
 - A constant or helper used once whose name adds nothing, and a wrapper
   that only rewords an error: delete them.
 - Code in the wrong layer: logic that belongs in a shared crate written
-  into a screen or a single module, or the old version of something left
+  into a screen or one module, or the old version of something left
   behind after it was replaced.
 - A dependency between crates that the architecture says must not exist
   (a protocol crate reaching into the rest of Dispatch-R).
@@ -303,7 +303,7 @@ a typical reader would believe something false, or do the wrong thing,
 because of it; name that false belief or wrong action. Leaving out something
 implied, obvious, or said in the same place is never a finding. Wording
 already committed, or that the owner's own words call accepted, is not
-reworded to answer a review or to be more precise; it changes when it is
+reworded to answer a review or for precision alone; it changes when it is
 wrong, misleading in that sense, or breaks a stated rule, or when the owner
 or the work in hand calls for it.
 

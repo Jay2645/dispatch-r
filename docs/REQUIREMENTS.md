@@ -7,8 +7,8 @@ design and every change is measured against this file.
 
 - **It states the current position only.** When the owner changes or adds
   something, this file and [VISION.md](VISION.md) are updated together, so
-  that VISION.md reflects everything agreed. The text carries no dates, no
-  account of what the text or the plan used to be, and no mention of reviews.
+  that VISION.md reflects everything agreed. Dates, reviews, and what the
+  text or the plan used to be are all left out.
 - **The owner sees the old and new text of every change to this file,** so
   that a misheard requirement is caught by the one person who can catch it.
 - **Each requirement has an ID** such as `INV-3`. IDs are never renumbered or
@@ -26,11 +26,11 @@ design and every change is measured against this file.
 - **It stands on its own.** Nothing here depends on a document that is not in
   this repository. Section 17 lists the design decisions already made, so they
   are not reopened by accident.
-- **Nothing personal is in it,** or in any other committed file: no names, no
-  addresses, nothing about anyone's home, network, layout, collection, or club.
-  PROJ-5 lists the three places where a name may appear. Whoever runs a copy
-  of this project keeps such details in files named `*.local.md`, which are
-  never committed.
+- **Nothing personal is in it,** or in any other committed file. Names,
+  addresses, and anything about a person's home, network, layout,
+  collection, or club stay out. PROJ-5 lists the three places where a name
+  may appear. Whoever runs a copy of this project keeps such details in
+  files named `*.local.md`, which are never committed.
 
 ## Words used here
 
@@ -568,9 +568,8 @@ The inventory and shop requirements, INV-1 onward, are in
   committed file never points at a plan, a phase number, a work-package ID, or
   the contents of any other private working note. It never carries a to-do
   that says "implement in" some numbered phase, or calls something "planned
-  for" one. It says in plain English what the goal is, so that a person who
-  forks the project can pick the work up. Reviewers check this, and an
-  automatic check helps.
+  for" one. It states the goal plainly, so that a person who forks the project
+  can pick the work up. Reviewers check this, and an automatic check helps.
 - **PROJ-8. Written for people.** Everything committed assumes that every LLM
   disappeared tomorrow and people had to carry the work on.
 - **PROJ-10. Say what is done, not what is not.** The documents describe what
@@ -613,9 +612,9 @@ change any of them, but nobody reopens one without asking.
   no screen shows any other button, menu entry, empty space, or setting for
   it, and the program otherwise looks and works as if it had never been
   built in. The fast clock and the Node-RED automations are optional modules
-  like the rest. With the fast clock off, nothing that runs by it is offered:
-  no model date or time, no trains run on their timetable, and nothing follows
-  the clock; paperwork for running trains shows the real date and time. Trains
+  like the rest. With the fast clock off, nothing that runs by it is offered.
+  The model date and time are gone, trains do not run on their timetable, and
+  paperwork for running trains shows the real date and time. Trains
   can still be automated in other ways, such as from Home Assistant.
 - One permanent ID per thing, used everywhere a key is needed, in the
   strictest form a key will ever have to take: the TID, which is the format AT

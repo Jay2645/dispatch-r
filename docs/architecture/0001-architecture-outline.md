@@ -65,7 +65,7 @@ Words used here:
    Dispatch-R changes it.** No database is used. JMRI may change the same
    folder; how the two share it is settled in 0004, section 12.
 2. **Everything that changes the layout joins one orderly line.** A request
-   passes a single permission check. An observation is taken as fact. Nothing
+   passes one permission check. An observation is taken as fact. Nothing
    reaches the hardware or the files any other way from inside Dispatch-R's
    own code, except stopping trains, which goes straight to the hardware.
    Section 1 covers scripts and the paths that lie outside Dispatch-R.
@@ -529,7 +529,7 @@ other way it is the opposite.
   ID, which would be a second key for one physical thing. What a visiting
   thing is given when it comes from no Dispatch-R layout at all, as a
   member's locomotive kept in JMRI or on paper does, is for the show record.
-  Where a single key has to do, as in a web address, an MQTT topic, or Home
+  Where one key has to do, as in a web address, an MQTT topic, or Home
   Assistant's hidden ID, the two are written together, layout first with a
   hyphen between, which is how Home Assistant's hidden ID is made for every
   thing anyway. The layout it is visiting never publishes an AT Protocol
@@ -778,7 +778,7 @@ Like the core, the shells leave trains, cars, and track to the modules.
   The shared part carries the module's name, and the other two add to it:
   `dispatchrr-equipment`, `dispatchrr-equipment-server`,
   `dispatchrr-equipment-screens`. They are separate crates, not optional
-  features of one crate, so that each has a single shape in every build and
+  features of one crate, so that each has the same shape in every build and
   check. Cargo merges the features that the crates in one build ask for, so with
   features a workspace-wide check runs with all the parts switched on together,
   and the browser's own combination is easy to leave unchecked. The browser
@@ -855,7 +855,7 @@ Rules for saving a module's data and for what the module may touch:
   shells. A different list is a different program: everything, inventory only,
   a club's show build.
 - One list drives both the server program and the web page, which are built
-  from it. How a single list does that is for the module-contract record.
+  from it. How one list does that is for the module-contract record.
   Until that record exists, the program simply names its modules twice, once
   for each of the two.
 - Anyone can write a module as a crate of their own, publish it, and build a
@@ -918,8 +918,8 @@ and that first real connection. Until then the rules above are the contract.
   throttle's protocol ([DCC-EX](https://dcc-ex.com/), LocoNet,
   [WiThrottle](https://withrottle.com/)) is used by its own connection or
   adapter module and never reaches the browser. The NMRA basics crate is
-  different: it holds plain types such as an address, does no encoding for any
-  one system, and is used on both sides.
+  different: it holds plain types such as an address, does no
+  system-specific encoding, and is used on both sides.
 
 ## 7. The public interface
 

@@ -26,7 +26,7 @@ GOOD = [
     "Every train is stopped until someone sets its speed again.",
     "Dispatch-R can't reach your command station, so nothing you do here will move a train until it's connected.",
     "Explains each control on this screen.",
-    "Help for a single control.",
+    "Help for one control.",
     "Sets the throttle notch, from idle to 8.",
     "Sets the speed step, from 0 to { $maxStep }.",
     "Reads the decoder in the locomotive on the bench.",
@@ -185,7 +185,7 @@ class HelpOnAPage(unittest.TestCase):
         self.assertTrue(problems("help-text", "", body))
 
     def test_a_control_with_a_good_entry_passes(self):
-        body = '<button type="button" data-help="Help for a single control.">What\'s this?</button>'
+        body = '<button type="button" data-help="Help for one control.">What\'s this?</button>'
         self.assertEqual(problems("help-text", "", body), [])
 
 

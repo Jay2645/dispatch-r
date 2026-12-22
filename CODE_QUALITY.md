@@ -8,10 +8,10 @@ check changes.
 ## Write for people
 
 Code is written to be read, understood, and changed by a person, with no AI
-agent's help. Small functions with plain names, a structure that follows the
-problem, no clever tricks, no generated bulk, and no copy-and-paste where a
-shared piece would do. If a person would struggle to maintain it, it is not
-done, however well it works or however many checks it passes.
+agent's help. Functions are small and have plain names, and the structure
+follows the problem. A shared piece replaces copy-and-paste, and clever
+tricks and generated bulk stay out. If a person would struggle to maintain
+it, it is not done, however well it works or however many checks it passes.
 
 **Tools are built for humans.** Someone who is running this project should
 have the bare minimum amount of setup to get started and get coding. Tools
@@ -21,13 +21,13 @@ Humans must be able to work fully in this repository without the help of
 an AI agent.
 
 **Words stay plain.** Text a person reads (on a screen, in the translation
-files, or in a document) is not rewritten to be more precise or to answer a
+files, or in a document) is not rewritten for precision alone or to answer a
 reviewer in advance. Text leaves out any qualifier or hedge that a
 reader does not need, and anything already implied or said in the same place.
 Change wording when it is wrong, when a typical reader would be led to believe
 something false or do the wrong thing, or when it breaks a stated rule. Wording
-already committed, or that the owner's own words call accepted, is not reworded
-to answer a review or to be more precise; it changes when it is wrong,
+already committed, or that the owner's own words call accepted, is not
+reworded to answer a review or for precision alone; it changes when it is wrong,
 misleading in that sense, or breaks a stated rule, or when the owner or the work
 in hand calls for it.
 
@@ -72,9 +72,9 @@ documentation, and even our source code. The checklist is in
   we already have a search helper; don't add a new way of making a button
   if we already have a button library. Mockups and the final result always have
   one way of doing things.
-- **No abstraction that earns nothing:** no trait with one implementation,
-  no layer that only passes calls along, no option nobody asked for, no
-  branch for a case that cannot happen.
+- **Every abstraction earns its place.** Leave out a trait with one
+  implementation, a layer that only passes calls along, an option nobody
+  asked for, and a branch for a case that cannot happen.
 - **Errors are reported, not hidden.** A failure is returned to the caller,
   not swallowed, logged in its place, or turned into something that looks
   like success.
@@ -179,7 +179,7 @@ this line. If so, say why it is the way it is. If not, say nothing.
 - **Wrap comments at column 80,** counting the indentation. Break a line only
   where the next word would not fit.
 - **Leave these out:**
-  - a comment that repeats the name or the code in other words;
+  - a comment that only rephrases the name or the code;
   - a running commentary of steps ("first we...", "now we...");
   - what the code used to do, who changed it, or why it was changed. The
     commit message is the place for that;
