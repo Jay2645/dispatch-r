@@ -1,10 +1,11 @@
 //! Reads the layout in `tests/layouts/techline.jmri`, which JMRI 4.26 saved.
 //! The expected values were read from the file itself.
 
-use model_railroad_records::{Track, TrackType, read_locations};
+use model_railroad_records::{Car, RollingStock, Track, TrackType, read_cars, read_locations};
 
 const LOCATIONS: &[u8] =
     include_bytes!("layouts/techline.jmri/operations/OperationsLocationRoster.xml");
+const CARS: &[u8] = include_bytes!("layouts/techline.jmri/operations/OperationsCarRoster.xml");
 
 #[test]
 fn every_location_and_track_is_read() {
@@ -46,4 +47,65 @@ fn a_track_with_both_track_type_and_loc_type_is_read() {
         locations[0].tracks[5].track_type,
         Some(TrackType::Interchange)
     );
+}
+
+#[test]
+fn every_car_is_read_in_order() {
+    let list = read_cars(CARS).unwrap();
+    let keys: Vec<String> = list.entries.iter().map(|car| car.common.key()).collect();
+    assert_eq!(
+        keys,
+        [
+            "AA1683", "AFK1234", "AFK1235", "ATSF6857", "ATSF6858", "CP7485", "HIL6574",
+            "MILW6245", "SP4522", "TI1598", "TI4587", "TI4588", "TML7544", "TML7545",
+        ]
+    );
+    assert_eq!(list.duplicates, []);
+}
+
+#[test]
+fn a_car_assigned_to_a_train_is_where_it_stands_not_where_it_is_going() {
+    let list = read_cars(CARS).unwrap();
+    let expected = Car {
+        common: RollingStock {
+            road_name: "AA".to_owned(),
+            road_number: "1683".to_owned(),
+            type_name: "Boxcar".to_owned(),
+            length: Some(14),
+            color: "Blue".to_owned(),
+            built: String::new(),
+            owner: String::new(),
+            comment: String::new(),
+            location_id: Some("1".to_owned()),
+            track_id: Some("1s2".to_owned()),
+            location_unknown: false,
+            out_of_service: false,
+        },
+        weight: "2".to_owned(),
+        load: "L".to_owned(),
+        kernel: String::new(),
+    };
+    assert_eq!(list.entries[0], expected);
+}
+
+#[test]
+fn every_car_stands_on_a_track_of_its_location() {
+    let locations = read_locations(LOCATIONS).unwrap();
+    let list = read_cars(CARS).unwrap();
+
+    for car in &list.entries {
+        let location = locations
+            .iter()
+            .find(|location| Some(&location.id) == car.common.location_id.as_ref())
+            .unwrap();
+        assert!(
+            location
+                .tracks
+                .iter()
+                .any(|track| Some(&track.id) == car.common.track_id.as_ref()),
+            "{} is on no track of {}",
+            car.common.key(),
+            location.name
+        );
+    }
 }
