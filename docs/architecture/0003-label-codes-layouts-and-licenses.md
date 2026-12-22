@@ -5,9 +5,9 @@
 ## The decision
 
 1. **A label code belongs to an item or a set, never to its box.** The code
-   is kept in the item's or set's record, and a label that carries a code
-   shows that one. Whether to use label codes at all, for the whole layout or
-   for some places, and what a label shows, is the person's choice; using no
+   is kept in the item's or set's record. A label that carries a code shows
+   that one. Whether to use label codes at all, for the whole layout or
+   for some places, and what a label shows, is the person's choice. Using no
    labels at all is a complete, supported way of working. Whether a model
    itself carries a label is its owner's choice. A storage container (a tote,
    a tub, a drawer, a carry case) may carry a container code, in a scheme of
@@ -69,7 +69,7 @@ in a swapped box into a different model.
 - **An item with no label code is an ordinary state.** For someone who uses
   label codes it has not been found or coded yet, or has just been bought and
   waits in intake. A person can also leave label codes out of the whole layout,
-  or out of some places only (INV-14), and the items there are never shown as
+  or out of some places only (INV-14). The items there are never shown as
   waiting for a code.
 - **Copies that share a road and number in JMRI's files** are kept apart
   there as INV-14 sets out, whether they are coded or not.
@@ -119,9 +119,9 @@ Edition for private, non-commercial use, not for products intended for
 distribution to others, and grants no open-source license.
 Other open-source LocoNet projects publish their code under open licenses
 all the same, and Dispatch-R does as they do (HW-8). LocoNet lives in crates
-of its own that nothing else depends on (0001, section 6), so if Digitrax
-asks for it to be withdrawn, taking its line out of the program's list
-removes it and the rest builds and runs as before.
+of its own that nothing else depends on (0001, section 6). If Digitrax
+asks for LocoNet to be withdrawn, taking its line out of the program's
+list removes it, and the rest builds and runs as before.
 
 ### Details
 

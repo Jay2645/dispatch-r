@@ -2,8 +2,8 @@
 
 The checks Dispatch-R runs on a change, nightly, or by hand, with the command
 that runs each on your own machine. Most of the rules they enforce are in
-[CONTRIBUTING.md](../../CONTRIBUTING.md) and [CODE_QUALITY.md](../../CODE_QUALITY.md);
-the rest are stated below.
+[CONTRIBUTING.md](../../CONTRIBUTING.md) and [CODE_QUALITY.md](../../CODE_QUALITY.md).
+The rest are stated below.
 
 Before you call a change finished, all these commands must pass. The automatic
 checks that run on every change do the same, and also search the code for
@@ -59,8 +59,7 @@ on its own from the repository root:
   `DISPATCH_R_PRIVATE_TERMS`. The automatic checks do not have the list, so run
   this one yourself. `sh scripts/check-plain-text.sh` catches the common slips
   without a list, such as a link to a chat with an LLM. The commit hooks run
-  both on the commit message too. Neither catches everything; the review does
-  the rest.
+  both on the commit message too. The review looks for what both miss.
 - Commit messages: the commit hooks refuse a message that has no body below a
   blank line, a summary that ends in a period, and one that opens with a word
   such as "Added" or "Fixes" in place of "Add" or "Fix".
@@ -76,9 +75,9 @@ on its own from the repository root:
   agents in documents for people (`.vale/DispatchR/AgentOnly.yml`). `.vale.ini`
   lists the documents that may have them.
 - Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) accepts `#[expect(lint, reason = "...")]`
-  but not `#[allow]`; `sh scripts/check-suppressions.sh` fails without a reason of
-  three or more words beside every `# noqa`, either after its codes or on
-  the line just above; `sh scripts/check-comments.sh` also rejects emoji and
+  but not `#[allow]`. In Python, `sh scripts/check-suppressions.sh` fails without
+  a reason of three or more words beside every `# noqa`, either after its codes
+  or on the line just above. `sh scripts/check-comments.sh` also rejects emoji and
   decorative symbols in comments.
 - Comments: `sh scripts/check-comments.sh` fails on banners, running commentary,
   the story of a change, commented-out code, empty to-dos, over-long comments,
@@ -122,7 +121,7 @@ on its own from the repository root:
   `.vale/DispatchR` and the published rules that `.vale.ini` turns on. It reads
   Rust comments and strings, Markdown, and the comments of Python, shell, YAML,
   and TOML files. `.vale.ini` has the list of shapes refused in each kind of
-  file. The commit hooks install it; `pre-commit run vale-sync` fetches the
+  file. The commit hooks install it. `pre-commit run vale-sync` fetches the
   grammars and published rules it needs, then `pre-commit run vale --all-files`
   runs it and the rules' own tests.
 - Accessible documents: [markdownlint](https://github.com/DavidAnson/markdownlint)
@@ -132,13 +131,13 @@ on its own from the repository root:
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
   `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_QUALITY.md`, this file, or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.
-- Source lint: `npm ci --prefix tools/screen-check/lint` once; the screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
-- The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli), and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up; Alfa runs `node` from the path).
+- Source lint: `npm ci --prefix tools/screen-check/lint` once. The screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
+- The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli), and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up). Alfa runs `node` from the path.
 - Change size: `sh scripts/check-change-size.sh` fails when what is staged
-  is over 400 changed lines, tests included (lock files are not counted);
+  is over 400 changed lines, tests included (lock files are not counted).
   `sh scripts/check-change-size.sh origin/main` measures a branch the way
-  its pull request is measured (name the branch below it instead, for a
-  stacked one). Only the owner can let a bigger change through. To do that,
+  its pull request is measured. For a stacked one, name the branch below it
+  instead. Only the owner can let a bigger change through. To do that,
   commit it with `check-change-size` added to `SKIP` (for example
   `SKIP=check-change-size git commit`), then give its pull request the "large
   change" label.
@@ -167,7 +166,7 @@ on its own from the repository root:
   tests, and `cargo test --doc --workspace` the doctests, which nextest does not run.
 - Workflow files: `zizmor --offline .github/workflows` ([zizmor](https://docs.zizmor.sh/)) and
   `actionlint` ([actionlint](https://github.com/rhysd/actionlint)) check them for
-  mistakes and security weaknesses; every action is pinned by commit.
+  mistakes and security weaknesses. Every action is pinned by commit.
 - The screen check's own tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
 - The check scripts' own tests, each on a throwaway repository: every
   `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-private-terms.py`,
@@ -186,15 +185,15 @@ on its own from the repository root:
   the fast checks on what is staged (`.pre-commit-config.yaml`).
   `pre-commit run --all-files` runs them on everything, and
   `pre-commit install` makes git run them for you, before each commit,
-  before each push, on each commit message, and after each commit (add `-f` to
-  replace hooks installed some other way; run it again when the kinds of hook
-  in `default_install_hook_types` change).
+  before each push, on each commit message, and after each commit. Add `-f` to
+  replace hooks installed some other way, and run it again when the kinds of
+  hook in `default_install_hook_types` change.
 - Review gate, for LLM agents: once installed as above, git refuses a commit
   that [Claude Code](https://claude.com/product/claude-code) makes
   whose change no reviewer has passed, measured from the commit it goes on
-  (`docs/process/review.md`), and a push of any commit not already on a
-  remote that lacks such a pass (this also catches commits made by merge,
-  cherry-pick, or rebase, which skip the commit check). The commit check
+  (`docs/process/review.md`). The gate also refuses a push of any commit not
+  already on a remote that lacks such a pass, which catches commits made by
+  merge, cherry-pick, or rebase, because they skip the commit check. The commit check
   measures from HEAD, so to change the last commit use
   `git reset --soft HEAD~1` and commit again, not `git commit --amend`.
   The hooks go through `scripts/run-review-gate.sh`, which runs the gate as
@@ -215,7 +214,7 @@ on its own from the repository root:
   change", step 4). Branch protection,
   [Gerrit](https://www.gerritcodereview.com/)'s review labels, and
   [git-appraise](https://github.com/google/git-appraise) all record reviews on a
-  server or in git notes, after a change is committed; none of them can stop an
+  server or in git notes, after a change is committed. None of them can stop an
   agent from committing an unreviewed tree on its own machine, which is the one
   thing the gate is for.
 - On a pull request: `git diff origin/main... > changes.diff` then
@@ -228,7 +227,8 @@ on its own from the repository root:
   poorly tested functions, and `cargo deny check advisories` looks for newly
   published security advisories.
 - Advisory only: the automatic checks also run the [aislop](https://github.com/scanaislop/aislop)
-  detector and put what it finds in the job summary; it never fails a run.
+  detector and put what it finds in the job summary. The detector never
+  fails a run.
 - On a pull request, the automatic checks add a note listing test assertions
   that were changed or removed next to a code change.
 
@@ -237,7 +237,7 @@ caught nothing in about 50 changes is reviewed and dropped unless it guards
 safety. LLM agents note each catch in their pull requests, so that catches can
 be counted. Where an established, maintained checker already does a job
 ([axe](https://github.com/dequelabs/axe-core) for accessibility, and clippy and
-ruff for code), use it rather than writing our own; our own checks cover only
+ruff for code), use it rather than writing our own. Our own checks cover only
 what is particular to this project.
 
 The workspace also promises to build with an older Rust: the version named by
