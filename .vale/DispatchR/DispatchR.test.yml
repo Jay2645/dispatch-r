@@ -706,6 +706,18 @@
   input: |
     A guest can, of course, stop the train.
   contains: ai-tells.SycophancyMarkers
+- name: a document above an 8th grade reading level
+  format: md
+  input: |
+    Locomotive identification information accumulates automatically whenever
+    individual operators register additional equipment with the administrator.
+  contains: Readability.FleschKincaid
+- name: a document an 8th grader can read
+  format: md
+  input: |
+    Give each engine a number. Write the number on the box, and put the box back
+    on the shelf.
+  want: ""
 - name: a picture described by its file name
   format: md
   input: |
@@ -1149,7 +1161,7 @@
 - name: a link to the rules for agents
   format: md
   input: |
-    AGENTS.md has the extra instructions for LLM coding agents.
+    AGENTS.md has the extra rules for LLM coding agents.
   want: ""
 - name: a rule for the assistant a railroader uses
   format: md
