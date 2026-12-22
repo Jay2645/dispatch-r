@@ -80,15 +80,16 @@ this file" there covers this file too.
     here (INV-17);
   - *Needs programming*: the locomotive has a decoder that is not programmed;
   - *Needs test*: the locomotive is programmed but has not been run yet.
-- **INV-14.** An item with no label code is a normal state, not an error. For
-  someone who uses label codes it is one not given a code yet: not yet found,
-  or just bought and still in intake. Some people do not use them for the
-  whole layout or for some places. Such a person never sees those items as
-  waiting for a code, and finds them by road and number, name, or their own
-  box marking. JMRI's operations keys each car and locomotive by its road and
-  number and keeps only one of any that repeat. A car or locomotive that is in
-  JMRI's operations, or that Dispatch-R puts there, carries a number JMRI
-  takes as its own, whatever numbering a layout uses, with label codes
+- **INV-14.** Having no label code is normal for an item, and Dispatch-R
+  never treats it as an error. For someone who uses label codes, such an
+  item has not been given a code yet: not yet found, or just bought and
+  still in intake. Some people do not use them for the whole layout or for
+  some places. Such a person never sees those items as waiting for a code,
+  and finds them by road and number, name, or their own box marking.
+  JMRI's operations keys each car and locomotive by its road and number
+  and keeps only one of any that repeat. A car or locomotive that is in
+  JMRI's operations, or that Dispatch-R puts there, carries a number
+  JMRI takes as its own, whatever numbering a layout uses, with label codes
   everywhere, in some places, or nowhere. Whether a locomotive known only from
   the roster is also put in JMRI's operations is settled in the inventory
   record. By default, copies are numbered the way JMRI's own guide suggests
@@ -351,7 +352,7 @@ this file" there covers this file too.
   locomotives on a throttle still shows which others will answer and where
   each one is. A locomotive's decoder address and its road (cab) number are
   separate, and Dispatch-R never takes one to be the other, though the address
-  may be suggested from the number and changed. Two items with the same road and
+  may be suggested from the number and changed. Items that share a road and
   number are pointed out as well, and the notice stays quiet once the person
   marks them as intended copies; copies the person numbered or coded apart
   themselves count as marked, while copies Dispatch-R numbered stay pointed

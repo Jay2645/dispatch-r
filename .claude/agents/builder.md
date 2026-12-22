@@ -33,8 +33,8 @@ plan.
 - **Know the goal before writing code.** The description must say what is
   out of scope and how the result will be checked. If it does not, stop and
   report that before you start.
-- **Errors are reported, not hidden.** No swallowed errors, catch-all
-  handlers, or silent fallbacks; never retry a command to the layout unless
+- **Report every error.** Leave out swallowed errors, catch-all handlers,
+  and silent fallbacks; never retry a command to the layout unless
   repeating it is known to be harmless.
 - **Write code the way CODE_QUALITY.md says.** Every rule there applies;
   the points below are the ones that matter most in a builder's work.

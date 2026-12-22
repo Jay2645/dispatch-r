@@ -69,7 +69,7 @@ Words used here:
    reaches the hardware or the files any other way from inside Dispatch-R's
    own code, except stopping trains, which goes straight to the hardware.
    Section 1 covers scripts and the paths that lie outside Dispatch-R.
-3. **Three kinds of state are kept apart:** the layout (the folder), the
+3. **Different kinds of state are kept apart:** the layout (the folder), the
    install (secrets and this computer's settings), and the live state of the
    layout (in memory only, apart from the list of trains being driven and the
    route locks in force, which section 4 describes).
@@ -92,7 +92,7 @@ Words used here:
    of its own, so that losing one never touches the rest.
 10. **One server runs one layout.**
 
-Three standing rules sit behind these decisions:
+These decisions follow the standing rules below:
 
 - **Work with JMRI.** Before deciding how to save something, look at how JMRI
   will read it, and save it the way that makes the most sense to JMRI.
@@ -204,7 +204,7 @@ Three standing rules sit behind these decisions:
   that changed outside Dispatch-R is an observation too, with the safeguards
   in 0004, section 12.)
 
-### Two kinds of request
+### Kinds of request
 
 **Layout changes** alter what is saved: move a car, raise a bad order, add a
 locomotive. They must never be lost and are safe to send twice.
@@ -367,8 +367,8 @@ other way it is the opposite.
   back never looks like one that was lost. A screen that finds a real gap, or
   a new marker, asks for a fresh copy of what it is showing. A web page on a
   phone that slept, or a server that restarted, is caught up cleanly.
-- **Events are announcements, not the record.** The record is the layout's
-  files. Dispatch-R does not rebuild its state by replaying events, because
+- **An event only announces a change.** The record is the layout's files.
+  Dispatch-R does not rebuild its state by replaying events, because
   JMRI can change the files at any time and JMRI's files win.
 
 ## 3. One task holds the layout
@@ -405,7 +405,7 @@ other way it is the opposite.
   its own. The time and any new ID are handed in from outside, so the same
   code runs in the server, in the browser, and in tests.
 
-## 4. Three kinds of state
+## 4. Kinds of state
 
 | | Contents | Location | Survives a restart? |
 |---|---|---|---|
@@ -640,7 +640,7 @@ other way it is the opposite.
 Each of these parts of the model is a module of its own, which other modules
 build on (section 6). None of them is in the core.
 
-### Three layers that stand on their own
+### Layers that stand on their own
 
 Each layer works without the ones after it, and they refer to each other only
 by ID.
@@ -777,14 +777,15 @@ Like the core, the shells leave trains, cars, and track to the modules.
 
   The shared part carries the module's name, and the other two add to it:
   `dispatchrr-equipment`, `dispatchrr-equipment-server`,
-  `dispatchrr-equipment-screens`. They are separate crates, not optional
-  features of one crate, so that each has the same shape in every build and
-  check. Cargo merges the features that the crates in one build ask for, so with
-  features a workspace-wide check runs with all the parts switched on together,
-  and the browser's own combination is easy to leave unchecked. The browser
-  never has to build server code. The server has to build the screens parts only
-  if it is to render pages itself, which section 8 leaves to an experiment. A
-  module that is only a library for others may have just the shared part.
+  `dispatchrr-equipment-screens`. Separate crates give each part the same
+  shape in every build and check. If the parts were optional features of
+  one crate, Cargo would merge the features that the crates in one build
+  ask for. A workspace-wide check would then run with all the parts
+  switched on together, and the browser's own combination would be easy to
+  leave unchecked. The browser never has to build server code. The server
+  has to build the screens parts only if it is to render pages itself,
+  which section 8 leaves to an experiment. A module that is only a library
+  for others may have just the shared part.
 
 Rules for dependencies, fixed now:
 

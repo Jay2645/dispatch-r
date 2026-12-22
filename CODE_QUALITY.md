@@ -75,9 +75,9 @@ documentation, and even our source code. The checklist is in
 - **Every abstraction earns its place.** Leave out a trait with one
   implementation, a layer that only passes calls along, an option nobody
   asked for, and a branch for a case that cannot happen.
-- **Errors are reported, not hidden.** A failure is returned to the caller,
-  not swallowed, logged in its place, or turned into something that looks
-  like success.
+- **Every error is reported.** A failure is returned to the caller, and is
+  never swallowed, logged in place of being returned, or turned into
+  something that looks like success.
 - **Nothing is repeated automatically if repeating it could do harm.** A
   command that moves a train or writes to a decoder is never retried unless
   repeating it is known to be harmless.
@@ -89,9 +89,9 @@ documentation, and even our source code. The checklist is in
   the reason it cannot share an existing one.
 - **No fallbacks to old behavior of our own.** Until the first release there
   is nothing of ours to stay compatible with: when behavior changes, the old
-  path goes. Matching [JMRI](https://www.jmri.org/)'s files is a requirement,
-  not a fallback, and once a release is out, files people saved with it stay
-  readable.
+  path goes. Matching [JMRI](https://www.jmri.org/)'s files is a
+  requirement, so the code for that stays. Once a release is out, files
+  people saved with it stay readable.
 - **Delete what you replace,** along with dead code, commented-out code,
   and second copies.
 - **Fix the cause where it starts,** not each place it shows up. No sleep or

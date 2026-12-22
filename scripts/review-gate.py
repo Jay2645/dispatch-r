@@ -19,11 +19,11 @@ check measures from HEAD, so `git commit --amend` is judged against the
 commit it replaces; to change the last commit, `git reset --soft HEAD~1`
 and commit again.
 
-Each record is of a change and not a tree. Changes are stacked, and each is
-committed as soon as it passes, so the later ones are rebuilt on the new main. A
-tree alone cannot tell a rebuild that replays its own patch from one that copies
-whole files and so undoes what landed first. The fingerprint is git's own `git
-patch-id --verbatim`, the ID git uses to spot the same change applied somewhere
+Each record is of a change. Changes are stacked, and each is committed as soon
+as it passes, so the later ones are rebuilt on the new main. A tree alone cannot
+tell a rebuild that replays its own patch from one that copies whole files and
+so undoes what landed first. The fingerprint is git's own `git patch-id
+--verbatim`, the ID git uses to spot the same change applied somewhere
 else. The ID leaves out line numbers and blob hashes. It keeps every added,
 removed, and context line, whitespace included. So a patch replayed where the
 lines around it are unchanged keeps its record, and any other difference (a

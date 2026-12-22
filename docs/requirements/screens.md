@@ -12,9 +12,9 @@ this file" there covers this file too.
   version, which presents a real railroad, and a user-friendly version, which
   presents a model railroad, among the looks that are switched on:
   with the Realistic module switched off, there is no Realistic look. Which
-  one a person sees is their own setting, kept in their personal menu. The two
-  always show the same information, offer the same functions, and allow the
-  same changes. Beyond presentation, how a change is made may differ where
+  one a person sees is their own setting, kept in their personal menu. Both
+  versions always show the same information, offer the same functions, and allow
+  the same changes. Beyond presentation, how a change is made may differ where
   that fits the look's purpose: the Friendly look works like a model
   railroad's panel (press a button and it happens), the Realistic look like a
   real railroad (set things up, then send). A throttle's controls, the
@@ -221,9 +221,9 @@ this file" there covers this file too.
   touch is taken out of the Realistic look unless something requires it.
 - **UI-25.** One throttle can hold several locomotives and switch between
   them with one tap. Each keeps the speed, direction, and functions it was
-  given, and the throttle always shows which of them are moving. These are
-  separate locomotives, not a consist that runs together. Any of them can be
-  released once it has stopped.
+  given, and the throttle always shows which of them are moving. Each is a
+  separate locomotive, and they do not run together as a consist does. Any
+  of them can be released once it has stopped.
 - **UI-26.** A throttle takes a locomotive by searching the roster (road,
   number, or name), from the person's recent locomotives, from their own
   locomotives, or by typing any address. A typed address need not be on the

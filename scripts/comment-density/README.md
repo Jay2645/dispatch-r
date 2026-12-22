@@ -38,7 +38,7 @@ rustloc did not read one of them.
 
 ### Why rustloc
 
-Three counters were tried on the same crates.
+Other counters were tried on the same crates.
 [tokei](https://github.com/XAMPPRocky/tokei) reports doc comments apart from
 its [Rust](https://www.rust-lang.org/) "Comments" figure and cannot leave tests out.
 [cargo-warloc](https://github.com/Maximkaaa/cargo-warloc)
@@ -118,11 +118,11 @@ code lines.
   crate is screens if it depends on [Dioxus](https://dioxuslabs.com/),
   [Leptos](https://leptos.dev/), [Yew](https://yew.rs/),
   [Sycamore](https://sycamore.dev/), or [Freya](https://freyaui.dev/), and
-  server otherwise. Projects are numbered, not named: many are people's own
-  sites. 10 projects could not be cloned or read by rustloc at all, and 116
-  crates in 20 others were left out because rustloc did not read every file,
-  so rebuilding the sample from the lists gives close figures, not the same
-  ones.
+  server otherwise. Each project is listed by a number, because many are
+  people's own sites. 10 projects could not be cloned or read by
+  rustloc at all, and 116 crates in 20 others were left out because
+  rustloc did not read every file, so rebuilding the sample from the lists
+  gives close figures, not the same ones.
 
 ## Rebuilding the counts
 

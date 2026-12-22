@@ -139,7 +139,7 @@ later.
 
 | Job | Work | The Realistic look |
 |---|---|---|
-| **The cab** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is a handheld throttle like the ones railroaders already use. The cab is a throttle, not a 3D train simulator. |
+| **The cab** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is a handheld throttle like the ones railroaders already use. The cab is a throttle, with no 3D train simulation. |
 | **Conductor** | Work the train: its paperwork, its switch list, reporting in | A conductor's switch list on a clipboard, and reports called in to the dispatcher |
 | **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. The dispatcher's desk is the model case for the realistic screens. A dispatcher can also hand someone a local panel for one place, as an interlocking tower would have. |
 | **Yardmaster** | Sort cars and make up trains | Yard lists and track boards |
@@ -167,7 +167,7 @@ In the order it is being built:
 | 8 | **Automation** | Trains that run themselves, visual flows, scripts. |
 | 9 | **Share the hobby** | Optional [AT Protocol](https://atproto.com/) records, and friends operating from afar. |
 
-The order is the broad one, not a strict queue. Two things come earlier than the
+The table gives the broad order. Some work comes earlier than the
 table suggests. The second hardware connection (DCC-EX's own protocol, after
 LocoNet) and the first slice of the Home Assistant work are both built just
 before decoder programming. The first AT Protocol records can also come earlier
@@ -182,7 +182,7 @@ if wanted.
   suggest where a new car fits, and can have a short name for tight spaces
   such as an arrivals board.
 - **An item or set can have a short label code,** and you can always type it.
-  Labels are recommended, not required: you can use no labels at all, write
+  Labels are recommended, but you can use no labels at all, write
   the code on a removable label, or add the road and number. Printed QR labels
   are an optional shortcut. Nothing has to be stuck to a model or its original
   packaging, so resale value is safe.
@@ -309,11 +309,11 @@ if wanted.
 - Every way of moving a train through Dispatch-R, whether a screen, a throttle
   app, Home Assistant, a flow, a script, or an assistant, goes through the same
   permission check.
-- A throttle app cannot prove who it is, so the role it is given is a
-  convenience, not a lock: on the local network, any throttle app can do
-  whatever you allow any device to do, because it can take another
-  device's name. To keep its limits, a throttle for the public is offered
-  as a web page only, and has a speed cap and a time limit.
+- A throttle app cannot prove who it is, so the role it is given is for
+  convenience and cannot keep anyone out. On the local network, any
+  throttle app can do whatever you allow any device to do, because it can
+  take another device's name. To keep its limits, a throttle for the public
+  is offered as a web page only, and has a speed cap and a time limit.
 - **Moving trains is a permission, and nothing has it until you give it:** to
   a person, a guest, a program, or an automation.
 - **Switching track power on needs that same permission,** because a command

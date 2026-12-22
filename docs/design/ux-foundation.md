@@ -113,7 +113,7 @@ varied, made-up examples, never one person's setup.
 - **Nothing the screens need comes from the internet.** Fonts, icons, and
   pictures are served by Dispatch-R itself.
 
-## 3. Two looks: Realistic and Friendly
+## 3. The Realistic and Friendly looks
 
 Each job's screens come in two looks that always show the same information,
 offer the same functions, and allow the same changes (`UI-2`). A look never
@@ -138,8 +138,8 @@ allows are listed side by side for both looks and the two lists match.
   tag on a string, and a painted panel with levers and lamps. Apart from the
   frame and the help (section 2), every element on a Realistic screen stands for
   something that exists in real life, and its designer can say what: a location
-  picker is the tabbed yard check sheets on a clipboard, not a row of invented
-  buttons. It uses the job's own words.
+  picker is the tabbed yard check sheets on a clipboard, because a row of
+  invented buttons would stand for nothing real. It uses the job's own words.
 - **Friendly** presents a model railroad. The look is plain: lists, clear
   buttons, everyday words, nothing to learn first.
 - **The look is each person's own setting,** in their menu. It follows them
@@ -158,8 +158,8 @@ allows are listed side by side for both looks and the two lists match.
 
 ## 4. Region and language
 
-Two separate settings (record 0001, "Translation, from the first screen";
-[record 0002](../architecture/0002-translation.md)):
+Region and language are separate settings (record 0001, "Translation, from
+the first screen"; [record 0002](../architecture/0002-translation.md)):
 
 - **Region belongs to each railroad** the layout models (`UI-21`), and is
   set in the office. It chooses
