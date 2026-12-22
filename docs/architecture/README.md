@@ -6,13 +6,13 @@ what follows from it.
 - Files are numbered in the order they were written: `0001-...`, `0002-...`.
 - A record is **Proposed** until the project's owner approves it, then
   **Accepted**.
-- A record always says what is decided now. When a decision changes, the
+- A record always gives the current decision. When a decision changes, the
   record that states it is edited, along with every other document that
-  states it, so that no two passages disagree. Git history keeps what a
-  record said before.
+  states it, so that no two passages disagree. Git history keeps the
+  earlier text of a record.
 - A record states its decision in plain words first. Detail follows.
 - Reversing an accepted record is the project's owner's call. Anyone who wants
-  to reverse one says so and asks.
+  to reverse one asks the owner first.
 
 | # | Record | Status |
 |---|---|---|

@@ -4,8 +4,8 @@ Dispatch-R is model railroad control and operations software in
 [Rust](https://www.rust-lang.org/): a from-scratch reimagining of
 [JMRI](https://www.jmri.org/) with a railroader-first interface.
 
-**The project's rules are in [CONTRIBUTING.md](CONTRIBUTING.md), and what good
-code looks like is in [CODE_QUALITY.md](CODE_QUALITY.md). They apply to you
+**The project's rules are in [CONTRIBUTING.md](CONTRIBUTING.md), and
+[CODE_QUALITY.md](CODE_QUALITY.md) describes good code. They apply to you
 exactly as they apply to a person.** Read both before anything else, along with
 the rules for using LLMs in [AI_POLICY.md](AI_POLICY.md).
 
@@ -40,9 +40,9 @@ What follows from the difference:
   and rules. If what the person wants does not fit, say so plainly, and
   suggest raising it with the project's owner (an issue is the usual way)
   before building it.
-- Where the rules say "ask the owner" (a license question, an exception to a
-  rule, reversing a decision record), that is a question for the project's
-  owner. Someone who is not the owner cannot wave it through.
+- Take license questions to the project's owner, even when you are working for
+  someone else. The owner also decides whether anyone may break a rule or
+  reverse a decision record.
 
 ## Before you start
 
@@ -62,8 +62,8 @@ What follows from the difference:
   working for sees it. Any change goes through review before it is committed.
   For an agent, "a reviewer who has not seen the work" means a brand-new
   subagent each time, given the brief in
-  [docs/process/review.md](docs/process/review.md) and nothing else. Count the
-  rounds as that file says: three, restarting whenever the person you are
+  [docs/process/review.md](docs/process/review.md) and nothing else. Do three rounds, as that file
+  explains. Start again at round one whenever the person you are
   working for overrules a decision of yours or volunteers guidance that
   changes the work under review.
 - **Matching JMRI.** CONTRIBUTING.md splits the work into writing down what JMRI
@@ -74,29 +74,29 @@ What follows from the difference:
 - **Protected code.** Never edit a protected file (CONTRIBUTING.md, "Protected
   code") unless your task names it. When protected code is first added, add
   its paths as deny rules to `.claude/settings.json`.
-- **Your own folder.** Work in a clone of your own, in a folder whose name
-  says plainly that it is an agent's, never in the working copy of the person
-  you are working for. Set the clone up as CONTRIBUTING.md says under
-  "Getting set up", then install the git hooks with
-  `pip install -r tools/requirements-dev.txt` and `pre-commit install` (what
-  they run is in `docs/process/checks.md`), and bring the local notes file
-  along, since a clone does not copy it. One of the
-  hooks deletes old backups, copies of files git never tracked included. The review gate
-  among those hooks switches itself on in
-  [Claude Code](https://claude.com/product/claude-code), and records verdicts
-  only from its reviewer subagents. In a project's cloud thread the reviewer
-  files the verdict with a command, as the brief says. With another tool the gate stays off, as
-  for a person; still do the review rounds, each with a fresh session given
-  only the brief. Start your session
-  in that folder, so that review records and hooks belong to it, and run
-  your tools there too. Their copy stays
-  as they left it, so they can always carry on without you.
-- **Committing.** Commit on a branch of your own, never on the main branch,
-  once the work has been reviewed: the rounds in docs/process/review.md have
-  cleared it, including the lead agent's judgment call after the third
-  round. Otherwise commit only when asked. A commit message says what
-  changed and why, and carries no link to a session or to anything else
-  outside the repository.
+- **Your own folder.** Make your own clone, in a folder whose name shows that an
+  agent works there. Do all your work in your clone, and never touch the copy
+  that belongs to the person who started you. Follow the steps under "Getting
+  set up" in CONTRIBUTING.md. Then install the git hooks with
+  `pip install -r tools/requirements-dev.txt` and `pre-commit install`.
+  `docs/process/checks.md` lists the checks they run. Copy the local notes file
+  into your clone, because git does not track that file. One of the hooks
+  deletes old backups, even when they hold files that git never tracked. The
+  review gate among those hooks switches itself on in [Claude
+  Code](https://claude.com/product/claude-code), and records verdicts only from
+  its reviewer subagents. If you work in a Claude project in the cloud, the
+  reviewer has to record the verdict by running a command. The brief gives that
+  command. With another tool the gate stays off, as for a person; still do the
+  review rounds, each with a fresh session given only the brief. Start your
+  session in that folder, so that review records and hooks belong to it, and run
+  your tools there too. Their copy stays as they left it, so they can always
+  carry on without you.
+- **Committing.** Commit on a branch of your own, never on the main branch, once
+  the work has been reviewed: the rounds in docs/process/review.md have cleared
+  it, including the lead agent's judgment call after the third round. Otherwise
+  commit only when asked. In the commit message, explain the change and the
+  reason for it. Link only to things in the repository, and leave out the
+  address of your agent session.
 - **Pull requests.** Your work reaches the main branch only through a pull
   request, which a person reviews and merges. Push your own branch, and only
   once the review rounds are finished, every check in

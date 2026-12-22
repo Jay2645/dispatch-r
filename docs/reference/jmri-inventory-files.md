@@ -84,7 +84,7 @@ heading, and its tracks for the boxes, drawers, or shelves.
   element's `lengthUnit`, `Feet` or `Meter`; a folder saved by JMRI in another
   language may hold the translated word) and in scale units, as a length of
   track. Some folders use a large round number, such as 10000, to mean "no
-  limit"; such a length says nothing about how much fits in a box or on a shelf.
+  limit"; do not use that length to work out how much fits in a box or on a shelf.
 - The file may also hold `divisions` and `schedules`, which inventory does
   not use and keeps as they are.
 
@@ -165,8 +165,8 @@ and later pad the number to four digits, and earlier versions write
 `200-(Clone)2`. Every car in a kernel and every engine in a consist gets a
 clone.
 
-The clone's entry shows where the car or engine is on the layout, which train it
-is on, and where that train will set it out. The original's entry looks as if
+The clone's entry has the present location of the car or engine, its train, and
+the place where that train will set it out. The original's entry looks as if
 the train has already dropped it off there. A car's clone has the load that is
 in the car now, and the original has the load it will have after the train
 delivers it. When the train is reset, JMRI gives the original the clone's place

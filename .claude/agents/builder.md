@@ -30,13 +30,13 @@ plan.
 - **Nothing private in what you write.** Follow "Write for someone who has
   only this repository" in `CONTRIBUTING.md`.
 - **Do not commit or push.** Whoever started you reviews and commits the work.
-- **Know the goal before writing code.** The description must say what is
-  out of scope and how the result will be checked. If it does not, stop and
-  report that before you start.
+- **Know the goal before writing code.** The description must list what is
+  out of scope and explain how the result will be checked. If one of the two is
+  missing, stop and report that before you write any code.
 - **Report every error.** Leave out swallowed errors, catch-all handlers,
   and silent fallbacks; never retry a command to the layout unless
   repeating it is known to be harmless.
-- **Write code the way CODE_QUALITY.md says.** Every rule there applies;
+- **Follow CODE_QUALITY.md when you write code.** Every rule there applies;
   the points below are the ones that matter most in a builder's work.
 - **Happy path on the left:** bad conditions leave early, the success case
   is the last statement, nesting stays shallow (CODE_QUALITY.md, "Write for

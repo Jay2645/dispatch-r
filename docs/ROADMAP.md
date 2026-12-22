@@ -1,6 +1,7 @@
 # Roadmap
 
-The order in which Dispatch-R is being built, and where each piece stands.
+This page lists the pieces of Dispatch-R in the order they are built, with the
+status of each piece.
 What each piece must do is in [REQUIREMENTS.md](REQUIREMENTS.md); the reasons
 for the order are in its section 2 ("Order of work") and in
 [VISION.md](VISION.md). The order can change when the project's owner changes
@@ -29,7 +30,7 @@ it, and this file changes with it.
 | Experiment: a web page written in Rust, loaded on a real phone over a home network with no internet. Is it small and quick enough? (ORD-3) | next |
 | Experiment: does real [JMRI](https://www.jmri.org/) accept a layout's folder that Dispatch-R has changed and saved? Tried on a copy. (ORD-3) | next |
 | The inventory record: an inventory model that comes from studying real JMRI folders | next |
-| **Read-only inventory screen.** Opens a JMRI folder strictly read-only. Finds an item or set by its label code or road and number. Shows the box it is in, pick lists ("all my hoppers"), the next label code, the list of things still to find and label (for a folder that carries label codes in its road numbers or comment fields: its items with no code), and what is bad-ordered or at a work stage. Changes are still made in JMRI. Ships with an install guide. (ORD-2) | next |
+| **Read-only inventory screen.** Opens a JMRI folder strictly read-only. Finds an item or set by its label code or road and number. Shows which box each item is in. Has pick lists ("all my hoppers") and suggests the next label code. Lists the bad-ordered items. For items in the shop, shows the stage of the work, such as "needs programming". Some folders already keep label codes in the road number or comment field. For a folder like that, the screen also has a "Still to find and label" list of the items with no code. Changes are still made in JMRI. Ships with an install guide. (ORD-2) | next |
 | Writing to a layout's folder: the storage record, a copy of everything to keep elsewhere (INV-57), sign-in, the permission check, entry points, and a guide to setting Dispatch-R up on a computer or in a container | later |
 | Inventory you can change: recording and moving. Record a new car with the next label code; move things and their boxes; bad-order them and keep their repair history; groups and pick lists; parts and supplies; move history; a trash for deleted records; rotation hints and a train builder; and routine care and documents. Everything is written back where JMRI reads it (INV-1 to INV-11, INV-13 to INV-26, INV-32, INV-33, INV-36 to INV-40, INV-42, INV-46 to INV-48, INV-50 to INV-55) | later |
 | Inventory you can change: collection views and imports. The collection by road and country, for sale, at a glance; an insurance report; spreadsheets in and out; tables with saved views; duplicates and equipment standards; and car cards (INV-28, INV-29, INV-31, INV-35, INV-43 to INV-45, INV-56) | later |

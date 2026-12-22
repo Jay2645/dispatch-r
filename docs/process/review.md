@@ -4,12 +4,13 @@ Nothing is committed to Dispatch-R until someone who did not do the work has
 tried to find what is wrong with it (requirement PROJ-6 in
 [REQUIREMENTS.md](../REQUIREMENTS.md)). Documents are reviewed in the same way
 as code. The one exception is a repository's owner with nobody else to ask:
-the decision is then the owner's, as [CONTRIBUTING.md](../../CONTRIBUTING.md)
-says under "Steps for every change". An AI agent also has its plans and
-designs reviewed before it shows them to the person it is working for.
+the decision is then the owner's. "Steps for every change" in
+[CONTRIBUTING.md](../../CONTRIBUTING.md) covers that case. An AI agent also
+has its plans and designs reviewed before it shows them to the person it is
+working for.
 
-The review is adversarial on purpose. A reviewer who is told what changed, or
-why a choice was made, often agrees with it. The reviewer gets the work, the
+The review is adversarial on purpose. A reviewer who hears the author's
+account of a change often agrees with it. The reviewer gets the work, the
 yardstick to measure it against, and nothing else.
 
 ## If you did the work
@@ -99,8 +100,8 @@ there are mistakes, and look for the ones that would cost the most later. You
 have not seen this work before and nobody will explain it to you. Judge it as
 it stands.
 
-**Work under review:** [which files, or which git commands show the
-changes about to be committed. No description of what was changed.]
+**Work under review:** [the files to review, or the git commands that show
+the changes about to be committed. No description of what was changed.]
 
 **The staged tree:** [the tree's hash and the command that prints it: `git
 write-tree`, or `GIT_INDEX_FILE=… git write-tree` for a change staged in its
@@ -121,14 +122,14 @@ too.
 **Read these first. They are the yardstick:**
 
 - `docs/REQUIREMENTS.md` and the files it links to under `docs/requirements/`,
-  which say what the project must do. Requirements have IDs; cite them.
+  which list what the project must do. Requirements have IDs; cite them.
 - `docs/VISION.md`: where the project is going.
 - The accepted records in `docs/architecture/`. The work must fit inside them
   or say plainly that it would change one.
 - `CONTRIBUTING.md`: the project's rules.
 - `CODE_QUALITY.md`: what good code looks like.
-- [any private notes or plan the work was done from, if the reviewer is
-  working where those exist, and where they are]
+- [the path of each private note or plan behind the work. Leave this line out if
+  the reviewer cannot open those files.]
 - [any further primary sources specific to this work: a specification, a
   data file, the owner's exact words]
 
@@ -161,7 +162,7 @@ outside it:
 - a phase or step number;
 - a work-package ID;
 - a note or file that is not committed;
-- a "TODO" that says when or by whom instead of what the goal is.
+- a "TODO" that names a date or a person instead of the goal.
 
 **Report these problems when you find them:**
 
@@ -173,8 +174,8 @@ outside it:
   with how identity, places, and the folder are kept there.
 - Something the requirements ask for that is missing, weakened, or
   contradicted.
-- Something presented as the owner's wish that the owner did not ask for, or
-  that says more than they said.
+- A claim that the owner asked for something, when the owner asked for less or
+  never mentioned it.
 - A promise the work makes that it cannot keep, or that another part of it
   takes back.
 - A fact that is wrong.
@@ -197,10 +198,11 @@ outside it:
   be done by an AI agent.
 - A review status, or an account of what changed and why, written into the
   work itself, where it does not belong.
-- Wording that could not be followed, or that would mislead (as "What
-  counts as a finding" says).
+- Wording that would confuse or mislead a typical reader. The section "What
+  counts as a finding" explains when wording is bad enough to report.
 - A statement about something the project does not do, or once considered,
-  where no reader would have expected it. The documents say what is done.
+  where no reader would have expected it. The documents describe what the
+  project does.
 - Committed text that defends a choice beyond the argument CODE_QUALITY.md
   asks for (how a search was done, praise for a chosen tool, or an answer to
   an objection nobody raised), or a claim about all other projects, such as
@@ -220,8 +222,8 @@ outside it:
 - A change over 400 changed lines, tests included, as
   `scripts/check-change-size.sh` counts them (with `--cached` and the base
   given above, for a change staged on another), or about more than one
-  thing: it is split. Nobody but the owner can waive this, whatever the
-  request for review says.
+  thing: it is split. Only the owner can waive this. If the request for
+  review allows a larger change, report the change anyway.
 - A new setting, option, or environment variable where an existing one
   could have been extended; a fallback that keeps an old behavior of
   Dispatch-R around.
@@ -231,12 +233,12 @@ outside it:
 - Machinery built for this project where a standard path exists: a custom
   launcher, wrapper, parser, check, or workaround that a mainstream tool or
   the platform already provides, above all a workaround that exists only to
-  suit one person's machine. The test is whether a newcomer would say
-  "it should have been that way from the start". For anything the work
-  builds itself, name two or three established alternatives it could use
-  instead; research them on the web if you do not know the field. In a
-  sentence or two, the work must say why its own version is better; with no
-  argument, the finding stands.
+  suit one person's machine. Picture someone new to the project reading this
+  code. If they would ask why it was not done the standard way, report it. For
+  anything the work builds itself, name two or three established alternatives
+  it could use instead; research them on the web if you do not know the field.
+  The work must explain in a sentence or two why its own version is better. If
+  it does not, report that as a problem.
 - Abstraction that earns nothing: a trait or interface with one
   implementation, a factory that builds one type, a layer that only passes
   calls along, defensive branches for cases that cannot happen.
@@ -272,14 +274,15 @@ outside it:
 - A fix made where the problem showed up instead of where it starts (the
   same patch at every caller); the same knowledge written in two places
   (one pattern or rule copied into two modules) that will drift apart.
-- Names that say nothing (`data`, `data2`, `temp`, `result` for a whole
-  value), stub functions, and debug output left in.
+- Names that would fit any variable, such as `data`, `data2`, `temp`, and
+  `result`.
+- Stub functions, and debug output that someone forgot to remove.
 - A constant or helper used once whose name adds nothing, and a wrapper
   that only rewords an error: delete them.
 - Code in the wrong layer: logic that belongs in a shared crate written
   into a screen or one module, or the old version of something left
   behind after it was replaced.
-- A dependency between crates that the architecture says must not exist
+- A dependency between crates that the architecture forbids
   (a protocol crate reaching into the rest of Dispatch-R).
 - A test that nothing could break: ask what would have to go wrong for it
   to fail.
@@ -336,7 +339,8 @@ leave it out, and if nothing is left, say so plainly.
    - a one-line title, marked either *would regret approving without this* or
      *worth fixing*;
    - what is wrong, quoting the work;
-   - the requirement ID or the source you checked, and why it matters;
+   - the requirement ID or the source you checked;
+   - what will go wrong if nobody fixes the problem;
    - the smallest change that would fix it;
    - the new or sharpened test that would have caught it, or "none" where no
      sensible test exists (often so for documents). For code, that is an
@@ -437,7 +441,7 @@ Mark every sentence that:
 - a person would not write or say;
 - leaves you asking "which one?" or "of what?", such as
   `Each comes from the last one`;
-- says what something is by what it is not.
+- describes something by what it is not.
 
 Then ask one more question of each sentence. Picture a programmer who runs
 model trains, explaining the code to a friend. Would that person write this
@@ -455,8 +459,8 @@ anything is wrong, the script exits with status 1.`
 
 A clumsy sentence is a finding here even when it is correct, and it holds the
 change. Quote it, say what stopped you, and suggest a sentence built another
-way. Swapping one word for another is not a fix. Do not judge the code, or
-whether a comment is needed.
+way. Swapping one word for another is not a fix. Do not judge the code or
+the need for a comment.
 
 End with one line:
 
