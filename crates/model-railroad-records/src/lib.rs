@@ -4,8 +4,6 @@
 //! locomotives. The `profile.properties` files say which folders hold the
 //! Operations files and the roster. Open the files yourself and pass in their
 //! contents.
-//!
-//! The crate does not read the DCC address of a roster entry yet.
 
 mod cars;
 mod locations;
@@ -21,4 +19,4 @@ pub use locomotives::{Locomotive, read_locomotives};
 pub use profile::{PathSetting, Prefix, ProfileError, ProfileFolders};
 pub use record_file::RecordFileError;
 pub use rolling_stock::{RollingStock, RollingStockList};
-pub use roster::{RosterEntry, read_roster};
+pub use roster::{RosterAddress, RosterEntry, read_roster};

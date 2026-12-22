@@ -219,22 +219,33 @@ The children of a `locomotive`:
 
 - `decoder`: `model` and `family` from JMRI's decoder library, `comment`,
   `maxFnNum`.
-- `locoaddress`: the address, kept in more than one place. Its `number`
-  and `protocol` children are the address JMRI reads; the `dcclocoaddress`
-  element beside them (`number`, `longaddress`) is read only when there is
-  no `number` child. The `locomotive` element's `dccAddress` attribute is
-  read only when there is no `locoaddress`. A `number` that is not a whole
-  number, an empty one included, gives no address. A whole `number` whose
-  `protocol` is missing, empty, or not one JMRI supports makes JMRI stop reading
-  the roster at that entry (the entries and groups after it are not read,
-  and a later save from that JMRI writes the shortened roster back); a reader takes such an entry as having no
-  address, and a writer never writes one. A writer that changes the address
-  sets every copy in both the index and the file for that locomotive
-  (`number`, `protocol`, `dcclocoaddress`'s `number` and `longaddress`, and
-  `dccAddress`); it clears an address by leaving `number`, `protocol`,
-  `dcclocoaddress`'s `number`, and `dccAddress` empty, as JMRI does (the schema
-  JMRI publishes does not allow that empty number, so a schema check flags
-  files JMRI itself writes).
+- `locoaddress`: the address, kept in more than one place. JMRI looks first at
+  the `number` and `protocol` children. If there is no `number` child, JMRI
+  ignores `protocol` and reads the `number` and `longaddress` attributes of the
+  `dcclocoaddress` child. The `locomotive` element's `dccAddress` attribute is
+  read only when there is no `locoaddress`. An empty `number` gives no address.
+  A `number` child or a `dccAddress` must be a whole number with no space before
+  or after the digits, or the entry has no address.
+
+  JMRI stops reading the roster at an entry with either of these faults:
+
+  - The `number` child is a whole number, but `protocol` is missing, empty, or
+    not one JMRI supports.
+  - The `number` child is missing, and `dcclocoaddress` is also missing, has no
+    `number` attribute, or has a `number` attribute that is neither empty nor a
+    whole number.
+
+  That entry and all the entries and groups after it are left out, and are lost
+  if JMRI then saves the roster. Any other program that reads the file should
+  treat the entry as having no address. A program that writes the file must
+  never write such an entry.
+
+  A writer that changes the address sets every copy in both the index and the
+  file for that locomotive (`number`, `protocol`, `dcclocoaddress`'s `number`
+  and `longaddress`, and `dccAddress`); it clears an address by leaving
+  `number`, `protocol`, `dcclocoaddress`'s `number`, and `dccAddress` empty, as
+  JMRI does (the schema JMRI publishes does not allow that empty number, so a
+  schema check flags files JMRI itself writes).
   - Among the protocols are `dcc_short`, `dcc_long`, `dcc`, `selectrix`,
     `motorola`, `mfx`, `m4`, `openlcb`, `tmcc1`, `tmcc2`, and `lgb`, and newer
     JMRI versions may add more. `tmcc1` and `tmcc2` are known only to JMRI
