@@ -571,13 +571,13 @@ other way it is the opposite.
   decides, unless a rule settles the match; a match that follows from a rule
   is not a guess. Where a layout carries its label codes in the road number, a
   car relabeled in JMRI comes back with a different label code and everything
-  else the same. Road numbers repeat as a matter of course under such a
-  scheme, so the rule pairs entries one for one: it settles a relabel when one
-  entry has gone missing and one has appeared that agree on road, type, and
-  base number. The item number and the other things JMRI holds for a car (its
-  color, length, owner, date built, and the like) tell them apart where several
-  fit at once. Only when two entries are alike in everything JMRI records
-  is the user asked (INV-18). The inventory record sets the rules out.
+  else the same. Under such a scheme, road numbers often repeat, so the rule
+  pairs entries one for one: it settles a relabel when one entry has gone
+  missing and one has appeared that agree on road, type, and base number.
+  The item number and the other things JMRI holds for a car (its color, length,
+  owner, date built, and the like) tell them apart where several fit at once.
+  Only when two entries are alike in everything JMRI records is the user asked
+  (INV-18). The inventory record sets the rules out.
 - A check-out is a deliberate, marked copy that shares the layout's ID. Any
   other copy of a folder, such as one made to try something out, must not be
   mistaken for the original by a phone's queue or a check-in; how the two are

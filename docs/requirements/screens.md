@@ -235,8 +235,8 @@ this file" there covers this file too.
   from that throttle, and whoever held it is told; the locomotive keeps the
   speed and direction it had and answers the new throttle from then on, and
   nothing else on the old throttle changes. One held on a handheld throttle of
-  the command station stays with it. One a program holds is shown as such and
-  cannot be taken; the automation is stopped first by someone allowed to. A
+  the command station stays with it. One held by a program is marked that way
+  and cannot be taken; the automation is stopped first by someone allowed to. A
   throttle can also be handed to someone else with its locomotives. It goes only
   to someone whose permissions let them drive those locomotives (a guest's
   throttle takes only what ACC-10 allows), and only once they accept it on a
