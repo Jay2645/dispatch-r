@@ -95,16 +95,42 @@ fn the_last_value_the_file_gives_for_a_model_applies_to_all_its_locomotives() {
 }
 
 #[test]
-fn an_empty_value_replaces_the_models_value_but_a_missing_one_does_not() {
+fn an_empty_value_replaces_the_models_value() {
     let list = read(
-        r#"<engine roadName="XYZ" roadNumber="1" model="GP7" hp="1500" />
-           <engine roadName="XYZ" roadNumber="2" model="GP7" hp="" />
-           <engine roadName="XYZ" roadNumber="3" model="SD9" hp="1500" />
-           <engine roadName="XYZ" roadNumber="4" model="SD9" />"#,
+        r#"<engine roadName="XYZ" roadNumber="1" model="GP7" type="Diesel" length="56"
+                hp="1500" weightTons="125" bUnit="true" />
+           <engine roadName="XYZ" roadNumber="2" model="GP7" type="" length=""
+                hp="" weightTons="" bUnit="" />"#,
     )
     .unwrap();
-    assert_eq!(list.entries[0].horsepower.as_deref(), Some(""));
-    assert_eq!(list.entries[3].horsepower.as_deref(), Some("1500"));
+    assert_eq!(list.entries.len(), 2);
+
+    for gp7 in &list.entries {
+        assert_eq!(gp7.common.type_name, "");
+        assert_eq!(gp7.common.length, None);
+        assert_eq!(gp7.horsepower.as_deref(), Some(""));
+        assert_eq!(gp7.weight_tons.as_deref(), Some(""));
+        assert!(!gp7.b_unit);
+    }
+}
+
+#[test]
+fn a_value_left_out_does_not_replace_the_models_value() {
+    let list = read(
+        r#"<engine roadName="XYZ" roadNumber="1" model="GP7" type="Diesel" length="56"
+                hp="1500" weightTons="125" bUnit="true" />
+           <engine roadName="XYZ" roadNumber="2" model="GP7" />"#,
+    )
+    .unwrap();
+    assert_eq!(list.entries.len(), 2);
+
+    for gp7 in &list.entries {
+        assert_eq!(gp7.common.type_name, "Diesel");
+        assert_eq!(gp7.common.length, Some(56));
+        assert_eq!(gp7.horsepower.as_deref(), Some("1500"));
+        assert_eq!(gp7.weight_tons.as_deref(), Some("125"));
+        assert!(gp7.b_unit);
+    }
 }
 
 #[test]

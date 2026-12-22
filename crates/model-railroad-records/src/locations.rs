@@ -4,7 +4,13 @@
 use roxmltree::Node;
 
 use crate::record_file::{
-    RecordFile, RecordFileError, attribute_or_empty, children, length, read_list,
+    OPERATIONS_ROOT, RecordFile, RecordFileError, children, text_or_empty, whole_number,
+};
+
+const LOCATION_FILE: RecordFile = RecordFile {
+    name: "OperationsLocationRoster.xml",
+    root: OPERATIONS_ROOT,
+    list: "locations",
 };
 
 /// A JMRI location, such as a town on the layout or a room where cars are
@@ -60,35 +66,35 @@ pub enum TrackType {
 /// have a root element other than `operations-config`, or have no `locations`
 /// element.
 pub fn read_locations(contents: &[u8]) -> Result<Vec<Location>, RecordFileError> {
-    let file = RecordFile::operations("OperationsLocationRoster.xml", "locations");
-    read_list(contents, file, |locations| {
-        children(locations, "location").map(location).collect()
-    })
+    let document = LOCATION_FILE.parse(contents)?;
+    let locations = LOCATION_FILE.find_list(&document)?;
+    Ok(children(locations, "location").map(location).collect())
 }
 
-fn location(node: Node<'_, '_>) -> Location {
+fn location(element: Node<'_, '_>) -> Location {
     Location {
-        id: attribute_or_empty(node, "id"),
-        name: attribute_or_empty(node, "name"),
-        comment: attribute_or_empty(node, "comment"),
-        tracks: children(node, "track").map(track).collect(),
+        id: text_or_empty(element, "id"),
+        name: text_or_empty(element, "name"),
+        comment: text_or_empty(element, "comment"),
+        tracks: children(element, "track").map(track).collect(),
     }
 }
 
-fn track(node: Node<'_, '_>) -> Track {
-    let track_type = node
-        .attribute("trackType")
-        .or_else(|| node.attribute("locType"))
-        .and_then(track_type);
+fn track(element: Node<'_, '_>) -> Track {
     Track {
-        id: attribute_or_empty(node, "id"),
-        name: attribute_or_empty(node, "name"),
-        track_type,
-        length: length(node),
+        id: text_or_empty(element, "id"),
+        name: text_or_empty(element, "name"),
+        track_type: track_type(element),
+        length: whole_number(element, "length"),
     }
 }
 
-fn track_type(written: &str) -> Option<TrackType> {
+fn track_type(track: Node<'_, '_>) -> Option<TrackType> {
+    // Older files have `locType` in place of `trackType`.
+    let written = track
+        .attribute("trackType")
+        .or_else(|| track.attribute("locType"))?;
+
     match written {
         "Spur" | "Siding" => Some(TrackType::Spur),
         "Yard" => Some(TrackType::Yard),

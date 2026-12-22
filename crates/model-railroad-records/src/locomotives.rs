@@ -2,8 +2,8 @@
 //!
 //! In JMRI, all locomotives of the same model share one type, length,
 //! horsepower, weight, and B-unit setting. If the file gives different values,
-//! JMRI uses the last value. If a locomotive has no model, JMRI reads only its
-//! type and length.
+//! JMRI uses the last value. If a locomotive has no model, JMRI reads its type
+//! and length but ignores its horsepower, weight, and B-unit setting.
 //!
 //! Not done yet: JMRI has built-in values for some models and uses them when
 //! the file gives none. This crate leaves those values empty.
@@ -13,9 +13,15 @@ use std::collections::HashMap;
 use roxmltree::Node;
 
 use crate::record_file::{
-    RecordFile, RecordFileError, attribute_or_empty, children, length, read_list,
+    OPERATIONS_ROOT, RecordFile, RecordFileError, children, is_true, text_or_empty, whole_number,
 };
-use crate::rolling_stock::{RollingStock, RollingStockList, rolling_stock};
+use crate::rolling_stock::{RollingStock, RollingStockList};
+
+const LOCOMOTIVE_FILE: RecordFile = RecordFile {
+    name: "OperationsEngineRoster.xml",
+    root: OPERATIONS_ROOT,
+    list: "engines",
+};
 
 /// A locomotive in JMRI's Operations, which is separate from JMRI's roster.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,61 +55,86 @@ pub struct Locomotive {
 /// have a root element other than `operations-config`, or have no `engines`
 /// element.
 pub fn read_locomotives(contents: &[u8]) -> Result<RollingStockList<Locomotive>, RecordFileError> {
-    let file = RecordFile::operations("OperationsEngineRoster.xml", "engines");
-    read_list(contents, file, |engines| {
-        let nodes: Vec<Node<'_, '_>> = children(engines, "engine").collect();
-        let models = model_values(&nodes);
-        let all = nodes.into_iter().map(|node| locomotive(node, &models));
-        RollingStockList::new(all, |locomotive| &locomotive.common)
-    })
+    let document = LOCOMOTIVE_FILE.parse(contents)?;
+    let engines = LOCOMOTIVE_FILE.find_list(&document)?;
+    let models = read_models(engines);
+    let locomotives = children(engines, "engine").map(|engine| locomotive(engine, &models));
+    Ok(RollingStockList::new(locomotives, |locomotive| {
+        &locomotive.common
+    }))
 }
 
-const MODEL_ATTRIBUTES: [&str; 5] = ["type", "length", "hp", "weightTons", "bUnit"];
+#[derive(Default)]
+struct Model {
+    type_name: String,
+    length: Option<u32>,
+    horsepower: Option<String>,
+    weight_tons: Option<String>,
+    b_unit: bool,
+}
 
-/// Finds which locomotive gives a model each of its values. When several
-/// locomotives of the model have a value, the one listed last wins, even if its
-/// value is empty.
-fn model_values<'a, 'input>(
-    nodes: &[Node<'a, 'input>],
-) -> HashMap<(&'a str, &'static str), Node<'a, 'input>> {
-    let mut models = HashMap::new();
-
-    for node in nodes {
-        let Some(model) = node.attribute("model").filter(|model| !model.is_empty()) else {
-            continue;
-        };
-
-        for name in MODEL_ATTRIBUTES {
-            if node.has_attribute(name) {
-                models.insert((model, name), *node);
-            }
+impl Model {
+    // A later locomotive of the model replaces the model's values, even with an
+    // empty value. If the locomotive leaves a value out, the model keeps the
+    // value it has.
+    fn update(&mut self, engine: Node<'_, '_>) {
+        if engine.has_attribute("type") {
+            self.type_name = text_or_empty(engine, "type");
         }
+
+        if engine.has_attribute("length") {
+            self.length = whole_number(engine, "length");
+        }
+
+        if let Some(horsepower) = engine.attribute("hp") {
+            self.horsepower = Some(horsepower.to_owned());
+        }
+
+        if let Some(weight_tons) = engine.attribute("weightTons") {
+            self.weight_tons = Some(weight_tons.to_owned());
+        }
+
+        if engine.has_attribute("bUnit") {
+            self.b_unit = is_true(engine, "bUnit");
+        }
+    }
+}
+
+fn read_models(engines: Node<'_, '_>) -> HashMap<String, Model> {
+    let mut models: HashMap<String, Model> = HashMap::new();
+
+    for engine in children(engines, "engine") {
+        let name = text_or_empty(engine, "model");
+
+        if name.is_empty() {
+            continue;
+        }
+
+        models.entry(name).or_default().update(engine);
     }
 
     models
 }
 
-fn locomotive(
-    node: Node<'_, '_>,
-    models: &HashMap<(&str, &'static str), Node<'_, '_>>,
-) -> Locomotive {
-    let model = attribute_or_empty(node, "model");
-    let source = |name| models.get(&(model.as_str(), name)).copied();
-    let model_value = |name| source(name).map(|source| attribute_or_empty(source, name));
-    let mut common = rolling_stock(node);
+fn locomotive(engine: Node<'_, '_>, models: &HashMap<String, Model>) -> Locomotive {
+    let mut locomotive = Locomotive {
+        common: RollingStock::from_element(engine),
+        model: text_or_empty(engine, "model"),
+        horsepower: None,
+        weight_tons: None,
+        b_unit: false,
+        consist: text_or_empty(engine, "consist"),
+        leads_consist: is_true(engine, "leadConsist"),
+    };
 
-    if !model.is_empty() {
-        common.type_name = model_value("type").unwrap_or_default();
-        common.length = source("length").and_then(length);
-    }
+    let Some(model) = models.get(&locomotive.model) else {
+        return locomotive;
+    };
 
-    Locomotive {
-        common,
-        horsepower: model_value("hp"),
-        weight_tons: model_value("weightTons"),
-        b_unit: model_value("bUnit").is_some_and(|b_unit| b_unit == "true"),
-        consist: attribute_or_empty(node, "consist"),
-        leads_consist: node.attribute("leadConsist") == Some("true"),
-        model,
-    }
+    locomotive.common.type_name.clone_from(&model.type_name);
+    locomotive.common.length = model.length;
+    locomotive.horsepower.clone_from(&model.horsepower);
+    locomotive.weight_tons.clone_from(&model.weight_tons);
+    locomotive.b_unit = model.b_unit;
+    locomotive
 }
