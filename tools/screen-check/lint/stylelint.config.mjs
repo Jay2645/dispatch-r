@@ -25,6 +25,7 @@ export default {
     'logical-css/require-logical-keywords': true,
     'plugin/no-low-performance-animation-properties': true,
     'a11y/no-outline-none': true,
+    'a11y/no-text-align-justify': true,
     'a11y/media-prefers-reduced-motion': true,
   },
 };

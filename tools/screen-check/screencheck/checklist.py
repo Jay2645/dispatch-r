@@ -52,7 +52,7 @@ CHECKS = {
     "no-network": "a request to another host; every request and web socket to a server other than the tool's own is also stopped unless --simulated is given",
     "layout-shift": "layout shifting after load",
     "html-validate": "markup problems in the page source, found before the browser starts (shown as html-validate:<rule>): duplicate ids, misused ARIA, redundant roles, elements with a native equivalent, unlabeled form controls",
-    "stylelint": "CSS problems in the page source (shown as stylelint:<rule>): raw colors and fonts where a token belongs, syntax errors, physical instead of logical properties, slow animation properties, outline removed, motion without a reduced-motion query",
+    "stylelint": "CSS problems in the page source (shown as stylelint:<rule>): raw colors and fonts where a token belongs, syntax errors, physical instead of logical properties, slow animation properties, outline removed, justified text, and motion without a reduced-motion query",
     "equal-access": "IBM Equal Access rule failures at 412 and 1280 (ace.js, definite failures only; shown as equal-access:<rule>), a second opinion beside axe",
     "axe": "every rule of axe-core's WCAG 2.0, 2.1, and 2.2 A and AA sets (shown as axe:<rule>)",
     "announce": "a state change that is not announced in the data-announce live region",

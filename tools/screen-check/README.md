@@ -118,7 +118,7 @@ feature that is not Baseline "widely available" (ACC-12).
 Before any browser starts, the tool lints a page's own file with [html-validate](https://html-validate.org/)
 (markup: duplicate ids, misused ARIA, redundant roles, elements with a native equivalent) and
 [stylelint](https://stylelint.io/) with plugins for tokens (`declaration-strict-value`), logical properties,
-slow animation properties, and accessibility (outline removal, motion without a reduced-motion query). They are pinned in
+slow animation properties, and accessibility (outline removal, justified text, and motion without a reduced-motion query). They are pinned in
 `lint/package.json`; install once with `npm ci --prefix tools/screen-check/lint` (needs Node 22.22 or newer). Without
 them the run stops and says how to install them, like every other outside tool. Findings print as `html-validate:<rule>` and `stylelint:<rule>`, on the view
 `#source`, with the line number; `--checks html-validate,stylelint` runs only these and takes seconds. A CSS syntax error
@@ -241,7 +241,7 @@ criterion the check covers.
 | `no-network` | a request to another host; every request and web socket to a server other than the tool's own is also stopped unless --simulated is given | (project rule) |
 | `layout-shift` | layout shifting after load | (project rule) |
 | `html-validate` | markup problems in the page source, found before the browser starts (shown as html-validate:<rule>): duplicate ids, misused ARIA, redundant roles, elements with a native equivalent, unlabeled form controls | 4.1.1, 4.1.2 (markup that assistive technology reads) |
-| `stylelint` | CSS problems in the page source (shown as stylelint:<rule>): raw colors and fonts where a token belongs, syntax errors, physical instead of logical properties, slow animation properties, outline removed, motion without a reduced-motion query | (project rule) |
+| `stylelint` | CSS problems in the page source (shown as stylelint:<rule>): raw colors and fonts where a token belongs, syntax errors, physical instead of logical properties, slow animation properties, outline removed, justified text, and motion without a reduced-motion query | (project rule) |
 | `equal-access` | IBM Equal Access rule failures at 412 and 1280 (ace.js, definite failures only; shown as equal-access:<rule>), a second opinion beside axe | many: the WCAG 2.2 A and AA success criteria the IBM rules map to |
 | `axe` | every rule of axe-core's WCAG 2.0, 2.1, and 2.2 A and AA sets (shown as axe:<rule>) | many: 1.1.1, 1.3.1, 1.4.3, 2.4.x, 2.5.8, 3.1.1, 4.1.2, and the rest of the axe-core WCAG 2.0, 2.1, and 2.2 A and AA rules |
 | `announce` | a state change that is not announced in the data-announce live region | 4.1.3 |
