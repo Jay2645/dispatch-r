@@ -1,6 +1,6 @@
 #!/bin/sh
-# The tests of model-railroad-records read a made-up railroad that was saved by
-# JMRI. This script builds that railroad again in JMRI, without opening a
+# The tests of model-railroad-records read made-up railroads that were saved by
+# JMRI. This script builds the railroads again in JMRI, without opening a
 # window, and replaces the saved files in the repository. With --dry-run, the
 # script runs JMRI and only lists the files that would be replaced. Usage:
 #
@@ -23,12 +23,10 @@ fi
 jmri=$(cd "$1" && pwd)
 layouts=$(cd "$(dirname "$0")/../crates/model-railroad-records/tests/layouts" && pwd)
 
-# JMRI gets an empty settings folder, so the script never opens or changes the
+# JMRI gets empty settings folders, so the script never opens or changes the
 # railroad of the person who runs it.
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-settings=$work/settings
-mkdir "$settings"
 
 # PanelPro sets up the roster when it starts. The script runs JMRI without
 # PanelPro, so these lines set up the roster.
@@ -37,10 +35,13 @@ from jmri.jmrit.roster import RosterConfigManager
 jmri.InstanceManager.setDefault(RosterConfigManager, RosterConfigManager())
 execfile(sys.argv[1])'
 
+# Runs a script in JMRI. The first argument names the layout folder, and the
+# second names the script in that folder.
 run_in_jmri() {
-    (cd "$jmri" && java -Djava.awt.headless=true -Djmri.prefsdir="$settings" \
+    mkdir -p "$work/$1"
+    (cd "$jmri" && java -Djava.awt.headless=true -Djmri.prefsdir="$work/$1" \
         -Dpython.cachedir="$work/python" -Dpython.cachedir.skip=false \
-        -cp "jmri.jar:lib/*" org.python.util.jython -c "$start" "$1")
+        -cp "jmri.jar:lib/*" org.python.util.jython -c "$start" "$layouts/$1/$2")
 }
 
 # Takes the name of a layout folder, and replaces each file there with the file
@@ -52,10 +53,11 @@ replace_files() {
     done
 }
 
-run_in_jmri "$layouts/sample.jmri/make_railroad.py"
-cp -R "$settings" "$work/sample.jmri"
-run_in_jmri "$layouts/sample_train.jmri/build_train.py"
-cp -R "$settings" "$work/sample_train.jmri"
+run_in_jmri sample.jmri make_railroad.py
+cp -R "$work/sample.jmri" "$work/sample_train.jmri"
+run_in_jmri sample_train.jmri build_train.py
+run_in_jmri mega.jmri make_railroad.py
 
 replace_files sample.jmri
 replace_files sample_train.jmri
+replace_files mega.jmri
