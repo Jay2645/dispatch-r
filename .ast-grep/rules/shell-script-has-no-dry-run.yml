@@ -1,0 +1,44 @@
+# A script that deletes, moves, or overwrites files offers `--dry-run`
+# (CONTRIBUTING.md, "Real layouts and real data"). Shellcheck has no rule about
+# the options a script offers. Tests are left out, because they work in
+# temporary folders.
+id: shell-script-has-no-dry-run
+language: bash
+severity: error
+message: Give the script a `--dry-run` option that shows what this command would do.
+files: ['**/scripts/**']
+ignores: ['**/tests/**']
+rule:
+  any:
+    - kind: command
+      has:
+        field: name
+        regex: '^(rm|rmdir|mv|cp|ln|install|truncate)$'
+    - kind: command
+      regex: '^sed\b'
+      has:
+        kind: word
+        regex: '^(-[a-zA-Z]*i|--in-place)'
+    - kind: command
+      regex: '^(find|xargs)\b'
+      has:
+        kind: word
+        regex: '^(-delete|rm|mv|cp)$'
+    - kind: command
+      regex: '^git\b'
+      has:
+        kind: word
+        regex: '^(clean|rm|mv|restore|--hard)$'
+    - kind: file_redirect
+      regex: '^&?>\|?[^>&]'
+      not:
+        has:
+          field: destination
+          regex: '^(/dev/|"?\$\{?GITHUB_)'
+  not:
+    inside:
+      kind: program
+      stopBy: end
+      has:
+        regex: '^--dry-run$'
+        stopBy: end

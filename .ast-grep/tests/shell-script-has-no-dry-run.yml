@@ -1,0 +1,48 @@
+id: shell-script-has-no-dry-run
+invalid:
+  - rm -rf "$folder"
+  - |
+    # This script has no --dry-run option.
+    mv "$old" "$new"
+  - |
+    clean() {
+        cp -R "$settings" "$backup"
+    }
+  - sed -i 's/a/b/' "$file"
+  - sed -E -i 's/a/b/' "$file"
+  - sed --in-place 's/a/b/' "$file"
+  - find "$folder" -name '*.bak' -delete
+  - find "$folder" -name '*.bak' -exec rm {} +
+  - |
+    find "$folder" \
+        -name '*.bak' \
+        -delete
+  - git ls-files -z | xargs -0 rm
+  - git clean -fd
+  - git -C "$repo" clean -fd
+  - git reset -q --hard
+  - echo "$text" >"$file"
+valid:
+  - |
+    if [ "${1:-}" = --dry-run ]; then
+        echo "would delete $folder"
+        exit 0
+    fi
+    rm -rf "$folder"
+  - |
+    case $1 in
+        --dry-run) run=echo ;;
+    esac
+    $run rm "$file"
+  - git rev-parse HEAD >/dev/null 2>&1
+  - echo "no such folder" >&2
+  - sed -n 1p "$file"
+  - sed -n '/a -i b/p' "$file"
+  - find "$folder" -name '*.bak'
+  - git -C "$repo" status
+  - git reset --soft HEAD~1
+  - echo "$line" >>"$log"
+  - echo "score=$score" >"${GITHUB_OUTPUT}"
+  - |
+    work=$(mktemp)
+    trap 'rm -f "$work"' EXIT
