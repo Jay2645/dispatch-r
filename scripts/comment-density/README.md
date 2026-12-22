@@ -49,11 +49,14 @@ rustloc read every such file correctly.
 
 ## The kinds and their lines
 
-A crate's kind comes from its name, following the architecture record: a name
-ending in `-server` is a server part, a name ending in `-screens` is a screens
-part, and anything else (the core, a module's shared part, a stand-alone
-protocol crate, or a stand-alone format crate) is a library. A crate with 1,000
-or more code lines fails above these lines:
+A crate's kind comes from its name, as the architecture record sets out. A name
+ending in `-server` is a server part, and a name ending in `-screens` is a
+screens part. The server shell is treated like a `-server` crate, and the web
+shell like a `-screens` crate. Anything else is a library: the core, a module's
+shared part, or a stand-alone protocol or format crate.
+
+The table gives the limits for each kind, in comment lines per line of code. The
+check covers crates with 1,000 or more lines of code.
 
 | Kind | Total | Other | Other, middle half of comparable crates |
 |---|--:|--:|--:|

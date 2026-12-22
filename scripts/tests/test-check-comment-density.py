@@ -44,6 +44,10 @@ class Kinds(unittest.TestCase):
         self.assertEqual(density.kind_of("dispatchrr-equipment-server"), "server")
         self.assertEqual(density.kind_of("dispatchrr-equipment-screens"), "screens")
 
+    def test_a_shell_counts_with_its_side(self):
+        self.assertEqual(density.kind_of("dispatchrr-server-shell"), "server")
+        self.assertEqual(density.kind_of("dispatchrr-web-shell"), "screens")
+
     def test_core_and_stand_alone_crates_are_libraries(self):
         self.assertEqual(density.kind_of("dispatchrr-core"), "library")
         self.assertEqual(density.kind_of("loconet"), "library")
