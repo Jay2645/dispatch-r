@@ -10,7 +10,6 @@ fn read(locations: &str) -> Result<Vec<Location>, LocationsError> {
 <?xml-stylesheet type="text/xsl" href="/xml/XSLT/operations-locations.xsl"?>
 <!DOCTYPE operations-config SYSTEM "/xml/DTD/operations-locations.dtd">
 <operations-config>
-  <!-- Written by JMRI version 5.10 -->
   <locations>{locations}</locations>
   <schedules />
 </operations-config>
