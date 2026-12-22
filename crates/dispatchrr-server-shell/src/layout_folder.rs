@@ -52,6 +52,9 @@ pub enum LayoutFolderError {
     /// This file or folder could not be read. You also get this error when the
     /// profile folder does not exist.
     Unreadable(PathBuf, io::Error),
+    /// This `profile.properties` file is empty. JMRI empties the file for a
+    /// moment during each save, so try again.
+    EmptySettings(PathBuf),
     /// One of the `profile.properties` files in this profile folder has a
     /// mistake in it. Look in the [`ProfileError`] to see which file it is.
     InvalidProperties(PathBuf, ProfileError),
@@ -95,13 +98,13 @@ impl LayoutFolder {
     fn read_settings(&self) -> Result<ProfileFolders, LayoutFolderError> {
         let settings_folder = self.profile.join("profile");
 
-        let shared = match read_if_present(&settings_folder.join("profile.properties"))? {
+        let shared = match read_settings_file(&settings_folder.join("profile.properties"))? {
             Some(contents) => contents,
             None => self.read_older_settings(&settings_folder)?,
         };
 
         let computer = match &self.computer {
-            Some(id) => read_if_present(&settings_folder.join(id).join("profile.properties"))?,
+            Some(id) => read_settings_file(&settings_folder.join(id).join("profile.properties"))?,
             None => None,
         };
 
@@ -129,6 +132,16 @@ impl LayoutFolder {
     }
 }
 
+fn read_settings_file(path: &Path) -> Result<Option<Vec<u8>>, LayoutFolderError> {
+    let contents = read_if_present(path)?;
+
+    if contents.as_ref().is_some_and(Vec::is_empty) {
+        return Err(LayoutFolderError::EmptySettings(path.to_owned()));
+    }
+
+    Ok(contents)
+}
+
 fn read_if_present(path: &Path) -> Result<Option<Vec<u8>>, LayoutFolderError> {
     match fs::read(path) {
         Ok(contents) => Ok(Some(contents)),
@@ -148,6 +161,9 @@ impl fmt::Display for LayoutFolderError {
             LayoutFolderError::Unreadable(path, error) => {
                 write!(f, "{} could not be read: {error}", path.display())
             }
+            LayoutFolderError::EmptySettings(path) => {
+                write!(f, "{} is empty. JMRI may be saving it now", path.display())
+            }
             LayoutFolderError::InvalidProperties(folder, error) => {
                 write!(f, "{}: {error}", folder.display())
             }
@@ -164,7 +180,7 @@ impl fmt::Display for LayoutFolderError {
 impl Error for LayoutFolderError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            LayoutFolderError::NotAProfile(_) => None,
+            LayoutFolderError::NotAProfile(_) | LayoutFolderError::EmptySettings(_) => None,
             LayoutFolderError::Unreadable(_, error) => Some(error),
             LayoutFolderError::InvalidProperties(_, error) => Some(error),
             LayoutFolderError::UserFiles(_, error) => Some(error),

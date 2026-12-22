@@ -66,6 +66,24 @@ they are when it writes a file back. JMRI keeps the version from before the last
 save of `roster.xml` and of each roster file beside it with `.bak` added, as for
 the Operations files, and a writer keeps the same convention.
 
+### While JMRI is saving
+
+JMRI does not lock these files, so another program can read one halfway through
+a save:
+
+- JMRI saves an Operations file by renaming the old file to `.bak`, making a new
+  empty file, and filling it. During the save, the file can be missing, empty,
+  or cut short.
+- JMRI 5.14 and earlier save `roster.xml` by renaming the old file to `.bak` and
+  then writing a new `roster.xml`, so it can be missing or cut short too. JMRI
+  5.16 and later write the new roster to `roster.xml.new` and copy `roster.xml`
+  to `.bak`. Then they rename `roster.xml.new` to `roster.xml`, so a reader finds
+  a whole file.
+- JMRI saves a `profile.properties` file by emptying it and filling it again, so
+  the file can be empty for a moment. A finished file is never empty, because
+  JMRI starts it with a comment. Reading an empty file as if it had no settings
+  would give the wrong user-files folder.
+
 ## Locations and tracks: `operations/OperationsLocationRoster.xml`
 
 Under `locations`, one `location` element per location, and inside it one

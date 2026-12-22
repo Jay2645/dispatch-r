@@ -13,6 +13,7 @@ const SHARED: &str = "profile/profile.properties";
 const COMPUTER: &str = "profile/computer-1/profile.properties";
 const OLDER: &str = "profile.properties";
 const INVALID: &str = "key=\\u12";
+const NO_SETTINGS: &str = "# A comment\n";
 
 fn layout(files: &[(&str, &str)]) -> io::Result<TempDir> {
     let folder = tempfile::tempdir()?;
@@ -130,7 +131,7 @@ fn a_settings_file_that_cannot_be_read_is_an_error() {
     let cases = [(SHARED, OLDER), (COMPUTER, SHARED), (OLDER, "notes.txt")];
 
     for (unreadable, other_file) in cases {
-        let folder = layout(&[(other_file, "")]).unwrap();
+        let folder = layout(&[(other_file, NO_SETTINGS)]).unwrap();
         // The error shows the path with this computer's separators, so the path
         // here needs them too.
         let path: PathBuf = folder.path().join(unreadable).components().collect();
@@ -145,11 +146,29 @@ fn a_settings_file_that_cannot_be_read_is_an_error() {
 }
 
 #[test]
+fn an_empty_settings_file_is_an_error() {
+    let shared_is_empty = vec![(SHARED, "")];
+    let computer_is_empty = vec![(SHARED, NO_SETTINGS), (COMPUTER, "")];
+
+    for (files, empty) in [(shared_is_empty, SHARED), (computer_is_empty, COMPUTER)] {
+        let folder = layout(&files).unwrap();
+        let path: PathBuf = folder.path().join(empty).components().collect();
+
+        let error = look_in(folder.path()).find_files().unwrap_err();
+
+        assert!(matches!(&error, LayoutFolderError::EmptySettings(found) if *found == path));
+        assert!(starts_with(&error, &path));
+        assert!(error.source().is_none());
+    }
+}
+
+#[test]
 fn settings_that_cannot_be_used_are_an_error() {
     let relative = "jmri-implementation.user-files=trains";
+    let computer_is_invalid = vec![(SHARED, NO_SETTINGS), (COMPUTER, INVALID)];
     let cases = [
         (vec![(SHARED, INVALID)], SHARED),
-        (vec![(SHARED, ""), (COMPUTER, INVALID)], "per-computer"),
+        (computer_is_invalid, "per-computer"),
         (vec![(SHARED, relative)], "jmri-implementation.user-files"),
     ];
 
