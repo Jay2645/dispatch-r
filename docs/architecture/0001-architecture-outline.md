@@ -169,16 +169,15 @@ These decisions follow the standing rules below:
   Nothing but the storage service touches the layout's folder. These two limits
   make "one set of permissions for every way of moving a train" true in the code
   and not just on paper. The exception is stopping. A request whose only effect
-  is to stop a train or bring its speed to zero is never refused for lack of
-  permission to move trains. Anyone can make one if either their permissions
-  open a screen that can move a train (HW-10) or they hold a throttle, however
-  limited that throttle is or has become (a guest whose time has run out still
-  holds it). It still has to come in the way every request does: through
-  sign-in, an invite, a token, an adapter, or an open throttle protocol. Who
-  else may stop a train, such as a requester with no throttle at all, is for the
-  safety record. An emergency stop, the stop when a controller drops off and the
-  stop after a crash are never held up by anything (0004, section 11). The way
-  Dispatch-R is put together helps hold the line (section 6).
+  is to stop a train or bring its speed to zero is never refused when it comes
+  from a valid source, whatever permissions that source has. The stop still has
+  to come in the way every request does: through sign-in, an invite, a token, an
+  adapter, or an open throttle protocol. A guest whose time has run out still
+  holds the throttle, and is still a valid source. A token that was taken away
+  or has run out is not one, so a stop sent with that token is refused (ACC-6).
+  An emergency stop, the stop when a controller drops off and the stop after a
+  crash are never held up by anything (0004, section 11). The way Dispatch-R is
+  put together helps hold the line (section 6).
 - **Some paths to the track do not pass through Dispatch-R at all,** and it
   cannot police them: a handheld throttle that talks by cable or by radio
   straight to the command station, a network port built into the command
@@ -1035,7 +1034,7 @@ depends on it.
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; which clock leads when a command station also broadcasts one; what runs on a helper machine (HW-17) and how it connects to the server. How LocoNet is written, licensed, and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
 | **The interface record.** The public interface offered to other programs: how requests, answers, and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream (including catching up after a gap), and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
-| **The safety record.** The interlocking rules in full (HW-18) and how route locks are written down so that a restart does not release them; when a route made by a program ends, on track with no detection; how long a staged change may wait before it is confirmed again; whether an approved flow may carry a request a person made from farther away; permissions and safety rules for trains and track power, including who may stop a train besides those whose permissions open a screen that can move a train, who hold a throttle or who may switch track power on, what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group; which decoder writes on the main are refused (HW-19) | The first code that moves a train |
+| **The safety record.** The interlocking rules in full (HW-18) and how route locks are written down so that a restart does not release them; when a route made by a program ends, on track with no detection; how long a staged change may wait before it is confirmed again; whether an approved flow may carry a request a person made from farther away; permissions and safety rules for trains and track power, including what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group; which decoder writes on the main are refused (HW-19) | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching, and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
 | **The dispatching record.** Route reservation (within the safety record's interlocking rules, which govern route locks), signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |

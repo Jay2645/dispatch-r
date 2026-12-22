@@ -176,7 +176,11 @@ The screens' requirements, UI-1 onward, are in
 - **ACC-6.** Programs connect with classic API tokens. Each token has its own
   set of permissions and can be revoked. The list of tokens shows what each may
   do, who or which token made it, and when it was last used. Revoking a token
-  also revokes every token it made.
+  also revokes every token it made. When a token is revoked or runs out while a
+  program is driving a train with it, Dispatch-R makes the emergency stop
+  (HW-10) at that moment. A token that is not driving a train ends without
+  stopping any. Dispatch-R refuses everything sent with a token that was revoked
+  or has run out, even a stop (section 17).
 - **ACC-7.** Worth having, if it works out: a way for the assistant interface
   ([MCP](https://modelcontextprotocol.io/)) to authorize API tokens, so that
   an AI agent can set up other connections by itself, such as connecting
@@ -454,19 +458,17 @@ The inventory and shop requirements, INV-1 onward, are in
   a flow or a script approves it. An approved flow or script can act through
   Dispatch-R. See section 17 for the rules that scripts follow. Nobody can
   turn on a flow or a script over the internet. Turning off a flow or a script
-  withdraws its approval. After that, Dispatch-R still accepts a stop from
-  the flow or script, because a stop is never refused. Dispatch-R refuses
-  everything else that the flow or script sends. A flow that is turned off
-  may keep running in Node-RED. Turning off a flow or a script while it
-  drives a train sets off the emergency stop. The same happens when any other
-  program loses its hold on a train it is driving (section 17). Dispatch-R
-  gives a separate token to each approved flow or script, and revokes that
-  token when someone turns the flow or script off. Without the token, the
-  only thing a flow or a script can do through Dispatch-R is send a stop.
-  It can still reach anything else it could reach before, such as another flow
-  in the same Node-RED or a separate connection to the layout (section 17). If
-  one flow is off while another flow in the same Node-RED is still on, the list
-  shows a message like "Another flow is still on" next to the one that is off.
+  withdraws its approval. A flow that is turned off may keep running in
+  Node-RED. Turning off a flow or a script while it drives a train sets off the
+  emergency stop. The same happens when any other program loses its hold on a
+  train it is driving (section 17). Dispatch-R gives a separate token to each
+  approved flow or script, and revokes that token when someone turns the flow
+  or script off. After that, Dispatch-R refuses everything that the flow or
+  script sends, even a stop (ACC-6). The flow or script can still reach
+  anything else it could reach before, such as another flow in the same
+  Node-RED or a separate connection to the layout (section 17). If one flow is
+  off while another flow in the same Node-RED is still on, the list shows a
+  message like "Another flow is still on" next to the one that is off.
 
 ## 13. AI assistant
 
@@ -761,9 +763,12 @@ change any of them, but nobody reopens one without asking.
 - While trains run by the fast clock, the permission to move trains is also
   needed to start the clock, to switch its module on, or to change its speed,
   date, or time, because trains on the timetable may set off (UI-20).
-- Stopping is never refused for lack of permission to move trains. Anyone whose
-  permissions open a screen that can move a train, or who holds a throttle
-  however limited, can stop a train and can make the emergency stop.
+- A stop from a valid source is never refused, whatever permissions the source
+  has. This rule covers stopping one train and making the emergency stop. A valid
+  source is anyone who holds a throttle, however limited, and any person or
+  program that comes in through a sign-in, an invite, a token, an adapter, or
+  an open throttle protocol. A token that was revoked or has run out is not a
+  valid source.
 - Emergency stop is on every screen that can move a train through
   Dispatch-R (HW-10), and a press of the emergency-stop button in a throttle
   app is carried out as the same stop of every train.
