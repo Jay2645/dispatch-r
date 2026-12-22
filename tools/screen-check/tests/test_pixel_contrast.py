@@ -37,11 +37,18 @@ def pixel_lines(html):
 
 class PixelContrast(unittest.TestCase):
     def test_drawn_text_under_html_text_is_not_mistaken_for_background(self):
-        """SVG letters are painted by fill; they must be hidden too, or white text over them reads 1.00:1."""
+        """SVG letters get their color from fill, so hiding only the HTML text would leave them showing.
+
+        White HTML text over the letters would then measure 1.00:1.
+        """
         self.assertEqual(pixel_lines(PAGE.format(svg=PAGE_SVG, ink="#fff")), [])
 
     def test_the_text_color_is_read_before_it_is_hidden(self):
-        """White text on a dark image is about 14:1; it must not be measured as transparent (1.00:1)."""
+        """The checker makes text transparent to see what is behind it.
+
+        If it read the text color after that step, it would report a contrast of 1.00:1. The real contrast of the
+        text in this test is about 14:1.
+        """
         self.assertEqual(pixel_lines(PAGE.format(svg=PAGE_SVG, ink="rgba(255, 255, 255, 1)")), [])
 
     def test_text_the_color_of_the_background_is_flagged(self):
@@ -93,7 +100,7 @@ class ManyTexts(unittest.TestCase):
 
 class TextInsideAScrollArea(unittest.TestCase):
     def test_text_scrolled_out_of_sight_in_a_list_is_said_to_be_unmeasured(self):
-        """The tool cannot see it, so the run says so (a tool limit, not a page fault) instead of passing it."""
+        """The tool cannot see the text, so the run reports that the text was not measured."""
         rows = (
             "".join(f'<div class="row">Row {n}</div>' for n in range(10))
             + '<div class="row bad">Row 11 unreadable</div>'
@@ -259,7 +266,7 @@ body { margin: 0; font: 18px sans-serif }
 
 
 class WindowSizedLayout(unittest.TestCase):
-    """A page whose layout follows the window height must be measured where the text really is."""
+    """When a style places text by the height of the window, the text is measured where it was drawn."""
 
     PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>
 body {margin: 0; font: 18px sans-serif; background: #fff}
@@ -274,7 +281,10 @@ body {margin: 0; font: 18px sans-serif; background: #fff}
 
 class PlateText(unittest.TestCase):
     def test_white_text_on_a_bordered_shaded_plate_passes(self):
-        """The plate's own edge and text are not the background of dark text beside it, and an underline is not background."""
+        """Contrast is measured against the surface directly behind the text.
+
+        Neither an underline nor a colored plate beside the text affects the result.
+        """
         self.assertEqual(pixel_lines(PLATE), [])
 
 

@@ -39,7 +39,7 @@ def axe_source(run):
 
 
 def tags_for(place):
-    """The axe rule sets for a screen: the WCAG ones and best practices; AAA contrast too in the contrast theme."""
+    """The axe rule sets for a screen: AXE_TAGS, with AAA contrast added in the contrast theme."""
     return AXE_TAGS + (["wcag2aaa"] if place.theme == "contrast" else [])
 
 

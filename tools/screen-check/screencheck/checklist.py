@@ -271,7 +271,7 @@ LAYOUT_CHECKS = {
     "field-hint",
     "narrow",
 }
-# The rule sets axe-core runs. best-practice brings the landmark and heading rules.
+# The rule sets axe-core runs. The landmark and heading rules are in `best-practice`.
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
 

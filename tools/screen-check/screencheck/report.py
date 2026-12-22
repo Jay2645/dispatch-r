@@ -38,7 +38,7 @@ class Place:
 # page, sizes, theme, look, view (with what was done on it, if anything), check, text.
 SEPARATOR = "\t"
 FIELDS = 7
-ALWAYS_REPORTED = {"tool-error", "cut-short"}  # the tool's own failures and cuts, not the page's problems
+ALWAYS_REPORTED = {"tool-error", "cut-short"}  # what the tool failed at or cut short
 COUNT_LINE = re.compile(r"^\d+ problems$")
 
 

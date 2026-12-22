@@ -1,15 +1,15 @@
 """[alfa]: Siteimprove Alfa's ACT rules for focus, target size, and text spacing on every view at 412 and 1280.
 
 Alfa (pinned in lint/package.json) implements the W3C ACT rules and reads the page through its own CSS
-cascade, so it judges states the browser is not in: the focused look of every control at once. It runs in
-Node (lint/alfa.mjs), with its own Chromium of the same build, once per look. Each finding prints as
-`alfa:sia-r<n>`.
+cascade. A browser shows focus on one control at a time, and Alfa works out the focus style of every control
+in one pass. lint/alfa.mjs runs it in Node, once for each of the page's looks, in a separate copy of the
+Chromium the other checks use. Each finding prints as `alfa:sia-r<n>`.
 
-None of ours was removed for it. R65 accepts any change of text color as a focus indicator and cannot see a
-focus style set by script; `focus` compares how a control looks before and after a Tab press reaches it.
-R111 exempts controls inside a line of text, and Alfa runs only on the views as loaded; `touch-target` asks
-44px of every control in every opened state. R91 to R93 only judge `!important` in style attributes;
-`text-spacing` applies the spacing and looks for what breaks.
+Our checks for the same things stay, because each catches something Alfa misses. R65 accepts any change of
+text color as a focus indicator and cannot see a focus style set by script; `focus` compares how a control
+looks before and after a Tab press reaches it. R111 exempts controls inside a line of text, and Alfa runs only
+on the views as loaded; `touch-target` asks 44px of every control in every opened state. R91 to R93 only judge
+`!important` in style attributes; `text-spacing` applies the spacing and looks for what breaks.
 """
 
 import json
@@ -25,7 +25,7 @@ from .sourcelint import LINT
 SCRIPT = LINT / "alfa.mjs"
 RULES = (
     "R65",  # focus visible (2.4.7)
-    "R111",  # target size 44 by 44 (2.5.5), the project's own size
+    "R111",  # target size 44 by 44 (2.5.5), the size this project asks for
     "R113",  # target size 24 by 24 or spaced (2.5.8)
     "R91",  # letter spacing in a style attribute is not !important (1.4.12)
     "R92",  # word spacing in a style attribute is not !important (1.4.12)

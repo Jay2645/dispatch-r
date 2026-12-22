@@ -1,4 +1,4 @@
-"""[swipe-scroll]: a finger dragged anywhere over the content must scroll the page, or a sideways scroller near it."""
+"""[swipe-scroll]: a finger dragged anywhere over the content must scroll either the page or a sideways scroller near it."""
 
 from .session import js
 

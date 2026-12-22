@@ -23,8 +23,8 @@ LOCAL_HOSTS = ("127.0.0.1", "localhost")
 _SOURCES = ",".join(f.read_text(encoding="utf-8").strip().removesuffix(";") for f in sorted((HERE / "js").glob("*.js")))
 CALL = "(Object.assign({}," + _SOURCES + "))"
 
-# Runs before the page's own scripts, so nothing on the page is missed: the web-vitals library (pinned in
-# lint/package.json) and js/init/perf.js, which keeps its layout shift and interaction numbers.
+# The web-vitals library (pinned in lint/package.json) measures layout shift and interactions, and
+# js/init/perf.js stores the results. Both run before the scripts in the page, so nothing is missed.
 VITALS_SCRIPT = HERE / "lint" / "node_modules" / "web-vitals" / "dist" / "web-vitals.attribution.iife.js"
 
 
@@ -87,7 +87,7 @@ class Run:
         self.axe_source = None
         self.ace_source = None
         self.word_rules = word_rules()
-        self.own_hosts = set()  # host:port of the tool's own server, the only one a page may reach (see context)
+        self.own_hosts = set()  # host:port of the server this tool starts, the only one a page may reach (see context)
 
     def context(self, size, theme, look, extra=None, once=False):
         """A browser context at a size. storage_script sets the look and theme before the page loads."""
@@ -108,11 +108,11 @@ class Run:
         return ctx
 
     def storage_script(self, theme, look, extra, once):
-        """The script that sets the start settings before the page's own scripts run.
+        """The script that sets the start settings before the scripts in the page run.
 
-        Each new page (tab) starts from them alone: what an earlier page stored (a setting the click pass chose
-        on another view) is cleared, so every view is checked in the same state. Within one page the page's own
-        changes stay, as across a view change or a reload. once: set them on the page's first load only.
+        Each new page (tab) starts from them alone: what an earlier page stored (a setting the click pass
+        chose on another view) is cleared, so every view is checked in the same state. What the page itself
+        changes stays through a view change or a reload. once: set them on the page's first load only.
         """
         setting = (
             "for (const [k,v] of Object.entries("
@@ -124,7 +124,7 @@ class Run:
         return "try{" + script + ("" if once else setting) + "}catch(e){}"
 
     def storage(self, theme, look, extra=None):
-        """The localStorage settings a page starts with: the look, the contrast theme, and any `extra`."""
+        """The localStorage settings for the start of a page: the look, the contrast theme, and any `extra`."""
         settings = dict.fromkeys(self.args.look_keys, look)
         if theme == "contrast":
             settings.update(dict.fromkeys(self.args.theme_keys, "contrast"))
@@ -220,7 +220,7 @@ class Run:
 
 
 def keep_to_own_server(ctx, hosts):
-    """Lets every page of a browser context, popups included, reach only the tool's own server (`hosts`). The
+    """Lets every page of a browser context, popups included, reach only the server this tool starts (`hosts`). The
     tool presses every control, so a page file that calls another server on this machine (a Dispatch-R or JMRI
     server driving real trains) must not reach it. Pages the tool opens report what was stopped as
     [no-network]. --simulated lifts this, for a server that drives no real hardware."""

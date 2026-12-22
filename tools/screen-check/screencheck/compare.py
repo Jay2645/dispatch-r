@@ -13,10 +13,11 @@ def style_differences(a, b):
 
 
 def common_style(items):
-    """(page, style, count) of the style most items share, within the tolerance: the reference for the others.
+    """Finds the style that most items share and returns it as (page, style, count).
 
-    Which page or view finishes first is chance, so being seen first is not enough. A single odd scene must
-    not be taken as the standard the rest are judged by. Ties go to the earliest. `count` is how many share it.
+    Styles are the same when their sizes are within PX_TOLERANCE and everything else matches. Pages and views
+    finish in a random order, so the first style seen may be the odd one out. When two styles are equally
+    common, the one seen first is used. `count` is how many items share the style.
     """
     clusters = []  # [page, style, count]
     for page, style, _label in items:

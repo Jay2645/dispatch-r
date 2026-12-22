@@ -25,6 +25,6 @@ def sort_key(size):
 
 
 def is_phone(size):
-    """True for a phone: a narrow window, or a short one (a phone held sideways)."""
+    """True for a window as narrow as a phone, or as short as a phone held sideways."""
     width, height = dims(size)
     return width <= PHONE_MAX or height <= PHONE_MAX_HEIGHT

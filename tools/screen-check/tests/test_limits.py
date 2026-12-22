@@ -23,7 +23,7 @@ PAGE = (
 
 
 def lines_of(html, checks, *patches, width="412"):
-    """The lines a one-size run of the tool on a page prints, in this process, with the given patches."""
+    """Runs the tool on a page at one size, in this process with `patches` applied, and returns the lines it printed."""
     with tempfile.TemporaryDirectory() as folder, contextlib.ExitStack() as stack:
         page = Path(folder) / "t.html"
         page.write_text(html, encoding="utf-8")

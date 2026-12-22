@@ -243,7 +243,7 @@ class Explorer:
         return page
 
     def check_opened(self, page, control, known, path=()):
-        """Checks the state a click led to: where it opened, the e-stop, layout, words, axe, contrast, Escape.
+        """Checks the page after a click: where the panel opened, the e-stop, layout, words, axe, contrast, and Escape.
 
         Returns the problems it found, so states opened from this one do not repeat them.
         """
@@ -380,7 +380,7 @@ class TabWalk:
         return True
 
     def check_order(self, focus):
-        """Reading order runs down one column, then on to the next one to the right."""
+        """Reading order runs down one column, then down the column to its right."""
         last = self.last
         if not last or last["label"] == focus["label"] or focus["top"] >= last["top"] - ORDER_TOLERANCE_PX:
             return

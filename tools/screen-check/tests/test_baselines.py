@@ -69,7 +69,7 @@ class Baselines(unittest.TestCase):
         self.assertTrue(of_check(lines, "visual-diff"), lines)
 
     def test_a_slightly_different_color_is_a_change(self):
-        """odiff's own threshold would let a color token drift by a few shades; any change counts."""
+        """The threshold odiff starts with would let a color token drift by a few shades; any change counts."""
         lines, _, _ = compared(PAGE % ("#3366aa", BUTTONS), PAGE % ("#336699", BUTTONS))
         self.assertTrue(of_check(lines, "visual-diff"), lines)
 

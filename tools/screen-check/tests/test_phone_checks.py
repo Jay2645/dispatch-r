@@ -702,7 +702,7 @@ class PhoneFontOncePerCause(unittest.TestCase):
 
 class BrowserFailure(unittest.TestCase):
     def test_work_that_fails_twice_is_reported_and_does_not_stop_the_run(self):
-        """A closed or timed-out browser is tried again once, then becomes a [tool-error] line, not a traceback."""
+        """A closed or timed-out browser is tried again once, then reported on a [tool-error] line with no traceback."""
 
         calls = []
 

@@ -1,4 +1,4 @@
-"""Where the tool's own output goes: problems and notes to stdout, failures to stderr."""
+"""Where the tool prints: problems and notes to stdout, failures to stderr."""
 
 import sys
 
