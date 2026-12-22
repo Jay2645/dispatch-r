@@ -1,25 +1,28 @@
 #!/usr/bin/env python3
 """Checks that the files and headings the project's text points at are in the repository.
 
-Three kinds of pointer are checked:
+The script checks:
 
 - every `path/in/backticks` in AGENTS.md, CLAUDE.md, CONTRIBUTING.md, CODE_QUALITY.md, and
   docs/process/checks.md that looks like a repository path;
 - every repository path named in .github/workflows/*.yml;
-- every heading named beside a Markdown file's name, in any of the three forms the project
-  writes: the file name followed by ("Heading") in brackets, the file name followed by a
-  comma and under "Heading", or under "Heading" in the file name. Those are looked for in
-  all the project's text files: prose, Rust comments, workflows, and shell and Python scripts.
+- every heading cited together with the name of its Markdown file. The citation can be in prose, a
+  Rust comment, a workflow, or a shell or Python script. These are the forms a citation can take:
 
-A heading's file is looked for beside the file that names it first, as a Markdown link
-would be, and then from the repository's root.
+      CONTRIBUTING.md ("Getting set up")
+      CONTRIBUTING.md, "Getting set up"
+      CONTRIBUTING.md, under "Getting set up"
+      see "Getting set up" in CONTRIBUTING.md
+      under "Getting set up" in CONTRIBUTING.md
 
-None of these pointers is a link, which is why a link checker cannot do this job. lychee,
-run on every change with anchor checking, follows `[text](target)` links in Markdown, and
-`cargo doc` checks links between doc comments; neither reads a path in backticks, a path in
-a workflow's commands, or a heading cited in words in a shell or Rust comment. Those are
-the pointers this project writes most, and they break silently when a file or heading is
-renamed.
+The script looks for a cited file in the folder of the document that cites it, just as a Markdown
+link would. If it finds nothing, it tries again from the root of the repository.
+
+These pointers are plain text, and a link checker reads only links. lychee checks the
+`[text](target)` links in Markdown on every change, anchors included. `cargo doc` checks the links
+between doc comments. This script checks the paths in backticks, the paths in the commands of a
+workflow, and the headings cited in comments. Those are the pointers this project writes most, and
+they break silently when a file or heading is renamed.
 
 A path counts only if git tracks it, so a file that exists on one machine but was never
 added is caught. Files staged with `git add` count as tracked. Files are read as they are on

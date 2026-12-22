@@ -10,13 +10,13 @@ Run it from the repository root (it needs cargo):
 It prints every dependency that breaks the rule and exits with status 1 if there is one. If
 cargo is missing or fails, it prints cargo's error and exits with status 2.
 
-Similar tools: cargo-deny's [bans] can refuse a crate except to the wrappers listed beside it, but
-each Dispatch-R crate would need its own entry naming every other one, kept by hand, and a new crate
-left off the list would slip through, which is the very mistake this guards against. cargo-guppy is
-a library for querying the dependency graph, so using it means writing a Rust program that does what
-these few lines do; cargo-hakari builds workspace-hack crates, and cargo-modules draws the modules
-inside one crate; neither checks a rule between crates. This reads `cargo metadata` and applies the
-rule by name, so a new crate is covered the moment it exists.
+Similar tools: cargo-deny's [bans] can list the crates that may depend on another crate. The list
+for every Dispatch-R crate would be kept by hand, and a new crate that someone forgot to list would
+slip through. cargo-guppy is a library for querying the dependency graph, so using it means writing
+a Rust program that does what these few lines do. cargo-hakari builds workspace-hack crates, and
+cargo-modules draws the modules inside one crate. Those two have no rules about which crate may
+depend on which. This script reads `cargo metadata` and applies the rule by name, so a new crate is
+covered the moment it exists.
 """
 
 import json

@@ -259,7 +259,7 @@ def documented_module(number: int, why_every: int) -> str:
 
 
 def documented_crate(folder: Path, why_every: int) -> None:
-    """Twelve documented modules: 1,140 code lines."""
+    """A crate of 1,140 code lines in documented modules."""
     modules = [f"frames_{n}" for n in range(12)]
     write(folder / "src/lib.rs", "//! Frames of a bus protocol.\n\n" + "".join(f"pub mod {m};\n" for m in modules))
     for n, module in enumerate(modules):

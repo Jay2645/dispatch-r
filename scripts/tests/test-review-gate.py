@@ -24,12 +24,12 @@ ZERO = "0" * 40
 # git's empty tree, the base of a repository's first commit.
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 REFUSED = 1
-# git hands its hooks variables that point at the repository being committed
-# to, some of them absolute (GIT_INDEX_FILE for `git commit -a`). Run from a
-# hook, a throwaway repository's git calls would inherit them and write to
-# the outer repository.
-# The outer run sets git's own variables, and a person may set pre-commit's SKIP for
-# other hooks. The throwaway repositories must not see any of these variables.
+# When git runs a hook, it sets environment variables that point at the
+# repository being committed to. Some hold an absolute path, such as
+# GIT_INDEX_FILE during `git commit -a`. If a hook runs these tests, the variables
+# reach every git command that a test runs in a throwaway repository, and the
+# command writes to the repository being committed to. The tests hide them, and
+# also SKIP, which a person may have set for other pre-commit hooks.
 OUTER_GIT_VARIABLES = ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR", "SKIP")
 # Claude Code sets this for the commands it runs; the gate checks only those.
 AGENT_MARKER = "CLAUDE_CODE_CHILD_SESSION"
@@ -227,7 +227,7 @@ class Repo:
         return self.git("write-tree")
 
     def write_transcript(self, entries):
-        """A subagent transcript beside the repository; a string entry is written as it is."""
+        """Writes a transcript beside the repository. A string entry is written as it is."""
         path = self.folder / "transcript.jsonl"
         lines = [entry if isinstance(entry, str) else json.dumps(entry) for entry in entries]
         path.write_text("\n".join(lines) + "\n")

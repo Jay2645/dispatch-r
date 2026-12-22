@@ -2,12 +2,12 @@
 """Checks that Rust comments are wrapped at column 80.
 
 Each `//`, `///`, and `//!` comment line ends by column 80, counting its
-indentation, as rustfmt's `comment_width` counts it. It is not broken early: if
-the next line's first word would fit on it, the break is wrong. A blank comment
-line, a list item, or a heading starts a new paragraph, and a list item's own
-indented lines belong to it. Headings, code blocks, table rows, link
-definitions, quotes, other indented lines, and a line holding one long word are
-kept as written.
+indentation, as rustfmt's `comment_width` counts it. A line broken early is
+wrong too: the next line's first word must not fit on it. A blank comment line,
+a list item, or a heading starts a new paragraph, and the indented lines below a
+list item belong to it. Headings, code blocks, table rows, link definitions,
+quotes, other indented lines, and a line holding one long word are kept as
+written.
 
 Similar tools: rustfmt wraps long comments only on nightly Rust. Rustfmt never
 joins a line broken early. cargo-spellcheck can reflow doc comments, but not

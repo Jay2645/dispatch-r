@@ -4,18 +4,20 @@
     python3 scripts/comment-density/measure.py apps SOURCE_ROOT COUNTS_DIR >> rows.csv
 
 SOURCE_ROOT holds one folder per unpacked crate (library) or cloned project
-(apps). COUNTS_DIR holds `rustloc --by-file --output json <folder>` for each,
-named <folder>.json, left empty where rustloc failed. See README.md beside
-this file for how the samples were drawn. Rows are written without a header;
-counts.csv has one.
+(apps). COUNTS_DIR holds a file named <folder>.json for each of those folders,
+with the output of `rustloc --by-file --output json <folder>`. The file is empty
+if rustloc failed. See README.md beside this file for how the samples were
+drawn. Rows are written without a header; counts.csv has one.
 
-Each file belongs to the nearest folder above it whose Cargo.toml has a
-[package] table. In the apps sample a crate is screens if its Cargo.toml names
-dioxus, leptos, yew, sycamore, or freya, and server otherwise; a crate under an
-examples, xtask, fuzz, bench, or test folder is left out. Each file is counted
-or left out by the check's own rule (`counted()`). A crate is left out if rustloc did not read every file git tracks in it,
-or if it has under 1,000 code lines. Apps are numbered, not named, in the
-output.
+rustloc counts each source file. This script adds those counts up for each
+crate. To find the crate of a file, it goes up through the folders until one has
+a Cargo.toml with a [package] table. The apps sample leaves out every crate
+under an examples, xtask, fuzz, bench, or test folder. Of the rest, a crate that
+names dioxus, leptos, yew, sycamore, or freya in its Cargo.toml counts as a
+screens part, and the others count as server parts. `counted()` in
+check-comment-density.py decides which files count. A crate is left out if
+rustloc did not read every file git tracks in it, or if it has under 1,000 code
+lines. The output gives each app a number in place of its name.
 """
 
 import csv
