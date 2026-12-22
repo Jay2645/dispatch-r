@@ -22,7 +22,7 @@ Friendly look each job also goes by a plain name (`UI-18`).
 | **Dispatcher** | Dispatch | One or more areas of the railroad, each from one spot to the whole line: lining routes, clearing signals, track warrants, the train sheet, the emergency stop |
 | **Yardmaster** | Yard | Yards: making up and breaking down trains, what is on each track |
 | **Superintendent** | Trains & schedules | Planning operations: planning routes, trains, timetables, schedules, and automated trains |
-| **Engineering** | Layout setup | Setting up the layout: the track diagram, installing signals, switches, and sensors, the layout's own automations |
+| **Engineering** | Layout setup | Setting up the layout: the track diagram, installing signals, switches, and sensors, and automations for lights, crossings, and accessories |
 | **The shop** | Shop | Inventory, bad orders, repairs, the locomotive roster, decoder programming, and speed matching |
 | **The office** | Settings | Setting Dispatch-R up: the layout and its railroads, people, permissions, connections, integrations, modules, and the region |
 
@@ -69,7 +69,7 @@ varied, made-up examples, never one person's setup.
   every railroad the layout models (where there are more than fit, as
   many as fit and "+N"; each herald's accessible name is its railroad's
   name), a status line for the
-  layout's connections, and the person's own menu (their look, language,
+  layout's connections, and the personal menu (the person's look, language,
   units, theme, reading settings, and sign-in). The top bar has no drop-down for
   jobs. On a phone, the top bar slides away while the page scrolls down and
   returns when it scrolls up, when anything in it has focus, or when track power
@@ -139,10 +139,11 @@ allows are listed side by side for both looks and the two lists match.
   frame and the help (section 2), every element on a Realistic screen stands for
   something that exists in real life, and its designer can say what: a location
   picker is the tabbed yard check sheets on a clipboard, because a row of
-  invented buttons would stand for nothing real. It uses the job's own words.
+  invented buttons would stand for nothing real. It uses the words that
+  people in the job use.
 - **Friendly** presents a model railroad. The look is plain: lists, clear
   buttons, everyday words, nothing to learn first.
-- **The look is each person's own setting,** in their menu. It follows them
+- **Each person sets the look for themselves,** in their menu. It follows them
   to any device they sign in on and stays as chosen when they change job.
   Switching keeps the person on the same view with the same thing chosen.
   Guests and shared screens start in the layout's default look, set in the
@@ -167,7 +168,7 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
   what the paperwork looks like, what the dispatcher's desk is modeled on) and
   what things are called. A region is delivered as a module: its Realistic
   presentations and terms. The setting lists the regions installed, and
-  North American practice is the first one built (`UI-7`).
+  North American practice is the first region built (`UI-7`).
 - **Era belongs to each railroad too** (`UI-21`): the same job looks
   different in 1955 and in 2025 (paper train orders and a CTC machine, or a
   dispatch screen). An era is a set of Realistic presentations, delivered
@@ -213,7 +214,7 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
 - **When it is cleared,** the notice on every affected screen changes to say
   it has been cleared, and by whom, then goes away. Clearing starts no
   train: each stays stopped until it is driven again.
-- **A throttle's own brake** has an emergency position that stops only
+- **The brake on a throttle** has an emergency position that stops only
   that train; the Friendly look labels it "Stop this train", so it is never
   mistaken for the emergency stop.
 
@@ -397,8 +398,8 @@ The screen check holds every entry to these rules where it can (`help-text`).
   something new, such as a wish-list item, is the exception: it offers
   every value.
 - **One search, everywhere.** Every list that can be searched uses the same
-  search, which accepts aliases (a road's reporting mark and its names, and the
-  user's own) and tolerates small typing slips.
+  search, which accepts aliases (a road's reporting mark and its names, and
+  any the user adds) and tolerates small typing slips.
 - **Say only what needs saying.** If removing a piece of text costs the
   person nothing they need to act, remove it. Show a control's value, not its
   fixed maximum or range (a speed of "34", not "34 of 126"); counts that

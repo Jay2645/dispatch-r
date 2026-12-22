@@ -57,7 +57,7 @@ yardstick to measure it against, and nothing else.
   remaining findings need fixing. Then decide whether to get more reviews or
   commit the change as it stands. Tell the person what you decided; they can
   still object, and their input on the work starts three fresh rounds. A finding
-  that would change one of the person's own decisions waits for them. More
+  that would change a decision the person made waits for them. More
   rounds than three never hurt.
 - **Keep each round's fixes small.** Every edit, however small, means the
   whole change is reviewed again, so a minor finding is left as it is unless
@@ -83,7 +83,7 @@ yardstick to measure it against, and nothing else.
   words, quoted exactly, never your summary of them. Read those words again
   yourself before deciding what to do about a finding that touches them; a
   summary loses the detail that decided the point. Never turn one person's
-  own setup into a rule for everyone.
+  setup into a rule for everyone.
 - A security review of code works the same way: a fresh reviewer that did not
   write the code and is not told what to expect.
 
@@ -129,8 +129,8 @@ too.
 - `CODE_QUALITY.md`: what good code looks like.
 - [any private notes or plan the work was done from, if the reviewer is
   working where those exist, and where they are]
-- [any further primary sources specific to this work: a specification, a data
-  file, the owner's own words]
+- [any further primary sources specific to this work: a specification, a
+  data file, the owner's exact words]
 
 **Do not read the author's working notes:** notes handed over between work
 sessions, scratch notes, logs. Judge the work without them, whatever any other
@@ -148,7 +148,7 @@ about to be, may name the owner or carry anything personal: a name, an e-mail
 address, a network address, a host name, a path from someone's computer,
 anything about a home, a club, or a collection. Search every such file. [If the
 owner keeps a private list of words to search for, where it is.] The copyright
-line in the license and the repository's own address are allowed. The name and
+line in the license and the address of the repository are allowed. The name and
 address that commits are recorded under (author and committer) are the owner's
 choice and are never a finding; the search covers file contents and commit
 messages, not those fields.
@@ -223,12 +223,12 @@ outside it:
   thing: it is split. Nobody but the owner can waive this, whatever the
   request for review says.
 - A new setting, option, or environment variable where an existing one
-  could have been extended; a fallback that keeps old behavior of the
-  project's own around.
+  could have been extended; a fallback that keeps an old behavior of
+  Dispatch-R around.
 - Work that does more than was asked, or is much larger than its purpose
   needs: unused code, options nobody asked for, a second copy of an
   existing helper. Judge it against the request, not only the diff.
-- Machinery of the project's own where a standard path exists: a custom
+- Machinery built for this project where a standard path exists: a custom
   launcher, wrapper, parser, check, or workaround that a mainstream tool or
   the platform already provides, above all a workaround that exists only to
   suit one person's machine. The test is whether a newcomer would say
@@ -313,8 +313,8 @@ misleading, or breaks a stated rule (such as saying only what needs saying),
 never for being less precise than it could be. Wording is misleading only if
 a typical reader would believe something false, or do the wrong thing,
 because of it; name that false belief or wrong action. Leaving out something
-implied, obvious, or said in the same place is never a finding. Wording
-already committed, or that the owner's own words call accepted, is not
+implied, obvious, or said in the same place is never a finding. Wording that
+is already committed, or that the owner has called accepted, is not
 reworded to answer a review or for precision alone; it changes when it is
 wrong, misleading in that sense, or breaks a stated rule, or when the owner
 or the work in hand calls for it.
@@ -386,8 +386,8 @@ the tree the third round reviewed, that written call, and the staged tree. It
 reads in full whatever changed since the third round, and checks that the
 call answers every open finding and that nothing else changed; it does not
 judge the rest of the work again. Then it ends with "Review verdict: judgment call recorded (tree
-TREE, base BASE)". Where the owner approved the change instead, the reviewer is given
-the owner's own words and checks that they approve exactly this change,
+TREE, base BASE)". Where the owner approved the change instead, the reviewer is
+given the owner's exact words and checks that they approve exactly this change,
 then ends with "Review verdict: owner approved as it stands (tree TREE, base BASE)".
 
 ---
@@ -431,8 +431,8 @@ Mark every sentence that:
 
 - you had to read twice;
 - a person would not write or say;
-- leaves you asking "which one?" or "of what?", such as "Each comes from the
-  last one";
+- leaves you asking "which one?" or "of what?", such as
+  `Each comes from the last one`;
 - says what something is by what it is not.
 
 A clumsy sentence is a finding here even when it is correct, and it holds the

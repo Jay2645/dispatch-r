@@ -21,9 +21,9 @@ On top of rustloc's classes:
 
 - A file of tests only (a `#[cfg(test)] mod tests;` file, or one under
   `tests/`) has its comments left out. rustloc cannot tell the comments of a
-  test module written inside an ordinary file from the code's own, so those
-  count. Put tests with a note on every byte of a captured message in a
-  test file of their own.
+  test module written inside an ordinary file from the other comments in
+  that file, so those count. Put tests with a note on every byte of a
+  captured message in a test file of their own.
 - These folders directly inside a crate are left out: `fuzz/` and
   `benches/`, which are test code that rustloc counts as code, `xtask/`,
   which is build tooling, and `vendor/`, which holds other people's code.
@@ -70,7 +70,7 @@ one decimal place and the other line to two. `--derive` prints the figures:
 
     python3 scripts/check-comment-density.py --derive
 
-- The **other** line of each kind comes from that kind's own sample.
+- The **other** line of each kind comes from the sample of that kind.
 - The **total** line for libraries comes from the library sample. For server
   and screens parts it comes from the server crates in the sample that switch
   on `missing_docs`, because Dispatch-R's crates must document every public
@@ -119,10 +119,10 @@ code lines.
   [Leptos](https://leptos.dev/), [Yew](https://yew.rs/),
   [Sycamore](https://sycamore.dev/), or [Freya](https://freyaui.dev/), and
   server otherwise. Each project is listed by a number, because many are
-  people's own sites. 10 projects could not be cloned or read by
-  rustloc at all, and 116 crates in 20 others were left out because
-  rustloc did not read every file, so rebuilding the sample from the lists
-  gives close figures, not the same ones.
+  personal sites. 10 projects could not be cloned or read by rustloc at all,
+  and 116 crates in 20 others were left out because rustloc did not read
+  every file, so rebuilding the sample from the lists gives close figures,
+  not the same ones.
 
 ## Rebuilding the counts
 

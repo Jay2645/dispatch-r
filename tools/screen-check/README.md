@@ -22,9 +22,10 @@ corners, and swipes at every size, and at 320 and 1280 pixels every control
 clicked, hovered, and tabbed to.
 It then repeats the layout at 200% zoom and with WCAG text spacing applied,
 and with each setting and each switched-off module.
-The reading settings (text size, font, and spacing, found from the page's own `data-setting`
-controls) are tried in every combination, on every view at 320, 390, and 1280 pixels (these widths are
-its own, whatever `--widths` or `--quick` say), in light, in each look. The layout checks,
+The reading settings (text size, font, and spacing, found from the
+`data-setting` controls on the page) are tried in every combination, on
+every view at 320, 390, and 1280 pixels (these widths are its own, whatever
+`--widths` or `--quick` say), in light, in each look. The layout checks,
 `truncate`, `part-over-text`, and `decoration-over-text` run with nothing set and again with each
 combination, and only a problem that is new under a combination is reported, as `reading-settings`,
 with the check in brackets before its text. The same problem on several views, opened states, or
@@ -68,8 +69,9 @@ look for the once-per-page steps) across N browsers working at once; the
 default is half the CPUs. Problems from every browser are merged into one report
 and one summary. Before calling a page clean, run the full sweep as well as `--quick`.
 
-Each worker starts [Playwright](https://playwright.dev/)'s own [Chromium](https://www.chromium.org/), the same browser the automatic checks install.
-Install it once with `python -m playwright install chromium`.
+Each worker starts the [Chromium](https://www.chromium.org/) that
+[Playwright](https://playwright.dev/) installs, the same browser the automatic
+checks install. Install it once with `python -m playwright install chromium`.
 
 A run prints one line per problem per place it happens, which can be thousands
 of lines. A line has seven tab-separated fields: page, sizes, theme, look, view (with what
@@ -115,11 +117,14 @@ feature that is not Baseline "widely available" (ACC-12).
 
 ### Source lint (html-validate, stylelint)
 
-Before any browser starts, the tool lints a page's own file with [html-validate](https://html-validate.org/)
-(markup: duplicate ids, misused ARIA, redundant roles, elements with a native equivalent) and
-[stylelint](https://stylelint.io/) with plugins for tokens (`declaration-strict-value`), logical properties,
-slow animation properties, and accessibility (outline removal, justified text, and motion without a reduced-motion query). They are pinned in
-`lint/package.json`; install once with `npm ci --prefix tools/screen-check/lint` (needs Node 22.22 or newer). Without
+Before any browser starts, the tool lints the page file with
+[html-validate](https://html-validate.org/) (markup: duplicate ids, misused
+ARIA, redundant roles, elements with a native equivalent) and
+[stylelint](https://stylelint.io/) with plugins for tokens
+(`declaration-strict-value`), logical properties, slow animation properties, and
+accessibility (outline removal, justified text, and motion without a
+reduced-motion query). They are pinned in `lint/package.json`; install once with
+`npm ci --prefix tools/screen-check/lint` (needs Node 22.22 or newer). Without
 them the run stops and says how to install them, like every other outside tool. Findings print as `html-validate:<rule>` and `stylelint:<rule>`, on the view
 `#source`, with the line number; `--checks html-validate,stylelint` runs only these and takes seconds. A CSS syntax error
 stops stylelint at that file (the browser also ignores the broken rule). They
@@ -129,8 +134,8 @@ judge the source; the rendered checks judge what is drawn, so both are kept.
 
 Layout shift and the time a tap takes to show (interaction to next paint) are measured by Google's
 [web-vitals](https://github.com/GoogleChrome/web-vitals) library (attribution build, pinned in `lint/package.json`),
-which the tool injects before the page's own scripts, not by our own arithmetic. Long tasks, which the library does
-not report, are judged by `slow`.
+which the tool injects before any script on the page runs, not by our own
+arithmetic. Long tasks, which the library does not report, are judged by `slow`.
 
 ### IBM Equal Access
 
@@ -155,7 +160,7 @@ Where axe already does a job (contrast, names, landmarks, language, alt text), t
 Still home-grown, because they are project rules or axe cannot test them: the
 44px `touch-target` and 8px `tap-spacing` (axe's `target-size` only asks for
 24px), `icon-only`, hover contrast (`hover-selected`), focus indicators, tab
-order, and every check named in the project's own rules (emergency stop,
+order, and every check named in the rules of this project (emergency stop,
 home, parity, looks, units, modules, surfaces, wording, and the rest).
 Layout shift stays with web-vitals on every view, and long tasks with `slow`; Lighthouse (below)
 measures only the start view as it loads.
@@ -163,9 +168,11 @@ measures only the start view as it loads.
 ### Lighthouse
 
 `lighthouse` runs Google's [Lighthouse](https://github.com/GoogleChrome/lighthouse) (13, pinned in `lint/package.json`)
-once per page, on the served page, with its phone emulation (412 wide), in Playwright's own Chromium. Only the audits
-that judge how a page holds up on a phone run (`AUDITS` in `screencheck/lighthouse.py`): the viewport, script that
-forces layout, non-composited animations, document size, pictures (resolution, aspect ratio, missing sizes), fields
+once per page, on the served page, with its phone emulation (412 wide), in
+the Chromium that Playwright installs. Only the audits that judge how a page
+holds up on a phone run (`AUDITS` in `screencheck/lighthouse.py`): the
+viewport, script that forces layout, non-composited animations, document
+size, pictures (resolution, aspect ratio, missing sizes), fields
 that refuse paste, and deprecated features. Each failure prints as `lighthouse:<audit>`. It takes about 15 seconds a
 page and runs in quick runs too. Lighthouse 13 has no passive-listener, font-size, or tap-target audit any more, so
 `min-text` and `touch-target` stay ours, and scroll-blocking listeners are not reported by anything; its
@@ -238,7 +245,7 @@ criterion the check covers.
 | `value-style` | one kind of value drawn in different styles | 3.2.4 |
 | `status-words` | a status shown without words | 1.4.1 |
 | `truncate` | text cut with an ellipsis where not allowed | 1.4.4, 1.4.10 |
-| `no-network` | a request to another host; every request and web socket to a server other than the tool's own is also stopped unless --simulated is given | (project rule) |
+| `no-network` | a request to another host; every request and web socket to a server other than the one the tool starts is also stopped unless --simulated is given | (project rule) |
 | `layout-shift` | layout shifting after load | (project rule) |
 | `html-validate` | markup problems in the page source, found before the browser starts (shown as html-validate:<rule>): duplicate ids, misused ARIA, redundant roles, elements with a native equivalent, unlabeled form controls, tables with no caption | 1.3.1, 4.1.1, 4.1.2 (markup that assistive technology reads) |
 | `stylelint` | CSS problems in the page source (shown as stylelint:<rule>): raw colors and fonts where a token belongs, syntax errors, physical instead of logical properties, slow animation properties, outline removed, justified text, and motion without a reduced-motion query | (project rule) |
@@ -271,7 +278,7 @@ criterion the check covers.
 | `filter-default` | a filter (`data-filter`) that does not start at All or empty, without `data-default-reason` | (project rule) |
 | `broken-word` | one word whose letters land on two lines (not hyphenated, not `data-break-ok`) | 1.4.4, 1.4.10 |
 | `narrow` | text squeezed into a column so narrow that it reads one or two words per line: its lines average under 8 characters and its box holds under 12, or under 70% of what a full-width line holds at these settings, whichever is less (two words on two lines are allowed when the box holds at least 8 characters, or at least 70% of a full-width line if that is fewer) | 1.4.4, 1.4.10, 1.4.12 |
-| `reading-settings` | a layout problem (the layout checks, `truncate`, `part-over-text`, and `decoration-over-text`) that appears on a phone or desktop only once the text size, font, or spacing is changed in the page's own settings, at every combination of them, and, at the largest, with each opener clicked; shown as `[check] text`, with the first combination that found it | 1.4.4, 1.4.10, 1.4.12 (UI-39, the reading settings) |
+| `reading-settings` | a layout problem that appears once a reader changes the text size, font, or spacing in the settings on the page. The tool runs every layout check at phone and desktop sizes, along with `truncate`, `part-over-text`, and `decoration-over-text`. The tool tries every combination of those settings. When every setting is at its largest, it also clicks the openers on each view. Each problem is shown as `[check] text`, with the first combination that caused it | 1.4.4, 1.4.10, 1.4.12 (UI-39, the reading settings) |
 | `decoration-over-text` | a decoration (a pseudo-element with content, or an aria-hidden or `data-decoration` element) painted over text in the same card | 1.4.3 |
 | `slow` | on a slow phone (CPU 4 times slower, 412 wide): a view that takes over 300ms to settle, a task over 100ms while a fling decays over 1.5s, any frame over 33ms during that fling, or a tap on a button, link, tab, menu item, or field that takes over 200ms to show (the emergency stop over 50ms); budgets are at the top of `screencheck/speed.py`; always run alone, after everything else, with one worker | 2.2.2 (project rule) |
 | `align-consistent` | buttons of one kind (same `data-component`, or same tag and classes) side by side in one container whose text is aligned differently: another `text-align` or items alignment, or the text starting more than 2px apart from the left of each | 3.2.4 (project rule) |
@@ -283,7 +290,7 @@ criterion the check covers.
 | `help-text` | a control's help entry (`data-help`) that points at the screen, switches, opens, or shows help, a tour, a view, a look, the settings, or the rule book instead of saying what it is, walks through steps, lists items after a colon, sells the feature, describes the reader, trails off into a second clause, makes an object talk, ends on a short command, uses a dash, or runs past two sentences or 25 words; nothing excuses one (rules in `screencheck/help_text.py`) | (UX foundation: help text) |
 | `duplicate-action` | two controls in one view with the same name or the same target | (project rule) |
 | `content-first` | on a phone the content starts below the top third, or the view tabs wrap onto two rows | (project rule) |
-| `raw-link` | a link left in the browser's own style | (project rule) |
+| `raw-link` | a link left in the default style of the browser | (project rule) |
 | `autofocus` | a control outside a dialog or popover that takes keyboard focus as the page loads | 2.4.3 |
 | `tooltip-only` | words that show only in a `title` tooltip, which touch and keyboard users never see (a frame's title is its name, so it is allowed) | 2.1.1 |
 | `text-outside-box` | text sticking out of its control, card, or tile | 1.4.4, 1.4.10 |
@@ -327,8 +334,9 @@ at 412 and 1280 pixels, as `<folder>/<page>/<look>-<theme>-<size>-<view>.png` an
 - `visual-diff`: views whose pixels differ at all, compared by
   [odiff](https://github.com/dmtrKovalenko/odiff) (pinned in `lint/package.json`), which skips anti-aliased edges.
 - `aria-snapshot`: views whose accessibility tree changed (roles, names, states, link targets): Playwright's
-  [ARIA snapshot](https://playwright.dev/python/docs/aria-snapshots), matched by Playwright's own
-  `to_match_aria_snapshot`. A baseline file starts with `/children: deep-equal`, so an added element is a
+  [ARIA snapshot](https://playwright.dev/python/docs/aria-snapshots), matched
+  by `to_match_aria_snapshot`, which comes with Playwright. A baseline file
+  starts with `/children: deep-equal`, so an added element is a
   change as well as a missing one; it is plain YAML and may be edited by hand, for instance a name that changes by
   itself (a clock) written as a `/regex/`. The problem line shows the first changed lines, `-` gone and `+` new. Our
   structure checks stay beside it: `parity` judges `data-control` ids, which are not in the tree,
@@ -359,7 +367,7 @@ attribute or a storage key, so the real interface can follow them too.
 - **Views.** Every view has its own address, a `#hash`, linked from the page
   with `<a href="#name">`. The tool finds views by following those links.
 - **Looks.** `data-looks="real friendly"` on the root lists every look the page offers (`--looks` overrides); any number is allowed. A person's look is read from `localStorage`. The default keys are
-  `dr-look` and `dr-shell-look` (the person's own look), with
+  `dr-look` and `dr-shell-look` (the look the person chose), with
   `dr-shell-look-board` and `dr-shell-defaultlook` also set for the shell mockup.
   Values are the look names, `real` and `friendly` by default.
 - **Controls.** Every control carries `data-control="<stable id>"`: the same id

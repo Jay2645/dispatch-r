@@ -26,7 +26,7 @@ reviewer in advance. Text leaves out any qualifier or hedge that a
 reader does not need, and anything already implied or said in the same place.
 Change wording when it is wrong, when a typical reader would be led to believe
 something false or do the wrong thing, or when it breaks a stated rule. Wording
-already committed, or that the owner's own words call accepted, is not
+that is already committed, or that the owner has called accepted, is not
 reworded to answer a review or for precision alone; it changes when it is wrong,
 misleading in that sense, or breaks a stated rule, or when the owner or the work
 in hand calls for it.
@@ -106,7 +106,7 @@ documentation, and even our source code. The checklist is in
 
 - **A test checks behavior.** It says what the code should do, and it would
   fail if the code stopped doing it. An assertion like "the result exists"
-  proves nothing, and a test that repeats the code's own steps proves only
+  proves nothing, and a test that repeats the steps of the code proves only
   that the code is the code.
 - **Every bug fix comes with a test that fails without the fix,** wherever a
   test can be written. A screen problem gets its check in
