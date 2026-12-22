@@ -14,7 +14,7 @@ from run_tool import of_check, run_tool
 from screencheck import long_language
 from screencheck.server import Server
 from screencheck.session import js
-from test_phone_checks import HEAD, problems
+from test_phone_checks import HEAD, options_for, problems
 
 PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body>%s</body></html>'
 
@@ -154,6 +154,92 @@ class TooltipOnly(unittest.TestCase):
 
     def test_a_frame_may_be_named_by_its_title(self):
         self.assertEqual(problems("tooltip-only", "", '<iframe title="Yard camera" srcdoc="Yard"></iframe>'), [])
+
+
+class SkipLink(unittest.TestCase):
+    CSS = ".skip {position: absolute; left: %s} .skip:focus {left: 0; top: 0; padding: 12px; background: #fff}"
+    BODY = '%s<nav><a href="#roster">Roster</a></nav><main id="content"><a href="#cars">Cars</a></main>'
+    LINK = '<a class="skip" href="#content">Skip to the main content</a>'
+
+    def found(self, body, css=""):
+        page = PAGE % (f"<style>{css}</style>" + body)
+        return of_check(run_tool(page, *options_for("skip-link", "412")), "skip-link")
+
+    def test_navigation_with_no_skip_link_before_it_is_flagged(self):
+        self.assertTrue(self.found(self.BODY % ""))
+
+    def test_a_skip_link_that_comes_into_view_with_focus_passes(self):
+        self.assertEqual(self.found(self.BODY % self.LINK, self.CSS % "-999px"), [])
+
+    def test_a_skip_link_hidden_by_opacity_until_focus_passes(self):
+        css = ".skip {opacity: 0} .skip:focus {opacity: 1}"
+        self.assertEqual(self.found(self.BODY % self.LINK, css), [])
+
+    def test_a_skip_link_that_stays_out_of_view_is_flagged(self):
+        css = ".skip {position: absolute; left: -999px}"
+        self.assertIn("out of view", "".join(self.found(self.BODY % self.LINK, css)))
+
+    def test_a_skip_link_that_fades_in_passes(self):
+        css = ".skip {opacity: 0; transition: opacity .2s} .skip:focus {opacity: 1}"
+        self.assertEqual(self.found(self.BODY % self.LINK, css), [])
+
+    def test_a_skip_link_that_stays_clipped_or_inside_a_transparent_box_is_flagged(self):
+        self.assertTrue(self.found(self.BODY % self.LINK, ".skip {clip-path: inset(50%)}"))
+        self.assertTrue(self.found(self.BODY % f'<div style="opacity: 0">{self.LINK}</div>'))
+
+    def test_a_skip_link_under_a_fixed_bar_is_flagged(self):
+        bar = '<div style="position: fixed; inset: 0 0 auto; height: 90px; background: #ddd"></div>'
+        self.assertIn("under", "".join(self.found(self.BODY % (self.LINK + bar))))
+
+    def test_a_skip_link_to_nothing_is_flagged(self):
+        self.assertTrue(self.found(self.BODY % self.LINK.replace("#content", "#gone")))
+
+    def test_a_page_whose_first_control_is_in_its_main_content_needs_none(self):
+        self.assertEqual(self.found('<main><a href="#cars">Cars</a></main>'), [])
+
+
+class ViewsToVisit(unittest.TestCase):
+    TINY = '<p style="font-size: 8px">Tiny words</p>'
+
+    def test_a_view_in_a_main_element_of_its_own_is_visited(self):
+        script = "<script>if (location.hash === '#yard') {yard.hidden = false; home.hidden = true}</script>"
+        body = f'<nav><a href="#yard">Yard</a></nav><main id="home"></main><main id="yard" hidden>{self.TINY}</main>'
+        found = of_check(run_tool(PAGE % (body + script), *options_for("min-text", "412")), "min-text")
+        self.assertIn("#yard", "".join(found))
+
+    def test_the_target_of_a_skip_link_is_not_visited_as_a_view(self):
+        body = f'<a href="#content">Skip to the main content</a><main id="content">{self.TINY}</main>'
+        found = of_check(run_tool(PAGE % body, *options_for("min-text", "412")), "min-text")
+        self.assertTrue(found)
+        self.assertNotIn("#content", "".join(found))
+
+
+class NewTab(unittest.TestCase):
+    LINK = '<a href="https://example.com/" target="_blank">Manual%s</a>'
+
+    def test_a_link_that_opens_a_new_tab_unannounced_is_flagged(self):
+        self.assertTrue(problems("new-tab", "", self.LINK % ""))
+
+    def test_a_warning_in_words_passes(self):
+        self.assertEqual(problems("new-tab", "", self.LINK % " <span data-new-tab>(opens a new tab)</span>"), [])
+
+    def test_a_picture_named_for_screen_readers_passes(self):
+        icon = '<svg data-new-tab role="img" aria-label="opens a new tab" width="16" height="16"></svg>'
+        self.assertEqual(problems("new-tab", "", self.LINK % icon), [])
+
+    def test_a_picture_with_no_name_is_flagged(self):
+        self.assertTrue(problems("new-tab", "", self.LINK % '<svg data-new-tab width="16" height="16"></svg>'))
+
+    def test_a_picture_named_by_its_alt_text_passes(self):
+        picture = '<img data-new-tab alt="opens a new tab" width="16" height="16" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'
+        self.assertEqual(problems("new-tab", "", self.LINK % picture), [])
+
+    def test_a_warning_only_screen_readers_get_is_flagged(self):
+        css = "span {position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0)}"
+        self.assertTrue(problems("new-tab", css, self.LINK % "<span data-new-tab>(opens a new tab)</span>"))
+
+    def test_a_link_in_the_same_tab_needs_no_warning(self):
+        self.assertEqual(problems("new-tab", "", '<a href="#cars">Cars</a>'), [])
 
 
 class TextOutsideBox(unittest.TestCase):

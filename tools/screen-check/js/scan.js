@@ -46,6 +46,7 @@
       this.rawLinkProblems(),
       this.autofocusProblems(),
       this.tooltipOnlyProblems(),
+      this.newTabProblems(),
       this.textOutsideBoxProblems(),
       this.textOverPictureProblems(),
       this.partOverTextProblems(),

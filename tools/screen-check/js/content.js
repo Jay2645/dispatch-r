@@ -167,6 +167,15 @@
     return out;
   },
 
+  // [new-tab]: a link that opens a new tab has a visible warning inside it. The warning is either words or a
+  // picture with a name for screen readers.
+  newTabProblems() {
+    const warns = (e) => this.shown(e) && (this.text(e) || e.getAttribute('aria-label') || e.getAttribute('alt'));
+    return this.showing('a[target="_blank"]')
+      .filter((a) => ![...a.querySelectorAll('[data-new-tab]')].some(warns))
+      .map((a) => ['new-tab', 'opens a new tab without a warning: ' + this.label(a)]);
+  },
+
   // The nearest box a text sits in: a control, card, or tile, or any box with a background or border.
   nearestBox(e) {
     for (let x = e; x && x !== document.body; x = x.parentElement) {

@@ -94,6 +94,56 @@
     );
   },
 
+  // True if a link goes to the main content of the view now showing. Each view may have a `main` element, and a
+  // link to a hidden one opens another view.
+  isSkipLink(e) {
+    const href = e.getAttribute('href') || '';
+    const target = href.startsWith('#') && document.getElementById(href.slice(1));
+    return !!target && target.matches('main, [role=main]') && this.visible(target);
+  },
+
+  // The control that the first Tab press reaches. It may be hidden until then.
+  firstControl() {
+    return [...document.querySelectorAll(this.CONTROL_SELECTOR)].find(
+      (e) => e.tabIndex >= 0 && !e.disabled && e.checkVisibility({ visibilityProperty: true }),
+    );
+  },
+
+  // [skip-link]: when controls come before the main content, the first control is a link that jumps past them.
+  skipLinkProblems() {
+    const first = this.firstControl();
+    if (!first || first.closest('main, [role=main]') || this.isSkipLink(first)) return [];
+    return [['skip-link', 'the first control is not a link to the main content: ' + this.label(first)]];
+  },
+
+  // Puts focus on the skip link. Returns false if the page has none.
+  focusSkipLink() {
+    const first = this.firstControl();
+    if (!first || !this.isSkipLink(first)) return false;
+    first.focus();
+    return true;
+  },
+
+  // [skip-link]: once it has focus, the skip link is in view with nothing over it.
+  focusedSkipLinkProblems() {
+    const link = document.activeElement;
+    const over = this.coveredBy(link);
+    const inView = this.shown(link) && this.visiblePart(link);
+    link.blur();
+    if (!inView) return [['skip-link', 'the skip link is out of view when it has focus: ' + this.label(link)]];
+    return over ? [['skip-link', 'the skip link is under ' + over + ' when it has focus: ' + this.label(link)]] : [];
+  },
+
+  // The name of whatever lies over the middle of an element's visible part, or '' if nothing does. An element
+  // that is scrolled out of sight has no visible part, so the result is ''.
+  coveredBy(e) {
+    const part = this.visiblePart(e);
+    if (!part) return '';
+    const hit = document.elementFromPoint((part.left + part.right) / 2, (part.top + part.bottom) / 2);
+    if (!hit) return 'nothing';
+    return hit === e || e.contains(hit) || hit.contains(e) ? '' : this.name(hit);
+  },
+
   // Remember each control's unfocused look.
   focusBaseline() {
     window.__scSeen = new Set();
@@ -123,14 +173,11 @@
       scrolledY += a.scrollTop;
       scrolledX += a.scrollLeft;
     }
-    // Judged where it can be seen: a control scrolled out of its own strip is not "under" anything.
-    const part = this.visiblePart(e);
-    const hit = part && document.elementFromPoint((part.left + part.right) / 2, (part.top + part.bottom) / 2);
-    const covered = !!part && !(hit && (hit === e || e.contains(hit) || hit.contains(e)));
+    const by = this.coveredBy(e);
     return {
       same,
-      covered,
-      by: hit ? this.name(hit) : 'nothing',
+      covered: by !== '',
+      by,
       label: this.label(e),
       id: e.getAttribute('data-control') || '',
       top: r.top + scrolledY,

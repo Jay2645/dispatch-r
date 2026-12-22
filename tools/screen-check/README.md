@@ -142,7 +142,7 @@ arithmetic. Long tasks, which the library does not report, are judged by `slow`.
 `equal-access` injects [accessibility-checker-engine](https://github.com/IBMa/equal-access) (`ace.js`, Apache-2.0,
 pinned in `lint/package.json`) next to axe and reports its definite failures (not "needs review") at 412 and 1280,
 as `equal-access:<rule-id>`. These engines read a page differently, so each finds things the other misses, and
-both run.
+both run. Our own `new-tab` stays, because the Equal Access rule for new tabs only ever asks for a review.
 
 ### axe-core
 
@@ -193,7 +193,8 @@ still checked. Our own `focus`, `touch-target`, and `text-spacing` stay, because
 change of text color as a focus indicator and cannot see a focus style set by script, where `focus` compares
 how a control looks before and after a Tab press reaches it; R111 exempts controls inside a line of text and checks only views as loaded, where
 `touch-target` asks 44px of every control in every opened state; R91 to R93 judge only style attributes, where
-`text-spacing` applies the spacing and looks for what breaks.
+`text-spacing` applies the spacing and looks for what breaks. Our own `skip-link` stays too. Alfa's R87 accepts some
+skip links that stay off the screen. R87 also asks for a skip link on a page whose first control is in `main`.
 
 ## The checks
 
@@ -293,6 +294,8 @@ criterion the check covers.
 | `raw-link` | a link left in the default style of the browser | (project rule) |
 | `autofocus` | a control outside a dialog or popover that takes keyboard focus as the page loads | 2.4.3 |
 | `tooltip-only` | words that show only in a `title` tooltip, which touch and keyboard users never see (a frame's title is its name, so it is allowed) | 2.1.1 |
+| `skip-link` | controls before the main content with no skip link in front of them, or a skip link that is covered or out of view when it has focus | 2.4.1, 2.4.7 |
+| `new-tab` | a link that opens a new tab without a warning (put `data-new-tab` on the warning) | (project rule) |
 | `text-outside-box` | text sticking out of its control, card, or tile | 1.4.4, 1.4.10 |
 | `part-over-text` | a painted part (a toggle, a bar, a picture) lying over text in the same control | 1.4.3 |
 | `field-hint` | an empty field with no hint, a search field whose hint does not end in an ellipsis, or a hint wider than its field | 3.3.2 |
@@ -424,6 +427,11 @@ attribute or a storage key, so the real interface can follow them too.
   object (a paper slip, a stamp, a lever) is drawn as itself and must not be
   given a shared kind such as `primary-button`.
 - **Navigation.** Groups of navigation are `nav`, `role=navigation`, `role=tablist`, or `data-nav`; a destination (href, `data-view`, or `data-nav-target`) may show in only one at a time. `data-nav-level="job"` or `"view"` on a group makes them different levels: a job link and its first view may share an address across levels, but not within one. `data-nav-ok` exempts a group.
+- **Skip link.** The first control on a page, inside its `header`, is a link to the `id` of its `main` element, unless the
+  page has no controls before `main`. To hide the link until it has focus, use `opacity: 0` and
+  `pointer-events: none`. A link moved off the side of the screen is reported by `edge`.
+- **New tabs.** A link with `target="_blank"` needs a warning inside it that a new tab will open. Put
+  `data-new-tab` on the warning, which is either words or a picture with an `aria-label` or `alt`.
 - **Home.** `data-home` on the control that takes a person to the home view
   (`#home`, or `--home-view`). Every other view must show it without scrolling.
 - **Top bar.** `data-topbar` on the top bar (`data-chrome` on other app chrome).

@@ -232,10 +232,7 @@
   // True if something unrelated (a bar, a menu) is drawn over the middle of the visible part of
   // the element, so a picture of the window would show that and not the element's background.
   coveredByOther(e) {
-    const part = this.visiblePart(e);
-    if (!part) return true;
-    const hit = document.elementFromPoint((part.left + part.right) / 2, (part.top + part.bottom) / 2);
-    return !hit || !(hit === e || e.contains(hit) || hit.contains(e));
+    return !this.visiblePart(e) || this.coveredBy(e) !== '';
   },
 
   // The CSS color the letters are painted in: the fill for drawn (SVG) text, else the text fill color.
