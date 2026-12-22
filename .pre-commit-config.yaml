@@ -215,7 +215,7 @@ repos:
         files: ^scripts/(check-blank-lines\.py|tests/test-check-blank-lines\.py)$
 
       - id: ast-grep
-        name: Rust tests check more than that a result exists
+        name: the project's own rules for Rust code
         entry: ast-grep scan --config .ast-grep/sgconfig.yml
         language: python
         additional_dependencies: &ast-grep [ast-grep-cli==0.51.4]

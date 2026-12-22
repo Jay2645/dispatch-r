@@ -1,0 +1,29 @@
+id: file-has-no-opening
+invalid:
+  - |
+    use std::fs;
+  - |
+    // Reads the roster.
+    use std::fs;
+  - |
+    /// One car.
+    struct Car;
+  - |
+    //!
+    struct Car;
+  - |
+    use std::fs;
+    mod cars {
+        //! Reads cars.
+    }
+valid:
+  - |
+    //! Reads the roster.
+
+    use std::fs;
+  - |
+    //! Reads the roster.
+
+    mod cars {
+        struct Car;
+    }
