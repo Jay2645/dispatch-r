@@ -104,6 +104,19 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: check-personal-details
+        name: no e-mail address, network address, or home folder
+        entry: python3 scripts/check-personal-details.py
+        language: unsupported
+        types: [text]
+
+      - id: personal-details-tests
+        name: the personal-detail check's tests
+        entry: python3 scripts/tests/test-check-personal-details.py
+        language: unsupported
+        pass_filenames: false
+        files: ^scripts/(check-personal-details\.py|tests/test-check-personal-details\.py)$
+
       - id: check-private-terms
         name: no word from the owner's private list
         entry: python3 scripts/check-private-terms.py

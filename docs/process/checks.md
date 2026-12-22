@@ -59,6 +59,9 @@ on its own from the repository root:
   `DISPATCH_R_PRIVATE_TERMS`. The automatic checks do not have the list, so run
   this one yourself. `sh scripts/check-plain-text.sh` catches the common slips
   without a list. Neither catches everything; the review does the rest.
+- Personal details: `python3 scripts/check-personal-details.py` refuses an e-mail
+  address, an IPv4 address, a home folder, and a web address or login on a home
+  network. Those reserved for examples pass, and so does `/home/someone`.
 - Notes that text was replaced: Vale refuses the usual wording of such notes
   (`.vale/DispatchR/HistoryNote.yml`).
 - Agent-only instructions: Vale refuses the usual wording of instructions for LLM
@@ -148,6 +151,7 @@ on its own from the repository root:
 - The screen check's own tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
 - The check scripts' own tests, each on a throwaway repository: every
   `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-private-terms.py`,
+  `python3 scripts/tests/test-check-personal-details.py`,
   `python3 scripts/tests/test-check-comment-density.py`
   (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
   `python3 scripts/tests/test-check-blank-lines.py`,
