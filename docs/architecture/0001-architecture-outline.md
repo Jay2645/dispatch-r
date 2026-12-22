@@ -330,7 +330,7 @@ locomotive. They must never be lost and are safe to send twice.
   is shown it. A browser can still clear a page's storage by itself, and no code
   of ours runs when it does. The page asks the browser to keep its storage, and
   always shows how many requests are waiting.
-- **A queued request does not wait for ever.** Past a set age it is no longer
+- **A queued request has an age limit.** A request older than that is no longer
   sent by itself; the person is shown it and decides. The IDs of requests
   already carried out are kept at least that long, so a late repeat is always
   recognized.

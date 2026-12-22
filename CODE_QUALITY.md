@@ -118,7 +118,7 @@ documentation, and even our source code. The checklist is in
   the mutation tool makes to the changed code must make some test fail, or
   the reviewer is told why it need not.
 - **A test that would pass whatever the code did is removed.** A mock that
-  stands in for the very code under test is removed.
+  stands in for the code under test is removed.
 - **Tests are not weakened to make a change pass.** If a test is wrong, fix
   it as a change of its own, with the reason.
 - **Protocol code is tested with real messages:** captured from hardware, or

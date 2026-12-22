@@ -282,9 +282,9 @@ this file" there covers this file too.
   Dispatch-R never asks anyone to label or modify a model. Whether a model
   carries a label of its own is the choice of whoever owns it, and tag reading
   (INV-34) reads only tags whoever owns the model has chosen to fit. A model
-  sitting in another box (many boxes are very similar) is still the same
-  model, with its own label code, and the box is marked as mismatched until
-  the two are swapped back.
+  sitting in another box (many boxes look alike) is still the same model, with
+  its own label code, and the box is marked as mismatched until the two are
+  swapped back.
 - **INV-37.** People group equipment the way they run it: a named train or
   theme, such as a passenger train with its own power, an intermodal train,
   or a mixed freight. A car can belong to several groups (the same car in

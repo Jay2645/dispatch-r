@@ -100,7 +100,7 @@ when the direction changes, they change with it.
     home. When a published Rust crate does most of a job, Dispatch-R uses that
     crate instead of rewriting the code. Note that dependencies must be audited
     for safety and security, and if an unpatched CVE is found in a dependency it
-    must be mitigated ASAP, even if it means we roll our own version
+    must be mitigated right away, even if it means we roll our own version
     (temporarily or permanently).
 11. **Work with JMRI.** Dispatch-R writes a JMRI folder the way that makes the
     most sense to JMRI, so the two can share a layout's folder.

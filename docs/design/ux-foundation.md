@@ -219,7 +219,7 @@ Two separate settings (record 0001, "Translation, from the first screen";
 
 ## 6. Built for the hand and the eye
 
-- **Make it very obvious.** Many railroaders are older and not at home with
+- **Make it obvious.** Many railroaders are older and not at home with
   computers. Whatever can be tapped looks like it can be tapped, and the whole
   card, row, or tile is the target, never just a few words of text inside it.
   Plain words over icons; no hidden gestures. A control does its work where

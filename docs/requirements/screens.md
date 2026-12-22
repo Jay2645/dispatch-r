@@ -47,8 +47,8 @@ this file" there covers this file too.
   The brake acts on every locomotive the throttle drives together as this train,
   a consist included. The emergency position stops them at once and sets this
   throttle's speed to zero, so moving the handle out of it starts nothing. The
-  brake's emergency position is this train's own stop; the emergency stop of
-  every train is HW-10's. The Realistic throttle matches the kind of locomotive:
+  brake's emergency position stops only this train; the emergency stop (HW-10)
+  stops every train. The Realistic throttle matches the kind of locomotive:
   a steam engine's backhead for steam, a control stand for a diesel. Every
   control on a throttle stands for a command that can really be sent (speed,
   direction, or a function), or belongs to an optional module that is switched
@@ -120,10 +120,9 @@ this file" there covers this file too.
   screens are the exceptions: the search, the personal menu, the top bar,
   the emergency stop where a screen has one (HW-10), the help (UI-45), and a
   display's closing hint.
-- **UI-11.** Everything is very obvious. Many model railroaders are older and
-  not at home with computers. Anything that can be tapped looks like it, and
-  targets are large. The whole card or row is the target, not a few words
-  inside it.
+- **UI-11.** Everything is obvious. Many model railroaders are older and not at
+  home with computers. Anything that can be tapped looks like it, and targets
+  are large. The whole card or row is the target, not a few words inside it.
 - **UI-12.** Screens say only what needs saying. If removing a piece of text
   costs the user nothing they need to act on, it is removed: no fixed maximums
   or ranges beside a value, no explanations of how a screen works until the
@@ -328,11 +327,11 @@ this file" there covers this file too.
 - **UI-39.** Each person sets how the screens read, in their personal menu,
   starting from what their device asks for where it says, and the settings
   they change follow them to every device they sign in on: text size, the font (a font
-  made for readers with dyslexia and a plain, very legible one among the
-  choices), wider spacing between letters, words, lines, and paragraphs,
-  contrast, motion, whether sounds play, and number help (UI-41). Every
-  screen in every look still works with the largest text and the widest
-  spacing, and nothing is cut off or overlapping.
+  made for readers with dyslexia and a plain, legible one among the choices),
+  wider spacing between letters, words, lines, and paragraphs, contrast, motion,
+  whether sounds play, and number help (UI-41). Every screen in every look still
+  works with the largest text and the widest spacing, and nothing is cut off or
+  overlapping.
 - **UI-40.** The first time a person signs in to a new account, before
   anything else, they are offered a short walk-through of the settings
   that change how the screens look and read, including their look, language,
