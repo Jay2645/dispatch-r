@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="/xml/XSLT/operations-engines.xsl" type="text/xsl"?>
+<!DOCTYPE operations-config SYSTEM "/xml/DTD/operations-engines.dtd">
+<operations-config>
+  <!--Written by JMRI version 5.18+R8d00df2a97 on Tue Dec 22 09:17:58 UTC 2026-->
+  <models>
+    <model name="RS-1" />
+    <model name="RS-1B" />
+    <model name="SD45" />
+  </models>
+  <types>
+    <type name="Diesel" />
+    <type name="Steam" />
+  </types>
+  <lengths>
+    <length value="40" />
+    <length value="50" />
+    <length value="66" />
+  </lengths>
+  <newConsists>
+    <consist name="Pair" />
+  </newConsists>
+  <engines>
+    <engine id="C&amp;E5" roadName="C&amp;E" roadNumber="5" type="" length="40" color="Green" moves="0" date="" selected="false" model="" hp="" bUnit="false" />
+    <engine id="C&amp;E6" roadName="C&amp;E" roadNumber="6" type="Diesel" length="66" color="Green" weightTons="195" locationId="3" secLocationId="3s1" moves="0" date="" selected="false" model="SD45" hp="3600" bUnit="false" />
+    <engine id="PHW10" roadName="PHW" roadNumber="10" type="Diesel" length="50" color="Green" weightTons="120" locationId="1" secLocationId="1s1" moves="0" date="" selected="false" model="RS-1" hp="1000" bUnit="false" consist="Pair" leadConsist="true" />
+    <engine id="PHW10B" roadName="PHW" roadNumber="10B" type="Diesel" length="50" color="Green" weightTons="115" locationId="1" secLocationId="1s1" moves="0" date="" selected="false" model="RS-1B" hp="1000" bUnit="true" consist="Pair" />
+    <engine id="PHW11" roadName="PHW" roadNumber="11" type="Diesel" length="50" color="Green" weightTons="120" locationId="5" moves="0" date="" selected="false" model="RS-1" hp="1000" bUnit="false" />
+  </engines>
+</operations-config>
