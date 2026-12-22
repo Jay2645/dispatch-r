@@ -238,6 +238,13 @@ repos:
         pass_filenames: false
         files: ^scripts/(check-comment-wrap\.py|tests/test-check-comment-wrap\.py)$
 
+      - id: copied-text-tests
+        name: the copied text check's tests
+        entry: python3 scripts/tests/test-check-copied-text.py
+        language: unsupported
+        pass_filenames: false
+        files: ^scripts/(check-copied-text\.py|tests/test-check-copied-text\.py)$
+
       - id: check-blank-lines
         name: a blank line around each multi-line block
         entry: python scripts/check-blank-lines.py

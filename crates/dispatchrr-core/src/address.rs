@@ -114,8 +114,8 @@ impl DccAddress {
         }
     }
 
-    /// Whether this is a long (extended) address. A short and a long address
-    /// with the same number are different addresses to a decoder.
+    /// Whether this is a long (extended) address. Long address 3 and short
+    /// address 3 can belong to two locomotives on one layout.
     pub fn is_long(self) -> bool {
         matches!(self.0, Kind::Long(_))
     }
