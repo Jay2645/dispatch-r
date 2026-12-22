@@ -1,5 +1,5 @@
-//! Reads a JMRI profile's `profile.properties` files to find its Operations
-//! files and roster.
+//! Reads a [JMRI](https://www.jmri.org/) profile's `profile.properties` files
+//! to find its Operations files and roster.
 
 use std::collections::HashMap;
 use std::error::Error;

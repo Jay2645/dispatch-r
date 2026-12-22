@@ -1,12 +1,15 @@
-//! The locomotives in JMRI's `operations/OperationsEngineRoster.xml`.
+//! The locomotives in [JMRI](https://www.jmri.org/)'s
+//! `operations/OperationsEngineRoster.xml`.
 //!
 //! In JMRI, all locomotives of the same model share one type, length,
-//! horsepower, weight, and B-unit setting. If the file gives different values,
-//! JMRI uses the last value. If a locomotive has no model, JMRI reads its type
-//! and length but ignores its horsepower, weight, and B-unit setting.
+//! horsepower, weight, and B-unit setting. When two locomotives of the same
+//! model disagree in the file, JMRI goes by the later one. If a locomotive has
+//! no model, JMRI reads its type and length but ignores its horsepower, weight,
+//! and B-unit setting.
 //!
-//! Not done yet: JMRI has built-in values for some models and uses them when
-//! the file gives none. This crate leaves those values empty.
+//! JMRI has built-in values for some models and uses them when the file gives
+//! none. This crate does not have the built-in values yet, so a value the file
+//! leaves out stays empty.
 
 use std::collections::HashMap;
 

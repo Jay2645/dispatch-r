@@ -1,5 +1,6 @@
-//! Reads the layout in `tests/layouts/techline.jmri`, which JMRI 4.26 saved.
-//! The expected values were read from the file itself.
+//! Reads the layout in `tests/layouts/techline.jmri`, which
+//! [JMRI](https://www.jmri.org/) 4.26 saved. The expected values were copied
+//! from the layout's XML files.
 
 use model_railroad_records::{Car, RollingStock, Track, TrackType, read_cars, read_locations};
 

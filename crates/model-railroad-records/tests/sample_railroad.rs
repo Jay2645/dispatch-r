@@ -1,6 +1,6 @@
-//! Reads the sample railroad in `tests/layouts/sample.jmri`. JMRI made the
-//! railroad by running `make_railroad.py`, in the same folder. The expected
-//! values come from that script.
+//! Reads the sample railroad in `tests/layouts/sample.jmri`.
+//! [JMRI](https://www.jmri.org/) made the railroad by running the script
+//! `make_railroad.py` in that folder. The expected values come from the script.
 
 use model_railroad_records::{
     Car, Location, Locomotive, RollingStock, Track, TrackType, read_cars, read_locations,

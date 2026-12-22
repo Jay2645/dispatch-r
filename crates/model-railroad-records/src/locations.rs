@@ -1,4 +1,4 @@
-//! The locations and tracks in JMRI's
+//! The locations and tracks in [JMRI](https://www.jmri.org/)'s
 //! `operations/OperationsLocationRoster.xml`.
 
 use roxmltree::Node;
