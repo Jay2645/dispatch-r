@@ -1,8 +1,8 @@
 #!/bin/sh
 # The tests of model-railroad-records read a made-up railroad that was saved by
-# JMRI. This script builds that railroad again in JMRI, without opening a window,
-# and replaces the saved files in the repository. With --dry-run, the script runs
-# JMRI and only lists the files that would be replaced. Usage:
+# JMRI. This script builds that railroad again in JMRI, without opening a
+# window, and replaces the saved files in the repository. With --dry-run, the
+# script runs JMRI and only lists the files that would be replaced. Usage:
 #
 #     sh scripts/save-sample-railroad.sh [--dry-run] <JMRI folder>
 #
@@ -43,9 +43,9 @@ run_in_jmri() {
         -cp "jmri.jar:lib/*" org.python.util.jython -c "$start" "$1")
 }
 
-# Replaces each file in the given layout folder with the file of the same name
-# that JMRI saved. If JMRI saved a file that the layout folder does not have, the
-# file is not copied.
+# Takes the name of a layout folder, and replaces each file there with the file
+# of the same name that JMRI saved. If JMRI saved a file that the layout folder
+# does not have, the file is not copied.
 replace_files() {
     find "$layouts/$1" -name '*.xml' | while read -r file; do
         $copy "$work/$1/${file#"$layouts/$1/"}" "$file"
