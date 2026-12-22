@@ -42,6 +42,12 @@ indexing_slicing = "warn"
 cognitive_complexity = "warn"
 # Deeply nested blocks hide the main path; use early returns.
 excessive_nesting = "warn"
+# A one-letter name says nothing. clippy.toml lists the few that are allowed.
+min_ident_chars = "warn"
+# A failure goes back to the caller with its cause, and is never dropped.
+let_underscore_must_use = "warn"
+map_err_ignore = "warn"
+unused_result_ok = "warn"
 # Debugging leftovers do not belong in library code. A program that prints on
 # purpose marks where it prints with `#[expect(clippy::print_stdout, reason = "...")]`.
 dbg_macro = "warn"
