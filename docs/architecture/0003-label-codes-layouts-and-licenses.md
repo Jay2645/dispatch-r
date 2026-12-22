@@ -63,8 +63,8 @@ in a swapped box into a different model.
   item codes (for example, letters where items use numbers).
 - **The next code offered is one past the highest in use** in the same
   scheme, anywhere in the layout, counting any that have been set aside for a
-  device working offline. A lower one that happens to be unused is not handed
-  out unless the user says it may be, because it may already be written on a
+  device working offline. A lower one that happens to be unused is handed out
+  only if the user says it may be, because it may already be written on a
   label. Item codes and container codes each count on their own.
 - **An item with no label code is an ordinary state.** For someone who uses
   label codes it has not been found or coded yet, or has just been bought and

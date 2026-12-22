@@ -5,8 +5,8 @@ responsible way. This file hopes to define what "responsible" means.
 
 ## LLMs are not people
 
-Because LLMs/AI agents have personalities and use words like "I" (etc.)
-frequently, it can be easy to refer to e.g. Claude using a pronoun like "he".
+Because LLMs/AI agents have personalities and often use words like "I"
+(etc.), it can be easy to refer to e.g. Claude using a pronoun like "he".
 This anthropomorphism can be dangerous, as it obscures the true nature of
 AI systems and presents them as more than they are: a tool. 
 

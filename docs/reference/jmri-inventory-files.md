@@ -41,9 +41,9 @@ profile folder but need not be:
   assumed: a profile may keep its user files in a different folder on each
   computer.
 - `operations/`, in the user-files folder: the Operations files. Each is
-  an XML document whose root is `operations-config`. JMRI keeps the previous
-  version beside each one with `.bak` added (a writer keeps the same
-  convention), may keep dated copies under
+  an XML document whose root is `operations-config`. JMRI keeps the
+  version from before the last save beside each one with `.bak` added (a
+  writer keeps the same convention), may keep dated copies under
   `operations/autoBackups/`, and may keep manual copies under
   `operations/backups/`, may export the same lists as CSV files
   (`Export…Roster.csv`), and keeps train-building output under
@@ -59,9 +59,9 @@ JMRI's schema with `xsi:noNamespaceSchemaLocation`; those written by older JMRI
 versions may also carry a document type line. The stylesheet, document type
 paths point into JMRI's own install, and the schema is a jmri.org address; none
 of them is ever fetched. A writer keeps all these as they are when it writes a
-file back. JMRI keeps the previous version of `roster.xml` and of each roster
-file beside it with `.bak` added, as for the Operations files, and a writer
-keeps the same convention.
+file back. JMRI keeps the version from before the last save of
+`roster.xml` and of each roster file beside it with `.bak` added, as for
+the Operations files, and a writer keeps the same convention.
 
 ## Locations and tracks: `operations/OperationsLocationRoster.xml`
 
@@ -84,8 +84,7 @@ heading, and its tracks for the boxes, drawers, or shelves.
   element's `lengthUnit`, `Feet` or `Meter`; a folder saved by JMRI in another
   language may hold the translated word) and in scale units, as a length of
   track. Some folders use a large round number, such as 10000, to mean "no
-  limit"; such a length says nothing about how much a box or shelf really
-  holds.
+  limit"; such a length says nothing about how much fits in a box or on a shelf.
 - The file may also hold `divisions` and `schedules`, which inventory does
   not use and keeps as they are.
 
@@ -149,14 +148,14 @@ A `car` has:
 
 **Clones.** While a train built through a quick-service track exists, JMRI adds
 a second `car` or `engine` with `clone="true"`: a stand-in, not a physical
-item. Its road number is the original's, then a hyphen, `(Clone)` and a number
-of at least four digits. Every car in a kernel and every engine in a consist
-gets a clone. The clone stands where the car or engine really is and carries
-the train; the original has already been moved to where it is going. When the
-train is reset, JMRI puts the original back where the clone is and deletes the
-clone. A reader never lists a clone as an item. The reader finds the clone's
-original by road and the number before the clone suffix, and shows the original
-where the clone is.
+item. Its road number is the original's, then a hyphen, `(Clone)`, and at
+least four digits. Every car in a kernel and every engine in a consist
+gets a clone. The clone stands where the car or engine is on the layout
+and carries the train; the original has already been moved to where it is
+going. When the train is reset, JMRI puts the original back where the
+clone is and deletes the clone. A reader never lists a clone as an item.
+The reader finds the clone's original by road and the number before the
+clone suffix, and shows the original where the clone is.
 
 ## Locomotives in Operations: `operations/OperationsEngineRoster.xml`
 

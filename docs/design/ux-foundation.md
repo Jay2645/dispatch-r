@@ -341,8 +341,8 @@ The screen check holds every entry to these rules where it can (`help-text`).
   collection show the real date. Wherever a date matters, its weekday is
   shown with it.
 - **Controls send real commands.** A control exists only for something the
-  system can really do, and has only the states it can really be in. A gauge
-  for something no hardware reports (steam or brake pressure) is optional,
+  system can do, and has only the states it can be in. A gauge for
+  something no hardware reports (steam or brake pressure) is optional,
   shows a believable reading worked out from the throttle's state,
   momentum included (UI-4),
   and never sends anything.
@@ -354,8 +354,8 @@ The screen check holds every entry to these rules where it can (`help-text`).
   paper it lies on, a new record comes off a pad of blank forms, a lever
   turns.
 - **Things belong where they are.** Being a real object is not enough: each
-  Realistic object is something a railroader would really find in that
-  place, beside the things around it: a corkboard holds pinned paper (forms,
+  Realistic object is something a railroader would find in that place,
+  beside the things around it: a corkboard holds pinned paper (forms,
   cards, tags, notes), never a metal plate.
 - **Act on the thing itself.** Where a screen draws something that can be
   changed (a switch or signal on a track diagram, a route), tapping it

@@ -107,7 +107,7 @@ when the direction changes, they change with it.
 12. **Every word can be translated.** Language and regional railroad practice
     are settings, thought about from the first screen. A module can bring a
     region or an era: a 1950s railroad's Realistic screens look like the 1950s.
-    Each module is responsible for providing its own translations.
+    Each module provides its own translations.
 13. **Safe Rust.** No `unsafe` in any code we control or any interface we
     provide, and we avoid it wherever possible elsewhere. Loadable plugins
     and user scripts are the only exceptions, and you have to turn each one
@@ -229,7 +229,7 @@ if wanted.
   your layout's own currency, as you paid them.
 - **Search accepts other names.** Searching for "Santa Fe" finds ATSF. You can
   add your own aliases. Every list uses this one search.
-- **Away from home,** your phone can still log a new purchase and mark
+- **Away from home,** your phone can still log what you buy and mark
   something as bad-ordered, placed on the layout, or moved. The phone hands
   these changes to Dispatch-R once the two are back in touch. The page has to be
   saved to the phone beforehand, which in turn needs your layout to have an
@@ -293,7 +293,7 @@ if wanted.
 ## Safety
 
 - Dispatch-R is potentially exposed to the open internet. It uses secure
-  practices to ensure that the hosted server is safe from attackers (where
+  practices to keep the hosted server safe from attackers (where
   possible), and adopts best practices to keep devices and data safe.
 - Emergency stop is on every screen that can move a train through Dispatch-R,
   such as a throttle, the dispatcher's desk, a local panel, speed matching, or
@@ -312,9 +312,9 @@ if wanted.
   permission check.
 - A throttle app cannot prove who it is, so the role it is given is a
   convenience, not a lock: on the local network, any throttle app can do
-  whatever you allow any device to do, because it can take another device's
-  name. A limited throttle for the public is therefore offered as a web page
-  only, and has a speed cap and a time limit.
+  whatever you allow any device to do, because it can take another
+  device's name. To keep its limits, a throttle for the public is offered
+  as a web page only, and has a speed cap and a time limit.
 - **Moving trains is a permission, and nothing has it until you give it:** to
   a person, a guest, a program, or an automation.
 - **Switching track power on needs that same permission,** because a command
@@ -423,7 +423,7 @@ as at a show.
 Dispatch-R has no AI of its own. It offers an interface through which an
 assistant can do anything a person can: set Dispatch-R up, run it, run a
 train, help program a decoder, and act as dispatcher or crew. How much a given
-assistant may actually do is set by the permissions you give it, and it obeys
+assistant may do is set by the permissions you give it, and it obeys
 the same safety rules as everyone else. "Set the Super Chief to 50" sets that
 train's throttle to 50%, and "send the Super Chief to Chicago" starts an
 automated run there, just as from a screen, and neither ends when the

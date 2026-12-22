@@ -18,11 +18,11 @@ have the bare minimum amount of setup to get started and get coding. Tools
 intended for use only by AI agents are the special case, as the LLMs
 themselves can handle getting set up and verifying their functionality.
 Remember that humans must be able to work fully in this repository without
-the assistance of an AI agent.
+the help of an AI agent.
 
 **Words stay plain.** Text a person reads (on a screen, in the translation
 files, or in a document) is not rewritten to be more precise or to answer a
-reviewer in advance. Text leaves out any qualifier, hedge, or caveat that a
+reviewer in advance. Text leaves out any qualifier or hedge that a
 reader does not need, and anything already implied or said in the same place.
 Change wording when it is wrong, when a typical reader would be led to believe
 something false or do the wrong thing, or when it breaks a stated rule. Wording

@@ -22,8 +22,8 @@ On top of rustloc's classes:
 - A file of tests only (a `#[cfg(test)] mod tests;` file, or one under
   `tests/`) has its comments left out. rustloc cannot tell the comments of a
   test module written inside an ordinary file from the code's own, so those
-  count. Tests with a note on every byte of a captured message therefore go
-  in a test file of their own.
+  count. Put tests with a note on every byte of a captured message in a
+  test file of their own.
 - These folders directly inside a crate are left out: `fuzz/` and
   `benches/`, which are test code that rustloc counts as code, `xtask/`,
   which is build tooling, and `vendor/`, which holds other people's code.

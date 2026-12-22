@@ -50,7 +50,7 @@ this file" there covers this file too.
   brake's emergency position stops only this train; the emergency stop (HW-10)
   stops every train. The Realistic throttle matches the kind of locomotive:
   a steam engine's backhead for steam, a control stand for a diesel. Every
-  control on a throttle stands for a command that can really be sent (speed,
+  control on a throttle stands for a command that can be sent (speed,
   direction, or a function), or belongs to an optional module that is switched
   on, such as the supplies module's injector. A throttle offers every function
   the locomotive's decoder has, by name, and lets the user add one the roster

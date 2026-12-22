@@ -8,7 +8,7 @@ design and every change is measured against this file.
 - **It states the current position only.** When the owner changes or adds
   something, this file and [VISION.md](VISION.md) are updated together, so
   that VISION.md reflects everything agreed. The text carries no dates, no
-  "previously", and no mention of reviews.
+  account of what the text or the plan used to be, and no mention of reviews.
 - **The owner sees the old and new text of every change to this file,** so
   that a misheard requirement is caught by the one person who can catch it.
 - **Each requirement has an ID** such as `INV-3`. IDs are never renumbered or
@@ -117,7 +117,7 @@ design and every change is measured against this file.
   this, it is too close to JMRI".
 - **RULE-4. Development and testing use no real hardware and no live data by
   default.** Tests and development use simulated command stations. Nothing under
-  development writes to a layout's folder that someone actually uses until its
+  development writes to a layout's folder that someone uses until its
   owner says so; it is tried on a copy first. Reading such a folder is fine.
 - **RULE-5. The screens are written in Rust,** not in a JavaScript framework.
   Section 17 lists the pieces that other people's rules force into another
@@ -574,7 +574,7 @@ The inventory and shop requirements, INV-1 onward, are in
 - **PROJ-8. Written for people.** Everything committed assumes that every LLM
   disappeared tomorrow and people had to carry the work on.
 - **PROJ-10. Say what is done, not what is not.** The documents describe what
-  the project does. They do not record things it is not doing, unless a reader
+  the project does. They record what it is not doing only where a reader
   would otherwise be left wondering why.
 - **PROJ-11.** The project has a comment policy. Comments are as detailed as the
   code needs and no more, so the project does not fill up with comments that say
@@ -665,7 +665,7 @@ change any of them, but nobody reopens one without asking.
   owner can look things up while still doing inventory in JMRI.
 - The next label code offered is one past the highest in use anywhere in
   the layout's folder, across every railroad it models (INV-10). A lower one
-  that happens to be unused is not handed out unless the user says it may be,
+  that happens to be unused is handed out only if the user says it may be,
   because it may already be written on a label. Each scheme (item codes,
   container codes) counts on its own.
 - Labels and label codes are optional (INV-6, INV-14, INV-25). Copies that

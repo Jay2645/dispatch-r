@@ -15,7 +15,7 @@ this file" there covers this file too.
   as the shop: the locomotive being driven, or any car or other piece of
   equipment. A quick bad order takes whatever is known in the moment, even
   just the road and type ("Union Pacific boxcar"), chosen from what the
-  collection actually holds, each choice narrowing the other, and is matched
+  collection holds, each choice narrowing the other, and is matched
   to the right record later in the shop.
 - **INV-5.** Bad-order reasons come as presets, and the user can add new ones.
   The presets follow the kind of equipment: a locomotive's (it stalls, needs
@@ -60,11 +60,11 @@ this file" there covers this file too.
   alike items (a run of numbered cars, a set) can be recorded in one step,
   each with its own number, and, where label codes are used, its own code
   unless they are one set sharing the set's code (INV-8).
-- **INV-12.** The system can suggest a place to put a new item, provided that
-  place has room. A place can say how much it holds as a number of boxes or a
-  length of shelf space, and shows how full it is. Given a container's inside
-  measurements, it estimates how many things fit, from the sizes of what goes
-  in (a box, or a car's length at its scale), and the person can correct the
+- **INV-12.** The system can suggest a place with room for a new item. A
+  place can say how much it holds as a count of boxes or a length of shelf
+  space, and shows how full it is. Given a container's inside measurements,
+  it estimates how many things fit, from the sizes of what goes in (a box,
+  or a car's length at its scale), and the person can correct the
   number. Common storage products (a hobby tote, a drawer unit, a divided
   tray) can be picked by name with their sizes already filled in, from a list
   that comes with Dispatch-R and that a person can add to. Because real
@@ -193,9 +193,9 @@ this file" there covers this file too.
   note, writing on its end) can have that marking recorded, so a search finds
   it.
 - **INV-26.** A record starts small and grows. Beyond the basics, a person can
-  switch on groups of fields as they need them: purchase and sale (where,
+  switch on groups of fields as they need them: buying and selling (where,
   when, price, condition when bought, the condition of the model, who owns it
-  where a collection is shared, previous owners, original box kept, whether it
+  where a collection is shared, past owners, original box kept, whether it
   is a special run or limited edition, its number in the run, the series it
   belongs to (a club's car of the year), what it is worth now, for sale, sold,
   when and for how much); the prototype (builder, class, wheel arrangement,
@@ -248,10 +248,11 @@ this file" there covers this file too.
   charts, counts, and shares, with totals where a field holds an amount (such
   as what was paid), the way people use pivot tables on their spreadsheets
   today. Records with no value in a field are counted too, not left out.
-  Amounts are kept in the layout's own currency, a purchase price as what was
-  actually paid; a note can keep the original price in another currency
-  ("£85") for reference. Prices and values in tables, totals, charts, prints,
-  and exports are left out for people who may not see them, as in INV-27.
+  Amounts are kept in the layout's own currency. The price paid for an
+  item is kept as the amount that was paid, and a note can keep the
+  original price in another currency ("£85") for reference. Prices and
+  values in tables, totals, charts, prints, and exports are left out for
+  people who may not see them, as in INV-27.
 - **INV-32.** Things beside the trains can be kept too, such as reference
   books, timetables, and railroad documents, with their own simple fields
   (title, author, year, publisher, kind, price) and a place, like anything
@@ -270,7 +271,7 @@ this file" there covers this file too.
   NFC tag on a car, read as it passes a reader on the layout or sits on a
   shelf, updates where the car is without anyone typing it. It only reads tags
   whoever owns the model has chosen to fit. Dispatch-R never asks anyone to
-  fit one, or to modify a model in any other way.
+  fit one, or to change a model in any other way.
 - **INV-35.** An insurance report lists the collection with what each piece
   cost and is worth, its condition, and photos, in a form a person can hand to
   an insurer.
@@ -279,7 +280,7 @@ this file" there covers this file too.
   storage, and the app keeps track of where. Full boxes and empty ones can be
   kept in different places, and the put-back list shows where each model's empty
   box is. A model keeps its label code in its record even when it has no box.
-  Dispatch-R never asks anyone to label or modify a model. Whether a model
+  Dispatch-R never asks anyone to label or change a model. Whether a model
   carries a label of its own is the choice of whoever owns it, and tag reading
   (INV-34) reads only tags whoever owns the model has chosen to fit. A model
   sitting in another box (many boxes look alike) is still the same model, with
@@ -398,7 +399,7 @@ this file" there covers this file too.
   it or treat it as a new item. Emptying the trash, after asking, removes
   those JMRI entries for good and keeps the record's history.
 - **INV-49.** A phone at a show with no connection can still record what
-  happens: log a purchase and mark something as bad-ordered, placed on the
+  happens: log what was bought and mark something as bad-ordered, placed on the
   layout, or moved. The changes wait on the phone and are sent when it is back
   in touch with Dispatch-R, and anything that changed meanwhile on both sides
   is shown to the person to settle, never overwritten silently.
