@@ -21,6 +21,7 @@ from jmri.jmrit.operations.rollingstock.engines import (
     EngineModels,
     EngineTypes,
 )
+from jmri.jmrit.roster import Roster, RosterEntry
 
 # JMRI runs this script as Python 2, which garbles a degree sign typed as text.
 DEGREE_SIGN = chr(0xB0)
@@ -149,8 +150,47 @@ def add_engines():
     place(add_engine("C&E", "6", "SD45"), "Staging", "Staging 1")
 
 
+def add_roster_entry(name, road, number, address, is_long, groups):
+    entry = RosterEntry()
+    entry.setId(name)
+    entry.setRoadName(road)
+    entry.setRoadNumber(number)
+    entry.setDccAddress(address)
+    entry.setLongAddress(is_long)
+    for group in groups:
+        entry.putAttribute(Roster.getRosterGroupProperty(group), "yes")
+    entry.ensureFilenameExists()
+    Roster.getDefault().addEntry(entry)
+    return entry
+
+
+def add_roster():
+    for group in ["Mill crew", "Show"]:
+        Roster.getDefault().addRosterGroup(group)
+
+    # Operations has this locomotive too.
+    lead = add_roster_entry("PHW 10", "PHW", "10", "10", False, ["Mill crew", "Show"])
+    lead.setFunctionLabel(0, "Headlight")
+    lead.setFunctionLockable(0, True)
+    lead.setFunctionLabel(2, "Horn")
+    lead.setFunctionLockable(2, False)
+    lead.putAttribute("Shelf", "Box A1")
+
+    visitor = add_roster_entry("C&E 1701", "C&E", "1701", "1701", True, ["Show"])
+    visitor.setOwner("Sam")
+    visitor.setComment("Runs <b>warm</b>\nRest after 20 minutes")
+
+    display = add_roster_entry("Display model", "", "", "", False, [])
+
+    # The files hold no decoder settings, so there are none to pass.
+    for entry in [lead, visitor, display]:
+        entry.writeFile(None, None)
+    Roster.getDefault().writeRoster()
+
+
 shorten_lists()
 add_locations()
 add_cars()
 add_engines()
 OperationsXml.save()
+add_roster()
