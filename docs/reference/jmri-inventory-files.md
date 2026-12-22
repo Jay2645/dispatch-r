@@ -27,19 +27,19 @@ profile folder but need not be:
   parser.
 - The key `jmri-implementation.user-files` sets the user-files folder. The
   shared value is read first, and a missing shared value counts as
-  `profile:`. A computer's own value is used instead only when the shared
-  value does not start with `profile:`. With neither set, it is the profile
-  folder. A computer with no folder of its own there, or whose folder has no
-  `profile.properties`, uses the shared value.
+  `profile:`. A computer uses the value in its `profile.properties` instead
+  only when the shared value does not start with `profile:`. With neither
+  set, it is the profile folder. A computer with no folder of its own there,
+  or whose folder has no `profile.properties`, uses the shared value.
 - The key `jmri-jmrit-roster.directory` sets the roster folder, and only
   the shared settings are read for it. When it is not set, it is the
   user-files folder.
 - A folder setting is a path, or a prefix followed by a path: `profile:`
   (the profile folder), `preference:` (the user-files folder),
   `settings:`, `home:`, and `program:` (JMRI's settings folder, the user's
-  home folder, and JMRI's own install). These are read from the files, never
-  assumed: a profile may keep its user files in a different folder on each
-  computer.
+  home folder, and the folder JMRI is installed in). These are read from the
+  files, never assumed: a profile may keep its user files in a different
+  folder on each computer.
 - `operations/`, in the user-files folder: the Operations files. Each file
   is an XML document whose root is `operations-config`. JMRI keeps the
   version from before the last save beside each one with `.bak` added (a
@@ -56,11 +56,11 @@ The Operations files carry an XML declaration, a stylesheet line, and a document
 type line before the root. They also carry a comment naming the JMRI version
 that wrote them. Roster files carry a stylesheet line, and their root points to
 JMRI's schema with `xsi:noNamespaceSchemaLocation`; those written by older JMRI
-versions may also carry a document type line. The stylesheet, document type
-paths point into JMRI's own install, and the schema is a jmri.org address; none
-of them is ever fetched. A writer keeps all these as they are when it writes a
-file back. JMRI keeps the version from before the last save of
-`roster.xml` and of each roster file beside it with `.bak` added, as for
+versions may also carry a document type line. The paths of the stylesheet and
+the document type point into the folder JMRI is installed in, and the schema is
+a jmri.org address; none of them is ever fetched. A writer keeps all these as
+they are when it writes a file back. JMRI keeps the version from before the last
+save of `roster.xml` and of each roster file beside it with `.bak` added, as for
 the Operations files, and a writer keeps the same convention.
 
 ## Locations and tracks: `operations/OperationsLocationRoster.xml`
@@ -100,7 +100,7 @@ adds it to that list too. The lists name their entries differently (`road`,
 A `car` has:
 
 - `roadName` (the reporting mark) and `roadNumber`: free text. The base
-  number alone is not unique (many models carry the same one), so some
+  number alone is not unique (many models carry the same base number), so some
   folders make each car unique by adding a box or label code, or a copy
   number, to the road number after a hyphen.
 - `id`: always the road name and road number joined with nothing between them
@@ -170,7 +170,7 @@ for cars, a location with no track included), `outOfService`, and
 
 `type`, `length`, `hp`, `weightTons`, and `bUnit` are values of the model
 as a whole: JMRI keeps one value of each per model name, applies the last
-one it reads for a model to every engine of that model, and writes that
+value it reads for a model to every engine of that model, and writes that
 value onto each of those engines on its next save. An empty value counts
 as one read and replaces the model's value; an attribute that is left out
 does not. An engine left out as a repeat of an earlier one still
@@ -193,12 +193,12 @@ does not list, and the other way round.
 ## The roster: `roster.xml` and the files it lists
 
 `roster.xml` (root `roster-config`) lists every locomotive under `roster`, one
-`locomotive` each, repeating the main fields of each locomotive's own file so
-that a program can list the roster without opening every file. The
-per-locomotive file in `roster/` (named by `fileName`) is the full record,
-with its root `locomotive-config`. Only the files `roster.xml` lists are
-roster entries: `roster/` may also hold pictures, a `consist/` folder, and
-leftover and backup files, none of which is an entry. A change to a field that
+`locomotive` each, repeating the main fields of each locomotive file so that
+a program can list the roster without opening every file. The per-locomotive
+file in `roster/` (named by `fileName`) is the full record, with its root
+`locomotive-config`. Only the files `roster.xml` lists are roster entries:
+`roster/` may also hold pictures, a `consist/` folder, and leftover and
+backup files, none of which is an entry. A change to a field that
 both files carry is written to both, or JMRI shows the old value and may write
 it back over the change. After `roster`, `roster.xml` has a `rosterGroup`
 element listing the roster's groups.
@@ -221,11 +221,11 @@ A `locomotive` has `id` (the roster name, unique in the roster),
   the roster at that entry (the entries and groups after it are not read,
   and a later save from that JMRI writes the shortened roster back); a reader takes such an entry as having no
   address, and a writer never writes one. A writer that changes the address
-  sets every copy in both the index and the locomotive's own file
+  sets every copy in both the index and the file for that locomotive
   (`number`, `protocol`, `dcclocoaddress`'s `number` and `longaddress`, and
   `dccAddress`); it clears an address by leaving `number`, `protocol`,
-  `dcclocoaddress`'s `number`, and `dccAddress` empty, as JMRI does (JMRI's
-  own schema does not allow that empty number, so a schema check flags
+  `dcclocoaddress`'s `number`, and `dccAddress` empty, as JMRI does (the schema
+  JMRI publishes does not allow that empty number, so a schema check flags
   files JMRI itself writes).
   - Among the protocols are `dcc_short`, `dcc_long`, `dcc`, `selectrix`,
     `motorola`, `mfx`, `m4`, `openlcb`, `tmcc1`, `tmcc2`, and `lgb`, and newer
@@ -244,7 +244,7 @@ A `locomotive` has `id` (the roster name, unique in the roster),
 - `functionlabels`: one `functionlabel` per named function, with its number,
   whether it latches (`lockable`), and its text.
 - `attributepairs`: key and value pairs (`keyvaluepair`, with `key` and
-  `value`). Some are the person's own; JMRI also keeps its own here:
+  `value`). Some are pairs the person added. JMRI also keeps its own here:
   `OperatingDuration` (seconds the locomotive has been run),
   `LastOperated` (a date and time), and `RosterGroup:<group name>` with the
   value `yes` for each group the locomotive belongs to. Renaming or

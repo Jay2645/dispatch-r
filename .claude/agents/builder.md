@@ -41,7 +41,7 @@ plan.
 - **Happy path on the left:** bad conditions leave early, the success case
   is the last statement, nesting stays shallow (CODE_QUALITY.md, "Write for
   people").
-- **When you replace something, delete the old one** in the same change.
+- **When you replace something, delete the old version** in the same change.
 - **No unasked refactoring or features.** Note an idea for one in your
   report instead. Stop and ask before any choice of architecture the
   description did not make for you.

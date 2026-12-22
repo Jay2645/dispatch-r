@@ -156,9 +156,9 @@ on its own from the repository root:
   but only while no tracked file has an uncommitted change and every commit
   made before the backup is already on a remote. `sh scripts/clean-backups.sh`
   lists what it would remove. Copies of files git never tracks are not kept
-  past 14 days, so those rely on the computer's own backups. Adding to an old
-  backup folder keeps it alive, and a file left loose in the backups folder is
-  never removed.
+  past 14 days, so those rely on the backups the computer makes. Adding to
+  an old backup folder keeps it alive, and a file left loose in the backups
+  folder is never removed.
 - Secrets: `gitleaks git --redact --no-banner .` (install [gitleaks](https://github.com/gitleaks/gitleaks))
   looks for passwords, tokens, and keys, in the history too.
 - Dependencies and features: `cargo machete` ([cargo-machete](https://github.com/bnjbvr/cargo-machete))
@@ -174,7 +174,7 @@ on its own from the repository root:
 - Workflow files: `zizmor --offline .github/workflows` ([zizmor](https://docs.zizmor.sh/)) and
   `actionlint` ([actionlint](https://github.com/rhysd/actionlint)) check them for
   mistakes and security weaknesses. Every action is pinned by commit.
-- The screen check's own tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
+- The screen check's tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
   The commit hooks run the one that checks the README's table of checks, which
   needs no browser.
 - The check scripts' own tests, each on a throwaway repository: every

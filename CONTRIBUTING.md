@@ -24,11 +24,10 @@ see, and the decision records before changing how the pieces fit together.
 
 ## Who decides what
 
-The project's goals are the project's own. They are set by its **owner**:
-whoever maintains the repository your change is finally meant for. "The
-owner", with nothing after it, always means that person in this file and in
-the requirements. The owner of a railroad or a layout is always written out
-that way.
+The project has goals of its own. They are set by its **owner**: whoever
+maintains the repository your change is finally meant for. "The owner", with
+nothing after it, always means that person in this file and in the requirements.
+The owner of a railroad or a layout is always written out that way.
 
 If you are working in your own copy and mean to send your work back, you are
 free to try anything there. But a change sent back is measured against the
@@ -111,12 +110,12 @@ are CC BY-SA 4.0. We copy neither of them: descriptions of how JMRI behaves
 are written in our own words.
 
 JMRI's maintainers have said that its decoder definitions and signal system
-definitions may be converted into Dispatch-R's own formats and shipped under
+definitions may be converted into formats made for Dispatch-R and shipped under
 this project's license, with credit. Every file whose content comes from JMRI
-starts with a short comment, in that file's own comment form, saying that the
-original content comes from JMRI (jmri.org), and the documentation credits JMRI®
-next to the licensing information. JMRI's XML schemas may be used to check files
-we write in JMRI's formats.
+starts with a short comment, in the form that file uses for comments, saying
+that the original content comes from JMRI (jmri.org), and the documentation
+credits JMRI® next to the licensing information. JMRI's XML schemas may be
+used to check files we write in JMRI's formats.
 
 - Dispatch-R reads and writes JMRI's files, speaks its protocols, and
   matches its behavior where that helps users. File formats, protocols,
@@ -301,7 +300,7 @@ we write in JMRI's formats.
    and has not been told what to expect. How to do that, and what the reviewer
    looks for, is in [docs/process/review.md](docs/process/review.md). Documents
    are reviewed in the same way as code.
-   - Work done directly in the project's own repository is reviewed before it
+   - Work done directly in the project's repository is reviewed before it
      is committed.
    - A change sent in from outside is reviewed as a pull request by the
      owner, who reviews and merges every pull request.
