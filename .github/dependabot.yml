@@ -7,10 +7,10 @@
 # The Node packages include the checks' own tools (prettier, jscpd,
 # licensee, ESLint), pinned in tools/screen-check/lint/package.json.
 #
-# Dependabot cannot see the other pins, so they are bumped by hand: in
-# .github/workflows/ci.yml, the install-action `tool:` versions, aislop's npx
-# version, and the fetch-tool.sh URLs with their checksums (most of them in
-# the workflow's env).
+# Dependabot cannot see the other pins, so they are bumped by hand. In
+# .github/workflows/ci.yml, they are the install-action `tool:` versions,
+# aislop's npx version, and the fetch-tool.sh URLs with their checksums (most of
+# them in the workflow's env). In .vale.ini, they are the package URLs.
 version: 2
 updates:
   - package-ecosystem: github-actions

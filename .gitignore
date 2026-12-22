@@ -48,6 +48,9 @@ __pycache__/
 # the requirements carry what gets built.
 /docs/design/mockups/
 
-# What `vale sync` downloads: the grammars Vale reads code with, and its notes.
+# What `vale sync` downloads: the packages in .vale.ini, the grammars Vale reads
+# code with, and its notes. The rules written here are in .vale/DispatchR.
+/.vale/*
+!/.vale/DispatchR/
+!/.vale/config/
 .vale/config/grammars/
-.vale/.vale-config/

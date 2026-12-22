@@ -142,11 +142,10 @@ both run.
 
 The `axe` check runs [axe-core](https://github.com/dequelabs/axe-core) with the
 `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and `best-practice` tags. The tool does
-not contain it: `lint/package.json` pins the `axe-core` package (`npm ci --prefix
-tools/screen-check/lint`), and the tool injects its script into each page.
-axe-core is MPL-2.0. It is a development tool used unmodified and is not part
-of what Dispatch-R ships or links, and CONTRIBUTING.md accepts MPL-2.0 for
-unmodified use, so it fits the license rules. Each violation prints as
+not contain axe-core. `lint/package.json` pins the `axe-core` package (`npm ci --prefix
+tools/screen-check/lint`). The tool injects the package's script into each page.
+axe-core is under MPL-2.0, which CONTRIBUTING.md accepts for unmodified use. The
+tool uses axe-core unmodified, and Dispatch-R does not ship or link it. Each violation prints as
 `[axe:<rule-id>] <target> <help>`. In the contrast theme the `wcag2aaa` set is added, which brings axe's
 enhanced contrast rule (7:1; 4.5:1 for large text).
 

@@ -96,11 +96,12 @@ on its own from the repository root:
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Wording: [Vale](https://vale.sh/) refuses the sentence shapes in
-  `.vale/DispatchR`. It reads Rust comments and strings, Markdown, and the
-  comments of Python, shell, YAML, and TOML files. `.vale.ini` has the list of
-  shapes refused in each kind of file. The commit hooks install it;
-  `pre-commit run vale-sync` fetches the grammars it needs, then
-  `pre-commit run vale --all-files` runs it and the rules' own tests.
+  `.vale/DispatchR` and the published rules that `.vale.ini` turns on. It reads
+  Rust comments and strings, Markdown, and the comments of Python, shell, YAML,
+  and TOML files. `.vale.ini` has the list of shapes refused in each kind of
+  file. The commit hooks install it; `pre-commit run vale-sync` fetches the
+  grammars and published rules it needs, then `pre-commit run vale --all-files`
+  runs it and the rules' own tests.
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
   `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_QUALITY.md`, this file, or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.

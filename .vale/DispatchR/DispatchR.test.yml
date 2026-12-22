@@ -1,6 +1,6 @@
 # Cases for the rules beside this file. Vale reads each one in the format the
 # case names, with the project's settings in .vale.ini. Run them with
-# `vale test --coverage .vale`.
+# `vale test --coverage .vale/DispatchR`.
 - name: an aside in a doc comment
   format: rs
   input: |
@@ -522,6 +522,16 @@
     # goes for an automation.
     waits = true
   contains: DispatchR.PointsBack
+- name: a sentence that opens with no noun
+  format: md
+  input: |
+    A decoder keeps its own address. This is set on the programming track.
+  contains: GlobalEnglish.BarePronoun
+- name: a sentence that opens with "this" and its noun
+  format: md
+  input: |
+    A decoder keeps its own address. This address is set on the programming track.
+  want: ""
 - name: a shell string and a shape refused only in Rust
   format: sh
   input: |
@@ -712,7 +722,7 @@
 - name: a noun used for a purpose
   format: md
   input: |
-    This is the rule used to pick a platform.
+    CI reads the rule used to pick a platform.
   want: ""
 - name: a data record replaced by a program
   format: rs
