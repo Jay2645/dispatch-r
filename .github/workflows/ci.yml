@@ -89,8 +89,8 @@ jobs:
           fallback: none
       - run: cargo nextest run --workspace --locked
       - run: cargo test --doc --workspace --locked
-      # The core has to build for the browser as well as for the server.
-      - run: cargo build -p dispatchrr-core --target wasm32-unknown-unknown --locked
+      # These crates have to build for the browser as well as for the server.
+      - run: cargo build -p dispatchrr-core -p dispatchrr-equipment --target wasm32-unknown-unknown --locked
       # Doc comments must build, with no broken links between them.
       - run: cargo doc --workspace --no-deps --locked
         env:

@@ -28,6 +28,10 @@ name = "dispatchrr-core"
 version = "0.0.1"
 
 [[package]]
+name = "dispatchrr-equipment"
+version = "0.0.1"
+
+[[package]]
 name = "dispatchrr-server-shell"
 version = "0.0.1"
 dependencies = [
