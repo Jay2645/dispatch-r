@@ -1,0 +1,14 @@
+# "FIXME: read the roster."
+#
+# Unfinished work always has the same mark, `TODO`, so that one search finds it.
+# This rule replaces proselint.Annotations, which refuses `TODO` along with
+# "FIXME" and other marks.
+extends: existence
+message: "'%s' marks unfinished work; write 'TODO' and say what is missing."
+level: error
+tokens:
+  - 'FIX ?ME'
+  - 'FIX THIS'
+  - 'ERASE THIS'
+  - 'XXX'
+  - 'HACK'

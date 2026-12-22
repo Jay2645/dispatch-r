@@ -95,8 +95,8 @@ class ToolFailed(Exception):
 def kind_of(crate: str) -> str:
     """The crate's kind, from its name (record 0001's naming of module parts).
 
-    Not done yet: the server shell and the web shell. They are added here by
-    name when they are created, so that each is held to its kind's lines.
+    TODO: when the server shell and the web shell are created, add both to this
+    function. Each shell is then held to the limits for its kind.
     """
     if crate.endswith("-server"):
         return "server"
