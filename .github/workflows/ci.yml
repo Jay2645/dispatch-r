@@ -456,6 +456,27 @@ jobs:
       # RUSTFLAGS) still gets built and tested.
       - run: cargo mutants --workspace --cargo-arg=--locked --cap-lints=true
 
+  # This job reads the saved files of a railroad as large as Miniatur
+  # Wunderland, and fails if that takes too many processor instructions. The
+  # limits are in crates/model-railroad-records/benches/mega.rs.
+  speed:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: gungraun/setup-gungraun@c4b0ee72531e780f10f46002e9fbca5d2e31558b # v1.1.4
+        with:
+          valgrind-strategy: system
+      - name: Read a very large railroad within the limits
+        run: cargo bench -p model-railroad-records --bench mega --locked
+
   # On a pull request, only the changed code is mutated, so every change is
   # checked by tests that fail when it breaks.
   mutants-diff:

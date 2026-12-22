@@ -237,6 +237,14 @@ on its own from the repository root:
   server or in git notes, after a change is committed. None of them can stop an
   agent from committing an unreviewed tree on its own machine, which is the one
   thing the gate is for.
+- Speed: `cargo bench -p model-railroad-records --bench mega` fails when a reader
+  does much more work than before on a railroad as large as Miniatur Wunderland.
+  [Gungraun](https://github.com/gungraun/gungraun) counts processor instructions,
+  so a slow or busy computer gives the same result. You need
+  [Valgrind](https://valgrind.org/), which has no Windows version, and
+  `cargo install gungraun-runner --locked --version <the version in Cargo.lock>`. If a
+  change is worth the extra work, raise the limit in
+  `crates/model-railroad-records/benches/mega.rs` in the same change.
 - On a pull request: `git diff origin/main... > changes.diff` then
   `cargo mutants --in-diff changes.diff` mutates only the changed code.
 - Nightly only: `cargo mutants --workspace` (needs
