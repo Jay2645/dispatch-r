@@ -82,10 +82,10 @@ requirements are kept current: when the direction changes, they change with it.
    [LocoNet](https://www.digitrax.com/support/loconet/home/) first, behind one
    common interface, with a built-in simulated command station for trying
    things out.
-9. **Built from small pieces.** A tiny core, and everything else a module that
-   lists what it builds on: each feature, each hardware connection, each
-   integration. Any of them can be switched off or left out, and a module
-   switched off in settings leaves no trace on any screen except its own
+9. **Built from small pieces.** The core is tiny. Each feature, each hardware
+   connection, and each integration is a module, and each module lists the
+   modules it builds on. Any of them can be switched off or left out, and a
+   module switched off in settings leaves no trace on any screen except its own
    entry in the list of modules, where it can be switched back on. Switching
    off the Realistic module means no Realistic look. The protocol and
    file-format pieces are stand-alone [Rust](https://www.rust-lang.org/)
@@ -436,8 +436,8 @@ for you.
 ## AT Protocol, if you want it
 
 AT Protocol support is optional, switched on per kind of record, and never
-needed to use Dispatch-R. Where it is on, Dispatch-R does more than sign you
-in: it writes records to your own PDS.
+needed to use Dispatch-R. Where it is on, you can sign in with it, and
+Dispatch-R writes records to your own PDS.
 
 - **Each kind of record has an audience:** everyone, a group, or only you.
   Records for a group or for yourself need a server that supports AT

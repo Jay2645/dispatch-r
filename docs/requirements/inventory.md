@@ -34,8 +34,8 @@ this file" there covers this file too.
 - **INV-8.** A layout's own numbering scheme is used as it is. The first one
   supported:
   - The label code is the unique thing. A road number is not, because several
-    cars can carry the same one. The label code, with an item number where
-    needed, is different for each.
+    cars can carry the same one. The label code is different for each, with
+    an item number where needed.
   - In [JMRI](https://www.jmri.org/) the label code is stored after the road number. A car numbered
     12345 with label code 0042 has the JMRI road number `12345-0042`, and its
     label reads "0042" with the road and type.
@@ -112,9 +112,9 @@ this file" there covers this file too.
   locomotives as well as cars.
 - **INV-16.** "Show me all photos of this locomotive" should work. Dispatch-R
   does not manage photos itself. The requirement is for an integration that
-  works nicely with an outside photo library, such as
-  [Immich](https://immich.app/), which already does that job well (GOAL-4).
-  Where one is connected, an item's photos show with its record, and any of them
+  works nicely with an outside photo library that already does that job well
+  (GOAL-4). [Immich](https://immich.app/) is an example. Where one is
+  connected, an item's photos show with its record, and any of them
   opens to fill the screen, with a tap to see it at full size. However many
   photos an item has, its record stays short. It shows a chosen cover photo and
   the count. The full set opens as a gallery that loads photos as they come into
@@ -347,8 +347,8 @@ this file" there covers this file too.
   same label code (other than the members of one set, INV-8), two items with
   the same road and name (a named sleeper or locomotive), and two locomotives
   on one layout with the same decoder address of the same kind (short or
-  long), which would answer the same commands. Sharing an address on purpose,
-  to run locomotives together, is a normal setup: that notice is marked once
+  long), which would answer the same commands. Sharing an address on purpose
+  is a normal way to run locomotives together. That notice is marked once
   as "these run together" and stays quiet after. Taking any of those
   locomotives on a throttle still shows which others will answer and where
   each one is. A locomotive's decoder address and its road (cab) number are

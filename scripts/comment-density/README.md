@@ -1,9 +1,9 @@
 # Comment density
 
 `scripts/check-comment-density.py` fails a crate that has far more comments
-than comparable open-source crates of its kind (requirement PROJ-11). This
-folder holds what the lines are drawn from: the counts of the comparable
-crates (`counts.csv`) and the script that made them (`measure.py`).
+than comparable open-source crates of its kind (requirement PROJ-11). The
+lines are drawn from the counts of the comparable crates in `counts.csv`,
+and `measure.py` is the script that made the counts.
 
 ## What is counted
 
@@ -61,12 +61,12 @@ or more code lines fails above these lines:
 | Server | 0.8 | 0.14 | 0.02 to 0.06 |
 | Screens | 0.8 | 0.09 | 0.01 to 0.04 |
 
-Each limit is the usual statistical outlier line (the 75th percentile plus one
-and a half times the width of the middle half), taken from comparable crates of
-1,000 or more code lines and rounded. Each crate is weighted by one over the
-number of crates its project has in the set, so that one project with 30 crates
-counts no more than a project with one. The total line is rounded to one decimal
-place and the other line to two. `--derive` prints the figures:
+Each limit is the usual statistical outlier line of the comparable crates that
+have 1,000 or more code lines: the 75th percentile plus one and a half times the
+width of the middle half. The limit is rounded. Each crate is weighted by one
+over the number of crates its project has in the set, so that one project with
+30 crates counts no more than a project with one. The total line is rounded to
+one decimal place and the other line to two. `--derive` prints the figures:
 
     python3 scripts/check-comment-density.py --derive
 

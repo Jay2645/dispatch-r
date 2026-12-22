@@ -10,8 +10,8 @@ this file" there covers this file too.
   for one), the jobs are merged.
 - **UI-2.** Where a screen stands for a real-world job, it has a realistic
   version, which presents a real railroad, and a user-friendly version, which
-  presents a model railroad, among the looks that are switched on:
-  with the Realistic module switched off, there is no Realistic look. Which
+  presents a model railroad, among the looks that are switched on. With the
+  Realistic module switched off, there is no Realistic look. Which
   one a person sees is their own setting, kept in their personal menu. Both
   versions always show the same information, offer the same functions, and allow
   the same changes. Beyond presentation, how a change is made may differ where
@@ -215,9 +215,9 @@ this file" there covers this file too.
   is the exception and offers every value. The quick bad order (INV-4)
   offers the roads and types already owned first, and typing whatever is
   known stays possible for equipment not yet recorded.
-- **UI-24.** Using Dispatch-R is fun. Every screen has playful touches,
-  such as the pull cords for the bell and whistle overhead in a steam
-  locomotive's cab, that make it feel tactile and enjoyable. The Friendly
+- **UI-24.** Using Dispatch-R is fun. Every screen has playful touches that
+  make it feel tactile and enjoyable, such as the pull cords for the bell
+  and whistle overhead in a steam locomotive's cab. The Friendly
   look is the plainer, standardized version, for those who prefer it. No
   touch is taken out of the Realistic look unless something requires it.
 - **UI-25.** One throttle can hold several locomotives and switch between
@@ -328,11 +328,12 @@ this file" there covers this file too.
   mid-range phone, within a time the screen checks hold it to.
 - **UI-39.** Each person sets how the screens read, in their personal menu,
   starting from what their device asks for where it says, and the settings
-  they change follow them to every device they sign in on: text size, the font (a font
-  made for readers with dyslexia and a plain, legible one among the choices),
-  wider spacing between letters, words, lines, and paragraphs, contrast, motion,
-  whether sounds play, and number help (UI-41). Every screen in every look still
-  works with the largest text and the widest spacing, and nothing is cut off or
+  they change follow them to every device where they sign in. The settings
+  are text size, the font (a font made for readers with dyslexia and a
+  plain, legible one among the choices), wider spacing between letters,
+  words, lines, and paragraphs, contrast, motion, whether sounds play, and
+  number help (UI-41). Every screen in every look still works with the
+  largest text and the widest spacing, and nothing is cut off or
   overlapping.
 - **UI-40.** The first time a person signs in to a new account, before
   anything else, they are offered a short walk-through of the settings

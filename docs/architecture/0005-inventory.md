@@ -172,8 +172,8 @@ proposal already filled in, costs the person a minute.
 - **Pairing what is already there.** An Operations engine and a roster entry
   already in the folder are linked by JMRI's own pairing first, then by base
   number (the road number without its code or copy number) against the
-  roster entry's road number and DCC address. Whatever is still unmatched,
-  on either side, is listed for the person to pair or to confirm as
+  roster entry's road number and DCC address. Whatever is still unmatched on
+  either side is listed for the person to pair or to confirm as
   separate. Until then, the read-only screen marks those entries as
   unpaired and does not count them as separate pieces of equipment.
 - Its Operations road and number are chosen so JMRI's own pairing finds its
@@ -232,8 +232,8 @@ proposal already filled in, costs the person a minute.
   pairing with any new location or track in the same load. Only when nothing new
   appeared does it go to the trash. The places and the record of the items that
   Dispatch-R keeps under the location or track go with it, so that restoring the
-  location or track puts them back. Emptying the trash, by the person, is what
-  ends it.
+  location or track puts them back. The location or track is gone for good
+  only when the person empties the trash.
 
 ## What the read-only screen shows
 

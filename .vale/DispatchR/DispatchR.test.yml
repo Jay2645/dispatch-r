@@ -68,6 +68,11 @@
     //! Where a JMRI profile keeps its Operations files and roster, worked out
     //! from its `profile.properties` files.
   contains: DispatchR.TackedOnParticiple
+- name: a phrase that starts with based on, after a comma
+  format: rs
+  input: |
+    //! The inventory model, based on real JMRI folders.
+  contains: DispatchR.TackedOnParticiple
 - name: as determined from
   format: rs
   input: |

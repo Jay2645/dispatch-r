@@ -7,7 +7,7 @@ from [0001](0001-architecture-outline.md) so that neither file grows too
 large to work with. The sections keep their numbers. The words used here,
 and the decisions they rest on, are in 0001.
 
-## 9. Ways in: entry points, sign-in, tokens, and adapters
+## 9. Entry points, sign-in, tokens, and adapters
 
 ### Entry points
 
@@ -64,11 +64,11 @@ and the decisions they rest on, are in 0001.
   network between them. The install guide has to say how to encrypt it.
 - A computer with no screen of its own, such as a container, has the
   own-screen entry point switched off.
-- **Some things are never offered over the internet,** whatever the sign-in: the
-  [Node-RED](https://nodered.org/) editor, editing a script, saying that a script may run, the setting
-  that lets every script run, the open throttle protocols, and installing a
-  plugin or changing one. A token cannot carry the permission for any of them
-  over the internet either.
+- **Some things are never offered over the internet,** whatever sign-in is
+  used. These are the [Node-RED](https://nodered.org/) editor, editing a
+  script, saying that a script may run, the setting that lets every script
+  run, the open throttle protocols, and installing a plugin or changing one. A
+  token cannot carry the permission for any of them over the internet either.
 
 ### Sessions
 
@@ -134,8 +134,8 @@ plugins. An adapter does two things only. It works out the requester as well
 as its protocol allows, and it turns what it receives into requests for the
 permission check. It has no abilities of its own.
 
-**An adapter can start with the program.** The WiThrottle server, for one,
-can be set to start by itself whenever Dispatch-R starts, the way
+**An adapter can start with the program.** For example, the WiThrottle
+server can be set to start by itself whenever Dispatch-R starts, the way
 [JMRI](https://www.jmri.org/)'s startup list does it. Throttle apps then
 find the server without anyone opening a screen.
 
@@ -248,8 +248,8 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   derailment has been dealt with. Until then no program is given a
   locomotive. That the stop is standing, and that it has been cleared, are both
   announced as events.
-- **A lease is a person's or a program's.** A person's is one held by a
-  throttle someone is working by hand: a throttle page in a browser, or a
+- **A lease is a person's or a program's.** A person's is one held by a throttle
+  someone is working by hand, which is either a throttle page in a browser or a
   throttle app on one of the open protocols. A program's is one held through a
   token, or by an automation, a script, or a flow. What comes in with no sender
   named, as over MQTT, is settled by the safety record.
@@ -406,8 +406,8 @@ layout's folder someone uses, works inside these:
   layout whose parts lie outside its folder (whether it can be checked out,
   and where its extras go) is for the storage record.
 - **A save that fails is never hidden.** The layout goes read-only, the
-  person is told, and the change is listed as not saved. Nobody, on any
-  screen, is told a layout change happened until it is on disk.
+  person is told, and the change is listed as not saved. No screen says that
+  a layout change happened until the change is on disk.
 - Dispatch-R's own facts go in the extras subfolder, as plain files.
 - **A folder stays in the version of JMRI's file formats it was found in.**
   Dispatch-R never upgrades one silently. The JMRI that was using the

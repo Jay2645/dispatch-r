@@ -79,12 +79,12 @@ in a swapped box into a different model.
 ### Why
 
 One layout often models more than one railroad: two railroads side by side,
-or a railroad and the line it interchanges with. Some things belong to the
-railroad a person is looking at: its name, its herald, its paperwork, and the
-region and era its Realistic screens follow. Others belong to the whole
-layout: the folder, the IDs, the scale, the people, and the collection and
-where it is kept. Label codes run across the whole layout, because the
-railroads it models share the same boxes and shelves (INV-10).
+or a railroad and the line it interchanges with. The name, the herald, the
+paperwork, and the region and era of the Realistic screens belong to the
+railroad a person is looking at. The folder, the IDs, the scale, the people,
+and the collection and where it is kept belong to the whole layout. Label
+codes run across the whole layout, because the railroads it models share the
+same boxes and shelves (INV-10).
 
 ### Rules
 

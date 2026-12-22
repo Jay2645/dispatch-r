@@ -49,10 +49,10 @@ Words used here:
   permission.
 - **Shell:** the part of the program that runs modules. One shell runs in the
   server and one in the browser. What a layout is, a shell leaves to the
-  modules. For layouts, the server shell has only three things to work with:
-  which files a JMRI folder has, how to have a train stopped (through the module
-  that defines hardware abilities), and who a sign-in is for (through the people
-  module).
+  modules. For layouts, the server shell has only the list of files in a
+  JMRI folder, a way to have a train stopped (through the module that
+  defines hardware abilities), and a way to find who a sign-in is for
+  (through the people module).
 - **The office:** the screens where Dispatch-R is set up.
 - **Extras:** Dispatch-R's own subfolder inside the layout's folder, holding
   what JMRI's files have no place for. JMRI ignores it.
@@ -502,10 +502,10 @@ other way it is the opposite.
   disk that ignores capitals. Any AT Protocol record type that carries a thing
   is declared to take this kind of key. A layout's own profile is keyed by the
   layout's ID, and every published record carries the layout's ID too. Before
-  it writes a record, Dispatch-R checks that the record already there, if any,
-  belongs to the same layout. If it does not, nothing is written and the person
-  is told. That check is what keeps two layouts published by one person from
-  writing over each other.
+  it writes a record, Dispatch-R checks whether a record is already there.
+  If one is there and does not belong to the same layout, nothing is written
+  and the person is told. That check is what keeps two layouts published by one
+  person from writing over each other.
 - **In Home Assistant, the hidden unique ID** that Home Assistant keeps for
   each entity is the layout's ID and the thing's ID together, joined by a
   hyphen, since one Home Assistant may be fed by more than one layout. The
@@ -557,9 +557,9 @@ other way it is the opposite.
   has nothing to tell the two apart by.
 - **The inventory record decides what becomes of an ID whose JMRI entry has
   simply gone,** and of its history and Home Assistant entity.
-- **Something new in JMRI simply gets an ID.** A car, a locomotive, a
-  location, a track, a train, or a route that appears in JMRI's files, with no
-  ID gone missing in the same load, is new, and is given an ID with no fuss.
+- **Something new in JMRI simply gets an ID.** A car, a locomotive, a location,
+  a track, a train, or a route can appear in JMRI's files. If no ID has gone
+  missing in the same load, it is new, and it is given an ID with no fuss.
   If the folder cannot be written at that moment, the new thing is shown by
   its JMRI identifier, is sent to no integration, and gets its ID when the
   folder can next be written.
@@ -1028,7 +1028,7 @@ depends on it.
 
 | Decision | Needed before |
 |---|---|
-| **The inventory record.** The detailed inventory model, drawn from real JMRI folders, including how to write each thing so that it makes the most sense to JMRI, and whether a locomotive known only from the roster is also entered in JMRI's Operations list | The read-only inventory screen |
+| **The inventory record.** A detailed inventory model that comes from studying real JMRI folders. The record says how to write each thing so that it makes the most sense to JMRI, and whether a locomotive known only from the roster is also entered in JMRI's Operations list | The read-only inventory screen |
 | **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out, check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings, and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
