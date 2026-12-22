@@ -2,7 +2,7 @@
 //! [JMRI](https://www.jmri.org/)'s Operations files. `RollingStockList` is the
 //! list of cars or locomotives read from one of those files.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use roxmltree::Node;
 
@@ -101,10 +101,17 @@ impl<T> RollingStockList<T> {
             keys.insert(joined_key(road_name, road_number))
         });
 
+        let lowest_clones = lowest_clones(clones);
+        let current = |item| {
+            lowest_clones
+                .get(&road_name_and_number(item))
+                .map_or(item, |(_, clone)| *clone)
+        };
+
         RollingStockList {
             entries: entries
                 .into_iter()
-                .map(|item| read_item(item, lowest_clone(item, &clones).unwrap_or(item)))
+                .map(|item| read_item(item, current(item)))
                 .collect(),
             duplicates: duplicates
                 .into_iter()
@@ -125,32 +132,34 @@ fn road_name_and_number<'a>(element: Node<'a, '_>) -> (&'a str, &'a str) {
     )
 }
 
-fn lowest_clone<'a, 'input>(
-    item: Node<'a, 'input>,
-    clones: &[Node<'a, 'input>],
-) -> Option<Node<'a, 'input>> {
-    let own_clones = clones
-        .iter()
-        .filter_map(|clone| Some((clone_number(*clone, item)?, *clone)));
-    let (_, lowest) = own_clones.min_by_key(|(number, _)| *number)?;
-    Some(lowest)
-}
+/// Finds the clone with the lowest number for each car or locomotive that has
+/// clones. The key is the road name and road number of the original.
+fn lowest_clones<'a, 'input>(
+    clones: Vec<Node<'a, 'input>>,
+) -> HashMap<(&'a str, &'a str), (u32, Node<'a, 'input>)> {
+    let mut lowest_clones = HashMap::new();
 
-/// If `clone` was made from `item`, returns the number JMRI gave the clone,
-/// such as 2 for `200-(Clone)0002`. Otherwise, returns `None`.
-fn clone_number(clone: Node<'_, '_>, item: Node<'_, '_>) -> Option<u32> {
-    let (clone_road_name, clone_road_number) = road_name_and_number(clone);
-    let (road_name, road_number) = road_name_and_number(item);
+    for clone in clones {
+        let Some((original, number)) = original_and_clone_number(clone) else {
+            continue;
+        };
 
-    if clone_road_name != road_name {
-        return None;
+        let lowest = lowest_clones.entry(original).or_insert((number, clone));
+
+        if number < lowest.0 {
+            *lowest = (number, clone);
+        }
     }
 
-    clone_road_number
-        .strip_prefix(road_number)?
-        .strip_prefix("-(Clone)")?
-        .parse()
-        .ok()
+    lowest_clones
+}
+
+/// Splits a clone's road number, such as `200-(Clone)0002`. Returns the road
+/// name and road number of the original, and the number JMRI gave the clone.
+fn original_and_clone_number<'a>(clone: Node<'a, '_>) -> Option<((&'a str, &'a str), u32)> {
+    let (road_name, road_number) = road_name_and_number(clone);
+    let (original_number, clone_number) = road_number.rsplit_once("-(Clone)")?;
+    Some(((road_name, original_number), clone_number.parse().ok()?))
 }
 
 fn id(element: Node<'_, '_>, attribute: &str) -> Option<String> {

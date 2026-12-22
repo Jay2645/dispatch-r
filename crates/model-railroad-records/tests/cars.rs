@@ -148,6 +148,19 @@ fn a_car_has_the_place_and_load_of_its_lowest_clone() {
 }
 
 #[test]
+fn the_first_of_two_clones_with_the_same_key_gives_the_place() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="2" locationId="9" />
+           <car roadName="XYZ" roadNumber="2-(Clone)0001" clone="true" locationId="7" />
+           <car roadName="XYZ" roadNumber="2-(Clone)0001" clone="true" locationId="8" />"#,
+    )
+    .unwrap();
+    assert_eq!(keys(&list.entries), ["XYZ2"]);
+    assert_eq!(list.duplicates, []);
+    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("7"));
+}
+
+#[test]
 fn a_clone_may_come_before_its_original() {
     let list = read(
         r#"<car roadName="XYZ" roadNumber="2-(Clone)0001" clone="true" locationId="7" />
@@ -207,6 +220,45 @@ fn a_car_numbered_like_a_clone_is_a_car_unless_marked_as_a_clone() {
     .unwrap();
     assert_eq!(keys(&list.entries), ["XYZ7", "XYZ7-(Clone)0001"]);
     assert_eq!(list.entries[0].common.location_id.as_deref(), Some("9"));
+}
+
+#[test]
+fn a_car_numbered_like_a_clone_can_have_a_clone() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="7" locationId="8" />
+           <car roadName="XYZ" roadNumber="7-(Clone)0001" locationId="9" />
+           <car roadName="XYZ" roadNumber="7-(Clone)0001-(Clone)0002" clone="true"
+                locationId="7" />"#,
+    )
+    .unwrap();
+    assert_eq!(keys(&list.entries), ["XYZ7", "XYZ7-(Clone)0001"]);
+    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("8"));
+    assert_eq!(list.entries[1].common.location_id.as_deref(), Some("7"));
+}
+
+#[test]
+fn a_clone_does_not_move_a_car_with_the_same_key_but_another_road_name() {
+    let list = read(
+        r#"<car roadName="AB" roadNumber="12" locationId="9" />
+           <car roadName="A" roadNumber="B12-(Clone)0001" clone="true" locationId="7" />"#,
+    )
+    .unwrap();
+    assert_eq!(keys(&list.entries), ["AB12"]);
+    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("9"));
+}
+
+#[test]
+fn a_clone_without_a_whole_number_is_left_out() {
+    for road_number in ["2-(Clone)", "2-(Clone)two", "2"] {
+        let list = read(&format!(
+            r#"<car roadName="XYZ" roadNumber="2" locationId="9" />
+               <car roadName="XYZ" roadNumber="{road_number}" clone="true" locationId="7" />"#
+        ))
+        .unwrap();
+        assert_eq!(keys(&list.entries), ["XYZ2"], "{road_number}");
+        assert_eq!(list.duplicates, [], "{road_number}");
+        assert_eq!(list.entries[0].common.location_id.as_deref(), Some("9"));
+    }
 }
 
 #[test]
