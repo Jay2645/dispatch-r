@@ -175,12 +175,11 @@ last one it reads for a model to every engine of that model, and writes that
 value onto each of those engines on its next save. An empty value counts as one
 read and replaces the model's value; an attribute that is left out does not. An
 engine left out as a repeat of an earlier one still gives its values to the
-model. JMRI also fills in its own values
-for model names it knows when they are missing. An engine with an empty
-`model` keeps its `type` and `length`, but JMRI drops its `hp`,
-`weightTons`, and `bUnit` and writes them back empty. A writer changes these for
-the whole model, or changes the engine's `model`, and a reader takes them as the
-model's.
+model. JMRI also fills in its own values for some model names when they are
+missing. An engine with an empty `model` keeps its `type` and `length`, but JMRI
+drops its `hp`, `weightTons`, and `bUnit` and writes them back empty. A writer
+changes these for the whole model, or changes the engine's `model`, and a reader
+takes them as the model's.
 
 This list is separate from the roster. A locomotive may be in either or
 both, and the files hold no link between an Operations engine and a roster
@@ -219,7 +218,7 @@ A `locomotive` has `id` (the roster name, unique in the roster),
   no `number` child. The `locomotive` element's `dccAddress` attribute is
   read only when there is no `locoaddress`. A `number` that is not a whole
   number, an empty one included, gives no address. A whole `number` whose
-  `protocol` is missing, empty, or not one JMRI knows makes JMRI stop reading
+  `protocol` is missing, empty, or not one JMRI supports makes JMRI stop reading
   the roster at that entry (the entries and groups after it are not read,
   and a later save from that JMRI writes the shortened roster back); a reader takes such an entry as having no
   address, and a writer never writes one. A writer that changes the address

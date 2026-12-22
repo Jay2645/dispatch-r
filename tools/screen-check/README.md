@@ -170,7 +170,7 @@ that refuse paste, and deprecated features. Each failure prints as `lighthouse:<
 page and runs in quick runs too. Lighthouse 13 has no passive-listener, font-size, or tap-target audit any more, so
 `min-text` and `touch-target` stay ours, and scroll-blocking listeners are not reported by anything; its
 accessibility audits are axe, which runs already. Its views are addresses of one document, so the start view stands
-for all; it sees the page's default look.
+for all; it checks the page's default look.
 
 ### Siteimprove Alfa
 
@@ -184,7 +184,7 @@ part lies under pinned chrome (a fixed or sticky bar) is dropped, as axe's `targ
 a bar, not a small target. If Alfa fails on a view, that view gets a `tool-error` with Alfa's message and the other views are
 still checked. Our own `focus`, `touch-target`, and `text-spacing` stay, because Alfa covers none of them fully: R65 takes any
 change of text color as a focus indicator and cannot see a focus style set by script, where `focus` looks at what a
-Tab press really draws; R111 exempts controls inside a line of text and sees only views as loaded, where
+Tab press really draws; R111 exempts controls inside a line of text and checks only views as loaded, where
 `touch-target` asks 44px of every control in every opened state; R91 to R93 judge only style attributes, where
 `text-spacing` applies the spacing and looks for what breaks.
 

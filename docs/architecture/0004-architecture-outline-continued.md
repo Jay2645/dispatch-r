@@ -131,7 +131,7 @@ Every other way in is an adapter: the [WiThrottle](https://withrottle.com/) serv
 [MQTT](https://mqtt.org/), the Home
 Assistant integration, Node-RED nodes, the assistant interface, scripts,
 plugins. An adapter does two things only. It works out the requester as well
-as its protocol allows, and it turns what it hears into requests for the
+as its protocol allows, and it turns what it receives into requests for the
 permission check. It has no abilities of its own.
 
 **An adapter can start with the program.** The WiThrottle server, for one, can
@@ -201,7 +201,7 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 - The built-in simulated command station is a connection like any other, so
   everything can be built and tested with no layout.
 - A connection is a stand-alone protocol crate plus a thin transport (network,
-  serial, MQTT). What it sees on the layout comes back as observations, so a
+  serial, MQTT). What it reads from the layout comes back as observations, so a
   train run from a handheld throttle shows up on every screen.
 - Home Assistant is also a connection: its lights, plugs, sensors, cameras, and
   speakers are accessories and sensors like any others.
@@ -229,10 +229,10 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   afterwards. Each connection sends it at once and throws away every movement
   command it had queued. A movement command that passed the permission check
   before the stop is never sent after it.
-- **The stop is announced as an event,** like anything else that happens, so
-  every screen, automation, and integration knows.
+- **The stop is announced as an event,** like anything else that happens, so it
+  reaches every screen, automation, and integration.
 - **It ends every lease held by a program.** The server shell ends them at the
-  moment the stop goes out, not when the layout's task hears of it. An
+  moment the stop goes out, not when the event reaches the layout's task. An
   automation, a flow, a script, or an assistant that was driving a train cannot
   carry on from where it was: a speed change sent on the old lease is refused.
   It has to ask for the locomotive again, and it is given one only once the
@@ -326,11 +326,11 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   that it had been (0001, section 4). Its own trains are those last commanded
   through it, by whatever way in. If it is driving nothing, it stops nothing,
   and a shutdown or a crash leaves the layout as it was.
-- **Dispatch-R does not update or restart itself while a train is moving:**
-  any train it knows to be moving, whether one of its own or one it can see
-  being run from a handheld throttle. When something outside it tells it to
-  stop while it is driving trains (the operating system, a container, a
-  person), it makes that emergency stop first.
+- **Dispatch-R does not update or restart itself while a train is moving,**
+  whether it moves that train itself or detects the train being run from a
+  handheld throttle. When something outside it orders it to stop while it is
+  driving trains (the operating system, a container, a person), it makes that
+  emergency stop first.
 - **Every switch and signal Dispatch-R controls is interlocked as HW-18 sets
   out,** for every change that reaches one, whatever asked for it. A module's or
   plugin's own actions are interlocked too. The interlocking is checked in the
@@ -409,9 +409,9 @@ layout's folder someone uses, works inside these:
   Dispatch-R never upgrades one silently, so the JMRI that was using the
   folder can still open it.
 - **Unknown content survives.** JMRI's files are edited as a whole document in
-  which the parts Dispatch-R understands are changed and everything else is
-  carried through. They are never read into a fixed set of fields and written
-  back out, which would silently drop what a newer JMRI added.
+  which the parts Dispatch-R uses are changed and everything else is carried
+  through. They are never read into a fixed set of fields and written back out,
+  which would silently drop what a newer JMRI added.
 - Each file is saved whole. Nothing in the folder needs a lock, a change
   notification, file permissions, or links between files, because a network
   share may provide none of them. Changes made by other programs are found by
@@ -422,17 +422,17 @@ layout's folder someone uses, works inside these:
 - **While a layout is checked out, the home copy is read-only** to
   Dispatch-R, and a phone's queued changes wait until it is back.
 - **Checking a layout back in never replaces a home copy that changed
-  unnoticed.** JMRI knows nothing of a check-out, so the home copy may have
-  been edited while the layout was away. Check-in compares it with what was
-  checked out and asks before replacing anything.
-- **The storage service knows the folder by area** (operations, the roster, the
-  layout tables, the panels), and each area can be set read-only. The areas are
-  Dispatch-R's own division of a layout and do not follow from how JMRI lays out
-  its files. The storage record settles how each area falls onto those files, as
-  part of saving. It also settles what is done where JMRI keeps two areas in one
-  file. The extras are read-only only when the whole folder is. To share a
-  folder with a JMRI that is still running, Dispatch-R writes only the areas it
-  has been given.
+  unnoticed.** JMRI has no record of a check-out, so the home copy may have been
+  edited while the layout was away. Check-in compares it with what was checked
+  out and asks before replacing anything.
+- **The storage service divides the folder into areas** (operations, the roster,
+  the layout tables, the panels), and each area can be set read-only. The areas
+  are Dispatch-R's own division of a layout and do not follow from how JMRI lays
+  out its files. The storage record settles how each area falls onto those
+  files, as part of saving. It also settles what is done where JMRI keeps two
+  areas in one file. The extras are read-only only when the whole folder is. To
+  share a folder with a JMRI that is still running, Dispatch-R writes only the
+  areas it has been given.
 - The whole layout is small enough to hold in memory: tens of thousands of
   items at the largest (ARCH-8). No database is needed, and a database file,
   which needs locking, never appears in the folder.
@@ -487,13 +487,13 @@ layout's folder someone uses, works inside these:
   sent to a name or address that is not this server's own, or sent by another
   site's page. Which names and addresses count as this server's own is a
   setting that the person installing it fills in; nothing is taken from the
-  request. It ships with an install guide that tells whoever runs it not to
-  forward that port, and not to put a proxy or a tunnel in front of it on
-  that computer or any other. The exception ends when sign-in is built. Until
-  then, anyone on that network, guests included, can see where every item is
-  kept. Nothing outside may build on what it serves, because things are
-  addressed there by JMRI's identifiers until permanent IDs arrive. Its words
-  are already in translation files.
+  request. It ships with an install guide, which warns whoever runs it not to
+  forward that port, and not to put a proxy or a tunnel in front of it on that
+  computer or any other. The exception ends when sign-in is built. Until then,
+  anyone on that network, guests included, can see where every item is kept.
+  Nothing outside may build on what it serves, because things are addressed
+  there by JMRI's identifiers until permanent IDs arrive. Its words are already
+  in translation files.
 - **The first version that writes to a layout** builds the permission check, the
   event stream, the kinds of state for the layout and the install, and the entry
   points and sign-in for real.

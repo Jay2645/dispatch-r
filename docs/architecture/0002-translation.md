@@ -20,11 +20,11 @@ the first screen") left open.
 ## Why Fluent
 
 The outline asks for plurals and word order that differ between languages, and
-for whole sentences with marked gaps. The outline also wants a single formatting
-step for numbers and dates. Language and region must be separate settings, and
-the automatic checks need a make-believe language. Fluent, which Mozilla
-designed and translates [Firefox](https://www.firefox.com/) with, covers each of
-these.
+for whole sentences with marked gaps. The outline also calls for a single
+formatting step for numbers and dates. Language and region must be separate
+settings, and the automatic checks need a make-believe language. Fluent, which
+Mozilla designed and translates [Firefox](https://www.firefox.com/) with, covers
+each of these.
 
 - **A sentence is one message,** with named gaps (`{ $code }`) and the choices
   a language needs (plural forms, grammatical gender) written inside the
@@ -76,7 +76,7 @@ equivalent of Fluent's terms, which the region setting relies on.
 
 Each crate that shows words keeps its own messages. Railroad terms are kept
 in crates that both the server and the screens can depend on, never in a
-shell, because the shells know nothing about railroads:
+shell, because the shells have nothing in them about railroads:
 
 ```
 crates/dispatchrr-railroad-terms/
@@ -237,4 +237,4 @@ crates/dispatchrr-web-shell/
   the text it is given and does no file or network access itself; the crates
   embed their files and hand them over.
 - Each crate that shows words lists `fluent-bundle` through the core, never
-  directly, so the lookup stays the one place that knows about Fluent.
+  directly, so the lookup stays the one place that uses Fluent.

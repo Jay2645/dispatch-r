@@ -101,7 +101,7 @@ proposal already filled in, costs the person a minute.
 - **A move made in JMRI wins.** Where JMRI's location or track for an item
   differs from what Dispatch-R last read or wrote for it, the item is where
   JMRI says, and the change is shown to the person. Otherwise the place
-  Dispatch-R remembers stands, including a place with no JMRI track and the
+  Dispatch-R has on record stands, including a place with no JMRI track and the
   place of an item on a shop track.
 - **An item that is part of a planned move in JMRI** (on a train, with a
   destination, with a schedule, in a kernel, in a consist, or with a clone, as
@@ -168,7 +168,7 @@ proposal already filled in, costs the person a minute.
 - A locomotive in the roster and not in Operations is still a piece of
   equipment: it is shown, found, and listed like any other, with no place. The
   locomotive is entered in Operations when the person gives it a place or puts
-  it on a shop track, because that is when JMRI needs to know about it.
+  it on a shop track, because that is when JMRI needs a record of it.
 - **Pairing what is already there.** An Operations engine and a roster entry
   already in the folder are linked by JMRI's own pairing first, then by base
   number (the road number without its code or copy number) against the

@@ -51,8 +51,8 @@ What follows from the difference:
    [docs/architecture/](docs/architecture/README.md).
 2. If this machine has local working files (plans, notes handed over from
    earlier sessions, that person's private notes), find them through the local
-   notes file and read the ones it tells you to. They are never committed, and
-   nothing you commit may mention them.
+   notes file and read the ones it names. They are never committed, and nothing
+   you commit may mention them.
 3. If you were started as a reviewer, follow the brief you were given and
    ignore steps 1 and 2.
 

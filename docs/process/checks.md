@@ -71,8 +71,8 @@ on its own from the repository root:
 - Agent-only instructions: Vale refuses the usual wording of instructions for LLM
   agents in documents for people (`.vale/DispatchR/AgentOnly.yml`). `.vale.ini`
   lists the documents that may have them.
-- Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) wants `#[expect(lint, reason = "...")]`
-  rather than `#[allow]`; `sh scripts/check-suppressions.sh` wants a reason of
+- Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) accepts `#[expect(lint, reason = "...")]`
+  but not `#[allow]`; `sh scripts/check-suppressions.sh` fails without a reason of
   three or more words beside every `# noqa`, either after its codes or on
   the line just above; `sh scripts/check-comments.sh` also rejects emoji and
   decorative symbols in comments.
@@ -213,7 +213,7 @@ on its own from the repository root:
   `cargo mutants --in-diff changes.diff` mutates only the changed code.
 - Nightly only: `cargo mutants --workspace` (needs
   [cargo-mutants](https://mutants.rs)) changes the code to see whether a test
-  notices, [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov)'s `cargo llvm-cov --workspace --lcov --output-path lcov.info`
+  fails, [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov)'s `cargo llvm-cov --workspace --lcov --output-path lcov.info`
   followed by `cargo crap --workspace --lcov lcov.info --fail-above --threshold 30`
   ([cargo-crap](https://github.com/minikin/cargo-crap)) fails on complicated,
   poorly tested functions, and `cargo deny check advisories` looks for newly
