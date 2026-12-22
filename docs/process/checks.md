@@ -97,6 +97,11 @@ on its own from the repository root:
   `Cargo.lock`, including the ones a dependency pulls in, against the list in
   `deny.toml`. Whoever reviews a change looks at any change to `deny.toml`.
   `cargo deny` also checks known security advisories and where crates come from.
+- Copied work: the commit hooks refuse a file with the license header of a GPL
+  project, such as [JMRI](https://www.jmri.org/) or [DCC-EX](https://dcc-ex.com/),
+  or with the package line of a JMRI Java file. They also refuse a crate, module,
+  file, or folder named after JMRI or DecoderPro, apart from files in
+  `docs/reference/` and layout folders that end in `.jmri`.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Wording: [Vale](https://vale.sh/) refuses the sentence shapes in
