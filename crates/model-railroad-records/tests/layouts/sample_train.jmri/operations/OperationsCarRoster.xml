@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="/xml/XSLT/operations-cars.xsl" type="text/xsl"?>
+<!DOCTYPE operations-config SYSTEM "/xml/DTD/operations-cars.dtd">
+<operations-config>
+  <!--Written by JMRI version 5.18+R8d00df2a97 on Tue Dec 22 09:24:38 UTC 2026-->
+  <roads>
+    <road name="C&amp;E" />
+    <road name="PHW" />
+  </roads>
+  <types>
+    <type name="Boxcar" />
+    <type name="Caboose" />
+    <type name="Hopper" />
+  </types>
+  <colors>
+    <color name="Green" />
+    <color name="Red" />
+  </colors>
+  <lengths>
+    <length value="40" />
+    <length value="50" />
+  </lengths>
+  <owners>
+    <owner name="Sam" />
+  </owners>
+  <loads>
+    <defaults empty="E" load="L" />
+  </loads>
+  <newKernels>
+    <kernel name="Coal pair" />
+    <kernel name="Coal pair-(Clone)0001" />
+  </newKernels>
+  <options />
+  <cars>
+    <car id="C&amp;E101" roadName="C&amp;E" roadNumber="101" type="Hopper" length="40" color="Red" weight="3.5" weightTons="70" locationId="2" secLocationId="2s1" routeDestinationId="1r2" lastRouteId="1" moves="1" date="12/22/2026 09:24:37" selected="false" lastLocationId="1" lastTrackId="1s1" lastTrain="Mill job" lastTrainId="1" kernel="Coal pair" leadKernel="true" load="L" />
+    <car id="C&amp;E101-(Clone)0001" roadName="C&amp;E" roadNumber="101-(Clone)0001" type="Hopper" length="40" color="Red" weightTons="70" locationId="1" routeLocationId="1r1" secLocationId="1s1" destinationId="2" routeDestinationId="1r2" secDestinationId="2s1" clone="true" moves="0" date="" selected="false" train="Mill job" trainId="1" order="4-2" pickupTime="0:00:00" setoutTime="0:00:13" kernel="Coal pair-(Clone)0001" leadKernel="true" load="E" />
+    <car id="C&amp;E102" roadName="C&amp;E" roadNumber="102" type="Hopper" length="40" color="Red" weight="3.5" weightTons="70" locationId="2" secLocationId="2s1" lastRouteId="1" moves="1" date="12/22/2026 09:24:37" selected="false" lastLocationId="1" lastTrackId="1s1" lastTrain="Mill job" lastTrainId="1" kernel="Coal pair" load="L" />
+    <car id="C&amp;E102-(Clone)0001" roadName="C&amp;E" roadNumber="102-(Clone)0001" type="Hopper" length="40" color="Red" weightTons="70" locationId="1" routeLocationId="1r1" secLocationId="1s1" destinationId="2" routeDestinationId="1r2" secDestinationId="2s1" clone="true" moves="0" date="" selected="false" train="Mill job" trainId="1" order="5-2" pickupTime="0:00:00" setoutTime="0:00:13" kernel="Coal pair-(Clone)0001" load="E" />
+    <car id="PHW12345-7" roadName="PHW" roadNumber="12345-7" type="Boxcar" length="50" color="Red" weight="3.5" weightTons="70" built="6-78" locationId="4" secLocationId="4s1" moves="0" date="" selected="false" owner="Sam" outOfService="true" comment="Needs &lt;b&gt;new couplers&lt;/b&gt;&#xA;Keep below 20°" load="E" />
+    <car id="PHW200" roadName="PHW" roadNumber="200" type="Boxcar" length="40" color="Red" weight="3.5" weightTons="70" locationId="2" secLocationId="2s1" routeDestinationId="1r2" lastRouteId="1" moves="1" date="12/22/2026 09:24:37" selected="false" lastLocationId="1" lastTrackId="1s2" lastTrain="Mill job" lastTrainId="1" load="L" />
+    <car id="PHW200-(Clone)0002" roadName="PHW" roadNumber="200-(Clone)0002" type="Boxcar" length="40" color="Red" weightTons="70" locationId="1" routeLocationId="1r1" secLocationId="1s2" destinationId="2" routeDestinationId="1r2" secDestinationId="2s1" clone="true" moves="0" date="" selected="false" train="Mill job" trainId="1" order="3-2" pickupTime="0:00:00" setoutTime="0:00:13" load="E" />
+    <car id="PHW201" roadName="PHW" roadNumber="201" type="Boxcar" length="40" color="Red" weight="3.5" weightTons="70" moves="0" date="" selected="false" load="E" />
+    <car id="PHW202" roadName="PHW" roadNumber="202" type="Boxcar" length="40" color="Red" weight="3.5" weightTons="70" locationId="1" secLocationId="1s1" moves="0" date="" selected="false" locUnknown="true" load="E" />
+  </cars>
+</operations-config>
