@@ -83,6 +83,7 @@ class Run:
         self.entities = defaultdict(lambda: defaultdict(set))  # page -> entity -> names
         self.values = defaultdict(set)  # (page, theme, look, kind) -> styles
         self.job_navs = defaultdict(dict)  # (theme, look, size) -> {page: jobs}
+        self.titles = defaultdict(set)  # page title -> {(page, view)}
         self.components = defaultdict(list)  # (theme, look, size, kind) -> [(page, style, label)]
         self.axe_source = None
         self.ace_source = None
@@ -160,6 +161,7 @@ class Run:
             "values": dict(self.values),
             "components": dict(self.components),
             "job_navs": dict(self.job_navs),
+            "titles": dict(self.titles),
         }
 
     def merge_state(self, state):
@@ -175,6 +177,8 @@ class Run:
             self.components[key].extend(items)
         for key, by_page in state["job_navs"].items():
             self.job_navs[key].update(by_page)
+        for title, views in state["titles"].items():
+            self.titles[title] |= views
 
     def fresh(self, page, ctx, target, place):
         """Closes a page and opens the same view again, in its starting state."""

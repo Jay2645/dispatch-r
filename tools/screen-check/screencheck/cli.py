@@ -278,6 +278,7 @@ def check_in_browser(args, report, plan):
     run_speed_phase(run, {i: f for i, f in found.items() if f})
     compare.check_components(run)
     compare.check_job_navs(run)
+    compare.check_titles(run)
     if args.sheet:
         write_sheet(run)
     return 0
