@@ -1,4 +1,4 @@
-"""[html-validate] and [stylelint]: the page's own source, checked before any browser starts.
+"""[html-validate] and [stylelint]: the source of the page, checked before any browser starts.
 
 Both run from the packages pinned in lint/package.json (`npm ci --prefix tools/screen-check/lint`). A page
 given as a web address has no source file here, so it is skipped. Without the packages the run stops and
@@ -31,8 +31,10 @@ def sourcelint_installed():
 
 
 def run_linter(name, arguments, ok_exit_codes):
-    """Runs one linter from the pinned packages and returns its JSON report (it is written to a file:
-    html-validate cuts a long report short when it goes to a pipe), or raises with the linter's own message."""
+    """Runs one linter from the pinned packages and returns its JSON report, or raises with its error message.
+
+    The report goes through a file because html-validate cuts a long report short in a pipe.
+    """
     with tempfile.TemporaryDirectory() as folder:
         report = Path(folder) / "report.json"
         command = [str(BIN / name), *arguments(report)]

@@ -1,11 +1,11 @@
 """The reading settings: text size, font, and spacing a person picks, tried in every combination.
 
-Text that reads well at the standard settings can squeeze, clip, or overlap once the text is larger, the font is
-another one, or the spacing is wider (requirement UI-39). The settings are found from the page contract: controls
-marked `data-setting="<storage key>=<value>"` whose key is one of --reading-keys. At each width every view is
-checked once with nothing set, then again with each combination; only what is new under a combination is
-reported (a problem is the same one when only its numbers differ), and the same problem under several
-combinations is one line.
+Text that reads well at the standard settings can squeeze, clip, or overlap when a person picks larger text, a
+different font, or wider spacing (requirement UI-39). The settings are found from the page contract: controls
+marked `data-setting="<storage key>=<value>"` whose key is one of --reading-keys. At each width, every view is
+checked with nothing set and then with each combination. The report lists only the problems a combination
+caused. A problem that several combinations cause gets one line. Reports that differ only in their numbers
+count as the same problem.
 """
 
 import itertools
@@ -58,7 +58,7 @@ def largest_combination(settings, keys):
 
 
 def without_defaults(combinations, stored):
-    """The combinations except the one the page already starts in: `stored` is the value each key holds on a
+    """The combinations, without the one the page already starts in. `stored` is the value each key holds on a
     fresh load, or None when the page stores none."""
     return [c for c in combinations if any(stored.get(key) != value for key, value in c.items())]
 

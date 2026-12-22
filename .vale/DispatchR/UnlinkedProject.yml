@@ -16,7 +16,7 @@ script: |
     "Home Assistant", "Immich", "JMRI", "Jython", "Leptos", "Lighthouse",
     "LocoNet", "MQTT", "Node", "Node-RED", "Playwright", "Prettier",
     "Project Fluent", "Python", "Rust", "Tangled", "Vale", "WebKit",
-    "WiThrottle", "axe-core", "clippy", "gitleaks", "html-validate",
+    "WiThrottle", "ast-grep", "axe-core", "clippy", "gitleaks", "html-validate",
     "jscpd", "lychee", "markdownlint", "odiff", "reg-cli", "ruff", "rustup",
     "stylelint"
   ]

@@ -121,7 +121,7 @@ BAD = {
 
 # Entries the rules let through on purpose, each at the edge of a rule: they are not models to copy.
 NOT_FLAGGED_BY_DESIGN = [
-    "Use the brake to slow the train.",  # a command verb starts a one-sentence entry, not a closing order
+    "Use the brake to slow the train.",  # the command verb starts the only sentence
     "A rule for the yard. " + "word " * 24 + "end.",  # a sentence of exactly 25 words
     "The yard form. Write the car number on the top line now.",  # a closing order of nine words
     "Next train due at this station.",  # "next" naming the next train, not a step

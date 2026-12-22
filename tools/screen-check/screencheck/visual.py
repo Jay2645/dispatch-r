@@ -84,7 +84,7 @@ def compare_shot(run, place, png):
 
 
 def baseline_or_compare(run, page, place):
-    """Saves the screenshot as a baseline, and/or compares it with the saved one."""
+    """Saves the screenshot as a baseline, compares it with the saved one, or does both."""
     png = whole_view(page)
     if run.args.baseline:
         save_shot(run.args.baseline, place, png)

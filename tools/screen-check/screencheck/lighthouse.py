@@ -1,10 +1,11 @@
 """[lighthouse]: Google Lighthouse's mobile audits on each page, as a phone loads it.
 
-Lighthouse (pinned in lint/package.json) loads the served page once, on an emulated phone, in Playwright's
-own Chromium, and runs only the audits in AUDITS. Its views are #addresses of one document, so the start
-view stands for all of them. Lighthouse 13 no longer has the font-size, tap-targets, or passive event
-listener audits, so `min-text` and `touch-target` stay ours. Its accessibility audits are axe, which runs
-already.
+Each page is loaded once, on an emulated phone, and only the audits in AUDITS run. The browser is the Chromium
+that Playwright installs, and lint/package.json pins the version of Lighthouse. A page can hold several views,
+and Lighthouse tests the one that shows when the page opens. Lighthouse 13 has no `font-size` or `tap-targets`
+audit, so the screen check measures text and touch targets itself, in `min-text` and `touch-target`. AUDITS
+leaves out the accessibility audits in Lighthouse, because they come from axe, which the screen check runs
+directly.
 """
 
 import json
@@ -19,7 +20,7 @@ from .output import complain
 from .report import Place
 from .sourcelint import BIN
 
-# The audits that judge how the page holds up on a phone, by Lighthouse's own ids.
+# The audits that judge how the page holds up on a phone, by their IDs in Lighthouse.
 AUDITS = (
     "viewport-insight",  # a viewport meta that makes the page fit a phone, with no tap delay
     "forced-reflow-insight",  # script that reads layout right after changing it
@@ -46,7 +47,7 @@ def lighthouse_installed():
 
 
 def chromium_path():
-    """Playwright's own Chromium, the browser every other check uses."""
+    """Where Playwright installed Chromium, the browser every other check uses."""
     with sync_playwright() as playwright:
         return playwright.chromium.executable_path
 
@@ -77,7 +78,7 @@ def run_lighthouse(url, chromium):
 
 
 def item_label(item):
-    """What one item of an audit's details points at: an element, a script, or a picture."""
+    """The element, script, or picture that one item of an audit's details is about."""
     node = item.get("node") or {}
     return node.get("selector") or node.get("snippet") or item.get("url") or item.get("source", {}).get("url", "")
 

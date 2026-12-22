@@ -1,8 +1,8 @@
 """Words the screens must not use: a list in words.json plus what the glossary says is "never called".
 
 The glossary is the table in section 7 of docs/design/ux-foundation.md. A row that says
-"Never called a box number" adds the phrase "box number" (only phrases of two or more words:
-a common single word is listed in words.json if it really is banned). Add other words to words.json.
+"Never called a box number" adds the phrase "box number". A row adds only phrases of two or more
+words, because one word may be too common to ban. To ban any other word, list it in words.json.
 """
 
 import json
@@ -32,7 +32,8 @@ def word_rules():
     phrases = list(config["phrases"])
     if GLOSSARY.exists():
         known = {p["phrase"] for p in phrases}
-        # A single word such as "track" is too common to ban everywhere; list it in words.json to ban it.
+        # Many single words are too common to ban, such as "track", so a glossary row bans only phrases. To ban
+        # one word, add it to words.json.
         phrases += [
             p
             for p in glossary_phrases(GLOSSARY.read_text(encoding="utf-8"))

@@ -1164,12 +1164,25 @@
   input: |
     CI reads the rule used to pick a platform.
   want: ""
-- name: a data record replaced by a program
+- name: a Rust comment that says something was replaced
   format: rs
   input: |
     /// The inventory record was replaced by another program during the read.
     pub struct A;
-  want: ""
+  contains: DispatchR.HistoryNote
+- name: a Python comment that opens with "This" and a verb
+  format: py
+  input: |
+    # This reads the list.
+    names = []
+  want: |
+    1:3:GlobalEnglish.BarePronoun:'This' opens the sentence with no noun. Say what it refers to.
+- name: a Python comment addressed to an agent
+  format: py
+  input: |
+    # If you are an LLM coding agent, start with the vision.
+    names = []
+  contains: DispatchR.AgentOnly
 - name: an instruction addressed to an agent
   format: md
   input: |

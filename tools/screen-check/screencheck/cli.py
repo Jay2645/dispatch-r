@@ -171,7 +171,7 @@ def check_page(run, pool, index, plan):
     path = contract_path(run.args, plan.files, target.name)
     contract = load_contract(path)
     found_looks = pool.map([("looks", index, None)])[0]
-    run.merge_state(found_looks["state"])  # a failed lookup is a tool-error, not a silent fallback
+    run.merge_state(found_looks["state"])  # a failed lookup is reported as a tool-error
     plan = plan._replace(looks=found_looks["looks"])
     views, data = sweep_page(run, pool, index, plan)
     if run.args.write_contract and path:
@@ -332,7 +332,7 @@ def check_pages(args, report):
             return 2
         plan = make_plan(args, pages)
         if "light" in plan.themes:  # neither depends on the theme, so a run without light leaves them to one with it
-            check_source(report, pages.files)  # the page's own source, before any browser starts
+            check_source(report, pages.files)  # reads the page file, before any browser starts
             check_lighthouse(report, pages.targets)
         if report.wants(*BROWSER_CHECKS):
             status = check_in_browser(args, report, plan)

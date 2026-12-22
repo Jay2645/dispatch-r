@@ -64,8 +64,8 @@ ELLIPSIS = reading_page((100, 300)).replace(
     "alpha bravo</span>",
 )
 
-# Two openers side by side. The first one's panel covers the second one. Only the second one's panel holds
-# text that is squeezed at the largest size.
+# Openers A and B are side by side. The panel of A covers B. Only the panel of B holds text that is
+# squeezed at the largest size.
 TWO_OPENERS = reading_page((100, 300)).replace(
     "<p>alpha bravo charlie delta</p>",
     '<button data-control="a" data-opens="#pa" aria-expanded="false" '
@@ -76,7 +76,7 @@ TWO_OPENERS = reading_page((100, 300)).replace(
     '<div id="pb" hidden><p>alpha bravo charlie delta</p></div>',
 )
 
-# Two views that share a header, which is squeezed only at the largest size.
+# The header that both views share is squeezed only at the largest size.
 TWO_VIEWS = reading_page((100, 300)).replace(
     "<p>alpha bravo charlie delta</p>", '<a href="#v2">Next</a><p>alpha bravo charlie delta</p>'
 )
@@ -103,7 +103,7 @@ MANY_OPENERS = reading_page((100, 300)).replace(
     "".join(f'<button data-control="o{n}" data-opens="#x" aria-expanded="false">{n}</button>' for n in range(8)),
 )
 
-# Text that a flex item squeezed to nothing (overflow hidden, nowrap) cuts off completely.
+# A flex item squeezed to nothing (overflow hidden, nowrap) hides its text.
 SQUEEZED_FLEX = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title>
 <style>body {margin: 0; font: 18px sans-serif} .row {display: flex; width: 200px} .fixed {flex: none; width: 200px}
 .item {flex: 1 1 0; min-width: 0; overflow: hidden}</style></head>

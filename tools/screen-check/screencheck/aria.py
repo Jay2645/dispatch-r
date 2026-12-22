@@ -1,9 +1,10 @@
 """[aria-snapshot]: saves the accessibility tree of each view with --baseline and matches it with --compare.
 
-The tree (roles, names, states, and link targets, as a screen reader gets them) is Playwright's ARIA
-snapshot, and the match is Playwright's own `to_match_aria_snapshot`. A baseline file is the snapshot with
-`/children: deep-equal` on top, so an added element counts as a change as well as a missing one. It is plain
-YAML and may be edited by hand: a name that changes by itself (a clock) can be written as a /regex/.
+The tree (roles, names, states, and link targets, as a screen reader gets them) is Playwright's ARIA snapshot,
+and `to_match_aria_snapshot` in Playwright matches it. The first line of a baseline file is
+`/children: deep-equal`, which makes the match fail when an element is added, and also when one is missing.
+The rest is the snapshot. The file is plain YAML and may be edited by hand: a name that changes by itself (a
+clock) can be written as a /regex/.
 """
 
 import difflib
@@ -42,7 +43,7 @@ def compare_snapshot(run, page, place, saved):
 
 
 def baseline_or_compare_aria(run, page, place):
-    """Saves the view's accessibility tree as a baseline, and/or matches it against the saved one."""
+    """Saves the view's accessibility tree as a baseline, matches it against the saved one, or does both."""
     if not run.report.wants("aria-snapshot"):
         return
     name = shot_name(place, "aria.yml")

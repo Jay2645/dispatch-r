@@ -1,8 +1,8 @@
 """The one way the browser tests run check.py on a page.
 
 A run that crashed prints nothing on standard output, and a test that expects "no problems" would pass on
-it. So every run must exit 0 (clean) or 1 (problems found) and print nothing on standard error; anything
-else fails the test with the tool's own message.
+it. For a test to pass, the run must exit 0 (clean) or 1 (problems found) and print nothing on standard
+error. Otherwise the test fails with the message the tool printed.
 """
 
 import subprocess

@@ -113,7 +113,7 @@ def judge(run, page, place, check, candidates):
     judged = []
     for item, measured in zip(candidates, ratios, strict=True):
         ratio = measured if item.get("ratio") is None else item["ratio"]
-        if ratio is None:  # a limit of the tool, not a fault of the page
+        if ratio is None:  # the tool could not measure it, so the page may be fine
             run.report.add(place, "cut-short", f"{check}: no background could be seen under {item['label']}")
             continue
         judged.append((item, ratio))
@@ -149,7 +149,7 @@ def check_pixel_contrast(run, page, place, unjudged):
         (found["covered"], "under something drawn over them"),
     )
     for labels, where in unseen:
-        if labels:  # a limit of the tool, not a fault of the page, said once per place
+        if labels:  # texts that could not be measured are grouped by the reason, one line per group
             run.report.add(
                 place,
                 "cut-short",
