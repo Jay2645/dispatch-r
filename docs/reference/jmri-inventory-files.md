@@ -207,7 +207,15 @@ A `locomotive` has `id` (the roster name, unique in the roster),
 `fileName`, `roadName`, `roadNumber`, `mfg` (who made the model), `model`,
 `owner`, `comment`, `dccAddress`, `maxSpeed`, `imageFilePath` and
 `iconFilePath` (its pictures), and the decoder as read (`manufacturerID`,
-`productID`, `developerID`). Children:
+`productID`, `developerID`).
+
+In `roster.xml`, JMRI writes `<?p?>` for each line break in the `comment` of a
+`locomotive` or its `decoder`. Inside an XML attribute, that appears in the file
+as `&lt;?p?&gt;`. A program that reads `roster.xml` turns each one back into a
+line break, and one that writes the file does the opposite. The per-locomotive
+files have `&#xA;` for each line break.
+
+The children of a `locomotive`:
 
 - `decoder`: `model` and `family` from JMRI's decoder library, `comment`,
   `maxFnNum`.

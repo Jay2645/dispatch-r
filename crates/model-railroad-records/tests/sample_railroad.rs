@@ -3,8 +3,8 @@
 //! `make_railroad.py` in that folder. The expected values come from the script.
 
 use model_railroad_records::{
-    Car, Location, Locomotive, RollingStock, Track, TrackType, read_cars, read_locations,
-    read_locomotives,
+    Car, Location, Locomotive, RollingStock, RosterEntry, Track, TrackType, read_cars,
+    read_locations, read_locomotives, read_roster,
 };
 
 const LOCATIONS: &[u8] =
@@ -12,6 +12,7 @@ const LOCATIONS: &[u8] =
 const CARS: &[u8] = include_bytes!("layouts/sample.jmri/operations/OperationsCarRoster.xml");
 const LOCOMOTIVES: &[u8] =
     include_bytes!("layouts/sample.jmri/operations/OperationsEngineRoster.xml");
+const ROSTER: &[u8] = include_bytes!("layouts/sample.jmri/roster.xml");
 
 fn track(id: &str, name: &str, track_type: TrackType, length: u32) -> Track {
     Track {
@@ -201,4 +202,32 @@ fn every_locomotive_is_read_as_it_was_entered() {
         [no_model, sd45, lead, booster, same_model]
     );
     assert_eq!(locomotives.duplicates, []);
+}
+
+fn roster_entry(id: &str, file_name: &str, road: &str, number: &str) -> RosterEntry {
+    RosterEntry {
+        id: id.to_owned(),
+        file_name: file_name.to_owned(),
+        road_name: road.to_owned(),
+        road_number: number.to_owned(),
+        maker: String::new(),
+        model: String::new(),
+        owner: String::new(),
+        comment: String::new(),
+        decoder_family: String::new(),
+        decoder_model: String::new(),
+    }
+}
+
+#[test]
+fn every_roster_entry_is_read_as_it_was_entered() {
+    // JMRI sorted the entries by the name of the locomotive. It also made up
+    // the name of each locomotive's file.
+    let mut visitor = roster_entry("C&E 1701", "C_E_1701.xml", "C&E", "1701");
+    visitor.owner = "Sam".to_owned();
+    visitor.comment = "Runs <b>warm</b>\nRest after 20 minutes".to_owned();
+    let display = roster_entry("Display model", "Display_model.xml", "", "");
+    let lead = roster_entry("PHW 10", "PHW_10.xml", "PHW", "10");
+
+    assert_eq!(read_roster(ROSTER).unwrap(), [visitor, display, lead]);
 }

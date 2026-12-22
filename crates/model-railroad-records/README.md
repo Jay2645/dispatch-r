@@ -1,17 +1,19 @@
 # model-railroad-records
 
-Reads the locations, tracks, cars, and locomotives in the Operations files of a
-[JMRI](https://www.jmri.org/) profile. The `profile.properties` files say which
-folders hold the Operations files and the roster. Open the files yourself and
-pass in their contents.
+Reads the files of a [JMRI](https://www.jmri.org/) profile. Operations is the
+part of JMRI that plans trains, and its files list the locations, tracks, cars,
+and locomotives. The roster is JMRI's separate list of locomotives. The
+`profile.properties` files say which folders hold the Operations files and the
+roster. Open the files yourself and pass in their contents.
 
-Not done yet: reading the roster.
+The crate does not read the DCC address of a roster entry yet.
 
 The rules this crate follows are in
 ["The folder"](../../docs/reference/jmri-inventory-files.md#the-folder),
 ["Locations and tracks"](../../docs/reference/jmri-inventory-files.md#locations-and-tracks-operationsoperationslocationrosterxml),
 ["Cars"](../../docs/reference/jmri-inventory-files.md#cars-operationsoperationscarrosterxml),
-and ["Locomotives in Operations"](../../docs/reference/jmri-inventory-files.md#locomotives-in-operations-operationsoperationsenginerosterxml).
+["Locomotives in Operations"](../../docs/reference/jmri-inventory-files.md#locomotives-in-operations-operationsoperationsenginerosterxml),
+and ["The roster"](../../docs/reference/jmri-inventory-files.md#the-roster-rosterxml-and-the-files-it-lists).
 
 [java-properties](https://crates.io/crates/java-properties) reads the properties
 files, and [roxmltree](https://crates.io/crates/roxmltree) reads the XML files.
