@@ -95,14 +95,14 @@ class ToolFailed(Exception):
 
 
 def kind_of(crate: str) -> str:
-    """The crate's kind, from its name (record 0001's naming of module parts).
+    """Works out a crate's kind from its name.
 
-    TODO: when the server shell and the web shell are created, add both to this
-    function. Each shell is then held to the limits for its kind.
+    The server shell is treated like a `-server` crate, and the web shell like a
+    `-screens` crate.
     """
-    if crate.endswith("-server"):
+    if crate.endswith(("-server", "-server-shell")):
         return "server"
-    if crate.endswith("-screens"):
+    if crate.endswith(("-screens", "-web-shell")):
         return "screens"
     return "library"
 
