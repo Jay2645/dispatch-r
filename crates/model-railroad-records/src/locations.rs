@@ -3,7 +3,9 @@
 
 use roxmltree::Node;
 
-use crate::operations_file::{OperationsFileError, attribute_or_empty, children, read_list};
+use crate::operations_file::{
+    OperationsFileError, attribute_or_empty, children, length, read_list,
+};
 
 /// A JMRI location, such as a town on the layout or a room where cars are
 /// stored.
@@ -83,9 +85,7 @@ fn track(node: Node<'_, '_>) -> Track {
         id: attribute_or_empty(node, "id"),
         name: attribute_or_empty(node, "name"),
         track_type,
-        length: node
-            .attribute("length")
-            .and_then(|length| length.parse().ok()),
+        length: length(node),
     }
 }
 
