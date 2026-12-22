@@ -11,6 +11,8 @@ extend-ignore-re = ["\\[Pp\\]hases\\?"]
 axe = "axe"
 # NCE is a command-station maker.
 NCE = "NCE"
+# BCK is a railroad's initials in a list JMRI saved.
+BCK = "BCK"
 # sawp-modbus is a published crate, one of the comparable crates for comment density.
 sawp = "sawp"
 
