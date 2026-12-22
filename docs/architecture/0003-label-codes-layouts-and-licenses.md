@@ -6,8 +6,8 @@
 
 1. **A label code belongs to an item or a set, never to its box.** The code
    is kept in the item's or set's record. A label that carries a code shows
-   that one. Whether to use label codes at all, for the whole layout or
-   for some places, and what a label shows, is the person's choice. Using no
+   that one. People choose what their labels show. They can use label codes
+   everywhere on the layout, only in some places, or nowhere. Using no
    labels at all is a complete, supported way of working. Whether a model
    itself carries a label is its owner's choice. A storage container (a tote,
    a tub, a drawer, a carry case) may carry a container code, in a scheme of
@@ -45,7 +45,7 @@ in a swapped box into a different model.
   item or a set** (repeats that arrive from a spreadsheet or a JMRI folder are
   kept and pointed out, INV-44). The code is kept in that item's or set's
   record. People read and type the code, and search by it. The permanent ID
-  works behind the scenes, as 0001 says.
+  works behind the scenes (0001).
 - **A box may carry a label.** A code on a box's label is the code of the
   item or set it belongs to. A set and its box share the set's code, and an
   item in a set may carry an item number after it, as in `12345-0042-1`.
@@ -107,7 +107,7 @@ same boxes and shelves (INV-10).
 - **The layout has a scale, and an item may carry its own,** because many
   people own equipment in more than one scale. An item's scale, or the
   layout's where the item has none, turns scale feet into real inches or
-  centimeters and fills in usual lengths (INV-22). Gauges are as INV-42 says.
+  centimeters and fills in usual lengths (INV-22). See INV-42 for gauges.
 
 ## 3. The LocoNet license question
 

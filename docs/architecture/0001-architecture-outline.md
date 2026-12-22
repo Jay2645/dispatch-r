@@ -44,9 +44,9 @@ Words used here:
 - **The install's owner:** whoever is in charge of one install of Dispatch-R
   and the layout it runs. The first sign-in made there is theirs, and it
   holds every permission. The install's owner is a role in the program, not
-  ownership of the project. Whatever this record says the install's owner may do
-  or allow, they can pass on to someone else or to a program like any other
-  permission.
+  ownership of the project. The powers that this record gives the install's
+  owner are ordinary permissions. The install's owner can pass any of them on to
+  someone else or to a program.
 - **Shell:** the part of the program that runs modules. One shell runs in the
   server and one in the browser. The modules decide what a layout
   is. For layouts, the server shell has only the list of files in a
@@ -82,8 +82,9 @@ Words used here:
    page itself uses it. An assistant,
    [Home Assistant](https://www.home-assistant.io/), a flow, or a script can do
    whatever its permissions allow, with nothing added twice.
-7. **Each entry point is its own network listener.** Where a request came from
-   is decided by the entry point it used, never by what it says about itself.
+7. **Each entry point is its own network listener.** Dispatch-R looks only at
+   the entry point to decide where a request came from. Nothing written in the
+   request can change that.
 8. **Everything is a crate with a declared list of what it depends on.** A
    tiny core, modules that build on one another, and a program that is simply
    a list of modules. A plugin is a module delivered a different way.
@@ -138,10 +139,10 @@ These decisions follow the standing rules below:
 
 ## 1. Requests, observations, and the permission check
 
-- **A request** says what should change. It carries an ID of its own, chosen by
-  whoever sent it. The server decides who the requester is from the entry point
-  and the sign-in the request came in on, and attaches the requester itself; a
-  request never gets to say who it is from. The one exception is a device on an
+- **A request** names the change to make. It carries an ID of its own, chosen by
+  whoever sent it. The server looks at the entry point and the sign-in to work
+  out who the requester is, and adds that to the request. If the request itself
+  gives a name, the server ignores the name. The one exception is a device on an
   open throttle protocol, which has nothing to sign in with and so names itself
   (0004, section 9).
 - **The permission check** asks one question of one set of rules: may this
@@ -193,7 +194,7 @@ These decisions follow the standing rules below:
   station's port, start other scripts. Dispatch-R does not fence scripts in.
   People should find it easy to build on Dispatch-R, beyond what its authors
   thought of. Dispatch-R asks only that someone has said a script may run
-  (below), and the office says in plain words what reach a script has.
+  (below), and the office explains in plain words what a script can reach.
 - **An observation is never put to the permission check.** If a member starts
   a train from a handheld throttle, and Dispatch-R would not have allowed that
   person to, the train is moving all the same, and every screen must show it
@@ -210,15 +211,15 @@ locomotive. They must never be lost and are safe to send twice.
 
 - A layout change is **answered only when it is on disk.** The web page on a
   phone, once told "saved", can forget the request.
-- **Every layout change says what should be so, not "one more".** "This car
-  is on shelf 3", never "move it along one". A request that creates something
-  carries the new thing's ID, chosen by the sender. Carrying out the same
-  request twice leaves the layout exactly as carrying it out once.
+- **A request to change the layout describes how things should end up.**
+  "This car is on shelf 3", never "move it along one". A request that creates
+  something carries the new thing's ID, chosen by the sender. Carrying out the
+  same request twice leaves the layout exactly as carrying it out once.
 - **Safe to send twice is not the same as safe to send late.** A phone's queue
-  can wait for days, so a change to something that already exists also says what
-  the sender last saw ("it was on shelf 2"). If the thing has changed since,
-  whether by another person or by JMRI, the request is not carried out. The
-  person is shown the request and decides what to do. A late request never
+  can wait for days, so a change to something that already exists also carries
+  what the sender last saw ("it was on shelf 2"). If the thing has changed
+  since, whether by another person or by JMRI, the request is not carried out.
+  The person is shown the request and decides what to do. A late request never
   quietly puts back what someone else changed. Requests that only add something,
   such as logging a new bad order, have nothing to collide with and, if the
   sender is allowed to make them, go through whenever the area they belong to
@@ -539,8 +540,8 @@ other way it is the opposite.
   is a unique code that the user gives an item or a set. The code is kept in
   that item's or set's record. People read and type the code, and search by it.
   The permanent ID works behind the scenes and is never something a person has
-  to see. How label codes are given out, and what a label shows, is set out in
-  [0003](0003-label-codes-layouts-and-licenses.md). (How JMRI treats the
+  to see. Record [0003](0003-label-codes-layouts-and-licenses.md) has the rules
+  for giving out label codes and for the text on a label. (How JMRI treats the
   convention of putting a code after the road number: when it prints a road
   number, it drops everything after the first hyphen if the piece that follows
   is a whole number or begins with a left parenthesis. A road number with a
@@ -673,10 +674,11 @@ record that designs the track model works inside this constraint.
   road and number, then number alone, then the number against the DCC address,
   then the number against the roster entry's ID. On real
   folders that guess often fails or picks the wrong entry. Dispatch-R keeps
-  its own explicit link in the extras, writes anything new so that JMRI's
-  guess lands on the right pair, and where an existing entry would need its
-  road name or number changed for JMRI to pair it, it offers the change and
-  says what JMRI will do with it. It never makes that change by itself.
+  its own explicit link in the extras. Dispatch-R writes every new entry so that
+  JMRI guesses the right pair. An older entry may need a new road name or number
+  before JMRI can pair it. Dispatch-R offers that change and explains what JMRI
+  will do with the new name or number. Dispatch-R never makes that change by
+  itself.
 
 ## 6. Crates and modules
 
@@ -798,7 +800,7 @@ Rules for dependencies, fixed now:
   part.** When one module needs another to act, it sends a request, so the
   action is checked and recorded like any other.
 - **A server part builds against a small contract crate for the server side,**
-  which says what the server shell offers a module: the storage service, the
+  which lists what the server shell offers a module: the storage service, the
   request it is carrying out, the means to do slow work. A screens part builds
   against one for the web side. The shells fulfill those contracts. Neither
   contract crate is the core, which stays free of I/O. The module-contract
@@ -841,15 +843,16 @@ Rules for saving a module's data and for what the module may touch:
   off.
 - A switched-off module handles no requests and shows no screens. Its data
   stays in the folder untouched. Switching a module off also switches off the
-  modules that list it as a dependency, and the office says so first.
+  modules that list it as a dependency. Before that happens, the office shows a
+  warning.
 - **Switching a module off that is driving trains makes an emergency stop
   first.** Every lease held by an automation the module runs, or by one that
   goes off with it, is ended, and every train on the layout is stopped (0004,
   section 11) while the connections that reach them are still on. The office
-  says so before it happens. Switching a connection module off while
-  Dispatch-R is driving any train is disconnecting it (HW-14). Dispatch-R asks
-  first. The stop is sent through every connection, that one included, before
-  the connection goes.
+  shows a warning before the trains stop. Switching a connection module off
+  while Dispatch-R is driving any train is disconnecting it (HW-14). Dispatch-R
+  asks first. The stop is sent through every connection, that one included,
+  before the connection goes.
 
 ### The program is a list of modules
 
@@ -973,10 +976,10 @@ and that first real connection. Until then the rules above are the contract.
 - A Realistic screen can hold changes that are set up but not yet sent. They
   belong to the person who set them up, are kept on that person's device, never
   in the layout's folder, and are sent as ordinary requests, checked like any
-  other. A reload, sign-out, or switch of looks never sends or loses them, and a
-  stop that discards them says so.
-- **Staging never lets a train move after a stop or a failure says it should
-  not.** A staged change records what the person saw when it was set up, and
+  other. A reload, sign-out, or switch of looks never sends or loses them. When
+  a stop discards them, the person is told.
+- **A staged change never moves a train that a stop or a failure is holding.**
+  A staged change records what the person saw when it was set up, and
   sending it shows a conflict if that has changed or a stop it would undo has
   been made since (section 1). Layout changes staged together go all or none;
   if a group partly fails, the person is shown exactly which parts went
@@ -1040,7 +1043,7 @@ depends on it.
 | **The dispatching record.** Route reservation (within the safety record's interlocking rules, which govern route locks), signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
 | **The operations record.** Routes, trains, and building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
 | **The decoder record.** Reading and writing decoders, and the format of decoder definitions and their conversion from JMRI's | Any work on decoder programming |
-| **The plugin record.** How plugins load, and how much of the contract a sandbox offers | Any work on plugins |
+| **The plugin record.** Loading plugins, and the limits on a sandboxed plugin's use of the module contract | Any work on plugins |
 | **The scripting record.** The script engine, how a script is allowed to run, whether the setting that lets every script run counts as the approval that HW-18 asks for before a script may make a route on track with no detection, how what runs is kept to what was approved, and whether the scripting interface may use the same names and calls as JMRI's | Any work on scripting |
 | **The AT Protocol record.** Record types and audiences | Any record is published |
 | **The Home Assistant record.** Which kinds of thing appear there, each with a switch of its own; how an entity is identified, including a visiting thing whose home layout feeds the same Home Assistant; taking over entities that already exist | Any work on Home Assistant |
