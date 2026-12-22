@@ -20,14 +20,15 @@ this file" there covers this file too.
   real railroad (set things up, then send). A throttle's controls, the
   emergency stop, a signal set to stop, any request whose only effect is to
   stop a train or bring its speed to zero, and turning track power off act at
-  once in both. A stop discards the person's own staged changes that would
-  undo it, and any other staged change that would undo a stop made since it
-  was set up, whoever made the stop, is shown as a conflict when sent. A
-  signal sent with other changes set up together is never cleared until every
-  switch in its route is lined, as HW-18 counts it. Changes set up and sent
-  together are never partly carried out without the person being shown exactly
-  which parts went through, and switching looks never sends them. The details
-  are in [0001](../architecture/0001-architecture-outline.md) section 8.
+  once in both. When a person makes a stop, Dispatch-R discards any change
+  they have staged that would undo it. Any other staged change that
+  would undo a stop made since it was set up, whoever made the stop, is
+  shown as a conflict when sent. A signal sent with other changes set up
+  together is never cleared until every switch in its route is lined, as
+  HW-18 counts it. Changes set up and sent together are never partly carried
+  out without the person being shown exactly which parts went through, and
+  switching looks never sends them. The details are in
+  [0001](../architecture/0001-architecture-outline.md) section 8.
 - **UI-3.** The dispatcher is the model case. If trains are automated and you
   are the dispatcher, you see a screen that looks like a real dispatcher's and
   you do what a real dispatcher does.
@@ -43,8 +44,8 @@ this file" there covers this file too.
   keys in the Friendly one, where the emergency position is called "Stop this
   train": service and release work the decoder's brake function where it
   has one. Where the decoder has none, the throttle slows the locomotive
-  at the rate its momentum settings give, and the decoder's own settings
-  are never changed by braking. The brake acts on every locomotive the
+  at the rate its momentum settings give, and braking never changes the
+  settings in the decoder. The brake acts on every locomotive the
   throttle drives together as this train, a consist included. The
   emergency position stops them at once and sets this throttle's speed to
   zero, so moving the handle out of it starts nothing. The brake's
@@ -57,7 +58,7 @@ this file" there covers this file too.
   the locomotive's decoder has, by name, and lets the user add one the roster
   does not list yet. The throttle and the locomotive picker show the
   locomotive's picture: its cover photo where a photo library is connected
-  (INV-16), otherwise the roster's own image. Gauges for things no hardware
+  (INV-16), otherwise the image in the roster. Gauges for things no hardware
   reports (steam pressure, brake pressure, fuel, load) show a believable
   reading, which the throttle works out from the speed asked for, the estimated
   speed, the direction, which functions are on (a brake applied, the blower
@@ -69,9 +70,9 @@ this file" there covers this file too.
   supplies module is on (HW-12), the fuel, water, and tender gauges show its
   levels. Where real readings exist, a gauge shows them instead: what a decoder
   or detector reports back where the hardware can (speed measured on the track,
-  or a decoder's own reports through RailCom). Dispatch-R adds no momentum of
+  or RailCom reports from a decoder). Dispatch-R adds no momentum of
   its own. Where a decoder has momentum, the throttle estimates from the
-  decoder's own momentum settings how the locomotive is slowing or speeding up,
+  momentum settings in the decoder how the locomotive is slowing or speeding up,
   and shows that speed as an estimate. The locomotive's moving speed is kept as
   one signed number that is positive for forward and negative for reverse, so a
   change of direction while it is still moving shows it easing through zero
@@ -145,9 +146,9 @@ this file" there covers this file too.
   can belong to one railroad or be shared. A shared one follows a region and
   era chosen for it, the layout's first railroad's until someone changes it.
 - **UI-16.** Setting up the layout has a job of its own, the engineering
-  department: the track diagram, signals, switches, sensors, and the layout's
-  own automations (lights, crossings, accessories). Planning operations has
-  another, the superintendent's office: routes, trains, timetables, and
+  department: the track diagram, signals, switches, sensors, and the automations
+  that run on the layout (lights, crossings, accessories). Planning operations
+  has another, the superintendent's office: routes, trains, timetables, and
   schedules. An automated train is set up there, and runs on a schedule or is
   sent on demand (by the assistant or by [Home
   Assistant](https://www.home-assistant.io/), for example). The dispatcher runs
@@ -319,13 +320,13 @@ this file" there covers this file too.
   displays use that language, since they have no person or device language of
   their own.
 - **UI-38.** A list that has grown long, of locomotives, trains, places,
-  connections, modules, or anything else, starts from search, recent, and the
-  person's own, then filters and pages. The list never lays out every record at
-  once. A train sheet, a yard's tracks, and any other working list scoped to
-  one area hold every row and scroll, drawing only the rows on screen. A
-  screen showing a whole area, or the overview of every area, of a layout of
-  the largest size the project aims at (ARCH-8) still opens promptly on a
-  mid-range phone, within a time the screen checks hold it to.
+  connections, modules, or anything else, starts from search, recent items, and
+  items that belong to the person, then filters and pages. The list never lays
+  out every record at once. A train sheet, a yard's tracks, and any other
+  working list scoped to one area hold every row and scroll, drawing only the
+  rows on screen. A screen showing a whole area, or the overview of every area,
+  of a layout of the largest size the project aims at (ARCH-8) still opens
+  promptly on a mid-range phone, within a time the screen checks hold it to.
 - **UI-39.** Each person sets how the screens read, in their personal menu,
   starting from what their device asks for where it says, and the settings
   they change follow them to every device where they sign in. The settings
@@ -340,7 +341,7 @@ this file" there covers this file too.
   that change how the screens look and read, including their look, language,
   and units, with each change shown as it is made. It can be skipped at once
   and run again from the personal menu. A guest invited to drive is not held up
-  by it. Their phone's own settings apply, and the same choices are in their
+  by it. Their phone's settings apply, and the same choices are in their
   menu.
 - **UI-41.** Nobody needs to be good with numbers. The program does the
   arithmetic: no screen asks a person to add, subtract, convert units, or work
@@ -368,7 +369,7 @@ this file" there covers this file too.
   Dispatch-R works out the switches between, and HW-18 applies to every one.
   Where more than one way joins them, Dispatch-R lines the most direct one
   that is free. Another can be had by naming a track to go through.
-  A yard's own panel also offers one key for each yard track, which lines
+  The panel for a yard also offers one key for each yard track, which lines
   the ladder to that track. A route is lined whole or not at all: when it
   cannot be lined, nothing moves, and the person is told what is in the way.
 - **UI-44.** Whoever holds an area, or may work every area, can in one step

@@ -65,7 +65,7 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| [DCC-EX](https://dcc-ex.com/)'s own protocol as the second hardware connection, and the [IoTT](https://myiott.org/) Stick's extras | later |
+| The native protocol of [DCC-EX](https://dcc-ex.com/) as the second hardware connection, and the [IoTT](https://myiott.org/) Stick's extras | later |
 | Moving a layout that JMRI runs today over to Dispatch-R without losing what [Home Assistant](https://www.home-assistant.io/) has stored about it | later |
 
 ## Program a locomotive

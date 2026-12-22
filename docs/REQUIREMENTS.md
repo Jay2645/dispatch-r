@@ -166,8 +166,8 @@ The screens' requirements, UI-1 onward, are in
   (Section 17 records the answer.)
 - **ACC-3.** Dispatch-R may be reachable from the internet. Because of that,
   security is built early, not added late.
-- **ACC-4.** Dispatch-R works properly over HTTPS behind a user's own reverse
-  proxy.
+- **ACC-4.** Dispatch-R works properly over HTTPS behind a reverse proxy
+  that the user runs.
 - **ACC-5.** Using Dispatch-R never requires an account with an outside
   service. Optional extras a user brings, such as an
   [AT Protocol](https://atproto.com/) account or an AI assistant, are theirs
@@ -333,8 +333,8 @@ The inventory and shop requirements, INV-1 onward, are in
   included, while Dispatch-R is driving any train, every screen says so. The
   emergency stop is then made at once through every connection still reached,
   and through the lost one the moment it is back. The office lists every
-  computer on the layout, Dispatch-R's own included, with what each runs, its
-  state, and when it was last heard from.
+  computer on the layout, including the one that runs Dispatch-R, with what
+  each runs, its state, and when it was last heard from.
 - **HW-18.** Dispatch-R interlocks the switches and signals it controls the way
   real railways do: a switch does not move under a train, in a locked route, or
   inside a track warrant in force (other than for the crew holding it); a signal
@@ -346,19 +346,20 @@ The inventory and shop requirements, INV-1 onward, are in
   whether asked for (a tap on a diagram, a lever, a route from the train sheet,
   a radio grant, a local panel, an automation, or another program) or made by a
   module or plugin on its own; the safety record sets the rules out in full.
-  Model layouts get these allowances. On track with no detection, a
-  person's own tap or route made from the local network counts as their word
+  Model layouts get these allowances. On track with no detection, a tap or
+  route that a person makes from the local network counts as their word
   that the track is clear, and a route there ends when the dispatcher or the
   crew reports the train clear of it; one from farther away waits for someone on
-  the local network to confirm. A program's own route there counts as its word
-  that the track is clear, as its author set it to, since a simple loop needs no
-  detection: a flow or script once approved (AUTO-8), any other program once the
-  layout's setup lets it act there. All the other rules above still apply. A
-  switch without feedback counts as lined once the command station accepts the
-  command, and is shown as not proven. Someone with the permission can, from the
-  local network, release a lock held by a false occupancy reading for a limited
-  time. Paths that reach the track without going through Dispatch-R (HW-4) are
-  outside this, and a switch moved that way is shown as it is.
+  the local network to confirm. A route that a program makes there counts as
+  its word that the track is clear, as its author set it to, since a simple
+  loop needs no detection: a flow or script once approved (AUTO-8), any
+  other program once the layout's setup lets it act there. All the other
+  rules above still apply. A switch without feedback counts as lined once
+  the command station accepts the command, and is shown as not proven.
+  Someone with the permission can, from the local network, release a lock
+  held by a false occupancy reading for a limited time. Paths that reach the
+  track without going through Dispatch-R (HW-4) are outside this, and a
+  switch moved that way is shown as it is.
 - **HW-19.** A decoder can be programmed on the programming track, or on the
   main while its locomotive is on the layout. A write on the main reaches
   every decoder on that address, so Dispatch-R first names the other locomotives
@@ -378,13 +379,13 @@ The inventory and shop requirements, INV-1 onward, are in
   confirmed it.
 - **HW-20.** A locomotive placed on the programming track can be identified
   where the command station can read back: Dispatch-R reads its address and the
-  decoder's maker and version, then searches the layout's own locomotives and
-  those visiting it for that address. Dispatch-R opens the record with that
-  address, with a choice where several share it. Where none has it, or the
-  address is a decoder's factory default, the person either picks the locomotive
-  from the roster or starts a new record filled in with what was read, with the
-  decoder models that match to pick from. The roster offered there lists first
-  the locomotives that have no address or need programming.
+  decoder's maker and version, then searches for that address among the
+  locomotives that belong to the layout and those visiting it. Dispatch-R opens
+  the record with that address, with a choice where several share it. Where none
+  has it, or the address is a decoder's factory default, the person either picks
+  the locomotive from the roster or starts a new record filled in with what was
+  read, with the decoder models that match to pick from. The roster offered
+  there lists first the locomotives that have no address or need programming.
 - **HW-21.** Someone with the permission to manage connections can watch the
   messages passing on each connection, each described in plain words with its
   raw bytes beside it, narrow them to the kinds wanted, and save them to a
@@ -404,7 +405,7 @@ The inventory and shop requirements, INV-1 onward, are in
 - **CLUB-2.** A show cannot be counted on to have internet or venue Wi-Fi.
   Clubs run JMRI at shows today.
 - **CLUB-3.** It has to work for club members who skip signing in altogether
-  and rely on the club's own Digitrax system.
+  and rely on the Digitrax system the club already has.
 - **CLUB-4.** A club may meet over video calls and keep a calendar. Dispatch-R
   should tie in with club life somehow; how far to take it is open.
 - **CLUB-5.** When a file or a record has to pass from one person to another
@@ -537,8 +538,9 @@ The inventory and shop requirements, INV-1 onward, are in
 - **PROJ-5. Nothing personal is committed.** Anything committed is scrubbed of
   personal details, and no committed file refers to the owner by name. Anyone
   should be able to fork the project and work with it. Whoever runs a repository
-  may be identified only by the copyright line in the license, the repository's
-  own address, and the name and address the owner's commits are recorded under.
+  may be identified only by the copyright line in the license, the address
+  of the repository, and the name and address the owner's commits are
+  recorded under.
 - **PROJ-6. Everything is reviewed before it is committed.** Every design
   document and every change, code included, gets an adversarial review by
   someone unbiased, who did not do the work. Keeping personal details out is
@@ -557,8 +559,8 @@ The inventory and shop requirements, INV-1 onward, are in
     that did the work and runs the rounds) judges whether the findings
     still open need fixing, and gets more rounds or commits the change as
     it stands. The lead agent tells the person, who can object; their
-    input on the work starts three fresh rounds. A finding that would change one
-    of the person's own decisions waits for them. More rounds never hurt.
+    input on the work starts three fresh rounds. A finding that would change
+    a decision the person made waits for them. More rounds never hurt.
   - Work done by an AI agent reaches the main branch only through a pull
     request, which a person reviews and merges. Nothing is committed without
     a person in the loop: someone has followed the work and reacted to it,
@@ -624,7 +626,7 @@ change any of them, but nobody reopens one without asking.
   strictest form a key will ever have to take: the TID, which is the format AT
   Protocol gives to record keys it generates (ARCH-3). The label code a person
   writes on a label is never used as a key, because it is there for people.
-  JMRI's own identifiers stay JMRI's.
+  The identifiers that JMRI gives things stay JMRI's.
 - Home Assistant gets a real integration. Everything in it can be switched
   off, and to-do lists, calendar entries, and notifications start off.
 - Node-RED for visual flows, Python for scripts.
@@ -633,13 +635,13 @@ change any of them, but nobody reopens one without asking.
 
 ### JMRI
 
-- The project folder is always a JMRI-compatible folder. Dispatch-R's own
-  extras sit in a subfolder that JMRI ignores.
+- The project folder is always a JMRI-compatible folder. The extras that
+  only Dispatch-R keeps sit in a subfolder that JMRI ignores.
 - Dispatch-R keeps rolling backups of every file it writes.
 - A folder stays in the JMRI file-format version it was found in. Dispatch-R
   never upgrades it silently.
-- JMRI's decoder and signal definitions are converted into Dispatch-R's own
-  formats and shipped under the project's license. Each converted file
+- JMRI's decoder and signal definitions are converted into formats made for
+  Dispatch-R and shipped under the project's license. Each converted file
   starts with a short comment crediting JMRI (jmri.org), and the
   documentation credits JMRI® near the licensing information. JMRI's
   maintainers agreed to this on the public jmriusers list
@@ -685,11 +687,11 @@ change any of them, but nobody reopens one without asking.
   Home Assistant work that lets a layout already run through JMRI switch over
   without losing what it has there (its locomotives, track power, switches,
   sensors, and fast clock as Home Assistant entities, with the commands that go
-  with them). LocoNet is the first hardware connection, and DCC-EX's own
-  protocol the second. LocoNet is a shared bus: the command station and every
-  program on it see the same messages, so Dispatch-R can drive a train beside a
-  JMRI that is still in use. The first AT Protocol records can also come earlier
-  if the owner wants.
+  with them). LocoNet is the first hardware connection, and the DCC-EX
+  native protocol is the second. LocoNet is a shared bus: the command
+  station and every program on it see the same messages, so Dispatch-R can
+  drive a train beside a JMRI that is still in use. The first AT Protocol
+  records can also come earlier if the owner wants.
 
 ### Security
 
@@ -703,8 +705,8 @@ change any of them, but nobody reopens one without asking.
   anything" does not rest on the code being right.
 - The server may face the internet. Every web address asks for sign-in or an
   invite. The exceptions are a short fixed list (the sign-in and invite pages,
-  the web page's own files, which carry nothing about any layout, the page
-  where a one-time setup code creates the first sign-in, which is never
+  the files the web page is made of, which carry nothing about any layout, the
+  page where a one-time setup code creates the first sign-in, which is never
   offered over the internet, an unguessable calendar link that is served on
   the local network only unless the user opens it up, roster pictures for
   throttle apps on the local network, and the files AT Protocol sign-in needs)
@@ -752,8 +754,8 @@ change any of them, but nobody reopens one without asking.
   permissions open a screen that can move a train, or who holds a throttle
   however limited, can stop a train and can make the emergency stop.
 - Emergency stop is on every screen that can move a train through
-  Dispatch-R (HW-10), and a throttle app's own emergency-stop button is
-  carried out as the same stop of every train.
+  Dispatch-R (HW-10), and a press of the emergency-stop button in a throttle
+  app is carried out as the same stop of every train.
 - A person's controller whose connection goes away, such as a phone that drops
   off the network, has its trains stopped. Whether that stops only those
   trains or every train is a setting. It starts at only those trains, because
@@ -806,7 +808,7 @@ once plugins can be loaded, anyone may build one that fills one of these gaps.
 - A track diagram edited in Dispatch-R does not show those edits in JMRI's
   Layout Editor. The tables behind it (blocks, signals) are written back; the
   drawing is not, because that format is the hardest in JMRI to write.
-- Programs that talk to JMRI's own web and JSON interface need JMRI. Existing
+- Programs that talk to JMRI's web and JSON interface need JMRI. Existing
   throttle apps are not affected: they use the WiThrottle protocol, which
   Dispatch-R speaks.
 - Command stations other than DCC-EX and LocoNet come later, as people ask.
