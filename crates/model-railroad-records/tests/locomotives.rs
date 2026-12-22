@@ -30,6 +30,7 @@ fn a_locomotive_has_its_rolling_stock_values_model_values_and_consist() {
                 length="56" weightTons="125" hp="1500" bUnit="false" color="Blue"
                 built="1953" owner="Owner A" comment="Engine &lt;i&gt;A&lt;/i&gt;"
                 locationId="7" secLocationId="7s1" outOfService="true"
+                trainId="4" train="Local" destinationId="8" secDestinationId="8s1"
                 consist="Consist A" leadConsist="true" />"#,
     )
     .unwrap();
@@ -45,6 +46,10 @@ fn a_locomotive_has_its_rolling_stock_values_model_values_and_consist() {
             comment: "Engine <i>A</i>".to_owned(),
             location_id: Some("7".to_owned()),
             track_id: Some("7s1".to_owned()),
+            train_id: Some("4".to_owned()),
+            train_name: "Local".to_owned(),
+            destination_id: Some("8".to_owned()),
+            destination_track_id: Some("8s1".to_owned()),
             location_unknown: false,
             out_of_service: true,
         },

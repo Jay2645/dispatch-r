@@ -86,6 +86,10 @@ fn rolling_stock(
         comment: String::new(),
         location_id: place.map(|(location, _)| location.to_owned()),
         track_id: place.map(|(_, track)| track.to_owned()),
+        train_id: None,
+        train_name: String::new(),
+        destination_id: None,
+        destination_track_id: None,
         location_unknown: false,
         out_of_service: false,
     }
