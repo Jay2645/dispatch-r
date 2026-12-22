@@ -1,0 +1,27 @@
+# Unused code is deleted, never kept with its warning switched off
+# (CODE_QUALITY.md, "Shape").
+#
+# Similar tools: rustc's own `forbid` level refuses the same attributes, in
+# generated code too. The serde and thiserror derives generate some of them, so
+# a crate that used either would not build.
+id: hides-unused-code
+language: rust
+severity: error
+message: Fix what the warning reports instead of switching it off. Delete unused code.
+rule:
+  kind: identifier
+  regex: '^(dead_code|unreachable_(code|patterns)|unused(_\w+)?|warnings)$'
+  not:
+    follows:
+      regex: '^::$'
+  all:
+    - inside:
+        kind: token_tree
+        follows:
+          kind: identifier
+          regex: '^(allow|expect)$'
+    - inside:
+        any:
+          - kind: attribute_item
+          - kind: inner_attribute_item
+        stopBy: end
