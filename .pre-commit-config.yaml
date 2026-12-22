@@ -214,6 +214,21 @@ repos:
         pass_filenames: false
         files: ^scripts/(check-blank-lines\.py|tests/test-check-blank-lines\.py)$
 
+      - id: ast-grep
+        name: Rust tests check more than that a result exists
+        entry: ast-grep scan --config .ast-grep/sgconfig.yml
+        language: python
+        additional_dependencies: &ast-grep [ast-grep-cli==0.51.4]
+        types: [rust]
+
+      - id: ast-grep-tests
+        name: the ast-grep rules' tests
+        entry: ast-grep test --config .ast-grep/sgconfig.yml --skip-snapshot-tests
+        language: python
+        additional_dependencies: *ast-grep
+        pass_filenames: false
+        files: ^\.ast-grep/
+
       - id: check-suppressions
         name: every noqa has a reason
         entry: sh scripts/check-suppressions.sh

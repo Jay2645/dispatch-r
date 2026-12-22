@@ -1,0 +1,45 @@
+# An assertion that a result exists passes even when the result is wrong
+# (CODE_QUALITY.md, "Tests"). One beside a stronger assertion is fine.
+#
+# Similar tools: clippy's assertions_on_result_states reads only `Result`, and
+# refuses the assertion even beside a stronger one. Mutation testing finds such a
+# test only when it can change the code under test.
+id: test-proves-nothing
+language: rust
+severity: error
+message: This test only checks that a result exists. Check what the result holds.
+rule:
+  kind: function_item
+  follows:
+    kind: attribute_item
+    regex: '^#\[(\w+::)*(rs)?test\b'
+    stopBy:
+      not:
+        any:
+          - kind: attribute_item
+          - kind: line_comment
+  all:
+    - has:
+        matches: weak-assertion
+        stopBy: end
+    - not:
+        has:
+          matches: other-assertion
+          stopBy: end
+utils:
+  weak-assertion:
+    kind: macro_invocation
+    # A message may follow. `&&` or `||` adds a stronger condition.
+    regex: '^(debug_)?assert!\s*\(\s*([^!&|\s]([^&|]|&[^&]|\|[^|])*\.is_(ok|some)\(\)|!([^&|]|&[^&]|\|[^|])*\.is_empty\(\))\s*(,\s*("[^;]*)?)?\)$'
+  other-assertion:
+    any:
+      - kind: macro_invocation
+        has:
+          field: macro
+          regex: assert|panic
+        not:
+          matches: weak-assertion
+      - kind: call_expression
+        has:
+          field: function
+          regex: assert

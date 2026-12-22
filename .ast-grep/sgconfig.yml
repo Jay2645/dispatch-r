@@ -1,0 +1,6 @@
+# The project's own rules for ast-grep (https://ast-grep.github.io/), which
+# finds code by its structure. .pre-commit-config.yaml runs them, and their
+# tests.
+ruleDirs: [rules]
+testConfigs:
+  - testDir: tests

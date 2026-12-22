@@ -90,6 +90,9 @@ on its own from the repository root:
   indented lines, other than a list item's, are kept as written.
 - Spacing: `pre-commit run check-blank-lines --all-files` fails a multi-line
   `if`, `match`, or loop with no blank line before or after it.
+- Empty tests: [ast-grep](https://ast-grep.github.io/) refuses a Rust test whose
+  only assertions are `is_ok()`, `is_some()`, or `!is_empty()`.
+  `pre-commit run ast-grep --all-files` runs it on its own.
 - `unsafe` code: the workspace's lints forbid it, `sh scripts/check-crate-lints.sh`
   fails if a crate does not take those lints, and `.github/workflows/ci.yml`
   searches the code for the word. A crate that needs one of the two exceptions
@@ -168,6 +171,7 @@ on its own from the repository root:
   `python3 scripts/tests/test-check-comment-density.py`
   (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
   `pre-commit run blank-lines-tests --all-files`,
+  `pre-commit run ast-grep-tests --all-files`,
   `python3 scripts/tests/test-review-gate.py`,
   and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
   known caller of the review gate (`.claude/settings.json`,

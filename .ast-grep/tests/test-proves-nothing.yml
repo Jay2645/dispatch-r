@@ -1,0 +1,81 @@
+id: test-proves-nothing
+invalid:
+  - |
+    #[test]
+    fn reads_a_roster() { assert!(read("roster.xml").is_ok()); }
+  - |
+    #[test]
+    fn finds_a_car() { assert!(find("3150").is_some(), "no car {}", 3150); }
+  - |
+    #[test]
+    fn lists_the_cars() {
+        let cars = list();
+        assert!(cars.is_ok());
+        assert!(!cars.unwrap().is_empty());
+    }
+  - |
+    #[test]
+    fn compares_inside_the_call() { assert!(cars.iter().find(|car| car.number == 3150).is_some()); }
+  - |
+    #[test]
+    fn spans_lines() {
+        assert!(
+            read("roster.xml").is_ok(),
+        );
+    }
+  - |
+    mod tests {
+        #[tokio::test]
+        // The club's layout.
+        #[ignore = "slow"]
+        async fn connects() { assert!(connect(&station).await.is_ok()); }
+    }
+  - |
+    #[rstest]
+    fn reads_each_roster(name: &str) { assert!(read(name).is_ok()); }
+valid:
+  - |
+    #[test]
+    fn reads_the_number() {
+        assert!(find("3150").is_some());
+        assert_eq!(find("3150").unwrap().number, 3150);
+    }
+  - |
+    #[test]
+    fn refuses_address_zero() { assert!(short(0).is_err()); }
+  - |
+    #[test]
+    fn an_empty_folder_has_no_cars() { assert!(list().is_empty()); }
+  - |
+    #[test]
+    fn finds_the_right_car() { assert!(count() == 3 && find("3150").is_some()); }
+  - |
+    #[test]
+    fn passes_the_result_on() { assert!(matches(find("3150").is_some(), car)); }
+  - |
+    #[test]
+    fn reads_the_same_cars() {
+        assert!(read("a").is_ok());
+        assert_same_cars("a", "b");
+    }
+  - |
+    #[test]
+    fn finds_no_car() { assert!(!find("9999").is_some()); }
+  - |
+    #[test]
+    fn reads_the_kind() {
+        assert!(read("roster.xml").is_ok());
+        let Kind::Roster = kind() else { panic!("not a roster") };
+    }
+  - |
+    #[cfg(test)]
+    fn check_state() { assert!(state().is_ok()); }
+  - |
+    #[test]
+    fn never_panics() { read("not XML"); }
+  - |
+    fn is_ready() { assert!(state().is_ok()); }
+  - |
+    #[test]
+    fn first() { assert_eq!(1, 1); }
+    fn helper() { assert!(state().is_ok()); }
