@@ -1,0 +1,10 @@
+# "Kept for backward compatibility."
+extends: existence
+message: "'%s' describes code that keeps Dispatch-R working the way it used to. Delete code like that. Code for reading old JMRI files can stay, but its comment should name the file format."
+level: error
+ignorecase: true
+tokens:
+  - 'backwards?[ -]compatib(?:le|ility)'
+  # Lionel sells a control system named Legacy.
+  - '(?<!(?:Lionel|TMCC)(?: 2)? )legacy'
+  - '(?:old|older|earlier|previous) (?:versions?|releases?|builds?) of (?:Dispatch-R|the (?:program|server))'

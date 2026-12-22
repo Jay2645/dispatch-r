@@ -1196,6 +1196,45 @@
     /// The inventory record was replaced by another program during the read.
     pub struct A;
   contains: DispatchR.HistoryNote
+- name: a document about backward compatibility
+  format: md
+  input: |
+    The reader is backward compatible.
+  contains: DispatchR.OldBehavior
+- name: a Rust comment about a legacy format
+  format: rs
+  input: |
+    /// Reads the legacy roster.
+    pub struct A;
+  contains: DispatchR.OldBehavior
+- name: a Python comment about an older version of the program
+  format: py
+  input: |
+    # Older versions of Dispatch-R saved one file for each car.
+    names = []
+  contains: DispatchR.OldBehavior
+- name: a shell comment about backwards compatibility
+  format: sh
+  input: |
+    # The second name is for backwards compatibility.
+    name=$1
+  contains: DispatchR.OldBehavior
+- name: an older version of another program
+  format: md
+  input: |
+    Older versions of [JMRI](https://www.jmri.org/) saved the roster in one file.
+  want: ""
+- name: a control system named Legacy
+  format: md
+  input: |
+    The Lionel Legacy base answers on its serial port. A TMCC 2 Legacy engine has
+    a two-digit address.
+  want: ""
+- name: a rule that names the word it refuses
+  format: md
+  input: |
+    A name with `legacy` in it is refused.
+  want: ""
 - name: a Python comment that opens with "This" and a verb
   format: py
   input: |
