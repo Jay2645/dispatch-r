@@ -1,0 +1,48 @@
+# A script that deletes, moves, or overwrites files offers `--dry-run`
+# (CONTRIBUTING.md, "Real layouts and real data"). Ruff has no rule about the
+# options a script offers. Tests are left out, because they work in temporary
+# folders.
+id: python-script-has-no-dry-run
+language: python
+severity: error
+message: Give the script a `--dry-run` option that shows what this call would do.
+files: ['**/scripts/**']
+ignores: ['**/tests/**']
+rule:
+  kind: call
+  any:
+    - has:
+        field: function
+        kind: attribute
+        has:
+          field: attribute
+          regex: '^(write_text|write_bytes|unlink|rename|rmdir|rmtree|removedirs|copy2|copyfile|copytree)$'
+    - pattern: os.remove($$$)
+    - pattern: os.replace($$$)
+    - pattern: $PATH.replace($TARGET)
+      not:
+        has:
+          field: arguments
+          has:
+            kind: keyword_argument
+    - pattern: shutil.copy($$$)
+    - pattern: shutil.move($$$)
+    - all:
+        - has:
+            field: function
+            regex: '(^|\.)open$'
+        - has:
+            field: arguments
+            has:
+              any:
+                - kind: string
+                - kind: keyword_argument
+              regex: '^(mode=)?.w[bt]?\+?.$'
+  not:
+    inside:
+      kind: module
+      stopBy: end
+      has:
+        kind: string_content
+        regex: '^--dry-run$'
+        stopBy: end

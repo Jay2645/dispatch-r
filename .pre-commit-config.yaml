@@ -261,11 +261,11 @@ repos:
         files: ^scripts/(check-blank-lines\.py|tests/test-check-blank-lines\.py)$
 
       - id: ast-grep
-        name: the project's own rules for Rust code
+        name: the project's own rules for code
         entry: ast-grep scan --config .ast-grep/sgconfig.yml
         language: python
         additional_dependencies: &ast-grep [ast-grep-cli==0.51.4]
-        types: [rust]
+        types_or: [rust, shell, python]
 
       - id: ast-grep-tests
         name: the ast-grep rules' tests

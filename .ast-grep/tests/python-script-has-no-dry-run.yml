@@ -1,0 +1,33 @@
+id: python-script-has-no-dry-run
+invalid:
+  - path.write_text(report)
+  - |
+    """This script has no --dry-run option."""
+    shutil.rmtree(folder)
+  - os.remove(path)
+  - shutil.copy(old, new)
+  - path.replace(target)
+  - |
+    with path.open("w", newline="") as file:
+        file.write(report)
+  - |
+    with open(path, "w") as file:
+        file.write(report)
+  - |
+    with open(path, mode="w") as file:
+        file.write(report)
+valid:
+  - |
+    parser.add_argument("--dry-run", action="store_true")
+    if not parser.parse_args().dry_run:
+        path.unlink()
+  - text = text.replace("a", "b")
+  - path.read_text()
+  - env = os.environ.copy()
+  - now = datetime.now().replace(microsecond=0)
+  - |
+    with path.open() as file:
+        print(file.read())
+  - |
+    with open("words.txt") as file:
+        print(file.read())
