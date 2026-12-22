@@ -6,13 +6,13 @@
 mod cars;
 mod locations;
 mod locomotives;
-mod operations_file;
 mod profile;
+mod record_file;
 mod rolling_stock;
 
 pub use cars::{Car, read_cars};
 pub use locations::{Location, Track, TrackType, read_locations};
 pub use locomotives::{Locomotive, read_locomotives};
-pub use operations_file::OperationsFileError;
 pub use profile::{PathSetting, Prefix, ProfileError, ProfileFolders};
+pub use record_file::RecordFileError;
 pub use rolling_stock::{RollingStock, RollingStockList};

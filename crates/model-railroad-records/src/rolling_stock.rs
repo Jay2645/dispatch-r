@@ -5,7 +5,7 @@ use std::collections::HashSet;
 
 use roxmltree::Node;
 
-use crate::operations_file::{attribute_or_empty, attribute_or_none, length};
+use crate::record_file::{attribute_or_empty, attribute_or_none, length};
 
 /// The values JMRI's Operations files hold for every car and locomotive.
 #[derive(Debug, Clone, PartialEq, Eq)]

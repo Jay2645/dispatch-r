@@ -3,10 +3,10 @@
 //! is handled.
 
 use model_railroad_records::{
-    Locomotive, OperationsFileError, RollingStock, RollingStockList, read_locomotives,
+    Locomotive, RecordFileError, RollingStock, RollingStockList, read_locomotives,
 };
 
-fn read(engines: &str) -> Result<RollingStockList<Locomotive>, OperationsFileError> {
+fn read(engines: &str) -> Result<RollingStockList<Locomotive>, RecordFileError> {
     let file = format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/xsl" href="/xml/XSLT/operations-engines.xsl"?>
@@ -141,7 +141,6 @@ fn a_file_with_no_engines_element_is_an_error() {
     let error = read_locomotives(b"<operations-config><cars /></operations-config>").unwrap_err();
     assert_eq!(
         error.to_string(),
-        "the file given as OperationsEngineRoster.xml has no engines element, \
-         so it is some other Operations file"
+        "OperationsEngineRoster.xml has no engines element"
     );
 }
