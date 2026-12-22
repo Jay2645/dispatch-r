@@ -15,15 +15,15 @@
 2. **A layout is one folder, and it may model several railroads.** The folder
    is laid out as [JMRI](https://www.jmri.org/) lays out a profile. Each
    railroad the layout models has its own name, herald, paperwork, region, and
-   era. IDs are unique within the layout, and the layout's own ID makes them
-   unique in the world. The scale belongs to the layout, and an item may carry
-   its own.
+   era. IDs are unique within the layout. Together with the ID of the
+   layout, they are unique in the world. The scale belongs to the layout,
+   and an item may carry its own.
 3. **[LocoNet](https://www.digitrax.com/support/loconet/home/) is published
    under the project's license, as other open-source LocoNet projects are.**
    The license question has been put to [Digitrax](https://www.digitrax.com/),
    and only the LocoNet crates change if Digitrax answers.
-4. **JMRI's decoder and signal definitions are converted into Dispatch-R's own
-   formats and shipped under the project's license, with credit to JMRI.**
+4. **JMRI's decoder and signal definitions are converted into formats made for
+   Dispatch-R and shipped under the project's license, with credit to JMRI.**
 
 The project's owner has decided each point, and the requirements record them
 (INV-6, INV-8, INV-10, INV-14, INV-23, INV-25, and INV-36; UI-15, UI-21, INV-22,
@@ -41,7 +41,7 @@ in a swapped box into a different model.
 
 ### Rules
 
-- **The short code on a label ("0042") is the user's own unique code for an
+- **The short code on a label ("0042") is a unique code that the user gives an
   item or a set** (repeats that arrive from a spreadsheet or a JMRI folder are
   kept and pointed out, INV-44). The code is kept in that item's or set's
   record. People read and type the code, and search by it. The permanent ID
@@ -101,8 +101,8 @@ same boxes and shelves (INV-10).
   chosen for it, the layout's first railroad's until someone changes it. The
   layout has one fast clock and one model date, shared by every railroad
   (UI-20).
-- **IDs are unique within the layout,** and the layout's own ID makes them
-  unique in the world. An ID that arrives from another layout is always read
+- **IDs are unique within the layout.** Together with the ID of the layout, they
+  are unique in the world. An ID that arrives from another layout is always read
   together with the ID of the layout it came from.
 - **The layout has a scale, and an item may carry its own,** because many
   people own equipment in more than one scale. An item's scale, or the
@@ -140,16 +140,16 @@ list removes it, and the rest builds and runs as before.
 JMRI's maintainers have said, on the public jmriusers list
 (<https://groups.io/g/jmriusers/topic/licensing_question_using/122466233>),
 that its decoder definitions and signal system definitions may be converted
-into Dispatch-R's own formats and shipped under this project's license, with
+into formats made for Dispatch-R and shipped under this project's license, with
 credit. Shipping a converted set means decoder programming works at a show
 with no internet and no JMRI installed (JMRI-6).
 
 ### Rules
 
-- The definitions are converted into Dispatch-R's own formats and shipped
+- The definitions are converted into formats made for Dispatch-R and shipped
   with the program, under the project's license.
-- Every converted file starts with a short comment, in that file's own
-  comment form, saying that the original content comes from JMRI (jmri.org).
+- Every converted file starts with a short comment, in the form that file uses
+  for comments, saying that the original content comes from JMRI (jmri.org).
   The documentation credits JMRI® next to the licensing information.
 - JMRI's original files are never copied into the repository.
 - A newer set can be fetched and converted on demand, an online feature that

@@ -47,11 +47,12 @@ each of these.
   one, and the project takes it under `Apache-2.0`. `self_cell` also uses
   `unsafe` inside itself, which the project's rule allows for a dependency.
 - **Translators have tools for it.** Fluent files are plain text, and
-  Mozilla's own translation platform,
-  [Pontoon](https://github.com/mozilla/pontoon), is built around them.
-- **It does not tie us to a screen framework.** Dispatch-R's own text lookup
-  wraps `fluent-bundle` directly. The screens call that lookup, so a change of
-  screen framework leaves every text file and every call as it is.
+  [Pontoon](https://github.com/mozilla/pontoon), the platform Mozilla
+  translates with, is built around them.
+- **It does not tie us to a screen framework.** The screens get their words
+  from the text lookup, the part of Dispatch-R that wraps `fluent-bundle`
+  directly, so a change of screen framework leaves every text file and every
+  call as it is.
 
 The alternative most people would expect is
 [GNU gettext](https://www.gnu.org/software/gettext/). Its messages are keyed
