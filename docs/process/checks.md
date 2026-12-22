@@ -239,12 +239,12 @@ what is particular to this project.
 
 The workspace also promises to build with an older Rust: the version named by
 `rust-version` in `Cargo.toml`. Check that with exactly that version from [rustup](https://rustup.rs/), putting
-the number from `Cargo.toml` in place of `1.86` below:
+the number from `Cargo.toml` in place of `1.85` below:
 
 ```sh
-rustup toolchain install 1.86 --profile minimal
-cargo +1.86 build --workspace --all-targets --locked
-cargo +1.86 test --workspace --locked
+rustup toolchain install 1.85 --profile minimal
+cargo +1.85 build --workspace --all-targets --locked
+cargo +1.85 test --workspace --locked
 ```
 
 If a change needs a newer Rust than that, raise `rust-version` in the same

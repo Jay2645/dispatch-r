@@ -1,6 +1,6 @@
 [package]
 name = "model-railroad-records"
-description = "Works out where a JMRI profile keeps its Operations files and its roster."
+description = "Finds where a JMRI profile keeps its Operations files and roster, and reads its locations and tracks."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,6 +11,7 @@ categories.workspace = true
 
 [dependencies]
 java-properties = "2.0.0"
+roxmltree = "0.21.2"
 
 [lints]
 workspace = true

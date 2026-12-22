@@ -5,9 +5,8 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.0.1"
 edition = "2024"
-# 1.86 so that quick-xml 0.42 or later, the likely reader for JMRI's XML
-# files, can be used.
-rust-version = "1.86"
+# 1.85 is the first Rust with the 2024 edition, which the workspace uses.
+rust-version = "1.85"
 authors = ["The Dispatch-R contributors"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Jay2645/dispatch-r"
