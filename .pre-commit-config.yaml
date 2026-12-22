@@ -235,7 +235,7 @@ repos:
         files: (^|/)Cargo\.(toml|lock)$
 
       - id: check-crate-lints
-        name: every crate takes the workspace lints
+        name: every crate takes the workspace lints and settings
         entry: sh scripts/check-crate-lints.sh
         language: unsupported
         pass_filenames: false

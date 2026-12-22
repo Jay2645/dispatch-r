@@ -106,6 +106,8 @@ on its own from the repository root:
   file, or folder named after JMRI or
   [DecoderPro](https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml),
   apart from files in `docs/reference/` and layout folders that end in `.jmri`.
+- Crate settings: `sh scripts/check-crate-lints.sh` fails if a crate does not take
+  each setting under `[workspace.package]` in `Cargo.toml` from there.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Wording: Vale refuses the sentence shapes in

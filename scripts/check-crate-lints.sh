@@ -1,7 +1,13 @@
 #!/bin/sh
 # Checks that the workspace still forbids `unsafe`, and that every crate takes
 # its lint settings from the workspace. A crate that left this out would
-# escape the rule without anyone noticing. Run it from the repository root:
+# escape the rule without anyone noticing. Every crate also takes each setting
+# under [workspace.package], such as the license, from there.
+#
+# Similar tools: cargo's missing_lints_inheritance lint passes a crate that has
+# a [lints] table of its own. Its unused_workspace_package_fields lint passes a
+# setting that at least one crate takes. Run this script from the repository
+# root:
 #
 #     sh scripts/check-crate-lints.sh
 #
@@ -28,8 +34,25 @@ if [ "$(printf '%s\n' "$exempt" | grep -c .)" -gt 2 ]; then
     echo "check-crate-lints: at most two crates may be exempt (plugins and scripts)"
     status=1
 fi
+
+shared=$(awk '
+    /^\[workspace\.package\][[:space:]]*$/ { in_package = 1; next }
+    /^\[/ { in_package = 0 }
+    in_package && match($0, /^[a-z-]+/) { print substr($0, 1, RLENGTH) }
+' Cargo.toml)
+if [ -z "$shared" ]; then
+    echo "Cargo.toml: no settings found under [workspace.package]"
+    status=1
+fi
+
 for manifest in crates/*/Cargo.toml; do
     [ -f "$manifest" ] || continue
+    for setting in $shared; do
+        grep -Eq "^$setting\.workspace[[:space:]]*=[[:space:]]*true" "$manifest" && continue
+        echo "$manifest: does not set \`$setting.workspace = true\`"
+        status=1
+    done
+
     case "
 $exempt
 " in
