@@ -41,7 +41,7 @@ or closes the block around it or ends with a comma, as a match arm does
 (`scripts/check-blank-lines.py`).
 
 **We follow the [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/)
-2.2 AA standard where possible.** This applies down to our source code,
+2.2 AA standard where possible.** The standard applies down to our source code,
 meaning that every source file should be easy and clear to understand
 (this does not imply it is heavily commented), well-structured, and
 organized for human readability and navigation. Things should be
@@ -51,7 +51,7 @@ provided to help people move through and understand the flow of the code.
 ### A11Y Project checklist
 
 The A11Y Project's checklist applies to everything: what we build, mockups, our
-documentation, and even our source code. It is in
+documentation, and even our source code. The checklist is in
 [docs/process/accessibility-checklist.md](docs/process/accessibility-checklist.md).
 
 ## Shape

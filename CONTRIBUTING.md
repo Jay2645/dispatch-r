@@ -10,7 +10,7 @@ here. Nothing depends on a tool or a note you do not have.
 |---|---|
 | [README.md](README.md) | What the project is |
 | [docs/VISION.md](docs/VISION.md) | Where it is going, in plain words |
-| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | What it must do. Every requirement has an ID. This is the yardstick. |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | What it must do. Every requirement has an ID, and every change is measured against the requirements. |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | The order it is being built in, and where each piece stands |
 | [docs/architecture/](docs/architecture/README.md) | Decision records on how it is built and why |
 | [docs/process/review.md](docs/process/review.md) | How a change is reviewed before it is committed |
@@ -211,8 +211,8 @@ used to check files we write in JMRI's formats.
   Not in code, not in a comment, not in a document, not in a commit message.
   (Saying that `*.local.md` files exist, as this file does, is fine.)
 - **A note about unfinished work says what the goal is.** Not a to-do that
-  names some later stage of a plan, but "Not done yet: reading the roster. It
-  is needed before a locomotive can be picked from a list."
+  names some later stage of a plan, but "Not done yet: reading the roster. The
+  roster is needed before a locomotive can be picked from a list."
 - **Link other projects.** The first time a document names another project,
   it links to that project's website or its GitHub repository, or both.
 - **No personal details.** No names of people and no e-mail or network
@@ -222,11 +222,12 @@ used to check files we write in JMRI's formats.
   notes in files named `*.local.md`, and in the working folders listed in
   `.gitignore`. Those are never committed.
 - **Everything is written for someone who does not have access to an LLM.**
-  This is not an afterthought; it is the primary way of writing things in this
-  repository. LLMs are the special case, and by default everything is focused
-  on humans and is human-centric. LLM-specific instructions go in LLM-specific
-  files, and stay out of the way of humans. The default configuration is for
-  humans, and LLMs do special configuration for their setup.
+  Writing for people is the primary way of writing things in this repository,
+  not an afterthought. LLMs are the special case, and by default everything is
+  focused on humans and is human-centric. LLM-specific instructions go in
+  LLM-specific files, and stay out of the way of humans. The default
+  configuration is for humans, and LLMs do special configuration for their
+  setup.
 
 ### Say what the project does
 
