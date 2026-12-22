@@ -55,8 +55,8 @@ send their work in.
 ## The rules
 
 How the code itself should read, be tested, and be commented is in
-[CODE_QUALITY.md](CODE_QUALITY.md). The rules below are about safety,
-licenses, and what may be committed.
+[CODE_QUALITY.md](CODE_QUALITY.md). The rules below cover safety,
+licenses, and the contents of a commit.
 
 ### Protected code
 
@@ -232,8 +232,8 @@ used to check files we write in JMRI's formats.
 
 ### Say what the project does
 
-- Write down what Dispatch-R does and how. Do not write down what it does not
-  do, or what was once considered and dropped.
+- Write down what Dispatch-R does and how. Leave out things it does not do
+  and ideas that were once considered and dropped.
 - The one exception: if a reader would expect something and be left wondering
   why it is missing, say so in a sentence, with the reason. A JMRI feature
   that Dispatch-R leaves out is the usual case.
@@ -298,8 +298,9 @@ used to check files we write in JMRI's formats.
    in step 1, and `python3 scripts/check-private-terms.py` if you keep a
    private word list.
 4. **Get it reviewed.** The review is done by someone who did not do the work
-   and has not been told what to expect. How to do that, and what the reviewer
-   looks for, is in [docs/process/review.md](docs/process/review.md). Documents
+   and has not been told what to expect. The steps of a review and the
+   list of problems to look for are in
+   [docs/process/review.md](docs/process/review.md). Documents
    are reviewed in the same way as code.
    - Work done directly in the project's repository is reviewed before it
      is committed.
@@ -344,4 +345,4 @@ anything large, then send your change as a pull request on the project's
 repository.
 
 Anything you do contribute is licensed `MIT OR Apache-2.0`, like the rest of
-the project, as the README says.
+the project.

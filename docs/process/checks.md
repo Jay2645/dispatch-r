@@ -36,7 +36,7 @@ on its own from the repository root:
 
 - [Rust](https://www.rust-lang.org/): `cargo clippy --workspace --all-targets` also warns about functions
   that are too long, too tangled, or nested too deeply (limits in `clippy.toml`),
-  about names that say nothing, such as `tmp`, about errors that are dropped, about
+  about names that would fit any variable, such as `tmp`, about errors that are dropped, about
   a `sleep`, and about leftover `dbg!` and `println!` in library code.
 - Python, everywhere in the repository: `pip install -r tools/requirements-dev.txt`,
   then [ruff](https://docs.astral.sh/ruff/)'s `pre-commit run ruff-check --all-files` and

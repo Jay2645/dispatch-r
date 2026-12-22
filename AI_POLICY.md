@@ -42,8 +42,8 @@ Humans must know about every change that goes in, to a level of detail such that
 they can be quizzed about it and answer the quiz questions accurately.
 
 Giving an LLM a prompt and then handing back the result is not enough. You must
-understand _why_ the LLM gave that result, and _why_ the result is correct,
-instead of some other result.
+understand _why_ the LLM gave that result. You must also know _why_ the result
+is correct, instead of some other result.
 
 Simply "it gives the correct behavior and passes tests" is not good enough.
 It may _seem_ to be good enough, but there are endless permutations of
@@ -62,7 +62,7 @@ Yes, it takes more credits; the alternative is writing it yourself, I'm afraid.
 
 ## A person in the loop
 
-The README says that anything committed cannot be fully "vibe-coded". Here,
+The README does not allow anyone to commit work that is fully "vibe-coded". Here,
 "fully vibe-coded" means that no person had any input at all on what was
 committed. Fully vibe-coded work is not allowed.
 

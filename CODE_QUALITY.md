@@ -56,16 +56,18 @@ documentation, and even our source code. The checklist is in
 
 ## Shape
 
-- **Small and plain.** A function does one thing and fits on a screen; a
-  name says what the thing is or does. Limits are in `clippy.toml`,
-  `ruff.toml`, and `tools/screen-check/lint/eslint.config.mjs`.
+- **Small and plain.** A function does one thing and fits on a screen.
+  Choose names that make the purpose of each thing clear. Limits are in
+  `clippy.toml`, `ruff.toml`, and
+  `tools/screen-check/lint/eslint.config.mjs`.
 - **The standard path first.** Where a mainstream tool, library, or the platform
   already does the job, use it instead of building our own, and prefer the
-  established project to a thin wrapper around it. Anything we build ourselves
-  comes with a sentence or two that names the tools we compared and says what
-  this project needs that they lack. Put that in the module's opening comment or
-  the README beside the module, so a later reader can check it again, and make
-  no claim about all other projects, such as `no published crate does this`.
+  established project to a thin wrapper around it. When you build something
+  yourself, explain in a sentence or two why this project needs it. List the
+  tools you compared, and explain why they do not work for this project. Put
+  that in the module's opening comment or the README beside the module, so a
+  later reader can check it again, and make no claim about all other projects,
+  such as `no published crate does this`.
 - **One way to do a thing.** Errors, logging, configuration, and naming are
   handled the way the rest of the project handles them. Before writing a
   helper, look for the one that exists. Don't write a new way to search if
@@ -97,15 +99,17 @@ documentation, and even our source code. The checklist is in
 - **Fix the cause where it starts,** not each place it shows up. No sleep or
   timeout added to paper over a race, and no warning silenced instead of
   fixed.
-- **No setting without a real second value, and no unexplained numbers:**
-  inline the one, give the other a name that says what it is.
+- **No setting without a real second value, and no unexplained numbers.**
+  If a setting would always have the same value, leave the setting out. If a
+  reader would wonder where a number comes from, give the number a name that
+  explains it.
 - **Check every unfamiliar call** against the documentation for the exact
   version the project pins, before using it.
 
 ## Tests
 
-- **A test checks behavior.** It says what the code should do, and it would
-  fail if the code stopped doing it. An assertion like "the result exists"
+- **A test checks behavior.** A test describes what the code should do, and
+  fails when the code stops doing it. An assertion like "the result exists"
   proves nothing, and a test that repeats the steps of the code proves only
   that the code is the code.
 - **Every bug fix comes with a test that fails without the fix,** wherever a
@@ -148,14 +152,14 @@ For any comment, ask whether a competent [Rust](https://www.rust-lang.org/)
 programmer with no model railroad or JMRI background would be surprised by
 this line. If so, say why it is the way it is. If not, say nothing.
 
-- **Say why, not what.** The code already says what it does. A comment earns
-  its place by giving a reason, a limit, a trap, or the unit and range of a
+- **Say why, not what.** Anyone can read the code to see what it does. A comment
+  earns its place by giving a reason, a limit, a trap, or the unit and range of a
   number.
 - **Explain what looks arbitrary.** Much of this code matches the behavior of
   something else: a protocol, a decoder, JMRI. Where a line is odd because the
-  outside world is odd, say so. Name the source: the section of the
-  specification, or what JMRI was seen to do. These are the comments most
-  worth writing.
+  outside world is odd, say so. Name the source, such as a section of the
+  specification or a file that JMRI saved. These are the comments most worth
+  writing.
 - **Every public item gets a doc comment** (`///`): one sentence on what it is
   for, in the caller's terms. Add what errors it returns, and an example where
   the use is not obvious. A `///` doc comment runs at most three lines of
@@ -169,9 +173,9 @@ this line. If so, say why it is the way it is. If not, say nothing.
   and errors. Keep a subject next to its verb, name a thing in full, state a
   fact without defending it, and make no claim that can go out of date. Point to
   a document with "See X for Y". [Vale](https://vale.sh/) refuses the sentence
-  shapes that break these rules (see `.vale/DispatchR` for the full set), and
-  its message says what to write instead.
-- **A test's name says what it proves.** Comment a test only to say where its
+  shapes that break these rules (see `.vale/DispatchR` for the full set). When
+  Vale refuses a sentence, the message explains how to rewrite the sentence.
+- **Name a test after the behavior it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Use a serial comma** before the last item of a list of three or more, as
   in "trains, cars, and track".
