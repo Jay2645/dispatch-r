@@ -5,7 +5,7 @@ use std::collections::HashSet;
 
 use roxmltree::Node;
 
-use crate::record_file::{attribute_or_empty, attribute_or_none, length};
+use crate::record_file::{is_true, text_or_empty, whole_number};
 
 /// The values JMRI's Operations files hold for every car and locomotive.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -42,6 +42,23 @@ pub struct RollingStock {
 }
 
 impl RollingStock {
+    pub(crate) fn from_element(element: Node<'_, '_>) -> RollingStock {
+        RollingStock {
+            road_name: text_or_empty(element, "roadName"),
+            road_number: text_or_empty(element, "roadNumber"),
+            type_name: text_or_empty(element, "type"),
+            length: whole_number(element, "length"),
+            color: text_or_empty(element, "color"),
+            built: text_or_empty(element, "built"),
+            owner: text_or_empty(element, "owner"),
+            comment: text_or_empty(element, "comment"),
+            location_id: id(element, "locationId"),
+            track_id: id(element, "secLocationId"),
+            location_unknown: is_true(element, "locUnknown"),
+            out_of_service: is_true(element, "outOfService"),
+        }
+    }
+
     /// The road name and road number joined, such as `ATSF12345-7`. JMRI uses
     /// this as the ID of the car or locomotive. If the `id` in the file is
     /// different, JMRI replaces it.
@@ -65,10 +82,10 @@ pub struct RollingStockList<T> {
 impl<T> RollingStockList<T> {
     pub(crate) fn new(
         all: impl Iterator<Item = T>,
-        common: impl Fn(&T) -> &RollingStock,
+        common: fn(&T) -> &RollingStock,
     ) -> RollingStockList<T> {
         let mut keys = HashSet::new();
-        let (entries, duplicates) = all.partition(|entry| keys.insert(common(entry).key()));
+        let (entries, duplicates) = all.partition(|item| keys.insert(common(item).key()));
         RollingStockList {
             entries,
             duplicates,
@@ -76,19 +93,9 @@ impl<T> RollingStockList<T> {
     }
 }
 
-pub(crate) fn rolling_stock(node: Node<'_, '_>) -> RollingStock {
-    RollingStock {
-        road_name: attribute_or_empty(node, "roadName"),
-        road_number: attribute_or_empty(node, "roadNumber"),
-        type_name: attribute_or_empty(node, "type"),
-        length: length(node),
-        color: attribute_or_empty(node, "color"),
-        built: attribute_or_empty(node, "built"),
-        owner: attribute_or_empty(node, "owner"),
-        comment: attribute_or_empty(node, "comment"),
-        location_id: attribute_or_none(node, "locationId"),
-        track_id: attribute_or_none(node, "secLocationId"),
-        location_unknown: node.attribute("locUnknown") == Some("true"),
-        out_of_service: node.attribute("outOfService") == Some("true"),
-    }
+fn id(element: Node<'_, '_>, attribute: &str) -> Option<String> {
+    element
+        .attribute(attribute)
+        .filter(|id| !id.is_empty())
+        .map(str::to_owned)
 }

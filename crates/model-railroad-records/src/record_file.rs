@@ -6,6 +6,8 @@ use std::str::Utf8Error;
 
 use roxmltree::{Document, Node, ParsingOptions};
 
+pub(crate) const OPERATIONS_ROOT: &str = "operations-config";
+
 /// Why the contents of one of JMRI's XML files could not be read.
 #[derive(Debug)]
 pub enum RecordFileError {
@@ -67,59 +69,53 @@ impl fmt::Display for RecordFileError {
 
 impl Error for RecordFileError {}
 
-/// The name of one of JMRI's XML files, its root element, and its list element,
-/// such as `locations`.
-#[derive(Debug, Clone, Copy)]
+/// The name of a JMRI file and the elements it must have.
 pub(crate) struct RecordFile {
-    pub name: &'static str,
-    pub root: &'static str,
-    pub list: &'static str,
+    pub(crate) name: &'static str,
+    pub(crate) root: &'static str,
+    pub(crate) list: &'static str,
 }
 
 impl RecordFile {
-    pub(crate) fn operations(name: &'static str, list: &'static str) -> RecordFile {
-        RecordFile {
-            name,
-            root: "operations-config",
-            list,
+    pub(crate) fn parse<'input>(
+        &self,
+        contents: &'input [u8],
+    ) -> Result<Document<'input>, RecordFileError> {
+        let file = self.name;
+        let text = std::str::from_utf8(contents)
+            .map_err(|error| RecordFileError::NotUtf8 { file, error })?;
+
+        // JMRI's XML files may have a document type line, which roxmltree
+        // refuses by default.
+        let options = ParsingOptions {
+            allow_dtd: true,
+            ..ParsingOptions::default()
+        };
+        Document::parse_with_options(text, options)
+            .map_err(|error| RecordFileError::NotXml { file, error })
+    }
+
+    pub(crate) fn find_list<'a, 'input>(
+        &self,
+        document: &'a Document<'input>,
+    ) -> Result<Node<'a, 'input>, RecordFileError> {
+        let root = document.root_element();
+
+        if !root.has_tag_name(self.root) {
+            return Err(RecordFileError::WrongRoot {
+                file: self.name,
+                root: root.tag_name().name().to_owned(),
+                expected: self.root,
+            });
         }
+
+        children(root, self.list)
+            .next()
+            .ok_or(RecordFileError::MissingList {
+                file: self.name,
+                element: self.list,
+            })
     }
-}
-
-/// Checks the contents of `file`, then calls `read` with its list element.
-pub(crate) fn read_list<T>(
-    contents: &[u8],
-    file: RecordFile,
-    read: impl FnOnce(Node<'_, '_>) -> T,
-) -> Result<T, RecordFileError> {
-    let name = file.name;
-    let text = std::str::from_utf8(contents)
-        .map_err(|error| RecordFileError::NotUtf8 { file: name, error })?;
-    // JMRI's XML files may have a document type line, which roxmltree refuses
-    // by default.
-    let options = ParsingOptions {
-        allow_dtd: true,
-        ..ParsingOptions::default()
-    };
-    let document = Document::parse_with_options(text, options)
-        .map_err(|error| RecordFileError::NotXml { file: name, error })?;
-    let root = document.root_element();
-
-    if root.tag_name().name() != file.root {
-        return Err(RecordFileError::WrongRoot {
-            file: name,
-            root: root.tag_name().name().to_owned(),
-            expected: file.root,
-        });
-    }
-
-    let Some(list) = children(root, file.list).next() else {
-        return Err(RecordFileError::MissingList {
-            file: name,
-            element: file.list,
-        });
-    };
-    Ok(read(list))
 }
 
 pub(crate) fn children<'a, 'input>(
@@ -131,17 +127,14 @@ pub(crate) fn children<'a, 'input>(
         .filter(move |child| child.has_tag_name(name))
 }
 
-pub(crate) fn attribute_or_empty(node: Node<'_, '_>, attribute: &str) -> String {
-    node.attribute(attribute).unwrap_or_default().to_owned()
+pub(crate) fn text_or_empty(element: Node<'_, '_>, attribute: &str) -> String {
+    element.attribute(attribute).unwrap_or_default().to_owned()
 }
 
-pub(crate) fn attribute_or_none(node: Node<'_, '_>, attribute: &str) -> Option<String> {
-    node.attribute(attribute)
-        .filter(|value| !value.is_empty())
-        .map(str::to_owned)
+pub(crate) fn whole_number(element: Node<'_, '_>, attribute: &str) -> Option<u32> {
+    element.attribute(attribute)?.parse().ok()
 }
 
-pub(crate) fn length(node: Node<'_, '_>) -> Option<u32> {
-    node.attribute("length")
-        .and_then(|length| length.parse().ok())
+pub(crate) fn is_true(element: Node<'_, '_>, attribute: &str) -> bool {
+    element.attribute(attribute) == Some("true")
 }

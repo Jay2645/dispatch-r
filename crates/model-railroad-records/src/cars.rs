@@ -2,8 +2,14 @@
 
 use roxmltree::Node;
 
-use crate::record_file::{RecordFile, RecordFileError, attribute_or_empty, children, read_list};
-use crate::rolling_stock::{RollingStock, RollingStockList, rolling_stock};
+use crate::record_file::{OPERATIONS_ROOT, RecordFile, RecordFileError, children, text_or_empty};
+use crate::rolling_stock::{RollingStock, RollingStockList};
+
+const CAR_FILE: RecordFile = RecordFile {
+    name: "OperationsCarRoster.xml",
+    root: OPERATIONS_ROOT,
+    list: "cars",
+};
 
 /// A car in JMRI's Operations.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,17 +35,16 @@ pub struct Car {
 /// have a root element other than `operations-config`, or have no `cars`
 /// element.
 pub fn read_cars(contents: &[u8]) -> Result<RollingStockList<Car>, RecordFileError> {
-    let file = RecordFile::operations("OperationsCarRoster.xml", "cars");
-    read_list(contents, file, |cars| {
-        RollingStockList::new(children(cars, "car").map(car), |car| &car.common)
-    })
+    let document = CAR_FILE.parse(contents)?;
+    let cars = children(CAR_FILE.find_list(&document)?, "car").map(car);
+    Ok(RollingStockList::new(cars, |car| &car.common))
 }
 
-fn car(node: Node<'_, '_>) -> Car {
+fn car(element: Node<'_, '_>) -> Car {
     Car {
-        common: rolling_stock(node),
-        weight: attribute_or_empty(node, "weight"),
-        load: attribute_or_empty(node, "load"),
-        kernel: attribute_or_empty(node, "kernel"),
+        common: RollingStock::from_element(element),
+        weight: text_or_empty(element, "weight"),
+        load: text_or_empty(element, "load"),
+        kernel: text_or_empty(element, "kernel"),
     }
 }
