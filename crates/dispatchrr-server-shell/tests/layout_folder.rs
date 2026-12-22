@@ -1,5 +1,5 @@
-//! Each test checks one rule for finding a layout's files, on a folder made in
-//! a temporary directory.
+//! These tests make small profiles in a temporary folder and look for the
+//! layout's files.
 
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -45,7 +45,7 @@ fn files_in(user_files: &Path, roster_folder: &Path) -> LayoutFiles {
     }
 }
 
-// The message starts with the path a person should look at.
+// Each error message starts with a path, so the user can tell where to look.
 fn starts_with(error: &LayoutFolderError, path: &Path) -> bool {
     error.to_string().starts_with(&path.display().to_string())
 }
@@ -123,15 +123,16 @@ fn a_profile_folder_that_is_not_there_cannot_be_read() {
         if cause.kind() == io::ErrorKind::NotFound));
 }
 
-// Each case puts a folder where the file should be, which cannot be read as a
-// file on any system.
+// Reading a folder as a file fails on every system, so each case makes a folder
+// where the settings file should be.
 #[test]
 fn a_settings_file_that_cannot_be_read_is_an_error() {
     let cases = [(SHARED, OLDER), (COMPUTER, SHARED), (OLDER, "notes.txt")];
 
     for (unreadable, other_file) in cases {
         let folder = layout(&[(other_file, "")]).unwrap();
-        // Building the path from its parts gives it this computer's separators.
+        // The error shows the path with this computer's separators, so the path
+        // here needs them too.
         let path: PathBuf = folder.path().join(unreadable).components().collect();
         fs::create_dir_all(&path).unwrap();
 
