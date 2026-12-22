@@ -591,7 +591,7 @@ The inventory and shop requirements, INV-1 onward, are in
 The owner has approved these. They are not requirements, and the owner can
 change any of them, but nobody reopens one without asking.
 
-**The program**
+### The program
 
 - One always-on server program with a web interface. No desktop-app shell.
 - The phone side is a web page in the phone's browser. There is no Dispatch-R
@@ -630,7 +630,7 @@ change any of them, but nobody reopens one without asking.
 - Dispatch-R has no AI of its own; the user brings an assistant.
 - AT Protocol records have an audience: everyone, a group, or only you.
 
-**JMRI**
+### JMRI
 
 - The project folder is always a JMRI-compatible folder. Dispatch-R's own
   extras sit in a subfolder that JMRI ignores.
@@ -658,7 +658,7 @@ change any of them, but nobody reopens one without asking.
   connection in a separate one; nothing outside the two depends on them, and
   the program builds and runs with them left out. Its license is as HW-8 states.
 
-**Inventory**
+### Inventory
 
 - Inventory is built before the rest of operations. It covers physical places,
   boxes, containers, bad orders, and work stages. Inventory reads them from
@@ -677,7 +677,7 @@ change any of them, but nobody reopens one without asking.
   each layout. The setting is offered, never assumed: some layouts keep cars in
   off-layout staging that trains are meant to pull from.
 
-**Order**
+### Order
 
 - Two pieces are built just before decoder programming, which changes the order
   in ORD-4. One is the second hardware connection. The other is the part of the
@@ -690,7 +690,7 @@ change any of them, but nobody reopens one without asking.
   JMRI that is still in use. The first AT Protocol records can also come earlier
   if the owner wants.
 
-**Security**
+### Security
 
 - Secrets belong to the install, not to the layout: passwords, sign-in
   sessions, the one-time setup code, and the keys for Home Assistant, MQTT, AT
@@ -738,7 +738,7 @@ change any of them, but nobody reopens one without asking.
   itself.
 - A security review comes before each step that exposes more.
 
-**Safety**
+### Safety
 
 - Moving a train is a permission. A person, a guest, a token, an automation,
   or a Home Assistant install can move trains only if it has been given that
@@ -790,7 +790,7 @@ change any of them, but nobody reopens one without asking.
   power on or resumes a train by itself, and the fast clock comes back stopped
   (HW-6, UI-20).
 
-**Where Dispatch-R parts ways with JMRI**
+### Where Dispatch-R parts ways with JMRI
 
 Someone coming from JMRI will expect these, so the documents say plainly what
 they lose (JMRI-7). Each can be revisited if the owner asks, and once

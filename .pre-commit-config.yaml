@@ -65,6 +65,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+  # Headings, link text, and alt text in Markdown (settings in
+  # .markdownlint-cli2.yaml).
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: f9ea9a3fc0aa417e7aa0eef0d2477acbc75278c3 # frozen: v0.25.0
+    hooks:
+      - id: markdownlint-cli2
+
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4 # frozen: v0.17.7
     hooks:

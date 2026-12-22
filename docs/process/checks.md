@@ -101,6 +101,10 @@ on its own from the repository root:
   shapes refused in each kind of file. The commit hooks install it;
   `pre-commit run vale-sync` fetches the grammars it needs, then
   `pre-commit run vale --all-files` runs it and the rules' own tests.
+- Accessible documents: [markdownlint](https://github.com/DavidAnson/markdownlint)
+  refuses a skipped heading level, a second top heading, bold text used as a
+  heading, an image with no alt text, and link text such as "click here".
+  `pre-commit run markdownlint-cli2 --all-files` runs it on its own.
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
   `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_QUALITY.md`, this file, or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.
