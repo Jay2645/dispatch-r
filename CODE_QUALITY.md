@@ -175,6 +175,8 @@ this line. If so, say why it is the way it is. If not, say nothing.
   expected values came from, such as a captured message.
 - **Use a serial comma** before the last item of a list of three or more, as
   in "trains, cars, and track".
+- **Start a comment about unfinished work with `TODO`,** and say what is missing
+  and why it matters.
 - **Write ID in prose,** and a name from the code (`id`) in backticks.
 - **Wrap comments at column 80,** counting the indentation. Break a line only
   where the next word would not fit.

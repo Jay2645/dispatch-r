@@ -1319,3 +1319,19 @@
     /// ```
     pub struct Node;
   want: ""
+- name: a TODO in a doc comment and in a comment
+  format: rs
+  input: |
+    //! Reads a list of trains.
+    //!
+    //! TODO: read the roster. The roster is needed before a locomotive can be
+    //! picked from a list.
+
+    // TODO: read the cars too. A train is empty without them.
+    pub struct Train;
+  want: ""
+- name: a FIXME in a comment
+  format: rs
+  input: |
+    // FIXME: read the roster.
+  contains: DispatchR.UnfinishedWork

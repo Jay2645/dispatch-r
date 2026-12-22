@@ -487,8 +487,8 @@ jobs:
       - run: cargo llvm-cov report --summary-only
       - run: cargo crap --workspace --lcov lcov.info --fail-above --threshold 30
 
-  # The tests of the screen checker open small pages in the browser. They are
-  # switched off for now, because the project has no screens to check.
+  # TODO: switch these tests on when the project has screens to check. They test
+  # the screen checker by opening small pages in the browser.
   #screen-check-tests:
   #  if: github.event_name != 'schedule'
   #  runs-on: ubuntu-latest

@@ -111,9 +111,12 @@ python -m playwright install firefox webkit
 python -m playwright open -b webkit --viewport-size "390, 844" path/to/page.html
 ```
 
-Not done yet: running the tool itself in Gecko and WebKit, which ACC-12 needs
-so that every screen is checked in all three engines, and refusing a web
-feature that is not Baseline "widely available" (ACC-12).
+Every screen must work in all three browser engines and use only web features
+that are widely available (ACC-12).
+
+- TODO: open every page in Gecko and WebKit as well as Chromium.
+- TODO: allow only the web features that [Baseline](https://web.dev/baseline)
+  lists as widely available.
 
 ### Source lint (html-validate, stylelint)
 
@@ -349,8 +352,7 @@ at 412 and 1280 pixels, as `<folder>/<page>/<look>-<theme>-<size>-<view>.png` an
 `--sheet <folder>` writes [reg-cli](https://github.com/reg-viz/reg-cli)'s HTML report (`index.html`) of every view's
 screenshot at 320, 412, 768, and 1280; with `--compare` each is set beside its baseline with a difference picture, a
 slider, and a blink view, changed views first. The problems are in the tool's output and `--summary`, not on the
-sheet. Baselines are kept outside the repository for now; later they could be stored per release in a separate
-artifacts location, never in the source tree.
+sheet. Baselines are kept outside the repository.
 
 Rows of a list or menu and links in a bar are judged by a softer rule: a
 hairline border, a faint fill, a chevron, or an icon is enough; anything else

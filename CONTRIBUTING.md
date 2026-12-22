@@ -209,9 +209,10 @@ used to check files we write in JMRI's formats.
   number, a step number, a work-package ID, a handoff note, a private file.
   Not in code, not in a comment, not in a document, not in a commit message.
   (Saying that `*.local.md` files exist, as this file does, is fine.)
-- **A note about unfinished work says what the goal is.** Not a to-do that
-  names some later stage of a plan, but "Not done yet: reading the roster. The
-  roster is needed before a locomotive can be picked from a list."
+- **Mark unfinished work with `TODO`,** so that a search finds it. Give the goal
+  and the reason for it, as in "TODO: read the roster. The roster is needed
+  before a locomotive can be picked from a list." The reader has not seen your
+  plan, so leave its stages out.
 - **Link other projects.** The first time a document names another project,
   it links to that project's website or its [GitHub](https://github.com/) repository,
   or both.
