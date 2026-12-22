@@ -292,8 +292,7 @@ used to check files we write in JMRI's formats.
 3. **Let the checks run.** The checks in `docs/process/checks.md` run by
    themselves on every pull request. You run two yourself: the screen check
    in step 1, and `python3 scripts/check-private-terms.py` if you keep a
-   private word list. Note in the pull request each problem a check caught
-   ("Caught by: check-comments"), so that catches can be counted.
+   private word list.
 4. **Get it reviewed.** The review is done by someone who did not do the work
    and has not been told what to expect. How to do that, and what the reviewer
    looks for, is in [docs/process/review.md](docs/process/review.md). Documents

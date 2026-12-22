@@ -339,9 +339,7 @@ should change, leave it out, and if nothing is left, say so plainly.
    screen check that would catch a kind of problem automatically from now
    on, with what it would catch and roughly how to build it. Proposed checks
    follow the same rule as all checks: a check that has caught nothing in
-   about 50 changes is reviewed and dropped unless it guards safety; catches
-   are noted where the fix is recorded (the pull request, or a "Caught by:"
-   line in the commit message), so they can be counted.
+   about 50 changes is reviewed and dropped unless it guards safety.
 3. **Personal details and private references:** every hit, or "none found",
    and how you searched.
 4. **Claims checked:** what you verified, how you verified it, and what you
