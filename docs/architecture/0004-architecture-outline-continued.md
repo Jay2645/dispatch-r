@@ -11,9 +11,10 @@ and the decisions they rest on, are in 0001.
 
 ### Entry points
 
-- Each entry point is a separate listener: the computer's own screen
-  (reachable only from the computer itself), plain http on the local network,
-  HTTPS from the local network, and HTTPS from the internet.
+- Each entry point is a separate listener: the same-computer entry point
+  (for a screen on the computer that runs Dispatch-R, and reachable only
+  from that computer), plain http on the local network, HTTPS from the local
+  network, and HTTPS from the internet.
 - **No entry point serves anything without sign-in or an invite,** and no web
   request is ever treated as coming from nobody in particular. The complete
   list of exceptions:
@@ -23,20 +24,20 @@ and the decisions they rest on, are in 0001.
   - the calendar link: long, unguessable, replaceable, and offered on the
     local network only unless the user opens it up;
   - roster pictures for throttle apps, on the local network only;
-  - the web page's own files (its code, loader, styles, and translations),
-    which carry nothing about any layout;
+  - the files the web page is made of (its code, loader, styles, and
+    translations), which carry nothing about any layout;
   - once [AT Protocol](https://atproto.com/) sign-in exists, the few files and the return address it
     needs.
 
   The first read-only inventory screen is one temporary exception more
   (section 15).
 - **A request belongs to the entry point it arrived at.** Nothing in the request
-  can raise its standing. The standing can only be lowered. A request at
-  the own-screen or plain-http entry point that carries a proxy's forwarding
+  can raise its standing. The standing can only be lowered. A request at the
+  same-computer or plain-http entry point that carries a proxy's forwarding
   marks is refused. The marks mean that a proxy or a router has been pointed
   at the wrong place, and outside traffic would otherwise be treated as local.
 - **The local entry points also check where a connection comes from.** The
-  own-screen and plain-http entry points, and the open throttle protocols,
+  same-computer and plain-http entry points, and the open throttle protocols,
   refuse any connection whose source address is not a local one (or one of the
   ranges the user has named). A router or a container set up wrongly adds no
   forwarding marks, so this is a second, independent line of defense. Where a
@@ -48,7 +49,7 @@ and the decisions they rest on, are in 0001.
   both lines by name.
 - **Every entry point checks which address a request was sent to and which
   page sent it,** and refuses one that another site's page has made the
-  browser send. The own-screen entry point needs this most: any web page open
+  browser send. The same-computer entry point needs this most: any web page open
   on that computer can try to reach it.
 - The two HTTPS entry points answer only to a reverse proxy that presents that
   entry point's secret. If Dispatch-R holds the certificate itself, with no
@@ -63,7 +64,7 @@ and the decisions they rest on, are in 0001.
   different computers, that link is as open as any other plain http on the
   network between them. The install guide has to say how to encrypt it.
 - A computer with no screen of its own, such as a container, has the
-  own-screen entry point switched off.
+  same-computer entry point switched off.
 - **Some things are never offered over the internet,** whatever sign-in is
   used. These are the [Node-RED](https://nodered.org/) editor, editing a
   script, saying that a script may run, the setting that lets every script
@@ -91,13 +92,13 @@ which entry points will accept it.**
   used at. A guest invited on the local network is then not also let in from
   the internet. A guest's short code works on the local network only unless the
   person who made it says otherwise (ACC-10).
-- A session made at **the computer's own screen** is good there only.
+- A session made at **the same-computer entry point** is good there only.
 
 ### API tokens for programs
 
-[Home Assistant](https://www.home-assistant.io/), Node-RED, an assistant, and anyone's own script use the same
-interface as the web page, and none of them can type a password. They use API
-tokens of the ordinary kind.
+[Home Assistant](https://www.home-assistant.io/), Node-RED, an assistant,
+and any script a person writes use the same interface as the web page, and
+none of them can type a password. They use API tokens of the ordinary kind.
 
 - **A token has a name and its own set of permissions,** chosen when it is
   made: read the inventory, drive trains, change settings, manage connections,
@@ -173,13 +174,14 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   module that drives hardware lists. A module that needs a reading asks
   for the ability, never for one manufacturer's crate.
 - The server reaches a command station through a network bridge at the
-  layout, the station's own network port, or a USB or serial cable. Over the
+  layout, a network port on the station, or a USB or serial cable. Over the
   network, nothing of ours has to be installed on a computer at the layout, so
   the server can live wherever it is always on.
 - Several connections run at once, and two can lead to the same command
-  station ([LocoNet](https://www.digitrax.com/support/loconet/home/) through a bridge, and the station's own protocol). A large
-  layout can use many command-station and bus connections, while one server
-  keeps the layout. Some of those connections are reached through helper
+  station ([LocoNet](https://www.digitrax.com/support/loconet/home/) through
+  a bridge, and the protocol made for that station). A large layout can use
+  many command-station and bus connections, while one server keeps the
+  layout. Some of those connections are reached through helper
   machines on the network, such as a small computer beside a section of
   the layout. The event stream keeps up with about 1,300 trains reporting
   where they are (HW-17).
@@ -197,8 +199,8 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   locomotive's address on its command station, whichever roster entry or
   typed address reached it. Choosing by where the locomotive is standing
   is a refinement for when the track model exists.
-- **An accessory or a sensor is tied to a named system,** the way JMRI's own
-  tables name them. Each computer's connection settings say which of its
+- **An accessory or a sensor is tied to a named system,** the way the tables
+  in JMRI name them. Each computer's connection settings say which of its
   connections serves that name.
 - The built-in simulated command station is a connection like any other, so
   everything can be built and tested with no layout.
@@ -216,18 +218,19 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   Every screen that can move a train has the button (HW-10). Anyone can press it
   if their permissions open such a screen, if they hold a throttle, however
   limited that throttle is, or if they may switch track power on. Dispatch-R
-  makes the same stop itself when it has to stop its own trains (below). A
-  throttle app's own emergency-stop button, arriving over an open protocol, is
-  carried out as this stop, though the protocol itself asks only for that app's
-  trains to stop. A handheld throttle that talks straight to the command station
-  is outside Dispatch-R, and its stop button does whatever the command station
+  makes the same stop itself when it has to stop its own trains (below).
+  When someone presses the emergency-stop button in a throttle app, and the
+  press arrives over an open protocol, Dispatch-R carries it out as this
+  stop, though the protocol itself asks only for that app's trains to stop.
+  A handheld throttle that talks straight to the command station is outside
+  Dispatch-R, and its stop button does whatever the command station
   makes of it. Track power stays as it was, wherever the command station allows
   (0001, section 6).
 - **The stop does not wait in the line.** Like any request it comes in through
   one of the ways in (section 9), and only the line is skipped. The same
   permission rules are applied to it in the server shell, from what the shell
   already holds about the requester, without waiting for the layout's task. The
-  stop goes straight to every hardware connection. The layout's own task is told
+  stop goes straight to every hardware connection. The layout's task is told
   afterwards. Each connection sends it at once and throws away every movement
   command it had queued. A movement command that passed the permission check
   before the stop is never sent after it.
@@ -336,10 +339,10 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   driving trains (the operating system, a container, a person), it makes that
   emergency stop first.
 - **Every switch and signal Dispatch-R controls is interlocked as HW-18 sets
-  out,** for every change that reaches one, whatever asked for it. A module's or
-  plugin's own actions are interlocked too. The interlocking is checked in the
-  line, so no way in goes around it. Paths that reach the track without
-  Dispatch-R are outside it. The safety record sets out the rules.
+  out,** for every change that reaches one, whatever asked for it. The actions
+  that a module or plugin takes by itself are interlocked too. The interlocking
+  is checked in the line, so no way in goes around it. Paths that reach the
+  track without Dispatch-R are outside it. The safety record sets out the rules.
 - **Switching track power on needs the same permission as moving trains,**
   because a command station can start trains again when it powers up.
 - **Starting the fast clock, changing its speed, date, or time, or switching
@@ -376,10 +379,10 @@ layout's folder someone uses, works inside these:
   that only add something (a new locomotive while another program still owns the
   roster, a new bad order), is held and written when the area opens. A track
   warrant is never held, and is refused (0001, section 5). A held request is
-  kept in the extras where those can be written. Where they cannot, the sender's
-  own copy is the only one, which is why a sender keeps a held request until it
-  is told it is saved. Which requests are held, and how a person sees what is
-  waiting, are for the storage record.
+  kept in the extras where those can be written. Where they cannot, the only
+  copy is the one the sender has, which is why a sender keeps a held request
+  until it is told it is saved. Which requests are held, and how a person
+  sees what is waiting, are for the storage record.
 - **When a file changes outside Dispatch-R, what happens depends on what
   Dispatch-R was doing with it:**
   - A file Dispatch-R only reads is reloaded, and the file wins.
@@ -408,7 +411,8 @@ layout's folder someone uses, works inside these:
 - **A save that fails is never hidden.** The layout goes read-only, the
   person is told, and the change is listed as not saved. No screen says that
   a layout change happened until the change is on disk.
-- Dispatch-R's own facts go in the extras subfolder, as plain files.
+- The facts that only Dispatch-R keeps go in the extras subfolder, as plain
+  files.
 - **A folder stays in the version of JMRI's file formats it was found in.**
   Dispatch-R never upgrades one silently. The JMRI that was using the
   folder can still open it.
@@ -430,9 +434,9 @@ layout's folder someone uses, works inside these:
   edited while the layout was away. Check-in compares it with what was checked
   out and asks before replacing anything.
 - **The storage service divides the folder into areas** (operations, the roster,
-  the layout tables, the panels), and each area can be set read-only. The areas
-  are Dispatch-R's own division of a layout and do not follow from how JMRI lays
-  out its files. The storage record settles how each area falls onto those
+  the layout tables, the panels), and each area can be set read-only. Dispatch-R
+  divides a layout into these areas itself, and they do not follow from how JMRI
+  lays out its files. The storage record settles how each area falls onto those
   files, as part of saving. It also settles what is done where JMRI keeps two
   areas in one file. The extras are read-only only when the whole folder is. To
   share a folder with a JMRI that is still running, Dispatch-R writes only the
@@ -448,10 +452,10 @@ layout's folder someone uses, works inside these:
 - If the plugin loader or the script engine cannot work without `unsafe`,
   each gets a small crate of its own for that code. Such a crate cannot
   inherit the workspace setting. It restates every other rule itself and
-  allows `unsafe` only at named places. The build's own check for
-  `unsafe` then has to carry the list of these crates and fail on
-  `unsafe` in any crate that is not on it. The list is capped at two, and a
-  change to it is something a reviewer looks at.
+  allows `unsafe` only at named places. The build's check for `unsafe` then
+  has to carry the list of these crates and fail on `unsafe` in any
+  crate that is not on it. The list is capped at two, and a change to it is
+  something a reviewer looks at.
 - When choosing a dependency, a safe one is preferred.
 
 ## 14. Running Dispatch-R
@@ -489,8 +493,8 @@ layout's folder someone uses, works inside these:
   The screen runs without sign-in, on the plain-http entry point only. It
   already makes that entry point's three refusals: anything carrying a proxy's
   forwarding marks, anything from an address that is not local, and anything
-  sent to a name or address that is not this server's own, or sent by another
-  site's page. Which names and addresses count as this server's own is a
+  sent to a name or address that does not belong to this server, or sent by
+  another site's page. Which names and addresses belong to this server is a
   setting that the person installing it fills in. Nothing is taken from the
   request. It ships with an install guide, which warns whoever runs it not to
   forward that port, and not to put a proxy or a tunnel in front of it on that

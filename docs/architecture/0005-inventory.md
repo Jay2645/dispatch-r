@@ -4,14 +4,14 @@
 
 ## The decision
 
-1. **A layout folder's own conventions are read as they are, and the person
-   confirms them first.** How a folder uses [JMRI](https://www.jmri.org/)'s locations and tracks
-   (storage, the shop, the layout itself) and where it carries label codes
-   (nowhere, after the road number, or in the comment field) are settings of
-   the layout, with a default for the whole layout and exceptions for any
-   location, track, or place that differs. Dispatch-R proposes them
-   from what it finds and the person confirms them before anything is read
-   that way.
+1. **The conventions a layout folder already follows are read as they are,
+   and the person confirms them first.** How a folder uses
+   [JMRI](https://www.jmri.org/)'s locations and tracks (storage, the shop,
+   the layout itself) and where it carries label codes (nowhere, after the
+   road number, or in the comment field) are settings of the layout, with a
+   default for the whole layout and exceptions for any location, track, or
+   place that differs. Dispatch-R proposes them from what it finds and the
+   person confirms them before anything is read that way.
 2. **Places are one tree, and JMRI's locations and tracks stay as they are
    within it.** Each JMRI location and track of the storage or layout role is a
    place, at whatever depth the person puts it. Places JMRI has no level for (a
@@ -34,8 +34,8 @@
    group types into wider kinds of its own (cabooses, maintenance of way).
    Types are never renamed.
 7. **A load is an item whose place may be a car.** It moves with that car.
-   JMRI's own load field on the car is operations' and is not changed by
-   inventory.
+   The load field that JMRI keeps on the car belongs to operations, and
+   inventory does not change it.
 8. **An entry that changes in JMRI keeps its ID.** A rule matches a
    relabel. Any other change the rule cannot settle is listed for the
    person to pair. Only a thing whose entries have all gone, with nothing
@@ -95,7 +95,7 @@ proposal already filled in, costs the person a minute.
   location or track.** Where a move cannot be shown in JMRI as it stands,
   the person is asked before anything is written.
 - **What JMRI is told:** an item in a place that is not a JMRI track is
-  written on the nearest JMRI track above it, so JMRI's own lists still show
+  written on the nearest JMRI track above it, so the lists in JMRI still show
   it in the right box or on the right shelf. With no JMRI track above it, it
   has no location or track in JMRI.
 - **A move made in JMRI wins.** Where JMRI's location or track for an item
@@ -123,9 +123,9 @@ proposal already filled in, costs the person a minute.
   else it is recorded, or unknown. Faults and stages are separate facts from
   the place (0001 section 5).
 - An item that leaves a shop track in JMRI has that fault or stage cleared,
-  and one moved from one shop track to another has the new one in place of
-  the old. The change is recorded in the item's history as done in JMRI
-  and shown to the person.
+  and one moved from one shop track to another has the fault or stage of the
+  new track in place of the old. The change is recorded in the item's
+  history as done in JMRI and shown to the person.
 - A folder with no shop location gets one only when the person first
   bad-orders something and agrees to keep bad orders the JMRI way. Otherwise
   bad orders live in the extras alone.
@@ -150,7 +150,7 @@ proposal already filled in, costs the person a minute.
   number, a hyphen, and its code, with an item number after that where a set
   needs one (INV-8).
 - Where codes are not used there, copies get `-1`, `-2`, and so on after their
-  shared road and number, as JMRI's own guide suggests for cars (INV-14). Where
+  shared road and number, as the JMRI guide suggests for cars (INV-14). Where
   a layout's codes could be mistaken for copy numbers, copies are numbered
   `-(1)`, `-(2)` instead. JMRI also leaves those off printed paperwork. Which
   form a layout uses is one of its settings.
@@ -170,18 +170,18 @@ proposal already filled in, costs the person a minute.
   locomotive is entered in Operations when the person gives it a place or puts
   it on a shop track, because that is when JMRI needs a record of it.
 - **Pairing what is already there.** An Operations engine and a roster entry
-  already in the folder are linked by JMRI's own pairing first, then by base
+  already in the folder are linked first the way JMRI pairs them, then by base
   number (the road number without its code or copy number) against the
   roster entry's road number and DCC address. Whatever is still unmatched on
   either side is listed for the person to pair or to confirm as
   separate. Until then, the read-only screen marks those entries as
   unpaired and does not count them as separate pieces of equipment.
-- Its Operations road and number are chosen so JMRI's own pairing finds its
-  roster entry where they can be. Where codes go after the road number, the
-  numbers differ, so JMRI cannot pair them by itself: the person is offered
-  a change to the roster entry and told what JMRI will do with it (0001
+- Its Operations road and number are chosen, where they can be, so that JMRI
+  pairs the locomotive with its roster entry. Where codes go after the road
+  number, the numbers differ, so JMRI cannot pair them by itself: the person is
+  offered a change to the roster entry and told what JMRI will do with it (0001
   section 5). If they decline, the entry is written coded and unpaired in
-  JMRI, and Dispatch-R's own link keeps the two together.
+  JMRI, and a link that Dispatch-R records keeps the two together.
 - A roster entry with no road number is shown as not seen by JMRI's
   Operations until it has one, unless the person lets its name stand in
   (INV-14).
@@ -196,8 +196,8 @@ proposal already filled in, costs the person a minute.
 - For pick lists and summaries, a layout can group types into kinds of its
   own, such as cabooses or maintenance-of-way equipment. The groups live
   in the extras, and the types themselves are left as JMRI has them.
-- A thing that is not rolling stock (INV-24) has a kind of Dispatch-R's own
-  and is not entered in JMRI's Operations lists.
+- A thing that is not rolling stock (INV-24) has a kind that only Dispatch-R
+  uses, and is not entered in JMRI's Operations lists.
 
 ## 7. Loads
 
@@ -228,12 +228,12 @@ proposal already filled in, costs the person a minute.
   road and number, it is the same thing and leaves the trash (0001 section
   5). A record deleted in Dispatch-R never comes back this way.
 - **Places follow the same rules.** A JMRI location or track is matched by
-  JMRI's own id, so renaming it keeps it. One whose entry has gone is listed for
-  pairing with any new location or track in the same load. Only when nothing new
-  appeared does it go to the trash. The places and the record of the items that
-  Dispatch-R keeps under the location or track go with it, so that restoring the
-  location or track puts them back. The location or track is gone for good
-  only when the person empties the trash.
+  the ID that JMRI gave it, so renaming it keeps it. One whose entry has gone
+  is listed for pairing with any new location or track in the same load. Only
+  when nothing new appeared does it go to the trash. The places and the
+  record of the items that Dispatch-R keeps under the location or track go
+  with it, so that restoring the location or track puts them back. The
+  location or track is gone for good only when the person empties the trash.
 
 ## What the read-only screen shows
 
