@@ -1,14 +1,15 @@
 # model-railroad-records
 
-Finds where a [JMRI](https://www.jmri.org/) profile keeps its Operations files
-and roster by reading its `profile.properties` files, and reads the locations,
-tracks, and cars in Operations. It will grow to read the locomotives in
-Operations, and the roster. It takes the contents of each file, not its path.
+Reads the `profile.properties` files of a [JMRI](https://www.jmri.org/) profile
+to find its Operations files and roster. It also reads the locations, tracks,
+cars, and locomotives in Operations. It will grow to read the roster. It takes
+the contents of each file, not its path.
 
 The rules it follows are in
 ["The folder"](../../docs/reference/jmri-inventory-files.md#the-folder),
 ["Locations and tracks"](../../docs/reference/jmri-inventory-files.md#locations-and-tracks-operationsoperationslocationrosterxml),
-and ["Cars"](../../docs/reference/jmri-inventory-files.md#cars-operationsoperationscarrosterxml).
+["Cars"](../../docs/reference/jmri-inventory-files.md#cars-operationsoperationscarrosterxml),
+and ["Locomotives in Operations"](../../docs/reference/jmri-inventory-files.md#locomotives-in-operations-operationsoperationsenginerosterxml).
 
 [java-properties](https://crates.io/crates/java-properties) reads the properties
 files, and [roxmltree](https://crates.io/crates/roxmltree) reads the XML files.
