@@ -206,7 +206,7 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 - Home Assistant is also a connection: its lights, plugs, sensors, cameras, and
   speakers are accessories and sensors like any others.
 - **Each manufacturer's connection stands alone** (0001, section 6). Nothing
-  else is built on the assumption that a particular one is present.
+  else is built on the assumption that it is present.
 
 ## 11. Safety
 
@@ -441,10 +441,11 @@ layout's folder someone uses, works inside these:
 
 - Every crate opts in to the workspace setting that forbids `unsafe`. The
   build has to check that none has left it out.
-- If the plugin loader or the script engine truly needs `unsafe`, each gets a
-  small crate of its own for that code. Such a crate cannot inherit the workspace setting, so it restates
-  every other rule itself and allows `unsafe` only at named places. The build's
-  own check for `unsafe` then has to carry the list of these crates and fail on
+- If the plugin loader or the script engine cannot work without `unsafe`,
+  each gets a small crate of its own for that code. Such a crate cannot
+  inherit the workspace setting, so it restates every other rule itself
+  and allows `unsafe` only at named places. The build's own check for
+  `unsafe` then has to carry the list of these crates and fail on
   `unsafe` in any crate that is not on it. The list is capped at two, and a
   change to it is something a reviewer looks at.
 - When choosing a dependency, a safe one is preferred.

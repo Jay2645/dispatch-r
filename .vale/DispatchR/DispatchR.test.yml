@@ -626,6 +626,41 @@
   input: |
     A guest is able to drive a train.
   contains: PlainLanguage.Wordy
+- name: a filler word
+  format: md
+  input: |
+    The emergency stop truly stops every train.
+  contains: AvoidAIWriting.HollowIntensifiers
+- name: a promise instead of a fact
+  format: md
+  input: |
+    Open the folder and it just works.
+  contains: AvoidAIWriting.DevBlogBoilerplate
+- name: a run of things there are none of
+  format: md
+  input: |
+    No setup, no fuss, no waiting.
+  contains: AvoidAIWriting.NegationChain
+- name: a word that adds nothing to the noun
+  format: md
+  input: |
+    A given locomotive has one address.
+  contains: ai-tells.EmptyPadding
+- name: a phrase that adds nothing to the verb
+  format: md
+  input: |
+    The decoder is capable of holding two addresses.
+  contains: ai-tells.FillerPhrases
+- name: an idiom
+  format: md
+  input: |
+    A new decoder is no silver bullet.
+  contains: GlobalEnglish.Idioms
+- name: slang
+  format: md
+  input: |
+    Some folks run trains every day.
+  contains: GlobalEnglish.Slang
 - name: a stock opening
   format: md
   input: |

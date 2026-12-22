@@ -1,7 +1,7 @@
 # AI/LLM policy
 
-This project allows the use of LLMs for submissions, if it is done in a
-responsible way. This file hopes to define what "responsible" means.
+Contributors may use LLMs for submissions, if it is done in a responsible
+way. This file defines what "responsible" means.
 
 ## LLMs are not people
 
@@ -53,11 +53,10 @@ the others is better?
 [Here is an article talking about identifying AI slop in code](https://www.christianhaller.me/blog/projectblog/2026-05-17-AI_slop_eng/).
 And then
 [here is an article showing more common LLM anti-patterns](https://www.anaconda.com/blog/deslopping-ai-code).
-No "silver bullet" or magic test will have the LLM fix its own work. I'm also
-not going to claim that most LLM work is bad - clearly, it isn't. But it is
-important when working that you understand what your LLM is doing, what outputs
-its producing, and if those are truly _correct_ outputs, or _convenient_
-outputs.
+No magic test will have the LLM fix its own work. I'm also not going to
+claim that most LLM work is bad - clearly, it isn't. But it is important
+when working that you understand what your LLM is doing, what outputs
+its producing, and if those are _correct_ outputs, or _convenient_ outputs.
 
 Yes, it takes more credits; the alternative is writing it yourself, I'm afraid.
 

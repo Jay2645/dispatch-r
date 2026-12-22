@@ -66,8 +66,8 @@ plan.
 - **Acceptance tests are fixed.** If whoever started you wrote tests or
   checks that describe the result they want, make them pass; never edit
   them. If one seems wrong, say so in your report.
-- **Nothing the task does not need.** No unused code, no speculative
-  options, no second copy of something the project already has. Before
+- **Nothing the task does not need.** Leave out unused code, speculative
+  options, and second copies of something the project already has. Before
   writing a helper, search the workspace and its dependencies for one that
   exists (a parser, a retry, a conversion). No trait with a single
   implementation, no factory that builds one type, no layer that only

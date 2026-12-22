@@ -17,8 +17,8 @@ done, however well it works or however many checks it passes.
 have the bare minimum amount of setup to get started and get coding. Tools
 intended for use only by AI agents are the special case, as the LLMs
 themselves can handle getting set up and verifying their functionality.
-Remember that humans must be able to work fully in this repository without
-the help of an AI agent.
+Humans must be able to work fully in this repository without the help of
+an AI agent.
 
 **Words stay plain.** Text a person reads (on a screen, in the translation
 files, or in a document) is not rewritten to be more precise or to answer a
@@ -92,8 +92,8 @@ documentation, and even our source code. The checklist is in
   path goes. Matching [JMRI](https://www.jmri.org/)'s files is a requirement,
   not a fallback, and once a release is out, files people saved with it stay
   readable.
-- **Delete what you replace.** No dead code, no commented-out code, and no
-  second copy.
+- **Delete what you replace,** along with dead code, commented-out code,
+  and second copies.
 - **Fix the cause where it starts,** not each place it shows up. No sleep or
   timeout added to paper over a race, and no warning silenced instead of
   fixed.
