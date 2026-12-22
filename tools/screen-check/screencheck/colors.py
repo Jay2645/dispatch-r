@@ -1,4 +1,4 @@
-"""Forced colors, and what color-blind people see."""
+"""Checks a page in forced colors and as color-blind people see it."""
 
 import base64
 import json

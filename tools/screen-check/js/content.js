@@ -1,4 +1,4 @@
-// Checks on what a screen says and how it is put together: words, repeated actions, what comes first,
+// Checks on the wording and the layout of a screen: words, repeated actions, what comes first,
 // raw links, text outside its box, parts over text, and fields without hints.
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
@@ -162,7 +162,7 @@
     for (const e of this.showing('[title]:not(iframe)')) {
       const title = e.getAttribute('title').trim().replace(/\s+/g, ' ');
       if (!this.text(e, Infinity).includes(title) && e.value !== title)
-        out.push(['tooltip-only', 'only a tooltip says "' + title + '": ' + this.label(e)]);
+        out.push(['tooltip-only', 'only a tooltip has the words "' + title + '": ' + this.label(e)]);
     }
     return out;
   },
@@ -283,8 +283,8 @@
     return out;
   },
 
-  // [field-hint]: an empty text field says what to type: a placeholder or a visible label; a search field
-  // has a placeholder ending in an ellipsis; and the placeholder fits the field.
+  // [field-hint]: an empty text field needs a placeholder or a visible label, so that people know what to type. In a
+  // search field, the placeholder ends in an ellipsis. A placeholder must fit inside its field.
   fieldHintProblems() {
     const out = [],
       fields =

@@ -1,4 +1,4 @@
-"""The list of checks, and which of them need which kind of work.
+"""Lists every check, and marks the checks that need clicking, tabbing, or another extra step.
 
 To add a check, add a line to CHECKS and to WCAG, put the table row that
 markdown_table() makes for it in README.md (tests/test_readme.py compares
@@ -91,7 +91,7 @@ CHECKS = {
     "phone-font": "layout problems (cut off, overlapping, past the edge, broken words) that appear on a 360 or 412 phone once system fonts are replaced by Roboto, at 100%, 130%, and 200% text; the font (SIL Open Font License) is downloaded once into the user's cache, checked by hash, and never stored in the repository",
     "cut-short": "part of a page left unchecked because a limit was reached: the click pass on a view ran out of time, the page has more views than the tool visits, or it has none of the reading settings the reading sweep needs",
     "tool-error": "part of the work the tool could not finish (the browser closed or timed out, twice); the failed item is tried again once with a fresh browser, and each worker's browser is replaced after 25 items",
-    "words": "wording the glossary or words.json says is never used",
+    "words": "wording that the glossary or words.json rules out",
     "help-text": "a control's help entry (`data-help`) that points at the screen, switches, opens, or shows help, a tour, a view, a look, the settings, or the rule book instead of saying what it is, walks through steps, lists items after a colon, sells the feature, describes the reader, trails off into a second clause, makes an object talk, ends on a short command, uses a dash, or runs past two sentences or 25 words; nothing excuses one (rules in `screencheck/help_text.py`)",
     "duplicate-action": "two controls in one view with the same name or the same target",
     "content-first": "on a phone the content starts below the top third, or the view tabs wrap onto two rows",
@@ -103,7 +103,7 @@ CHECKS = {
     "text-outside-box": "text sticking out of its control, card, or tile",
     "part-over-text": "a painted part (a toggle, a bar, a picture) lying over text in the same control",
     "field-hint": "an empty field with no hint, a search field whose hint does not end in an ellipsis, or a hint wider than its field",
-    "long-language": "layout problems that appear with other shapes of text, before translation files exist: **long** (the pseudo-localization library's accented text, grown as translation grows it: labels up to 10 characters to three times, running text by a third), **right to left** (its bidi text, with the page set to `dir=rtl`), **short** (each text one to three CJK characters, where controls must still meet the minimum size and CJK must not draw as boxes), and **tall** (stacked marks above and below, as in Thai: letters whose ink is clipped by their box or line height are reported as `ink-clipped`); runs at 360 and 412, and each finding says which shape found it",
+    "long-language": "layout problems that appear with other shapes of text, before translation files exist: **long** (the pseudo-localization library's accented text, grown as translation grows it: labels up to 10 characters to three times, running text by a third), **right to left** (its bidi text, with the page set to `dir=rtl`), **short** (each text one to three CJK characters, where controls must still meet the minimum size and CJK must not draw as boxes), and **tall** (stacked marks above and below, as in Thai: letters whose ink is clipped by their box or line height are reported as `ink-clipped`); runs at 360 and 412, and each finding names the text shape that caused it",
     "console": "console errors and uncaught exceptions",
     "lighthouse": "Google Lighthouse's mobile audits on each page's start view, on an emulated phone (shown as lighthouse:<audit>): no phone viewport, script that forces layout, animations that are not composited, an oversized document, pictures that are blurry, squashed, or unsized, fields that refuse paste, deprecated features",
     "alfa": "Siteimprove Alfa's ACT rules at 412 and 1280 on every view (shown as alfa:<rule>): a control with no focus indicator in any style (SIA-R65), a target under 44px (R111) or under 24px and crowded (R113), text spacing locked with !important in a style attribute (R91 to R93)",

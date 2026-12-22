@@ -301,8 +301,7 @@ OPTION_TOOLS = (("sheet", "reg-cli"), ("compare", "odiff"))
 
 
 def tools_missing(report, args):
-    """True if a check that is wanted, or an option that is given, needs an outside tool that is not installed
-    (each one says how to get it)."""
+    """True if this run needs an outside tool that is not installed. Prints how to install each missing one."""
     missing = [installed for checks, installed in TOOLS if report.wants(*checks) and not installed()]
     for option, command in OPTION_TOOLS:
         if getattr(args, option) and not (BIN / command).exists():
@@ -312,7 +311,10 @@ def tools_missing(report, args):
 
 
 def contracts_readable(args, pages):
-    """True if every page's contract file, where there is one, is valid JSON; otherwise says which is not."""
+    """Loads each page's contract file. Prints an error and returns False at the first file that is not valid JSON.
+
+    A page with no contract file passes.
+    """
     try:
         for target in pages.targets:
             load_contract(contract_path(args, pages.files, target.name))

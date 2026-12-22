@@ -187,7 +187,10 @@ def count(crates: dict[str, Path], items: list[dict], tracked: list[Path]) -> di
 
 
 def verdict(crate: str, counts: Counts) -> tuple[bool, str]:
-    """Whether the crate passes, and what to say about it."""
+    """Decides whether the crate passes.
+
+    Returns the answer and a short explanation to print beside the crate's name.
+    """
     if counts.code < MIN_CODE:
         return True, f"not checked: under {MIN_CODE:,} code lines"
     limit = LIMITS[kind_of(crate)]

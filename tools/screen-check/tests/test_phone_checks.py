@@ -429,7 +429,8 @@ class AlignConsistentInList(unittest.TestCase):
 
 
 class OpenedStates(unittest.TestCase):
-    """The click pass checks what a click opens, and what a click inside that opens."""
+    """The click pass opens a menu or a dialog and checks it. Then the pass clicks the
+    buttons inside, and checks anything they open."""
 
     SCRIPT = (
         "<script>document.getElementById('a').onclick = () => {"

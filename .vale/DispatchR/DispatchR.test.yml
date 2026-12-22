@@ -1335,3 +1335,38 @@
   input: |
     // FIXME: read the roster.
   contains: DispatchR.UnfinishedWork
+- name: a file that says something
+  format: rs
+  input: |
+    /// The number is whatever the file says, even if DCC has no such address.
+  contains: DispatchR.Says
+- name: files that say something
+  format: rs
+  input: |
+    //! The settings files say which folders hold the cars.
+  contains: DispatchR.Says
+- name: the word "user" in front of a file that says something
+  format: rs
+  input: |
+    // The user settings file says which folder to use.
+  contains: DispatchR.Says
+- name: a person who says something
+  format: rs
+  input: |
+    // The dispatcher says when the train may leave.
+  want: ""
+- name: a thing paired with a question about it
+  format: rs
+  input: |
+    /// The DCC address of a roster entry, and whether it is short or long.
+  contains: DispatchR.PairedClause
+- name: a thing paired with a question about it, with no comma
+  format: rs
+  input: |
+    /// The DCC address of a roster entry and whether it is short or long.
+  contains: DispatchR.PairedClause
+- name: a list that ends in a question
+  format: rs
+  input: |
+    // The report has the road name, the number, and where the car was last seen.
+  want: ""

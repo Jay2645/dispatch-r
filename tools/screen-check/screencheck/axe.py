@@ -24,7 +24,7 @@ AXE_SCRIPT = LINT / "node_modules" / "axe-core" / "axe.min.js"  # pinned in lint
 
 
 def axe_installed():
-    """True if the axe-core script is there; otherwise says how to get it."""
+    """Checks that the axe-core script is installed, and prints how to install it if it is missing."""
     if AXE_SCRIPT.exists():
         return True
     complain("axe-core is not installed: run `npm ci --prefix tools/screen-check/lint`")

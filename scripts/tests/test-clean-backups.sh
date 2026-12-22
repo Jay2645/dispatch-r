@@ -15,8 +15,8 @@
 # With a clean tree and every older commit pushed, a newer unpushed commit
 # does not hold it back: the old backup goes and the recent one stays. A plain
 # run only lists; --hook, as the post-commit hook runs it, removes, prints one
-# line, and always exits 0. Without GNU find it stops and says so. Run it from
-# the repository root:
+# line, and always exits 0. The script needs GNU find, and prints an error if it
+# is missing. Run this test from the repository root:
 #
 #     sh scripts/tests/test-clean-backups.sh
 
@@ -122,7 +122,7 @@ case $said in *"loose files left alone: 1"*) ;; *) fail "the hook did not mentio
 said=$(run)
 case $said in *"nothing to remove"*) ;; *) fail "a dry run with nothing to remove did not say so: $said" ;; esac
 
-# A find without -printf, as on macOS: it must stop and say so.
+# On macOS, find has no -printf. The script must stop there and print an error.
 mkdir "$work/bsd"
 cat >"$work/bsd/find" <<'SH'
 #!/bin/sh

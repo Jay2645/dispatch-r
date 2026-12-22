@@ -1,4 +1,4 @@
-"""[cut-short] and [tool-error]: when a limit or a failure stops the work early, the report says so instead of reading as clean.
+"""Tests for [cut-short] and [tool-error], which appear when a run stops early because of a limit or a failure.
 
 python -m unittest discover tools/screen-check/tests
 """

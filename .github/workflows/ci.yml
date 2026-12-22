@@ -121,9 +121,9 @@ jobs:
         with:
           command: check bans sources licenses
 
-  # The workspace says in Cargo.toml (`rust-version`) which is the oldest Rust
-  # it builds with. This job builds and tests with exactly that version, so the
-  # promise cannot quietly go stale. When a change needs a newer Rust, raise
+  # `rust-version` in Cargo.toml is the oldest Rust that the workspace builds
+  # with. This job builds and tests with exactly that version, so the number
+  # cannot quietly go stale. When a change needs a newer Rust, raise
   # `rust-version` in the same change.
   oldest-rust:
     if: github.event_name != 'schedule'
@@ -481,9 +481,10 @@ jobs:
       # --cap-lints=true as in the nightly mutants job above.
       - run: cargo mutants --in-diff changes.diff --cargo-arg=--locked --cap-lints=true
 
-  # How much of the code the tests run, and which functions are both complicated
-  # and badly covered. The CRAP score from cargo-crap combines cyclomatic
-  # complexity with line coverage. A function scoring above 30 fails the job.
+  # Measures how much of the code the tests run, and finds the functions that
+  # are complicated and badly covered. The CRAP score from cargo-crap combines
+  # cyclomatic complexity with line coverage. A function scoring above 30 fails
+  # the job.
   coverage:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

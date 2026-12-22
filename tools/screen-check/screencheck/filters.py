@@ -7,7 +7,8 @@ from .session import SETTLE_MS, js
 
 
 def option_is_dead(page, index, value):
-    """True if choosing this option of a filter leaves the results empty. None if the page does not say."""
+    """True if choosing this option of a filter leaves the results empty. None if the page has no
+    data-result-count and no data-results."""
     point = js(page, f"chooseFilterOption({index}, {json.dumps(value)})")
     if point:
         page.mouse.click(*point)

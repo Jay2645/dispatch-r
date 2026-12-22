@@ -1,4 +1,4 @@
-"""Fixture tests for the checks on what a screen says and how it is put together.
+"""Fixture tests for the checks on wording and layout.
 
     python -m unittest discover tools/screen-check/tests
 

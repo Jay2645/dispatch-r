@@ -26,7 +26,7 @@ export default [
       'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
       complexity: ['error', 10],
       'max-depth': ['error', 3],
-      // A switched-off rule says why, after " -- ".
+      // A switched-off rule has a reason after " -- ".
       '@eslint-community/eslint-comments/require-description': 'error',
     },
   },

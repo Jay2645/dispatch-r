@@ -1,0 +1,12 @@
+# This rule catches a sentence that names a thing and then adds a clause with
+# "whether" or "how". An example is "The DCC address of a roster entry, and
+# whether it is short or long." The sentence reads better with two nouns, as in
+# "The DCC address and the address type of a roster entry."
+extends: existence
+message: "This sentence names a thing and then adds a clause: '%s'. Use two nouns, such as 'the address and the address type', or write two sentences."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '(?<=(?:^|[.!?:]\s)[^,;:.!?]{1,120}),\s(?:and|or)\s(?:whether|how|what|where|which|why)\s\w+'
+  - '(?<=(?:^|[.!?:]\s)(?:a|an|each|every|the)\s[^,;:.!?]{1,120})\s(?:and|or)\swhether\s\w+'

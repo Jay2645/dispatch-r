@@ -29,7 +29,7 @@ VITALS_SCRIPT = HERE / "lint" / "node_modules" / "web-vitals" / "dist" / "web-vi
 
 
 def vitals_installed():
-    """True if the web-vitals script is there; otherwise says how to get it."""
+    """Checks that the web-vitals script is installed, and prints how to install it if it is missing."""
     if VITALS_SCRIPT.exists():
         return True
     complain("web-vitals is not installed: run `npm ci --prefix tools/screen-check/lint`")

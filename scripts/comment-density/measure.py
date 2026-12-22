@@ -84,7 +84,7 @@ def tracked_files(project: Path) -> list[Path]:
 
 
 def crate_totals(project: Path, items: list[dict]) -> dict[Path, dict]:
-    """Each crate's counts, and whether rustloc read every file in it."""
+    """Adds up the lines of each crate. If rustloc skipped a file, `read` is lower than `expected`."""
     folders = [folder.resolve() for folder in crate_folders(project)]
     totals = {folder: {"code": 0, "docs": 0, "comments": 0, "expected": 0, "read": 0} for folder in folders}
     for path in tracked_files(project):

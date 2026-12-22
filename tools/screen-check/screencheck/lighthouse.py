@@ -39,7 +39,7 @@ TIMEOUT_SECONDS = 300
 
 
 def lighthouse_installed():
-    """True if the pinned Lighthouse is there; otherwise says how to get it."""
+    """Checks that the pinned Lighthouse is installed, and prints how to install it if it is missing."""
     if (BIN / "lighthouse").exists():
         return True
     complain("lighthouse is not installed: run `npm ci --prefix tools/screen-check/lint`")
