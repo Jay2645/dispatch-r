@@ -61,6 +61,9 @@ on its own from the repository root:
   without a list, such as a link to a chat with an LLM. The commit hooks run
   both on the commit message too. Neither catches everything; the review does
   the rest.
+- Commit messages: the commit hooks refuse a message that has no body below a
+  blank line, a summary that ends in a period, and one that opens with a word
+  such as "Added" or "Fixes" in place of "Add" or "Fix".
 - Personal details: `python3 scripts/check-personal-details.py` refuses an e-mail
   address, an IPv4 address, a home folder, and a web address or login on a home
   network. Those reserved for examples pass, and so does `/home/someone`.
