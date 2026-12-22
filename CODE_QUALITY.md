@@ -57,8 +57,8 @@ documentation, and even our source code. The checklist is in
 ## Shape
 
 - **Small and plain.** A function does one thing and fits on a screen; a
-  name says what the thing is or does. Limits are in `clippy.toml` and
-  `ruff.toml`.
+  name says what the thing is or does. Limits are in `clippy.toml`,
+  `ruff.toml`, and `tools/screen-check/lint/eslint.config.mjs`.
 - **The standard path first.** Where a mainstream tool, library, or the platform
   already does the job, use it instead of building our own, and prefer the
   established project to a thin wrapper around it. Anything we build ourselves
