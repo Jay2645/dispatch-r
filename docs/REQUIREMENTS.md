@@ -330,12 +330,12 @@ The inventory and shop requirements, INV-1 onward, are in
   once, some reached through helper machines on the network (such as a small
   computer beside a section of the layout), while one server keeps the layout.
   Its events keep up with about 1,300 trains reporting where they
-  are. When a helper machine or a connection to the layout fails while
-  Dispatch-R is driving a train, every screen shows what was lost. The
-  emergency stop is then made at once through every connection still reached,
-  and through the lost one the moment it is back. The office lists every
-  computer on the layout, including the one that runs Dispatch-R, with what
-  each runs, its state, and when it was last heard from.
+  are. If Dispatch-R loses a command station, a helper machine, or any other
+  connection to the layout while it is driving a train, every screen shows what
+  was lost. The emergency stop is then made at once through every connection
+  still reached, and through the lost one the moment it is back. The office
+  lists every computer on the layout, including the one that runs Dispatch-R,
+  with what each runs, its state, and when it was last heard from.
 - **HW-18.** Dispatch-R interlocks the switches and signals it controls the way
   real railways do: a switch does not move under a train, in a locked route, or
   inside a track warrant in force (other than for the crew holding it); a signal
@@ -454,13 +454,15 @@ The inventory and shop requirements, INV-1 onward, are in
   a flow or a script approves it. An approved flow or script can act through
   Dispatch-R. See section 17 for the rules that scripts follow. Nobody can
   turn on a flow or a script over the internet. Turning off a flow or a script
-  withdraws its approval. After that, the only thing Dispatch-R accepts from
-  the flow or script is a stop, even if the flow keeps running in Node-RED.
-  Turning off a flow or a script while it drives a train sets off the emergency
-  stop. The same happens when any other program loses its hold on a train it is
-  driving (section 17). Dispatch-R gives a separate token to each approved flow
-  or script, and revokes that token when someone turns the flow or script off.
-  Without the token, a flow or a script can no longer act through Dispatch-R.
+  withdraws its approval. After that, Dispatch-R still accepts a stop from
+  the flow or script, because a stop is never refused. Dispatch-R refuses
+  everything else that the flow or script sends. A flow that is turned off
+  may keep running in Node-RED. Turning off a flow or a script while it
+  drives a train sets off the emergency stop. The same happens when any other
+  program loses its hold on a train it is driving (section 17). Dispatch-R
+  gives a separate token to each approved flow or script, and revokes that
+  token when someone turns the flow or script off. Without the token, the
+  only thing a flow or a script can do through Dispatch-R is send a stop.
   It can still reach anything else it could reach before, such as another flow
   in the same Node-RED or a separate connection to the layout (section 17). If
   one flow is off while another flow in the same Node-RED is still on, the list
