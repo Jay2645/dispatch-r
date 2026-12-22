@@ -27,8 +27,9 @@ repos:
         # --enforce-all checks every file it is given, not only newly added
         # ones, so `pre-commit run --all-files` checks the whole tree.
         args: [--maxkb=100, --enforce-all]
-        # The one file allowed over 100 KB: npm writes the lockfile.
-        exclude: ^tools/screen-check/lint/package-lock\.json$
+        # Two files are allowed over 100 KB. npm writes the lockfile. JMRI saved
+        # the locations of TechLine, a layout kept for tests.
+        exclude: ^(tools/screen-check/lint/package-lock\.json|crates/model-railroad-records/tests/layouts/techline\.jmri/operations/OperationsLocationRoster\.xml)$
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: a6564f5d57444e123433a5c9af733e3975c77229 # frozen: v0.11.0.1-1
