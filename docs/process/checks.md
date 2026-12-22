@@ -23,7 +23,6 @@ python3 scripts/check-private-terms.py
 sh scripts/check-crate-lints.sh
 python3 scripts/check-comment-density.py
 python3 scripts/check-comment-wrap.py
-python3 scripts/check-blank-lines.py
 cargo deny check bans sources licenses
 pre-commit run --all-files
 ```
@@ -83,8 +82,8 @@ on its own from the repository root:
   `python3 scripts/check-comment-wrap.py` fails a Rust comment line that runs
   past column 80 or is broken early. Code blocks, tables, link definitions, and
   indented lines, other than a list item's, are kept as written.
-- Spacing: `python3 scripts/check-blank-lines.py` fails a multi-line `if`,
-  `match`, or loop with no blank line before or after it.
+- Spacing: `pre-commit run check-blank-lines --all-files` fails a multi-line
+  `if`, `match`, or loop with no blank line before or after it.
 - `unsafe` code: the workspace's lints forbid it, `sh scripts/check-crate-lints.sh`
   fails if a crate does not take those lints, and `.github/workflows/ci.yml`
   searches the code for the word. A crate that needs one of the two exceptions
@@ -154,7 +153,7 @@ on its own from the repository root:
   `python3 scripts/tests/test-check-personal-details.py`,
   `python3 scripts/tests/test-check-comment-density.py`
   (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
-  `python3 scripts/tests/test-check-blank-lines.py`,
+  `pre-commit run blank-lines-tests --all-files`,
   `python3 scripts/tests/test-review-gate.py`,
   and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
   known caller of the review gate (`.claude/settings.json`,
