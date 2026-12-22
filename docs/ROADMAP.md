@@ -31,7 +31,7 @@ it, and this file changes with it.
 | The inventory record: the inventory model, drawn from real JMRI folders | next |
 | **Read-only inventory screen.** Opens a JMRI folder strictly read-only. Finds an item or set by its label code or road and number. Shows the box it is in, pick lists ("all my hoppers"), the next label code, the list of things still to find and label (for a folder that carries label codes in its road numbers or comment fields: its items with no code), and what is bad-ordered or at a work stage. Changes are still made in JMRI. Ships with an install guide. (ORD-2) | next |
 | Writing to a layout's folder: the storage record, a copy of everything to keep elsewhere (INV-57), sign-in, the permission check, entry points, and a guide to setting Dispatch-R up on a computer or in a container | later |
-| Inventory you can change: recording and moving. Record a new car with the next label code; move things and their boxes; bad-order them and keep their repair history; groups and pick lists; parts and supplies; move history; a trash for deleted records; rotation hints and a train builder; and routine care and documents. Everything is written back so JMRI sees it (INV-1 to INV-11, INV-13 to INV-26, INV-32, INV-33, INV-36 to INV-40, INV-42, INV-46 to INV-48, INV-50 to INV-55) | later |
+| Inventory you can change: recording and moving. Record a new car with the next label code; move things and their boxes; bad-order them and keep their repair history; groups and pick lists; parts and supplies; move history; a trash for deleted records; rotation hints and a train builder; and routine care and documents. Everything is written back where JMRI reads it (INV-1 to INV-11, INV-13 to INV-26, INV-32, INV-33, INV-36 to INV-40, INV-42, INV-46 to INV-48, INV-50 to INV-55) | later |
 | Inventory you can change: collection views and imports. The collection by road and country, for sale, at a glance; an insurance report; spreadsheets in and out; tables with saved views; duplicates and equipment standards; and car cards (INV-28, INV-29, INV-31, INV-35, INV-43 to INV-45, INV-56) | later |
 | Inventory you can change: storage planning. How full places are, what fits where, and a planner for setting up or reorganizing (INV-12, INV-41) | later |
 | Inventory away from home: mark something bad-ordered, on the layout, or moved, or log a purchase, on a phone with no connection, and send it when back in reach; a read-only copy of the collection and the wish list on the phone, so "do I already own this?" works offline (INV-27, INV-30, INV-49); printed labels; photos through a photo library | later |
@@ -66,7 +66,7 @@ it, and this file changes with it.
 | Piece | Status |
 |---|---|
 | [DCC-EX](https://dcc-ex.com/)'s own protocol as the second hardware connection, and the [IoTT](https://myiott.org/) Stick's extras | later |
-| Moving a layout that JMRI runs today over to Dispatch-R without losing what [Home Assistant](https://www.home-assistant.io/) knows about it | later |
+| Moving a layout that JMRI runs today over to Dispatch-R without losing what [Home Assistant](https://www.home-assistant.io/) has stored about it | later |
 
 ## Program a locomotive
 

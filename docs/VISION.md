@@ -216,8 +216,9 @@ if wanted.
 - **Any list can be a table** with the columns you choose and with charts and
   counts by any field. You can save these tables as your own views. Repeated
   label codes, road numbers, and decoder addresses are flagged, and a layout or
-  club that sets standards (couplers, wheels, weight) sees what still falls
-  short. Car cards for operating sessions print straight from the collection.
+  club that sets standards (couplers, wheels, weight) gets a list of what still
+  falls short. Car cards for operating sessions print straight from the
+  collection.
 - **Packing for a show shows what you can run:** the weight so far and the
   room left in each carry case, which trains you can make up from what is
   packed, and what has not been out in a while. A group of cars can have a
@@ -241,8 +242,8 @@ if wanted.
 - Anything JMRI has a concept for is saved in JMRI's own files, where JMRI
   expects them, all the time. The one exception is the drawing of a track
   diagram (see "If you are coming from JMRI"). Dispatch-R's extras live in a
-  subfolder JMRI ignores. Anything in the files Dispatch-R does not understand
-  is left alone.
+  subfolder JMRI ignores. Anything in the files that Dispatch-R does not use is
+  left alone.
 - The folder can sit on a network share.
 - JMRI's decoder and signal definitions are converted into Dispatch-R's own
   formats and shipped with it under the project's license, so they are there
@@ -256,15 +257,15 @@ if wanted.
   can be.
 - **Where changes can be lost,** stated plainly:
   - Running both programs on the same folder at the same moment. Dispatch-R
-    watches for it, stops writing, and tells you what to redo. It looks again
-    just before every save, but a save by the other program in the instant
+    watches for it, stops writing, and lists what you need to redo. It looks
+    again just before every save, but a save by the other program in the instant
     between that look and the write can still be lost.
   - After JMRI has had the folder, JMRI's files win for everything JMRI can
     represent.
   - A layout checked out to a show laptop replaces the home copy when it is
     checked back in, and the home copy is read-only in the meantime. If the
     laptop is lost, taking the check-out back gives up what was changed on it.
-    JMRI knows nothing of a check-out, so if the home copy was changed in JMRI
+    JMRI has no record of a check-out, so if the home copy was changed in JMRI
     while the layout was away, Dispatch-R warns before the check-in replaces
     it.
 
@@ -341,7 +342,7 @@ if wanted.
   going through it. A handheld throttle that talks straight to the command
   station, the command station's own network port, an IoTT Stick's own
   servers, and anyone who can publish LocoNet messages to an MQTT broker are
-  all outside its rules. Dispatch-R points out the ones it can see, such as a
+  all outside its rules. Dispatch-R points out the ones it detects, such as a
   command station or a Stick that answers on the network, and says how to
   close them.
 - If Dispatch-R itself crashes, trains keep their last speed. Every layout needs

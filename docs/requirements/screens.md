@@ -57,24 +57,24 @@ this file" there covers this file too.
   does not list yet. The throttle and the locomotive picker show the
   locomotive's picture: its cover photo where a photo library is connected
   (INV-16), otherwise the roster's own image. Gauges for things no hardware
-  reports (steam pressure, brake pressure, fuel, load) show a believable reading
-  worked out from what the throttle knows: the speed asked for and the estimated
-  speed, direction, which functions are on (a brake applied, the blower running,
-  or the compressor running), and how hard and how long the locomotive has been
-  working. Slowing under a decoder's momentum is braking, so the brake gauge
-  shows it as the brake applied. The same state always gives the same reading,
-  and a gauge never changes what is sent to the locomotive. A person can hide
-  these worked-out gauges with a switch in their own menu. Where the supplies
-  module is on (HW-12), the fuel, water, and tender gauges show its levels.
-  Where real readings exist, a gauge shows them instead: what a decoder or
-  detector reports back where the hardware can (speed measured on the track, or
-  a decoder's own reports through RailCom). Dispatch-R adds no momentum of its
-  own; where a decoder has momentum, the throttle estimates from the decoder's
-  own momentum settings how the locomotive is slowing or speeding up, and shows
-  that speed as an estimate. The locomotive's moving speed is kept as one signed
-  number that is positive for forward and negative for reverse, so a change of
-  direction while it is still moving shows it easing through zero before it
-  picks up speed the other way, never jumping from forward to reverse.
+  reports (steam pressure, brake pressure, fuel, load) show a believable
+  reading, which the throttle works out from the speed asked for, the estimated
+  speed, the direction, which functions are on (a brake applied, the blower
+  running, or the compressor running), and how hard and how long the locomotive
+  has been working. Slowing under a decoder's momentum is braking, so the brake
+  gauge shows it as the brake applied. The same state always gives the same
+  reading, and a gauge never changes what is sent to the locomotive. A person
+  can hide these worked-out gauges with a switch in their own menu. Where the
+  supplies module is on (HW-12), the fuel, water, and tender gauges show its
+  levels. Where real readings exist, a gauge shows them instead: what a decoder
+  or detector reports back where the hardware can (speed measured on the track,
+  or a decoder's own reports through RailCom). Dispatch-R adds no momentum of
+  its own; where a decoder has momentum, the throttle estimates from the
+  decoder's own momentum settings how the locomotive is slowing or speeding up,
+  and shows that speed as an estimate. The locomotive's moving speed is kept as
+  one signed number that is positive for forward and negative for reverse, so a
+  change of direction while it is still moving shows it easing through zero
+  before it picks up speed the other way, never jumping from forward to reverse.
 - **UI-5.** The throttle has a cab view: someone remote sees only the camera
   feed from the locomotive and their controls, whether they are in another city
   or just hidden away somewhere. The cab view is part of the throttle screen, so
@@ -156,9 +156,9 @@ this file" there covers this file too.
   finds the task and shows where it lives, so nobody has to know which job holds
   it.
 - **UI-18.** In the Friendly look, every job also goes by a plain name (the
-  office is "Settings", the superintendent "Trains & schedules"), and the
-  task search knows both names.
-- **UI-19.** Every search in Dispatch-R works the same way and knows the other
+  office is "Settings", the superintendent "Trains & schedules"), and the task
+  search accepts both names.
+- **UI-19.** Every search in Dispatch-R works the same way and accepts the other
   names things go by. A railroad can be found by its reporting mark or by a name
   (ATSF, Santa Fe). Any alias the user adds works as well. The search is built
   once and used everywhere a list can be searched.

@@ -361,21 +361,21 @@ The inventory and shop requirements, INV-1 onward, are in
   outside this, and a switch moved that way is shown as it is.
 - **HW-19.** A decoder can be programmed on the programming track, or on the
   main while its locomotive is on the layout. A write on the main reaches
-  every decoder on that address, so Dispatch-R first names the other
-  locomotives it knows answer it, and refuses a write that could change a
-  locomotive someone else holds, or leave a moving one out of its throttle's
-  reach (a new address, direction, speed steps, or a reset); the full list of
-  those writes is for the safety record. A confirmed value is saved to the
-  record of the locomotive it was confirmed on, and offered, marked unconfirmed,
-  for the others. Within either, Dispatch-R picks the way of reading and writing
-  that the command station and the decoder support, so a person never has to
-  choose one. Where the hardware cannot read a value back, as is usual on the
-  main, the write is confirmed as for any decoder write
-  ([0001](architecture/0001-architecture-outline.md) section 1).
-  A visiting locomotive's record names who it belongs to and asks whoever
-  programs it to check with them first; before any write that reaches its
-  decoder, on either track, that person confirms its owner said yes, and
-  the record keeps who confirmed it.
+  every decoder on that address, so Dispatch-R first names the other locomotives
+  on record that answer it, and refuses a write that could change a locomotive
+  someone else holds, or leave a moving one out of its throttle's reach (a new
+  address, direction, speed steps, or a reset); the full list of those writes is
+  for the safety record. A confirmed value is saved to the record of the
+  locomotive it was confirmed on, and offered, marked unconfirmed, for the
+  others. Within either, Dispatch-R picks the way of reading and writing that
+  the command station and the decoder support, so a person never has to choose
+  one. Where the hardware cannot read a value back, as is usual on the main, the
+  write is confirmed as for any decoder write
+  ([0001](architecture/0001-architecture-outline.md) section 1). A visiting
+  locomotive's record names who it belongs to and asks whoever programs it to
+  check with them first; before any write that reaches its decoder, on either
+  track, that person confirms its owner said yes, and the record keeps who
+  confirmed it.
 - **HW-20.** A locomotive placed on the programming track can be identified
   where the command station can read back: Dispatch-R reads its address and the
   decoder's maker and version, then searches the layout's own locomotives and
@@ -494,8 +494,8 @@ The inventory and shop requirements, INV-1 onward, are in
   community project, not to the size of JMRI. Designs are sized for that.
 - **ARCH-5.** Crates that are specific to Dispatch-R are named with the prefix
   `dispatchrr-`, to avoid clashing with other people's crates: `dispatch` and
-  `dispatchr` both belong to someone else. A stand-alone crate, which knows
-  nothing of Dispatch-R, needs no prefix.
+  `dispatchr` both belong to someone else. A stand-alone crate, which has
+  nothing in it about Dispatch-R, needs no prefix.
 - **ARCH-6.** Dispatch-R is an open book to be built on. It does not limit
   what people can do with it according to what its authors think best practice
   should be. People can extend it, and make things beyond what it made
@@ -554,9 +554,9 @@ The inventory and shop requirements, INV-1 onward, are in
     with what the author did restarts nothing. After the third round the lead
     agent (the agent that did the work and runs the rounds) judges whether the
     findings still open are genuine, and gets more rounds or commits the
-    change as it stands. It tells the person, who can object; their input on
-    the work starts three fresh rounds. A finding that would change one of the
-    person's own decisions waits for them. More rounds never hurt.
+    change as it stands. The lead agent tells the person, who can object; their
+    input on the work starts three fresh rounds. A finding that would change one
+    of the person's own decisions waits for them. More rounds never hurt.
   - Work done by an AI agent reaches the main branch only through a pull
     request, which a person reviews and merges. Nothing is committed without
     a person in the loop: someone has followed the work and reacted to it,
@@ -762,7 +762,7 @@ change any of them, but nobody reopens one without asking.
   from Home Assistant, or by an assistant holds for as long as that way in to
   Dispatch-R is up; by default it has no time limit of its own. For an
   assistant, that does not end with the conversation: a train it set moving
-  keeps running afterwards. Dispatch-R does not notice a flow or a script behind
+  keeps running afterwards. Dispatch-R does not detect a flow or a script behind
   MQTT or Home Assistant that dies while that link stays up, or an assistant
   that has gone, and its train keeps its last speed. A time limit can be set on
   such a way in by those who want that caught.
@@ -773,7 +773,7 @@ change any of them, but nobody reopens one without asking.
   permissions it was given, and nobody can give anyone more permission than
   they hold themselves.
 - Dispatch-R never chooses to update or restart itself while a train is
-  moving, whether one it is driving or one it can see being driven. Whenever
+  moving, whether one it is driving or one it detects being driven. Whenever
   Dispatch-R itself has to stop a train, other than one person's whose
   controller dropped off or that track power went off under (HW-15), it makes
   an emergency stop: every train on the layout is set to zero, not only that
