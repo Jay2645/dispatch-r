@@ -1,4 +1,5 @@
-//! The checks and helpers shared by the readers of JMRI's XML files.
+//! The checks and helpers shared by the readers of
+//! [JMRI](https://www.jmri.org/)'s XML files.
 
 use std::error::Error;
 use std::fmt;

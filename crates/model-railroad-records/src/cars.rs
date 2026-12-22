@@ -1,4 +1,5 @@
-//! The cars in JMRI's `operations/OperationsCarRoster.xml`.
+//! The cars in [JMRI](https://www.jmri.org/)'s
+//! `operations/OperationsCarRoster.xml`.
 
 use roxmltree::Node;
 

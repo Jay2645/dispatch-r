@@ -1,5 +1,6 @@
-//! What cars and locomotives have in common in JMRI's Operations files, and the
-//! list used for both.
+//! The values that cars and locomotives have in common in
+//! [JMRI](https://www.jmri.org/)'s Operations files. `RollingStockList` is the
+//! list of cars or locomotives read from one of those files.
 
 use std::collections::HashSet;
 
