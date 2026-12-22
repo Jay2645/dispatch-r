@@ -591,6 +591,16 @@
   input: |
     Hold the key down in order to stop the train.
   contains: Microsoft.Wordiness
+- name: a cliché
+  format: md
+  input: |
+    The test was bent out of shape to pass.
+  contains: proselint.Cliches
+- name: a word that says nothing
+  format: md
+  input: |
+    The buttons are very large.
+  contains: proselint.Very
 - name: every one of these things
   format: md
   input: |

@@ -199,13 +199,13 @@ outside it:
 - In code, anything against [CODE_QUALITY.md](../../CODE_QUALITY.md), and
   anything a person working without an AI agent would struggle to read, follow,
   or change: functions that are too long, unclear names, repetition where a
-  shared piece would do, clever tricks, generated bulk, or code bent out of
-  shape to satisfy a test or check (then the test is what should change); a new
-  way of doing something the project already does another way; a longer solution
-  where a much shorter one would do; tests that repeat the code's steps instead
-  of checking what it should do. Code that touches the emergency stop, the
-  sign-in checks, the permission checks, and either exception to the no-unsafe
-  rule gets the closest reading of all.
+  shared piece would do, clever tricks, generated bulk, or code made worse to
+  satisfy a test or check (then the test is what should change); a new way of
+  doing something the project already does another way; a longer solution where
+  a much shorter one would do; tests that repeat the code's steps instead of
+  checking what it should do. Code that touches the emergency stop, the sign-in
+  checks, the permission checks, and either exception to the no-unsafe rule gets
+  the closest reading of all.
 - A change over 400 changed lines, tests included, as
   `scripts/check-change-size.sh` counts them (with `--cached` and the base
   given above, for a change staged on another), or about more than one
@@ -240,9 +240,8 @@ outside it:
 - A call to something that does not exist in the version the project uses,
   or that is deprecated there.
 - A test weakened, deleted, or rewritten so that changed code passes; a mock
-  standing in for the very code under test (most of all for sign-in,
-  permissions, and the emergency stop); a feature removed where it should
-  have been fixed.
+  standing in for the code under test (most of all for sign-in, permissions, and
+  the emergency stop); a feature removed where it should have been fixed.
 - Shared state changed in two steps (read, change, write back) where another
   request or thread could step in; it must change in one step.
 - A permission enforced only by hiding a button: every entry point checks
