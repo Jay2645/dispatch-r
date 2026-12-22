@@ -83,7 +83,8 @@ What follows from the difference:
   along, since a clone does not copy it. One of the
   hooks deletes old backups, copies of files git never tracked included. The review gate
   among those hooks switches itself on in Claude Code, and records verdicts
-  only from its reviewer subagents. With another tool the gate stays off, as
+  only from its reviewer subagents. In a project's cloud thread the reviewer
+  files the verdict with a command, as the brief says. With another tool the gate stays off, as
   for a person; still do the review rounds, each with a fresh session given
   only the brief. Start your session
   in that folder, so that review records and hooks belong to it, and run
