@@ -104,7 +104,7 @@ What follows from the difference:
   messages included, are clear of personal details and private references.
   Then open a pull request. Under "How you tested" in its form, also give the
   evidence that a new test failed before the change, and add one line for each
-  problem a check caught ("Caught by: check-comments"), so that catches can be
+  problem a check caught (`Caught by: check-comments`), so that catches can be
   counted.
   A change over the size limit in CONTRIBUTING.md is split, never waived:
   an agent does not skip `check-change-size` or add the "large change"

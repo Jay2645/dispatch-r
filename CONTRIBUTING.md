@@ -239,8 +239,8 @@ we write in JMRI's formats.
   that Dispatch-R leaves out is the usual case.
 - **One current answer.** When something changes, edit the text that states
   it, in every document that states it, so that no two passages disagree.
-  Never keep the old text beside a note that it was replaced: git history
-  keeps it.
+  Git history keeps the old text, so delete it rather than leave it beside a
+  note that it was replaced.
 
 ### Write for accessibility
 
@@ -305,9 +305,9 @@ we write in JMRI's formats.
      is committed.
    - A change sent in from outside is reviewed as a pull request by the
      owner, who reviews and merges every pull request.
-   - If nobody else can review it, the decision belongs to whoever owns
-     the repository you are committing to: the project's own, or
-     your own fork of it. If that is not you, do not commit it, and say so
+   - If nobody else can review it, the decision belongs to whoever owns the
+     repository you are committing to, which is either the project's repository
+     or your fork of it. If that is not you, do not commit it, and say so
      where they will see it.
 5. **Commit** with an imperative summary line and a short body saying why.
    Keep each change small and about one thing: at most 400 changed lines,

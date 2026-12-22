@@ -87,9 +87,9 @@ documentation, and even our source code. The checklist is in
   environment variable, look for one that already controls something
   similar, and extend it. A new one is named in the change description with
   the reason it cannot share an existing one.
-- **No fallbacks to old behavior of our own.** Until the first release there
-  is nothing of ours to stay compatible with: when behavior changes, the old
-  path goes. Matching [JMRI](https://www.jmri.org/)'s files is a
+- **No fallbacks to old behavior of our own.** Until the first release,
+  nobody depends on how Dispatch-R behaved before, so when behavior changes,
+  the old path goes. Matching [JMRI](https://www.jmri.org/)'s files is a
   requirement, so the code for that stays. Once a release is out, files
   people saved with it stay readable.
 - **Delete what you replace,** along with dead code, commented-out code,

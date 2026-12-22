@@ -231,12 +231,13 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
   and dark, at phone size, at desktop size, and at the tablet and narrow-window
   sizes between them, with its menus, lists, pickers, and dialogs open and its
   hover and selected states tried: nothing cut off, nothing scrolling sideways,
-  nothing hidden behind something else, nothing hard to read. The one exception
-  to scrolling sideways is a framed panel, such as a dispatcher's panel too
-  large for the screen, which may scroll inside its own frame. Long words, long
-  names, and every column of a table fit or wrap at all those sizes, and nothing
-  a person must reach, such as the emergency stop, scrolls out of reach on a
-  phone. A throttle shows the train's speed without scrolling (`UI-46`).
+  nothing hidden behind something else, nothing hard to read. The one
+  exception to scrolling sideways is a framed panel, which may scroll inside
+  its own frame. A dispatcher's panel too large for the screen is an
+  example. Long words, long names, and every column of a table fit or wrap
+  at all those sizes, and nothing a person must reach, such as the emergency
+  stop, scrolls out of reach on a phone. A throttle shows the train's speed
+  without scrolling (`UI-46`).
 - **Every screen has its other states designed too:** empty, loading,
   error, not allowed, offline (the layout or the server unreachable) and
   far more items than usual. Tapping a button twice by accident never does

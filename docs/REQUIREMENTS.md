@@ -295,8 +295,8 @@ The inventory and shop requirements, INV-1 onward, are in
   shows it as a chat. Either way a person can type anything, as in a chat
   room, as well as tap a ready-made call or reply. It works on the local
   network with no internet, and can also post through AT Protocol for friends
-  operating from afar. It can play made-up traffic for fun, such as a
-  trackside defect detector calling out a hot box, which a railroad may answer
+  operating from afar. It can play made-up traffic for fun, such as a trackside
+  defect detector calling out a hot box. A railroad may answer a call like that
   by setting out the car. Setting out a car in answer to made-up traffic is
   part of the operating session (the car leaves the train), never a bad order
   on the model. When the dispatcher of that area (UI-27), signed in to
@@ -500,8 +500,8 @@ The inventory and shop requirements, INV-1 onward, are in
 - **ARCH-6.** Dispatch-R is an open book to be built on. It does not limit
   what people can do with it according to what its authors think best practice
   should be. People can extend it, and make things beyond what it made
-  possible, and that should be easy. A script, for one, is ordinary
-  [Python](https://www.python.org/) with ordinary Python's reach.
+  possible, and that should be easy. For example, a script is ordinary
+  [Python](https://www.python.org/) and can do anything Python can.
 - **ARCH-7.** People can find and install extensions other people have made,
   in the manner of the [Home Assistant Community Store](https://hacs.xyz/).
   The catalog is an opt-in online feature, off until someone switches it on.
@@ -544,7 +544,8 @@ The inventory and shop requirements, INV-1 onward, are in
   someone unbiased, who did not do the work. Keeping personal details out is
   part of the reviewer's job. If nobody else can review a change, whoever
   owns the repository it is being committed to decides whether it goes in
-  unreviewed: the project's owner, or the owner of a fork.
+  unreviewed. The project's owner decides for the project, and the owner of
+  a fork decides for the fork.
   - Work done by an AI agent gets three rounds. Each round has a fresh
     reviewer who is not given the author's account of what changed or why,
     and each round is on the work as the one before left it. The rounds
@@ -610,8 +611,8 @@ change any of them, but nobody reopens one without asking.
   switched on stays part of the program until someone switches it off, whoever
   switched it on. Every optional module can be switched off in the office's
   settings. Once it is off, everything about it disappears except its own
-  entry in the office's list of modules, where it can be switched back on:
-  no screen shows any other button, menu entry, empty space, or setting for
+  entry in the office's list of modules, where it can be switched back on.
+  No screen shows any other button, menu entry, empty space, or setting for
   it, and the program otherwise looks and works as if it had never been
   built in. The fast clock and the Node-RED automations are optional modules
   like the rest. With the fast clock off, nothing that runs by it is offered.
@@ -716,7 +717,7 @@ change any of them, but nobody reopens one without asking.
   The role a throttle app is given is for convenience, and cannot keep
   anyone out, because any app can copy another's name. For the public, a
   limited throttle is offered as a web page only.
-- Never offered over the internet, whatever the sign-in:
+- Never offered over the internet, whatever sign-in is used:
   - the Node-RED editor;
   - editing a script;
   - saying that a script may run;

@@ -133,8 +133,8 @@ A `car` has:
   empty or loaded (`rweDestId`, `rwlDestId`, and their track and load
   attributes). A car with any of these set, a `train`, or a clone (below)
   is part of a planned move. Moving the car in inventory changes what JMRI's
-  trains will do. How that is handled, for a car in a kernel too, is for the
-  inventory record.
+  trains will do. The inventory record decides how that is handled,
+  including for a car in a kernel.
 - Past movement, which inventory keeps unchanged: `lastLocationId`,
   `lastTrackId`, `lastTrainId`, `lastRouteId`, the `previous…` attributes,
   `divisionId`, `pickupTime`, and `setoutTime`.

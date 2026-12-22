@@ -23,9 +23,9 @@ reply.
 - You may propose new checks (a lint, a CI step, a screen check) under
   "Proposed checks" in your reply, if one would catch a kind of problem
   automatically from now on.
-- For every problem you find, describe the test that would have caught it:
-  an automated test for code, or a check in `tools/screen-check` for a
-  screen.
+- For every problem you find, describe the test that would have caught it.
+  For code, that is an automated test. For a screen, it is a check in
+  `tools/screen-check`.
 - If the message that started you does not hold the brief, read
   `docs/process/review.md` and follow the brief in it, reviewing whatever the
   message names.

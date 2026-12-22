@@ -32,10 +32,9 @@ each of these.
   "3 items". A language with four plural forms writes four.
 - **Terms.** A message can refer to a term (`{ -box }`). Changing the term in
   one place changes every message that uses it. A region or a scale can then
-  rename railroad things without rewriting every sentence (below). A term can
-  carry attributes, such as its grammatical gender, that a language's sentences
-  choose their articles and endings by, so swapping a term keeps the grammar
-  right.
+  rename railroad things without rewriting every sentence (below). The sentences
+  of a language choose their articles and endings by the attributes of a term,
+  such as its grammatical gender, so swapping a term keeps the grammar right.
 - **The crates are the reference implementation.** `fluent-bundle` and
   `fluent-pseudo` come from the Project Fluent organization and are licensed
   `Apache-2.0 OR MIT`. They are pure Rust, build for the browser
@@ -63,8 +62,9 @@ equivalent of Fluent's terms, which the region setting relies on.
 
 ### Messages and keys
 
-- Every message has a key made of lowercase words joined by hyphens, starting
-  with the area it belongs to: `inventory-next-code`, `shop-bad-order-title`.
+- Every message has a key made of lowercase words joined by hyphens, and the
+  first word is the area of the message, as in `inventory-next-code` and
+  `shop-bad-order-title`.
 - A key names what the message is for, never its English wording, so that
   rewording the English does not change the key.
 - Arguments are named for what they hold: `{ $code }`, `{ $count }`,
@@ -148,8 +148,8 @@ crates/dispatchrr-web-shell/
 - **A scale can have words of its own** (UI-9), such as N scale's "jewel
   case" for a box. Unlike a region, a scale's words apply in both looks, and
   win over the region's for the terms they define (above).
-- North American practice, in American English, is the only region built at
-  first. Adding one means adding one region file for each language that has
+- The only region built at first is North American practice, in American
+  English. Adding one means adding one region file for each language that has
   words of its own for it. The code does not change for the words.
 
 ### Built in

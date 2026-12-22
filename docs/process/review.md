@@ -40,9 +40,9 @@ yardstick to measure it against, and nothing else.
 ### If you are an AI agent
 
 - **Three rounds, each on the work as the last round left it.** After every
-  round, make the changes, then start the next round. The only way to stop
-  early is a round whose verdict, in the reviewer's own words, is "nothing needs
-  changing". The verdict is the reviewer's call, never yours. You decide what to
+  round, make the changes, then start the next round. The only way to stop early
+  is a round in which the reviewer gives the verdict "nothing needs changing".
+  The verdict is the reviewer's call, never yours. You decide what to
   do about each finding. After every round, tell the person the work is for what
   it found and what you did about it, so that they can object while it is cheap.
   If they agree, or say nothing, the count carries on. If they overrule one of
@@ -108,8 +108,8 @@ storage" or "code: the first reader for roster files"]
 
 **Read these first. They are the yardstick:**
 
-- `docs/REQUIREMENTS.md`, with the files under `docs/requirements/` that it
-  links to: what the project must do. Requirements have IDs; cite them.
+- `docs/REQUIREMENTS.md` and the files it links to under `docs/requirements/`,
+  which say what the project must do. Requirements have IDs; cite them.
 - `docs/VISION.md`: where the project is going.
 - The accepted records in `docs/architecture/`. The work must fit inside them
   or say plainly that it would change one.
@@ -151,7 +151,7 @@ outside it:
 - a note or file that is not committed;
 - a "TODO" that says when or by whom instead of what the goal is.
 
-**Look for:**
+**Report these problems when you find them:**
 
 - For a change that adds or edits requirements: each new or changed
   requirement checked against working with JMRI (JMRI-8) and against how
@@ -327,8 +327,8 @@ leave it out, and if nothing is left, say so plainly.
    - the requirement ID or the source you checked, and why it matters;
    - the smallest change that would fix it;
    - the new or sharpened test that would have caught it, or "none" where no
-     sensible test exists (often so for documents): an automated test
-     for code, or a check in `tools/screen-check` for a screen.
+     sensible test exists (often so for documents). For code, that is an
+     automated test. For a screen, it is a check in `tools/screen-check`.
 2. **Minor findings** (at most 6, one line each).
 2a. **Proposed checks** (optional, at most 3): a new lint, CI step, or
    screen check that would catch a kind of problem automatically from now
