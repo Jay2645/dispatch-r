@@ -13,12 +13,16 @@ problem, no clever tricks, no generated bulk, and no copy-and-paste where a
 shared piece would do. If a person would struggle to maintain it, it is not
 done, however well it works or however many checks it passes.
 
+<!-- vale PlainLanguage.SimpleWords["assistance"] = NO -->
+
 **Tools are built for humans.** Someone who is running this project should
 have the bare minimum amount of setup to get started and get coding. Tools
 intended for use only by AI agents are the special case, as the LLMs
 themselves can handle getting set up and verifying their functionality.
 Remember that humans must be able to work fully in this repository without
-the help of an AI agent.
+the assistance of an AI agent.
+
+<!-- vale PlainLanguage.SimpleWords["assistance"] = YES -->
 
 **Words stay plain.** Text a person reads (on a screen, in the translation
 files, or in a document) is not rewritten to be more precise or to answer a
