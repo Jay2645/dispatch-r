@@ -568,8 +568,9 @@ The inventory and shop requirements, INV-1 onward, are in
   committed file never points at a plan, a phase number, a work-package ID, or
   the contents of any other private working note. It never carries a to-do
   that says "implement in" some numbered phase, or calls something "planned
-  for" one. It states the goal plainly, so that a person who forks the project
-  can pick the work up. Reviewers check this, and an automatic check helps.
+  for" one. It uses plain English to say what the goal is, so that a
+  person who forks the project can pick the work up. Reviewers check this,
+  and an automatic check helps.
 - **PROJ-8. Written for people.** Everything committed assumes that every LLM
   disappeared tomorrow and people had to carry the work on.
 - **PROJ-10. Say what is done, not what is not.** The documents describe what
@@ -613,9 +614,10 @@ change any of them, but nobody reopens one without asking.
   it, and the program otherwise looks and works as if it had never been
   built in. The fast clock and the Node-RED automations are optional modules
   like the rest. With the fast clock off, nothing that runs by it is offered.
-  The model date and time are gone, trains do not run on their timetable, and
-  paperwork for running trains shows the real date and time. Trains
-  can still be automated in other ways, such as from Home Assistant.
+  The model date and time are gone, trains do not run on their timetable,
+  and nothing follows the clock. Paperwork for running trains shows the
+  real date and time. Trains can still be automated in other ways, such as
+  from Home Assistant.
 - One permanent ID per thing, used everywhere a key is needed, in the
   strictest form a key will ever have to take: the TID, which is the format AT
   Protocol gives to record keys it generates (ARCH-3). The label code a
