@@ -168,6 +168,8 @@ on its own from the repository root:
   `actionlint` ([actionlint](https://github.com/rhysd/actionlint)) check them for
   mistakes and security weaknesses. Every action is pinned by commit.
 - The screen check's own tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
+  The commit hooks run the one that checks the README's table of checks, which
+  needs no browser.
 - The check scripts' own tests, each on a throwaway repository: every
   `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-private-terms.py`,
   `python3 scripts/tests/test-check-personal-details.py`,

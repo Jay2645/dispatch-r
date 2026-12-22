@@ -253,6 +253,13 @@ repos:
         language: unsupported
         types: [python]
 
+      - id: screen-check-readme-tests
+        name: the screen check's README lists the checks the tool has
+        entry: python3 tools/screen-check/tests/test_readme.py
+        language: unsupported
+        pass_filenames: false
+        files: ^tools/screen-check/(README\.md|screencheck/checklist\.py|tests/test_readme\.py)$
+
       - id: check-doc-paths
         name: named paths and headings exist
         entry: python3 scripts/check-doc-paths.py

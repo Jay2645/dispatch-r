@@ -249,7 +249,7 @@ criterion the check covers.
 | `text-spacing` | clipping or overlap when WCAG text spacing is applied | 1.4.12 |
 | `focus-not-obscured` | a focused control hidden under a sticky bar or the pinned emergency stop | 2.4.11 |
 | `affordance` | a control that looks like plain text, or has no pointer cursor (nothing flat is clickable) | (project rule: nothing flat is clickable) |
-| `visual-diff` | a view whose pixels changed against a saved baseline (--baseline, --compare); compared by [odiff](https://github.com/dmtrKovalenko/odiff), which skips anti-aliased edges | (project rule) |
+| `visual-diff` | a view whose pixels changed against a saved baseline (--baseline, --compare), apart from anti-aliased edges | (project rule) |
 | `aria-snapshot` | a view whose accessibility tree (roles, names, states, link targets) changed against a saved baseline (--baseline, --compare); Playwright's ARIA snapshot, matched strictly | 1.3.1, 4.1.2 (a change for a person to review) |
 | `forced-colors` | a control with no boundary, or a state that looks the same, with forced colors on | 1.4.1, 1.4.11 |
 | `color-blind` | states that differ only by color and look alike under a color-vision simulation | 1.4.1, 1.4.11 |
