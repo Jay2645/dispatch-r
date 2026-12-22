@@ -237,6 +237,9 @@ on its own from the repository root:
   published security advisories. `sh scripts/save-sample-railroad.sh <JMRI
   folder>`, followed by the tests, shows whether the newest
   [JMRI](https://www.jmri.org/) still saves files that Dispatch-R can read.
+  `sh scripts/check-mirror.sh <mirror address>` fails when a commit has been
+  on the main branch for more than a day and the project's mirror still does not
+  have it.
 - Advisory only: the automatic checks also run the [aislop](https://github.com/scanaislop/aislop)
   detector and put what it finds in the job summary. The detector never
   fails a run.
