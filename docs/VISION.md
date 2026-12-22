@@ -118,7 +118,7 @@ requirements are kept current: when the direction changes, they change with it.
     with it. A script is ordinary [Python](https://www.python.org/), the
     interface covers everything a person can do, and extending it beyond what
     we thought of should be easy. Extensions other people make can be found
-    and installed from inside Dispatch-R, at the installer's own risk.
+    and installed from inside Dispatch-R. Whoever installs one takes the risk.
 16. **Using it is fun.** Small details make the software simply fun to use.
     Every screen has playful touches and fun details that make the program
     feel tactile and enjoyable by default, with a "friendly" standardized
@@ -144,8 +144,8 @@ later.
 | **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. The dispatcher's desk is the model case for the realistic screens. A dispatcher can also hand someone a local panel for one place, as an interlocking tower would have. |
 | **Yardmaster** | Sort cars and make up trains | Yard lists and track boards |
 | **Superintendent** | Plan operations: routes, trains, timetables, schedules, and the trains that run themselves | The superintendent's timetables and bulletins |
-| **Engineering** | Build and maintain the layout: the track diagram, signals, switches, sensors, and the layout's own automations | A drafting table of blueprints |
-| **The shop** | Inventory, repairs, the locomotive roster, decoder programming, speed matching | A railroad's own paperwork: bad-order cards, repair-track lists |
+| **Engineering** | Build and maintain the layout: the track diagram, signals, switches, sensors, and the automations that run on the layout | A drafting table of blueprints |
+| **The shop** | Inventory, repairs, the locomotive roster, decoder programming, speed matching | The paperwork a railroad keeps: bad-order cards, repair-track lists |
 | **The office** | Run the company: set up connections, people, integrations, the layout's name, and each railroad's name and herald | The railroad's general office, where management and the bookkeepers sit, which in practice means forms and ledgers. |
 
 An arrivals board and other displays for onlookers work at a show and at home
@@ -168,10 +168,10 @@ In the order it is being built:
 | 9 | **Share the hobby** | Optional [AT Protocol](https://atproto.com/) records, and friends operating from afar. |
 
 The table gives the broad order. Some work comes earlier than the
-table suggests. The second hardware connection (DCC-EX's own protocol, after
-LocoNet) and the first slice of the Home Assistant work are both built just
-before decoder programming. The first AT Protocol records can also come earlier
-if wanted.
+table suggests. The second hardware connection (the DCC-EX native protocol,
+after LocoNet) and the first slice of the Home Assistant work are
+both built just before decoder programming. The first AT Protocol records
+can also come earlier if wanted.
 
 ## Inventory tracks the physical thing
 
@@ -224,8 +224,8 @@ if wanted.
   target size on the wish list ("autoracks: 25").
 - **Nothing is lost by accident.** Every move is kept as history. A deleted
   record waits in a trash until you empty it. You can copy everything in one
-  step, to keep elsewhere. Spare parts are counted too, and prices are kept in
-  your layout's own currency, as you paid them.
+  step, to keep elsewhere. Spare parts are counted too, and prices are kept
+  in the currency your layout uses, as you paid them.
 - **Search accepts other names.** Searching for "Santa Fe" finds ATSF. You can
   add your own aliases. Every list uses this one search.
 - **Away from home,** your phone can still log what you buy and mark
@@ -238,14 +238,14 @@ if wanted.
 
 ## Living with JMRI
 
-- Anything JMRI has a concept for is saved in JMRI's own files, where JMRI
+- Anything JMRI has a concept for is saved in the files JMRI keeps, where JMRI
   expects them, all the time. The one exception is the drawing of a track
   diagram (see "If you are coming from JMRI"). Dispatch-R's extras live in a
   subfolder JMRI ignores. Anything in the files that Dispatch-R does not use is
   left alone.
 - The folder can sit on a network share.
-- JMRI's decoder and signal definitions are converted into Dispatch-R's own
-  formats and shipped with it under the project's license, so they are there
+- JMRI's decoder and signal definitions are converted into formats made for
+  Dispatch-R and shipped with it under the project's license, so they are there
   at a show with no download. Each converted file starts with a short
   comment crediting JMRI (jmri.org), and the documentation credits JMRI®
   near the licensing information. JMRI's maintainers agreed to this on the
@@ -297,7 +297,7 @@ if wanted.
 - Emergency stop is on every screen that can move a train through Dispatch-R,
   such as a throttle, the dispatcher's desk, a local panel, speed matching, or
   sending an automated train: one button that sets the speed of every train to
-  zero. A throttle app's own emergency-stop button does the same. Any other
+  zero. The emergency-stop button in a throttle app does the same. Any other
   screen that can switch track power on has a compact stop key beside the
   power switch while power is on or its state is unknown. A handheld throttle
   that talks straight to the command station does whatever that command
@@ -339,10 +339,10 @@ if wanted.
   train by itself.
 - **What Dispatch-R cannot police:** anything that reaches the track without
   going through it. A handheld throttle that talks straight to the command
-  station, the command station's own network port, an IoTT Stick's own
-  servers, and anyone who can publish LocoNet messages to an MQTT broker are
-  all outside its rules. Dispatch-R points out the ones it detects, such as a
-  command station or a Stick that answers on the network, and says how to
+  station, a network port built into the command station, the servers that an
+  IoTT Stick runs, and anyone who can publish LocoNet messages to an MQTT broker
+  are all outside its rules. Dispatch-R points out the ones it detects, such as
+  a command station or a Stick that answers on the network, and says how to
   close them.
 - If Dispatch-R itself crashes, trains keep their last speed. Every layout needs
   a stop within reach that does not depend on Dispatch-R: a button on the
@@ -371,7 +371,7 @@ Easy operation for train clubs at shows is a design goal.
 - The layout goes to the show as one folder that is checked out to the laptop
   and checked back in afterwards. While it is out, the home copy is read-only.
 - Members check a locomotive in for the day, keep the throttle apps they know,
-  or skip signing in altogether and use the club's own throttles.
+  or skip signing in altogether and use the throttles the club already has.
 - The public can get a supervised "drive this train" throttle with a speed cap
   and a time limit.
 - When a visiting member's car breaks, the bad order follows it home to its
@@ -460,7 +460,7 @@ A few things JMRI does are done differently here, or left to JMRI:
   own recipes, Node-RED, and Python. A simple script may be convertible.
 - A track diagram you edit in Dispatch-R does not change the drawing in JMRI's
   Layout Editor, though the blocks and signals behind it are written back.
-- A program that talks to JMRI's own web or JSON interface still needs JMRI.
+- A program that talks to JMRI's web or JSON interface still needs JMRI.
   Throttle apps are not affected.
 - Command stations other than DCC-EX and LocoNet come later, as people ask.
 

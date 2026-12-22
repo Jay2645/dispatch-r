@@ -31,10 +31,10 @@ this file" there covers this file too.
   places. What a label shows is also the person's choice.
 - **INV-7.** Nothing is applied to a model or its packaging in a way that
   hurts resale. Labels are non-destructive.
-- **INV-8.** A layout's own numbering scheme is used as it is. The first one
-  supported:
+- **INV-8.** The numbering scheme a layout already has is used as it is. The
+  first scheme supported works like this:
   - The label code is the unique thing. A road number is not, because several
-    cars can carry the same one. The label code is different for each, with
+    cars can share a road number. The label code is different for each, with
     an item number where needed.
   - In [JMRI](https://www.jmri.org/) the label code is stored after the road number. A car numbered
     12345 with label code 0042 has the JMRI road number `12345-0042`, and its
@@ -93,13 +93,13 @@ this file" there covers this file too.
   JMRI takes as its own, whatever numbering a layout uses, with label codes
   everywhere, in some places, or nowhere. Whether a locomotive known only from
   the roster is also put in JMRI's operations is settled in the inventory
-  record. By default, copies are numbered the way JMRI's own guide suggests
-  for cars (3150-1, 3150-2). The numbering is a visible setting of the layout
+  record. By default, copies are numbered the way the JMRI guide suggests for
+  cars (3150-1, 3150-2). The numbering is a visible setting of the layout
   (JMRI-8). Dispatch-R records which suffixes are copy numbers and which are
   label codes, and where a layout's codes could look like copy numbers, the copy
   form is set to differ from them while staying one that JMRI leaves off
   printed paperwork. No number already in JMRI changes unless the person
-  accepts the change, JMRI's own data for an item is never lost short of
+  accepts the change, the data JMRI holds for an item is never lost short of
   emptying the trash (INV-48), and a locomotive's roster entry stays in JMRI's
   roster (apart from a record in the trash, INV-48). An item with no road
   number yet is shown as not seen by JMRI's operations until it has one,
@@ -144,7 +144,7 @@ this file" there covers this file too.
   filled in with the usual prototype length for its type, with the other
   common lengths to pick from. Any other length can be typed in scale feet,
   real inches, or real centimeters, and is converted using the layout's scale,
-  or the item's own where it carries one. Real measurements are shown in
+  or the scale of the item where it carries one. Real measurements are shown in
   inches or centimeters, as each person chooses in their personal menu,
   starting from their language's usual units.
 - **INV-23.** Containers nest as deep as a person keeps them (a tote holding
@@ -191,9 +191,9 @@ this file" there covers this file too.
   container holds, such as a bin of one train's empty boxes), and shows what
   still has no label code (leaving out wherever the person has chosen not to use
   codes), and finding a labeled item is the reward. Using no labels at all is a
-  complete way of working, and a box marked in the person's own way (a sticky
-  note, writing on its end) can have that marking recorded, so a search finds
-  it.
+  complete way of working, and a box that the person marks some other way (a
+  sticky note, writing on its end) can have that marking recorded, so a
+  search finds it.
 - **INV-26.** A record starts small and grows. Beyond the basics, a person can
   switch on groups of fields as they need them: buying and selling (where,
   when, price, condition when bought, the condition of the model, who owns it
@@ -232,8 +232,8 @@ this file" there covers this file too.
 - **INV-29.** People can bring in a collection they keep in a spreadsheet and
   take it out again as one, so no one's records are trapped in Dispatch-R.
   Bringing one in drops nothing without showing it first: each tab can become
-  a kind of thing, each column maps to a field or becomes a field of the
-  person's own (INV-26), a count on a row ("(2x)") becomes that many items
+  a kind of thing, each column maps to a field or becomes a field the person
+  adds (INV-26), a count on a row ("(2x)") becomes that many items
   (INV-11), a location column becomes places (INV-23), the person says what
   their placeholders and combined values mean ("--", "Yes, Kit"), a meaning
   (sold, to be sold) can be given to the color of a row or cell, a tab that
@@ -250,7 +250,7 @@ this file" there covers this file too.
   charts, counts, and shares, with totals where a field holds an amount (such
   as what was paid), the way people use pivot tables on their spreadsheets
   today. Records with no value in a field are counted too, not left out.
-  Amounts are kept in the layout's own currency. The price paid for an
+  Amounts are kept in the currency the layout uses. The price paid for an
   item is kept as the amount that was paid, and a note can keep the
   original price in another currency ("£85") for reference. Prices and
   values in tables, totals, charts, prints, and exports are left out for
@@ -264,8 +264,8 @@ this file" there covers this file too.
   opens the item or set it belongs to). Scanning a box's label and then a
   place moves the box, and with it each model recorded as in it. If a model is
   recorded elsewhere, the scan asks whether the model moved too. Scanning a
-  container and then a place moves the container and everything in it. The
-  maker's own bar code on a box can be scanned too: it lists every record
+  container and then a place moves the container and everything in it. The bar
+  code that the maker put on a box can be scanned too: it lists every record
   carrying that bar code, opening it directly when there is only one (such a
   scan never moves anything), and a new record keeps the bar code, so the next
   box carrying it starts with the maker and catalog number filled in.
@@ -303,8 +303,8 @@ this file" there covers this file too.
   order from an item's record can also say where the item now waits, such as a
   repair tray. Where the folder keeps the bad order as a track named for its
   reason (INV-40), that track stays in the files JMRI reads and the waiting
-  place is kept in Dispatch-R's own part of the folder. The quick bad order
-  (INV-4) needs no place.
+  place is kept in the part of the folder that only Dispatch-R uses. The
+  quick bad order (INV-4) needs no place.
 - **INV-39.** A carry case (a container) can show roughly how heavy it is from
   the weights of what is in it, where those are known, so packing for a show
   can aim at a weight as well as a count. While packing, it shows the total so
@@ -431,9 +431,9 @@ this file" there covers this file too.
   repeating task too, such as renewing the drying packets in a tub. With no
   tasks set up, nothing is ever due.
 - **INV-55.** Documents can be kept with a record, such as a model's or a
-  decoder's instruction sheet or a parts diagram: stored in Dispatch-R's own
-  part of the layout's folder, or linked from elsewhere, and opened from the
-  record.
+  decoder's instruction sheet or a parts diagram: stored in the part of the
+  layout's folder that only Dispatch-R uses, or linked from elsewhere, and
+  opened from the record.
 - **INV-56.** For layouts that run car-card operations, car cards can be
   printed from the collection, in the card sizes the person uses. A car card
   shows what identifies the car at a glance, since printed reporting marks are
