@@ -13,5 +13,12 @@ categories.workspace = true
 java-properties = "2.0.0"
 roxmltree = "0.21.2"
 
+[dev-dependencies]
+gungraun = "0.19.4"
+
+[[bench]]
+name = "mega"
+harness = false
+
 [lints]
 workspace = true
