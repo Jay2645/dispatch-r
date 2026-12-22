@@ -1,0 +1,18 @@
+# Settings for markdownlint (https://github.com/DavidAnson/markdownlint), run by
+# the commit hooks. Only the rules that a reader with a screen reader depends on
+# are switched on. They come from docs/process/accessibility-checklist.md.
+config:
+  default: false
+  # Heading levels go down one at a time.
+  MD001: true
+  # One top heading in each document.
+  MD025: true
+  # A line of bold text is not used as a heading.
+  MD036: true
+  # A link goes somewhere.
+  MD042: true
+  # An image has alt text.
+  MD045: true
+  # Link text describes where the link goes.
+  MD059:
+    prohibited_texts: [click here, here, link, more, read more, this, this page]
