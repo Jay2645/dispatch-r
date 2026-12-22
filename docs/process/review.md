@@ -63,16 +63,15 @@ the yardstick to measure it against, and nothing else.
   review go in a change of their own when they can stand alone, not into
   the one under review.
 - Several changes can be under review at once. Each is the smallest piece
-  that stands on its own, and is committed as soon as it passes. Stage each
-  one on top of the one before it (a separate index file, so its tree is
-  fixed before the earlier one is committed), review each on its own, and
-  commit them in order. When an earlier one lands, rebuild the later ones by
-  replaying their own patch onto the new main (`git cherry-pick`, or
-  `git apply --3way --cached`), never by copying whole files. The gate
-  refuses a rebuilt change that differs from what was reviewed (for example
-  by undoing what landed first), so it is reviewed again against the new
-  main. Nothing else waits while one change waits for the person; only that
-  change and the ones stacked on it are held.
+  that stands on its own, and is committed once it passes. Stage each one on top
+  of the one before it (a separate index file, so its tree is fixed before the
+  earlier one is committed), review each on its own, and commit them in order.
+  When an earlier one lands, rebuild the later ones by replaying their own patch
+  onto the new main (`git cherry-pick`, or `git apply --3way --cached`), never
+  by copying whole files. The gate refuses a rebuilt change that differs from
+  what was reviewed (for example by undoing what landed first), so it is
+  reviewed again against the new main. Nothing else waits while one change waits
+  for the person; only that change and the ones stacked on it are held.
 - The reviewer is a brand-new subagent every time, with read-only tools. Never
   resume or message an earlier reviewer.
 - Paste the brief and add nothing. Do not give the reviewer your notes, a

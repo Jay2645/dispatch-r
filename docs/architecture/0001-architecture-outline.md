@@ -379,11 +379,11 @@ other way it is the opposite.
   task.** Leases, the count of emergency stops so far, and the written list of
   what is being driven (section 4) are the shell's. Every movement command
   carries the stop count it was checked under, and a connection refuses one
-  whose count is older than the latest stop. So a command checked before a stop
-  is never sent after the stop, whichever task the command came from. The list
-  is written by the shell before a command is handed to a connection, so that
-  disk write never happens in the layout's task. The line also hands route locks
-  to another task to be written. The route is not given until the write is done.
+  whose count is lower than the shell's. So a command checked before a stop is
+  never sent after the stop, whichever task the command came from. The list is
+  written by the shell before a command is handed to a connection, so that disk
+  write never happens in the layout's task. The line also hands route locks to
+  another task to be written. The route is not given until the write is done.
   The safety record designs the detail.
 - **Nothing slow happens in that task.** Saving files and talking to hardware
   are handed to other tasks. Even at the size of the largest layouts
@@ -445,21 +445,21 @@ other way it is the opposite.
   to stop. Speed changes in between do not touch the list. Switching track power
   on through Dispatch-R counts as driving too, because a command station can
   start trains again when it powers up: a mark that Dispatch-R switched power on
-  goes on the list before that command is sent. It comes off as soon as
-  Dispatch-R has seen what that power-up set moving. Each train that started
-  goes on the list in its own right. The mark itself is cleared, so that power
-  switched on for a session in which Dispatch-R drives nothing leaves the list
-  empty. The list goes by what a locomotive was last told, not by who holds a
-  lease on it. If the program dies and comes back, as a container does within
-  seconds, and the list is not empty, it makes an emergency stop before doing
-  anything else: every train on the layout, not only the ones on the list (0004,
-  section 11). With an empty list it does nothing. Without the list, a crash
-  would leave a train running with nobody holding it and a fresh server that
-  does not know. This only helps if the program comes back. It does not replace
-  a stop that works without Dispatch-R (a button on the command station, a
-  handheld throttle, the power switch), which every layout should have within
-  reach. The stopping is done as each hardware connection comes up, before that
-  connection accepts any request. The safety record settles the detail.
+  goes on the list before that command is sent. It comes off once Dispatch-R has
+  seen what that power-up set moving. Each train that started goes on the list
+  in its own right. The mark itself is cleared, so that power switched on for a
+  session in which Dispatch-R drives nothing leaves the list empty. The list
+  goes by what a locomotive was last told, not by who holds a lease on it. If
+  the program dies and comes back, as a container does within seconds, and the
+  list is not empty, it makes an emergency stop before doing anything else:
+  every train on the layout, not only the ones on the list (0004, section 11).
+  With an empty list it does nothing. Without the list, a crash would leave a
+  train running with nobody holding it and a fresh server that does not know.
+  This only helps if the program comes back. It does not replace a stop that
+  works without Dispatch-R (a button on the command station, a handheld
+  throttle, the power switch), which every layout should have within reach. The
+  stopping is done as each hardware connection comes up, before that connection
+  accepts any request. The safety record settles the detail.
 - **A second scrap is written down: the route locks in force,** in the
   install's data folder, so that a restart never releases a route a train has
   been given. A lock is on disk before its route is given. How locks are
@@ -1026,7 +1026,7 @@ depends on it.
 
 | Decision | Needed before |
 |---|---|
-| **The inventory record.** The detailed inventory model, drawn from real JMRI folders, including what Dispatch-R writes so that JMRI reads it best, and whether a locomotive known only from the roster is also entered in JMRI's Operations list | The read-only inventory screen |
+| **The inventory record.** The detailed inventory model, drawn from real JMRI folders, including how to write each thing so that it makes the most sense to JMRI, and whether a locomotive known only from the roster is also entered in JMRI's Operations list | The read-only inventory screen |
 | **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out, check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings, and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |

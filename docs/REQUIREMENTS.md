@@ -81,8 +81,8 @@ design and every change is measured against this file.
   library for photos is another. When a published crate already does most of
   what is wanted, Dispatch-R adopts the crate and, if need be, adds a helper
   crate of its own on top for the rest. Dependencies are audited for safety and
-  security, and an unpatched security flaw found in one is mitigated as soon as
-  possible, even if that means replacing it with our own code for a while or for
+  security, and an unpatched security flaw found in one is mitigated without
+  delay, even if that means replacing it with our own code for a while or for
   good.
 
 ## 2. Order of work
@@ -137,7 +137,7 @@ design and every change is measured against this file.
   as possible, including at a show with no internet. The definitions can
   always be brought up to date: Dispatch-R ships a converted set under the
   project's license with credit to JMRI (section 17), can fetch and convert
-  JMRI's latest decoder and signal definitions on demand when online (an
+  newer decoder and signal definitions from JMRI on demand when online (an
   opt-in, off until someone switches it on, like every online feature), and
   can import them from a JMRI installation or a downloaded archive when
   offline. It shows how old its set is, and keeps the shipped set as the
@@ -332,7 +332,7 @@ The inventory and shop requirements, INV-1 onward, are in
   Dispatch-R loses any connection or helper machine, a command station's
   included, while Dispatch-R is driving any train, every screen says so. The
   emergency stop is then made at once through every connection still reached,
-  and through the lost one as soon as it is back. The office lists every
+  and through the lost one the moment it is back. The office lists every
   computer on the layout, Dispatch-R's own included, with what each runs, its
   state, and when it was last heard from.
 - **HW-18.** Dispatch-R interlocks the switches and signals it controls the way

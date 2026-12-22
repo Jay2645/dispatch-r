@@ -99,8 +99,8 @@ when the direction changes, they change with it.
     for safety and security, and if an unpatched CVE is found in a dependency it
     must be mitigated ASAP, even if it means we roll our own version
     (temporarily or permanently).
-11. **Work with JMRI.** Dispatch-R writes a JMRI folder the way JMRI will read
-    it best, so the two can share a layout's folder.
+11. **Work with JMRI.** Dispatch-R writes a JMRI folder the way that makes the
+    most sense to JMRI, so the two can share a layout's folder.
 12. **Every word can be translated.** Language and regional railroad practice
     are settings, thought about from the first screen. A module can bring a
     region or an era: a 1950s railroad's Realistic screens look like the 1950s.
@@ -412,7 +412,7 @@ as at a show.
   scripting interface that follows the calls JMRI scripts commonly use, so
   that simple JMRI scripts can be converted. Ones that build Java windows
   cannot. Someone could still build a plugin in the future that enables such
-  support!
+  support.
 
 ## An AI assistant, if you bring one
 
