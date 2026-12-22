@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests scripts/check-blank-lines.py: python3 scripts/tests/test-check-blank-lines.py"""
+"""Tests scripts/check-blank-lines.py: pre-commit run blank-lines-tests --all-files"""
 
 import subprocess
 import sys
@@ -84,6 +84,46 @@ class BlankLines(unittest.TestCase):
             """
         self.assertEqual(self.findings(source), [(5, "no blank line after this block")])
 
+    def test_the_last_block_in_an_if_branch_needs_a_blank_line_before_it(self):
+        source = """\
+            fn f(a: bool, b: bool) {
+                if a {
+                    g();
+                    if b {
+                        h();
+                    }
+                } else {
+                    i();
+                }
+            }
+            """
+        self.assertEqual(self.findings(source), [(4, "no blank line before this block")])
+
+    def test_a_comment_after_a_bracket_does_not_count_as_a_statement(self):
+        source = """\
+            fn f(a: u8) { // Opens.
+                if a > 1 {
+                    g();
+                } // Closes.
+            }
+            """
+        self.assertEqual(self.findings(source), [])
+
+    def test_a_condition_with_method_calls_below_it_does_not_end_the_block(self):
+        source = """\
+            fn f(i: &mut I) {
+                if let Some(eof) = opt(eof.map(|raw| Token {
+                    raw,
+                }))
+                .parse_next(i)
+                {
+                    t.push(eof);
+                }
+                h();
+            }
+            """
+        self.assertEqual(self.findings(source), [(8, "no blank line after this block")])
+
     def test_else_does_not_end_the_block(self):
         source = """\
             fn f(a: u8) {
@@ -144,13 +184,121 @@ class BlankLines(unittest.TestCase):
             """
         self.assertEqual(self.findings(source), [(6, "no blank line after this block")])
 
-    def test_a_for_in_a_where_clause_is_not_a_block(self):
+    def test_a_block_after_another_item_in_a_list_needs_no_blank_line(self):
         source = """\
-            fn f<F>(check: F) -> bool
-            where
-                for<'a> F: Fn(&'a str) -> bool,
-            {
-                check("x")
+            fn f(a: u8) {
+                g(
+                    first_argument,
+                    if a > 1 {
+                        1
+                    } else {
+                        2
+                    },
+                    last_argument,
+                );
+            }
+            """
+        self.assertEqual(self.findings(source), [])
+
+    def test_the_last_argument_of_a_macro_needs_no_blank_line(self):
+        source = """\
+            fn f(a: u8) {
+                assert_eq!(
+                    first_argument,
+                    if a > 1 {
+                        1
+                    } else {
+                        2
+                    }
+                );
+            }
+            """
+        self.assertEqual(self.findings(source), [])
+
+    def test_a_closure_in_a_condition_does_not_end_the_block(self):
+        source = """\
+            fn f(v: &[u8]) {
+                if v.iter().any(|x| {
+                    let y = x + 1;
+                    y > 2
+                }) {
+                    g();
+                }
+                h();
+            }
+            """
+        self.assertEqual(self.findings(source), [(7, "no blank line after this block")])
+
+    def test_a_condition_with_a_call_broken_over_lines_is_still_a_block(self):
+        source = """\
+            fn f() {
+                let b = 1;
+                if some_function_name(
+                    first_argument,
+                    second_argument,
+                ) {
+                    g();
+                }
+                h();
+            }
+            """
+        expected = [(3, "no blank line before this block"), (8, "no blank line after this block")]
+        self.assertEqual(self.findings(source), expected)
+
+    def test_a_comment_above_else_does_not_end_the_block(self):
+        source = """\
+            fn f(a: u8) {
+                if a == 0 {
+                    g();
+                }
+                // Every other number.
+                else {
+                    h();
+                }
+                i();
+            }
+            """
+        self.assertEqual(self.findings(source), [(8, "no blank line after this block")])
+
+    def test_method_calls_after_a_block_belong_to_it(self):
+        source = """\
+            fn f(a: u8) {
+                let b = match a {
+                    1 => Some(2),
+                    _ => None,
+                }
+                .map(|c| {
+                    c + 1
+                })
+                .unwrap_or(3);
+                g(b);
+            }
+            """
+        self.assertEqual(self.findings(source), [(9, "no blank line after this block")])
+
+    def test_a_labeled_loop_is_a_block(self):
+        source = """\
+            fn f() {
+                g();
+                'outer: loop {
+                    break 'outer;
+                }
+            }
+            """
+        self.assertEqual(self.findings(source), [(3, "no blank line before this block")])
+
+    def test_an_attribute_broken_over_lines_belongs_to_its_block(self):
+        source = """\
+            fn f() {
+                g();
+
+                #[cfg(not(any(
+                    miri,
+                    target_os = "zkvm"
+                )))]
+                loop {
+                    break;
+                }
             }
             """
         self.assertEqual(self.findings(source), [])

@@ -156,14 +156,16 @@ repos:
 
       - id: check-blank-lines
         name: a blank line around each multi-line block
-        entry: python3 scripts/check-blank-lines.py
-        language: unsupported
+        entry: python scripts/check-blank-lines.py
+        language: python
+        additional_dependencies: &tree-sitter [tree-sitter==0.27.0, tree-sitter-rust==0.24.2]
         types: [rust]
 
       - id: blank-lines-tests
         name: the blank line check's tests
-        entry: python3 scripts/tests/test-check-blank-lines.py
-        language: unsupported
+        entry: python scripts/tests/test-check-blank-lines.py
+        language: python
+        additional_dependencies: *tree-sitter
         pass_filenames: false
         files: ^scripts/(check-blank-lines\.py|tests/test-check-blank-lines\.py)$
 
