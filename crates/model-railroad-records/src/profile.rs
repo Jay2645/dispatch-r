@@ -1,5 +1,5 @@
-//! Where a JMRI profile keeps its Operations files and roster, as determined
-//! from its `profile.properties` files.
+//! Reads a JMRI profile's `profile.properties` files to find its Operations
+//! files and roster.
 
 use std::collections::HashMap;
 use std::error::Error;
@@ -60,8 +60,7 @@ impl PathSetting {
     }
 }
 
-/// JMRI keeps its files in two folders: a user-files folder and a roster
-/// folder.
+/// The folders that hold a profile's Operations files and roster.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProfileFolders {
     /// The user-files folder, which holds the `operations/` folder.
@@ -84,8 +83,7 @@ pub enum ProfileError {
 impl ProfileFolders {
     /// Finds the user-files and roster folders from the shared
     /// `profile.properties` and an optional per-computer `profile.properties`.
-    ///
-    /// For an older profile, pass empty contents and `None`.
+    /// If an older profile has neither, pass empty contents and `None`.
     ///
     /// # Errors
     ///

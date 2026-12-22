@@ -1,7 +1,9 @@
-//! Reads the `profile.properties` files of a [JMRI](https://www.jmri.org/)
-//! profile to find its Operations files and roster. It also reads the
-//! locations, tracks, cars, and locomotives in Operations. It will grow to read
-//! the roster. It takes the contents of each file, not its path.
+//! Reads the locations, tracks, cars, and locomotives in the Operations files
+//! of a [JMRI](https://www.jmri.org/) profile. The `profile.properties` files
+//! say which folders hold the Operations files and the roster. Open the files
+//! yourself and pass in their contents.
+//!
+//! Not done yet: reading the roster.
 
 mod cars;
 mod locations;

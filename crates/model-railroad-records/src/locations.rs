@@ -21,14 +21,15 @@ pub struct Location {
     pub tracks: Vec<Track>,
 }
 
-/// A track in a JMRI location, such as a spur, or a box where cars are stored.
+/// A track in a JMRI location. Some people also add a track for each box where
+/// they store cars.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Track {
     /// The track's `id` attribute, such as `12s3` for a track of location `12`.
     pub id: String,
     /// The name shown in JMRI.
     pub name: String,
-    /// The track type, or `None` if it is missing or not one of the four.
+    /// The track type, or `None` if it is missing or is not a type JMRI has.
     pub track_type: Option<TrackType>,
     /// The scale length, in the layout's length unit, or `None` if the file
     /// gives no whole number. Some layouts use a large round number, such as

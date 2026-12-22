@@ -1,6 +1,6 @@
-//! Reads the railroad in `tests/layouts/sample.jmri`, which JMRI saved. The
-//! expected values come from `make_railroad.py`, the script in that folder that
-//! gave them to JMRI.
+//! Reads the sample railroad in `tests/layouts/sample.jmri`. JMRI made the
+//! railroad by running `make_railroad.py`, in the same folder. The expected
+//! values come from that script.
 
 use model_railroad_records::{
     Car, Location, Locomotive, RollingStock, Track, TrackType, read_cars, read_locations,

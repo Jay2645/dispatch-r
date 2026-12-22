@@ -1,6 +1,5 @@
-//! Each test checks either a rule from "Locomotives in Operations" in
-//! `docs/reference/jmri-inventory-files.md` or how a file that cannot be read
-//! is handled.
+//! Tests for the rules in the "Locomotives in Operations" section of
+//! `docs/reference/jmri-inventory-files.md`, and for files that cannot be read.
 
 use model_railroad_records::{
     Locomotive, RecordFileError, RollingStock, RollingStockList, read_locomotives,

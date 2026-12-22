@@ -1,6 +1,6 @@
-//! Each test checks either a rule from "Cars" in
-//! `docs/reference/jmri-inventory-files.md` or how a value that cannot be read
-//! is handled.
+//! Tests for the rules in the "Cars" section of
+//! `docs/reference/jmri-inventory-files.md`, and for values that cannot be
+//! read.
 
 use model_railroad_records::{Car, RecordFileError, RollingStock, RollingStockList, read_cars};
 
