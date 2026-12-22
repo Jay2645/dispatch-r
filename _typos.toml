@@ -2,10 +2,13 @@
 # project uses a name or term that looks like a typo.
 
 [default]
+locale = "en-us"
 # A pattern in a script that looks like a misspelling.
 extend-ignore-re = ["\\[Pp\\]hases\\?"]
 
 [default.extend-words]
+# axe is an accessibility checker.
+axe = "axe"
 # NCE is a command-station maker.
 NCE = "NCE"
 # sawp-modbus is a published crate, one of the comparable crates for comment density.

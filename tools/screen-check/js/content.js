@@ -263,14 +263,14 @@
         'input:not([type]), input[type=text], input[type=search], input[type=email], input[type=tel], input[type=url], input[type=number], textarea, [contenteditable=""], [contenteditable=true]';
     for (const f of this.showing(fields)) {
       const placeholder = (f.getAttribute('placeholder') || '').trim();
-      const labelled =
+      const labeled =
         [...(f.labels || [])].some((l) => this.visible(l) && l.textContent.trim()) ||
         (f.getAttribute('aria-labelledby') || '').split(/\s+/).some((id) => {
           const x = document.getElementById(id);
           return x && this.visible(x) && x.textContent.trim();
         });
       const empty = !(f.value || f.textContent || '').trim();
-      if (empty && !placeholder && !labelled)
+      if (empty && !placeholder && !labeled)
         out.push(['field-hint', 'an empty field with no placeholder or visible label: ' + this.name(f)]);
       const search = f.type === 'search' || f.matches('[role=search] input') || /search|find/i.test(f.id + f.name);
       const listed = this.listedHints(f);
