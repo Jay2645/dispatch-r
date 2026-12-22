@@ -119,7 +119,7 @@ design and every change is measured against this file.
   default.** Tests and development use simulated command stations. Nothing under
   development writes to a layout's folder that someone uses until its
   owner says so; it is tried on a copy first. Reading such a folder is fine.
-- **RULE-5. The screens are written in Rust,** not in a JavaScript framework.
+- **RULE-5. The screens are written in Rust.** No JavaScript framework is used.
   Section 17 lists the pieces that other people's rules force into another
   language.
 
@@ -464,7 +464,7 @@ The inventory and shop requirements, INV-1 onward, are in
   a decoder write (it might check the result through a camera). "Set the Super
   Chief to 50" sets that train's throttle to 50%, and "send the Super Chief to
   Chicago" starts an automated run there, exactly as either would from a
-  screen. Neither ends when the conversation does.
+  screen. The speed and the run both carry on after the conversation ends.
 
 ## 14. AT Protocol
 
@@ -491,7 +491,8 @@ The inventory and shop requirements, INV-1 onward, are in
 - **ARCH-3.** One key per thing, kept consistent everywhere. No double keys.
   Build for the most constrained use case.
 - **ARCH-4.** The owner expects the project to grow to the size of a small
-  community project, not to the size of JMRI. Designs are sized for that.
+  community project, which is much smaller than JMRI. Designs are sized
+  for that.
 - **ARCH-5.** Crates that are specific to Dispatch-R are named with the prefix
   `dispatchrr-`, to avoid clashing with other people's crates: `dispatch` and
   `dispatchr` both belong to someone else. A stand-alone crate, which has
@@ -544,16 +545,17 @@ The inventory and shop requirements, INV-1 onward, are in
   part of the reviewer's job. If nobody else can review a change, whoever
   owns the repository it is being committed to decides whether it goes in
   unreviewed: the project's owner, or the owner of a fork.
-  - Work done by an AI agent gets three rounds. Each has a fresh reviewer who
-    is not given the author's account of what changed or why, and each is on
-    the work as the round before left it. They end early only when a reviewer
-    says nothing needs changing, and they start again from zero whenever the
-    person the work is for overrules a decision the author made on a finding,
-    or volunteers guidance that changes the work under review. Their agreement
-    with what the author did restarts nothing. After the third round the lead
-    agent (the agent that did the work and runs the rounds) judges whether
-    the findings still open need fixing, and gets more rounds or commits the
-    change as it stands. The lead agent tells the person, who can object; their
+  - Work done by an AI agent gets three rounds. Each round has a fresh
+    reviewer who is not given the author's account of what changed or why,
+    and each round is on the work as the one before left it. The rounds
+    end early only when a reviewer says nothing needs changing, and they
+    start again from zero whenever the person the work is for overrules a
+    decision the author made on a finding, or volunteers guidance that
+    changes the work under review. Their agreement with what the author
+    did restarts nothing. After the third round the lead agent (the agent
+    that did the work and runs the rounds) judges whether the findings
+    still open need fixing, and gets more rounds or commits the change as
+    it stands. The lead agent tells the person, who can object; their
     input on the work starts three fresh rounds. A finding that would change one
     of the person's own decisions waits for them. More rounds never hurt.
   - Work done by an AI agent reaches the main branch only through a pull
@@ -604,7 +606,7 @@ change any of them, but nobody reopens one without asking.
   that list the modules they build on; a program that is a list of modules.
   Modules are normally built in. A plugin is the same thing delivered while
   the program runs, as an opt-in that comes later (ARCH-2). A plugin runs for
-  the whole install, not for one person. A module or a plugin that has been
+  the whole install and everyone who uses it. A module or a plugin that has been
   switched on stays part of the program until someone switches it off, whoever
   switched it on. Every optional module can be switched off in the office's
   settings. Once it is off, everything about it disappears except its own
@@ -690,11 +692,10 @@ change any of them, but nobody reopens one without asking.
 
 ### Security
 
-- Secrets belong to the install, not to the layout: passwords, sign-in
-  sessions, the one-time setup code, and the keys for Home Assistant, MQTT, AT
-  Protocol, and any mail server are kept outside the layout's folder. They are
-  never copied by a check-out, never carried along with the folder, and never
-  handed to JMRI with it.
+- Secrets belong to the install: passwords, sign-in sessions, the one-time setup
+  code, and the keys for Home Assistant, MQTT, AT Protocol, and any mail server
+  are kept outside the layout's folder. They are never copied by a check-out,
+  never carried along with the folder, and never handed to JMRI with it.
 - Wherever the layout's folder is one someone uses, the read-only inventory
   screen is given it read-only by whatever serves the folder to the program (a
   read-only mount, file permissions, or the file share), so that "cannot change
@@ -791,8 +792,8 @@ change any of them, but nobody reopens one without asking.
 ### Where Dispatch-R parts ways with JMRI
 
 Someone coming from JMRI will expect these, so the documents say plainly what
-they lose (JMRI-7). Each can be revisited if the owner asks, and once
-plugins can be loaded, anyone may build one that fills one of these gaps.
+they lose (JMRI-7). Any of these choices can be revisited if the owner asks, and
+once plugins can be loaded, anyone may build one that fills one of these gaps.
 
 - JMRI's Logix and LogixNG rules, and its Jython scripts, do not run in
   Dispatch-R. They stay in the folder untouched and still run in JMRI. Anything

@@ -229,7 +229,7 @@ criterion the check covers.
 | `focus` | a control that shows nothing when it has keyboard focus | 2.4.7 |
 | `keyboard` | a control Tab cannot reach, a focus trap, a tab order that jumps up within a column (a jump to the next column on the right is fine), or a menu Escape does not close | 2.1.1, 2.1.2, 2.4.3 |
 | `hover-selected` | hovered or selected text with too little contrast | 1.4.3 |
-| `surface` | controls or text drawn straight on the page background, not on a data-surface | 1.4.3, 1.4.11 (project rule) |
+| `surface` | controls or text drawn straight on the page background, with no data-surface under them | 1.4.3, 1.4.11 (project rule) |
 | `field-edge` | a text field whose border or fill is not 3:1 against what is around it, so an empty one cannot be seen | 1.4.11 |
 | `stamp` | an ink stamp not fully inside its surface | (project rule) |
 | `repeat` | the same text twice in a row or card, a code (`data-value`) said again beside it ("A1" next to "Box A1"), or repeated log entries | (project rule) |
@@ -330,7 +330,7 @@ at 412 and 1280 pixels, as `<folder>/<page>/<look>-<theme>-<size>-<view>.png` an
   change as well as a missing one; it is plain YAML and may be edited by hand, for instance a name that changes by
   itself (a clock) written as a `/regex/`. The problem line shows the first changed lines, `-` gone and `+` new. Our
   structure checks stay beside it: `parity` judges `data-control` ids, which are not in the tree,
-  `order` judges where regions are drawn, and `nav-consistency` compares pages with each other, not with a baseline.
+  `order` judges where regions are drawn, and `nav-consistency` compares pages with each other and needs no baseline.
 
 `--sheet <folder>` writes [reg-cli](https://github.com/reg-viz/reg-cli)'s HTML report (`index.html`) of every view's
 screenshot at 320, 412, 768, and 1280; with `--compare` each is set beside its baseline with a difference picture, a
@@ -351,7 +351,7 @@ must not look like plain text on its surface.
 
 ## The page contract
 
-A page works with the tool if it follows these rules. Each is a plain HTML
+A page works with the tool if it follows these rules. Each rule asks for a plain HTML
 attribute or a storage key, so the real interface can follow them too.
 
 - **Views.** Every view has its own address, a `#hash`, linked from the page

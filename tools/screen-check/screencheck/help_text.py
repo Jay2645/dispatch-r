@@ -60,7 +60,7 @@ SHORT_COMMAND_WORDS = 8
 LONGEST_SENTENCE_WORDS = 25
 MOST_SENTENCES = 2
 
-# [pattern, what is wrong]. Each is matched against the whole entry.
+# [pattern, what is wrong]. Each pattern is matched against the whole entry.
 RULES = [
     (re.compile(r"^(?:This is|Here you can|Use this to|This screen)\b"), "points at the screen"),
     (re.compile(r"\b(?:lets you|allows you to|from here)\b", re.IGNORECASE), "points at the screen"),

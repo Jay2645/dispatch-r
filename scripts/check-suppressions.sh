@@ -9,7 +9,7 @@
 #     value = table[key]  # noqa: PLR2004 - the size the protocol fixes
 #
 # Similar tools: ruff's PGH004 requires rule codes on every "# noqa". RUF100
-# flags one that suppresses nothing. Neither asks for a reason. In Rust,
+# flags one that suppresses nothing. The two rules ask for no reason. In Rust,
 # clippy's allow_attributes_without_reason requires
 # `#[expect(..., reason = "...")]` (Cargo.toml). In JavaScript, ESLint's
 # eslint-comments/require-description requires a reason for "eslint-disable".

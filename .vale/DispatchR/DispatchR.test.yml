@@ -196,7 +196,7 @@
 - name: an aside with no example
   format: rs
   input: |
-    /// This means, for example, that a train stops at the signal.
+    /// The rule means, for example, that a train stops at the signal.
   want: ""
 - name: a participle in mid-sentence
   format: rs
@@ -286,7 +286,7 @@
   input: |
     The core holds no trains, cars, or track.
     Commits made by merge, cherry-pick, or rebase skip the commit check.
-    A lease belongs to the address, not to the roster entry or the throttle.
+    When the train stops, throw the switch or the derail.
     When the power drops, stop the trains and wait.
     Trains, not cars or track are kept here.
     Speed, whether forward or backward is kept.
@@ -681,6 +681,48 @@
   input: |
     They are separate crates, instead of optional features of one crate.
   contains: DispatchR.AndNotA
+- name: the same word on both sides of "not"
+  format: rs
+  input: |
+    //! JMRI keeps one type per model, not per locomotive.
+  contains: DispatchR.EchoedContrast
+- name: the same word on both sides of "not", in a document
+  format: md
+  input: |
+    The code belongs to the item, not to its box.
+  contains: DispatchR.EchoedContrast
+- name: a list of places where something may not go
+  format: md
+  input: |
+    Name nobody. Not in code, not in a comment, and not in a file name.
+  want: ""
+- name: a sentence that opens with "Each" and leaves out each what
+  format: rs
+  input: |
+    //! A model has a type and a length. Each comes from the last locomotive.
+  contains: DispatchR.StandIn
+- name: a sentence that opens with "Neither" and leaves out neither what
+  format: md
+  input: |
+    The throttle and the panel stop trains. Neither needs a password.
+  contains: DispatchR.StandIn
+- name: a sentence that opens with "Each" and names the thing
+  format: rs
+  input: |
+    //! A model has a type and a length. Each value comes from the last
+    //! locomotive. Each address is kept. Each bus has a name. One axis moves.
+    //! Each settings file is read. One always-on server runs the layout.
+  want: ""
+- name: a sentence that opens with "Each always"
+  format: md
+  input: |
+    A layout has several stations. Each always answers.
+  contains: DispatchR.StandIn
+- name: a published rule in a Rust comment
+  format: rs
+  input: |
+    //! Utilize the roster.
+  contains: PlainLanguage.SimpleWords
 - name: a count of what comes next
   format: md
   input: |

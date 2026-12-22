@@ -9,8 +9,8 @@
 #   - the same commit after a push the remote rejected;
 #   - a commit older than the backup made on a detached HEAD.
 #
-# An old file lying loose in the backups folder, not in a backup's own folder,
-# is reported and never removed.
+# An old file lying loose in the backups folder, with no backup folder of its
+# own, is reported and never removed.
 #
 # With a clean tree and every older commit pushed, a newer unpushed commit
 # does not hold it back: the old backup goes and the recent one stays. A plain

@@ -377,7 +377,7 @@ other way it is the opposite.
   observations one after another, in order. No two changes to the layout's
   data ever run at once, so that data needs no lock and behavior is repeatable
   in tests.
-- **The safety state of live control belongs to the server shell, not to that
+- **The safety state of live control belongs to the server shell, outside that
   task.** Leases, the count of emergency stops so far, and the written list of
   what is being driven (section 4) are the shell's. Every movement command
   carries the stop count it was checked under, and a connection refuses one
@@ -393,7 +393,7 @@ other way it is the opposite.
   come far slower than one task can take them, so one orderly line is fast
   enough. The tests that load a layout of that size check it.
 - Reading never waits on writing. Screens read from a finished copy of the
-  layout, not from the one being worked on.
+  layout and never touch the one being worked on.
 - **For a layout change, disk comes first.** The task works out the change,
   hands it to be saved, and only when the save has succeeded does the finished
   copy that screens read change and the event go out. If the save fails, it is
@@ -427,9 +427,9 @@ other way it is the opposite.
   until then the sign-in can make no layout change, which a folder that
   cannot be written would not take anyway. Sign-ins are install data: a
   show laptop starts with the layout and none of the home sign-ins.
-- **Which hardware connections to use is a matter for each computer, not for
-  the layout.** The address of a network bridge or the name of a serial port
-  differs from one computer to the next, so a layout arriving on a show
+- **Each computer has its own choice of hardware connections, which is never
+  part of the layout.** The address of a network bridge or the name of a serial
+  port differs from one computer to the next, so a layout arriving on a show
   laptop asks which connections to use there and never assumes the home ones.
   Dispatch-R keeps its own choice of connections with the install. JMRI keeps
   its connection settings inside the folder too. Some are shared, and some are
@@ -451,7 +451,7 @@ other way it is the opposite.
   comes off once Dispatch-R has seen what that power-up set moving. Each train
   that started goes on the list in its own right. The mark itself is cleared, so
   that power switched on for a session in which Dispatch-R drives nothing leaves
-  the list empty. The list goes by what a locomotive was last told, not by who
+  the list empty. The list goes by what a locomotive was last told, whoever
   holds a lease on it. If the program dies and comes back, as a container does
   within seconds, and the list is not empty, it makes an emergency stop before
   doing anything else: every train on the layout, not only the ones on the list
@@ -628,13 +628,13 @@ other way it is the opposite.
 - **Operations.** Industries, routes, trains, schedules, and timetables. They
   are built on places and equipment. Every train has a kind, such as passenger,
   freight, local, or mixed (UI-34), and a scheduled train has the days of the
-  week it runs (AUTO-7). Both are kept in JMRI's own fields where JMRI has them,
-  and in the extras where it does not. A track warrant (UI-31) is the
-  dispatcher's paperwork, kept with the layout; it is a different thing from
-  JMRI's warrants for running a train automatically, which belong to automation.
-  Its track is held from the moment the line takes it, and issuing or releasing
-  one is never queued, held, or carried out late (sections 1 and 8; 0004,
-  section 12). The details are for the storage and safety records.
+  week it runs (AUTO-7). The kind and the days are kept in JMRI's own fields
+  where JMRI has them, and in the extras where it does not. A track warrant
+  (UI-31) is the dispatcher's paperwork, kept with the layout; it is a different
+  thing from JMRI's warrants for running a train automatically, which belong to
+  automation. Its track is held from the moment the line takes it, and issuing
+  or releasing one is never queued, held, or carried out late (sections 1 and 8;
+  0004, section 12). The details are for the storage and safety records.
 - **Model time.** The fast clock.
 
 Each of these parts of the model is a module of its own, which other modules
@@ -832,9 +832,9 @@ Rules for saving a module's data and for what the module may touch:
   everything else there, which is also where their fingerprints are taken.
 - **Only a connection module talks to hardware,** and only to carry out what
   the permission check has passed.
-- These lines are held by the build wherever it can check them (for example,
-  by forbidding file-system calls in crates that have no business making
-  them), not by good intentions alone.
+- These lines are held by the build wherever it can check them, for
+  example, by forbidding file-system calls in crates that have no business
+  making them.
 - Every integration module starts switched off. Anything that would put entries
   into someone's to-do list, calendar, or notifications also starts switched
   off.
@@ -985,9 +985,9 @@ and that first real connection. Until then the rules above are the contract.
 - A screen's list of views and controls (UI-21) may mark a control as one that
   only some looks have, such as a CTC machine's Code button, as long as the
   function behind it is reachable in every look.
-- An early experiment on a real phone settles two things. One is that a Rust
-  page compiled this way is small and quick enough there. The other is whether
-  the server also renders the first view of a page, to make a phone's first load
+- An early experiment on a real phone checks whether a Rust page compiled this
+  way is small and quick enough there. The experiment also settles whether the
+  server renders the first view of a page as well, to make a phone's first load
   faster. If it does, the server program links the screens parts as well, and a
   screens part has to build for the server as well as for the browser. A
   screens part still depends on shared parts and other screens only, never on

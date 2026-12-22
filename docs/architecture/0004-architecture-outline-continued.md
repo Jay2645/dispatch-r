@@ -194,10 +194,9 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   locomotive is driven through exactly one, which the computer's connection
   settings give or the person taking a throttle picks. A command is never
   sent to every station (UI-26). Who holds a locomotive belongs to the
-  locomotive's address on its command station, not to the roster entry or
-  typed address that reached it.
-  Choosing by where the locomotive is standing is a refinement for when the
-  track model exists.
+  locomotive's address on its command station, whichever roster entry or
+  typed address reached it. Choosing by where the locomotive is standing
+  is a refinement for when the track model exists.
 - **An accessory or a sensor is tied to a named system,** the way JMRI's own
   tables name them. Each computer's connection settings say which of its
   connections serves that name.
@@ -301,13 +300,13 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 - **Every way in has to say what holds its lease.** A sender with no connection
   of its own to keep alive (a command over MQTT or from Home Assistant, a
   one-shot script, an assistant's single call) is covered by its adapter's link.
-  The lease lapses when the broker or the integration drops off, not when the
-  one message is done. A speed set from a Home Assistant dashboard holds for
+  The lease outlasts the one message, and lapses when the broker or the
+  integration drops off. A speed set from a Home Assistant dashboard holds for
   as long as Home Assistant is connected. An assistant's lease is held by the
-  assistant interface, not by one conversation. When the conversation ends, a
-  train the assistant has set moving keeps its speed. A flow which dies behind
-  a broker that stays up, or an assistant whose conversation has ended, is not
-  noticed. The train keeps its last speed, as it would under any
+  assistant interface and outlasts the conversation. When the conversation
+  ends, a train the assistant has set moving keeps its speed. A flow which
+  dies behind a broker that stays up, or an assistant whose conversation has
+  ended, is not noticed. The train keeps its last speed, as it would under any
   throttle left alone. A time limit can be set on an adapter's link by those
   who want that caught. The limit is off unless someone sets it. A program that
   drives trains through the public interface with a token of its own, without

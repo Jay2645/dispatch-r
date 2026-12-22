@@ -36,7 +36,7 @@ pub struct Track {
     pub length: Option<u32>,
 }
 
-/// The four track types JMRI has.
+/// A track type in JMRI.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrackType {
     /// Written `Spur`, or `Siding` in older files.

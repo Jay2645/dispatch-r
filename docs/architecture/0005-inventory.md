@@ -21,8 +21,8 @@
 3. **The shop is shop state, not a place.** In a folder that keeps bad-order
    reasons and work stages as tracks of a shop location, each such track is
    read as a fault or a stage, never as where the item is, and is written
-   back as that track. Out of service in JMRI is read as not in use, not as
-   a bad order.
+   back as that track. Out of service in JMRI is read as not in use, which
+   is separate from a bad order.
 4. **A car or locomotive is found in JMRI by its road and number,** and
    Dispatch-R keeps that pair unique: a code or copy number goes after the
    road number in the forms INV-14 sets out.
@@ -124,8 +124,8 @@ proposal already filled in, costs the person a minute.
   the place (0001 section 5).
 - An item that leaves a shop track in JMRI has that fault or stage cleared,
   and one moved from one shop track to another has the new one in place of
-  the old. Either is recorded in its history as done in JMRI and shown to the
-  person.
+  the old. The change is recorded in the item's history as done in JMRI
+  and shown to the person.
 - A folder with no shop location gets one only when the person first
   bad-orders something and agrees to keep bad orders the JMRI way. Otherwise
   bad orders live in the extras alone.
@@ -174,8 +174,8 @@ proposal already filled in, costs the person a minute.
   number (the road number without its code or copy number) against the
   roster entry's road number and DCC address. Whatever is still unmatched,
   on either side, is listed for the person to pair or to confirm as
-  separate. Until then, the read-only screen shows those entries as
-  unpaired, not as separate pieces of equipment.
+  separate. Until then, the read-only screen marks those entries as
+  unpaired and does not count them as separate pieces of equipment.
 - Its Operations road and number are chosen so JMRI's own pairing finds its
   roster entry where they can be. Where codes go after the road number, the
   numbers differ, so JMRI cannot pair them by itself: the person is offered

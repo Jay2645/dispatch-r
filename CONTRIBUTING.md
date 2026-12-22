@@ -10,7 +10,7 @@ here. Nothing depends on a tool or a note you do not have.
 |---|---|
 | [README.md](README.md) | What the project is |
 | [docs/VISION.md](docs/VISION.md) | The project's direction, in plain words |
-| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | The requirements. Each one has an ID, and every change is measured against the requirements. |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | The requirements. Each requirement has an ID, and every change is measured against the requirements. |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | The build order and the status of each piece |
 | [docs/architecture/](docs/architecture/README.md) | Decision records on the design and the reasons for it |
 | [docs/process/review.md](docs/process/review.md) | How a change is reviewed before it is committed |
@@ -32,9 +32,9 @@ that way.
 
 If you are working in your own copy and mean to send your work back, you are
 free to try anything there. But a change sent back is measured against the
-project's requirements, not against what you would have liked them to be. If
-you think the goals themselves should change, raise that with the owner first;
-do not edit the requirements as part of your change.
+project's requirements as they stand, even where you would have liked them
+to be different. If you think the goals themselves should change, raise that
+with the owner first; do not edit the requirements as part of your change.
 
 ## Getting set up
 

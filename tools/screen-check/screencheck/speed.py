@@ -25,7 +25,7 @@ FRAME_BUDGET_MS = 33
 SETTLE_LIMIT_MS = 5000
 FRAMES_SKIPPED = 3  # the first frames of any run are slow while the page warms up
 # Which controls to tap, one of each kind that is on the view (a few are enough to find a slow handler).
-# Each is (name, selector, budget in milliseconds).
+# Each entry is (name, selector, budget in milliseconds).
 TAP_KINDS = (
     ("button", "button:not([data-estop])", TAP_BUDGET_MS),
     ("link", "a[href]", TAP_BUDGET_MS),

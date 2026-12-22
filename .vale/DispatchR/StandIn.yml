@@ -1,0 +1,12 @@
+# "Each comes from the last locomotive of the model that has the attribute."
+# The second pattern takes a word ending in "s" for a verb. A word ending in "is",
+# "ss", or "us" is a noun, as in "Each address is kept", and so are the words the
+# pattern names.
+extends: existence
+message: "'%s' stands in for a thing named earlier; name the thing, as in 'Each value comes from'."
+level: error
+ignorecase: false
+scope: sentence
+tokens:
+  - '\A(?:Each(?: one)?|Both|Either|Neither|One) (?:is|are|was|were|has|have|had|can|could|may|might|must|will|would|should|does|do)\b'
+  - '\A(?:Each(?: one)?|Either|Neither|One) (?!always-on\b|(?:operations|series|settings)\b)[a-z]+(?<![isu])s\b'
