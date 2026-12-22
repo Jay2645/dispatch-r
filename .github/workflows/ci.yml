@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Nightly, only the slow jobs run: mutation testing, coverage, known
-  # security problems in dependencies, and links to other sites.
+  # The nightly run does only the slow jobs. It runs mutation testing, measures
+  # coverage, looks for known security problems in dependencies, checks links to
+  # other sites, and reads files saved by the newest JMRI.
   schedule:
     - cron: "17 3 * * *"
   # A manual run starts the checks a change gets and the nightly ones, except
@@ -282,6 +283,44 @@ jobs:
           lychee-x86_64-unknown-linux-gnu/lychee
       # Tracked Markdown only, as in the hygiene job.
       - run: git ls-files -z -- '*.md' | xargs -0 "$RUNNER_TEMP/lychee" --no-progress
+
+  # Every night, the newest JMRI release saves the made-up railroad from the
+  # tests, and the tests read the files. When the job fails, the name of the
+  # failed step shows the cause: the download, JMRI saving the railroad, or a
+  # change in the files JMRI saves.
+  newest-jmri:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      # JMRI recommends running on Java 21.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      # JMRI publishes the checksums of its downloads in the release notes.
+      - name: Download the newest JMRI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: JMRI/JMRI
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName)
+          gh release download "$tag" --pattern 'JMRI.*.tgz' --dir "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          file=$(ls JMRI.*.tgz)
+          sum=$(gh release view "$tag" --json body --jq .body | grep -F "$file" | grep -oE '[0-9a-f]{64}')
+          echo "$sum  $file" | sha256sum --check
+          tar -xzf "$file"
+      - name: Save the railroad with JMRI
+        run: sh scripts/save-sample-railroad.sh "$RUNNER_TEMP/JMRI"
+      - name: Read the railroad
+        run: cargo test -p model-railroad-records --locked
 
   # Advisory only: aislop looks for signs of careless or generated code. Its
   # findings are judgment calls, so it writes to the job summary and never
