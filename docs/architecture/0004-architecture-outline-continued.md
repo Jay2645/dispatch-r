@@ -104,8 +104,11 @@ none of them can type a password. They use API tokens of the ordinary kind.
   made: read the inventory, drive trains, change settings, manage connections,
   and so on. It need not match any person's role.
 - **A token can be taken away at any time** without disturbing the others, and
-  can be given an end date. A token is shown once when made, and kept only in a
-  form that cannot be read back.
+  can be given an end date. If a program is driving a train with the token when
+  it is taken away or runs out, Dispatch-R makes an emergency stop at that
+  moment (section 11). Everything sent afterwards with that token is refused,
+  even a stop (ACC-6). A token is shown once when made, and kept only in
+  a form that cannot be read back.
 - **Each token is a requester in its own right,** so the rules and the history
   can tell which program did what.
 - **A token says where it may be used.** The default is the local network
@@ -215,9 +218,8 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 ## 11. Safety
 
 - **Emergency stop is one button that sets the speed of every train to zero.**
-  Every screen that can move a train has the button (HW-10). Anyone can press it
-  if their permissions open such a screen, if they hold a throttle, however
-  limited that throttle is, or if they may switch track power on. Dispatch-R
+  Every screen that can move a train has the button (HW-10). The stop is never
+  refused when it comes from a valid source (0001, section 1). Dispatch-R
   makes the same stop itself when it has to stop its own trains (below).
   When someone presses the emergency-stop button in a throttle app, and the
   press arrives over an open protocol, Dispatch-R carries it out as this
@@ -227,8 +229,8 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   makes of it. Track power stays as it was, wherever the command station allows
   (0001, section 6).
 - **The stop does not wait in the line.** Like any request it comes in through
-  one of the ways in (section 9), and only the line is skipped. The same
-  permission rules are applied to it in the server shell, from what the shell
+  one of the ways in (section 9), and only the line is skipped. The server
+  shell checks that the stop comes from a valid source, from what the shell
   already holds about the requester, without waiting for the layout's task. The
   stop goes straight to every hardware connection. The layout's task is told
   afterwards. Each connection sends it at once and throws away every movement
