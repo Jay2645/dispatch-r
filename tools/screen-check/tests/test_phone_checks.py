@@ -667,6 +667,25 @@ def problems_for_pages(check, pages, width="412"):
     return of_check(run_pages(files, *options_for(check, width)), check)
 
 
+class OwnTitle(unittest.TestCase):
+    LINKS = '<a href="#home">Home</a> <a href="#yard">Yard</a>'
+    TITLES = "<script>document.title = location.hash === '#yard' ? 'Yard' : 'Home'</script>"
+
+    def test_two_views_with_one_title_are_flagged(self):
+        found = problems("own-title", "", self.LINKS)
+        self.assertEqual(len(found), 1)
+        self.assertIn("#yard", found[0])
+
+    def test_views_that_set_their_own_titles_pass(self):
+        """A page opened with no # in its address shows #home, so those two addresses share a title."""
+        self.assertEqual(problems("own-title", "", self.LINKS + self.TITLES), [])
+
+    def test_two_pages_with_one_title_are_flagged(self):
+        found = problems_for_pages("own-title", [("", "One"), ("", "Two")])
+        self.assertEqual(len(found), 1)
+        self.assertIn("p1.html", found[0])
+
+
 class NavConsistencyAcrossPages(unittest.TestCase):
     NAV = '<nav data-nav-level="job"><a href="#a">%s</a><a href="#b">Dispatcher</a></nav>'
 

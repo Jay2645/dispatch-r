@@ -55,6 +55,7 @@ class Sweep:
         self.check_controls(page, place, data)
         self.check_estop(page, place)
         home = self.check_home(page, place)
+        self.run.titles[page.title()].add((place.page, place.view or self.run.args.home_view))
         self.check_skip_link(page, place)
         self.check_order_and_nav(page, place)
         self.check_bars(page, place)

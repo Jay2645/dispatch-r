@@ -271,6 +271,7 @@ criterion the check covers.
 | `focus-kept` | a text field that loses the focus or the caret after a typed character | (project rule) |
 | `double-tap` | two quick clicks on a `data-submits` control give a different result than one | 3.3.4 (project rule) |
 | `states` | a declared state (empty, error, offline, ...) that renders nothing distinct, or breaks the layout | (project rule) |
+| `own-title` | two views with the same page title, which look alike in browser tabs and sound alike in a screen reader | 2.4.2 |
 | `nav-consistency` | the job list (`data-nav-level="job"`) differs between pages given together: jobs, labels, order, icons, or enabled and disabled state | 3.2.3 (UX foundation) |
 | `pixel-contrast` | text over a background image or gradient too faint. The background is photographed with the text hidden, and the text color must reach 4.5:1 (3:1 large; 7:1 and 4.5:1 in the contrast theme) against the worst 3% of the pixels under it (so thin ruled lines are caught); axe contrast results it left undecided count as failures unless this clears them | 1.4.3, 1.4.6 |
 | `attached` | an element with `data-part-of="<selector>"` (a tab of a sheet, a stub of a tag, a pencil on a record) farther than 2px from the box of the object it belongs to | (project rule) |
@@ -432,6 +433,8 @@ attribute or a storage key, so the real interface can follow them too.
   `pointer-events: none`. A link moved off the side of the screen is reported by `edge`.
 - **New tabs.** A link with `target="_blank"` needs a warning inside it that a new tab will open. Put
   `data-new-tab` on the warning, which is either words or a picture with an `aria-label` or `alt`.
+- **Titles.** Each view sets a page title of its own. An address with no `#` opens the home
+  view (`--home-view`), so the two may share a title.
 - **Home.** `data-home` on the control that takes a person to the home view
   (`#home`, or `--home-view`). Every other view must show it without scrolling.
 - **Top bar.** `data-topbar` on the top bar (`data-chrome` on other app chrome).

@@ -80,6 +80,15 @@ def check_job_navs(run):
                 )
 
 
+def check_titles(run):
+    """[own-title]: no two views share a page title."""
+    for title, views in run.titles.items():
+        if len(views) > 1:
+            names = ", ".join(f"{page} {view}" for page, view in sorted(views))
+            place = Place(min(views)[0], "all", ANY, ANY, "#all")
+            run.report.add(place, "own-title", f'{len(views)} views are titled "{title}": {names}')
+
+
 def job_difference(first_page, first_jobs, jobs):
     """What differs between two job lists, in words."""
     states = {True: "disabled", False: "enabled"}
