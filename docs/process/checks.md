@@ -14,7 +14,7 @@ the tests as well as the build, so clear any warning these commands print.
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-cargo build -p dispatchrr-core --target wasm32-unknown-unknown
+cargo build -p dispatchrr-core -p dispatchrr-equipment --target wasm32-unknown-unknown
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 sh scripts/check-comments.sh
 sh scripts/check-change-size.sh origin/main
