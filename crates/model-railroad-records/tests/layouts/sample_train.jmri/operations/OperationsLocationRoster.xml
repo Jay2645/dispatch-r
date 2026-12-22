@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="/xml/XSLT/operations-locations.xsl" type="text/xsl"?>
+<!DOCTYPE operations-config SYSTEM "/xml/DTD/operations-locations.dtd">
+<operations-config>
+  <!--Written by JMRI version 5.18+R8d00df2a97 on Tue Dec 22 09:24:38 UTC 2026-->
+  <divisions />
+  <locations>
+    <location id="1" name="Pine Hollow" ops="1" dir="15" switchList="true" comment="North end, &lt;b&gt;&quot;the hollow&quot;&lt;/b&gt;&#xA;On a 20° curve" switchListComment="">
+      <types>
+        <carType name="Boxcar" />
+        <carType name="Caboose" />
+        <carType name="Hopper" />
+        <locoType name="Diesel" />
+        <locoType name="Steam" />
+      </types>
+      <track id="1s1" name="Yard 1" trackType="Yard" dir="15" length="500" moves="0">
+        <types>
+          <carType name="Boxcar" />
+          <carType name="Caboose" />
+          <carType name="Hopper" />
+          <locoType name="Diesel" />
+          <locoType name="Steam" />
+        </types>
+      </track>
+      <track id="1s2" name="Interchange" trackType="Interchange" dir="15" length="300" moves="0" onlyCarWithFD="false">
+        <types>
+          <carType name="Boxcar" />
+          <carType name="Caboose" />
+          <carType name="Hopper" />
+          <locoType name="Diesel" />
+          <locoType name="Steam" />
+        </types>
+      </track>
+    </location>
+    <location id="2" name="Elm &amp; Ash Mill" ops="1" dir="15" switchList="true" comment="" switchListComment="">
+      <types>
+        <carType name="Boxcar" />
+        <carType name="Caboose" />
+        <carType name="Hopper" />
+        <locoType name="Diesel" />
+        <locoType name="Steam" />
+      </types>
+      <track id="2s1" name="Loading dock" trackType="Spur" dir="15" length="300" moves="0" loadOptions="128">
+        <types>
+          <carType name="Boxcar" />
+          <carType name="Caboose" />
+          <carType name="Hopper" />
+          <locoType name="Diesel" />
+          <locoType name="Steam" />
+        </types>
+        <comments>
+          <track comment="Two cars at most" />
+          <both comment="" />
+          <pickup comment="" />
+          <setout comment="" />
+          <printManifest comment="true" />
+          <printSwitchLists comment="false" />
+        </comments>
+      </track>
+    </location>
+    <location id="3" name="Staging" ops="2" dir="15" switchList="true" comment="" switchListComment="">
+      <types>
+        <carType name="Boxcar" />
+        <carType name="Caboose" />
+        <carType name="Hopper" />
+        <locoType name="Diesel" />
+        <locoType name="Steam" />
+      </types>
+      <track id="3s1" name="Staging 1" trackType="Staging" dir="15" length="800" moves="0" onlyCarWithFD="false">
+        <types>
+          <carType name="Boxcar" />
+          <carType name="Caboose" />
+          <carType name="Hopper" />
+          <locoType name="Diesel" />
+          <locoType name="Steam" />
+        </types>
+      </track>
+    </location>
+    <location id="4" name="Storage shelf" ops="1" dir="15" switchList="true" comment="" switchListComment="">
+      <types>
+        <carType name="Boxcar" />
+        <carType name="Caboose" />
+        <carType name="Hopper" />
+        <locoType name="Diesel" />
+        <locoType name="Steam" />
+      </types>
+      <track id="4s1" name="Box A1" trackType="Yard" dir="15" length="10000" moves="0">
+        <types>
+          <carType name="Boxcar" />
+          <carType name="Caboose" />
+          <carType name="Hopper" />
+          <locoType name="Diesel" />
+          <locoType name="Steam" />
+        </types>
+      </track>
+    </location>
+    <location id="5" name="Workbench" ops="1" dir="15" switchList="true" comment="" switchListComment="">
+      <types>
+        <carType name="Boxcar" />
+        <carType name="Caboose" />
+        <carType name="Hopper" />
+        <locoType name="Diesel" />
+        <locoType name="Steam" />
+      </types>
+    </location>
+  </locations>
+  <schedules />
+</operations-config>
