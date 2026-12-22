@@ -34,7 +34,7 @@ this file" there covers this file too.
   supported:
   - The label code is the unique thing. A road number is not, because several
     cars can carry the same one. The label code, with an item number where
-    needed, tells them apart.
+    needed, is different for each.
   - In [JMRI](https://www.jmri.org/) the label code is stored after the road number. A car numbered
     12345 with label code 0042 has the JMRI road number `12345-0042`, and its
     label reads "0042" with the road and type.
@@ -130,11 +130,11 @@ this file" there covers this file too.
   wherever space is tight: an arrivals board, a column of printed paperwork, a
   phone screen. The short name is optional, and is offered already filled in
   with an abbreviation of the full name, which the user can change.
-- **INV-20.** A pick list tells apart what is still to grab from what has been
-  taken, and lists what has been taken. Everything taken can be moved to a
-  place in one step, such as the go bag for a show, and back again: a place
-  can produce the list that puts everything in it back where it lives, showing
-  for each item the box it goes into and where that box is kept.
+- **INV-20.** A pick list keeps what is still to grab apart from what has been
+  taken, and lists what has been taken. Everything taken can be moved to a place
+  in one step, such as the go bag for a show, and back again: a place can
+  produce the list that puts everything in it back where it lives, showing for
+  each item the box it goes into and where that box is kept.
 - **INV-21.** An item's record carries who made the model and its catalog
   number. A locomotive's record also carries its decoder: maker and model,
   whether it has sound, and its address, or that it has none.
@@ -276,9 +276,9 @@ this file" there covers this file too.
   an insurer.
 - **INV-36.** A model and the box it came in are tracked apart. While a car is
   out (in the go bag, on the layout, in the shop), its empty box stays in
-  storage, and the app knows where. Full boxes and empty ones can be kept in
-  different places, and the put-back list shows where each model's empty box
-  is. A model keeps its label code in its record even when it has no box.
+  storage, and the app keeps track of where. Full boxes and empty ones can be
+  kept in different places, and the put-back list shows where each model's empty
+  box is. A model keeps its label code in its record even when it has no box.
   Dispatch-R never asks anyone to label or modify a model. Whether a model
   carries a label of its own is the choice of whoever owns it, and tag reading
   (INV-34) reads only tags whoever owns the model has chosen to fit. A model
@@ -299,9 +299,9 @@ this file" there covers this file too.
   that fell out, can be noted with it and where they are kept. Raising a bad
   order from an item's record can also say where the item now waits, such as a
   repair tray; where the folder keeps the bad order as a track named for its
-  reason (INV-40), that stays what JMRI sees and the waiting place is kept in
-  Dispatch-R's own part of the folder; the quick bad order (INV-4) needs no
-  place.
+  reason (INV-40), that track stays in the files JMRI reads and the waiting
+  place is kept in Dispatch-R's own part of the folder; the quick bad order
+  (INV-4) needs no place.
 - **INV-39.** A carry case (a container) can show roughly how heavy it is from
   the weights of what is in it, where those are known, so packing for a show
   can aim at a weight as well as a count. While packing, it shows the total so
@@ -365,14 +365,14 @@ this file" there covers this file too.
   refused for it; any other notice leads to renumbering or to marking the pair
   as intended.
 - **INV-45.** A layout or a club can choose to set standards its equipment
-  must meet, such as a coupler type, metal wheels, a resistor axle so
-  detection sees the car, or a recommended weight for the car's length. Where
-  a published recommendation covers the car's scale (the NMRA's RP-20.1 gives
-  one for some scales), it can be picked; otherwise the layout enters its own.
-  Each car's record then shows its recommended weight next to its own, and
-  Dispatch-R lists what falls short of the standards, and any of it can be
-  added to the work still to do in one step, so that a club's rules can be
-  checked before a show. With no standards set, nothing is checked.
+  must meet, such as a coupler type, metal wheels, a resistor axle so detection
+  picks up the car, or a recommended weight for the car's length. Where a
+  published recommendation covers the car's scale (the NMRA's RP-20.1 gives one
+  for some scales), it can be picked; otherwise the layout enters its own. Each
+  car's record then shows its recommended weight next to its own, and Dispatch-R
+  lists what falls short of the standards, and any of it can be added to the
+  work still to do in one step, so that a club's rules can be checked before a
+  show. With no standards set, nothing is checked.
 - **INV-46.** Every change of where an item is kept (stored, on display, on
   the layout) is kept as history: where it has been, when, and how it was
   moved (by a person, by scanning a label, or by a tag reader such as RFID). A
@@ -384,8 +384,8 @@ this file" there covers this file too.
   recent moves updates as they happen.
 - **INV-47.** Parts and supplies are kept by quantity: couplers, wheelsets,
   decoders, weights, track, and the like, each with a count, a place, and the
-  sizes that tell like parts apart (a wheelset's axle length, a coupler's
-  shank length).
+  sizes that set like parts apart (a wheelset's axle length, a coupler's shank
+  length).
 - **INV-48.** A deleted record is kept where it can be restored from, until
   the person empties it. While it waits there, its JMRI entries, roster file
   included, are kept as they were but left out of JMRI's files. Restoring it
@@ -416,7 +416,7 @@ this file" there covers this file too.
   it lives, to put it somewhere else, or to leave it where it is, and adds the
   entry to its repair history. In a folder that keeps bad orders as tracks
   named for their reason (INV-40), marking one repaired always takes the item
-  off that track in what JMRI sees.
+  off that track in the files JMRI reads.
 - **INV-54.** Routine care can be kept for any item as a list of tasks (tune
   and lubricate the trucks, clean the wheels, check the couplers, service a
   locomotive), each with the date it was last done, ticked off from the item's
