@@ -450,7 +450,7 @@
     connects to it instead of rebuilding it. Every screen is made for a phone
     as much as for a desktop. Such things as cars and locomotives load first.
     The bag that goes to a show is packed first. A reason that holds for every
-    crate is given. So the script runs only once someone allows it. Neither
+    crate is given. The script runs only once someone allows it. Neither
     track nor power changes. Both runs pass, and so are safe. The car stops,
     as can happen when power fails. Each car is weighed, as is usual.
     Two cards are alike, and likewise colored cars may share a track.
@@ -527,6 +527,16 @@
   input: |
     A decoder keeps its own address. This is set on the programming track.
   contains: GlobalEnglish.BarePronoun
+- name: a sentence that opens with "so"
+  format: md
+  input: |
+    Trains keep their last speed. So every layout needs a stop button.
+  contains: write-good.So
+- name: a sentence that opens with "there is"
+  format: md
+  input: |
+    A phone opens the web page. There is no phone app.
+  contains: write-good.ThereIs
 - name: a sentence that opens with "this" and its noun
   format: md
   input: |

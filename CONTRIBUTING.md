@@ -112,11 +112,11 @@ are written in our own words.
 
 JMRI's maintainers have said that its decoder definitions and signal system
 definitions may be converted into Dispatch-R's own formats and shipped under
-this project's license, with credit. So every file whose content comes from
-JMRI starts with a short comment, in that file's own comment form, saying
-that the original content comes from JMRI (jmri.org), and the documentation
-credits JMRI® next to the licensing information. JMRI's XML schemas may be
-used to check files we write in JMRI's formats.
+this project's license, with credit. Every file whose content comes from JMRI
+starts with a short comment, in that file's own comment form, saying that the
+original content comes from JMRI (jmri.org), and the documentation credits JMRI®
+next to the licensing information. JMRI's XML schemas may be used to check files
+we write in JMRI's formats.
 
 - Dispatch-R reads and writes JMRI's files, speaks its protocols, and
   matches its behavior where that helps users. File formats, protocols,

@@ -111,10 +111,10 @@ A `car` has:
   unique in the file: where two entries come to the same id, JMRI keeps the
   first in the file and drops the other (and a reader does the same), and two
   different pairs can collide (`CN` with `W1` and `CNW` with `1` both give
-  `CNW1`). So a writer sets `id` from the road name and number whenever it
-  writes either, and refuses a road and number whose joined id is already in
-  use; a reader keys a car by its road name and number joined, as JMRI does,
-  not by a stored `id` that may be stale.
+  `CNW1`). A writer sets `id` from the road name and number whenever it writes
+  either, and refuses a road and number whose joined id is already in use; a
+  reader keys a car by its road name and number joined, as JMRI does, not by a
+  stored `id` that may be stale.
 - `type` (such as Boxcar, Hopper, or Autorack, one of the `types` list),
   `length` (scale, in the layout's unit), `color`, `weight` (in ounces as a
   model), `weightTons`, `built` (free text, usually a year but sometimes a
@@ -154,7 +154,7 @@ of at least four digits. Every car in a kernel and every engine in a consist
 gets a clone. The clone stands where the car or engine really is and carries
 the train; the original has already been moved to where it is going. When the
 train is reset, JMRI puts the original back where the clone is and deletes the
-clone. So a reader never lists a clone as an item. The reader finds the clone's
+clone. A reader never lists a clone as an item. The reader finds the clone's
 original by road and the number before the clone suffix, and shows the original
 where the clone is.
 
@@ -178,9 +178,9 @@ engine left out as a repeat of an earlier one still gives its values to the
 model. JMRI also fills in its own values
 for model names it knows when they are missing. An engine with an empty
 `model` keeps its `type` and `length`, but JMRI drops its `hp`,
-`weightTons`, and `bUnit` and writes them back empty. So a writer changes these
-for the whole model, or changes the engine's `model`, and a reader takes
-them as the model's.
+`weightTons`, and `bUnit` and writes them back empty. A writer changes these for
+the whole model, or changes the engine's `model`, and a reader takes them as the
+model's.
 
 This list is separate from the roster. A locomotive may be in either or
 both, and the files hold no link between an Operations engine and a roster

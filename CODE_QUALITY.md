@@ -70,8 +70,8 @@ documentation, and even our source code. The checklist is in
   handled the way the rest of the project handles them. Before writing a
   helper, look for the one that exists. Don't write a new way to search if
   we already have a search helper; don't add a new way of making a button
-  if we already have a button library. There is always one way of doing
-  things in mockups and the final result.
+  if we already have a button library. Mockups and the final result always have
+  one way of doing things.
 - **No abstraction that earns nothing:** no trait with one implementation,
   no layer that only passes calls along, no option nobody asked for, no
   branch for a case that cannot happen.
@@ -111,10 +111,9 @@ documentation, and even our source code. The checklist is in
 - **Every bug fix comes with a test that fails without the fix,** wherever a
   test can be written. A screen problem gets its check in
   `tools/screen-check`.
-- **Coverage is a map, never a target.** There is no percentage to reach,
-  because a number invites tests that run code without checking it. For the
-  module you change, list the behaviors that matter, see which no test
-  checks, and test those.
+- **Coverage is a map, never a target.** No percentage is set, because a number
+  invites tests that run code without checking it. For the module you change,
+  list the behaviors that matter, see which no test checks, and test those.
 - **Mutation testing keeps tests honest.** On a pull request, every change
   the mutation tool makes to the changed code must make some test fail, or
   the reviewer is told why it need not.
