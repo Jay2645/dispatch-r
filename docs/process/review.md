@@ -357,10 +357,16 @@ should change, leave it out, and if nothing is left, say so plainly.
    Where the review gate is installed (see `docs/process/checks.md`), a commit is
    refused unless its change, measured from the commit it goes on, matches
    one that such a line passed, so never write one for a tree you did not
-   read in full. When the work changes the
-   gate or its hooks, check that its author tried the installed guard
-   afterward (an ordinary command goes through, an unreviewed commit is
-   refused) and that every known caller still parses
+   read in full. Claude Code runs none of this repository's hooks in a
+   project's cloud thread, so nothing records the line there. If `echo
+   $CLAUDE_CODE_REMOTE` prints `true`, file the line yourself just before you
+   reply, with `sh scripts/run-review-gate.sh file-verdict "LINE"`, and put
+   what the command prints above the gate line. If the guard refuses the
+   command, a hook records the line for you.
+
+   When the work changes the gate or its hooks, check that its author tried
+   the installed guard afterward (an ordinary command goes through, an
+   unreviewed commit is refused) and that every known caller still parses
    (`python3 scripts/tests/test-review-gate-callers.py`).
 
 **After the last round.** When findings that matter are still open after

@@ -174,7 +174,11 @@ on its own from the repository root:
   `git reset --soft HEAD~1` and commit again, not `git commit --amend`.
   The hooks go through `scripts/run-review-gate.sh`, which runs the gate as
   last committed, not the working copy. A reviewer subagent's closing verdict
-  line is recorded by a Claude Code hook (`.claude/settings.json`). The gate
+  line is recorded by a Claude Code hook (`.claude/settings.json`). A
+  [project's cloud thread](https://code.claude.com/docs/en/claude-projects) runs
+  none of this repository's Claude Code hooks, so the reviewer files the line
+  there with `sh scripts/run-review-gate.sh file-verdict "LINE"`. Only the
+  reviewer runs that command, never the agent whose work is reviewed. The gate
   checks only commits and pushes made with `CLAUDE_CODE_CHILD_SESSION=1`,
   which Claude Code (v2.1.172 and later) sets for the commands its tools
   run, so a person's commits and pushes are not checked. If the gate cannot run, the

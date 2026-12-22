@@ -106,6 +106,8 @@ DENIED = (
     "env -i bash -c 'git commit -m x'",
     "sudo git push",
     "sudo -E git commit -m x",
+    "sh scripts/run-review-gate.sh file-verdict 'Review verdict: x'",
+    "sh scripts/run-review-gate.sh file-verdict 'x'\ncat <<EOF\nit's\nEOF",
 )
 
 # Shell commands the guard must let through.
@@ -138,6 +140,8 @@ ALLOWED = (
     "echo $CLAUDE_CODE_CHILD_SESSION",
     "git commit -m 'Name CLAUDE_CODE_CHILD_SESSION in the guide'",
     "env -i cargo test",
+    "grep -n file-verdict docs/process/review.md",
+    "git commit -m 'Explain file-verdict'",
 )
 
 
@@ -438,6 +442,52 @@ class RecordTest(unittest.TestCase):
     def test_reads_only_the_subagent_transcript(self):
         entries = [user(brief()), assistant(review(self.tree, self.base))]
         self.assertEqual(self.record(entries, key="transcript_path"), [])
+
+    def file_verdict(self, line, *options, cloud="true"):
+        env = {**os.environ, "CLAUDE_CODE_REMOTE": cloud}
+        return gate("file-verdict", *options, line, cwd=self.repo.path, env=env)
+
+    def test_refuses_to_file_a_verdict_outside_the_cloud(self):
+        line = f"Review verdict: nothing needs changing (tree {self.tree}, base {self.base})"
+        result = self.file_verdict(line, cloud="")
+        self.assertEqual(result.returncode, REFUSED)
+        self.assertIn("only in a Claude Code cloud session", result.stderr)
+        self.assertEqual(self.repo.records(), [])
+
+    def test_files_every_passing_verdict_line(self):
+        for verdict in PASSING_VERDICTS:
+            with self.subTest(verdict=verdict):
+                shutil.rmtree(Path(self.repo.git("rev-parse", "--absolute-git-dir")) / "review-records", True)
+                result = self.file_verdict(f"Review verdict: {verdict} (tree {self.tree}, base {self.base})")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("recorded a passing review", result.stdout)
+                self.assertEqual(self.repo.records(), self.passed)
+
+    def test_a_filed_verdict_lets_only_its_own_change_through(self):
+        self.file_verdict(f"Review verdict: nothing needs changing (tree {self.tree}, base {self.base})")
+        self.assertEqual(gate("check-commit", cwd=self.repo.path).returncode, 0)
+        self.repo.stage("unreviewed.txt", "x\n")
+        self.assertEqual(gate("check-commit", cwd=self.repo.path).returncode, REFUSED)
+
+    def test_refuses_to_file_a_line_that_passes_nothing(self):
+        lines = (
+            f"Review verdict: changes needed (tree {self.tree}, base {self.base})",
+            f"Review verdict: nothing needs changing (tree {self.tree})",
+            f"Review verdict: nothing needs changing (tree {'1' * 40}, base {self.base})",
+            f"Review verdict: nothing needs changing (tree {self.tree}, base {'1' * 40})",
+        )
+        for line in lines:
+            with self.subTest(line=line):
+                result = self.file_verdict(line)
+                self.assertEqual(result.returncode, REFUSED)
+                self.assertIn("review-gate: no review recorded", result.stderr)
+                self.assertEqual(self.repo.records(), [])
+
+    def test_a_dry_run_files_nothing(self):
+        line = f"Review verdict: nothing needs changing (tree {self.tree}, base {self.base})"
+        result = self.file_verdict(line, "--dry-run")
+        self.assertIn("would record", result.stdout)
+        self.assertEqual(self.repo.records(), [])
 
 
 # A file long enough that a change at one end leaves the context lines of a

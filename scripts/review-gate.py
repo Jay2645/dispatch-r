@@ -29,6 +29,14 @@ added, removed, and context line, whitespace included. So a patch replayed
 where the lines around it are unchanged keeps its record, and any other
 difference (a reverted line, whitespace, a file mode) needs a new review.
 
+Some Claude Code sessions run no hooks from this repository, such as a
+project's cloud threads (https://code.claude.com/docs/en/claude-projects). There
+the reviewer files the verdict line itself, with `file-verdict`. Loading the
+recording hook some other way would not help, because the reviewer's transcript,
+which `record` reads, is not on such a thread's disk. The gate cannot tell who
+ran `file-verdict`, so its record is weaker than the hook's. The command works
+only in a cloud session, and the guard refuses it wherever hooks do run.
+
 A second Claude Code hook, the guard, refuses a tool call that would switch
 those hooks off:
 
@@ -40,6 +48,7 @@ those hooks off:
 - `SKIP=` naming a gate hook or the change-size check (only the owner lets a
   bigger change through);
 - `pre-commit uninstall`;
+- `file-verdict`;
 - any change to core.hooksPath;
 - a shell command, Write, Edit, or NotebookEdit that writes to git's hooks
   folder, .git/config, or the review records;
@@ -63,6 +72,7 @@ commit on any local branch holds back every push until it is reviewed.
     review-gate check-commit
     review-gate check-push
     review-gate record [--dry-run] --repo PATH < (SubagentStop hook input)
+    review-gate file-verdict [--dry-run] "Review verdict: ..."
     review-gate guard [--only-mentioning TEXT] < (PreToolUse hook input)
 
 Every hook runs the committed copy of this file, never the working copy,
@@ -314,22 +324,40 @@ def record(event, repo, dry_run=False):
     entries = transcript_entries(path)
     if BRIEF_OPENING not in first_prompt(entries):
         return 0
-    found = VERDICT.findall(last_words(entries))
+    message = record_verdict(last_words(entries), repo, {"agent": event.get("agent_id"), "transcript": path}, dry_run)
+    if message:
+        print(message if dry_run else json.dumps({"systemMessage": message}))
+    return 0
+
+
+def record_verdict(text, repo, source, dry_run):
+    """Records the change that the last passing verdict line in the text names. Returns "" if no line passes one."""
+    found = VERDICT.findall(text)
     if not found:
-        return 0
+        return ""
     tree, base = found[-1]
     base_tree = tree_of(base, cwd=repo)
     if object_type(tree, cwd=repo) != "tree" or not base_tree:
-        return 0
+        return ""
     fingerprint = change_fingerprint(base_tree, tree, cwd=repo)
     what = f"the change from {base[:12]} to tree {tree[:12]}"
     if dry_run:
-        print(f"review-gate: would record a passing review of {what}")
-        return 0
-    details = {"tree": tree, "base": base, "agent": event.get("agent_id"), "transcript": path}
+        return f"review-gate: would record a passing review of {what}"
     records_dir(repo).mkdir(exist_ok=True)
-    record_path(fingerprint, repo).write_text(json.dumps(details) + "\n")
-    print(json.dumps({"systemMessage": f"review-gate: recorded a passing review of {what}"}))
+    record_path(fingerprint, repo).write_text(json.dumps({"tree": tree, "base": base, **source}) + "\n")
+    return f"review-gate: recorded a passing review of {what}"
+
+
+def file_verdict(line, dry_run):
+    """Records a verdict line that the reviewer hands over, for a session whose hooks do not run."""
+    if os.environ.get("CLAUDE_CODE_REMOTE") != "true":
+        print("review-gate: file-verdict works only in a Claude Code cloud session", file=sys.stderr)
+        return 1
+    message = record_verdict(line, None, {"filed_by_hand": True}, dry_run)
+    if not message:
+        print("review-gate: no review recorded: not a passing verdict line for a tree and base here", file=sys.stderr)
+        return 1
+    print(message)
     return 0
 
 
@@ -450,6 +478,8 @@ def refusal(words, writes):
     if any(word.startswith("SKIP=") and "check-change-size" in word for word in words):
         return "skips the change-size check, which only the owner may waive"
     command = command_words(words)
+    if "file-verdict" in without_messages(command) and not only_reads(command):
+        return "files a verdict by hand where the reviewer's hook records it"
     if command[:2] == ["pre-commit", "uninstall"]:
         return "removes git's hooks"
     if any(PROTECTED.search(word) for word in without_messages(command)) and not only_reads(command):
@@ -469,7 +499,7 @@ def guard_command(command):
         words = command.split()
         mentions = any(PROTECTED.search(word) for word in words) or "--no-v" in command or "SKIP=" in command
         mentions = mentions or "GIT_CONFIG" in command or "PRE_COMMIT_ALLOW_NO_CONFIG" in command
-        mentions = mentions or "CLAUDE_CODE_CHILD_SESSION" in command
+        mentions = mentions or "CLAUDE_CODE_CHILD_SESSION" in command or "file-verdict" in command
         return "cannot be read, and names a part of the review gate" if mentions else None
     if commits_or_pushes(parsed) and any(overrides_hooks(words) for words, _ in parsed):
         return "changes git's or the hook framework's settings for a commit or push"
@@ -559,6 +589,9 @@ def build_parser():
     record_parser = commands.add_parser("record", help="record a reviewer's passing verdict (SubagentStop hook)")
     record_parser.add_argument("--repo", required=True, help="the repository whose records to write")
     record_parser.add_argument("--dry-run", action="store_true", help="say what would be recorded, write nothing")
+    file_parser = commands.add_parser("file-verdict", help="record the reviewer's verdict line where no hook runs")
+    file_parser.add_argument("line", help="the verdict line, exactly as the reviewer's report ends")
+    file_parser.add_argument("--dry-run", action="store_true", help="say what would be recorded, write nothing")
     guard_parser = commands.add_parser("guard", help="refuse tool calls that would skip the gate (PreToolUse hook)")
     guard_parser.add_argument(
         "--only-mentioning", metavar="TEXT", help="judge only tool calls whose input or folder names TEXT"
@@ -572,6 +605,8 @@ def main(argv):
         return check_commit()
     if args.command == "check-push":
         return check_push(os.environ)
+    if args.command == "file-verdict":
+        return file_verdict(args.line, args.dry_run)
     event = json.load(sys.stdin)
     if args.command == "record":
         return record(event, args.repo, args.dry_run)
