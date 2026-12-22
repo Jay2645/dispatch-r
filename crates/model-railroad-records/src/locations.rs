@@ -17,7 +17,8 @@ const LOCATION_FILE: RecordFile = RecordFile {
 /// stored.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Location {
-    /// The location's `id` attribute, a number unique in the file.
+    /// The location's `id` attribute. No two locations in the file share this
+    /// number.
     pub id: String,
     /// The name shown in JMRI.
     pub name: String,

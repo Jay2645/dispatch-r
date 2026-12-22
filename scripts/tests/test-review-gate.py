@@ -21,7 +21,8 @@ WRAPPER = ROOT / "scripts" / "run-review-gate.sh"
 CALLERS_TEST = ROOT / "scripts" / "tests" / "test-review-gate-callers.py"
 BRIEF_SOURCE = ROOT / "docs" / "process" / "review.md"
 ZERO = "0" * 40
-# git's empty tree, the base of a repository's first commit.
+# git gives this ID to a tree with no files. The gate compares a repository's
+# first commit with it.
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 REFUSED = 1
 # When git runs a hook, it sets environment variables that point at the

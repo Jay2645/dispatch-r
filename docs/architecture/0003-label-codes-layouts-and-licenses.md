@@ -97,10 +97,10 @@ same boxes and shelves (INV-10).
   railroad is a thing in the layout with its own ID, name, herald, paperwork,
   region, and era. A train's or a car's paperwork carries the herald of the
   railroad it belongs to. Places, the shop, and the dispatcher's desk can belong
-  to one railroad or be shared (UI-15). A shared one follows a region and era
-  chosen for it, the layout's first railroad's until someone changes it. The
-  layout has one fast clock and one model date, shared by every railroad
-  (UI-20).
+  to one railroad or be shared (UI-15). A shared place, shop, or desk follows
+  the region and era of the layout's first railroad until someone chooses
+  another region or era for it. The layout has one fast clock and one model
+  date, shared by every railroad (UI-20).
 - **IDs are unique within the layout.** Together with the ID of the layout, they
   are unique in the world. An ID that arrives from another layout is always read
   together with the ID of the layout it came from.

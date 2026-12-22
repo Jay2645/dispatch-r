@@ -34,8 +34,8 @@ requirements are kept current: when the direction changes, they change with it.
    modeled on what the real job uses and drawn as those real objects look
    (every element of the job's working surface is something that exists in
    real life), and a simplified Friendly look. The Realistic look presents a
-   real railroad, the Friendly look a model railroad. The looks do the
-   same things, each in a way that fits its own world, and while both are
+   real railroad, and the Friendly look presents a model railroad. The looks do
+   the same things, each in a way that fits its own world, and while both are
    switched on you can switch between them at any time. The realism is
    selectively compressed, as modelers compress scenery: jobs a model
    railroad does not need apart are merged.

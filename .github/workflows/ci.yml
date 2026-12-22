@@ -181,7 +181,7 @@ jobs:
           "tools/screen-check/js/init/*.js" "tools/screen-check/lint/*.mjs"
       - run: npx --prefix tools/screen-check/lint jscpd
       # Every installed Node package must carry a license on the list in
-      # tools/screen-check/lint/.licensee.json, the one place it is kept.
+      # tools/screen-check/lint/.licensee.json.
       # licensee reads that file and node_modules from the folder it runs in.
       # "corrections" lets it read old-style license fields, such as
       # docopt's `"licenses": "MIT"`.

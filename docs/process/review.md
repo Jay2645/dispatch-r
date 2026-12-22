@@ -453,9 +453,10 @@ is clear. The owner sent back each of these:
 - `Give the fact, and end the sentence there.`
 - `The script prints what is wrong, and exits with status 1 if anything is.`
 - `Lists every problem it finds. The exit status is 1 if there are any.`
+- `Dispatch-R's server shell, the only part that opens a layout's folder.`
 
-The owner wrote this in place of the last two: `Lists every found problem. If
-anything is wrong, the script exits with status 1.`
+The owner wrote this in place of the two about the exit status: `Lists every
+found problem. If anything is wrong, the script exits with status 1.`
 
 A clumsy sentence is a finding here even when it is correct, and it holds the
 change. Quote it, say what stopped you, and suggest a sentence built another

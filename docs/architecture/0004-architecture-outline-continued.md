@@ -76,9 +76,9 @@ and the decisions they rest on, are in 0001.
 **The entry point decides what may be done. How a session was made decides
 which entry points will accept it.**
 
-- **A password can be typed at any entry point,** the plain-http one on the
-  local network included. Anything typed over plain http can be read by whoever
-  is listening on that network. Signing in with a pairing code or an
+- **A password can be typed at any entry point,** including the one that uses
+  plain http on the local network. Anything typed over plain http can be read
+  by whoever is listening on that network. Signing in with a pairing code or an
   invite is safer where strangers share the network, as at a show.
   The sign-in page says so when the connection is not encrypted.
 - A session made over **plain http**, however it was made, is good at the
@@ -202,9 +202,9 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   locomotive's address on its command station, whichever roster entry or
   typed address reached it. Choosing by where the locomotive is standing
   is a refinement for when the track model exists.
-- **An accessory or a sensor is tied to a named system,** the way the tables
-  in JMRI name them. Each computer's connection settings say which of its
-  connections serves that name.
+- **An accessory or a sensor is tied to a named system,** as in JMRI's tables.
+  Each computer's connection settings say which of its connections serves that
+  name.
 - The built-in simulated command station is a connection like any other, so
   everything can be built and tested with no layout.
 - A connection is a stand-alone protocol crate plus a thin transport (network,
