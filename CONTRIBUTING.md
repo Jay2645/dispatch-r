@@ -244,8 +244,6 @@ we write in JMRI's formats.
 
 ### Write for accessibility
 
-<!-- vale PlainLanguage.SimpleWords["ensuring"] = NO -->
-
 - Inclusiveness is a core goal of the project. Nothing (except security)
   comes before inclusiveness. Something that looks good but fails to meet
   proper standards is not acceptable.
@@ -261,8 +259,8 @@ we write in JMRI's formats.
       to comprehend, using clear language, logical structure, and consistent
       design patterns
     - **Robust**: Digital content should be compatible with a wide range of
-      browsers, devices, and assistive technology, ensuring it remains
-      accessible even as technology evolves
+      browsers, devices, and assistive technology, and stay accessible
+      even as technology evolves
 - As this applies down to our source code, it means that every source file
   should be easy and clear to understand (this does not mean it is heavily
   commented), well-structured, and organized.
@@ -271,11 +269,7 @@ we write in JMRI's formats.
 - The
   [A11Y Project provides a checklist that should be followed.](https://www.a11yproject.com/checklist/)
 
-<!-- vale PlainLanguage.SimpleWords["ensuring"] = YES -->
-
 ## Steps for every change
-
-<!-- vale PlainLanguage.SimpleWords["is responsible for"] = NO -->
 
 1. **Try every screen you change on a phone-sized screen, a desktop one,
    and the tablet and narrow-window sizes between them** (at least 320, 360,
@@ -321,7 +315,7 @@ we write in JMRI's formats.
    bigger change through. A change much larger than
    its purpose needs is a warning sign, and is split or trimmed before it goes
    in. Everyone who has their name
-   on the commit is responsible for that code. Just because an LLM authored a
+   on the commit answers for that code. Just because an LLM authored a
    commit does not mean that the human who prompted the LLM is excused from
    knowing what the commit does; the human must be able to fully explain each
    commit and the reasoning behind it, in detail. Each change must leave the
@@ -342,8 +336,6 @@ When the project's direction changes,
 [docs/VISION.md](docs/VISION.md) are updated in the same change. A design
 decision that affects how the pieces fit together gets a decision record.
 Reversing an accepted record is the owner's call: say so and ask.
-
-<!-- vale PlainLanguage.SimpleWords["is responsible for"] = YES -->
 
 ## Sending a change from outside
 
