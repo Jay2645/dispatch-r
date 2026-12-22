@@ -44,9 +44,9 @@
 - name: a colon after a sentence or a label
   format: rs
   input: |
-    /// JMRI keeps its files in two folders: a user-files folder and a roster
-    /// folder. A command is never repeated unless one of these holds: it is a
-    /// read. Kinds: short and long.
+    /// [JMRI](https://www.jmri.org/) keeps its files in two folders: a user-files
+    /// folder and a roster folder. A command is never repeated unless one of
+    /// these holds: it is a read. Kinds: short and long.
     pub struct A;
   want: ""
 - name: an order not to do something, then a reason after a colon
@@ -76,8 +76,8 @@
 - name: as determined from
   format: rs
   input: |
-    //! Where a JMRI profile keeps its Operations files and roster, as
-    //! determined from its `profile.properties` files.
+    //! Where a [JMRI](https://www.jmri.org/) profile keeps its Operations files and
+    //! roster, as determined from its `profile.properties` files.
   want: ""
 - name: an example wedged before a clause
   format: rs
@@ -87,8 +87,9 @@
 - name: an example at the end
   format: rs
   input: |
-    /// The start of a path setting that names one of JMRI's folders, such as
-    /// `home:` for the user's home folder.
+    /// The start of a path setting that names one of
+    /// [JMRI](https://www.jmri.org/)'s folders, such as `home:` for the user's
+    /// home folder.
   want: ""
 - name: a program that knows
   format: rs
@@ -258,7 +259,8 @@
   input: |
     // The expected bytes come from a captured message.
     //! It reads the properties files with java-properties.
-    //! Where a JMRI profile keeps its Operations files and roster.
+    //! Where a [JMRI](https://www.jmri.org/) profile keeps its Operations files and
+    //! roster.
     /// Finds the folders from the shared `profile.properties` and an optional
     /// per-computer `profile.properties`.
     // If the shared user-files setting starts with `profile:`, JMRI ignores the
@@ -1289,4 +1291,31 @@
   format: md
   input: |
     A NodeList is not a train. [Node-RED](https://nodered.org/) turns on lights.
+  want: ""
+- name: a project named in a Rust comment without a link
+  format: rs
+  input: |
+    //! Reads a list of trains.
+
+    /// The lights in the room are turned on by Home
+    /// Assistant when a train arrives.
+    pub struct Lights;
+  contains: DispatchR.UnlinkedProject
+- name: a project linked the first time a Rust comment names it
+  format: rs
+  input: |
+    //! Reads the trains that [JMRI](https://www.jmri.org/) saved.
+
+    /// A train in JMRI.
+    pub struct Train;
+  want: ""
+- name: a project's name in the code of a Rust file
+  format: rs
+  input: |
+    //! Reads a list of trains.
+
+    /// ```
+    /// let train = Node;
+    /// ```
+    pub struct Node;
   want: ""

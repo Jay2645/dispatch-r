@@ -1,8 +1,8 @@
 # "Prettier formats the scripts." in a document that has not linked Prettier
 # before that sentence. Code and headings are passed over, and the first mention
-# after them needs the link. To cover another project, add its name to `names`.
-# Vale's `conditional` rules find a missing link, but pass one that comes after
-# the first mention.
+# after them needs the link. In a Rust file, the rule reads only the comments. To
+# cover another project, add its name to `names`. Vale's `conditional` rules find
+# a missing link, but pass one that comes after the first mention.
 extends: script
 message: "'%s' is named here for the first time; link it to its website or GitHub repository."
 level: error
@@ -20,8 +20,27 @@ script: |
     "jscpd", "lychee", "markdownlint", "odiff", "reg-cli", "ruff", "rustup",
     "stylelint"
   ]
-  passed_over := text.re_find("(?ms)^[ \t]*```.*?^[ \t]*```|`[^`\n]*`|^#[^\n]*", scope, -1)
-  links := text.re_find("\\[[^\\]]*\\](?:\\(\\s*http|\\[)", scope, -1)
+  prose := scope
+  passed_over := []
+  // Every Rust file here opens with a comment, so a file that begins with two
+  // slashes is read as Rust. The slashes of each comment become spaces, so that
+  // every word keeps its place in the file.
+  if text.has_prefix(scope, "//") {
+    prose = text.replace(prose, "//!", "   ", -1)
+    prose = text.replace(prose, "///", "   ", -1)
+    prose = text.replace(prose, "//", "  ", -1)
+    code_lines := text.re_find("(?m)^[ \t]*(?:[^/\\s]|/[^/])[^\n]*", scope, -1)
+    if !is_undefined(code_lines) {
+      passed_over = code_lines
+    }
+  }
+
+  code_and_headings := text.re_find("(?ms)^[ \t]*```.*?^[ \t]*```|`[^`\n]*`|^[ \t]*#[^\n]*", prose, -1)
+  if !is_undefined(code_and_headings) {
+    passed_over = append(passed_over, code_and_headings...)
+  }
+
+  links := text.re_find("\\[[^\\]]*\\](?:\\(\\s*http|\\[)", prose, -1)
 
   inside := func(place, spans) {
     if is_undefined(spans) {
@@ -40,7 +59,7 @@ script: |
   for name in names {
     // A name of two words can be split over two lines.
     pattern := text.replace(name, " ", "\\s+", -1)
-    mentions := text.re_find("(?:^|[^\\w/.-])(" + pattern + ")(?:$|[^\\w-])", scope, -1)
+    mentions := text.re_find("(?:^|[^\\w/.-])(" + pattern + ")(?:$|[^\\w-])", prose, -1)
     if is_undefined(mentions) {
       continue
     }
