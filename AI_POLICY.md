@@ -48,15 +48,15 @@ instead of some other result.
 
 Simply "it gives the correct behavior and passes tests" is not good enough.
 It may _seem_ to be good enough, but there are endless permutations of
-possible answers which could do that same thing; how do you know yours is
-the best and most correct?
+possible answers which could do that same thing; how do you know that none of
+the others is better or more correct?
 
 [Here is an article talking about identifying AI slop in code](https://www.christianhaller.me/blog/projectblog/2026-05-17-AI_slop_eng/).
 And then
 [here is an article showing more common LLM anti-patterns](https://www.anaconda.com/blog/deslopping-ai-code).
 There is no "silver bullet" or magic test that will have the LLM fix its
 own work. I'm also not going to claim that most LLM work is bad - clearly,
-it isn't! But it is important when working that you understand what your
+it isn't. But it is important when working that you understand what your
 LLM is doing, what outputs its producing, and if those are truly _correct_
 outputs, or _convenient_ outputs.
 

@@ -422,7 +422,7 @@ attribute or a storage key, so the real interface can follow them too.
 - **Modules.** `data-module="<name>"` on the elements a module adds; switched
   off by a JSON array of names in `dr-modules-off` (`--modules-off-key`).
 - **Themes.** The theme setting (`dr-shell-theme`, `dr-theme`; `--theme-keys`) accepts `light`, `dark`, `auto`, and `contrast`; the tool also asks the browser for `prefers-contrast: more` and, in its own pass, `forced-colors: active`. In the contrast theme `[contrast]` uses the WCAG AAA limits (7:1, large text 4.5:1).
-- **Color states.** `data-state="<name>"` on lamps, signal aspects, and occupied/clear marks that differ by color; two with different names but the same words must still differ in lightness under protanopia, deuteranopia, tritanopia, and achromatopsia.
+- **Color states.** `data-state="<name>"` on lamps, signal aspects, and marks for occupied and clear track that differ by color; two with different names but the same words must still differ in lightness under protanopia, deuteranopia, tritanopia, and achromatopsia.
 - **Units.** `dr-units` (`--units-key`) holds `in` or `cm`.
 - **Settings.** `data-setting="<storage key>=<value>"` on each control in the
   person menu that sets look, theme, units, or language; the value must survive

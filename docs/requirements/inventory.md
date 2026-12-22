@@ -380,7 +380,7 @@ file is kept" there covers this file too.
   readers while a train runs are not moves: at most they are summed up in the
   one entry its run may get
   ([0001](../architecture/0001-architecture-outline.md), section 4). A list of
-  the latest moves updates as they happen.
+  recent moves updates as they happen.
 - **INV-47.** Parts and supplies are kept by quantity: couplers, wheelsets,
   decoders, weights, track, and the like, each with a count, a place, and the
   sizes that tell like parts apart (a wheelset's axle length, a coupler's

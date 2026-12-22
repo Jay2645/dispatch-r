@@ -206,8 +206,9 @@ file is kept" there covers this file too.
   red-green and blue-yellow color blindness. An animation always plays to its
   end before the thing it animates goes away, as a bad-order tag stays until its
   stub has torn off, while a newer state takes over an animation still running,
-  so only the latest is drawn; with reduced motion there is no animation to wait
-  for. An animation never holds back a command or a stop, only what is drawn.
+  so only the newer state is drawn; with reduced motion there is no animation to
+  wait for. An animation never holds back a command or a stop, only what is
+  drawn.
 - **UI-23.** Anything that can be filtered offers only choices that match
   something in the records, and each filter narrows the others. When the
   choices narrow to one record, that record is shown. Entering a new record

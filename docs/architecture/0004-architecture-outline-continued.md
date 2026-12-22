@@ -286,7 +286,7 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   When any connection or helper machine, a command station's included, is
   lost while Dispatch-R is driving any train, every screen says so at once,
   and the emergency stop is made at once through every connection still
-  reached, and through the lost one as soon as it is back, before it accepts
+  reached, and through the lost one the moment it is back, before it accepts
   anything else, as after a crash (0001, section 4; HW-17).
 - **A command that was waiting when a link came up is never acted on.** A
   broker can hold a message and hand it over the moment Dispatch-R connects,
@@ -366,7 +366,8 @@ The storage record, which is written before the first code that writes to a
 layout's folder someone uses, works inside these:
 
 - The folder is a JMRI folder. For anything JMRI can represent, JMRI's file is
-  the record, written the way JMRI will read it best (0001, section 5).
+  the record, written the way that makes the most sense to JMRI (0001, section
+  5).
 - **An area set read-only is never written, whatever is asked.** A request that
   would write there is refused with that reason, or, for the kinds of request
   that only add something (a new locomotive while another program still owns the
