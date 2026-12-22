@@ -2,7 +2,7 @@
 <?xml-stylesheet href="/xml/XSLT/operations-cars.xsl" type="text/xsl"?>
 <!DOCTYPE operations-config SYSTEM "/xml/DTD/operations-cars.dtd">
 <operations-config>
-  <!--Written by JMRI version 5.18+R8d00df2a97 on Tue Dec 22 09:09:19 UTC 2026-->
+  <!--Written by JMRI version 5.18+R8d00df2a97 on Tue Dec 22 09:17:58 UTC 2026-->
   <roads>
     <road name="C&amp;E" />
     <road name="PHW" />
@@ -21,7 +21,7 @@
     <length value="50" />
   </lengths>
   <owners>
-    <owner name="" />
+    <owner name="Sam" />
   </owners>
   <loads>
     <defaults empty="E" load="L" />

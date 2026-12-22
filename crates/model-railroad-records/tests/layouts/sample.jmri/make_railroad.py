@@ -9,11 +9,18 @@ from jmri.jmrit.operations.rollingstock.cars import (
     CarColors,
     CarLengths,
     CarManager,
+    CarOwners,
     CarRoads,
     CarTypes,
     KernelManager,
 )
-from jmri.jmrit.operations.rollingstock.engines import EngineTypes
+from jmri.jmrit.operations.rollingstock.engines import (
+    ConsistManager,
+    EngineLengths,
+    EngineManager,
+    EngineModels,
+    EngineTypes,
+)
 
 # JMRI runs this script as Python 2, which garbles a degree sign typed as text.
 DEGREE_SIGN = chr(0xB0)
@@ -33,7 +40,10 @@ def shorten_lists():
     set_names(CarRoads, ["C&E", "PHW"])
     set_names(CarColors, ["Green", "Red"])
     set_names(CarLengths, ["40", "50"])
+    set_names(CarOwners, ["Sam"])
     set_names(EngineTypes, ["Diesel", "Steam"])
+    set_names(EngineModels, ["RS-1", "RS-1B", "SD45"])
+    set_names(EngineLengths, ["40", "50", "66"])
 
 
 def add_track(location, name, kind, length):
@@ -103,7 +113,44 @@ def add_cars():
     lost.setLocationUnknown(True)
 
 
+def add_engine(road, number, model):
+    engine = manager(EngineManager).newRS(road, number)
+    engine.setModel(model)
+    engine.setColorName("Green")
+    return engine
+
+
+def set_model_values(engine, length, horsepower, tons):
+    """JMRI gives these values to every engine of the same model."""
+    engine.setTypeName("Diesel")
+    engine.setLength(length)
+    engine.setHp(horsepower)
+    engine.setWeightTons(tons)
+
+
+def add_engines():
+    lead = add_engine("PHW", "10", "RS-1")
+    set_model_values(lead, "50", "1000", "120")
+    booster = add_engine("PHW", "10B", "RS-1B")
+    set_model_values(booster, "50", "1000", "115")
+    booster.setBunit(True)
+
+    # The first engine in a consist becomes the lead engine.
+    consist = manager(ConsistManager).newConsist("Pair")
+    for engine in [lead, booster]:
+        engine.setConsist(consist)
+        place(engine, "Pine Hollow", "Yard 1")
+
+    place(add_engine("PHW", "11", "RS-1"), "Workbench")
+
+    add_engine("C&E", "5", "").setLength("40")
+
+    # JMRI fills in the values for an SD45.
+    place(add_engine("C&E", "6", "SD45"), "Staging", "Staging 1")
+
+
 shorten_lists()
 add_locations()
 add_cars()
+add_engines()
 OperationsXml.save()

@@ -3,12 +3,15 @@
 //! gave them to JMRI.
 
 use model_railroad_records::{
-    Car, Location, RollingStock, Track, TrackType, read_cars, read_locations,
+    Car, Location, Locomotive, RollingStock, Track, TrackType, read_cars, read_locations,
+    read_locomotives,
 };
 
 const LOCATIONS: &[u8] =
     include_bytes!("layouts/sample.jmri/operations/OperationsLocationRoster.xml");
 const CARS: &[u8] = include_bytes!("layouts/sample.jmri/operations/OperationsCarRoster.xml");
+const LOCOMOTIVES: &[u8] =
+    include_bytes!("layouts/sample.jmri/operations/OperationsEngineRoster.xml");
 
 fn track(id: &str, name: &str, track_type: TrackType, length: u32) -> Track {
     Track {
@@ -63,22 +66,33 @@ fn every_location_and_track_is_read_as_it_was_entered() {
     assert_eq!(read_locations(LOCATIONS).unwrap(), expected);
 }
 
+fn rolling_stock(
+    road: &str,
+    number: &str,
+    type_name: &str,
+    length: u32,
+    color: &str,
+    place: Option<(&str, &str)>,
+) -> RollingStock {
+    RollingStock {
+        road_name: road.to_owned(),
+        road_number: number.to_owned(),
+        type_name: type_name.to_owned(),
+        length: Some(length),
+        color: color.to_owned(),
+        built: String::new(),
+        owner: String::new(),
+        comment: String::new(),
+        location_id: place.map(|(location, _)| location.to_owned()),
+        track_id: place.map(|(_, track)| track.to_owned()),
+        location_unknown: false,
+        out_of_service: false,
+    }
+}
+
 fn car(road: &str, number: &str, type_name: &str, place: Option<(&str, &str)>) -> Car {
     Car {
-        common: RollingStock {
-            road_name: road.to_owned(),
-            road_number: number.to_owned(),
-            type_name: type_name.to_owned(),
-            length: Some(40),
-            color: "Red".to_owned(),
-            built: String::new(),
-            owner: String::new(),
-            comment: String::new(),
-            location_id: place.map(|(location, _)| location.to_owned()),
-            track_id: place.map(|(_, track)| track.to_owned()),
-            location_unknown: false,
-            out_of_service: false,
-        },
+        common: rolling_stock(road, number, type_name, 40, "Red", place),
         weight: "3.5".to_owned(),
         load: "E".to_owned(),
         kernel: String::new(),
@@ -120,4 +134,71 @@ fn every_car_is_read_as_it_was_entered() {
         ]
     );
     assert_eq!(cars.duplicates, []);
+}
+
+fn diesel(common: RollingStock, model: &str, horsepower: &str, weight_tons: &str) -> Locomotive {
+    Locomotive {
+        common,
+        model: model.to_owned(),
+        horsepower: Some(horsepower.to_owned()),
+        weight_tons: Some(weight_tons.to_owned()),
+        b_unit: false,
+        consist: String::new(),
+        leads_consist: false,
+    }
+}
+
+#[test]
+fn every_locomotive_is_read_as_it_was_entered() {
+    let yard = Some(("1", "1s1"));
+
+    let no_model = Locomotive {
+        common: rolling_stock("C&E", "5", "", 40, "Green", None),
+        model: String::new(),
+        horsepower: None,
+        weight_tons: None,
+        b_unit: false,
+        consist: String::new(),
+        leads_consist: false,
+    };
+
+    // JMRI filled in this model's type, length, horsepower, and weight.
+    let staged = rolling_stock("C&E", "6", "Diesel", 66, "Green", Some(("3", "3s1")));
+    let sd45 = diesel(staged, "SD45", "3600", "195");
+
+    let lead = Locomotive {
+        consist: "Pair".to_owned(),
+        leads_consist: true,
+        ..diesel(
+            rolling_stock("PHW", "10", "Diesel", 50, "Green", yard),
+            "RS-1",
+            "1000",
+            "120",
+        )
+    };
+    let booster = Locomotive {
+        b_unit: true,
+        consist: "Pair".to_owned(),
+        ..diesel(
+            rolling_stock("PHW", "10B", "Diesel", 50, "Green", yard),
+            "RS-1B",
+            "1000",
+            "115",
+        )
+    };
+
+    let mut same_model = diesel(
+        rolling_stock("PHW", "11", "Diesel", 50, "Green", None),
+        "RS-1",
+        "1000",
+        "120",
+    );
+    same_model.common.location_id = Some("5".to_owned());
+
+    let locomotives = read_locomotives(LOCOMOTIVES).unwrap();
+    assert_eq!(
+        locomotives.entries,
+        [no_model, sd45, lead, booster, same_model]
+    );
+    assert_eq!(locomotives.duplicates, []);
 }
