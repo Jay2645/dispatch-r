@@ -26,8 +26,8 @@ this file" there covers this file too.
   signal sent with other changes set up together is never cleared until every
   switch in its route is lined, as HW-18 counts it. Changes set up and sent
   together are never partly carried out without the person being shown exactly
-  which parts went through, and switching looks never sends them; how is set
-  out in [0001](../architecture/0001-architecture-outline.md) section 8.
+  which parts went through, and switching looks never sends them. The details
+  are in [0001](../architecture/0001-architecture-outline.md) section 8.
 - **UI-3.** The dispatcher is the model case. If trains are automated and you
   are the dispatcher, you see a screen that looks like a real dispatcher's and
   you do what a real dispatcher does.
@@ -41,13 +41,14 @@ this file" there covers this file too.
   person can change which. The brake is a handle with release, lap, service, and
   emergency positions, shown as a brake valve in the Realistic look and as brake
   keys in the Friendly one, where the emergency position is called "Stop this
-  train": service and release work the decoder's brake function where it has
-  one; otherwise the throttle slows the locomotive at the rate its momentum
-  settings give, and the decoder's own settings are never changed by braking.
-  The brake acts on every locomotive the throttle drives together as this train,
-  a consist included. The emergency position stops them at once and sets this
-  throttle's speed to zero, so moving the handle out of it starts nothing. The
-  brake's emergency position stops only this train; the emergency stop (HW-10)
+  train": service and release work the decoder's brake function where it
+  has one. Where the decoder has none, the throttle slows the locomotive
+  at the rate its momentum settings give, and the decoder's own settings
+  are never changed by braking. The brake acts on every locomotive the
+  throttle drives together as this train, a consist included. The
+  emergency position stops them at once and sets this throttle's speed to
+  zero, so moving the handle out of it starts nothing. The brake's
+  emergency position stops only this train. The emergency stop (HW-10)
   stops every train. The Realistic throttle matches the kind of locomotive:
   a steam engine's backhead for steam, a control stand for a diesel. Every
   control on a throttle stands for a command that can be sent (speed,
@@ -69,7 +70,7 @@ this file" there covers this file too.
   levels. Where real readings exist, a gauge shows them instead: what a decoder
   or detector reports back where the hardware can (speed measured on the track,
   or a decoder's own reports through RailCom). Dispatch-R adds no momentum of
-  its own; where a decoder has momentum, the throttle estimates from the
+  its own. Where a decoder has momentum, the throttle estimates from the
   decoder's own momentum settings how the locomotive is slowing or speeding up,
   and shows that speed as an estimate. The locomotive's moving speed is kept as
   one signed number that is positive for forward and negative for reverse, so a
@@ -96,7 +97,7 @@ this file" there covers this file too.
 - **UI-8.** Displays for onlookers, such as an arrivals board, are wanted at
   shows and at home when showing the layout to friends. They stand on their
   own, apart from any job's screens. A display shows no controls: its look is
-  chosen when it is opened. A tap anywhere, or Escape, closes it; a short
+  chosen when it is opened. A tap anywhere, or Escape, closes it. A short
   hint saying so shows as it opens, then fades away, and is also read to
   screen readers. A display opened for onlookers can be locked, so that
   neither closes it, until whoever opened it, or anyone with the
@@ -110,7 +111,7 @@ this file" there covers this file too.
 - **UI-9.** Localization is easy, and is thought about from the first moment,
   not added later. Where a scale has its own word for something on screen,
   screens use it for items of that scale, such as N scale's "jewel case" for a
-  box. Each item's scale chooses the word for it; a word not tied to one item,
+  box. Each item's scale chooses the word for it. A word not tied to one item,
   such as a heading, uses the layout's scale.
 - **UI-10.** The Realistic look is skeuomorphic: it is drawn as the real
   objects of the job look, such as paper forms on a clipboard, a tag on a
@@ -141,7 +142,7 @@ this file" there covers this file too.
   screen readers. Each railroad modeled has its own name, herald, paperwork,
   region, and era (UI-21), and a train's or car's paperwork carries the herald
   of the railroad it belongs to. Places, the shop, and the dispatcher's desk
-  can belong to one railroad or be shared; a shared one follows a region and
+  can belong to one railroad or be shared. A shared one follows a region and
   era chosen for it, the layout's first railroad's until someone changes it.
 - **UI-16.** Setting up the layout has a job of its own, the engineering
   department: the track diagram, signals, switches, sensors, and the layout's
@@ -149,7 +150,7 @@ this file" there covers this file too.
   another, the superintendent's office: routes, trains, timetables, and
   schedules. An automated train is set up there, and runs on a schedule or is
   sent on demand (by the assistant or by [Home
-  Assistant](https://www.home-assistant.io/), for example); the dispatcher runs
+  Assistant](https://www.home-assistant.io/), for example). The dispatcher runs
   it like any other.
 - **UI-17.** The home screen starts with "What do you want to do?" Typing a task
   finds the task and shows where it lives, so nobody has to know which job holds
@@ -165,8 +166,8 @@ this file" there covers this file too.
   need not be today: a layout set in another era runs on its own calendar. The
   layout has one fast clock and one model date, shared by every railroad it
   models. While the fast clock is on, paperwork for running trains (train
-  sheets, timetables, the arrivals board) shows the model date and time;
-  paperwork about the real collection (pick lists, repairs) shows the real
+  sheets, timetables, the arrivals board) shows the model date and time.
+  Paperwork about the real collection (pick lists, repairs) shows the real
   date. Wherever a date matters, its
   weekday is shown with it. The office sets the fast clock's speed and the
   model date and time. The dispatcher's clock and the office each have a stop
@@ -205,7 +206,7 @@ this file" there covers this file too.
   red-green and blue-yellow color blindness. An animation always plays to its
   end before the thing it animates goes away, as a bad-order tag stays until its
   stub has torn off, while a newer state takes over an animation still running,
-  so only the newer state is drawn; with reduced motion there is no animation to
+  so only the newer state is drawn. With reduced motion there is no animation to
   wait for. An animation never holds back a command or a stop, only what is
   drawn.
 - **UI-23.** Anything that can be filtered offers only choices that match
@@ -232,19 +233,19 @@ this file" there covers this file too.
   order or work stage), or held on another throttle. One in the shop can still
   be taken, to test it. One held on another of Dispatch-R's throttles (a
   throttle page or a throttle app) can be taken over by the dispatcher or stolen
-  from that throttle, and whoever held it is told; the locomotive keeps the
+  from that throttle, and whoever held it is told. The locomotive keeps the
   speed and direction it had and answers the new throttle from then on, and
   nothing else on the old throttle changes. One held on a handheld throttle of
   the command station stays with it. One held by a program is marked that way
-  and cannot be taken; the automation is stopped first by someone allowed to. A
+  and cannot be taken. The automation is stopped first by someone allowed to. A
   throttle can also be handed to someone else with its locomotives. It goes only
   to someone whose permissions let them drive those locomotives (a guest's
   throttle takes only what ACC-10 allows), and only once they accept it on a
-  screen or throttle they have open; until then it stays with the giver. The
+  screen or throttle they have open. Until then it stays with the giver. The
   locomotives keep their speed and direction within the new holder's limits, so
   one above a speed cap slows to it, and both people are told. Where a layout
   has several command stations, each locomotive is driven through exactly one,
-  which the computer's connection settings give or the person picks; a command
+  which the computer's connection settings give or the person picks. A command
   is never sent to every station. These states belong to the locomotive's
   address on its command station, not to the roster entry or typed address that
   reached it. A locomotive in a consist is shown as part of it and is taken only
@@ -254,7 +255,7 @@ this file" there covers this file too.
   as a yard or a junction. One person can hold several areas side by side
   or across several windows or screens. Each switch and signal belongs to
   one area at a time, and is changed only by whoever holds that area or by
-  someone with the permission to work every area; the holder, or the area's
+  someone with the permission to work every area. The holder, or the area's
   setup, can let others change them too, such as a crew within its warrant
   or an approved automation, all still under HW-18. Areas are set up by
   someone with the permission to manage them, and an area nobody holds can
@@ -266,8 +267,8 @@ this file" there covers this file too.
   the diagram says where it goes, and tapping that opens the next area.
   Picking a train on the diagram, the train sheet, or the radio log picks it
   out in all three. An overview shows every area as a
-  small diagram with its occupancy and trouble shown by more than color;
-  tapping one opens that area. It doubles as each desk's map of where it
+  small diagram with its occupancy and trouble shown by more than color.
+  Tapping one opens that area. It doubles as each desk's map of where it
   is, and can open as a display across several screens. Where a camera
   integration gives feeds, the overview can show them too.
 - **UI-29.** A status strip sums up the whole layout: track power,
@@ -308,7 +309,7 @@ this file" there covers this file too.
   hardware; for a switch its motor, feedback, and normal position; for a
   signal its heads, the way it faces, and what it protects; and for a sensor
   what it detects and where it is wired. Tapping one on the track plan in
-  layout setup opens it; tapping a switch or signal on the dispatcher's
+  layout setup opens it. Tapping a switch or signal on the dispatcher's
   diagram sets it, sent at once in the Friendly look and, apart from setting a
   signal to stop, with that look's send step in the Realistic one, such as a
   CTC machine's Code button (UI-2). A list that can be searched and filtered
@@ -318,7 +319,7 @@ this file" there covers this file too.
   their own.
 - **UI-38.** A list that has grown long, of locomotives, trains, places,
   connections, modules, or anything else, starts from search, recent, and the
-  person's own, then filters and pages; it never lays out every record at
+  person's own, then filters and pages. The list never lays out every record at
   once. A train sheet, a yard's tracks, and any other working list scoped to
   one area hold every row and scroll, drawing only the rows on screen. A
   screen showing a whole area, or the overview of every area, of a layout of
@@ -364,7 +365,7 @@ this file" there covers this file too.
   be lined by tapping the track where it starts and then where it ends.
   Dispatch-R works out the switches between, and HW-18 applies to every one.
   Where more than one way joins them, Dispatch-R lines the most direct one
-  that is free; another can be had by naming a track to go through.
+  that is free. Another can be had by naming a track to go through.
   A yard's own panel also offers one key for each yard track, which lines
   the ladder to that track. A route is lined whole or not at all: when it
   cannot be lined, nothing moves, and the person is told what is in the way.

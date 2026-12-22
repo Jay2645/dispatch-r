@@ -38,9 +38,9 @@ this file" there covers this file too.
   - In [JMRI](https://www.jmri.org/) the label code is stored after the road number. A car numbered
     12345 with label code 0042 has the JMRI road number `12345-0042`, and its
     label reads "0042" with the road and type.
-  - A label code names an item or a set, not always one item; a set and its
+  - A label code names an item or a set, not always one item. A set and its
     box share the set's code. An item in a set may carry an item number after
-    the code, as in `12345-0042-1`; not every item in a set has one.
+    the code, as in `12345-0042-1`. Not every item in a set has one.
 - **INV-9.** "I want to grab all my boxcars" (or any other kind) answers with
   what to grab and where it is. The answer names each thing by its label code.
   A thing with no label code is named by its road and number, name, or box
@@ -93,9 +93,9 @@ this file" there covers this file too.
   everywhere, in some places, or nowhere. Whether a locomotive known only from
   the roster is also put in JMRI's operations is settled in the inventory
   record. By default, copies are numbered the way JMRI's own guide suggests
-  for cars (3150-1, 3150-2); this is a visible setting of the layout (JMRI-8).
-  Dispatch-R records which suffixes are copy numbers and which are label
-  codes, and where a layout's codes could look like copy numbers, the copy
+  for cars (3150-1, 3150-2). The numbering is a visible setting of the layout
+  (JMRI-8). Dispatch-R records which suffixes are copy numbers and which are
+  label codes, and where a layout's codes could look like copy numbers, the copy
   form is set to differ from them while staying one that JMRI leaves off
   printed paperwork. No number already in JMRI changes unless the person
   accepts the change, JMRI's own data for an item is never lost short of
@@ -104,7 +104,7 @@ this file" there covers this file too.
   number yet is shown as not seen by JMRI's operations until it has one,
   unless the person lets its name stand in. Before Dispatch-R reads what
   follows a hyphen as a copy number or a label code, the person confirms how
-  the folder's numbers are read, place by place where they differ; on the
+  the folder's numbers are read, place by place where they differ. On the
   read-only screen that answer only changes what is shown. How all this is
   written is settled in the inventory record.
 - **INV-15.** Equipment kept in storage can be marked out of service in JMRI,
@@ -117,8 +117,8 @@ this file" there covers this file too.
   opens to fill the screen, with a tap to see it at full size. However many
   photos an item has, its record stays short. It shows a chosen cover photo and
   the count. The full set opens as a gallery that loads photos as they come into
-  view and can be swiped through. The photos stay in the photo library;
-  Dispatch-R only links to them.
+  view and can be swiped through. Dispatch-R only links to the photos,
+  which stay in the photo library.
 - **INV-17.** A person can say "I bought this at a show" without placing the
   thing anywhere yet. What they bought goes into intake (INV-13), recorded as
   received with no place and no label code. It stays in intake until it is
@@ -153,8 +153,8 @@ this file" there covers this file too.
   where items use numbers). A box never gets a code of its own: a code on its
   label is that of the item or set it belongs to (INV-6). A container can be
   away from its usual place for a while, such as a tub taken out to be worked
-  on, and still shows where it belongs. A box sits inside a container or on a
-  shelf, and a model in its box is at that place; a model out of its box has
+  on, and still shows where it belongs. A box sits inside a container or on
+  a shelf. A model in its box is at that place. A model out of its box has
   its own place, and its box stays where it is (INV-36). Places of every kind
   (a room, a shelf, a drawer, a tote, a tub, a box) are one tree of any depth,
   and the screens show them as that tree. A place can be added inside any other
@@ -166,9 +166,9 @@ this file" there covers this file too.
   shipping containers (as models), loads, structures, signals, and other
   accessories, can be inventoried like anything else: given a label code, a
   place, and a record, without being entered as cars. A load can be recorded
-  as on a car, moving with it, and be moved from one car to another; how that
-  is kept, and whether it also sets the car's load in JMRI, is settled in the
-  inventory record, and the record of which car carries a load is never
+  as on a car, moving with it, and be moved from one car to another. How that
+  is kept, and whether it also sets the car's load in JMRI, is settled in
+  the inventory record. The record of which car carries a load is never
   changed behind the person's back.
 - **INV-25.** Every way people keep a collection works, not just one: cars
   lined up on display shelves or on racks of storage track, in their original
@@ -179,11 +179,11 @@ this file" there covers this file too.
   of track and which car sits where along it. "On display" is a state of its own
   beside stored, on the layout, and in the shop. Some people store whole trains
   together (a tray or case per train, "tray 1 of 2"), so a place can be tied to
-  a train and pulling it brings out the whole train; others keep each stored
+  a train and pulling it brings out the whole train. Others keep each stored
   car's card or waybill in a pocket at its slot, so a slot can carry the car's
   paperwork too. A place can also hold things in no order at all, such as a
   carry bag whose contents get shuffled at a show: what is in it is known,
-  without positions. A place and a label code are optional; nothing refuses to
+  without positions. A place and a label code are optional. Nothing refuses to
   save without them. Labels are gently encouraged: the app suggests a label
   code, prints a label for whatever the person chooses to label, showing what
   they choose (the road and number, the label code, or a list of everything a
@@ -261,7 +261,7 @@ this file" there covers this file too.
 - **INV-33.** Labels can carry a printed QR or bar code as well as the label
   code. Pointing a phone's camera at one opens that record (a box's label
   opens the item or set it belongs to). Scanning a box's label and then a
-  place moves the box, and with it each model recorded as in it; if a model is
+  place moves the box, and with it each model recorded as in it. If a model is
   recorded elsewhere, the scan asks whether the model moved too. Scanning a
   container and then a place moves the container and everything in it. The
   maker's own bar code on a box can be scanned too: it lists every record
@@ -300,9 +300,9 @@ this file" there covers this file too.
   hour clears a few. Loose parts that belong with a bad order, such as a screw
   that fell out, can be noted with it and where they are kept. Raising a bad
   order from an item's record can also say where the item now waits, such as a
-  repair tray; where the folder keeps the bad order as a track named for its
+  repair tray. Where the folder keeps the bad order as a track named for its
   reason (INV-40), that track stays in the files JMRI reads and the waiting
-  place is kept in Dispatch-R's own part of the folder; the quick bad order
+  place is kept in Dispatch-R's own part of the folder. The quick bad order
   (INV-4) needs no place.
 - **INV-39.** A carry case (a container) can show roughly how heavy it is from
   the weights of what is in it, where those are known, so packing for a show
@@ -322,7 +322,7 @@ this file" there covers this file too.
 - **INV-42.** Every scale works, not only N. The range runs from the smallest
   scales to garden railways and ride-on (live steam) scales: Z, N, TT, HO, S,
   O, large scale, the ride-on scales, and narrow-gauge variants such as HOn3
-  and On30. The layout's scale applies to everything in it; an item may carry
+  and On30. The layout's scale applies to everything in it. An item may carry
   its own, because many people own equipment in more than one scale. The scale
   is what turns scale feet into real inches or centimeters, sets the usual box
   sizes used to estimate how much a container holds, and fills in usual
@@ -354,23 +354,23 @@ this file" there covers this file too.
   separate, and Dispatch-R never takes one to be the other, though the address
   may be suggested from the number and changed. Items that share a road and
   number are pointed out as well, and the notice stays quiet once the person
-  marks them as intended copies; copies the person numbered or coded apart
+  marks them as intended copies. Copies the person numbered or coded apart
   themselves count as marked, while copies Dispatch-R numbered stay pointed
   out until the person marks them. Items with no road number are never pointed
-  out as repeats; those not recorded as undecorated or named can be listed as
+  out as repeats. Those not recorded as undecorated or named can be listed as
   still needing one. No notice stops a save, with one exception: a label code
   typed or offered for a new or edited record is refused if it is already
   taken (INV-10), unless the record joins the set that holds that code
   (INV-8). Repeated codes that come in from a spreadsheet or a JMRI folder are
   kept and pointed out, and are settled by giving one of them a new code or by
-  making them one set (INV-8); a record keeping a code it already had is never
-  refused for it; any other notice leads to renumbering or to marking the pair
+  making them one set (INV-8). A record keeping a code it already had is never
+  refused for it. Any other notice leads to renumbering or to marking the pair
   as intended.
 - **INV-45.** A layout or a club can choose to set standards its equipment
   must meet, such as a coupler type, metal wheels, a resistor axle so detection
   picks up the car, or a recommended weight for the car's length. Where a
   published recommendation covers the car's scale (the NMRA's RP-20.1 gives one
-  for some scales), it can be picked; otherwise the layout enters its own. Each
+  for some scales), it can be picked. Otherwise the layout enters its own. Each
   car's record then shows its recommended weight next to its own, and Dispatch-R
   lists what falls short of the standards, and any of it can be added to the
   work still to do in one step, so that a club's rules can be checked before a
