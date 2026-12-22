@@ -1,0 +1,11 @@
+# "Lists every found problem. If anything is wrong, the script exits with status
+# 1." The condition comes first, and the sentence names the script. This rule
+# refuses the other order, as in "The exit status is 1 if there are any."
+extends: existence
+message: "'%s' puts the condition last. Put it first, as in 'If anything is wrong, the script exits with status 1.'"
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\bstatus:?\s(?:is\s|of\s)?(?:\d|zero|nonzero|one|two)\s(?:if|when|unless)\b'
+  - '\b(?:zero|nonzero)\s(?:exit\s)?status\s(?:if|when|unless)\b'

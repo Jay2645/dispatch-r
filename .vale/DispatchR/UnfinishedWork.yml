@@ -4,7 +4,7 @@
 # This rule replaces proselint.Annotations, which refuses `TODO` along with
 # "FIXME" and other marks.
 extends: existence
-message: "'%s' marks unfinished work; write 'TODO' and say what is missing."
+message: "'%s' marks unfinished work. Use 'TODO' in its place, followed by what is left to do, as in 'TODO: read the roster.'"
 level: error
 tokens:
   - 'FIX ?ME'

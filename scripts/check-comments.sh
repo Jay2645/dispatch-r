@@ -44,8 +44,8 @@
 #
 #     sh scripts/check-comments.sh [file ...]
 #
-# It prints every offending line with the reason, and exits with status 1 if
-# there is one.
+# Lists every found problem. If anything is wrong, the script exits with status
+# 1.
 
 # No unset variables, and no file-name expansion: patterns and file names are
 # used exactly as written.

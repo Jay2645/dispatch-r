@@ -31,7 +31,7 @@ the repository root:
 
     python3 scripts/check-doc-paths.py
 
-It prints each broken pointer and exits with status 1 if there is one.
+Lists every found problem. If anything is wrong, the script exits with status 1.
 """
 
 import fnmatch

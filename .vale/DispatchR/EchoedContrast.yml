@@ -1,6 +1,6 @@
 # "JMRI keeps one type per model, not per locomotive."
 extends: existence
-message: "The reader does not need the contrast in '%s'. Give the fact, and end the sentence there."
+message: "Delete the words after the comma in '%s'. For example, 'JMRI keeps one type per model, not per locomotive' becomes 'JMRI keeps one type per model'."
 level: error
 ignorecase: true
 scope: sentence

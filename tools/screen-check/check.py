@@ -7,8 +7,9 @@
 
 The screen check opens each page in a real Chromium-family browser at phone,
 tablet, and desktop sizes in every look and theme. It visits every "#view" the
-page links to and prints one line per problem, followed by a count. The exit
-status is 1 if there is any problem, 2 if the tool could not run.
+page links to and prints one line per problem, followed by a count. If anything
+is wrong, the tool exits with status 1. If the tool cannot run, it exits with
+status 2.
 
 The checks are listed in screencheck/checklist.py (`--list-checks` prints
 them) and in README.md, which also holds the page contract the checks rely on.

@@ -2,7 +2,7 @@
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
-  // Wording rules for the [copy] check. Each is [pattern, what is wrong].
+  // Wording rules for the [copy] check. Each is [pattern, problem].
   // Add a line here to forbid more.
   COPY_RULES: [
     [/\d\s+of\s+\d/, 'shows "of <number>" after a value'],

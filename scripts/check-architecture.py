@@ -7,8 +7,8 @@ Run it from the repository root (it needs cargo):
 
     python3 scripts/check-architecture.py
 
-It prints every dependency that breaks the rule and exits with status 1 if there is one. If
-cargo is missing or fails, it prints cargo's error and exits with status 2.
+Lists every found problem. If anything is wrong, the script exits with status 1.
+If cargo is missing or fails, the script prints cargo's error and exits with status 2.
 
 Similar tools: cargo-deny's [bans] can list the crates that may depend on another crate. The list
 for every Dispatch-R crate would be kept by hand, and a new crate that someone forgot to list would

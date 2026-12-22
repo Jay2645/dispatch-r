@@ -60,7 +60,7 @@ SHORT_COMMAND_WORDS = 8
 LONGEST_SENTENCE_WORDS = 25
 MOST_SENTENCES = 2
 
-# [pattern, what is wrong]. Each pattern is matched against the whole entry.
+# [pattern, problem]. Each pattern is matched against the whole entry.
 RULES = [
     (re.compile(r"^(?:This is|Here you can|Use this to|This screen)\b"), "points at the screen"),
     (re.compile(r"\b(?:lets you|allows you to|from here)\b", re.IGNORECASE), "points at the screen"),
@@ -84,7 +84,7 @@ def sentences(text):
 
 
 def shape_problems(text):
-    """What is wrong with the entry's length, sentence count, and last sentence."""
+    """Lists the problems with the entry's length, sentence count, and last sentence."""
     found = []
     parts = sentences(text)
     if len(parts) > MOST_SENTENCES:
@@ -108,7 +108,7 @@ def talking_problems(text):
 
 
 def word_problems(text):
-    """What is wrong with the entry's wording."""
+    """Lists the problems with the entry's wording."""
     found = [why for pattern, why in RULES if pattern.search(text)]
     if SWITCHES_HELP.match(text):
         found.append("switches, opens, or shows help, a mode, or a view instead of saying what it is")

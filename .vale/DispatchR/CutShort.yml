@@ -1,0 +1,11 @@
+# "The script prints a warning if anything is." The sentence stops at "is", and
+# the reader has to go back for the missing word. In "If anything is wrong, the
+# script prints a warning", no word is missing.
+extends: existence
+message: "The sentence stops too early at '%s'. Finish the clause, as in 'if anything is wrong'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:if|once|unless|until|when)\s(?:any|anything|everything|it|none|nothing|one|some|something|they)\s(?:are|can|cannot|could|did|do|does|had|has|have|is|was|were|will)(?:\snot|n[''’]t)?(?=[.!?;])'
+  - '\bif\sthere\s(?:are|is)\sany(?=[.!?;])'

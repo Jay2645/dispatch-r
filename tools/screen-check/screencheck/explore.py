@@ -338,7 +338,7 @@ class Explorer:
 
 
 class TabWalk:
-    """Follows the focus from one Tab press to the next, and reports what is wrong with it."""
+    """Follows the focus from one Tab press to the next, and reports the problems it finds."""
 
     def __init__(self, report, place):
         self.report, self.place = report, place

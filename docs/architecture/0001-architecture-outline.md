@@ -328,7 +328,7 @@ locomotive. They must never be lost and are safe to send twice.
 - **Dispatch-R never drops a queued request silently.** If it is refused, or
   the phone has to sign in again first, it stays on the phone and the person
   is shown it. A browser can still clear a page's storage by itself, and no code
-  of ours runs when it does. The page asks the browser to keep its storage, and
+  of ours runs at that moment. The page asks the browser to keep its storage, and
   always shows how many requests are waiting.
 - **A queued request has an age limit.** A request older than that is no longer
   sent by itself; the person is shown it and decides. The IDs of requests

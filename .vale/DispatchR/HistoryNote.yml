@@ -1,6 +1,6 @@
 # "This section is superseded by the inventory record."
 extends: existence
-message: "'%s' is about what the text or the plan used to be; state what is true now and leave the history to git."
+message: "'%s' describes an earlier version. Write only what is true now, because git keeps the history."
 level: error
 ignorecase: true
 tokens:
