@@ -70,7 +70,7 @@ equivalent of Fluent's terms, which the region setting relies on.
 - Arguments are named for what they hold: `{ $code }`, `{ $count }`,
   `{ $place }`.
 - A message that a translator could misread gets a comment (`#`) in the file
-  saying where it appears and what fills each gap.
+  saying where it is shown and what fills each gap.
 
 ### Where the files are
 

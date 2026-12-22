@@ -183,8 +183,8 @@ Playwright. Each finding prints as `alfa:sia-r<n>`. A target-size finding (R111,
 part lies under pinned chrome (a fixed or sticky bar) is dropped, as axe's `target-size` is: that is scrolling under
 a bar, not a small target. If Alfa fails on a view, that view gets a `tool-error` with Alfa's message and the other views are
 still checked. Our own `focus`, `touch-target`, and `text-spacing` stay, because Alfa covers none of them fully: R65 takes any
-change of text color as a focus indicator and cannot see a focus style set by script, where `focus` looks at what a
-Tab press really draws; R111 exempts controls inside a line of text and checks only views as loaded, where
+change of text color as a focus indicator and cannot see a focus style set by script, where `focus` compares
+how a control looks before and after a Tab press reaches it; R111 exempts controls inside a line of text and checks only views as loaded, where
 `touch-target` asks 44px of every control in every opened state; R91 to R93 judge only style attributes, where
 `text-spacing` applies the spacing and looks for what breaks.
 

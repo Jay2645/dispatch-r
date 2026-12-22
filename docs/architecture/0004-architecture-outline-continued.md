@@ -392,8 +392,8 @@ layout's folder someone uses, works inside these:
   backup of the copy it replaces. A save by another program that lands in the
   instant between that look and the write can still be overwritten. Such a loss
   can only happen while two programs are writing the same file, which sharing a
-  folder by area exists to prevent. Making the backup from the file that is
-  actually there at the moment of writing keeps the overwritten copy in nearly
+  folder by area exists to prevent. Making the backup from the file as it
+  is at the moment of writing keeps the overwritten copy in nearly
   every case. The method, and the window that is left, are for the storage
   record.
 - **JMRI lets a profile keep its user files or roster somewhere else,**

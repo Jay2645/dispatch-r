@@ -591,6 +591,41 @@
   input: |
     Hold the key down in order to stop the train.
   contains: Microsoft.Wordiness
+- name: a long word where a short one would do
+  format: md
+  input: |
+    Utilize the brake to stop the train.
+  contains: PlainLanguage.SimpleWords
+- name: a verb hidden in a noun
+  format: md
+  input: |
+    The dispatcher will make a decision about the train.
+  contains: PlainLanguage.HiddenVerbs
+- name: one negative on top of another
+  format: md
+  input: |
+    The train does not move unless the switch is set.
+  contains: PlainLanguage.DoubleNegatives
+- name: a word that adds nothing
+  format: md
+  input: |
+    The brake actually stops the train.
+  contains: PlainLanguage.Modifiers
+- name: an opening that says nothing
+  format: md
+  input: |
+    It is important that the train stops.
+  contains: PlainLanguage.Openers
+- name: legal wording for a rule
+  format: md
+  input: |
+    The train shall stop at the signal.
+  contains: PlainLanguage.Shall
+- name: several plain words where one would do
+  format: md
+  input: |
+    A guest is able to drive a train.
+  contains: PlainLanguage.Wordy
 - name: a cliché
   format: md
   input: |

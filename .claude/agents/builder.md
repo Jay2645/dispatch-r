@@ -25,7 +25,7 @@ plan.
   while doing this work.
 - **No real hardware and no real layout folder.** Use the simulated command
   station and made-up test data. Never use anything from a layout folder
-  that someone actually uses, unless the description gives you a copy that
+  that someone uses, unless the description gives you a copy that
   has been scrubbed for the purpose.
 - **Nothing private in what you write.** Follow "Write for someone who has
   only this repository" in `CONTRIBUTING.md`.

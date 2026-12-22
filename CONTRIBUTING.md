@@ -100,7 +100,7 @@ all in review.
   Dispatch-R (the screen check's [Node](https://nodejs.org/) packages, for example),
   may carry any open-source license.
 - A new dependency needs a reason in the change's description, and a look
-  at the crate itself: that it really exists under that exact name (not a
+  at the crate itself: that it exists under that exact name (not a
   look-alike), is maintained, and is widely used.
 
 ### JMRI: match it, never copy it
@@ -148,7 +148,7 @@ we write in JMRI's formats.
 
 - Tests and examples use a simulated command station. Never send a command to
   a real layout unless its owner has asked you to.
-- Never write to a layout folder that someone actually uses. Work on a copy
+- Never write to a layout folder that someone uses. Work on a copy
   until its owner says otherwise. Reading it is fine.
 - Never lose work. Before deleting, overwriting, or moving anything, make sure
   it is committed or backed up, and know how to undo the step. A script or
@@ -259,8 +259,8 @@ we write in JMRI's formats.
       to comprehend, using clear language, logical structure, and consistent
       design patterns
     - **Robust**: Digital content should be compatible with a wide range of
-      browsers, devices, and assistive technology, ensuring it remains
-      accessible even as technology evolves
+      browsers, devices, and assistive technology, and stay accessible
+      even as technology evolves
 - As this applies down to our source code, it means that every source file
   should be easy and clear to understand (this does not mean it is heavily
   commented), well-structured, and organized.
@@ -315,7 +315,7 @@ we write in JMRI's formats.
    bigger change through. A change much larger than
    its purpose needs is a warning sign, and is split or trimmed before it goes
    in. Everyone who has their name
-   on the commit is responsible for that code. Just because an LLM authored a
+   on the commit answers for that code. Just because an LLM authored a
    commit does not mean that the human who prompted the LLM is excused from
    knowing what the commit does; the human must be able to fully explain each
    commit and the reasoning behind it, in detail. Each change must leave the

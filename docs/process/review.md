@@ -18,8 +18,8 @@ yardstick to measure it against, and nothing else.
 1. **Find a reviewer who has not seen it.** Not you, and not someone you have
    been discussing it with.
 2. **Give them the brief below with only the bracketed parts filled in.** Say
-   nothing about what changed, what an earlier reviewer found, or why you made
-   a choice. If the work cannot stand without your explanation, the
+   nothing about what changed, what an earlier reviewer found, or the reasons
+   for your choices. If the work cannot stand without your explanation, the
    explanation belongs in the work.
 3. **For code, the checks must already pass,** and the reviewer is shown
    exactly the changes that are about to be committed.

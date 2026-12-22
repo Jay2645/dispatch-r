@@ -347,8 +347,9 @@ other way it is the opposite.
   the new values is a separate layout change, made only after the write is
   confirmed: by the hardware where it can tell, otherwise by a requester allowed
   to confirm decoder writes. Which writes the hardware can confirm is for the
-  hardware record. A queued or repeated request can therefore never reprogram
-  whatever locomotive happens to be on the programming track later.
+  hardware record. Because a decoder write is live control, a queued or
+  repeated request can never reprogram whatever locomotive happens to be
+  on the programming track later.
 - An emergency stop goes ahead of every other request, and ends the leases that
   programs hold (0004, section 11).
 
@@ -424,8 +425,8 @@ other way it is the opposite.
   sign-in can exist before that link does, as it must on a folder that cannot
   be written yet. The link is made when the folder can next be written, and
   until then the sign-in can make no layout change, which a folder that
-  cannot be written would not take anyway. A show laptop therefore starts with
-  the layout and none of the home sign-ins.
+  cannot be written would not take anyway. Sign-ins are install data: a
+  show laptop starts with the layout and none of the home sign-ins.
 - **Which hardware connections to use is a matter for each computer, not for
   the layout.** The address of a network bridge or the name of a serial port
   differs from one computer to the next, so a layout arriving on a show
@@ -534,7 +535,7 @@ other way it is the opposite.
   thing anyway. The layout it is visiting never publishes an AT Protocol
   record for it. Only its owner does, from the layout it belongs to.
 - One consequence to know: this kind of ID shows when a thing was first
-  recorded. A record published publicly therefore shows that too.
+  recorded. Publishing the record publicly shows everyone that date too.
 - **The code on a label is something else.** The short code on a label ("0042")
   is the user's own unique code for an item or a set. The code is kept in that
   item's or set's record. People read and type the code, and search by it. The
@@ -864,7 +865,7 @@ Rules for saving a module's data and for what the module may touch:
   [Digitrax](https://www.digitrax.com/)'s LocoNet, and would cover
   [NCE](https://www.ncedcc.com/) or anyone else. Nothing depends on them
   except their one line in the program's list. If a manufacturer ever
-  objected, taking that line out removes it completely, and everything else
+  objected, taking that line out removes it, and everything else
   builds and runs as before.
 - The build proves that regularly: a program with each manufacturer's modules
   left out is built and tested as part of the automatic checks.
@@ -937,7 +938,7 @@ and that first real connection. Until then the rules above are the contract.
   can manage trains, timetables, schedules, and dispatching through the
   interface. The devices and controls Home Assistant shows are chosen by hand
   on top of that.
-- Reach is not permission. What a program may actually do is set by its token
+- Reach is not permission. What a program may do is set by its token
   (0004, section 9), and the safety rules in 0004, section 11 apply to it as to
   everyone.
 - The interface is JSON over ordinary HTTP, with a WebSocket for the event

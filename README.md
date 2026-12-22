@@ -55,27 +55,31 @@ Licensed under either of
 at your option.
 
 <!-- vale DispatchR.SerialComma = NO -->
+<!-- vale PlainLanguage.Shall = NO -->
+<!-- vale PlainLanguage.SimpleWords = NO -->
 Unless you explicitly state otherwise, any contribution intentionally
 submitted for inclusion in the work by you, as defined in the Apache-2.0
 license, shall be dual licensed as above, without any additional terms or
 conditions.
 <!-- vale DispatchR.SerialComma = YES -->
+<!-- vale PlainLanguage.Shall = YES -->
+<!-- vale PlainLanguage.SimpleWords = YES -->
 
 ## How this project is made
 
-**Transparency notice:** Dispatch-R is co-written with the assistance of
+**Transparency notice:** Dispatch-R is co-written with the help of
 large language models (LLMs), otherwise known as "AI".
 
 Use of these models is controversial. There are multiple reasons why this
-project opted to use LLMs to assist with in its development:
+project opted to use LLMs to help with its development:
 
 1. [One goal of the project](docs/VISION.md) is that folks can drive a train
    remotely, e.g. a train club can have a member that couldn't make it to a
    show still drive a train on the layout, if they were set up to do so. Remote
-   driving necessitates some level of internet access, which also provides a
+   driving needs some level of internet access, which also provides a
    target for attackers and other malicious actors. Sadly, it is the way of the
-   world now that to defend against attacker LLMs, you must yourself use LLMs to
-   ensure that your project is secure. Security and safety is one of the chief
+   world now that to defend against attacker LLMs, you must yourself use
+   LLMs to keep your project secure. Security and safety is one of the chief
    concerns of the project, and it goes into everything that gets written - but
    beyond that, there are constant new vulnerabilities and the only way to keep
    up is to have an LLM vet a project's security.
@@ -84,7 +88,7 @@ project opted to use LLMs to assist with in its development:
    [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) 2.2 AA standard. A
    project - especially an open-source hobby side project - can easily drift
    away from what makes something inclusive. Things will get missed as the
-   project grows, especially without full-time staff. LLM assistance is valuable
+   project grows, especially without full-time staff. Help from LLMs is valuable
    in both designing for accessibility (considering approaches from their
    training data that others may not know about), as well as enforcing such
    practices by designing, implementing, and enforcing automated tests that meet
@@ -98,21 +102,21 @@ project opted to use LLMs to assist with in its development:
    code and tests can avoid such a situation, LLMs are fantastic at static
    analysis and are capable of detecting such a situation early during code
    review, thus preventing a disaster from occurring to begin with.
-5. Lastly, LLMs are able to raise the quality bar of the work that goes into
+5. Lastly, LLMs can raise the quality bar of the work that goes into
    the project. Raising the quality bar does not mean that you get good results
    by giving a single prompt and saying "go" - to the contrary, a project
    requirement is that a human must be in the loop for LLM outputs. The project
    expects said human to watch what goes into the project and review it
    themselves; that is to say, anything committed cannot be fully "vibe-coded".
-   When properly used, reviewed, and policed, LLM-assisted code output is
-   capable of being superior to the results that could be produced by either an
-   LLM or a human acting independently.
+   When properly used, reviewed, and policed, code written with the help
+   of LLMs is capable of being superior to the results that could be
+   produced by either an LLM or a human acting independently.
 
 LLM use is a turn-off for some, and that is a decision which should be
 respected. [JMRI](https://www.jmri.org/) is a fantastic, industry-standard
-program, and you absolutely can accomplish the same things with it. JMRI 5.16
-most likely has no LLM-generated code in it, although the JMRI usergroup is
-discussing how they wish to handle future LLM contributions (with a lean towards
+program, and you can do the same things with it. JMRI 5.16 most likely has
+no LLM-generated code in it, although the JMRI usergroup is discussing how
+they wish to handle future LLM contributions (with a lean towards
 accepting them). But JMRI 5.16 is modern, stable, and fully capable, so if
 you want to avoid LLMs entirely it is this project's recommendation.
 
