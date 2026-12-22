@@ -260,7 +260,7 @@ jobs:
         run: cargo machete
       # Modules must switch off cleanly: each feature on its own has to build.
       - name: Every feature builds alone
-        run: cargo hack --each-feature --no-dev-deps check --workspace --locked
+        run: cargo hack --each-feature check --workspace --locked
       - name: TOML formatting
         run: taplo fmt --check
       # Only tracked Markdown is read: lychee does not skip what .gitignore
