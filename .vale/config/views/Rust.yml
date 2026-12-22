@@ -1,7 +1,7 @@
-# Vale reads each run of line comments in a Rust file. It also reads each string
-# literal, without its quotes.
+# Vale checks the comments and the quoted text in a Rust file. Comment lines that
+# follow each other are checked as one piece of text.
 engine: tree-sitter
 scopes:
   - expr: (line_comment)+ @comment
   - name: string
-    expr: ((string_literal) @string (#offset! @string 0 1 0 -1))
+    expr: (string_literal) @string

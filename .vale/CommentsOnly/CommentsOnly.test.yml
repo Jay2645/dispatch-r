@@ -1,0 +1,75 @@
+- name: Rust
+  format: rs
+  input: |
+    /// Reads the `cars` list,
+    /// one car at a time.
+    fn cars() -> &'static str {
+        "the file has no cars"
+    }
+  want: |
+    1:5:CommentsOnly.Text:Reads the `cars` list, one car at a time.
+    4:5:CommentsOnly.Text:"the file has no cars"
+- name: Python
+  format: py
+  input: |
+    # Reads the list,
+    # one car at a time.
+    def cars():
+        """Reads the cars."""
+        return f"{file} has no cars"
+  want: |
+    1:3:CommentsOnly.Text:Reads the list, one car at a time.
+    4:8:CommentsOnly.Text:Reads the cars.
+    5:12:CommentsOnly.Text:f"{file} has no cars"
+- name: a shell script
+  format: sh
+  input: |
+    # Reads the list,
+    # one car at a time.
+    echo "$file has no cars" 'and no engines'
+  want: |
+    1:3:CommentsOnly.Text:Reads the list, one car at a time.
+    3:6:CommentsOnly.Text:"$file has no cars"
+    3:26:CommentsOnly.Text:'and no engines'
+- name: JavaScript
+  format: js
+  input: |
+    // Reads the list,
+    // one car at a time.
+    const problem = file + ' has no cars';
+    const other = `${file} has no engines`;
+  want: |
+    1:4:CommentsOnly.Text:Reads the list, one car at a time.
+    3:24:CommentsOnly.Text:' has no cars'
+    4:15:CommentsOnly.Text:`${file} has no engines`
+- name: a YAML file
+  format: yml
+  input: |
+    # Reads the `cars` list,
+    # one car at a time.
+    cars: 3
+  want: |
+    1:3:CommentsOnly.Text:Reads the `cars` list, one car at a time.
+- name: a TOML file
+  format: toml
+  input: |
+    # Reads the `cars` list.
+    cars = 3
+  want: |
+    1:3:CommentsOnly.Text:Reads the `cars` list.
+- name: a Vale rule
+  format: yml
+  input: |
+    # Refuses the `cars` list.
+    extends: existence
+    message: "Name the cars."
+  want: |
+    1:3:CommentsOnly.Text:Refuses the `cars` list.
+    3:10:CommentsOnly.Text:"Name the cars."
+- name: an INI file
+  format: ini
+  input: |
+    # Reads the `cars` list.
+    cars = 3
+  want: |
+    1:1:CommentsOnly.Text:# Reads the `cars` list.

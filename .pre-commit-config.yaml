@@ -53,6 +53,24 @@ repos:
         entry: vale test --coverage .vale/DispatchR
         pass_filenames: false
         files: ^(\.vale\.ini|\.vale/)
+      - id: vale
+        alias: vale-comments-only-tests
+        name: the tests of the comments-only hook
+        entry: vale test --config=.vale/comments-only.ini .vale/CommentsOnly
+        pass_filenames: false
+        files: ^\.vale/
+      # A reviewer reads the comments and messages of the staged code without
+      # seeing the code, as docs/process/review.md asks. This hook prints them. It
+      # runs only when asked for by name.
+      - id: vale
+        alias: comments-only
+        name: the comments and messages of the staged code
+        args: [--config=.vale/comments-only.ini, --output=line]
+        types_or: [rust, python, shell, javascript, yaml, toml, ini, gitignore, gitattributes, editorconfig]
+        exclude: \.lock$
+        stages: [manual]
+        require_serial: true
+        verbose: true
 
   # The spelling check (settings in _typos.toml), so a word it rejects is
   # fixed before the change is pushed.

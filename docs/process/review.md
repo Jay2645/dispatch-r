@@ -22,6 +22,10 @@ yardstick to measure it against, and nothing else.
    explanation belongs in the work.
 3. **For code, the checks must already pass,** and the reviewer is shown
    exactly the changes that are about to be committed.
+   - **The comments get a read of their own first.** The comments and messages
+     of a change to code are read with the code left out, as "The comment read"
+     below describes. Rebuild every sentence the reader marks, then have the
+     comments read again. Put the result in the brief.
 4. **You judge what comes back.** Act on every finding you agree with that
    meaningfully changes the work. You may overrule a finding you disagree
    with, and drop one that causes no real new work. Then briefly tell the
@@ -105,6 +109,14 @@ hash of the commit the diff under review starts from]
 
 **Kind of work:** [one line, for example "a decision record on
 storage" or "code: the first reader for roster files"]
+
+**Comment read:** [the last line of the comment read's report, or "no code
+changed"]
+
+A change to code with no "every sentence passes" line above is a finding that
+matters. The line names a tree. Compare that tree with the staged one (`git diff
+OLD-TREE NEW-TREE`): a comment or message that differs is a finding that matters
+too.
 
 **Read these first. They are the yardstick:**
 
@@ -377,3 +389,59 @@ judge the rest of the work again. Then it ends with "Review verdict: judgment ca
 TREE, base BASE)". Where the owner approved the change instead, the reviewer is given
 the owner's own words and checks that they approve exactly this change,
 then ends with "Review verdict: owner approved as it stands (tree TREE, base BASE)".
+
+---
+
+The brief ends here.
+
+## The comment read
+
+In a full review the code explains a clumsy comment, and the reviewer reads past
+it. For every change to code, someone who has not seen the change reads its
+comments, doc comments, and messages alone. A person can ask anyone who reads
+English, or read them the next day with the code closed. An AI agent gives the
+brief below to a brand-new subagent, and to another one after each round of
+fixes, until every sentence passes. After a round of fixes, the next reader
+judges only the sentences that were rebuilt.
+
+The first command prints the text to read, from every staged file of code or
+settings. The second prints which lines the change adds or edits. Before the
+first time, run `pre-commit run vale-sync`.
+
+```sh
+pre-commit run comments-only --hook-stage manual
+git diff --cached -U0 | grep -oE '^(\+\+\+ .*|@@ .* @@)'
+```
+
+Copy from here down.
+
+---
+
+These are the comments and messages of some code, with the code left out: [what
+the first command prints, or the command]. The change adds or edits these lines:
+[what the second command prints, or the command]. Do not open the code. Read
+each sentence once, at the speed you would read a letter. Judge only the
+sentences on those lines; the others are there so that you can follow.
+
+Each comment has the number of its first line beside it. When any line of a
+comment changed, judge the whole comment. In the list of changed lines, `+56,17`
+means 17 lines, starting at line 56. A web address is printed as a blank space.
+
+Mark every sentence that:
+
+- you had to read twice;
+- a person would not write or say;
+- leaves you asking "which one?" or "of what?", such as "Each comes from the
+  last one";
+- says what something is by what it is not.
+
+A clumsy sentence is a finding here even when it is correct, and it holds the
+change. Quote it, say what stopped you, and suggest a sentence built another
+way. Swapping one word for another is not a fix. Do not judge the code, or
+whether a comment is needed.
+
+End with one line:
+
+- "Comment read: every sentence passes (tree TREE)", with the hash that `git
+  write-tree` prints; or
+- "Comment read: changes needed (tree TREE)".

@@ -1,0 +1,8 @@
+# Matches each comment or message of two or more words, so that Vale prints it.
+extends: existence
+message: "%s"
+level: suggestion
+scope: text
+nonword: true
+tokens:
+  - '(?s)\S+\s.*\S'

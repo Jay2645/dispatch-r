@@ -128,7 +128,9 @@ on its own from the repository root:
   and TOML files. `.vale.ini` has the list of shapes refused in each kind of
   file. The commit hooks install it. `pre-commit run vale-sync` fetches the
   grammars and published rules it needs, then `pre-commit run vale --all-files`
-  runs it and the rules' own tests.
+  runs it and the rules' own tests. `pre-commit run comments-only --hook-stage
+  manual` refuses nothing: it prints the comments and messages of the staged code
+  for the comment read in [review.md](review.md).
 - Accessible documents: [markdownlint](https://github.com/DavidAnson/markdownlint)
   refuses a skipped heading level, a second top heading, bold text used as a
   heading, an image with no alt text, and link text such as "click here".
