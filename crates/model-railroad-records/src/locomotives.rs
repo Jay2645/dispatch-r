@@ -7,11 +7,8 @@
 //! no model, JMRI reads its type and length but ignores its horsepower, weight,
 //! and B-unit setting.
 //!
-//! For some models, JMRI has a built-in type, length, horsepower, and weight.
-//! When the file leaves one of these values out, JMRI uses the built-in value.
-//!
-//! TODO: fill in JMRI's built-in values. Until then, a value that the file
-//! leaves out stays empty.
+//! If a value is missing, we leave it empty. JMRI has its own values for some
+//! models and adds them the next time it saves the file.
 
 use std::collections::HashMap;
 

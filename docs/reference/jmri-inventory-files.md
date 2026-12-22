@@ -194,20 +194,22 @@ The same pattern for locomotives: the lists `models`, `types`, `lengths`, and
 `model`, `type` (such as Diesel or Steam), `length`, `weightTons`, `hp`, `bUnit`
 (a cab-less unit), `color`, `built`, `owner`, `comment`, `locationId`,
 `secLocationId`, and `locUnknown` (read as for cars, a location with no track
-included), `outOfService`, and `consist` and `leadConsist`. JMRI ignores a
-`consist` that is not in the file's list of consists.
+included), `outOfService`, `train`, `trainId`, `destinationId`,
+`secDestinationId`, and `consist` and `leadConsist`. JMRI ignores a `consist`
+that is not in the file's list of consists.
 
-`type`, `length`, `hp`, `weightTons`, and `bUnit` are values of the model
-as a whole: JMRI keeps one value of each per model name, applies the last
-value it reads for a model to every engine of that model, and writes that
-value onto each of those engines on its next save. An empty value counts
-as one read and replaces the model's value; an attribute that is left out
-does not. An engine left out as a repeat of an earlier one still
-gives its values to the model. JMRI also fills in its own values for some
-model names when they are missing. An engine with an empty `model` keeps its
-`type` and `length`, but JMRI drops its `hp`, `weightTons`, and `bUnit` and
-writes them back empty. A writer changes these for the whole model, or
-changes the engine's `model`, and a reader takes them as the model's.
+`type`, `length`, `hp`, `weightTons`, and `bUnit` are values of the model as a
+whole: JMRI keeps one value of each per model name, applies the last value it
+reads for a model to every engine of that model, and writes that value onto each
+of those engines on its next save. An empty value counts as one read and
+replaces the model's value; an attribute that is left out does not. An engine
+left out as a repeat of an earlier one still gives its values to the model. For
+some models, JMRI has its own `type`, `length`, `hp`, and `weightTons`. If a
+file leaves one of them out, JMRI uses its own value and writes it to the file
+on its next save. An engine with an empty `model` keeps its `type` and `length`,
+but JMRI drops its `hp`, `weightTons`, and `bUnit` and writes them back empty. A
+writer changes these for the whole model, or changes the engine's `model`, and a
+reader takes them as the model's.
 
 This list is separate from the roster. A locomotive may be in either or
 both, and the files hold no link between an Operations engine and a roster

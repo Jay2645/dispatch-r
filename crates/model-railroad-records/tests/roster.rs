@@ -241,7 +241,7 @@ fn an_empty_locoaddress_gives_no_address() {
 }
 
 #[test]
-fn dcc_address_alone_does_not_say_short_or_long() {
+fn a_dcc_address_alone_is_unspecified() {
     let address = address(r#"<locomotive dccAddress="5" />"#);
     assert_eq!(address.unwrap(), Some(RosterAddress::Unspecified(5)));
 }
