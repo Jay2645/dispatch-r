@@ -5,8 +5,8 @@
 #
 #   - banners and dividers;
 #   - a running commentary of steps ("Step 1:", "Now we ...");
-#   - a comment that tells the story of a change ("previously this", "we
-#     now", "after review");
+#   - a comment about how the code changed ("previously this", "we now",
+#     "after review");
 #   - "id" as a word in a comment, where prose uses ID and the name in the code
 #     goes in backticks;
 #   - a one-line doc comment that only repeats the name of the item below
@@ -34,7 +34,7 @@
 # and none of them has a rule for banners, running commentary, or change
 # stories. ruff's ERA001 and clippy find some commented-out code, but not in the
 # forms below. The "only repeats the name" check needs the code line below the
-# comment, which a prose linter such as Vale never sees. Clippy's
+# comment, which a prose linter such as Vale never reads. Clippy's
 # too_long_first_doc_paragraph measures only a doc comment's first paragraph, so
 # it would pass a short first sentence followed by a long second paragraph.
 #
@@ -113,7 +113,7 @@ found=$(
     scan "running commentary" \
         '^[[:space:]]*//[/!]?[[:space:]]*([Ss]tep [0-9]+[:.)]|(First|Now|Next|Then|Finally),? (we|let.?s) )'
 
-    scan "tells the story of a change; that belongs in the commit message" \
+    scan "says how the code changed; that belongs in the commit message" \
         '^[[:space:]]*//.*(^|[^A-Za-z])([Pp]reviously (this|it|we|the code|the function)|(was|were) (previously|formerly)|[Ww]as (refactored|rewritten)|[Rr]efactor(ed|ing)|[Ww]e now|[Oo]ld (implementation|code)|[Nn]ew implementation|[Rr]eviewers?|(in|In|during|During|per|Per|after|After|from|From) (the |a |code )?review)([^A-Za-z]|$)'
 
     scan "commented-out code; delete it" \

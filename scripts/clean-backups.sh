@@ -32,7 +32,7 @@
 # (.pre-commit-config.yaml, stage post-commit), so a hook run never fails.
 #
 # Similar tools: tmpreaper, tmpwatch, and systemd-tmpfiles remove old files on a
-# timer, but none of them knows whether the work a backup protects has been
+# timer, but none of them checks that the work a backup protects has been
 # committed and pushed, which is the whole condition here.
 
 set -u

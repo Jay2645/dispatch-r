@@ -60,7 +60,8 @@ hooks is refused too; a shell command that edits that file is not judged.
 The commit and push checks run only for Claude Code, which sets
 CLAUDE_CODE_CHILD_SESSION=1 for the commands it runs (scripts/run-review-gate.sh);
 a person's commits and pushes are not checked. Claude Code sets it from
-v2.1.172, so the guard refuses every commit and push it sees without it.
+v2.1.172, so the guard refuses every commit and push Claude Code makes
+without it.
 
 The commit check runs only where git runs its pre-commit hook: `git commit`.
 `git merge`, `git cherry-pick`, and `git rebase` make commits without it, so

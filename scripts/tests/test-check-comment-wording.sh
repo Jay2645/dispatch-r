@@ -1,10 +1,10 @@
 #!/bin/sh
 # Tests the wording checks in scripts/check-comments.sh on a throwaway
-# repository: a comment that tells the story of a review or a change, "id" as
-# a word in prose, and a one-line doc comment that only repeats the name below
-# it are reported; ID, `id` in backticks or in fenced example code, a doc
-# comment that adds to the name, and "no longer" or "used to" about what the
-# program does are not. Run it from the repository root:
+# repository: a comment about how a review or a change went, "id" as a word in
+# prose, and a one-line doc comment that only repeats the name below it are
+# reported; ID, `id` in backticks or in fenced example code, a doc comment that
+# adds to the name, and "no longer" or "used to" about what the program does are
+# not. Run it from the repository root:
 #
 #     sh scripts/tests/test-check-comment-wording.sh
 
@@ -69,12 +69,11 @@ git add bad.rs good.rs
 found=$(sh "$script" 2>/dev/null)
 
 # Each line of bad.rs that must be reported, and the start of the reason.
-for expected in "1:story" "2:story" "3:write ID" "5:only repeats" "7:only repeats" \
+for expected in "1:says how" "2:says how" "3:write ID" "5:only repeats" "7:only repeats" \
     "9:only repeats" "11:write ID" "13:only repeats" "15:only repeats" \
-    "17:story" "18:story" "19:story" "20:only repeats" "22:only repeats"; do
+    "17:says how" "18:says how" "19:says how" "20:only repeats" "22:only repeats"; do
     line=${expected%%:*}
     reason=${expected#*:}
-    [ "$reason" = story ] && reason="tells the story"
     if ! printf '%s\n' "$found" | grep "^bad.rs:$line:" | grep -q "<- $reason"; then
         echo "FAIL: bad.rs line $line was not reported as \"$reason\""
         failures=$((failures + 1))

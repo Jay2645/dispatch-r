@@ -377,7 +377,7 @@ jobs:
       - run: cargo mutants --workspace --cargo-arg=--locked --cap-lints=true
 
   # On a pull request, only the changed code is mutated, so every change is
-  # checked by tests that notice when it breaks.
+  # checked by tests that fail when it breaks.
   mutants-diff:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

@@ -23,7 +23,7 @@ LOCAL_HOSTS = ("127.0.0.1", "localhost")
 _SOURCES = ",".join(f.read_text(encoding="utf-8").strip().removesuffix(";") for f in sorted((HERE / "js").glob("*.js")))
 CALL = "(Object.assign({}," + _SOURCES + "))"
 
-# Runs before the page's own scripts, so it sees everything from the start: the web-vitals library (pinned in
+# Runs before the page's own scripts, so nothing on the page is missed: the web-vitals library (pinned in
 # lint/package.json) and js/init/perf.js, which keeps its layout shift and interaction numbers.
 VITALS_SCRIPT = HERE / "lint" / "node_modules" / "web-vitals" / "dist" / "web-vitals.attribution.iife.js"
 
