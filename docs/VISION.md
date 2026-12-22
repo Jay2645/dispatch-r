@@ -158,7 +158,7 @@ In the order it is being built:
 
 | | Goal | Notes |
 |---|---|---|
-| 1 | **Keep track of your collection and its places** | Every locomotive and car can have a place: on the layout, a shelf, a box, a bag packed for a show. Find it by its label code or road and number, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
+| 1 | **Keep track of what you own and where each item is stored** | Every locomotive and car can have a place: on the layout, a shelf, a box, a bag packed for a show. Find it by its label code or road and number, get a pick list ("all my boxcars"), inventory a new car quickly, and log a bad order without breaking stride. |
 | 2 | **Pick a train and run it** | Roster with pictures, one tap to a throttle on PC and phone. |
 | 3 | **Control the layout and share it** | Switches, sensors, lights, simple routes, and a code you can hand a friend so that they can drive. |
 | 4 | **Real railroading** | Industries, routes, trains, car forwarding, manifests, switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal, or fuel along the way. |
