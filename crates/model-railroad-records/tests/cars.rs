@@ -29,6 +29,7 @@ fn a_car_has_its_rolling_stock_values_weight_load_and_kernel() {
         r#"<car id="stale" roadName="ATSF" roadNumber="12345-7" type="Boxcar" length="40"
                 color="Red" weight="1.4" weightTons="40" built="5-58" owner="Owner A"
                 comment="Box &lt;b&gt;C&lt;/b&gt;" locationId="7" secLocationId="7s1"
+                trainId="4" train="Local" destinationId="8" secDestinationId="8s1"
                 outOfService="true" load="E" kernel="Grain" moves="3" />"#,
     )
     .unwrap();
@@ -44,6 +45,10 @@ fn a_car_has_its_rolling_stock_values_weight_load_and_kernel() {
             comment: "Box <b>C</b>".to_owned(),
             location_id: Some("7".to_owned()),
             track_id: Some("7s1".to_owned()),
+            train_id: Some("4".to_owned()),
+            train_name: "Local".to_owned(),
+            destination_id: Some("8".to_owned()),
+            destination_track_id: Some("8s1".to_owned()),
             location_unknown: false,
             out_of_service: true,
         },
@@ -90,6 +95,32 @@ fn an_empty_location_or_track_id_is_none() {
     let common = &list.entries[0].common;
     assert_eq!(common.location_id, None);
     assert_eq!(common.track_id, None);
+}
+
+#[test]
+fn an_empty_train_or_destination_id_is_none() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="2" trainId="" train="" destinationId=""
+                secDestinationId="" />"#,
+    )
+    .unwrap();
+    let common = &list.entries[0].common;
+    assert_eq!(common.train_id, None);
+    assert_eq!(common.train_name, "");
+    assert_eq!(common.destination_id, None);
+    assert_eq!(common.destination_track_id, None);
+}
+
+#[test]
+fn a_car_on_no_train_can_have_a_destination() {
+    let list =
+        read(r#"<car roadName="XYZ" roadNumber="2" destinationId="8" secDestinationId="8s1" />"#)
+            .unwrap();
+    let common = &list.entries[0].common;
+    assert_eq!(common.train_id, None);
+    assert_eq!(common.train_name, "");
+    assert_eq!(common.destination_id.as_deref(), Some("8"));
+    assert_eq!(common.destination_track_id.as_deref(), Some("8s1"));
 }
 
 #[test]
@@ -145,6 +176,39 @@ fn a_car_has_the_place_and_load_of_its_lowest_clone() {
     assert_eq!(car.common.location_id.as_deref(), Some("7"));
     assert_eq!(car.common.track_id.as_deref(), Some("7s1"));
     assert_eq!(car.load, "E");
+}
+
+#[test]
+fn a_car_has_the_train_and_destination_of_its_lowest_clone() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="2" trainId="5" train="Express" destinationId="6"
+                secDestinationId="6s1" />
+           <car roadName="XYZ" roadNumber="2-(Clone)0002" clone="true" trainId="3"
+                train="Freight" destinationId="9" secDestinationId="9s1" />
+           <car roadName="XYZ" roadNumber="2-(Clone)0001" clone="true" trainId="4"
+                train="Local" destinationId="8" secDestinationId="8s1" />"#,
+    )
+    .unwrap();
+    let common = &list.entries[0].common;
+    assert_eq!(common.train_id.as_deref(), Some("4"));
+    assert_eq!(common.train_name, "Local");
+    assert_eq!(common.destination_id.as_deref(), Some("8"));
+    assert_eq!(common.destination_track_id.as_deref(), Some("8s1"));
+}
+
+#[test]
+fn a_car_whose_clone_has_no_train_or_destination_has_none() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="2" trainId="5" train="Express" destinationId="6"
+                secDestinationId="6s1" />
+           <car roadName="XYZ" roadNumber="2-(Clone)0001" clone="true" />"#,
+    )
+    .unwrap();
+    let common = &list.entries[0].common;
+    assert_eq!(common.train_id, None);
+    assert_eq!(common.train_name, "");
+    assert_eq!(common.destination_id, None);
+    assert_eq!(common.destination_track_id, None);
 }
 
 #[test]

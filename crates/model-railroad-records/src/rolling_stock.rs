@@ -30,12 +30,26 @@ pub struct RollingStock {
     pub owner: String,
     /// The comment typed in JMRI, which may contain simple HTML formatting.
     pub comment: String,
-    /// The ID of the current location, or `None` if there is none.
+    /// The ID of the current location, or `None` if there is none. If no
+    /// location has this ID, JMRI treats the car or locomotive as being at no
+    /// location.
     pub location_id: Option<String>,
     /// The ID of the current track, or `None` if there is none. If the location
     /// has no track with this ID, JMRI treats the car or locomotive as being on
     /// no track.
     pub track_id: Option<String>,
+    /// The ID of the train that the car or locomotive is on, or `None` if the
+    /// file has no train ID.
+    pub train_id: Option<String>,
+    /// The name of the train that the car or locomotive is on, or empty if it
+    /// is not on a train.
+    pub train_name: String,
+    /// The ID of the location where the car or locomotive will be set out next,
+    /// or `None` if it has no destination.
+    pub destination_id: Option<String>,
+    /// The ID of the track where the car or locomotive will be set out next, or
+    /// `None` if no track is chosen.
+    pub destination_track_id: Option<String>,
     /// Whether JMRI marks the location as unknown.
     pub location_unknown: bool,
     /// Whether JMRI marks the car or locomotive as out of service.
@@ -61,6 +75,10 @@ impl RollingStock {
             comment: text_or_empty(element, "comment"),
             location_id: id(current, "locationId"),
             track_id: id(current, "secLocationId"),
+            train_id: id(current, "trainId"),
+            train_name: text_or_empty(current, "train"),
+            destination_id: id(current, "destinationId"),
+            destination_track_id: id(current, "secDestinationId"),
             location_unknown: is_true(element, "locUnknown") || is_true(current, "locUnknown"),
             out_of_service: is_true(element, "outOfService"),
         }

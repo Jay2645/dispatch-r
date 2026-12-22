@@ -137,6 +137,14 @@ A `car` has:
   is part of a planned move. Moving the car in inventory changes what JMRI's
   trains will do. The inventory record decides how that is handled,
   including for a car in a kernel.
+
+  JMRI uses `trainId` to find the train. If there is no `trainId`, it looks for
+  the train's name in `train` instead. If `trainId` does not match any train,
+  JMRI treats the car as not being on a train. The destination is where the
+  car's train will set it out. A person can also set a destination on a car that
+  is not on a train. If `destinationId` does not match any location, the car has
+  no destination in JMRI. If `secDestinationId` is not one of that location's
+  tracks, the car has a destination but no track there.
 - Past movement, which inventory keeps unchanged: `lastLocationId`,
   `lastTrackId`, `lastTrainId`, `lastRouteId`, the `previous…` attributes,
   `divisionId`, `pickupTime`, and `setoutTime`.
@@ -157,11 +165,12 @@ and later pad the number to four digits, and earlier versions write
 `200-(Clone)2`. Every car in a kernel and every engine in a consist gets a
 clone.
 
-The clone stands where the car or engine is on the layout and carries the train;
-the original has already been moved to where it is going. A car's clone has the
-load that is in the car now, and the original has the load it will have after
-the train delivers it. When the train is reset, JMRI gives the original the
-clone's place and load, and deletes the clone.
+The clone's entry shows where the car or engine is on the layout, which train it
+is on, and where that train will set it out. The original's entry looks as if
+the train has already dropped it off there. A car's clone has the load that is
+in the car now, and the original has the load it will have after the train
+delivers it. When the train is reset, JMRI gives the original the clone's place
+and load, and deletes the clone.
 
 An item can have several clones, one for each time a built train will set it out
 on a quick-service track. The numbers count up as JMRI makes clones, so the
@@ -170,11 +179,12 @@ rule fails when a person resets an earlier train while a later one is still
 built. Reset the last train built first, as JMRI's help recommends.
 
 A reader never lists a clone as an item. The reader finds the clone's original
-by road name and the number before `-(Clone)`, and shows the original in the
-place where its lowest clone is. A car also gets that clone's load. JMRI does
-not copy `locUnknown` to a clone, so the location is unknown if either the
-original or its lowest clone has `locUnknown="true"`. A clone whose original is
-not in the file is left out.
+by its road name and the number before `-(Clone)`. It then shows the original
+where the clone is. If there are several clones, it uses the one with the lowest
+clone number. The train, the destination, and a car's load come from that clone
+too. JMRI does not copy `locUnknown` to a clone, so the location is unknown if
+either the original or that clone has `locUnknown="true"`. A clone whose
+original is not in the file is left out.
 
 ## Locomotives in Operations: `operations/OperationsEngineRoster.xml`
 
