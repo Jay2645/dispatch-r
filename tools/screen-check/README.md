@@ -70,8 +70,8 @@ default is half the CPUs. Problems from every browser are merged into one report
 and one summary. Before calling a page clean, run the full sweep as well as `--quick`.
 
 Each worker starts the [Chromium](https://www.chromium.org/) that
-[Playwright](https://playwright.dev/) installs, the same browser the automatic
-checks install. Install it once with `python -m playwright install chromium`.
+[Playwright](https://playwright.dev/) installs. Install it once with
+`python -m playwright install chromium`.
 
 A run prints one line per problem per place it happens, which can be thousands
 of lines. A line has seven tab-separated fields: page, sizes, theme, look, view (with what

@@ -90,9 +90,9 @@ impl DccAddress {
         Self(Kind::Long(0))
     }
 
-    /// Picks short for 1–127 and long for larger numbers, the usual reading of
-    /// a bare number. Some command stations switch to long at 100, so where the
-    /// kind is known, use [`DccAddress::short`] or [`DccAddress::long`].
+    /// Makes a short address for 1–127 and a long address for larger numbers.
+    /// Some command stations start long addresses at 100, so call
+    /// [`DccAddress::short`] or [`DccAddress::long`] when you know the kind.
     ///
     /// # Errors
     ///

@@ -88,7 +88,9 @@ class Run:
         self.axe_source = None
         self.ace_source = None
         self.word_rules = word_rules()
-        self.own_hosts = set()  # host:port of the server this tool starts, the only one a page may reach (see context)
+        # The pages to check come from these servers, each written as host:port.
+        # Without --simulated, context() blocks requests to any other server.
+        self.own_hosts = set()
 
     def context(self, size, theme, look, extra=None, once=False):
         """A browser context at a size. storage_script sets the look and theme before the page loads."""

@@ -16,7 +16,11 @@ TIMEOUT_SECONDS = 60
 
 
 def shot_name(place, extension):
-    """A readable file name for one place, the same in every run: "<page>/<look>-<theme>-<size>-<view>.<ext>"."""
+    """Builds the file name for one view's picture or accessibility tree.
+
+    The name looks like "<page>/<look>-<theme>-<size>-<view>.<ext>". Every run uses the
+    same names, so the files from two runs can be compared.
+    """
     page = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(place.page).stem)
     view = re.sub(r"[^A-Za-z0-9._-]+", "_", place.view.lstrip("#")) or "start"
     return f"{page}/{place.look}-{place.theme}-{place.size}-{view}.{extension}"

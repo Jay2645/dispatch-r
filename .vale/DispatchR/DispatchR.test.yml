@@ -1459,3 +1459,76 @@
   input: |
     // The report has the road name, the number, and where the car was last seen.
   want: ""
+- name: a label that ends in a claim about being the only one
+  format: rs
+  input: |
+    //! Dispatch-R's server shell, the only part that opens a layout's folder.
+  contains: DispatchR.LabelWithClaim
+- name: a label that ends in any other claim
+  format: py
+  input: |
+    # The browser on the path, the program every other check starts.
+  contains: DispatchR.LabelWithClaim
+- name: a sentence that ends in a claim about its last noun
+  format: md
+  input: |
+    Each worker starts Chromium, the same browser the other checks start.
+  contains: DispatchR.LabelWithClaim
+- name: a clause that opens a sentence
+  format: rs
+  input: |
+    // If the folder is missing, the reader returns an error.
+  want: ""
+- name: other words that open a sentence with a clause or a phrase
+  format: rs
+  input: |
+    // Each time a car moves, the server records it. Every night, the server
+    // copies the folder. Whether a car is loaded or empty, the train takes it.
+    // Unlike a phone, the server keeps every file. Despite the error, the server
+    // starts. Rather than fail, the server returns an error. Two seconds later,
+    // the train stops. Using the map, the dispatcher finds the train. Based on
+    // the map, the dispatcher picks a track.
+  want: ""
+- name: a list of three things
+  format: rs
+  input: |
+    // The report has the road name, the number, and the color.
+  want: ""
+- name: a claim after an opening clause and its comma
+  format: rs
+  input: |
+    /// When a save fails, the server restores the backup, the only copy left.
+  contains: DispatchR.LabelWithClaim
+- name: a claim in parentheses
+  format: rs
+  input: |
+    //! The server (the only part that opens a folder) starts first.
+  contains: DispatchR.LabelWithClaim
+- name: a claim after a colon
+  format: rs
+  input: |
+    //! The server opens the folder with one part: the only part that may write.
+  contains: DispatchR.LabelWithClaim
+- name: a claim after "and"
+  format: rs
+  input: |
+    //! The server shell, and the only part that opens a folder.
+  contains: DispatchR.LabelWithClaim
+- name: a claim that starts with "the one"
+  format: rs
+  input: |
+    // The licenses are in `deny.toml`, the one place the list is kept.
+  contains: DispatchR.LabelWithClaim
+- name: a list with "the one car" in it
+  format: rs
+  input: |
+    /// It has the file, the one car, and the track.
+  want: ""
+- name: a clause with a verb after "the only"
+  format: rs
+  input: |
+    /// While a file is saved, the only copy is the backup. When a save fails, the
+    /// only safe choice is to stop. While `cars.xml` is saved, the only program
+    /// that may write is the server. On a phone, the only copy stays on the
+    /// server. The save failed, and the only copy is the backup.
+  want: ""

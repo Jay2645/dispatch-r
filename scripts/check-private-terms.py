@@ -134,7 +134,7 @@ def files_to_read():
 
 
 def hits_in_file(name, matcher, repository):
-    """Each `name:line: text` that holds a term, the file's name counting as line 0."""
+    """Lists every line that has a private term in it, as `name:line: text`. The file's name counts as line 0."""
     found = []
     if matcher.matches(name):
         found.append(f"{name}:0: (the file's name)")

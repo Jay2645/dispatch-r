@@ -45,8 +45,8 @@ this file" there covers this file too.
   train": service and release work the decoder's brake function where it
   has one. Where the decoder has none, the throttle slows the locomotive
   at the rate its momentum settings give, and braking never changes the
-  settings in the decoder. The brake acts on every locomotive the
-  throttle drives together as this train, a consist included. The
+  settings in the decoder. The brake acts on every locomotive that this
+  throttle drives in the train, including the locomotives in a consist. The
   emergency position stops them at once and sets this throttle's speed to
   zero, so moving the handle out of it starts nothing. The brake's
   emergency position stops only this train. The emergency stop (HW-10)
@@ -143,8 +143,9 @@ this file" there covers this file too.
   screen readers. Each railroad modeled has its own name, herald, paperwork,
   region, and era (UI-21), and a train's or car's paperwork carries the herald
   of the railroad it belongs to. Places, the shop, and the dispatcher's desk
-  can belong to one railroad or be shared. A shared one follows a region and
-  era chosen for it, the layout's first railroad's until someone changes it.
+  can belong to one railroad or be shared. A shared place, shop, or desk follows
+  the region and era of the layout's first railroad until someone chooses
+  another region or era for it.
 - **UI-16.** Setting up the layout has a job of its own, the engineering
   department: the track diagram, signals, switches, sensors, and automations
   for lights, crossings, and accessories. Planning operations has another,

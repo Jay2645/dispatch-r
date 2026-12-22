@@ -30,8 +30,8 @@ Words used here:
 - **Requester:** the person or program asking, together with how they got in.
 - **Entry point:** one of the four ways a browser, or a program using the
   public interface, reaches Dispatch-R.
-- **Permission check:** the one place where every request is checked before it
-  is carried out.
+- **Permission check:** the part of the program that checks every request before
+  Dispatch-R carries it out. No other part does this check.
 - **Crate:** [Rust](https://www.rust-lang.org/)'s word for a self-contained
   package. It has its own name and version and a declared list of the crates
   it depends on, and it can be published by itself.
@@ -48,8 +48,8 @@ Words used here:
   or allow, they can pass on to someone else or to a program like any other
   permission.
 - **Shell:** the part of the program that runs modules. One shell runs in the
-  server and one in the browser. What a layout is, a shell leaves to the
-  modules. For layouts, the server shell has only the list of files in a
+  server and one in the browser. The modules decide what a layout
+  is. For layouts, the server shell has only the list of files in a
   JMRI folder, a way to have a train stopped (through the module that
   defines hardware abilities), and a way to find who a sign-in is for
   (through the people module).
@@ -226,10 +226,10 @@ locomotive. They must never be lost and are safe to send twice.
   held or refused (0004, section 12). Issuing or releasing a track warrant is
   the exception (section 5): it is done at once or refused, never queued or
   held. A held request is answered as held, never as saved, and the sender keeps
-  it queued until it is answered as saved. What they add carries an ID of its
-  own like anything else that is created, an entry in a thing's history
-  included. A repeat that arrives after the record of request IDs has moved on
-  still finds the entry there under its ID and adds nothing. The repeat is
+  it queued until it is answered as saved. Every record that a request creates
+  carries its own ID. Every entry that a request adds to a thing's history also
+  carries an ID. A repeat that arrives after the record of request IDs has moved
+  on still finds the entry there under its ID and adds nothing. The repeat is
   answered as done and never overwrites what has been changed since.
 - **A new label code can collide, so it is treated as a change.** A device
   that creates things while offline may only use item and container codes
@@ -492,7 +492,7 @@ other way it is the opposite.
   the layout it is visiting uses it, as described below, and that layout
   publishes no AT Protocol record for it.) Nothing is ever given a second key
   for a second purpose.
-- **The format is AT Protocol's TID,** the form AT Protocol gives to record
+- **The format is AT Protocol's TID.** AT Protocol uses TIDs for record
   keys that are generated. A TID is 13 characters made from the time and a
   little randomness. Its characters are lowercase letters and the digits 2 to
   7, and the first comes from a shorter list (2 to 7 and a to j). This format
