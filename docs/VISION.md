@@ -60,9 +60,9 @@ when the direction changes, they change with it.
    supports people running the layout remotely, whether that take the form
    of someone remotely controlling a throttle over a webcam or acting as a
    dispatcher with a simulated radio.
-5. **Any device, no install for guests.** A friend drives from their own phone
-   by opening a web page or scanning a code. Throttle apps people already use
-   keep working. Every screen is made for a phone as much as for a desktop
+5. **Any device, and guests install nothing.** A friend drives from their own
+   phone by opening a web page or scanning a code. Throttle apps people already
+   use keep working. Every screen is made for a phone as much as for a desktop
    computer, and is tried on both, in each major browser engine:
    [Chromium](https://www.chromium.org/),
    [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)

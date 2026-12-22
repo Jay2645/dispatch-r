@@ -312,9 +312,9 @@ this?"):
   the layout, a train, or a record starts with its verb: "Turns track power
   on or off for the whole layout." The entry for a control that only opens
   help, a mode, or a view never says it turns it on or off, opens it, or
-  shows it: "Help for a single control."
+  shows it: "Help for one control."
 - **One plain sentence,** two at most, of no more than 25 words.
-- **No steps, no pointing at the screen,** no lists after a colon, no dashes.
+- **Leave out steps, dashes, lists after a colon, and pointing at the screen.**
 - **Stop when it is said:** no tail that sells the feature ("so you can"),
   describes the reader ("when you want"), pairs two ideas ("where ... and
   who") or adds a second clause, and no short order at the end. A "so"

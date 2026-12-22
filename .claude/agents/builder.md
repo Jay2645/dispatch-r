@@ -69,9 +69,9 @@ plan.
 - **Nothing the task does not need.** Leave out unused code, speculative
   options, and second copies of something the project already has. Before
   writing a helper, search the workspace and its dependencies for one that
-  exists (a parser, a retry, a conversion). No trait with a single
-  implementation, no factory that builds one type, no layer that only
-  passes calls along, unless the task asks for that seam.
+  exists (a parser, a retry, a conversion). Unless the task asks for that
+  seam, leave out a trait with one implementation, a factory that builds
+  one type, and a layer that only passes calls along.
 - **Words a person reads** go in the translation files, never in the code.
 - **Screens:** try every screen you build at the widths, looks, themes, and
   states CONTRIBUTING.md lists, with every menu, list,

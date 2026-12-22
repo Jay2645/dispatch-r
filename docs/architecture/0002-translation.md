@@ -20,7 +20,7 @@ the first screen") left open.
 ## Why Fluent
 
 The outline asks for plurals and word order that differ between languages, and
-for whole sentences with marked gaps. The outline also calls for a single
+for whole sentences with marked gaps. The outline also calls for one
 formatting step for numbers and dates. Language and region must be separate
 settings, and the automatic checks need a make-believe language. Fluent, which
 Mozilla designed and translates [Firefox](https://www.firefox.com/) with, covers

@@ -124,9 +124,9 @@ this file" there covers this file too.
   home with computers. Anything that can be tapped looks like it, and targets
   are large. The whole card or row is the target, not a few words inside it.
 - **UI-12.** Screens say only what needs saying. If removing a piece of text
-  costs the user nothing they need to act on, it is removed: no fixed maximums
-  or ranges beside a value, no explanations of how a screen works until the
-  person asks for help (UI-45), no label that repeats the control beside it.
+  costs the user nothing they need to act on, it is removed. A value has no
+  fixed maximum or range beside it, and no label repeats the control beside it.
+  A screen explains how it works only when the person asks for help (UI-45).
 - **UI-13.** Screens name [JMRI](https://www.jmri.org/) only where a person needs to know about it,
   such as when opening or handing over a folder.
 - **UI-14.** Every screen is built for phones and for desktop computers alike,

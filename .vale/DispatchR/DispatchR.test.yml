@@ -651,6 +651,21 @@
   input: |
     The decoder is capable of holding two addresses.
   contains: ai-tells.FillerPhrases
+- name: a count said twice
+  format: md
+  input: |
+    Every decoder has a single address.
+  contains: ai-tells.FillerIntensifier
+- name: a sentence that says it all again
+  format: md
+  input: |
+    The train stops. In other words, its speed is zero.
+  contains: ai-tells.RestatementMarkers
+- name: a list of what is left out
+  format: md
+  input: |
+    The panel is plain, with no labels, no colors, and no sounds.
+  contains: ai-tells.ContrastiveNegation
 - name: an idiom
   format: md
   input: |

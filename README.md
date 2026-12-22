@@ -104,7 +104,7 @@ project opted to use LLMs to help with its development:
    review, thus preventing a disaster from occurring to begin with.
 5. Lastly, LLMs can raise the quality bar of the work that goes into
    the project. Raising the quality bar does not mean that you get good results
-   by giving a single prompt and saying "go" - to the contrary, a project
+   by giving one prompt and saying "go" - to the contrary, a project
    requirement is that a human must be in the loop for LLM outputs. The project
    expects said human to watch what goes into the project and review it
    themselves; that is to say, anything committed cannot be fully "vibe-coded".
