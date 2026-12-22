@@ -95,6 +95,8 @@ on its own from the repository root:
   `python3 scripts/check-comment-wrap.py` fails a Rust comment line that runs
   past column 80 or is broken early. Code blocks, tables, link definitions, and
   indented lines, other than a list item's, are kept as written.
+- Old behavior: ast-grep refuses Rust code marked `#[deprecated]` or with "legacy"
+  in a name. Code that reads an old file format is named for the format.
 - Spacing: `pre-commit run check-blank-lines --all-files` fails a multi-line
   `if`, `match`, or loop with no blank line before or after it.
 - Code structure: ast-grep refuses a Rust test whose

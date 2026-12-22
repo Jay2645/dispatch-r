@@ -1,0 +1,18 @@
+# Nothing outside the project depends on Dispatch-R before its first release, so
+# when code changes, the old version is deleted (CODE_QUALITY.md, "Shape").
+#
+# rustc and clippy have lints about how `#[deprecated]` is used, but no lint
+# refuses the attribute itself.
+id: keeps-old-behavior
+language: rust
+severity: error
+message: Delete the old version of this code. Code that reads an old JMRI file format stays, and is named for the format.
+rule:
+  any:
+    - regex: '(?i)legacy'
+      any:
+        - kind: identifier
+        - kind: field_identifier
+        - kind: type_identifier
+    - kind: attribute
+      regex: '^deprecated\b'
