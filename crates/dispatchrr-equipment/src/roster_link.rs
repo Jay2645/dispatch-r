@@ -1,6 +1,7 @@
-//! [JMRI](https://www.jmri.org/) can list a locomotive twice: as an engine in
-//! Operations and as an entry in the roster. This module links the two. The
-//! rule is in `docs/architecture/0005-inventory.md`, section 5.
+//! [JMRI](https://www.jmri.org/) lists locomotives in two places: Operations
+//! and the roster. This module links an engine in Operations to a roster entry
+//! if they are the same locomotive. The full rules are in
+//! `docs/architecture/0005-inventory.md`, section 5.
 
 use std::collections::HashMap;
 
@@ -36,8 +37,9 @@ type Key<'a> = (&'a str, &'a str);
 // key.
 type ByKey<'a> = HashMap<Key<'a>, Option<usize>>;
 
-/// Links each engine to its roster entry, where the rule finds exactly one. The
-/// links can come in any order.
+/// Links engines to roster entries with the same road name and road number. If
+/// there is no exact match, `2650-0042` is linked to `2650` instead. An entry
+/// with several matches is not linked. The links can come in any order.
 pub fn link_engines_to_roster(
     engines: &[LocomotiveEntry<'_>],
     roster: &[LocomotiveEntry<'_>],
@@ -54,7 +56,7 @@ pub fn link_engines_to_roster(
     links
 }
 
-// An empty road number has an empty base number too.
+// Leaves out entries with no road name, road number, or base number.
 fn entries_that_can_link<'a>(entries: &[LocomotiveEntry<'a>]) -> Vec<Indexed<'a>> {
     entries
         .iter()
@@ -64,23 +66,30 @@ fn entries_that_can_link<'a>(entries: &[LocomotiveEntry<'a>]) -> Vec<Indexed<'a>
         .collect()
 }
 
-// A plain entry has no code or copy number, so its base number is its full
-// number. Plain entries were already compared with each other by full number.
-// This step compares them with the entries that have a code or copy number.
+// Links `2650` to `2650-0042`. Either one can be the engine.
 fn link_by_base_number(engines: Vec<Indexed<'_>>, roster: Vec<Indexed<'_>>) -> Vec<RosterLink> {
-    let (plain_engines, other_engines) = split_by_plain(engines);
-    let (plain_roster, other_roster) = split_by_plain(roster);
+    let (engines_with_code_or_copy, engines_without_code_or_copy) =
+        split_by_code_or_copy_number(engines);
+    let (roster_with_code_or_copy, roster_without_code_or_copy) =
+        split_by_code_or_copy_number(roster);
 
-    let mut links = link_single_matches(&plain_engines, &other_roster);
-    links.extend(link_single_matches(&other_engines, &plain_roster));
+    let mut links = link_single_matches(&engines_without_code_or_copy, &roster_with_code_or_copy);
+    links.extend(link_single_matches(
+        &engines_with_code_or_copy,
+        &roster_without_code_or_copy,
+    ));
     links
 }
 
-fn split_by_plain(entries: Vec<Indexed<'_>>) -> (ByKey<'_>, ByKey<'_>) {
-    let (plain, others): (Vec<_>, Vec<_>) = entries
+fn split_by_code_or_copy_number(entries: Vec<Indexed<'_>>) -> (ByKey<'_>, ByKey<'_>) {
+    let (with, without): (Vec<_>, Vec<_>) = entries
         .into_iter()
-        .partition(|(_, entry)| entry.parts.code.is_none() && entry.parts.copy_number.is_none());
-    (by_key(&plain, base_number), by_key(&others, base_number))
+        .partition(|(_, entry)| has_code_or_copy_number(entry));
+    (by_key(&with, base_number), by_key(&without, base_number))
+}
+
+fn has_code_or_copy_number(entry: &LocomotiveEntry<'_>) -> bool {
+    entry.parts.code.is_some() || entry.parts.copy_number.is_some()
 }
 
 fn link_single_matches(engines: &ByKey<'_>, roster: &ByKey<'_>) -> Vec<RosterLink> {

@@ -1,5 +1,5 @@
-//! This crate holds the rules for equipment and places that Dispatch-R's server
-//! and its browser screens share. It splits road numbers into their parts and
+//! Dispatch-R's server and its browser screens both use this crate's rules for
+//! equipment and places. The crate splits road numbers into their parts and
 //! links the engines in Operations to their roster entries. It does no I/O.
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
