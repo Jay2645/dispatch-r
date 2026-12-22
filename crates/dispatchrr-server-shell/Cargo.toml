@@ -1,6 +1,6 @@
 [package]
 name = "dispatchrr-server-shell"
-description = "The server side of Dispatch-R: finds a layout's files on disk."
+description = "Finds the files of a JMRI profile for the Dispatch-R server."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

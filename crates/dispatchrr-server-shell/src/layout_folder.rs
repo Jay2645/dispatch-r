@@ -1,8 +1,9 @@
-//! Finds the Operations files and the roster of a layout kept in a
-//! [JMRI](https://www.jmri.org/) profile folder.
+//! [JMRI](https://www.jmri.org/) keeps the settings of each layout in a profile
+//! folder. This module reads those settings to find the layout's Operations
+//! files and its roster.
 //!
-//! The rules are in the section "The folder" in
-//! `docs/reference/jmri-inventory-files.md`.
+//! See "The folder" in `docs/reference/jmri-inventory-files.md` for how JMRI
+//! chooses where to keep these files.
 
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -15,8 +16,9 @@ use model_railroad_records::{JmriFolders, PathSettingError, ProfileError, Profil
 pub struct LayoutFolder {
     /// The layout's profile folder.
     pub profile: PathBuf,
-    /// The ID of the computer whose settings to use: the name of a folder
-    /// inside `profile/`.
+    /// JMRI gives each computer an ID and can keep settings for it in
+    /// `profile/<ID>/`. Give an ID here to use that computer's settings along
+    /// with the shared ones.
     pub computer: Option<String>,
     /// JMRI's settings folder.
     pub settings: Option<PathBuf>,
@@ -26,7 +28,7 @@ pub struct LayoutFolder {
     pub program: Option<PathBuf>,
 }
 
-/// The paths of a layout's files. The files may be missing.
+/// The paths of a layout's files. Any of the files may be missing.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LayoutFiles {
     /// `OperationsLocationRoster.xml`, which lists the locations and tracks.
@@ -35,21 +37,23 @@ pub struct LayoutFiles {
     pub cars: PathBuf,
     /// `OperationsEngineRoster.xml`, which lists the locomotives.
     pub locomotives: PathBuf,
-    /// The path of `roster.xml`, which lists the roster entries, or an error if
-    /// the roster folder could not be worked out.
+    /// `roster.xml`, which lists the roster entries. If the setting for the
+    /// roster's folder cannot be used, you get an error here instead of a path.
     pub roster: Result<PathBuf, PathSettingError>,
 }
 
-/// An error that stops the search for a layout's files.
+/// The reason a layout's files could not be found.
 #[derive(Debug)]
 pub enum LayoutFolderError {
-    /// This folder has no `profile/profile.properties`, and it is not an older
-    /// profile with a `profile.properties` at the top.
+    /// This folder has no `profile/profile.properties`, so it is not a JMRI
+    /// profile. An older profile is still accepted if it has a
+    /// `profile.properties` at the top and no `profile/` folder.
     NotAProfile(PathBuf),
-    /// This file or folder could not be read. A profile folder that does not
-    /// exist gives this error too.
+    /// This file or folder could not be read. You also get this error when the
+    /// profile folder does not exist.
     Unreadable(PathBuf, io::Error),
-    /// A `profile.properties` in this profile folder is not valid.
+    /// One of the `profile.properties` files in this profile folder has a
+    /// mistake in it. Look in the [`ProfileError`] to see which file it is.
     InvalidProperties(PathBuf, ProfileError),
     /// This profile's user-files setting could not be turned into a path.
     UserFiles(PathBuf, PathSettingError),
@@ -60,8 +64,8 @@ impl LayoutFolder {
     ///
     /// # Errors
     ///
-    /// Returns [`LayoutFolderError`] if the folder is not a profile, or if its
-    /// settings cannot be read or do not lead to a user-files folder.
+    /// Returns a [`LayoutFolderError`] if the folder is not a JMRI profile, or
+    /// if its settings cannot be used to find the user-files folder.
     pub fn find_files(&self) -> Result<LayoutFiles, LayoutFolderError> {
         let profile_folders = self.read_settings()?;
         let mut folders = JmriFolders {
@@ -105,8 +109,10 @@ impl LayoutFolder {
             .map_err(|error| LayoutFolderError::InvalidProperties(self.profile.clone(), error))
     }
 
-    // An older profile has a profile.properties at the top and no profile/
-    // folder. That file holds no folder settings, so the result is empty.
+    // Older versions of JMRI put profile.properties at the top of the layout's
+    // folder. Newer versions put it in a profile/ folder. A profile/ folder
+    // with no profile.properties in it is an error. In older versions,
+    // profile.properties has no settings for the user files or the roster.
     fn read_older_settings(&self, settings_folder: &Path) -> Result<Vec<u8>, LayoutFolderError> {
         fs::metadata(&self.profile)
             .map_err(|error| LayoutFolderError::Unreadable(self.profile.clone(), error))?;
@@ -136,8 +142,7 @@ impl fmt::Display for LayoutFolderError {
         match self {
             LayoutFolderError::NotAProfile(folder) => write!(
                 f,
-                "{} is not a JMRI profile: it has no profile/profile.properties. (An older \
-                 profile has a profile.properties at the top and no profile folder.)",
+                "{} is not a JMRI profile, because profile/profile.properties is missing",
                 folder.display()
             ),
             LayoutFolderError::Unreadable(path, error) => {
@@ -148,8 +153,8 @@ impl fmt::Display for LayoutFolderError {
             }
             LayoutFolderError::UserFiles(folder, error) => write!(
                 f,
-                "{}: the user-files folder (jmri-implementation.user-files in \
-                 profile.properties) could not be worked out: {error}",
+                "{}: the setting jmri-implementation.user-files in profile.properties \
+                 cannot be used: {error}",
                 folder.display()
             ),
         }
