@@ -91,7 +91,7 @@ Words used here:
    its own, so that losing one never touches the rest.
 10. **One server runs one layout.**
 
-Three standing rules sit behind all of them:
+Three standing rules sit behind these decisions:
 
 - **Work with JMRI.** Before deciding how to save something, look at how JMRI
   will read it, and save it the way that makes the most sense to JMRI.
@@ -243,7 +243,7 @@ locomotive. They must never be lost and are safe to send twice.
   train moves dozens of cars), each is checked on its own and counts as coming
   from the person or program that made the original request. A module carrying
   out a request is never a requester in its own right, so it can never do more
-  than whoever asked. All of them are saved and answered together with the
+  than whoever asked. These requests are saved and answered together with the
   original: all, or none. The one way that can fail is a save that stops partway
   and can be neither finished nor undone, described below; the person is then
   shown exactly which parts were saved.
@@ -348,7 +348,7 @@ other way it is the opposite.
   to confirm decoder writes. Which writes the hardware can confirm is for the
   hardware record. A queued or repeated request can therefore never reprogram
   whatever locomotive happens to be on the programming track later.
-- An emergency stop goes ahead of all of it, and ends the leases that
+- An emergency stop goes ahead of every other request, and ends the leases that
   programs hold (0004, section 11).
 
 ## 2. Events tell everyone what happened
@@ -442,24 +442,24 @@ other way it is the opposite.
   the first command that gives it a speed is sent. It comes off when it is next
   seen at zero, however it came to stop, or when Dispatch-R can see that a
   handheld throttle has taken it over, since it is then no longer Dispatch-R's
-  to stop. Speed changes in between do not touch the list. Switching track power
-  on through Dispatch-R counts as driving too, because a command station can
-  start trains again when it powers up: a mark that Dispatch-R switched power on
-  goes on the list before that command is sent. It comes off once Dispatch-R has
-  seen what that power-up set moving. Each train that started goes on the list
-  in its own right. The mark itself is cleared, so that power switched on for a
-  session in which Dispatch-R drives nothing leaves the list empty. The list
-  goes by what a locomotive was last told, not by who holds a lease on it. If
-  the program dies and comes back, as a container does within seconds, and the
-  list is not empty, it makes an emergency stop before doing anything else:
-  every train on the layout, not only the ones on the list (0004, section 11).
-  With an empty list it does nothing. Without the list, a crash would leave a
-  train running with nobody holding it and a fresh server that does not know.
-  This only helps if the program comes back. It does not replace a stop that
-  works without Dispatch-R (a button on the command station, a handheld
-  throttle, the power switch), which every layout should have within reach. The
-  stopping is done as each hardware connection comes up, before that connection
-  accepts any request. The safety record settles the detail.
+  to stop. While the locomotive runs, a change of speed does not touch the list.
+  Switching track power on through Dispatch-R counts as driving too, because a
+  command station can start trains again when it powers up: a mark that
+  Dispatch-R switched power on goes on the list before that command is sent. It
+  comes off once Dispatch-R has seen what that power-up set moving. Each train
+  that started goes on the list in its own right. The mark itself is cleared, so
+  that power switched on for a session in which Dispatch-R drives nothing leaves
+  the list empty. The list goes by what a locomotive was last told, not by who
+  holds a lease on it. If the program dies and comes back, as a container does
+  within seconds, and the list is not empty, it makes an emergency stop before
+  doing anything else: every train on the layout, not only the ones on the list
+  (0004, section 11). With an empty list it does nothing. Without the list, a
+  crash would leave a train running with nobody holding it and a fresh server
+  that does not know. This only helps if the program comes back. It does not
+  replace a stop that works without Dispatch-R (a button on the command station,
+  a handheld throttle, the power switch), which every layout should have within
+  reach. The stopping is done as each hardware connection comes up, before that
+  connection accepts any request. The safety record settles the detail.
 - **A second scrap is written down: the route locks in force,** in the
   install's data folder, so that a restart never releases a route a train has
   been given. A lock is on disk before its route is given. How locks are
@@ -719,7 +719,7 @@ for the browser. **Trains, cars, and track are left to the modules.** (The
 server shell depends on the module that defines hardware abilities, for the sake
 of stopping, and on the people module, because a sign-in is linked to a person.
 Every build carries both, an inventory-only build included.) If something is
-needed by several modules but not by all of them, it does not go in the core; it
+needed by several modules but not by every one, it does not go in the core; it
 becomes a module that those modules list as a dependency.
 
 Crates that are specific to Dispatch-R carry the prefix `dispatchrr-`, so
@@ -742,14 +742,14 @@ Like the core, the shells leave trains, cars, and track to the modules.
   train on that command station to zero, whoever is driving it, leaving track
   power as it was wherever the command station offers a way to; and a way to
   stop one thing it has been handed. Dispatch-R uses the first for the emergency
-  stop button and whenever it has to stop trains on its own account, except when
-  one person's controller drops off (0004, section 11). Using the first also
-  makes the connection drop every movement command it had queued. The second
-  stops one person's train when their controller drops off. Where a command
-  station's only stop-everything message also changes track power, what its
-  connection does instead is for the hardware record. What the shell holds for
-  each train is a handle it never looks inside. The shell knows one thing about
-  a layout and no more: that what is on it can be stopped;
+  stop button and whenever it has to stop trains on its own account, unless one
+  person's controller drops off (0004, section 11). Using the first also makes
+  the connection drop every movement command it had queued. The second stops one
+  person's train when their controller drops off. Where a command station's only
+  stop-everything message also changes track power, what its connection does
+  instead is for the hardware record. What the shell holds for each train is a
+  handle it never looks inside. The shell knows one thing about a layout and no
+  more: that what is on it can be stopped;
 - **the web shell:** navigation by job, the office, the look switch, language,
   and the emergency stop control, which every screen that can move a train
   places, and, as a compact key beside the power switch while track power is

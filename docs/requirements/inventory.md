@@ -278,7 +278,7 @@ this file" there covers this file too.
   out (in the go bag, on the layout, in the shop), its empty box stays in
   storage, and the app knows where. Full boxes and empty ones can be kept in
   different places, and the put-back list shows where each model's empty box
-  is. A model keeps its label code in its record, whether or not it has a box.
+  is. A model keeps its label code in its record even when it has no box.
   Dispatch-R never asks anyone to label or modify a model. Whether a model
   carries a label of its own is the choice of whoever owns it, and tag reading
   (INV-34) reads only tags whoever owns the model has chosen to fit. A model
@@ -438,7 +438,7 @@ this file" there covers this file too.
   repair history and the date each care task was last done (INV-52, INV-54),
   so card and record stay together.
 - **INV-57.** Someone allowed to see everything a layout keeps can take a copy
-  of all of it, wherever its profile keeps it, in one step, to keep somewhere
+  of everything, wherever its profile keeps it, in one step, to keep somewhere
   else. Photos and documents kept in other places stay there and are not part
   of it.
 - **INV-58.** A locomotive's record offers, with one tap each, to drive it on

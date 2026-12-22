@@ -5,7 +5,7 @@ that runs each on your own machine. Most of the rules they enforce are in
 [CONTRIBUTING.md](../../CONTRIBUTING.md) and [CODE_QUALITY.md](../../CODE_QUALITY.md);
 the rest are stated below.
 
-Before you call a change finished, all of these must pass. The automatic
+Before you call a change finished, all these commands must pass. The automatic
 checks that run on every change do the same, and also search the code for
 `unsafe` as a second guard. They treat every compiler warning as an error in
 the tests as well as the build, so clear any warning these commands print.

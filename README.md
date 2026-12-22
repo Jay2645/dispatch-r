@@ -74,11 +74,11 @@ project opted to use LLMs to assist with in its development:
    show still drive a train on the layout, if they were set up to do so. Remote
    driving necessitates some level of internet access, which also provides a
    target for attackers and other malicious actors. Sadly, it is the way of the
-   world now that in order to defend against attacker LLMs, you must yourself
-   use LLMs to ensure that your project is secure. Security and safety is one
-   of the chief concerns of the project, and it goes into everything that
-   gets written - but beyond that, there are constant new vulnerabilities and
-   the only way to keep up is to have an LLM vet a project's security.
+   world now that to defend against attacker LLMs, you must yourself use LLMs to
+   ensure that your project is secure. Security and safety is one of the chief
+   concerns of the project, and it goes into everything that gets written - but
+   beyond that, there are constant new vulnerabilities and the only way to keep
+   up is to have an LLM vet a project's security.
 2. Another goal of the project is inclusiveness, which means being fully
    A11Y-compliant, specifically meeting the
    [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) 2.2 AA standard. A

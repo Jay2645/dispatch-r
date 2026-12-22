@@ -82,7 +82,7 @@ documentation, and even our source code. The checklist is in
   command that moves a train or writes to a decoder is never retried unless
   repeating it is known to be harmless.
 - **Shared state changes in one step,** never read, change, and write back
-  where another request could step in between.
+  where another request could step in.
 - **One setting per behavior.** Before adding a setting, option, or
   environment variable, look for one that already controls something
   similar, and extend it. A new one is named in the change description with

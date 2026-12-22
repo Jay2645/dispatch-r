@@ -159,7 +159,7 @@ crates/dispatchrr-web-shell/
   the size of the page a phone loads; whether the page loads only the
   person's language is settled with the experiment that measures the page on
   a phone.
-- A test in each crate loads every one of its files and fails on a file that
+- A test in each crate loads all its files and fails on a file that
   does not parse, and on a message in another language that uses a gap the
   English message does not have. (Leaving a gap out is allowed: some
   languages need to.)

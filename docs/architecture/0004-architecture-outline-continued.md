@@ -306,9 +306,9 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   has ended, is not noticed: the train keeps its last speed, as it would under
   any throttle left alone. A time limit can be set on an adapter's link by those
   who want that caught; it is off unless someone sets it. A program that drives
-  trains through the public interface with a token of its own, with no such
-  adapter in between, has to keep its lease alive itself, by holding the event
-  stream open or by renewing on a timer. The safety record settles the detail.
+  trains through the public interface with a token of its own, without such an
+  adapter, has to keep its lease alive itself, by holding the event stream open
+  or by renewing on a timer. The safety record settles the detail.
 - **When Dispatch-R itself has to stop a train, it stops every train,** unless
   the train is one person's whose controller dropped off (above), or a train a
   person is driving that track power went off under, which sets it to zero

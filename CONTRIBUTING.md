@@ -272,8 +272,8 @@ we write in JMRI's formats.
 ## Steps for every change
 
 1. **Try every screen you change on a phone-sized screen, a desktop one,
-   and the tablet and narrow-window sizes in between** (at least 320, 360, 390,
-   412, 600, 768, 1024, 1280, and 1920 pixels wide). Try each one in both
+   and the tablet and narrow-window sizes between them** (at least 320, 360,
+   390, 412, 600, 768, 1024, 1280, and 1920 pixels wide). Try each one in both
    looks and in both light and dark (a browser's device toolbar is enough),
    with every menu, list, picker, and dialog on it opened and every hover and
    selected state tried, in each of the three major browser engines:

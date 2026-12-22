@@ -1,0 +1,7 @@
+# "Every one of these commands must pass" is "All these commands must pass".
+extends: existence
+message: "'%s': write 'all' or 'every' and name the things, as in 'all these commands'."
+level: error
+ignorecase: true
+tokens:
+  - 'every one of (?:the|these|those|them|its|their|our|your)'

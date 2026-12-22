@@ -537,6 +537,27 @@
   input: |
     A phone opens the web page. There is no phone app.
   contains: write-good.ThereIs
+- name: several words where one would do
+  format: md
+  input: |
+    Hold the key down in order to stop the train.
+  contains: Microsoft.Wordiness
+- name: every one of these things
+  format: md
+  input: |
+    Every one of these commands must pass.
+  contains: DispatchR.EveryOneOf
+- name: every one of them
+  format: md
+  input: |
+    The screen fits at every one of
+    them.
+  contains: DispatchR.EveryOneOf
+- name: all these things
+  format: md
+  input: |
+    All these commands must pass, and every one stops at the first mistake.
+  want: ""
 - name: a sentence that opens with "this" and its noun
   format: md
   input: |

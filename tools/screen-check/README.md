@@ -65,7 +65,7 @@ python tools/screen-check/check.py --list-checks
 
 `--jobs N` splits the work (one item per size, theme, and look, then one per
 look for the once-per-page steps) across N browsers working at once; the
-default is half the CPUs. Problems from all of them are merged into one report
+default is half the CPUs. Problems from every browser are merged into one report
 and one summary. Before calling a page clean, run the full sweep as well as `--quick`.
 
 Each worker starts [Playwright](https://playwright.dev/)'s own [Chromium](https://www.chromium.org/), the same browser the automatic checks install.

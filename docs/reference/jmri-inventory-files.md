@@ -58,10 +58,10 @@ that wrote them. Roster files carry a stylesheet line, and their root points to
 JMRI's schema with `xsi:noNamespaceSchemaLocation`; those written by older JMRI
 versions may also carry a document type line. The stylesheet, document type
 paths point into JMRI's own install, and the schema is a jmri.org address; none
-of them is ever fetched. All of this is kept as it is when a file is written
-back. JMRI keeps the previous version of `roster.xml` and of each roster file
-beside it with `.bak` added, as for the Operations files, and a writer keeps the
-same convention.
+of them is ever fetched. A writer keeps all these as they are when it writes a
+file back. JMRI keeps the previous version of `roster.xml` and of each roster
+file beside it with `.bak` added, as for the Operations files, and a writer
+keeps the same convention.
 
 ## Locations and tracks: `operations/OperationsLocationRoster.xml`
 
@@ -172,8 +172,8 @@ for cars, a location with no track included), `outOfService`, and
 `type`, `length`, `hp`, `weightTons`, and `bUnit` belong to the model, not
 to the locomotive: JMRI keeps one value of each per model name, applies the
 last one it reads for a model to every engine of that model, and writes that
-value onto all of them on its next save. An empty value counts as one read
-and replaces the model's value; an attribute that is left out does not. An
+value onto each of those engines on its next save. An empty value counts as one
+read and replaces the model's value; an attribute that is left out does not. An
 engine left out as a repeat of an earlier one still gives its values to the
 model. JMRI also fills in its own values
 for model names it knows when they are missing. An engine with an empty
