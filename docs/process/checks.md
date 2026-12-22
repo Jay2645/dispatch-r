@@ -234,7 +234,9 @@ on its own from the repository root:
   followed by `cargo crap --workspace --lcov lcov.info --fail-above --threshold 30`
   ([cargo-crap](https://github.com/minikin/cargo-crap)) fails on complicated,
   poorly tested functions, and `cargo deny check advisories` looks for newly
-  published security advisories.
+  published security advisories. `sh scripts/save-sample-railroad.sh <JMRI
+  folder>`, followed by the tests, shows whether the newest
+  [JMRI](https://www.jmri.org/) still saves files that Dispatch-R can read.
 - Advisory only: the automatic checks also run the [aislop](https://github.com/scanaislop/aislop)
   detector and put what it finds in the job summary. The detector never
   fails a run.
