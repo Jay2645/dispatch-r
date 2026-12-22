@@ -40,7 +40,7 @@ and the decisions they rest on, are in 0001.
   own-screen and plain-http entry points, and the open throttle protocols,
   refuse any connection whose source address is not a local one (or one of the
   ranges the user has named). A router or a container set up wrongly adds no
-  forwarding marks, so this is a second, independent line of defence. Where a
+  forwarding marks, so this is a second, independent line of defense. Where a
   network setup hides the real source address, this check cannot help, and the
   install guide has to say so. Some container setups do that. A proxy or a
   tunnel that runs on the Dispatch-R computer itself hides the real source

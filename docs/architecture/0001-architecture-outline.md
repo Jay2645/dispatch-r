@@ -692,7 +692,7 @@ modular means drawing the crate lines well.
         |
  the core                tiny: IDs, the shapes of requests, events, and
         ^                requesters, the framework for permission rules, the
-        |                contract a module fulfils, text lookup. No trains,
+        |                contract a module fulfills, text lookup. No trains,
         |                cars, or track in it.
         |
  modules                 each with a declared list of the modules it builds on
@@ -714,7 +714,7 @@ Arrows point at what a crate may depend on.
 
 The core holds only what every module needs: the ID scheme, the shapes of
 requests, events, and requesters, the framework that permission rules plug into,
-the contract a module fulfils, and text lookup. The core does no I/O and builds
+the contract a module fulfills, and text lookup. The core does no I/O and builds
 for the browser. **Trains, cars, and track are left to the modules.** (The
 server shell depends on the module that defines hardware abilities, for the sake
 of stopping, and on the people module, because a sign-in is linked to a person.
@@ -797,7 +797,7 @@ Rules for dependencies, fixed now:
 - **A server part builds against a small contract crate for the server side,**
   which says what the server shell offers a module: the storage service, the
   request it is carrying out, the means to do slow work. A screens part builds
-  against one for the web side. The shells fulfil those contracts. Neither
+  against one for the web side. The shells fulfill those contracts. Neither
   contract crate is the core, which stays free of I/O. The module-contract
   record names and designs them.
 - **The core stays tiny.** Adding to it needs a reason that holds for every
@@ -874,7 +874,7 @@ How a module's data is saved and what it may touch:
 - A **module** is built in. Ours all are: they ship in one download, work
   offline, and are tested together.
 - A **plugin** is a module that is loaded while Dispatch-R runs, so that
-  someone can add a piece without building their own Dispatch-R. It fulfils
+  someone can add a piece without building their own Dispatch-R. It fulfills
   the same contract: it declares requests, questions, and events, it acts only
   through requests, and it can be switched off.
 - The first kind of plugin runs in a sandbox, so it shares no memory with the
