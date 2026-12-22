@@ -1,9 +1,10 @@
 //! Reads the files of a [JMRI](https://www.jmri.org/) profile. Operations is
 //! the part of JMRI that plans trains, and its files list the locations,
-//! tracks, cars, and locomotives. The roster is JMRI's separate list of
-//! locomotives. The `profile.properties` files say which folders hold the
-//! Operations files and the roster. Open the files yourself and pass in their
-//! contents.
+//! tracks, cars, and locomotives. JMRI also keeps a roster, where each
+//! locomotive is listed with its address and the type of decoder in it. The
+//! profile's `profile.properties` files tell you where to find the Operations
+//! files and the roster. Open each file in your program, then call the function
+//! for that file with its contents.
 
 mod cars;
 mod locations;

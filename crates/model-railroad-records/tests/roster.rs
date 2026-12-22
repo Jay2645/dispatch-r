@@ -1,5 +1,5 @@
-//! Tests for the rules in "The roster" section of
-//! `docs/reference/jmri-inventory-files.md`, and for files that cannot be read.
+//! Tests for reading the roster that [JMRI](https://www.jmri.org/) saves. See
+//! `docs/reference/jmri-inventory-files.md` for how to read the file.
 
 use model_railroad_records::{RecordFileError, RosterAddress, RosterEntry, read_roster};
 
@@ -114,7 +114,7 @@ fn number_and_protocol_are_used_before_dcclocoaddress_and_dcc_address() {
 }
 
 #[test]
-fn the_protocol_says_whether_a_dcc_address_is_short_or_long() {
+fn the_protocol_makes_a_dcc_address_short_or_long() {
     let protocols = [
         ("dcc_short", RosterAddress::Short(3)),
         ("dcc_long", RosterAddress::Long(3)),
