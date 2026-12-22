@@ -39,8 +39,8 @@ env:
   # published with the release (lychee-x86_64-unknown-linux-gnu.tar.gz.sha256).
   LYCHEE_URL: https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz
   LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
-  # rustloc counts comment lines for the comment-density check. It is not
-  # carried by install-action, and its release publishes no checksum: this one
+  # rustloc counts comment lines for the comment-density check. install-action
+  # does not carry rustloc, and its releases publish no checksum. This checksum
   # was taken when the version was pinned.
   RUSTLOC_URL: https://github.com/arthur-debert/rustloc/releases/download/v0.29.0/rustloc-x86_64-unknown-linux-gnu.tar.gz
   RUSTLOC_SHA256: 51d98c4ada06719fe0715f2540b750b4dadda7e46f07caee11c2ff1e2d1c3074
@@ -51,9 +51,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # A pull request needs the history back to its base, for the note on
-      # changed test assertions; everything else needs only the latest commit.
-      # (0 means all of it, and the expression is written this way round
-      # because 0 counts as false in an expression.)
+      # changed test assertions. Everything else needs only the last commit. A
+      # depth of 0 fetches the whole history. The line below sets a depth of 0
+      # for a pull request and a depth of 1 for every other run. The 1 has to
+      # come before the 0 in that line. GitHub treats 0 as false, so a 0 in
+      # first place would be skipped and every run would get a depth of 1.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -70,10 +72,10 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: pip install -r tools/requirements-dev.txt
-      # The hooks in .pre-commit-config.yaml, the same ones that run before a
-      # commit: formatting, spelling, ruff over all the Python, shellcheck, large files,
-      # and the project's own checks and their tests. Run as a person would,
-      # with nothing skipped.
+      # The hooks in .pre-commit-config.yaml run here as they do before a
+      # commit. They check formatting, spelling, Python (ruff), shell scripts
+      # (shellcheck), and large files. The checks written for this project run
+      # too, with their tests. Nothing is skipped.
       - name: Pre-commit hooks on every file
         run: pre-commit run --all-files --show-diff-on-failure
       - run: cargo clippy --workspace --all-targets --locked
@@ -427,9 +429,8 @@ jobs:
       - run: cargo llvm-cov report --summary-only
       - run: cargo crap --workspace --lcov lcov.info --fail-above --threshold 30
 
-  # The screen checker's own tests, which run small pages in the browser. A
-  # failure here fails the run.
-  # Disabled for now; we have no screens submitted to check!
+  # The tests of the screen checker open small pages in the browser. They are
+  # switched off for now, because the project has no screens to check.
   #screen-check-tests:
   #  if: github.event_name != 'schedule'
   #  runs-on: ubuntu-latest

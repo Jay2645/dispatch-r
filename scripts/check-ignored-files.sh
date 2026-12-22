@@ -9,7 +9,8 @@
 
 set -u
 
-# Only this repository's .gitignore files count, not a person's own settings.
+# Only this repository's .gitignore files count. The files that a person has
+# told git to ignore everywhere are left out.
 files=$(git ls-files --cached --ignored --exclude-per-directory=.gitignore) || exit 2
 [ -n "$files" ] || exit 0
 

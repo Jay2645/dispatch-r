@@ -145,7 +145,7 @@ scripts/tool.sh:4: \`GHOST.md\` is not a Markdown file git tracks
 src/lib.rs:3: CONTRIBUTING.md has no heading \"Lost\""
 git checkout -q AGENTS.md CONTRIBUTING.md
 
-# A guide that is not tracked is a finding, not a crash.
+# A guide that git does not track is reported, and the script does not crash.
 git rm -q --cached CODE_QUALITY.md
 expect "a guide git does not track" "AGENTS.md: \`notes/draft.txt\` $untracked
 AGENTS.md: \`scripts/missing.sh\` $untracked

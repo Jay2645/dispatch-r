@@ -48,8 +48,8 @@ workspace = true
 END
 }
 
-# expect_refused FILE FROM TO NAMED: changes FROM to TO in the file. The check
-# must then exit 1 with a line that starts with the file and holds NAMED.
+# `expect_refused FILE FROM TO NAMED` puts TO in place of FROM in the file. The
+# check must then exit 1 with a line that starts with the file and holds NAMED.
 expect_refused() {
     write_manifests
     sed "s/$2/$3/" "$1" >changed

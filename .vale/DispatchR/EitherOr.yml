@@ -1,6 +1,6 @@
 # "A path setting in a profile: a plain path, or a prefix followed by a path."
 extends: existence
-message: "Two choices after a colon, split by ', or'; write 'either A or B'."
+message: "Write 'either A or B' for a choice that follows a colon."
 level: error
 nonword: true
 tokens:

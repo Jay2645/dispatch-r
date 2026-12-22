@@ -1,9 +1,9 @@
 #!/bin/sh
-# Tests scripts/check-architecture.py with a stand-in "cargo" that prints the
-# workspace's metadata: a Dispatch-R crate depending on a stand-alone one
-# passes, a stand-alone crate depending on a Dispatch-R one fails, and when
-# cargo fails or is missing it stops with cargo's own error and status 2, not
-# a traceback. Run it from the repository root:
+# Tests scripts/check-architecture.py. A stand-in "cargo" prints the metadata of
+# the workspace. The script must accept a Dispatch-R crate that depends on a
+# stand-alone one, and refuse a stand-alone crate that depends on a Dispatch-R
+# one. If cargo fails or cannot be found, the script prints the error and stops
+# with status 2. Run it from the repository root:
 #
 #     sh scripts/tests/test-check-architecture.sh
 

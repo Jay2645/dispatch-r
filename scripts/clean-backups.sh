@@ -9,7 +9,7 @@
 # folder keeps that folder alive, so one folder used for everything never ages
 # out. A file lying loose in the backups folder is reported, never removed.
 #
-# A backup folder is removed only when all of these hold:
+# A backup folder is removed only under these conditions:
 #
 #   - nothing in it has changed for 14 days;
 #   - no tracked file has an uncommitted change (`git diff HEAD` is empty),
@@ -19,10 +19,11 @@
 #     failed counts for nothing. A commit made after the backup does not
 #     hold it back.
 #
-# Copies of files git has never tracked are not protected past 14 days; the
-# machine's own backups are what cover those. Times are change times, not
-# modification times, because `cp -a` keeps a copied file's old modification
-# time; a backup was made when the newest thing in it was. Needs GNU find.
+# A copy of a file that git has never tracked is removed after 14 days too. Only
+# a backup of the whole computer keeps it longer. The age of a backup folder is
+# the age of the newest thing in it, by change time. `cp -a` keeps the old
+# modification time of a file, so that time would make a new copy look old. The
+# script needs GNU find.
 #
 #     sh scripts/clean-backups.sh            # lists what it would remove
 #     sh scripts/clean-backups.sh --delete   # removes it
@@ -53,8 +54,9 @@ case ${1:-} in
     ;;
 esac
 
-# Stops with a reason: on the error output with the given status, or, as a
-# hook, as its one line of output with status 0.
+# Prints the reason in $2 and stops. In a hook, the reason is the one line of
+# output, and the status is 0. Otherwise the reason goes to the error output,
+# and the status is $1.
 stop() {
     if [ "$hook" = yes ]; then
         echo "clean-backups: $2"
@@ -87,7 +89,7 @@ if ! unpushed=$(git -C "$root" log --branches HEAD --not --remotes --format=%ct)
     stop 2 "could not list the commits not on a remote; nothing was removed"
 fi
 
-# True if a commit not on any remote was made before the given time.
+# True if a commit that is on no remote was made before the time in $1.
 unpushed_before() {
     for time in $unpushed; do
         [ "$time" -lt "$1" ] && return 0

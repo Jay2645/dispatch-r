@@ -76,11 +76,11 @@ on its own from the repository root:
   without linking to it the first time (`.vale/DispatchR/UnlinkedProject.yml`,
   which has the list of names).
 - Agent-only instructions: Vale refuses the usual wording of instructions for LLM
-  agents in documents for people (`.vale/DispatchR/AgentOnly.yml`). `.vale.ini`
-  lists the documents that may have them.
+  agents in code and in documents for people (`.vale/DispatchR/AgentOnly.yml`).
+  `.vale.ini` lists the documents that may have them.
 - Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) accepts `#[expect(lint, reason = "...")]`
-  but not `#[allow]`. Warnings about unused or unreachable code stay on:
-  [ast-grep](https://ast-grep.github.io/) refuses even an `#[expect]` for them. In Python, `sh scripts/check-suppressions.sh` fails without
+  but not `#[allow]`. For a warning about unused or unreachable code,
+  [ast-grep](https://ast-grep.github.io/) refuses even `#[expect]`. In Python, `sh scripts/check-suppressions.sh` fails without
   a reason of three or more words beside every `# noqa`, either after its codes
   or on the line just above. `sh scripts/check-comments.sh` also rejects emoji and
   decorative symbols in comments.
@@ -125,8 +125,8 @@ on its own from the repository root:
 - Wording: Vale refuses the sentence shapes in
   `.vale/DispatchR` and the published rules that `.vale.ini` turns on. It reads
   Rust comments and strings, Markdown, and the comments of Python, shell, YAML,
-  and TOML files. `.vale.ini` has the list of shapes refused in each kind of
-  file. The commit hooks install it. `pre-commit run vale-sync` fetches the
+  and TOML files. Every rule reads every kind of file, unless `.vale.ini` switches
+  the rule off. The commit hooks install it. `pre-commit run vale-sync` fetches the
   grammars and published rules it needs, then `pre-commit run vale --all-files`
   runs it and the rules' own tests. `pre-commit run comments-only --hook-stage
   manual` refuses nothing: it prints the comments and messages of the staged code

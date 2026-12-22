@@ -1,13 +1,12 @@
 #!/bin/sh
 # Checks that committed text makes sense to someone who has only this
-# repository. It looks for the common ways a private reference slips in:
+# repository. It looks for the common kinds of private reference:
 #
 #   - a numbered or lettered phase ("phase 2", "Phase 1d", "Phase R"), or a
 #     numbered work package;
 #   - a mention of a private plan or of working folders that are never
 #     committed;
-#   - a TODO that names a stage of some plan instead of saying what the goal
-#     is;
+#   - a to-do that names a stage of some plan instead of the goal;
 #   - a link to a chat with an LLM.
 #
 # Say what the goal is in plain words instead. See CONTRIBUTING.md, "Write for

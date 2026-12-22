@@ -23,7 +23,7 @@ git init -q .
 cp "$config" .
 git add .pre-commit-config.yaml
 
-# expect STATUS HOOK FILE TEXT: runs one hook on one file that holds the text.
+# `expect STATUS HOOK FILE TEXT` runs one hook on one file that holds the text.
 expect() {
     mkdir -p "$(dirname "$3")"
     printf '%s\n' "$4" >"$3"

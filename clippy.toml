@@ -19,10 +19,12 @@ cognitive-complexity-threshold = 15
 # no surrounding block, one level more), and flags anything deeper.
 excessive-nesting-threshold = 4
 
-# Names that say nothing, besides clippy's own list (`foo`, `baz`, and `quux`).
+# Names that say nothing. The `..` stands for the names clippy refuses by
+# default, which are `foo`, `baz`, and `quux`.
 disallowed-names = ["..", "data2", "temp", "tmp"]
-# `e` for an error and `f` for a formatter are usual in Rust, besides clippy's own
-# list of loop counters and coordinates.
+# `e` for an error and `f` for a formatter are usual in Rust. The `..` stands
+# for the names clippy allows by default, which are the usual loop counters and
+# coordinates.
 allowed-idents-below-min-chars = ["..", "e", "f"]
 
 # A sleep hides a race instead of fixing it. Where the wait itself is the point,

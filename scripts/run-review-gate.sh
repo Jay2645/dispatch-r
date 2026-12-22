@@ -1,12 +1,12 @@
 #!/bin/sh
-# Runs the review gate (scripts/review-gate.py) for git's hooks and Claude
-# Code's hooks, taking the gate from the last commit rather than the working
-# copy. Arguments go to the gate unchanged; see its opening comment.
+# Runs scripts/review-gate.py for git's hooks and Claude Code's hooks. The copy
+# that runs comes from the last commit, never from the working copy. Arguments
+# go to the gate unchanged, and its opening comment lists them.
 #
 # The gate decides what may be committed, so the copy that runs is one that was
 # itself reviewed. A half-edited working copy would otherwise refuse every
 # commit (and, through the guard, every command), and an unreviewed edit could
-# weaken the very gate meant to catch it.
+# weaken the gate that is meant to catch it.
 #
 # An unreviewed edit to this file could weaken the gate too, so no hook runs it
 # from the working copy. Every hook runs it with this command, REPOSITORY being
@@ -31,12 +31,12 @@
 # do check-commit and check-push for Claude Code. The guard refuses only
 # commits and pushes, as below.
 #
-# The guard (a Claude Code PreToolUse hook) must not lock a session out when
-# it breaks, nor let an unreviewed commit through. So if the gate cannot run
-# or crashes during `guard`, any tool call whose input has the word "commit"
-# or "push" is refused with the same decision the gate prints, and everything
-# else goes through. The match is broad on purpose: while the guard is
-# broken, refusing too much is the safe side.
+# The guard (a Claude Code PreToolUse hook) must not lock a session out when it
+# breaks, nor let an unreviewed commit through. If the gate cannot run or
+# crashes during `guard`, any tool call whose input has the word "commit" or
+# "push" is refused with the same decision the gate prints, and everything else
+# goes through. The match is broad on purpose: while the guard is broken,
+# refusing too much is the safe side.
 #
 # This script only reads; the gate's `record --dry-run` shows what it would
 # write.
