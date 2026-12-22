@@ -558,6 +558,30 @@
   input: |
     All these commands must pass, and every one stops at the first mistake.
   want: ""
+- name: a heading with a capital on every word
+  format: md
+  input: |
+    ## Real Layouts and Real Data
+  contains: DispatchR.HeadingCapitals
+- name: a heading with one capital too many
+  format: md
+  input: |
+    ## Try the whole program before Every change
+  contains: DispatchR.HeadingCapitals
+- name: a heading that opens with a small letter
+  format: md
+  input: |
+    ## real layouts and real data
+  contains: DispatchR.HeadingCapitals
+- name: headings with capitals on names
+  format: md
+  input: |
+    ## Safe Rust
+
+    ## Two looks: Realistic and Friendly
+
+    ## Real layouts and real data
+  want: ""
 - name: a sentence that opens with "this" and its noun
   format: md
   input: |

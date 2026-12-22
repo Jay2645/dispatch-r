@@ -47,7 +47,7 @@ cargo build --workspace
 cargo test --workspace
 ```
 
-## AI/LLM Policy
+## AI/LLM policy
 
 The project allows LLMs to be used, in a responsible way.
 See [AI_POLICY.md](AI_POLICY.md) for what that means, and for how LLM agents

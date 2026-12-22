@@ -1,4 +1,4 @@
-# AI/LLM Policy
+# AI/LLM policy
 
 This project allows the use of LLMs for submissions, if it is done in a
 responsible way. This file hopes to define what "responsible" means.

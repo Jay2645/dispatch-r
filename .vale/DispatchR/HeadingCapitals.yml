@@ -1,0 +1,29 @@
+# "AI/LLM Policy" is "AI/LLM policy". Similar tools: Google.Headings takes names
+# only from a Vale vocabulary, which would also exempt those names from every
+# other rule, and passes a heading with one wrong capital in five words. A new
+# name goes in the list below; words all in capitals, such as DCC, need no entry.
+extends: capitalization
+message: "'%s': a heading has a capital on its first word and on names only. List a new name in .vale/DispatchR/HeadingCapitals.yml."
+level: error
+scope: heading
+match: $sentence
+threshold: 1
+exceptions:
+  - A11Y Project
+  - AT Protocol
+  - Claude Code
+  - Dispatch-R
+  - Firefox
+  - Fluent
+  - Friendly
+  - Home Assistant
+  - IBM Equal Access
+  - LocoNet
+  - Operations
+  - Realistic
+  - Rust
+  - Safari
+  - Siteimprove Alfa
+  - axe-core
+  - model-railroad-records
+  - web-vitals
