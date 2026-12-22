@@ -10,9 +10,8 @@ frequently, it can be easy to refer to e.g. Claude using a pronoun like "he".
 This anthropomorphism can be dangerous, as it obscures the true nature of
 AI systems and presents them as more than they are: a tool. 
 
-That's not to say that LLMs are necessarily a negative tool - they're fine -
-but they should be referred to as a tool, e.g. "I used Claude to do XYZ",
-not "Claude and I...".
+LLMs are not necessarily a negative tool - they're fine - but they should be
+referred to as a tool, e.g. "I used Claude to do XYZ", not "Claude and I...".
 
 Thus, the project kindly asks that contributions please avoid
 anthropomorphizing their LLM of choice when possible. When in doubt, replace
@@ -40,13 +39,12 @@ language.
 
 ## Humans working with LLMs
 
-It is important that humans know about every change that goes in, to a level
-of detail such that they can be quizzed about it and answer the quiz questions
-accurately.
+Humans must know about every change that goes in, to a level of detail such that
+they can be quizzed about it and answer the quiz questions accurately.
 
-It is not enough that you simply give an LLM a prompt and then hand back the
-result. You must understand _why_ the LLM gave that result, and _why_ the
-result is correct, instead of some other result.
+Giving an LLM a prompt and then handing back the result is not enough. You must
+understand _why_ the LLM gave that result, and _why_ the result is correct,
+instead of some other result.
 
 Simply "it gives the correct behavior and passes tests" is not good enough.
 It may _seem_ to be good enough, but there are endless permutations of
@@ -68,7 +66,7 @@ Yes, it takes more credits; the alternative is writing it yourself, I'm afraid.
 
 The README says that anything committed cannot be fully "vibe-coded". Here,
 "fully vibe-coded" means that no person had any input at all on what was
-committed. That is not allowed.
+committed. Fully vibe-coded work is not allowed.
 
 A person is in the loop when they read over the work or its reviews and
 react to them, correct it, or steer it. They do not have to give a final

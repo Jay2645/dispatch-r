@@ -96,11 +96,12 @@ on its own from the repository root:
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Wording: [Vale](https://vale.sh/) refuses the sentence shapes in
-  `.vale/DispatchR`. It reads Rust comments and strings, Markdown, and the
-  comments of Python, shell, YAML, and TOML files. `.vale.ini` has the list of
-  shapes refused in each kind of file. The commit hooks install it;
-  `pre-commit run vale-sync` fetches the grammars it needs, then
-  `pre-commit run vale --all-files` runs it and the rules' own tests.
+  `.vale/DispatchR` and the published rules that `.vale.ini` turns on. It reads
+  Rust comments and strings, Markdown, and the comments of Python, shell, YAML,
+  and TOML files. `.vale.ini` has the list of shapes refused in each kind of
+  file. The commit hooks install it; `pre-commit run vale-sync` fetches the
+  grammars and published rules it needs, then `pre-commit run vale --all-files`
+  runs it and the rules' own tests.
 - Accessible documents: [markdownlint](https://github.com/DavidAnson/markdownlint)
   refuses a skipped heading level, a second top heading, bold text used as a
   heading, an image with no alt text, and link text such as "click here".

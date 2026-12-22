@@ -114,7 +114,7 @@ What follows from the difference:
   [Tangled](https://tangled.org/) mirror's, push it there:
   fetch it from GitHub first, then push it unchanged, as a fast-forward
   only. If the push is refused because the two have gone apart, stop and
-  tell the person. This is the one main branch you push to.
+  tell the person. The mirror's main branch is the only main branch you push to.
 - **When the project's owner changes the project's direction,** update
   `docs/REQUIREMENTS.md` and `docs/VISION.md` before the session ends, and
   show them the old and new text of each changed requirement line.
