@@ -17,7 +17,9 @@ mod roster;
 pub use cars::{Car, read_cars};
 pub use locations::{Location, Track, TrackType, read_locations};
 pub use locomotives::{Locomotive, read_locomotives};
-pub use profile::{PathSetting, Prefix, ProfileError, ProfileFolders};
+pub use profile::{
+    JmriFolders, PathSetting, PathSettingError, Prefix, ProfileError, ProfileFolders,
+};
 pub use record_file::RecordFileError;
 pub use rolling_stock::{RollingStock, RollingStockList};
 pub use roster::{RosterAddress, RosterEntry, read_roster};
