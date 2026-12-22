@@ -1,9 +1,9 @@
-//! The cars in [JMRI](https://www.jmri.org/)'s
+//! Reads the cars from [JMRI](https://www.jmri.org/)'s
 //! `operations/OperationsCarRoster.xml`.
 
 use roxmltree::Node;
 
-use crate::record_file::{OPERATIONS_ROOT, RecordFile, RecordFileError, children, text_or_empty};
+use crate::record_file::{OPERATIONS_ROOT, RecordFile, RecordFileError, text_or_empty};
 use crate::rolling_stock::{RollingStock, RollingStockList};
 
 const CAR_FILE: RecordFile = RecordFile {
@@ -37,15 +37,15 @@ pub struct Car {
 /// element.
 pub fn read_cars(contents: &[u8]) -> Result<RollingStockList<Car>, RecordFileError> {
     let document = CAR_FILE.parse(contents)?;
-    let cars = children(CAR_FILE.find_list(&document)?, "car").map(car);
-    Ok(RollingStockList::new(cars, |car| &car.common))
+    let cars = CAR_FILE.find_list(&document)?;
+    Ok(RollingStockList::read(cars, "car", car))
 }
 
-fn car(element: Node<'_, '_>) -> Car {
+fn car(element: Node<'_, '_>, current: Node<'_, '_>) -> Car {
     Car {
-        common: RollingStock::from_element(element),
+        common: RollingStock::from_elements(element, current),
         weight: text_or_empty(element, "weight"),
-        load: text_or_empty(element, "load"),
+        load: text_or_empty(current, "load"),
         kernel: text_or_empty(element, "kernel"),
     }
 }

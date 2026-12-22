@@ -1,6 +1,5 @@
-//! Tests for the rules in the "Cars" section of
-//! `docs/reference/jmri-inventory-files.md`, and for values that cannot be
-//! read.
+//! Tests for reading the cars that [JMRI](https://www.jmri.org/) saves. See
+//! `docs/reference/jmri-inventory-files.md` for the format of the car file.
 
 use model_railroad_records::{Car, RecordFileError, RollingStock, RollingStockList, read_cars};
 
@@ -126,6 +125,88 @@ fn loc_unknown_marks_a_car_whose_location_is_not_known() {
     let nowhere = &list.entries[1].common;
     assert!(!nowhere.location_unknown);
     assert_eq!(nowhere.location_id, None);
+}
+
+#[test]
+fn a_car_has_the_place_and_load_of_its_lowest_clone() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="2" locationId="9" secLocationId="9s1" load="L" />
+           <car roadName="XYZ" roadNumber="2-(Clone)10" clone="true"
+                locationId="8" secLocationId="8s1" load="Coal" />
+           <car roadName="XYZ" roadNumber="2-(Clone)9" clone="true"
+                locationId="7" secLocationId="7s1" load="E" />
+           <car roadName="XYZ" roadNumber="2-(Clone)11" clone="true"
+                locationId="6" secLocationId="6s1" load="Sand" />"#,
+    )
+    .unwrap();
+    assert_eq!(keys(&list.entries), ["XYZ2"]);
+    assert_eq!(list.duplicates, []);
+    let car = &list.entries[0];
+    assert_eq!(car.common.location_id.as_deref(), Some("7"));
+    assert_eq!(car.common.track_id.as_deref(), Some("7s1"));
+    assert_eq!(car.load, "E");
+}
+
+#[test]
+fn a_clone_may_come_before_its_original() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="2-(Clone)0001" clone="true" locationId="7" />
+           <car roadName="XYZ" roadNumber="2" locationId="9" />"#,
+    )
+    .unwrap();
+    assert_eq!(keys(&list.entries), ["XYZ2"]);
+    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("7"));
+}
+
+#[test]
+fn a_car_whose_clone_is_between_stops_is_on_no_track() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="2" locationId="9" secLocationId="9s1" />
+           <car roadName="XYZ" roadNumber="2-(Clone)0001" clone="true" locationId="7" />"#,
+    )
+    .unwrap();
+    let common = &list.entries[0].common;
+    assert_eq!(common.location_id.as_deref(), Some("7"));
+    assert_eq!(common.track_id, None);
+}
+
+#[test]
+fn a_location_is_unknown_if_the_car_or_its_clone_is_marked() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="2" locationId="9" locUnknown="true" />
+           <car roadName="XYZ" roadNumber="2-(Clone)0001" clone="true" locationId="7" />
+           <car roadName="XYZ" roadNumber="3" locationId="9" />
+           <car roadName="XYZ" roadNumber="3-(Clone)0002" clone="true" locationId="7"
+                locUnknown="true" />"#,
+    )
+    .unwrap();
+    assert_eq!(keys(&list.entries), ["XYZ2", "XYZ3"]);
+    assert!(list.entries[0].common.location_unknown);
+    assert!(list.entries[1].common.location_unknown);
+}
+
+#[test]
+fn a_clone_whose_original_is_not_in_the_file_is_left_out() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="2" locationId="9" />
+           <car roadName="XYZ" roadNumber="3-(Clone)0001" clone="true" locationId="7" />
+           <car roadName="ABC" roadNumber="2-(Clone)0002" clone="true" locationId="7" />"#,
+    )
+    .unwrap();
+    assert_eq!(keys(&list.entries), ["XYZ2"]);
+    assert_eq!(list.duplicates, []);
+    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("9"));
+}
+
+#[test]
+fn a_car_numbered_like_a_clone_is_a_car_unless_marked_as_a_clone() {
+    let list = read(
+        r#"<car roadName="XYZ" roadNumber="7" locationId="9" />
+           <car roadName="XYZ" roadNumber="7-(Clone)0001" locationId="7" />"#,
+    )
+    .unwrap();
+    assert_eq!(keys(&list.entries), ["XYZ7", "XYZ7-(Clone)0001"]);
+    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("9"));
 }
 
 #[test]

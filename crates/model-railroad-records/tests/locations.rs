@@ -1,6 +1,7 @@
-//! Tests for the rules in the "Locations and tracks" section of
-//! `docs/reference/jmri-inventory-files.md`, and for values that cannot be
-//! read.
+//! Tests for reading the locations and tracks that
+//! [JMRI](https://www.jmri.org/) saves. See
+//! `docs/reference/jmri-inventory-files.md` for the format of the location
+//! file.
 
 use model_railroad_records::{Location, RecordFileError, Track, TrackType, read_locations};
 

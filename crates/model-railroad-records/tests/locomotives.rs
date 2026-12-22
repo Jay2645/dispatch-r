@@ -1,5 +1,6 @@
-//! Tests for the rules in the "Locomotives in Operations" section of
-//! `docs/reference/jmri-inventory-files.md`, and for files that cannot be read.
+//! Tests for reading the locomotives that [JMRI](https://www.jmri.org/) saves.
+//! See `docs/reference/jmri-inventory-files.md` for the format of the
+//! locomotive file.
 
 use model_railroad_records::{
     Locomotive, RecordFileError, RollingStock, RollingStockList, read_locomotives,
@@ -140,6 +141,18 @@ fn a_locomotive_left_out_as_a_duplicate_still_gives_its_values_to_its_model() {
            <engine roadName="XYZ" roadNumber="1" model="GP7" hp="1750" />"#,
     )
     .unwrap();
+    assert_eq!(list.entries[0].horsepower.as_deref(), Some("1750"));
+}
+
+#[test]
+fn a_clone_still_gives_its_values_to_its_model() {
+    let list = read(
+        r#"<engine roadName="XYZ" roadNumber="1" model="GP7" hp="1500" />
+           <engine roadName="XYZ" roadNumber="1-(Clone)0001" clone="true" model="GP7"
+                hp="1750" />"#,
+    )
+    .unwrap();
+    assert_eq!(list.entries.len(), 1);
     assert_eq!(list.entries[0].horsepower.as_deref(), Some("1750"));
 }
 

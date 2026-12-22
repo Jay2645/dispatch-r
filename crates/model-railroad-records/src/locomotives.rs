@@ -1,4 +1,4 @@
-//! The locomotives in [JMRI](https://www.jmri.org/)'s
+//! Reads the locomotives from [JMRI](https://www.jmri.org/)'s
 //! `operations/OperationsEngineRoster.xml`.
 //!
 //! In JMRI, all locomotives of the same model share one type, length,
@@ -7,8 +7,10 @@
 //! no model, JMRI reads its type and length but ignores its horsepower, weight,
 //! and B-unit setting.
 //!
-//! JMRI has built-in values for some models and uses them when the file gives
-//! none. This crate does not have the built-in values yet, so a value the file
+//! For some models, JMRI has a built-in type, length, horsepower, and weight.
+//! When the file leaves one of these values out, JMRI uses the built-in value.
+//!
+//! TODO: fill in JMRI's built-in values. Until then, a value that the file
 //! leaves out stays empty.
 
 use std::collections::HashMap;
@@ -61,10 +63,11 @@ pub fn read_locomotives(contents: &[u8]) -> Result<RollingStockList<Locomotive>,
     let document = LOCOMOTIVE_FILE.parse(contents)?;
     let engines = LOCOMOTIVE_FILE.find_list(&document)?;
     let models = read_models(engines);
-    let locomotives = children(engines, "engine").map(|engine| locomotive(engine, &models));
-    Ok(RollingStockList::new(locomotives, |locomotive| {
-        &locomotive.common
-    }))
+    Ok(RollingStockList::read(
+        engines,
+        "engine",
+        |engine, current| locomotive(engine, current, &models),
+    ))
 }
 
 #[derive(Default)]
@@ -119,9 +122,13 @@ fn read_models(engines: Node<'_, '_>) -> HashMap<String, Model> {
     models
 }
 
-fn locomotive(engine: Node<'_, '_>, models: &HashMap<String, Model>) -> Locomotive {
+fn locomotive(
+    engine: Node<'_, '_>,
+    current: Node<'_, '_>,
+    models: &HashMap<String, Model>,
+) -> Locomotive {
     let mut locomotive = Locomotive {
-        common: RollingStock::from_element(engine),
+        common: RollingStock::from_elements(engine, current),
         model: text_or_empty(engine, "model"),
         horsepower: None,
         weight_tons: None,
