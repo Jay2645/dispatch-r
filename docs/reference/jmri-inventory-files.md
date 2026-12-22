@@ -149,13 +149,29 @@ A `car` has:
 **Clones.** While a train built through a quick-service track exists, JMRI adds
 a second `car` or `engine` with `clone="true"`. The clone stands in for the
 original, and no physical item matches the clone. Its road number is the
-original's, then a hyphen, `(Clone)`, and at least four digits. Every car in a
-kernel and every engine in a consist gets a clone. The clone stands where the
-car or engine is on the layout and carries the train; the original has already
-been moved to where it is going. When the train is reset, JMRI puts the original
-back where the clone is and deletes the clone. A reader never lists a clone as
-an item. The reader finds the clone's original by road and the number before the
-clone suffix, and shows the original where the clone is.
+original's, then `-(Clone)` and a number, such as `200-(Clone)0002`. JMRI 5.16
+and later pad the number to four digits, and earlier versions write
+`200-(Clone)2`. Every car in a kernel and every engine in a consist gets a
+clone.
+
+The clone stands where the car or engine is on the layout and carries the train;
+the original has already been moved to where it is going. A car's clone has the
+load that is in the car now, and the original has the load it will have after
+the train delivers it. When the train is reset, JMRI gives the original the
+clone's place and load, and deletes the clone.
+
+An item can have several clones, one for each time a built train will set it out
+on a quick-service track. The numbers count up as JMRI makes clones, so the
+clone with the lowest number is the one that stands where the item is now. The
+rule fails when a person resets an earlier train while a later one is still
+built. Reset the last train built first, as JMRI's help recommends.
+
+A reader never lists a clone as an item. The reader finds the clone's original
+by road name and the number before `-(Clone)`, and shows the original in the
+place where its lowest clone is. A car also gets that clone's load. JMRI does
+not copy `locUnknown` to a clone, so the location is unknown if either the
+original or its lowest clone has `locUnknown="true"`. A clone whose original is
+not in the file is left out.
 
 ## Locomotives in Operations: `operations/OperationsEngineRoster.xml`
 
