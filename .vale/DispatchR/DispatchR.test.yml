@@ -634,15 +634,15 @@
   format: md
   input: |
     ## How you tested
-    
+
     ## Pick a train and run it
-    
+
     ## How this project is made
 
     ## Where items are kept
 
     ## How themes work
-    
+
     ## Contents
   want: ""
 - name: a label that asks what "it" is
@@ -695,6 +695,16 @@
   input: |
     A lock is on disk before its route is given. The safety record
     says how.
+  contains: DispatchR.DocumentSays
+- name: a translation record that says where
+  format: md
+  input: |
+    The translation record says where the files go.
+  contains: DispatchR.DocumentSays
+- name: a label-code record that says what
+  format: md
+  input: |
+    The label-code record says what a code looks like.
   contains: DispatchR.DocumentSays
 - name: a record that sets out which
   format: md
