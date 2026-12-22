@@ -1,0 +1,9 @@
+# This view prints every comment in a YAML file and the text of each `name`,
+# `description`, and `message`, so that a reviewer can read them. Vale would leave
+# out any code in backticks if it read that text as Markdown, so this view reads
+# it as plain text.
+engine: tree-sitter
+scopes:
+  - expr: (comment)+ @comment
+  - name: string
+    expr: '((block_mapping_pair key: (_) @_key value: (flow_node) @string) (#match? @_key "^(name|description|message)$"))'

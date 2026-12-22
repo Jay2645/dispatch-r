@@ -1,0 +1,7 @@
+# Vale checks the comments and the quoted text in a JavaScript file. Comment lines that
+# follow each other are checked as one piece of text.
+engine: tree-sitter
+scopes:
+  - expr: (comment)+ @comment
+  - name: string
+    expr: '[(string) (template_string)] @string'

@@ -1,0 +1,7 @@
+# Vale checks the comments and the quoted text in a shell script. Comment lines that
+# follow each other are checked as one piece of text.
+engine: tree-sitter
+scopes:
+  - expr: (comment)+ @comment
+  - name: string
+    expr: '[(string) (raw_string)] @string'

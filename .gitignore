@@ -47,10 +47,13 @@ __pycache__/
 # the requirements carry what gets built.
 /docs/design/mockups/
 
-# What `vale sync` downloads: the packages in .vale.ini, the grammars Vale reads
-# code with, and its notes. The rules written here are in .vale/DispatchR.
+# `vale sync` downloads packages of rules and grammars into .vale, and git ignores
+# them. This project's own rules are in .vale/DispatchR. The hook that prints
+# comments for a reviewer uses .vale/CommentsOnly and .vale/comments-only.ini.
 /.vale/*
 !/.vale/DispatchR/
+!/.vale/CommentsOnly/
+!/.vale/comments-only.ini
 !/.vale/config/
 .vale/config/grammars/
 .vale/config/templates/
