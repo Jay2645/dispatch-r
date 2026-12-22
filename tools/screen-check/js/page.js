@@ -2,12 +2,10 @@
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
+  // The addresses of the views that this view links to. A skip link is left out, because it stays on the same view.
   links() {
-    return [
-      ...new Set(
-        [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href')).filter((h) => h.length > 1),
-      ),
-    ];
+    const links = [...document.querySelectorAll('a[href^="#"]')].filter((a) => !this.isSkipLink(a));
+    return [...new Set(links.map((a) => a.getAttribute('href')).filter((h) => h.length > 1))];
   },
 
   modules() {

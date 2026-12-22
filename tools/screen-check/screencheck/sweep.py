@@ -7,7 +7,7 @@ from .aria import baseline_or_compare_aria
 from .axe import analyze
 from .checklist import DEEP_CHECKS, SCAN_CHECKS
 from .equalaccess import check_equal_access
-from .explore import Explorer
+from .explore import Explorer, wait_until_still
 from .help_text import help_problems
 from .pixel import check_field_edges, check_pixel_contrast
 from .session import bool_js, js
@@ -55,6 +55,7 @@ class Sweep:
         self.check_controls(page, place, data)
         self.check_estop(page, place)
         home = self.check_home(page, place)
+        self.check_skip_link(page, place)
         self.check_order_and_nav(page, place)
         self.check_bars(page, place)
         if self.phone and place.theme == "light":  # where a swipe scrolls does not change with the colors
@@ -130,6 +131,16 @@ class Sweep:
         if fragment not in ("", self.run.args.home_view.lstrip("#")):
             self.report.add(place, "home", "clicking Home went to " + page.url.split("/")[-1] + ", not home")
         page.close()
+
+    def check_skip_link(self, page, place):
+        """[skip-link]: the page starts with a skip link, which comes into view when it has focus."""
+        if not self.report.wants("skip-link"):
+            return
+        self.report.add_all(place, js(page, "skipLinkProblems()"))
+        if not js(page, "focusSkipLink()"):
+            return
+        wait_until_still(page)
+        self.report.add_all(place, js(page, "focusedSkipLinkProblems()"))
 
     def check_order_and_nav(self, page, place):
         """[nav-once] and [order] (the regions' order, on a phone)."""
