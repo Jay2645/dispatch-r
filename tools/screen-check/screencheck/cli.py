@@ -1,4 +1,4 @@
-"""The command line: options, and running every check on every page."""
+"""The command line options, and the code that runs every check on every page."""
 
 import argparse
 import os
@@ -230,7 +230,7 @@ def main(description):
 
 
 class Plan(NamedTuple):
-    """What to check: the pages, and the sizes, themes, and looks to check them at."""
+    """The pages to check, with the sizes, themes, and looks to check them at."""
 
     targets: list
     files: dict

@@ -1,5 +1,5 @@
-"""The README must agree with the code: its table of checks is generated from CHECKS, and every check named in a
-code block exists. No browser is needed.
+"""The README must agree with the code. Its table of checks must match the one
+generated from CHECKS. Its code blocks may name only checks that exist. No browser is needed.
 
     python -m unittest discover tools/screen-check/tests
 """

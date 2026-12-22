@@ -3,7 +3,7 @@
 # removed from a unit test inside a Rust source file, a test file deleted
 # outright, a "|| fail" and an "expect" removed from a shell test beside its
 # script, and a removed line that starts with "--" must all be handled.
-# Only code files count: an "assert" removed from SQL is not listed, and a
+# Only code files count, so an "assert" removed from SQL is not listed. A
 # change to tests and documents alone gives no note. A base that does not
 # exist, or shares no history with the change, must fail rather than report
 # nothing. Run it from the repository root:

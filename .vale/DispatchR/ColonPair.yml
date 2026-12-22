@@ -1,0 +1,10 @@
+# "Checks earn their keep: slow ones run at night, and unused ones are dropped."
+# "It has an argument: the tools it was compared with, by name, and what they
+# lack."
+extends: existence
+message: "A colon, then 'one thing, and another': write them as sentences of their own, or join two plain things with no comma."
+level: error
+nonword: true
+tokens:
+  - ':\s+(?![\x22])(?:\([^)]*\)|[^.:;,()?!])+,\s+and\s'
+  - ':\s+(?![\x22])(?:\([^)]*\)|[^.:;,()?!])+,\s+by\s\w+,\s+and\s(?!by\b)'

@@ -1,4 +1,4 @@
-"""The outside tools: a run that wants one that is missing stops, and a run that does not want one never needs it.
+"""A run stops when an outside tool it wants is missing. A run that does not want the tool never needs it.
 
 python -m unittest discover tools/screen-check/tests
 """

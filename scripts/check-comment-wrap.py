@@ -9,11 +9,11 @@ indented lines belong to it. Headings, code blocks, table rows, link
 definitions, quotes, other indented lines, and a line holding one long word are
 kept as written.
 
-Why our own: rustfmt wraps long comments only on nightly Rust, and never joins a
-line broken early. cargo-spellcheck can reflow doc comments, but not plain `//`
-comments, and it is a large program to install for this one rule. Run it from
-the repository root, with no arguments for every tracked Rust file, or with the
-files to read:
+Why our own: rustfmt wraps long comments only on nightly Rust. Rustfmt never
+joins a line broken early. cargo-spellcheck can reflow doc comments, but not
+plain `//` comments, and it is a large program to install for this one rule. Run
+this script from the repository root, with no arguments for every tracked Rust
+file, or with the files to read:
 
     python3 scripts/check-comment-wrap.py [file ...]
 

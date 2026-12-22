@@ -34,8 +34,8 @@ in hand calls for it.
 **The happy path runs down the left margin.** In a function, each bad
 condition is checked first and leaves early (return, `?`, `continue`); the
 work that follows stays at the outermost level, and the last statement is
-the success case. Keep nesting shallow: no `else` after a branch that
-returns, and no pyramid of conditions. A multi-line `if`, `match`, `for`,
+the success case. Keep nesting shallow, with no `else` after a branch that
+returns and no pyramid of conditions. A multi-line `if`, `match`, `for`,
 `while`, or `loop` has a blank line before and after, unless the block opens
 or closes the block around it or ends with a comma, as a match arm does
 (`scripts/check-blank-lines.py`).

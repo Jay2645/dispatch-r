@@ -64,7 +64,7 @@ ELLIPSIS = reading_page((100, 300)).replace(
     "alpha bravo</span>",
 )
 
-# Two openers side by side: the first one's panel covers the second one, and only the second one's panel holds
+# Two openers side by side. The first one's panel covers the second one. Only the second one's panel holds
 # text that is squeezed at the largest size.
 TWO_OPENERS = reading_page((100, 300)).replace(
     "<p>alpha bravo charlie delta</p>",

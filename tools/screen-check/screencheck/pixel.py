@@ -136,7 +136,7 @@ def check_field_edges(run, page, place):
 
 
 def check_pixel_contrast(run, page, place, unjudged):
-    """[pixel-contrast]: text over an image or gradient, and what axe could not judge, must be readable."""
+    """[pixel-contrast]: text must be readable over an image or gradient, or where axe could not judge."""
     if not run.report.wants("pixel-contrast"):
         return
     found = js(page, f"pixelCandidates({json.dumps(unjudged)})")

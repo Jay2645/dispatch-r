@@ -87,7 +87,7 @@ def check_settings(run, target, views, place):
 
 
 def check_units(run, target, views, place):
-    """[units]: with inches chosen no metric values show, and the other way round."""
+    """[units]: no metric values show with inches chosen, or inches with metric chosen."""
     for system in ("in", "cm"):
         with run.browsing(place.size, "light", place.look, {run.args.units_key: system}) as ctx:
             for page, here in each_view(run, ctx, target, place, views):
@@ -106,7 +106,7 @@ def modules_by_view(run, target, views, place):
 
 
 def check_module_off(run, target, module_and_views, place):
-    """[module-off]: with the module switched off nothing of it shows, and no empty space is left."""
+    """[module-off]: a module that is switched off shows nothing and leaves no empty space."""
     module, views = module_and_views
     off_setting = {run.args.modules_off_key: json.dumps([module])}
     with (

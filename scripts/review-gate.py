@@ -24,7 +24,7 @@ as soon as it passes, so the later ones are rebuilt on the new main. A tree
 alone cannot tell a rebuild that replays its own patch from one that copies
 whole files and so undoes what landed first. The fingerprint is git's own
 `git patch-id --verbatim`, the ID git uses to spot the same change applied
-somewhere else: it leaves out line numbers and blob hashes, and keeps every
+somewhere else. The ID leaves out line numbers and blob hashes. It keeps every
 added, removed, and context line, whitespace included. So a patch replayed
 where the lines around it are unchanged keeps its record, and any other
 difference (a reverted line, whitespace, a file mode) needs a new review.
@@ -79,8 +79,8 @@ has been committed and sent. None of them can stop an agent from committing an
 unreviewed tree on its own machine, which is the one thing this gate is for. A
 change sent in from outside is reviewed as a pull request instead.
 
-Why the guard is a hook and not Claude Code's own `permissions.deny` rules:
-a Bash rule matches a command by its prefix, and the ways to skip a hook do
+The guard is a hook and not one of Claude Code's own `permissions.deny` rules,
+because a Bash rule matches a command by its prefix. The ways to skip a hook do
 not sit at a fixed prefix: options in any order (`git commit -m x
 --no-verify`), bundled short options (`-anm`), a `git -c` setting before the
 command, a GIT_CONFIG_* variable set before it, or a second command after `;`.
@@ -105,9 +105,9 @@ from pathlib import Path
 
 # The verdicts that let a change through. "Only minor findings" lists them
 # for the owner without holding the change. The last two come after the
-# third round: "judgment call recorded" from a reviewer who checked that the
-# lead's written call answers every open finding for exactly this change, and
-# "owner approved as it stands" from a reviewer given the owner's own words.
+# third round. "Judgment call recorded" is from a reviewer who checked that the
+# lead's written call answers every open finding for exactly this change.
+# "Owner approved as it stands" is from a reviewer given the owner's own words.
 VERDICT = re.compile(
     r"^Review verdict: (?:nothing needs changing|only minor findings|judgment call recorded|owner approved as it stands)"
     r" \(tree ([0-9a-f]{40}), base ([0-9a-f]{40})\)\s*$",

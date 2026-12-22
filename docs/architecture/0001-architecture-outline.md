@@ -446,11 +446,11 @@ other way it is the opposite.
   on through Dispatch-R counts as driving too, because a command station can
   start trains again when it powers up: a mark that Dispatch-R switched power on
   goes on the list before that command is sent. It comes off as soon as
-  Dispatch-R has seen what that power-up set moving: each train that started
-  goes on the list in its own right, and the mark itself is cleared, so that
-  power switched on for a session in which Dispatch-R drives nothing leaves the
-  list empty. The list goes by what a locomotive was last told, not by who holds
-  a lease on it. If the program dies and comes back, as a container does within
+  Dispatch-R has seen what that power-up set moving. Each train that started
+  goes on the list in its own right. The mark itself is cleared, so that power
+  switched on for a session in which Dispatch-R drives nothing leaves the list
+  empty. The list goes by what a locomotive was last told, not by who holds a
+  lease on it. If the program dies and comes back, as a container does within
   seconds, and the list is not empty, it makes an emergency stop before doing
   anything else: every train on the layout, not only the ones on the list (0004,
   section 11). With an empty list it does nothing. Without the list, a crash
@@ -844,9 +844,9 @@ How a module's data is saved and what it may touch:
   goes off with it, is ended, and every train on the layout is stopped (0004,
   section 11) while the connections that reach them are still on. The office
   says so before it happens. Switching a connection module off while
-  Dispatch-R is driving any train is disconnecting it (HW-14): it asks first,
-  and the stop is sent through every connection, that one included, before the
-  connection goes.
+  Dispatch-R is driving any train is disconnecting it (HW-14). Dispatch-R asks
+  first. The stop is sent through every connection, that one included, before
+  the connection goes.
 
 ### The program is a list of modules
 

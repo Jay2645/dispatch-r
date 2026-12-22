@@ -142,11 +142,10 @@ both run.
 
 The `axe` check runs [axe-core](https://github.com/dequelabs/axe-core) with the
 `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and `best-practice` tags. The tool does
-not contain it: `lint/package.json` pins the `axe-core` package (`npm ci --prefix
-tools/screen-check/lint`), and the tool injects its script into each page.
-axe-core is MPL-2.0. It is a development tool used unmodified and is not part
-of what Dispatch-R ships or links, and CONTRIBUTING.md accepts MPL-2.0 for
-unmodified use, so it fits the license rules. Each violation prints as
+not contain axe-core. `lint/package.json` pins the `axe-core` package (`npm ci --prefix
+tools/screen-check/lint`). The tool injects the package's script into each page.
+axe-core is under MPL-2.0, which CONTRIBUTING.md accepts for unmodified use. The
+tool uses axe-core unmodified, and Dispatch-R does not ship or link it. Each violation prints as
 `[axe:<rule-id>] <target> <help>`. In the contrast theme the `wcag2aaa` set is added, which brings axe's
 enhanced contrast rule (7:1; 4.5:1 for large text).
 
@@ -264,7 +263,7 @@ criterion the check covers.
 | `double-tap` | two quick clicks on a `data-submits` control give a different result than one | 3.3.4 (project rule) |
 | `states` | a declared state (empty, error, offline, ...) that renders nothing distinct, or breaks the layout | (project rule) |
 | `nav-consistency` | the job list (`data-nav-level="job"`) differs between pages given together: jobs, labels, order, icons, or enabled and disabled state | 3.2.3 (UX foundation) |
-| `pixel-contrast` | text over a background image or gradient too faint: it is photographed with its text hidden, and the text color must reach 4.5:1 (3:1 large; 7:1 and 4.5:1 in the contrast theme) against the worst 3% of the pixels under it (so thin ruled lines are caught); axe contrast results it left undecided count as failures unless this clears them | 1.4.3, 1.4.6 |
+| `pixel-contrast` | text over a background image or gradient too faint. The background is photographed with the text hidden, and the text color must reach 4.5:1 (3:1 large; 7:1 and 4.5:1 in the contrast theme) against the worst 3% of the pixels under it (so thin ruled lines are caught); axe contrast results it left undecided count as failures unless this clears them | 1.4.3, 1.4.6 |
 | `attached` | an element with `data-part-of="<selector>"` (a tab of a sheet, a stub of a tag, a pencil on a record) farther than 2px from the box of the object it belongs to | (project rule) |
 | `ruled-align` | text on a surface marked `data-ruled="<pitch>"` whose line baselines are more than 3px from a rule (rules at `data-ruled-offset`, or the top padding plus the CSS background position, then every pitch) | (project rule) |
 | `scroll-cue` | something that scrolls sideways on a phone with no visible cue (`data-scroll-cue` on a fade or chevron inside or beside it, or `data-scroll-ok="<reason>"`) | 1.3.4, 2.4.7 |
@@ -287,7 +286,7 @@ criterion the check covers.
 | `text-outside-box` | text sticking out of its control, card, or tile | 1.4.4, 1.4.10 |
 | `part-over-text` | a painted part (a toggle, a bar, a picture) lying over text in the same control | 1.4.3 |
 | `field-hint` | an empty field with no hint, a search field whose hint does not end in an ellipsis, or a hint wider than its field | 3.3.2 |
-| `long-language` | layout problems that appear with other shapes of text, before translation files exist: **long** (the pseudo-localization library's accented text, grown as translation grows it: labels up to 10 characters to three times, running text by a third), **right to left** (its bidi text, with the page set to `dir=rtl`), **short** (each text one to three CJK characters: controls must still meet the minimum size, and CJK must not draw as boxes), and **tall** (stacked marks above and below, as in Thai: letters whose ink is clipped by their box or line height are reported as `ink-clipped`); runs at 360 and 412, and each finding says which shape found it | 1.4.4, 1.4.10 (the translation rules) |
+| `long-language` | layout problems that appear with other shapes of text, before translation files exist: **long** (the pseudo-localization library's accented text, grown as translation grows it: labels up to 10 characters to three times, running text by a third), **right to left** (its bidi text, with the page set to `dir=rtl`), **short** (each text one to three CJK characters, where controls must still meet the minimum size and CJK must not draw as boxes), and **tall** (stacked marks above and below, as in Thai: letters whose ink is clipped by their box or line height are reported as `ink-clipped`); runs at 360 and 412, and each finding says which shape found it | 1.4.4, 1.4.10 (the translation rules) |
 | `console` | console errors and uncaught exceptions | (project rule) |
 | `lighthouse` | Google Lighthouse's mobile audits on each page's start view, on an emulated phone (shown as lighthouse:<audit>): no phone viewport, script that forces layout, animations that are not composited, an oversized document, pictures that are blurry, squashed, or unsized, fields that refuse paste, deprecated features | 1.4.4, 1.4.10 (viewport), 2.2.2 (project rule: speed) |
 | `alfa` | Siteimprove Alfa's ACT rules at 412 and 1280 on every view (shown as alfa:<rule>): a control with no focus indicator in any style (SIA-R65), a target under 44px (R111) or under 24px and crowded (R113), text spacing locked with !important in a style attribute (R91 to R93) | 2.4.7, 2.5.5, 2.5.8, 1.4.12 |
@@ -341,8 +340,8 @@ artifacts location, never in the source tree.
 Rows of a list or menu and links in a bar are judged by a softer rule: a
 hairline border, a faint fill, a chevron, or an icon is enough; anything else
 must have a border, fill, raised shadow, or underline that stands out. In
-`tap-spacing`, siblings of one class (rows and chips of one list) are not compared:
-large ones need no gap, and small ones are caught by `touch-target`.
+`tap-spacing`, siblings of one class (rows and chips of one list) are not compared.
+Large ones need no gap, and `touch-target` catches small ones.
 
 The `affordance` check enforces "Nothing flat is clickable, and nothing
 clickable is flat" from `docs/design/ux-foundation.md`: in its idle state a

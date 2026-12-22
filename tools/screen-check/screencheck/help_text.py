@@ -46,7 +46,7 @@ OBJECTS = {
     "button",
 }
 OBJECTS |= {word + "s" for word in OBJECTS} | {"it", "this", "dispatch-r"}
-# "The person at the board decides": a person comes first, and the object is only where they are.
+# In "The person at the board decides", a person comes first. The object is only where they are.
 PERSON_AT = re.compile(
     r"\b(?:person|dispatcher|engineer|conductor|crew|yardmaster|operator|someone|whoever)\s+"
     r"(?:at|on|by|in|from|of|holds)(?: the| a| this)?\s*$",

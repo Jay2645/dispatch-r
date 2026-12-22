@@ -44,7 +44,7 @@ def tags_for(place):
 
 
 class AxeResult(NamedTuple):
-    """What axe found: the violations, and selectors of elements whose contrast it could not judge."""
+    """The violations axe found, with selectors of elements whose contrast axe could not judge."""
 
     violations: set
     unjudged: list
