@@ -90,6 +90,32 @@ repos:
         pass_filenames: false
         always_run: true
 
+      # JMRI's names are its own, so nothing here is named after JMRI or
+      # DecoderPro. The descriptions of JMRI in docs/reference/ may be, and
+      # JMRI's own layout folders end in `.jmri`.
+      - id: jmri-names
+        name: no file or folder named after JMRI
+        entry: Name it for what it does, not after JMRI or DecoderPro (CONTRIBUTING.md, "Crates").
+        language: fail
+        files: (?i)((?<!\.)jmri|decoder[-_ ]?pro(?![a-z]))
+        exclude: ^docs/reference/
+
+      - id: jmri-code-names
+        name: no crate or module named after JMRI
+        entry: (?i)^\s*(pub(\([^)]*\))?\s+)?(mod\s+|name\s*=\s*")[\w-]*(jmri|decoder[-_]?pro(?![a-z]))
+        language: pygrep
+        types_or: [rust, toml]
+
+      # A copied file brings its license header along. Many of JMRI's Java files
+      # have no header, so their package line counts too.
+      - id: copyleft-headers
+        name: no license header or package line from a GPL project
+        entry: "free software[:;] you can redistribute|SPDX-License-Identifier:.*GPL|This file is part of (JMRI|DCC-EX)|^\\s*package jmri[.;]"
+        language: pygrep
+        types: [text]
+        # This file and the test have to spell the header out.
+        exclude: ^(\.pre-commit-config\.yaml|scripts/tests/test-copied-work\.sh)$
+
       - id: cargo-fmt
         name: cargo fmt
         entry: cargo fmt --all --check
