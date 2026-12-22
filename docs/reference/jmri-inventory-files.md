@@ -31,15 +31,18 @@ profile folder but need not be:
   only when the shared value does not start with `profile:`. With neither
   set, it is the profile folder. A computer with no folder of its own there,
   or whose folder has no `profile.properties`, uses the shared value.
-- The key `jmri-jmrit-roster.directory` sets the roster folder, and only
-  the shared settings are read for it. When it is not set, it is the
-  user-files folder.
+- The key `jmri-jmrit-roster.directory` sets the roster folder. JMRI reads
+  it only from the shared settings. If the key is missing or empty, the
+  roster folder is the user-files folder.
 - A folder setting is a path, or a prefix followed by a path: `profile:`
   (the profile folder), `preference:` (the user-files folder),
   `settings:`, `home:`, and `program:` (JMRI's settings folder, the user's
   home folder, and the folder JMRI is installed in). These are read from the
   files, never assumed: a profile may keep its user files in a different
-  folder on each computer.
+  folder on each computer. JMRI writes these paths with forward slashes. If
+  the path after a prefix is absolute, JMRI uses it and ignores the prefix. A
+  path with no prefix must be absolute, and JMRI reports an error when it is
+  relative.
 - `operations/`, in the user-files folder: the Operations files. Each file
   is an XML document whose root is `operations-config`. JMRI keeps the
   version from before the last save beside each one with `.bak` added (a

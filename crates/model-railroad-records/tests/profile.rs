@@ -1,7 +1,11 @@
 //! Each test checks one rule from the section "The folder" in
 //! `docs/reference/jmri-inventory-files.md`.
 
-use model_railroad_records::{PathSetting, Prefix, ProfileError, ProfileFolders};
+use std::path::PathBuf;
+
+use model_railroad_records::{
+    JmriFolders, PathSetting, PathSettingError, Prefix, ProfileError, ProfileFolders,
+};
 
 fn read(shared: &str, computer: Option<&str>) -> Result<ProfileFolders, ProfileError> {
     ProfileFolders::from_properties(shared.as_bytes(), computer.map(str::as_bytes))
@@ -14,6 +18,31 @@ fn setting(prefix: Option<Prefix>, path: &str) -> PathSetting {
 
 fn profile_folder() -> PathSetting {
     setting(Some(Prefix::Profile), "")
+}
+
+fn absolute(path: &str) -> String {
+    let root = if cfg!(windows) { "C:/" } else { "/" };
+    format!("{root}{path}")
+}
+
+fn all_folders() -> JmriFolders {
+    JmriFolders {
+        profile: PathBuf::from(absolute("Club.jmri")),
+        user_files: Some(PathBuf::from(absolute("files"))),
+        settings: Some(PathBuf::from(absolute("settings"))),
+        home: Some(PathBuf::from(absolute("sam"))),
+        program: Some(PathBuf::from(absolute("JMRI"))),
+    }
+}
+
+fn only_the_profile_folder() -> JmriFolders {
+    JmriFolders {
+        profile: PathBuf::from(absolute("Club.jmri")),
+        user_files: None,
+        settings: None,
+        home: None,
+        program: None,
+    }
 }
 
 #[test]
@@ -75,6 +104,14 @@ fn a_roster_setting_in_a_computer_file_is_ignored() {
 }
 
 #[test]
+fn an_empty_roster_setting_counts_as_not_set() {
+    let shared = "jmri-implementation.user-files=home\\:Club\n\
+                  jmri-jmrit-roster.directory=\n";
+    let folders = read(shared, None).unwrap();
+    assert_eq!(folders.roster_folder, setting(Some(Prefix::Home), "Club"));
+}
+
+#[test]
 fn an_unset_roster_folder_follows_a_computer_user_files_setting() {
     let shared = "jmri-implementation.user-files=home\\:Club\n";
     let computer = "jmri-implementation.user-files=home\\:Mine\n";
@@ -104,6 +141,84 @@ fn an_escaped_plain_path_is_read_without_the_escapes() {
     let shared = "jmri-implementation.user-files=C\\:\\\\Trains\\\\Club\n";
     let folders = read(shared, None).unwrap();
     assert_eq!(folders.user_files, setting(None, "C:\\Trains\\Club"));
+}
+
+#[test]
+fn a_path_after_a_prefix_starts_from_the_folder_of_the_prefix() {
+    let paths = [
+        (Prefix::Profile, "Club.jmri/my/roster"),
+        (Prefix::Preference, "files/my/roster"),
+        (Prefix::Settings, "settings/my/roster"),
+        (Prefix::Home, "sam/my/roster"),
+        (Prefix::Program, "JMRI/my/roster"),
+    ];
+
+    for (prefix, expected) in paths {
+        let path = setting(Some(prefix), "my/roster").to_path(&all_folders());
+        assert_eq!(path.unwrap(), PathBuf::from(absolute(expected)));
+    }
+}
+
+#[test]
+fn a_prefix_with_no_path_gives_the_folder_of_the_prefix() {
+    let path = profile_folder().to_path(&all_folders()).unwrap();
+    assert_eq!(path, PathBuf::from(absolute("Club.jmri")));
+}
+
+#[test]
+fn an_absolute_path_after_a_prefix_is_used_as_it_is() {
+    let trains = absolute("Trains");
+    let setting = setting(Some(Prefix::Home), &trains);
+
+    for folders in [all_folders(), only_the_profile_folder()] {
+        assert_eq!(setting.to_path(&folders).unwrap(), PathBuf::from(&trains));
+    }
+}
+
+#[test]
+fn an_absolute_path_with_no_prefix_is_used_as_it_is() {
+    let trains = absolute("Trains");
+    let path = setting(None, &trains).to_path(&all_folders()).unwrap();
+    assert_eq!(path, PathBuf::from(trains));
+}
+
+#[test]
+fn a_prefix_whose_folder_was_not_given_is_an_error() {
+    let prefixes = [
+        (Prefix::Preference, "no folder was given for preference:"),
+        (Prefix::Settings, "no folder was given for settings:"),
+        (Prefix::Home, "no folder was given for home:"),
+        (Prefix::Program, "no folder was given for program:"),
+    ];
+
+    for (prefix, message) in prefixes {
+        let path = setting(Some(prefix), "Trains").to_path(&only_the_profile_folder());
+        let error = path.unwrap_err();
+        assert_eq!(error, PathSettingError::MissingFolder(prefix));
+        assert_eq!(error.to_string(), message);
+    }
+}
+
+#[test]
+fn a_relative_path_with_no_prefix_is_an_error() {
+    let path = setting(None, "Trains/Club").to_path(&all_folders());
+    let error = path.unwrap_err();
+    assert_eq!(
+        error,
+        PathSettingError::NotAbsolute("Trains/Club".to_owned())
+    );
+    assert_eq!(
+        error.to_string(),
+        "the path \"Trains/Club\" has no prefix and is not absolute on this computer"
+    );
+}
+
+#[cfg(not(windows))]
+#[test]
+fn a_windows_path_is_not_absolute_on_another_system() {
+    let path = setting(None, "C:/Trains").to_path(&all_folders());
+    let expected = PathSettingError::NotAbsolute("C:/Trains".to_owned());
+    assert_eq!(path.unwrap_err(), expected);
 }
 
 #[test]

@@ -4,17 +4,18 @@
 use std::collections::HashMap;
 use std::error::Error;
 use std::fmt;
+use std::path::{Path, PathBuf};
 
 use java_properties::PropertiesError;
 
 const USER_FILES_KEY: &str = "jmri-implementation.user-files";
 const ROSTER_FOLDER_KEY: &str = "jmri-jmrit-roster.directory";
-const PREFIXES: [(&str, Prefix); 5] = [
-    ("profile:", Prefix::Profile),
-    ("preference:", Prefix::Preference),
-    ("settings:", Prefix::Settings),
-    ("home:", Prefix::Home),
-    ("program:", Prefix::Program),
+const PREFIXES: [Prefix; 5] = [
+    Prefix::Profile,
+    Prefix::Preference,
+    Prefix::Settings,
+    Prefix::Home,
+    Prefix::Program,
 ];
 
 /// A prefix that starts a path setting and names one of the folders JMRI uses,
@@ -33,6 +34,46 @@ pub enum Prefix {
     Program,
 }
 
+impl Prefix {
+    fn as_written(self) -> &'static str {
+        match self {
+            Prefix::Profile => "profile:",
+            Prefix::Preference => "preference:",
+            Prefix::Settings => "settings:",
+            Prefix::Home => "home:",
+            Prefix::Program => "program:",
+        }
+    }
+}
+
+/// The folders that the prefixes stand for on this computer. A folder is `None`
+/// if your program was not told where it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct JmriFolders {
+    /// The profile folder, for `profile:`.
+    pub profile: PathBuf,
+    /// The user-files folder, for `preference:`.
+    pub user_files: Option<PathBuf>,
+    /// JMRI's settings folder, for `settings:`.
+    pub settings: Option<PathBuf>,
+    /// The user's home folder, for `home:`.
+    pub home: Option<PathBuf>,
+    /// The folder JMRI is installed in, for `program:`.
+    pub program: Option<PathBuf>,
+}
+
+impl JmriFolders {
+    fn folder(&self, prefix: Prefix) -> Option<&Path> {
+        match prefix {
+            Prefix::Profile => Some(&self.profile),
+            Prefix::Preference => self.user_files.as_deref(),
+            Prefix::Settings => self.settings.as_deref(),
+            Prefix::Home => self.home.as_deref(),
+            Prefix::Program => self.program.as_deref(),
+        }
+    }
+}
+
 /// A path setting in a profile: either a plain path or a prefix followed by a
 /// path.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,8 +86,8 @@ pub struct PathSetting {
 
 impl PathSetting {
     fn from_value(value: &str) -> PathSetting {
-        for (written, prefix) in PREFIXES {
-            if let Some(path) = value.strip_prefix(written) {
+        for prefix in PREFIXES {
+            if let Some(path) = value.strip_prefix(prefix.as_written()) {
                 let path = path.to_owned();
                 return PathSetting {
                     prefix: Some(prefix),
@@ -58,7 +99,80 @@ impl PathSetting {
         let path = value.to_owned();
         PathSetting { prefix: None, path }
     }
+
+    /// Returns the setting as a path on this computer. A path that follows a
+    /// prefix starts from the prefix's folder, unless the path is absolute.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if `folders` has no folder for the prefix, or if a path
+    /// with no prefix is relative.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use std::path::{Path, PathBuf};
+    ///
+    /// use model_railroad_records::{JmriFolders, PathSetting, Prefix};
+    ///
+    /// let folders = JmriFolders {
+    ///     profile: PathBuf::from("/trains/Club.jmri"),
+    ///     user_files: None,
+    ///     settings: None,
+    ///     home: Some(PathBuf::from("/home/someone")),
+    ///     program: None,
+    /// };
+    /// // The setting `home:Club` in a profile.properties file.
+    /// let setting = PathSetting {
+    ///     prefix: Some(Prefix::Home),
+    ///     path: "Club".to_owned(),
+    /// };
+    ///
+    /// assert_eq!(setting.to_path(&folders)?, Path::new("/home/someone/Club"));
+    /// # Ok::<(), model_railroad_records::PathSettingError>(())
+    /// ```
+    pub fn to_path(&self, folders: &JmriFolders) -> Result<PathBuf, PathSettingError> {
+        let path = Path::new(&self.path);
+
+        if path.is_absolute() {
+            return Ok(path.to_owned());
+        }
+
+        let Some(prefix) = self.prefix else {
+            return Err(PathSettingError::NotAbsolute(self.path.clone()));
+        };
+
+        let folder = folders
+            .folder(prefix)
+            .ok_or(PathSettingError::MissingFolder(prefix))?;
+        Ok(folder.join(path))
+    }
 }
+
+/// Why a path setting could not be turned into a path on this computer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PathSettingError {
+    /// No folder was given for the prefix that the setting starts with.
+    MissingFolder(Prefix),
+    /// This path has no prefix, and it is not absolute on this computer.
+    NotAbsolute(String),
+}
+
+impl fmt::Display for PathSettingError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            PathSettingError::MissingFolder(prefix) => {
+                write!(f, "no folder was given for {}", prefix.as_written())
+            }
+            PathSettingError::NotAbsolute(path) => write!(
+                f,
+                "the path \"{path}\" has no prefix and is not absolute on this computer"
+            ),
+        }
+    }
+}
+
+impl Error for PathSettingError {}
 
 /// The folders that hold a profile's Operations files and roster.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -115,10 +229,13 @@ impl ProfileFolders {
             .map_err(ProfileError::Computer)?;
 
         let user_files = user_files(&shared, computer.as_ref());
-        let roster_folder = shared.get(ROSTER_FOLDER_KEY).map_or_else(
-            || user_files.clone(),
-            |value| PathSetting::from_value(value),
-        );
+        let roster_folder = shared
+            .get(ROSTER_FOLDER_KEY)
+            .filter(|value| !value.is_empty())
+            .map_or_else(
+                || user_files.clone(),
+                |value| PathSetting::from_value(value),
+            );
         Ok(ProfileFolders {
             user_files,
             roster_folder,
