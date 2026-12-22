@@ -79,7 +79,8 @@ on its own from the repository root:
   agents in documents for people (`.vale/DispatchR/AgentOnly.yml`). `.vale.ini`
   lists the documents that may have them.
 - Warnings switched off: in Rust, [clippy](https://github.com/rust-lang/rust-clippy) accepts `#[expect(lint, reason = "...")]`
-  but not `#[allow]`. In Python, `sh scripts/check-suppressions.sh` fails without
+  but not `#[allow]`. Warnings about unused or unreachable code stay on:
+  [ast-grep](https://ast-grep.github.io/) refuses even an `#[expect]` for them. In Python, `sh scripts/check-suppressions.sh` fails without
   a reason of three or more words beside every `# noqa`, either after its codes
   or on the line just above. `sh scripts/check-comments.sh` also rejects emoji and
   decorative symbols in comments.
@@ -96,7 +97,7 @@ on its own from the repository root:
   indented lines, other than a list item's, are kept as written.
 - Spacing: `pre-commit run check-blank-lines --all-files` fails a multi-line
   `if`, `match`, or loop with no blank line before or after it.
-- Code structure: [ast-grep](https://ast-grep.github.io/) refuses a Rust test whose
+- Code structure: ast-grep refuses a Rust test whose
   only assertions are `is_ok()`, `is_some()`, or `!is_empty()`, and a Rust file
   that does not open with a `//!` comment.
   `pre-commit run ast-grep --all-files` runs it on its own.

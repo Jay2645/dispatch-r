@@ -1,0 +1,38 @@
+id: hides-unused-code
+invalid:
+  - |
+    #[allow(dead_code)]
+    fn roster() {}
+  - |
+    #[expect(dead_code, reason = "a later screen calls it")]
+    fn roster() {}
+  - |
+    #![allow(unused)]
+  - |
+    #[allow(clippy::panic, unused_variables)]
+    fn roster(car: u8) {}
+  - |
+    #[cfg_attr(test, allow(dead_code))]
+    fn roster() {}
+  - |
+    #![allow(warnings)]
+  - |
+    #[expect(unreachable_code, reason = "kept for later")]
+    fn roster() {}
+  - |
+    #[expect(unreachable_patterns, reason = "kept for later")]
+    fn roster() {}
+valid:
+  - |
+    #[warn(dead_code)]
+    fn roster() {}
+  - |
+    #[expect(clippy::unused_self, reason = "the trait asks for it")]
+    fn roster(&self) {}
+  - |
+    #[expect(clippy::panic, reason = "unused in a release")]
+    fn roster() {}
+  - |
+    fn roster() {
+        allow(unused);
+    }
