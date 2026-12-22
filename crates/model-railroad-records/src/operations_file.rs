@@ -108,3 +108,14 @@ pub(crate) fn children<'a, 'input>(
 pub(crate) fn attribute_or_empty(node: Node<'_, '_>, attribute: &str) -> String {
     node.attribute(attribute).unwrap_or_default().to_owned()
 }
+
+pub(crate) fn attribute_or_none(node: Node<'_, '_>, attribute: &str) -> Option<String> {
+    node.attribute(attribute)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
+}
+
+pub(crate) fn length(node: Node<'_, '_>) -> Option<u32> {
+    node.attribute("length")
+        .and_then(|length| length.parse().ok())
+}
