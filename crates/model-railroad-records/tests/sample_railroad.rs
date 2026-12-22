@@ -3,8 +3,8 @@
 //! `make_railroad.py` in that folder. The expected values come from the script.
 
 use model_railroad_records::{
-    Car, Location, Locomotive, RollingStock, RosterEntry, Track, TrackType, read_cars,
-    read_locations, read_locomotives, read_roster,
+    Car, Location, Locomotive, RollingStock, RosterAddress, RosterEntry, Track, TrackType,
+    read_cars, read_locations, read_locomotives, read_roster,
 };
 
 const LOCATIONS: &[u8] =
@@ -216,6 +216,7 @@ fn roster_entry(id: &str, file_name: &str, road: &str, number: &str) -> RosterEn
         comment: String::new(),
         decoder_family: String::new(),
         decoder_model: String::new(),
+        address: None,
     }
 }
 
@@ -226,8 +227,10 @@ fn every_roster_entry_is_read_as_it_was_entered() {
     let mut visitor = roster_entry("C&E 1701", "C_E_1701.xml", "C&E", "1701");
     visitor.owner = "Sam".to_owned();
     visitor.comment = "Runs <b>warm</b>\nRest after 20 minutes".to_owned();
+    visitor.address = Some(RosterAddress::Long(1701));
     let display = roster_entry("Display model", "Display_model.xml", "", "");
-    let lead = roster_entry("PHW 10", "PHW_10.xml", "PHW", "10");
+    let mut lead = roster_entry("PHW 10", "PHW_10.xml", "PHW", "10");
+    lead.address = Some(RosterAddress::Short(10));
 
     assert_eq!(read_roster(ROSTER).unwrap(), [visitor, display, lead]);
 }

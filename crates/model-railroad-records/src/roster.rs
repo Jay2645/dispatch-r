@@ -2,7 +2,7 @@
 
 use roxmltree::Node;
 
-use crate::record_file::{RecordFile, RecordFileError, children, text_or_empty};
+use crate::record_file::{RecordFile, RecordFileError, children, text_or_empty, whole_number};
 
 const ROSTER_FILE: RecordFile = RecordFile {
     name: "roster.xml",
@@ -37,6 +37,20 @@ pub struct RosterEntry {
     pub decoder_family: String,
     /// The decoder's model in JMRI's decoder library.
     pub decoder_model: String,
+    /// The DCC address, or `None` if the file gives no usable one.
+    pub address: Option<RosterAddress>,
+}
+
+/// The DCC address of a roster entry, and whether it is short or long. The
+/// number is whatever the file says, even if DCC has no such address.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RosterAddress {
+    /// A short address.
+    Short(u32),
+    /// A long address.
+    Long(u32),
+    /// The file does not say whether this address is short or long.
+    Unspecified(u32),
 }
 
 /// Reads the contents of `roster.xml` and returns the entries in the order they
@@ -72,5 +86,37 @@ fn entry(locomotive: Node<'_, '_>) -> RosterEntry {
         comment: text_or_empty(locomotive, "comment").replace(LINE_BREAK, "\n"),
         decoder_family: decoder_text("family"),
         decoder_model: decoder_text("model"),
+        address: address(locomotive),
     }
+}
+
+fn address(locomotive: Node<'_, '_>) -> Option<RosterAddress> {
+    let Some(locoaddress) = children(locomotive, "locoaddress").next() else {
+        return whole_number(locomotive, "dccAddress").map(RosterAddress::Unspecified);
+    };
+
+    let Some(number) = children(locoaddress, "number").next() else {
+        return dcclocoaddress(locoaddress);
+    };
+
+    let number = number.text()?.parse().ok()?;
+    let protocol = children(locoaddress, "protocol").next()?;
+
+    match protocol.text()? {
+        "dcc_short" => Some(RosterAddress::Short(number)),
+        "dcc_long" => Some(RosterAddress::Long(number)),
+        "dcc" => Some(RosterAddress::Unspecified(number)),
+        _ => None,
+    }
+}
+
+fn dcclocoaddress(locoaddress: Node<'_, '_>) -> Option<RosterAddress> {
+    let element = children(locoaddress, "dcclocoaddress").next()?;
+    let number = whole_number(element, "number")?;
+
+    if element.attribute("longaddress") == Some("yes") {
+        return Some(RosterAddress::Long(number));
+    }
+
+    Some(RosterAddress::Short(number))
 }

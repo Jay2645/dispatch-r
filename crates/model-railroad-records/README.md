@@ -6,8 +6,6 @@ and locomotives. The roster is JMRI's separate list of locomotives. The
 `profile.properties` files say which folders hold the Operations files and the
 roster. Open the files yourself and pass in their contents.
 
-The crate does not read the DCC address of a roster entry yet.
-
 The rules this crate follows are in
 ["The folder"](../../docs/reference/jmri-inventory-files.md#the-folder),
 ["Locations and tracks"](../../docs/reference/jmri-inventory-files.md#locations-and-tracks-operationsoperationslocationrosterxml),
