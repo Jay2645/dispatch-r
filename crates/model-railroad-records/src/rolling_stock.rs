@@ -1,5 +1,5 @@
-//! The values cars and locomotives share in JMRI's Operations files, and the
-//! list both are read into.
+//! What cars and locomotives have in common in JMRI's Operations files, and the
+//! list used for both.
 
 use std::collections::HashSet;
 
@@ -31,9 +31,9 @@ pub struct RollingStock {
     pub comment: String,
     /// The ID of the current location, or `None` if there is none.
     pub location_id: Option<String>,
-    /// The ID of the current track, or `None` if there is none. JMRI ignores an
-    /// ID that is not one of the location's tracks. The caller must check for
-    /// that, because the tracks are in another file.
+    /// The ID of the current track, or `None` if there is none. If the location
+    /// has no track with this ID, JMRI treats the car or locomotive as being on
+    /// no track.
     pub track_id: Option<String>,
     /// Whether JMRI marks the location as unknown.
     pub location_unknown: bool,
@@ -42,8 +42,9 @@ pub struct RollingStock {
 }
 
 impl RollingStock {
-    /// The road name and road number joined, such as `ATSF12345-7`. JMRI finds
-    /// a car or locomotive by this key and corrects a stored `id` that differs.
+    /// The road name and road number joined, such as `ATSF12345-7`. JMRI uses
+    /// this as the ID of the car or locomotive. If the `id` in the file is
+    /// different, JMRI replaces it.
     pub fn key(&self) -> String {
         format!("{}{}", self.road_name, self.road_number)
     }
@@ -52,10 +53,12 @@ impl RollingStock {
 /// The cars or locomotives in an Operations file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RollingStockList<T> {
-    /// The first entry with each key, in the order the file lists them.
+    /// The cars or locomotives, in the order of the file, without duplicates.
+    /// Not done yet: leaving out clones, the temporary copies that JMRI adds
+    /// when a train uses a quick-service track.
     pub entries: Vec<T>,
-    /// The entries whose key an earlier entry already has. JMRI drops them when
-    /// it loads the file.
+    /// The cars or locomotives with the same ID as an earlier one in the file.
+    /// JMRI drops these duplicates when it loads the file.
     pub duplicates: Vec<T>,
 }
 

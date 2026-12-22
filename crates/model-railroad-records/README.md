@@ -1,11 +1,13 @@
 # model-railroad-records
 
-Reads the `profile.properties` files of a [JMRI](https://www.jmri.org/) profile
-to find its Operations files and roster. It also reads the locations, tracks,
-cars, and locomotives in Operations. It will grow to read the roster. It takes
-the contents of each file, not its path.
+Reads the locations, tracks, cars, and locomotives in the Operations files of a
+[JMRI](https://www.jmri.org/) profile. The `profile.properties` files say which
+folders hold the Operations files and the roster. Open the files yourself and
+pass in their contents.
 
-The rules it follows are in
+Not done yet: reading the roster.
+
+The rules this crate follows are in
 ["The folder"](../../docs/reference/jmri-inventory-files.md#the-folder),
 ["Locations and tracks"](../../docs/reference/jmri-inventory-files.md#locations-and-tracks-operationsoperationslocationrosterxml),
 ["Cars"](../../docs/reference/jmri-inventory-files.md#cars-operationsoperationscarrosterxml),

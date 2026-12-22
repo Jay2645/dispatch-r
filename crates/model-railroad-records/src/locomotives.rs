@@ -1,13 +1,12 @@
 //! The locomotives in JMRI's `operations/OperationsEngineRoster.xml`.
 //!
-//! JMRI stores the type, length, horsepower, weight, and B-unit setting by
-//! model. When two locomotives of a model disagree, JMRI uses the later one in
-//! the file. A locomotive with no model keeps its own type and length, and JMRI
-//! ignores the other three.
+//! In JMRI, all locomotives of the same model share one type, length,
+//! horsepower, weight, and B-unit setting. If the file gives different values,
+//! JMRI uses the last value. If a locomotive has no model, JMRI reads only its
+//! type and length.
 //!
-//! Not done yet: when the file leaves a value out, JMRI fills it in for some
-//! models, and this reader does not. This reader should also leave out clones,
-//! the stand-ins JMRI adds for a train that uses a quick-service track.
+//! Not done yet: JMRI has built-in values for some models and uses them when
+//! the file gives none. This crate leaves those values empty.
 
 use std::collections::HashMap;
 
@@ -21,12 +20,12 @@ use crate::rolling_stock::{RollingStock, RollingStockList, rolling_stock};
 /// A locomotive in JMRI's Operations, which is separate from JMRI's roster.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Locomotive {
-    /// The values that cars have too, such as the road number. The type and
-    /// length come from the model, if there is one.
+    /// The values that both cars and locomotives have, such as the road number.
+    /// The type and length come from the model, if there is one.
     pub common: RollingStock,
     /// The model name, such as `GP7`, or empty if there is none.
     pub model: String,
-    /// The model's horsepower, or `None` if the file has none for the model.
+    /// The horsepower of the model, or `None` if the file does not give one.
     pub horsepower: Option<String>,
     /// How many tons a real locomotive of this model weighs, or `None` if the
     /// file has none for the model.
@@ -41,8 +40,8 @@ pub struct Locomotive {
 }
 
 /// Reads the locomotives from the contents of
-/// `operations/OperationsEngineRoster.xml`. A missing text value is read as
-/// empty text.
+/// `operations/OperationsEngineRoster.xml`. If the file leaves out a text
+/// value, that value is empty text.
 ///
 /// # Errors
 ///

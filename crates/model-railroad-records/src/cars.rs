@@ -8,9 +8,10 @@ use crate::rolling_stock::{RollingStock, RollingStockList, rolling_stock};
 /// A car in JMRI's Operations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Car {
-    /// The values a car shares with locomotives.
+    /// The values that both cars and locomotives have, such as the road number.
     pub common: RollingStock,
-    /// The model's weight in ounces, as written in the file, such as `1.5`.
+    /// The weight of the model car in ounces, as written in the file, such as
+    /// `1.5`.
     pub weight: String,
     /// The name of the car's load.
     pub load: String,
@@ -19,9 +20,8 @@ pub struct Car {
     pub kernel: String,
 }
 
-/// Reads the cars from the contents of `operations/OperationsCarRoster.xml`. A
-/// missing text value is read as empty text. Not done yet: leaving out clones,
-/// the stand-ins JMRI adds for a train that uses a quick-service track.
+/// Reads the cars from the contents of `operations/OperationsCarRoster.xml`. If
+/// the file leaves out a text value, that value is empty text.
 ///
 /// # Errors
 ///
