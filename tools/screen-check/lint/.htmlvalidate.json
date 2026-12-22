@@ -1,1 +1,4 @@
-{ "extends": ["html-validate:recommended"] }
+{
+  "extends": ["html-validate:recommended"],
+  "elements": ["html5", { "table": { "requiredContent": ["caption"] } }]
+}
