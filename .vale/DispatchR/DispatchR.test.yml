@@ -791,7 +791,8 @@
 - name: a colon, then a pair with no comma
   format: md
   input: |
-    JMRI keeps its files in two folders: a user-files folder and a roster folder.
+    [JMRI](https://www.jmri.org/) keeps its files in two folders: a user-files
+    folder and a roster folder.
   want: ""
 - name: a colon, then a list of three
   format: md
@@ -856,7 +857,8 @@
 - name: a feature left out, with the reason
   format: md
   input: |
-    The web panel from JMRI is not planned, because Node-RED does that job.
+    The web panel from [JMRI](https://www.jmri.org/) is not planned, because
+    [Node-RED](https://nodered.org/) does that job.
   want: ""
 - name: a thing on the railroad that was replaced
   format: md
@@ -919,4 +921,42 @@
   format: md
   input: |
     The station agent must hand the crew their orders.
+  want: ""
+- name: a project named without a link
+  format: md
+  input: |
+    Prettier formats the scripts.
+  contains: DispatchR.UnlinkedProject
+- name: a project named before it is linked
+  format: md
+  input: |
+    The scripts follow Prettier. See [Prettier](https://prettier.io/) for more.
+  contains: DispatchR.UnlinkedProject
+- name: a project name split over two lines
+  format: md
+  input: |
+    The lights in the room are turned on by Home
+    Assistant when a train arrives.
+  contains: DispatchR.UnlinkedProject
+- name: a project linked the first time it is named
+  format: md
+  input: |
+    # Prettier in this folder
+
+    Run `Prettier` first. [Prettier](https://prettier.io/) formats the scripts,
+    and Prettier needs no settings.
+  want: ""
+- name: a project named only in a step's code block
+  format: md
+  input: |
+    1. Format the scripts:
+
+       ```sh
+       # Prettier reads every script here.
+       ```
+  want: ""
+- name: a longer word or name that holds a project's name
+  format: md
+  input: |
+    A NodeList is not a train. [Node-RED](https://nodered.org/) turns on lights.
   want: ""

@@ -443,7 +443,7 @@ The inventory and shop requirements, INV-1 onward, are in
   of the week, and on the model date's weekday trains that do not run that
   day are shown as not running today.
 - **AUTO-8.** Layout setup lists the layout's automations, whether Node-RED
-  flows or Python scripts, each with a switch to turn it on or off, what it says
+  flows or [Python](https://www.python.org/) scripts, each with a switch to turn it on or off, what it says
   it works on, and a way to open it in Node-RED or the script editor. A new flow
   is started in Node-RED. Turning a flow or a script on is approving it to act
   through Dispatch-R, as section 17 says for scripts, and is never offered over

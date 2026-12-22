@@ -1,0 +1,59 @@
+# "Prettier formats the scripts." in a document that has not linked Prettier
+# before that sentence. Code and headings are passed over, and the first mention
+# after them needs the link. To cover another project, add its name to `names`.
+# Vale's `conditional` rules find a missing link, but pass one that comes after
+# the first mention.
+extends: script
+message: "'%s' is named here for the first time; link it to its website or GitHub repository."
+level: error
+scope: raw
+script: |
+  text := import("text")
+
+  names := [
+    "AT Protocol", "Chromium", "Claude Code", "DCC-EX", "DecoderPro",
+    "Dioxus", "ESLint", "Engine Driver", "Firefox", "Gecko", "GitHub",
+    "Home Assistant", "Immich", "JMRI", "Jython", "Leptos", "Lighthouse",
+    "LocoNet", "MQTT", "Node", "Node-RED", "Playwright", "Prettier",
+    "Project Fluent", "Python", "Rust", "Tangled", "Vale", "WebKit",
+    "WiThrottle", "axe-core", "clippy", "gitleaks", "html-validate",
+    "jscpd", "lychee", "markdownlint", "odiff", "reg-cli", "ruff", "rustup",
+    "stylelint"
+  ]
+  passed_over := text.re_find("(?ms)^[ \t]*```.*?^[ \t]*```|`[^`\n]*`|^#[^\n]*", scope, -1)
+  links := text.re_find("\\[[^\\]]*\\](?:\\(\\s*http|\\[)", scope, -1)
+
+  inside := func(place, spans) {
+    if is_undefined(spans) {
+      return false
+    }
+
+    for span in spans {
+      if span[0].begin <= place.begin && place.end <= span[0].end {
+        return true
+      }
+    }
+    return false
+  }
+
+  matches := []
+  for name in names {
+    // A name of two words can be split over two lines.
+    pattern := text.replace(name, " ", "\\s+", -1)
+    mentions := text.re_find("(?:^|[^\\w/.-])(" + pattern + ")(?:$|[^\\w-])", scope, -1)
+    if is_undefined(mentions) {
+      continue
+    }
+
+    for mention in mentions {
+      place := mention[1]
+      if inside(place, passed_over) {
+        continue
+      }
+
+      if !inside(place, links) {
+        matches = append(matches, {begin: place.begin, end: place.end})
+      }
+      break
+    }
+  }

@@ -105,7 +105,7 @@ own index file on top of another. Then the base, which is the full 40-character
 hash of the commit the diff under review starts from]
 
 **Kind of work:** [one line, for example "a decision record on
-storage" or "code: the first reader for JMRI's files"]
+storage" or "code: the first reader for roster files"]
 
 **Read these first. They are the yardstick:**
 
@@ -356,7 +356,7 @@ should change, leave it out, and if nothing is left, say so plainly.
    Where the review gate is installed (see `docs/process/checks.md`), a commit is
    refused unless its change, measured from the commit it goes on, matches
    one that such a line passed, so never write one for a tree you did not
-   read in full. Claude Code runs none of this repository's hooks in a
+   read in full. [Claude Code](https://claude.com/product/claude-code) runs none of this repository's hooks in a
    project's cloud thread, so nothing records the line there. If `echo
    $CLAUDE_CODE_REMOTE` prints `true`, file the line yourself just before you
    reply, with `sh scripts/run-review-gate.sh file-verdict "LINE"`, and put
