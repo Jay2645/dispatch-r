@@ -27,7 +27,7 @@ A term may appear in a license file's copyright line and in the repository addre
 
 Similar tools: gitleaks and git-secrets take regular expressions, so the plain list would have to be
 turned into patterns on every run, and neither splits identifiers into words, which is where names
-hide in code. This reads the list as written.
+hide in code. This script reads the list as written.
 """
 
 import argparse
@@ -105,7 +105,7 @@ class Matcher:
 
 
 def without_repository(text, repository):
-    """The text with the repository's own address taken out, ignoring case."""
+    """Removes the address of this repository from the text. Upper and lower case count as the same."""
     if not repository:
         return text
     return re.sub(re.escape(repository) + r"(?![A-Za-z0-9_-])", " ", text, flags=re.IGNORECASE)

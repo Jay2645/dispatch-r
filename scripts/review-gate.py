@@ -1,44 +1,45 @@
 """Refuse a commit or push whose change no reviewer has passed.
 
 Every change is reviewed before it is committed (CONTRIBUTING.md, "Steps for
-every change"). This script makes that hard to skip by accident. A reviewer
-briefed as docs/process/review.md says ends its report with a line such as
+every change"). This script makes that hard to skip by accident. The brief for
+reviewers is in docs/process/review.md. A report ends with a verdict line, for
+example:
 
     Review verdict: nothing needs changing (tree <tree>, base <base>)
 
-("only minor findings", "judgment call recorded", or "owner approved as
-it stands" also pass), where <tree> is the staged tree it reviewed
-(`git write-tree`) and <base> the full hash of the commit the reviewed diff
-starts from (`git diff <base> <tree>`; a tree's hash works too). When the
-reviewer stops, a Claude Code hook (.claude/settings.json) reads that line
-from the reviewer's own transcript
-and records a fingerprint of that diff. The pre-commit framework's pre-commit
-and pre-push hooks (.pre-commit-config.yaml) then refuse any commit whose
-change, measured from the commit it goes on, has no record. The commit
-check measures from HEAD, so `git commit --amend` is judged against the
-commit it replaces; to change the last commit, `git reset --soft HEAD~1`
-and commit again.
+A verdict of "only minor findings", "judgment call recorded", or "owner approved
+as it stands" also passes. <tree> is the hash that `git write-tree` prints for
+the staged files. <base> is the full hash of the commit, or of the tree, that
+the reviewed diff starts from.
 
-Each record is of a change. Changes are stacked, and each is committed as soon
-as it passes, so the later ones are rebuilt on the new main. A tree alone cannot
-tell a rebuild that replays its own patch from one that copies whole files and
-so undoes what landed first. The fingerprint is git's own `git patch-id
---verbatim`, the ID git uses to spot the same change applied somewhere
-else. The ID leaves out line numbers and blob hashes. It keeps every added,
-removed, and context line, whitespace included. So a patch replayed where the
-lines around it are unchanged keeps its record, and any other difference (a
-reverted line, whitespace, a file mode) needs a new review.
+When the reviewer stops, a Claude Code hook (.claude/settings.json) reads that
+line from the transcript of the reviewer and records a fingerprint of that diff.
+The hooks set up in .pre-commit-config.yaml look for that record before each
+commit and each push. They compare a commit with its parent, and refuse the
+commit or the push if that diff has no record. The commit check measures from
+HEAD, so `git commit --amend` is judged against the commit it replaces; to
+change the last commit, `git reset --soft HEAD~1` and commit again.
 
-Some Claude Code sessions run no hooks from this repository, such as a
-project's cloud threads (https://code.claude.com/docs/en/claude-projects). There
-the reviewer files the verdict line itself, with `file-verdict`. Loading the
-recording hook some other way would not help, because the reviewer's transcript,
-which `record` reads, is not on such a thread's disk. The gate cannot tell who
-ran `file-verdict`, so its record is weaker than the hook's. The command works
-only in a cloud session, and the guard refuses it wherever hooks do run.
+The gate records the change that was reviewed. Changes are stacked, and each is
+committed when it passes, so the later ones are rebuilt on the new main. A
+rebuild that copies whole files can undo a change that was merged earlier. The
+hash of the tree would not show that, but the diff does. The fingerprint comes
+from `git patch-id --verbatim`: the ID git uses to spot the same change applied
+somewhere else. The ID leaves out line numbers and blob hashes. It keeps every
+added, removed, and context line, whitespace included. A patch can move to a new
+base and keep its record, if the patch and the lines around it stay the same. A
+patch needs a new review when a line, its whitespace, or a file mode changes.
 
-A second Claude Code hook, the guard, refuses a tool call that would switch
-those hooks off:
+The cloud threads of a project (https://code.claude.com/docs/en/claude-projects)
+are Claude Code sessions that do not run the hooks in this repository. There the
+reviewer files the verdict line itself, with `file-verdict`. The recording hook
+needs the transcript of the reviewer on disk, and a cloud thread does not save
+one there. The gate cannot tell who ran `file-verdict`, so its record is weaker
+than the hook's. The command works only in a cloud session, and the guard
+refuses it wherever hooks do run.
+
+The guard is a second Claude Code hook. It protects the pre-commit and pre-push
+hooks by refusing a tool call that does any of this:
 
 - a commit with `-n`;
 - a commit or push with `--no-verify`, `env -i`, `sudo`, or
@@ -58,17 +59,17 @@ A Write or Edit that leaves .pre-commit-config.yaml without the gate's two
 hooks is refused too; a shell command that edits that file is not judged.
 
 The commit and push checks run only for Claude Code, which sets
-CLAUDE_CODE_CHILD_SESSION=1 for the commands it runs (scripts/run-review-gate.sh);
-a person's commits and pushes are not checked. Claude Code sets it from
-v2.1.172, so the guard refuses every commit and push Claude Code makes
-without it.
+CLAUDE_CODE_CHILD_SESSION=1 for the commands it runs
+(scripts/run-review-gate.sh); a person's commits and pushes are not checked.
+Versions of Claude Code before v2.1.172 do not set that variable, and the guard
+refuses their commits and pushes.
 
-The commit check runs only where git runs its pre-commit hook: `git commit`.
-`git merge`, `git cherry-pick`, and `git rebase` make commits without it, so
-the push check catches those. It looks at every local commit on a branch or
-a tag, or at a detached HEAD, that no remote has, not only the refs being
-pushed, since pre-commit names only the first of them; so one unreviewed
-commit on any local branch holds back every push until it is reviewed.
+Of the git commands that make commits, only `git commit` sets off the commit
+check. `git merge`, `git cherry-pick`, and `git rebase` skip it, so the push
+check catches the commits they make. pre-commit names only the first ref being
+pushed, so the push check looks at every commit that no remote has, on any local
+branch, tag, or detached HEAD. One unreviewed commit on any local branch holds
+back every push until it is reviewed.
 
     review-gate check-commit
     review-gate check-push
@@ -76,13 +77,12 @@ commit on any local branch holds back every push until it is reviewed.
     review-gate file-verdict [--dry-run] "Review verdict: ..."
     review-gate guard [--only-mentioning TEXT] < (PreToolUse hook input)
 
-Every hook runs the committed copy of this file, never the working copy,
-through scripts/run-review-gate.sh and the command form its opening comment
-gives; that is why this script also runs when given to `python3 -c`.
-The git hooks are installed with
-`pre-commit install --hook-type pre-commit --hook-type pre-push`. Records live
-in review-records/ in git's common folder, which every worktree of the
-repository shares, outside the repository's files.
+Every hook runs the committed copy of this file, never the working copy. The
+command for a hook is in the opening comment of scripts/run-review-gate.sh,
+which passes this script to `python3 -c`. The git hooks are installed with
+`pre-commit install --hook-type pre-commit --hook-type pre-push`. Records are
+kept in git's common folder, under review-records/. All worktrees of the
+repository share that folder, and git never commits what is in it.
 
 Similar tools: GitHub's branch protection, Gerrit's review labels, and
 git-appraise all record a review on a server or in git notes, after the change
@@ -90,18 +90,16 @@ has been committed and sent. None of them can stop an agent from committing an
 unreviewed tree on its own machine, which is the one thing this gate is for. A
 change sent in from outside is reviewed as a pull request instead.
 
-The guard is a hook and not one of Claude Code's own `permissions.deny` rules,
-because a Bash rule matches a command by its prefix. The ways to skip a hook do
-not sit at a fixed prefix: options in any order (`git commit -m x
---no-verify`), bundled short options (`-anm`), a `git -c` setting before the
-command, a GIT_CONFIG_* variable set before it, or a second command after `;`.
-Path rules such as `Edit(**/.git/hooks/**)` could take over the check on
-Write, Edit, and NotebookEdit, but a project's rules do not reach a session
-started elsewhere that works on this repository, which is what
-`--only-mentioning` is for, so that check stays here beside the rest.
+A `permissions.deny` rule in Claude Code matches the text of a command. Someone
+can write that command another way, and the rule no longer matches it. For
+example, they can run short options together (`-anm`) or put the command inside
+`sh -c`. Path rules such as `Edit(**/.git/hooks/**)` could check Write, Edit,
+and NotebookEdit. They load only in sessions started in this repository, though.
+The guard checks those three tools itself, because with `--only-mentioning` it
+also covers sessions started elsewhere.
 
-The guard reads a shell command the way a person writes one. It stops
-accidents, not someone set on getting round it.
+The guard recognizes shell commands in their usual forms, which is enough to
+catch accidents. Someone determined could still get round it.
 """
 
 import argparse
@@ -118,14 +116,14 @@ from pathlib import Path
 # for the owner without holding the change. The last two come after the
 # third round. "Judgment call recorded" is from a reviewer who checked that the
 # lead's written call answers every open finding for exactly this change.
-# "Owner approved as it stands" is from a reviewer given the owner's own words.
+# "Owner approved as it stands" is from a reviewer who read what the owner wrote.
 VERDICT = re.compile(
     r"^Review verdict: (?:nothing needs changing|only minor findings|judgment call recorded|owner approved as it stands)"
     r" \(tree ([0-9a-f]{40}), base ([0-9a-f]{40})\)\s*$",
     re.MULTILINE,
 )
-# The fixed opening sentence of the brief in docs/process/review.md, which
-# marks a subagent as a reviewer.
+# The brief in docs/process/review.md always opens with this sentence. A
+# transcript whose first message contains the sentence belongs to a reviewer.
 BRIEF_OPENING = "You are reviewing work for the Dispatch-R project"
 ZERO = "0" * 40
 # The fingerprint filed for a change with no differences at all, for which
@@ -307,13 +305,13 @@ def texts(entries, kind):
 
 
 def first_prompt(entries):
-    """The text of the first message the subagent was given, with its spacing evened out."""
+    """The text of the first message in a transcript, with its spacing evened out."""
     first_user = next((entry for entry in entries if entry.get("type") == "user"), {})
     return " ".join(" ".join(texts([first_user], "user")).split())
 
 
 def last_words(entries):
-    """The last piece of text the subagent wrote: a reply, or what it handed to a tool."""
+    """The last text the reviewer wrote, whether in a reply or in what it handed to a tool."""
     written = texts(entries, "assistant")
     return written[-1] if written else ""
 
@@ -405,7 +403,7 @@ def command_words(words):
     words = words[index:]
     if not words or Path(words[0]).name not in PREFIX_COMMANDS:
         return words
-    # A prefix's own options vary (`nice -n 5`, `sudo -u name`), so git is found by name.
+    # `nice -n 5`, `sudo -u name`, and the like can come before git with any options, so look for the word git.
     git_at = next((i for i, word in enumerate(words) if Path(word).name == "git"), None)
     return words[git_at:] if git_at is not None else command_words(words[1:])
 
@@ -429,7 +427,7 @@ def only_reads(command):
         return True
     subcommand, rest = git_subcommand(command)
     if subcommand == "config":
-        # A lone setting name, as in `git config core.hooksPath`, prints its value.
+        # With only the name of a setting, `git config core.hooksPath` prints its value.
         return any(word in GIT_CONFIG_READS for word in rest) or (len(rest) == 1 and not rest[0].startswith("-"))
     if subcommand:
         return subcommand in GIT_READERS

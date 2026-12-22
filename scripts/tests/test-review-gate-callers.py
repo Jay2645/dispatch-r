@@ -1,12 +1,12 @@
-"""Checks every known caller of the review gate. Each caller must run the gate
+"""Checks every known caller of scripts/review-gate.py. Each must run the gate
 the one way that never trusts the working copy (LOADER below). Its arguments must
 still parse, so an option cannot be removed while a hook still passes it.
 
 The callers are the hook commands in .claude/settings.json, the `entry:`
 lines of .pre-commit-config.yaml, the machine-level callers listed in
 scripts/tests/review-gate-callers.txt, and, where they exist, the hook
-commands in the user's own ~/.claude/settings.json and the hook files in
-git's hooks folder. Arguments are parsed by the gate's own argparse parser.
+commands in ~/.claude/settings.json and the hook files in git's hooks folder.
+The argparse parser in the gate reads the arguments.
 Run it from anywhere:
 
     python3 scripts/tests/test-review-gate-callers.py

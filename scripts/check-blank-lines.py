@@ -11,12 +11,12 @@ The check reads the code with tree-sitter (https://tree-sitter.github.io/) and
 its Rust grammar, which `.pre-commit-config.yaml` pins. The grammar does not
 parse the code inside a macro call, so blocks there are not checked.
 
-Similar tools: rustfmt sets blank lines only by a count for the whole file
-(`blank_lines_lower_bound`, nightly only). Clippy has no lint for spacing
-between statements. ESLint's padding-line-between-statements does this job for
-JavaScript only.
+Similar tools: rustfmt can set a minimum number of blank lines, but only for the
+whole file (`blank_lines_lower_bound`, nightly only). Clippy has no lint for
+spacing between statements. ESLint's padding-line-between-statements does this
+job for JavaScript only.
 
-Run from the repository root. This reads every tracked Rust file:
+To check every tracked Rust file, run from the repository root:
 
     pre-commit run check-blank-lines --all-files
 

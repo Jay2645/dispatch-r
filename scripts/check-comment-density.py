@@ -214,11 +214,12 @@ def against_middle(value: float, quartiles: tuple[float, float, float, float]) -
 
 
 def report(counts: dict[str, Counts], spreads: dict) -> tuple[bool, str]:
-    """Whether every crate passes, and the Markdown table of all of them.
+    """Returns True if every crate passes, along with a Markdown table that has a row for each crate.
 
-    spreads is what derive() gives: the quartiles of each kind. The other and
-    total ratios of each crate are placed against them, so a crate can aim for the
-    middle.
+    `spreads` comes from derive() and holds the quartiles of the comment ratios
+    for each kind of crate. Each row shows where a crate falls among the
+    quartiles, so the crate can aim for the middle. One ratio counts every
+    comment, and the other leaves out doc comments.
     """
     lines = [
         "### Comment density",

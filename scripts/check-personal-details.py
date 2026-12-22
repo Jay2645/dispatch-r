@@ -25,7 +25,7 @@ SKIPPED = {"scripts/tests/test-check-personal-details.py", "scripts/tests/test-c
 
 # An image name such as `icon@2x.webp` is not an address.
 EMAIL = re.compile(r"[\w.+-]+@(?!\dx\.)(?:[\w-]+\.)+[A-Za-z]{2,}\b")
-# RFC 2606 reserves these names. `git@` is how git names a server, not a person.
+# RFC 2606 reserves these names. The address of a git server starts with `git@`.
 EXAMPLE_EMAIL = re.compile(r"^git@|[@.]example\.(?:com|net|org)$|\.(?:example|invalid|test)$")
 
 # A standard's number, such as NMRA S-9.2.1.1, has a hyphen before the first digit.
@@ -39,7 +39,7 @@ WIDE_RANGE_PREFIX = 16
 HOME_FOLDER = re.compile(
     r"(?<![\w.])(?:(?:/var)?/home/|(?:/mnt/[a-z])?/Users/|(?i:[A-Z]:\\{1,2}Users\\{1,2}))([\w.-]+)"
 )
-# `runner` is the user on GitHub's own computers.
+# `runner` is the user on the computers GitHub runs jobs on.
 EXAMPLE_PEOPLE = {"someone", "runner"}
 
 # In code, `.local` is often a field, so only a web address, a login, or a port marks a computer.
