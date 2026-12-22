@@ -9,11 +9,10 @@
 #
 #     sh scripts/changed-assertions.sh origin/main
 #
-# Why our own: cargo-mutants judges whether tests got weaker, on every pull
+# Similar tools: cargo-mutants judges whether tests got weaker, on every pull
 # request. That takes minutes and answers "is a mutation caught?", not "which
-# assertions did this change touch?". No linter or review tool lists the
-# assertion lines a diff removed; this is a cheap pointer so a reviewer reads
-# them, and makes no judgment of its own.
+# assertions did this change touch?". This lists the assertion lines a diff
+# removed so that a reviewer reads them, and makes no judgment.
 
 set -u
 

@@ -4,7 +4,7 @@ message: "'%s' states something about the outside world that can go out of date;
 level: error
 ignorecase: true
 tokens:
-  - 'no (?:published|existing|other|known) (?:crate|tool|library|project|program)s?'
+  - 'no (?:published|existing|other|known|maintained) (?:crate|tool|library|project|program)s?'
   - 'at the time of writing'
   - 'as of (?:now|today|this writing)'
   - 'nowadays'

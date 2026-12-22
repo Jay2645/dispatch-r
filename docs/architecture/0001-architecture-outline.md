@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-## What this record is for
+## Purpose
 
 It draws the whole of Dispatch-R in outline, so that every later record has a
 frame to fill in and no two pieces of work build the same thing two ways. It
@@ -153,12 +153,13 @@ Three standing rules sit behind all of them:
   For permission, the check asks what a requester is permitted, never whether it
   is a person.
 - **Nobody can give more than they hold.** A requester can never give anyone,
-  itself included, a permission it does not have. What someone has passed on
-  lasts only as long as they hold it themselves: the tokens and automations a
-  person set up lose whatever permissions that person loses. The one exception
-  is the declared actions of a module that someone has switched on, described
-  below. A program's permissions can only have come from someone who had them,
-  and "everything a person can do" never becomes "anything at all".
+  itself included, a permission it does not have. A permission that someone has
+  passed on lasts only as long as they hold it themselves: the tokens and
+  automations a person set up lose whatever permissions that person loses. The
+  one exception is the declared actions of a module that someone has switched
+  on, described below. A program's permissions can only have come from someone
+  who had them, and "everything a person can do" never becomes "anything at
+  all".
 - Those rules are plain logic with no I/O, in code that also builds for the
   browser. The server is the authority. The same rules run in the browser so a
   screen can hide a control the person may not use.
@@ -404,7 +405,7 @@ other way it is the opposite.
 
 ## 4. Three kinds of state
 
-| | What it is | Where it lives | Survives a restart? |
+| | Contents | Location | Survives a restart? |
 |---|---|---|---|
 | **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
 | **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer or container. The data folder is never inside the layout's folder or on a network share that other computers can read | Yes |
@@ -642,8 +643,8 @@ build on (section 6). None of them is in the core.
 Each layer works without the ones after it, and they refer to each other only
 by ID.
 
-1. **What you own and where it sits** (equipment, places, shop state). Needs no
-   layout at all. This layer is the inventory.
+1. **The collection** (equipment, places, shop state). Needs no layout at all.
+   This layer is the inventory.
 2. **The layout's devices** (accessories, signals, sensors). Needs no track
    diagram; what a signal protects may point into layer 3 where it exists.
 3. **The track** (how it joins up, blocks, occupancy).
@@ -674,7 +675,7 @@ record that designs the track model works inside this constraint.
   road name or number changed for JMRI to pair it, it offers the change and
   says what JMRI will do with it. It never makes that change by itself.
 
-## 6. How it is put together
+## 6. Crates and modules
 
 ### Everything is a crate
 
@@ -813,7 +814,7 @@ What a module declares to the shells:
   on/off switch;
 - whether it starts with the program.
 
-How a module's data is saved and what it may touch:
+Rules for saving a module's data and for what the module may touch:
 
 - **No module opens anything inside the layout's folder.** The storage service
   owns every file there. A module tells it which parts of which files are its
@@ -1018,7 +1019,7 @@ and that first real connection. Until then the rules above are the contract.
 - [0002](0002-translation.md) sets out the translation tool and how the
   text files are laid out.
 
-## What this record leaves to later records
+## Decisions left to later records
 
 Each of these gets a decision record of its own, written before the work that
 depends on it.

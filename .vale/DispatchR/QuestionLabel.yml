@@ -1,0 +1,11 @@
+# "What kind of work it is: code" is "Kind of work: code", and "Why our own:
+# rustfmt skips it" is "Similar tools: rustfmt skips it".
+extends: existence
+message: "'%s': label the thing with a plain name, not a question about 'it'."
+level: error
+nonword: true
+ignorecase: true
+scope: sentence
+tokens:
+  - '^(?:how|what|where|when|why|which|who)\b[^.:;,?!]*\b(?:it|this|that|things|our own)\b[^.:;,?!]*(?:,\s(?:which|who)\b[^.:;,?!]*)?:'
+  - '^why\b[^.:;?!]*:'

@@ -7,7 +7,7 @@
 #
 #     sh scripts/fetch-tool.sh [--dry-run] <folder> <archive URL> <sha256> <program's path in the archive>
 #
-# Why our own: each tool is installed in a different way.
+# Each tool's published installer works in a different way.
 # lychee-action and gitleaks-action run a third party's action code inside the
 # job (gitleaks-action also wants a license key for an organization's
 # repositories), and actionlint's download script is fetched and run from the

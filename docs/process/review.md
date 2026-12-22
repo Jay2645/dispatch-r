@@ -5,7 +5,7 @@ tried to find what is wrong with it (requirement PROJ-6 in
 [REQUIREMENTS.md](../REQUIREMENTS.md)). Documents are reviewed in the same way
 as code. The one exception is a repository's owner who truly has nobody else to
 ask: the decision is then the owner's, as
-[CONTRIBUTING.md](../../CONTRIBUTING.md) says under "How a change gets in". An
+[CONTRIBUTING.md](../../CONTRIBUTING.md) says under "Steps for every change". An
 AI agent also has its plans and designs reviewed before it shows them to the
 person it is working for.
 
@@ -96,7 +96,7 @@ there are mistakes, and look for the ones that would cost the most later. You
 have not seen this work before and nobody will explain it to you. Judge it as
 it stands.
 
-**What is under review:** [which files, or which git commands show the
+**Work under review:** [which files, or which git commands show the
 changes about to be committed. No description of what was changed.]
 
 **The staged tree:** [the tree's hash and the command that prints it: `git
@@ -104,7 +104,7 @@ write-tree`, or `GIT_INDEX_FILE=… git write-tree` for a change staged in its
 own index file on top of another. Then the base, which is the full 40-character
 hash of the commit the diff under review starts from]
 
-**What kind of work it is:** [one line, for example "a decision record on
+**Kind of work:** [one line, for example "a decision record on
 storage" or "code: the first reader for JMRI's files"]
 
 **Read these first. They are the yardstick:**

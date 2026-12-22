@@ -15,7 +15,7 @@ compress scenery: jobs that a model railroad does not need apart are merged.
 A person goes to a job and finds everything that job needs there. In the
 Friendly look each job also goes by a plain name (`UI-18`).
 
-| Job | Friendly name | What it holds |
+| Job | Friendly name | Contents |
 |---|---|---|
 | **The cab** | Drive | The throttle, with the locomotive's camera view on the same screen where it has one |
 | **Conductor** | Train paperwork | A train's paperwork: its switch list, its work, reporting in |
@@ -306,7 +306,8 @@ translation files.
 
 ### Help text
 
-What the help key says about a control (in the tour and in "What's this?"):
+Rules for the help key's text about a control (in the tour and in "What's
+this?"):
 
 - **Say what it is, or what pressing it does.** A thing gets a definition,
   as a glossary would: "Where the dispatcher sits." A control that acts on

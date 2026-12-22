@@ -1,7 +1,7 @@
 # Requirements: inventory and the shop (section 7)
 
-Part of [Dispatch-R's requirements](../REQUIREMENTS.md). The section "How this
-file is kept" there covers this file too.
+Part of [Dispatch-R's requirements](../REQUIREMENTS.md). The section "Rules for
+this file" there covers this file too.
 
 - **INV-1.** New rolling stock is easy to record: categorize it, say where it
   is stored (on or off the layout), and record which industries it serves.

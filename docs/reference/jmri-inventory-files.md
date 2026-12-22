@@ -119,14 +119,14 @@ A `car` has:
   `length` (scale, in the layout's unit), `color`, `weight` (in ounces as a
   model), `weightTons`, `built` (free text, usually a year but sometimes a
   month and year), `owner`, `comment` (free text).
-- Where it is: `locationId` and `secLocationId` are the ids of its location
+- Current place: `locationId` and `secLocationId` are the ids of its location
   and track. A car at no location has neither; `locUnknown="true"` marks
   one whose location is not known. A car may also have a `locationId` with no
   `secLocationId`: it is at that location on no track. JMRI writes that for
   cars on a train between stops and leaves it so after a train is reset
   partway. A car whose stored track id is not one of that location's tracks
   is also read as at that location on no track.
-- Where it is going in operations: its destination (`destinationId`,
+- Movement in operations: its destination (`destinationId`,
   `secDestinationId`), its final destination (`nextDestId`,
   `nextDestTrackId`), the route it is on (`routeLocationId`,
   `routeDestinationId`, `routePath`), a spur schedule it is under
@@ -136,7 +136,7 @@ A `car` has:
   is part of a planned move. Moving the car in inventory changes what JMRI's
   trains will do. How that is handled, for a car in a kernel too, is for the
   inventory record.
-- Where it has been, which inventory keeps as it is: `lastLocationId`,
+- Past movement, which inventory keeps unchanged: `lastLocationId`,
   `lastTrackId`, `lastTrainId`, `lastRouteId`, the `previous…` attributes,
   `divisionId`, `pickupTime`, and `setoutTime`.
 - `outOfService="true"` when the car is out of service. Folders that keep

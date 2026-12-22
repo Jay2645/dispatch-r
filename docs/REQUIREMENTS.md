@@ -3,7 +3,7 @@
 What Dispatch-R is meant to be, as the project's owner has set it out. Every
 design and every change is measured against this file.
 
-## How this file is kept
+## Rules for this file
 
 - **It states the current position only.** When the owner changes or adds
   something, this file and [VISION.md](VISION.md) are updated together, so

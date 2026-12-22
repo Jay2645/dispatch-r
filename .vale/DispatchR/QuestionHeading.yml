@@ -1,0 +1,13 @@
+# "How you tried it" is "How you tested". "Running it" names what is run, and
+# "What it holds" is "Contents".
+extends: existence
+message: "'%s': name the thing or the action, not a question about 'it'."
+level: error
+nonword: true
+ignorecase: true
+scope:
+  - heading
+  - table.header
+tokens:
+  - '\b(?:how|what|where|when|why|which|who)\b.*\b(?:it|they|them|there|things|(?:this|that)$)\b'
+  - '^(?:\d+\. )?\w+ing it(?: \w+)?$'

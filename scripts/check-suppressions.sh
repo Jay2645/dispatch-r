@@ -8,13 +8,13 @@
 #     subprocess.run(["git", "status"])  # noqa: S603
 #     value = table[key]  # noqa: PLR2004 - the size the protocol fixes
 #
-# Why our own: ruff's PGH004 wants rule codes on every "# noqa". RUF100 flags one
-# that suppresses nothing. Neither asks for a reason, and no Python linter does.
-# In Rust, clippy's allow_attributes_without_reason wants
-# `#[expect(..., reason = "...")]` (Cargo.toml). In JavaScript, ESLint's
+# Similar tools: ruff's PGH004 wants rule codes on every "# noqa". RUF100 flags
+# one that suppresses nothing. Neither asks for a reason. In Rust, clippy's
+# allow_attributes_without_reason wants `#[expect(..., reason = "...")]`
+# (Cargo.toml). In JavaScript, ESLint's
 # eslint-comments/require-description wants a reason for "eslint-disable". Run
-# this script from the repository root, with no arguments for every tracked Python
-# file, or with the files to read:
+# this script from the repository root, with no arguments for every tracked
+# Python file, or with the files to read:
 #
 #     sh scripts/check-suppressions.sh [file.py ...]
 #

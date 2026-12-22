@@ -25,9 +25,9 @@ How a term matches, ignoring case:
 A term may appear in a license file's copyright line and in the repository address
 (`repository` in Cargo.toml). The rest of the line that holds the address is still checked.
 
-Why our own: gitleaks and git-secrets take regular expressions, so the plain list would have
-to be turned into patterns on every run, and neither splits identifiers into words, which
-is where names hide in code. This reads the list as written.
+Similar tools: gitleaks and git-secrets take regular expressions, so the plain list would have to be
+turned into patterns on every run, and neither splits identifiers into words, which is where names
+hide in code. This reads the list as written.
 """
 
 import argparse
