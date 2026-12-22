@@ -104,27 +104,29 @@ A `car` has:
   folders make each car unique by adding a box or label code, or a copy
   number, to the road number after a hyphen.
 - `id`: always the road name and road number joined with nothing between them
-  (`ATSF` and `12345-7` give `ATSF12345-7`). JMRI finds a car by road and
-  number through it. JMRI rebuilds it on load wherever a stored id does not
-  match, and changes it whenever the road name or number changes. It must be
-  unique in the file: where two entries come to the same id, JMRI keeps the
-  first in the file and drops the other (and a reader does the same), and two
-  different pairs can collide (`CN` with `W1` and `CNW` with `1` both give
-  `CNW1`). A writer sets `id` from the road name and number whenever it writes
-  either, and refuses a road and number whose joined id is already in use; a
-  reader keys a car by its road name and number joined, as JMRI does, not by a
-  stored `id` that may be stale.
+  (`ATSF` and `12345-7` give `ATSF12345-7`). JMRI finds a car by road and number
+  through it. JMRI rebuilds it on load wherever a stored id does not match, and
+  changes it whenever the road name or number changes. It must be unique in the
+  file. If two entries have the same id, JMRI 5.10 and later keep the first
+  entry and drop the other, and a reader should do the same. Versions before
+  5.10 keep the last entry. Cars with different road names can end up with the
+  same id: `CN` with `W1` and `CNW` with `1` both give `CNW1`. A writer sets
+  `id` from the road name and number whenever it writes either, and refuses a
+  road and number whose joined id is already in use; a reader keys a car by its
+  road name and number joined, as JMRI does, not by a stored `id` that may be
+  stale.
 - `type` (such as Boxcar, Hopper, or Autorack, one of the `types` list),
   `length` (scale, in the layout's unit), `color`, `weight` (in ounces as a
   model), `weightTons`, `built` (free text, usually a year but sometimes a
   month and year), `owner`, `comment` (free text).
 - Current place: `locationId` and `secLocationId` are the ids of its location
-  and track. A car at no location has neither; `locUnknown="true"` marks
-  one whose location is not known. A car may also have a `locationId` with no
-  `secLocationId`: it is at that location on no track. JMRI writes that for
-  cars on a train between stops and leaves it so after a train is reset
-  partway. A car whose stored track id is not one of that location's tracks
-  is also read as at that location on no track.
+  and track. A car at no location has neither; `locUnknown="true"` marks one
+  whose location is not known. A car may also have a `locationId` with no
+  `secLocationId`: it is at that location on no track. JMRI writes that for cars
+  on a train between stops and leaves it so after a train is reset partway. A
+  car whose stored track id is not one of that location's tracks is also read as
+  at that location on no track. If no location has the ID in `locationId`, JMRI
+  treats the car as being at no location.
 - Movement in operations: its destination (`destinationId`,
   `secDestinationId`), its final destination (`nextDestId`,
   `nextDestTrackId`), the route it is on (`routeLocationId`,
@@ -141,10 +143,11 @@ A `car` has:
 - `outOfService="true"` when the car is out of service. Folders that keep
   stored cars in JMRI often mark them so, so that JMRI's train builder
   leaves them alone.
-- Operating state that inventory reads but does not change: `load`,
-  `train` and `trainId` (the train it is assigned to), `kernel` and
-  `leadKernel`, `blocking`, `passenger`, `caboose`, `fred`, `moves`,
-  `date`, `selected`, `value`, and `rfid`.
+- Operating state that inventory reads but does not change: `load`, `train` and
+  `trainId` (the train it is assigned to), `kernel` and `leadKernel`,
+  `blocking`, `passenger`, `caboose`, `fred`, `moves`, `date`, `selected`,
+  `value`, and `rfid`. JMRI ignores a `kernel` that is not in the file's list of
+  kernels.
 
 **Clones.** While a train built through a quick-service track exists, JMRI adds
 a second `car` or `engine` with `clone="true"`. The clone stands in for the
@@ -175,14 +178,14 @@ not in the file is left out.
 
 ## Locomotives in Operations: `operations/OperationsEngineRoster.xml`
 
-The same pattern for locomotives: the lists `models`, `types`, `lengths`,
-and `newConsists`, then under `engines` one `engine` each, with `id`,
-`roadName`, `roadNumber` (unique together, as for cars, with `id` formed
-the same way), `model`, `type` (such as Diesel or Steam),
-`length`, `weightTons`, `hp`, `bUnit` (a cab-less unit), `color`, `built`,
-`owner`, `comment`, `locationId`, `secLocationId`, and `locUnknown` (read as
-for cars, a location with no track included), `outOfService`, and
-`consist` and `leadConsist`.
+The same pattern for locomotives: the lists `models`, `types`, `lengths`, and
+`newConsists`, then under `engines` one `engine` each, with `id`, `roadName`,
+`roadNumber` (unique together, as for cars, with `id` formed the same way),
+`model`, `type` (such as Diesel or Steam), `length`, `weightTons`, `hp`, `bUnit`
+(a cab-less unit), `color`, `built`, `owner`, `comment`, `locationId`,
+`secLocationId`, and `locUnknown` (read as for cars, a location with no track
+included), `outOfService`, and `consist` and `leadConsist`. JMRI ignores a
+`consist` that is not in the file's list of consists.
 
 `type`, `length`, `hp`, `weightTons`, and `bUnit` are values of the model
 as a whole: JMRI keeps one value of each per model name, applies the last
@@ -241,7 +244,10 @@ The children of a `locomotive`:
   `dcclocoaddress` child. The `locomotive` element's `dccAddress` attribute is
   read only when there is no `locoaddress`. An empty `number` gives no address.
   A `number` child or a `dccAddress` must be a whole number with no space before
-  or after the digits, or the entry has no address.
+  or after the digits, or the entry has no address. If an entry has no
+  `locoaddress` and no `dccAddress`, JMRI gives it address 3, and saves that the
+  next time it writes the roster. A reader should leave the address empty
+  instead, because nobody chose that 3.
 
   JMRI stops reading the roster at an entry with either of these faults:
 
