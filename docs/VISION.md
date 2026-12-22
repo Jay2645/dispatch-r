@@ -144,7 +144,7 @@ later.
 | **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. The dispatcher's desk is the model case for the realistic screens. A dispatcher can also hand someone a local panel for one place, as an interlocking tower would have. |
 | **Yardmaster** | Sort cars and make up trains | Yard lists and track boards |
 | **Superintendent** | Plan operations: routes, trains, timetables, schedules, and the trains that run themselves | The superintendent's timetables and bulletins |
-| **Engineering** | Build and maintain the layout: the track diagram, signals, switches, sensors, and the automations that run on the layout | A drafting table of blueprints |
+| **Engineering** | Build and maintain the layout: the track diagram, signals, switches, sensors, and automations for lights, crossings, and accessories | A drafting table of blueprints |
 | **The shop** | Inventory, repairs, the locomotive roster, decoder programming, speed matching | The paperwork a railroad keeps: bad-order cards, repair-track lists |
 | **The office** | Run the company: set up connections, people, integrations, the layout's name, and each railroad's name and herald | The railroad's general office, where management and the bookkeepers sit, which in practice means forms and ledgers. |
 

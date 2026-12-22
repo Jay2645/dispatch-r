@@ -146,9 +146,9 @@ this file" there covers this file too.
   can belong to one railroad or be shared. A shared one follows a region and
   era chosen for it, the layout's first railroad's until someone changes it.
 - **UI-16.** Setting up the layout has a job of its own, the engineering
-  department: the track diagram, signals, switches, sensors, and the automations
-  that run on the layout (lights, crossings, accessories). Planning operations
-  has another, the superintendent's office: routes, trains, timetables, and
+  department: the track diagram, signals, switches, sensors, and automations
+  for lights, crossings, and accessories. Planning operations has another,
+  the superintendent's office: routes, trains, timetables, and
   schedules. An automated train is set up there, and runs on a schedule or is
   sent on demand (by the assistant or by [Home
   Assistant](https://www.home-assistant.io/), for example). The dispatcher runs
