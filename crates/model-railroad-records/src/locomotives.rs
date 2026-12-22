@@ -1,13 +1,13 @@
 //! The locomotives in JMRI's `operations/OperationsEngineRoster.xml`.
 //!
-//! JMRI keeps one type, length, horsepower, weight, and B-unit setting per
-//! model, not per locomotive. Each comes from the last locomotive of the model
-//! that has the attribute, even if its value is empty. A locomotive with no
-//! model has only a type and a length.
+//! JMRI stores the type, length, horsepower, weight, and B-unit setting by
+//! model. When two locomotives of a model disagree, JMRI uses the later one in
+//! the file. A locomotive with no model keeps its own type and length, and JMRI
+//! ignores the other three.
 //!
-//! Not done yet: filling in the values JMRI gives some models when the file has
-//! none. Clones, the stand-ins JMRI adds for a train that uses a quick-service
-//! track, should also be left out.
+//! Not done yet: when the file leaves a value out, JMRI fills it in for some
+//! models, and this reader does not. This reader should also leave out clones,
+//! the stand-ins JMRI adds for a train that uses a quick-service track.
 
 use std::collections::HashMap;
 
@@ -21,21 +21,20 @@ use crate::rolling_stock::{RollingStock, RollingStockList, rolling_stock};
 /// A locomotive in JMRI's Operations, which is separate from JMRI's roster.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Locomotive {
-    /// The values a locomotive shares with cars. The type and length are the
-    /// model's.
+    /// The values that cars have too, such as the road number. The type and
+    /// length come from the model, if there is one.
     pub common: RollingStock,
     /// The model name, such as `GP7`, or empty if there is none.
     pub model: String,
-    /// The model's horsepower, as written in the file, or `None` if the file
-    /// gives none for the model.
+    /// The model's horsepower, or `None` if the file has none for the model.
     pub horsepower: Option<String>,
-    /// The weight of the real locomotive in tons, as written in the file, or
-    /// `None` if the file gives none for the model.
+    /// The weight in tons of a real locomotive of this model, or `None` if the
+    /// file has none for the model.
     pub weight_tons: Option<String>,
     /// Whether the model is a B unit, which has no cab.
     pub b_unit: bool,
-    /// The name of the locomotive's consist, which is a group of locomotives
-    /// run together, or empty if the locomotive is in none.
+    /// The name of the consist the locomotive belongs to, or empty if there is
+    /// none. A consist is a group of locomotives that run together.
     pub consist: String,
     /// Whether the locomotive leads its consist.
     pub leads_consist: bool,
@@ -68,8 +67,9 @@ pub fn read_locomotives(
 
 const MODEL_ATTRIBUTES: [&str; 5] = ["type", "length", "hp", "weightTons", "bUnit"];
 
-/// Maps each model name and attribute to the last locomotive of the model that
-/// has the attribute.
+/// Finds which locomotive gives a model each of its values. When several
+/// locomotives of the model have a value, the one listed last wins, even if its
+/// value is empty.
 fn model_values<'a, 'input>(
     nodes: &[Node<'a, 'input>],
 ) -> HashMap<(&'a str, &'static str), Node<'a, 'input>> {
