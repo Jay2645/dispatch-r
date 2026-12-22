@@ -2,8 +2,8 @@
 """Checks that no stand-alone crate depends on a Dispatch-R crate.
 
 A stand-alone crate is one without the `dispatchrr-` prefix: a protocol or file format that
-anyone can reuse, so it must know nothing about Dispatch-R (CONTRIBUTING.md, "Crates"). Run
-it from the repository root (it needs cargo):
+anyone can reuse, so it must have nothing in it about Dispatch-R (CONTRIBUTING.md, "Crates").
+Run it from the repository root (it needs cargo):
 
     python3 scripts/check-architecture.py
 

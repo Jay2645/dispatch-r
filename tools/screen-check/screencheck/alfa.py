@@ -6,10 +6,10 @@ Node (lint/alfa.mjs), with its own Chromium of the same build, once per look. Ea
 `alfa:sia-r<n>`.
 
 None of ours was removed for it. R65 accepts any change of text color as a focus indicator and cannot see a
-focus style set by script; `focus` sees what a Tab press really draws. R111 exempts controls inside a line
-of text, and Alfa runs only on the views as loaded; `touch-target` asks 44px of every control in every
-opened state. R91 to R93 only judge `!important` in style attributes; `text-spacing` applies the spacing and
-looks for what breaks.
+focus style set by script; `focus` compares how a control looks before and after a Tab press reaches it.
+R111 exempts controls inside a line of text, and Alfa runs only on the views as loaded; `touch-target` asks
+44px of every control in every opened state. R91 to R93 only judge `!important` in style attributes;
+`text-spacing` applies the spacing and looks for what breaks.
 """
 
 import json

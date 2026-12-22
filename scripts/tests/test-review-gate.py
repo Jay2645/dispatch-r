@@ -538,7 +538,7 @@ class CheckCommitTest(unittest.TestCase):
         self.stacked()
         self.repo.stage("list.txt", text({25: "changed"}))
         self.repo.git("commit", "-q", "-m", "change")
-        # What the hook sees during `git commit --amend` with only a new message.
+        # The state the hook runs in during `git commit --amend` with only a new message.
         result = gate("check-commit", cwd=self.repo.path)
         self.assertEqual(result.returncode, REFUSED)
         self.assertIn("git reset --soft HEAD~1", result.stderr)

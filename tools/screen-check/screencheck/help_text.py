@@ -98,7 +98,7 @@ def shape_problems(text):
 
 
 def talking_problems(text):
-    """Each object in the entry that talks or thinks."""
+    """A problem for each object the entry makes talk or think."""
     text = SIGNAL_ASPECT.sub("", text)
     return [
         f'makes an object talk or think ("{m.group(0)}")'

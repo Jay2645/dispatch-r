@@ -158,6 +158,26 @@
   input: |
     The server doesn't know the train.
   contains: DispatchR.Personified
+- name: a tool that knows, in a Python docstring
+  format: py
+  input: |
+    """The tool knows which file to read."""
+  contains: DispatchR.Personified
+- name: a hook that wants, in a shell comment
+  format: sh
+  input: |
+    # The hook wants a reason beside each one.
+  contains: DispatchR.Personified
+- name: tests that notice, in a YAML comment
+  format: yml
+  input: |
+    # Checked by tests that notice when it breaks.
+  contains: DispatchR.Personified
+- name: a crate that must know nothing
+  format: toml
+  input: |
+    # A stand-alone crate must know nothing about trains.
+  contains: DispatchR.Personified
 - name: people who see and know
   format: md
   input: |
