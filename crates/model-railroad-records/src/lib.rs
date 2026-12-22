@@ -5,7 +5,9 @@
 //! file, not its path.
 
 mod locations;
+mod operations_file;
 mod profile;
 
-pub use locations::{Location, LocationsError, Track, TrackType, read_locations};
+pub use locations::{Location, Track, TrackType, read_locations};
+pub use operations_file::OperationsFileError;
 pub use profile::{PathSetting, Prefix, ProfileError, ProfileFolders};
