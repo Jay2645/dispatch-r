@@ -15,6 +15,12 @@ roxmltree = "0.21.2"
 
 [dev-dependencies]
 gungraun = "0.19.4"
+libtest-mimic = "0.8.2"
+walkdir = "2.5.0"
+
+[[test]]
+name = "other_layouts"
+harness = false
 
 [[bench]]
 name = "mega"

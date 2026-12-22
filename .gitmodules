@@ -1,0 +1,43 @@
+# Railroads that other modelers published. See other-layouts/README.md.
+# `update = none` keeps Git and Cargo from downloading the railroads by
+# themselves.
+[submodule "basement"]
+	path = other-layouts/basement
+	url = https://github.com/mdean77a/JMRI
+	update = none
+	shallow = true
+[submodule "harbor-terminals"]
+	path = other-layouts/harbor-terminals
+	url = https://github.com/gar-codespace/JMRI-Current
+	update = none
+	shallow = true
+[submodule "my-railway"]
+	path = other-layouts/my-railway
+	url = https://github.com/szx1202/MyRailWay
+	update = none
+	shallow = true
+[submodule "operations-pro"]
+	path = other-layouts/operations-pro
+	url = https://github.com/lnevo/model-railroad-skills
+	update = none
+	shallow = true
+[submodule "pasadena-museum"]
+	path = other-layouts/pasadena-museum
+	url = https://github.com/bobjacobsen/PMRRM
+	update = none
+	shallow = true
+[submodule "pemberton-branch"]
+	path = other-layouts/pemberton-branch
+	url = https://github.com/lphughes11/PGEPembertonBranch
+	update = none
+	shallow = true
+[submodule "roster-browser"]
+	path = other-layouts/roster-browser
+	url = https://github.com/fouldsy/jmri-roster-browser
+	update = none
+	shallow = true
+[submodule "sensys"]
+	path = other-layouts/sensys
+	url = https://github.com/pabender/Sensys2014
+	update = none
+	shallow = true
