@@ -5,7 +5,7 @@
 ## The decision
 
 1. **A layout folder's own conventions are read as they are, and the person
-   confirms them first.** How a folder uses JMRI's locations and tracks
+   confirms them first.** How a folder uses [JMRI](https://www.jmri.org/)'s locations and tracks
    (storage, the shop, the layout itself) and where it carries label codes
    (nowhere, after the road number, or in the comment field) are settings of
    the layout, with a default for the whole layout and exceptions for any

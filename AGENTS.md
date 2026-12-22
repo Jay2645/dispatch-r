@@ -82,7 +82,8 @@ What follows from the difference:
   they run is in `docs/process/checks.md`), and bring the local notes file
   along, since a clone does not copy it. One of the
   hooks deletes old backups, copies of files git never tracked included. The review gate
-  among those hooks switches itself on in Claude Code, and records verdicts
+  among those hooks switches itself on in
+  [Claude Code](https://claude.com/product/claude-code), and records verdicts
   only from its reviewer subagents. In a project's cloud thread the reviewer
   files the verdict with a command, as the brief says. With another tool the gate stays off, as
   for a person; still do the review rounds, each with a fresh session given
@@ -108,15 +109,14 @@ What follows from the difference:
   A change over the size limit in CONTRIBUTING.md is split, never waived:
   an agent does not skip `check-change-size` or add the "large change"
   label. Pull requests may be stacked, each on the branch of the one before. Never
-  push to the main branch on GitHub, never merge a pull request, and never
+  push to the main branch on [GitHub](https://github.com/), never merge a pull request, and never
   force a push. If the automatic checks fail on your pull request, fix it
   with a new commit on its branch. Push only to a repository whose owner has said you
   may; otherwise leave the branch ready for the person you are working for
   to publish.
-- **The Tangled mirror is yours to keep up,** when you work for the
+- **The [Tangled](https://tangled.org/) mirror is yours to keep up,** when you work for the
   project's owner, in place of whoever merged. When GitHub's main branch is ahead of the
-  [Tangled](https://tangled.org/) mirror's, push it there:
-  fetch it from GitHub first, then push it unchanged, as a fast-forward
+  mirror's, push it there: fetch it from GitHub first, then push it unchanged, as a fast-forward
   only. If the push is refused because the two have gone apart, stop and
   tell the person. The mirror's main branch is the only main branch you push to.
 - **When the project's owner changes the project's direction,** update

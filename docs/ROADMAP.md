@@ -19,7 +19,7 @@ it, and this file changes with it.
 | A mirror of the repository on [Tangled](https://tangled.org/) (PROJ-2) | done |
 | The choice of translation tool ([record 0002](architecture/0002-translation.md)) | done |
 | The look and navigation of the program: jobs and their Friendly names; the task search and one shared search with aliases; the Realistic and Friendly looks as modules for a region and an era; heralds and several railroads on one layout; and the words used (UI-15, UI-17 to UI-19, UI-21) | in progress |
-| The screen checker (`tools/screen-check`): layout, accessibility with [axe](https://github.com/dequelabs/axe-core), contrast, wording, and speed checks, with long, short, and tall text, in Chromium, Gecko, and WebKit, with a lint for web features that are not Baseline "widely available", in stylesheets, markup, the browser calls the screen code makes, and the WebAssembly features the compiled screens use (ACC-12) | next |
+| The screen checker (`tools/screen-check`): layout, accessibility with [axe](https://github.com/dequelabs/axe-core), contrast, wording, and speed checks, with long, short, and tall text, in [Chromium](https://www.chromium.org/), [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko), and [WebKit](https://webkit.org/), with a lint for web features that are not Baseline "widely available", in stylesheets, markup, the browser calls the screen code makes, and the WebAssembly features the compiled screens use (ACC-12) | next |
 
 ## Know what you own and where it is
 

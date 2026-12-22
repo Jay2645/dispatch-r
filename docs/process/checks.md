@@ -63,8 +63,11 @@ on its own from the repository root:
 - Personal details: `python3 scripts/check-personal-details.py` refuses an e-mail
   address, an IPv4 address, a home folder, and a web address or login on a home
   network. Those reserved for examples pass, and so does `/home/someone`.
-- Notes that text was replaced: Vale refuses the usual wording of such notes
+- Notes that text was replaced: [Vale](https://vale.sh/) refuses the usual wording of such notes
   (`.vale/DispatchR/HistoryNote.yml`).
+- Links to other projects: Vale refuses a document that names another project
+  without linking to it the first time (`.vale/DispatchR/UnlinkedProject.yml`,
+  which has the list of names).
 - Agent-only instructions: Vale refuses the usual wording of instructions for LLM
   agents in documents for people (`.vale/DispatchR/AgentOnly.yml`). `.vale.ini`
   lists the documents that may have them.
@@ -100,11 +103,12 @@ on its own from the repository root:
 - Copied work: the commit hooks refuse a file with the license header of a GPL
   project, such as [JMRI](https://www.jmri.org/) or [DCC-EX](https://dcc-ex.com/),
   or with the package line of a JMRI Java file. They also refuse a crate, module,
-  file, or folder named after JMRI or DecoderPro, apart from files in
-  `docs/reference/` and layout folders that end in `.jmri`.
+  file, or folder named after JMRI or
+  [DecoderPro](https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml),
+  apart from files in `docs/reference/` and layout folders that end in `.jmri`.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
-- Wording: [Vale](https://vale.sh/) refuses the sentence shapes in
+- Wording: Vale refuses the sentence shapes in
   `.vale/DispatchR` and the published rules that `.vale.ini` turns on. It reads
   Rust comments and strings, Markdown, and the comments of Python, shell, YAML,
   and TOML files. `.vale.ini` has the list of shapes refused in each kind of

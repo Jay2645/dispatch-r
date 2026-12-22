@@ -25,7 +25,7 @@ and the decisions they rest on, are in 0001.
   - roster pictures for throttle apps, on the local network only;
   - the web page's own files (its code, loader, styles, and translations),
     which carry nothing about any layout;
-  - once AT Protocol sign-in exists, the few files and the return address it
+  - once [AT Protocol](https://atproto.com/) sign-in exists, the few files and the return address it
     needs.
 
   The first read-only inventory screen is one temporary exception more; see
@@ -66,7 +66,7 @@ and the decisions they rest on, are in 0001.
 - A computer with no screen of its own, such as a container, has the
   own-screen entry point switched off.
 - **Some things are never offered over the internet,** whatever the sign-in: the
-  Node-RED editor, editing a script, saying that a script may run, the setting
+  [Node-RED](https://nodered.org/) editor, editing a script, saying that a script may run, the setting
   that lets every script run, the open throttle protocols, and installing a
   plugin or changing one. A token cannot carry the permission for any of them
   over the internet either.
@@ -96,7 +96,7 @@ which entry points will accept it.**
 
 ### API tokens for programs
 
-Home Assistant, Node-RED, an assistant, and anyone's own script use the same
+[Home Assistant](https://www.home-assistant.io/), Node-RED, an assistant, and anyone's own script use the same
 interface as the web page, and none of them can type a password. They use API
 tokens of the ordinary kind.
 
@@ -128,14 +128,15 @@ tokens of the ordinary kind.
 
 ### Adapters
 
-Every other way in is an adapter: the WiThrottle server, MQTT, the Home
+Every other way in is an adapter: the [WiThrottle](https://withrottle.com/) server,
+[MQTT](https://mqtt.org/), the Home
 Assistant integration, Node-RED nodes, the assistant interface, scripts,
 plugins. An adapter does two things only. It works out the requester as well
 as its protocol allows, and it turns what it hears into requests for the
 permission check. It has no abilities of its own.
 
 **An adapter can start with the program.** The WiThrottle server, for one, can
-be set to start by itself whenever Dispatch-R starts, the way JMRI's startup
+be set to start by itself whenever Dispatch-R starts, the way [JMRI](https://www.jmri.org/)'s startup
 list does it, so throttle apps find it without anyone opening a screen.
 
 **The open throttle protocols are the stated exception to sign-in.**
@@ -175,7 +176,7 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   network, nothing of ours has to be installed on a computer at the layout, so
   the server can live wherever it is always on.
 - Several connections run at once, and two can lead to the same command
-  station (LocoNet through a bridge, and the station's own protocol). A large
+  station ([LocoNet](https://www.digitrax.com/support/loconet/home/) through a bridge, and the station's own protocol). A large
   layout can use many command-station and bus connections, some reached
   through helper machines on the network, such as a small computer beside a
   section of the layout, while one server keeps the layout. The event stream

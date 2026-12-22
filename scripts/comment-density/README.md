@@ -40,7 +40,7 @@ rustloc did not read one of them.
 
 Three counters were tried on the same crates.
 [tokei](https://github.com/XAMPPRocky/tokei) reports doc comments apart from
-its Rust "Comments" figure and cannot leave tests out.
+its [Rust](https://www.rust-lang.org/) "Comments" figure and cannot leave tests out.
 [cargo-warloc](https://github.com/Maximkaaa/cargo-warloc)
 leaves test comments out but matches only an exact `#[cfg(test)]`. Both
 miscount a file containing the character literal `'"'`, which turned up in
@@ -105,7 +105,7 @@ code lines.
   list of other device and bus protocols: the most-downloaded crate that encodes
   or decodes that protocol without doing I/O. Those protocols are Modbus, NMEA
   0183, u-blox UBX, CAN DBC, MIDI, Art-Net, sACN, DMX/RDM, KNX, BACnet, COBS,
-  S.Bus, UDS/OBD-II, J1939, Firmata, HDLC, MQTT, IEC 60870-5-104, and AX.25.
+  S.Bus, UDS/OBD-II, J1939, Firmata, HDLC, [MQTT](https://mqtt.org/), IEC 60870-5-104, and AX.25.
   Crates under 1,000 code lines were measured but are not in this file.
 - **Server and screens:** every crate of every Rust project listed in
   [awesome-selfhosted-data](https://github.com/awesome-selfhosted/awesome-selfhosted-data)
