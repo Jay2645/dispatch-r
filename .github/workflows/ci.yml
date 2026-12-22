@@ -186,7 +186,9 @@ jobs:
         run: npx --no-install licensee --errors-only
       - run: >-
           npx --prefix tools/screen-check/lint eslint
-          --config tools/screen-check/lint/eslint.config.mjs tools/screen-check/js
+          --config tools/screen-check/lint/eslint.config.mjs
+          --suppressions-location tools/screen-check/lint/eslint-suppressions.json
+          tools/screen-check/js
 
   # The workflow files themselves: mistakes (actionlint) and security
   # weaknesses such as unpinned actions or injectable expressions (zizmor).

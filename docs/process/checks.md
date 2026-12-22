@@ -45,9 +45,13 @@ on its own from the repository root:
   `vulture tools/ scripts/ --min-confidence 80 --exclude node_modules` (unused code,
   [vulture](https://github.com/jendrikseipp/vulture)).
 - JavaScript in `tools/`: after `npm ci --prefix tools/screen-check/lint`,
-  `npx --prefix tools/screen-check/lint eslint --config tools/screen-check/lint/eslint.config.mjs tools/screen-check/js`
+  `npx --prefix tools/screen-check/lint eslint --config tools/screen-check/lint/eslint.config.mjs --suppressions-location tools/screen-check/lint/eslint-suppressions.json tools/screen-check/js`
   and `npx --prefix tools/screen-check/lint prettier --check "tools/screen-check/js/*.js" "tools/screen-check/js/init/*.js" "tools/screen-check/lint/*.mjs"` (formatting)
-  ([ESLint](https://eslint.org/), [Prettier](https://prettier.io/)).
+  ([ESLint](https://eslint.org/), [Prettier](https://prettier.io/)). ESLint also
+  refuses an `else` after a `return`, and a function that is too long, too tangled,
+  or nested too deeply (limits in `tools/screen-check/lint/eslint.config.mjs`).
+  `tools/screen-check/lint/eslint-suppressions.json` counts the older functions
+  still to be split.
 - Copy and paste: `npx --prefix tools/screen-check/lint jscpd` ([jscpd](https://github.com/kucherenko/jscpd)) fails if any block is duplicated.
 - [Node](https://nodejs.org/) package licenses: `(cd tools/screen-check/lint && npx --no-install licensee --errors-only)`
   ([licensee](https://github.com/jslicense/licensee.js)) checks them against

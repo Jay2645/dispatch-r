@@ -1,0 +1,77 @@
+{
+  "tools/screen-check/js/affordance.js": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "tools/screen-check/js/bars.js": {
+    "complexity": {
+      "count": 3
+    },
+    "max-depth": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "tools/screen-check/js/clicks.js": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "tools/screen-check/js/components.js": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "tools/screen-check/js/content.js": {
+    "complexity": {
+      "count": 5
+    }
+  },
+  "tools/screen-check/js/focus.js": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "tools/screen-check/js/phone.js": {
+    "complexity": {
+      "count": 3
+    },
+    "max-depth": {
+      "count": 3
+    }
+  },
+  "tools/screen-check/js/pictures.js": {
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "tools/screen-check/js/pixels.js": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "tools/screen-check/js/repeats.js": {
+    "complexity": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "tools/screen-check/js/scan.js": {
+    "complexity": {
+      "count": 6
+    }
+  },
+  "tools/screen-check/js/surfaces.js": {
+    "complexity": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 2
+    }
+  }
+}
