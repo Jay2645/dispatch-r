@@ -555,8 +555,9 @@ other way it is the opposite.
 - **An entry deleted in JMRI and made again under the same road and number
   looks like the same thing,** and keeps its ID and history. Dispatch-R
   has nothing to tell the two apart by.
-- **The inventory record decides what becomes of an ID whose JMRI entry has
-  simply gone,** and of its history and Home Assistant entity.
+- **The inventory record ([0005](0005-inventory.md)) decides what becomes of
+  an ID whose JMRI entry has simply gone,** and of its history and Home
+  Assistant entity.
 - **Something new in JMRI simply gets an ID.** A car, a locomotive, a location,
   a track, a train, or a route can appear in JMRI's files. If no ID has gone
   missing in the same load, it is new, and it is given an ID with no fuss.
@@ -1029,7 +1030,6 @@ depends on it.
 
 | Decision | Needed before |
 |---|---|
-| **The inventory record.** A detailed inventory model that comes from studying real JMRI folders. The record says how to write each thing so that it makes the most sense to JMRI, and whether a locomotive known only from the roster is also entered in JMRI's Operations list | The read-only inventory screen |
 | **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out, check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings, and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |

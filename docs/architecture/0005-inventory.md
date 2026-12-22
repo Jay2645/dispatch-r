@@ -1,6 +1,6 @@
 # 0005. The inventory model
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## The decision
 
@@ -27,9 +27,9 @@
    Dispatch-R keeps that pair unique: a code or copy number goes after the
    road number in the forms INV-14 sets out.
 5. **A locomotive known only from the roster is shown as equipment and is
-   entered in JMRI's Operations list only when it is given a place.** The
-   Operations entry carries the road and number that JMRI's pairing will match
-   to the locomotive's roster entry.
+   entered in JMRI's Operations list only when it is given a place or put on
+   a shop track.** Where it can, the Operations entry carries the road and
+   number that JMRI's pairing will match to the locomotive's roster entry.
 6. **A kind of equipment is JMRI's car or locomotive type.** A layout can
    group types into wider kinds of its own (cabooses, maintenance of way).
    Types are never renamed.
@@ -125,7 +125,9 @@ proposal already filled in, costs the person a minute.
 - An item that leaves a shop track in JMRI has that fault or stage cleared,
   and one moved from one shop track to another has the fault or stage of the
   new track in place of the old. The change is recorded in the item's
-  history as done in JMRI and shown to the person.
+  history as done in JMRI and shown to the person. Only a person marks a
+  fault repaired (INV-53), because a car can leave a repair track without
+  being fixed.
 - A folder with no shop location gets one only when the person first
   bad-orders something and agrees to keep bad orders the JMRI way. Otherwise
   bad orders live in the extras alone.
@@ -137,8 +139,11 @@ proposal already filled in, costs the person a minute.
   as a bad order by itself.
 - A bad order that puts an item out of service (INV-38) also marks it out of
   service in JMRI, so the train builder leaves it alone. A "runs, but needs a
-  tweak" bad order does not. Marking it repaired (INV-53) undoes only what
-  the bad order changed in JMRI.
+  tweak" bad order does not.
+- Marking a fault repaired (INV-53) takes the item off that fault's track. An
+  item with another fault or a stage goes on the track for that one, and the
+  person picks if there are several. The out-of-service mark is cleared only
+  if a bad order set it and no open bad order still needs it.
 
 ## 4. Road numbers, codes, and copies
 
@@ -169,13 +174,24 @@ proposal already filled in, costs the person a minute.
   equipment: it is shown, found, and listed like any other, with no place. The
   locomotive is entered in Operations when the person gives it a place or puts
   it on a shop track, because that is when JMRI needs a record of it.
-- **Pairing what is already there.** An Operations engine and a roster entry
-  already in the folder are linked first the way JMRI pairs them, then by base
-  number (the road number without its code or copy number) against the
-  roster entry's road number and DCC address. Whatever is still unmatched on
-  either side is listed for the person to pair or to confirm as
-  separate. Until then, the read-only screen marks those entries as
-  unpaired and does not count them as separate pieces of equipment.
+- **Pairing what is already there.** Dispatch-R links Operations engines to
+  roster entries in two steps. First it links those with the same road name
+  and the same full road number. Then, among what is left, it links those with
+  the same road name and base number (the road number without its code or copy
+  number), as long as at least one of the two has no code or copy number. In
+  each step, it links an engine and a roster entry only when neither fits any
+  other. Everything still unpaired is listed for the person to pair or to
+  confirm as separate. Likely matches are suggested, such as a road number that
+  equals a DCC address (INV-44). Until the person answers, the read-only screen
+  marks these entries as unpaired.
+- **Counting unpaired locomotives.** Within either list, each entry is a
+  different locomotive. An unpaired engine and an unpaired roster entry that
+  fit each other in either step may be the same locomotive, so Dispatch-R
+  counts the fewest locomotives that the entries can stand for. For example,
+  one engine and two roster entries for ATSF 2650 count as two locomotives.
+  Many rosters leave the road name empty, so for the count an empty road name
+  fits any other. An entry that fits nothing else counts as one. A DCC address
+  does not affect the count.
 - Its Operations road and number are chosen, where they can be, so that JMRI
   pairs the locomotive with its roster entry. Where codes go after the road
   number, the numbers differ, so JMRI cannot pair them by itself: the person is
@@ -245,6 +261,7 @@ It shows:
 - label codes where the confirmed setting says they are;
 - the still-to-label list where codes are used;
 - each item's faults and stages from the shop tracks;
+- which locomotives are still unpaired;
 - the next code (one past the highest in use, 0003).
 
 It accepts no requests, so its role and code settings are given when it is
