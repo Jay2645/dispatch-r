@@ -626,6 +626,26 @@
   input: |
     A guest is able to drive a train.
   contains: PlainLanguage.Wordy
+- name: a stock opening
+  format: md
+  input: |
+    That being said, the train still stops.
+  contains: ai-tells.HedgingPhrases
+- name: a stock agreement
+  format: md
+  input: |
+    A guest can, of course, stop the train.
+  contains: ai-tells.SycophancyMarkers
+- name: a picture described by its file name
+  format: md
+  input: |
+    ![IMG_1234](yard.png)
+  contains: A11y.AltFileName
+- name: a control found only by its color
+  format: md
+  input: |
+    Press the red button to stop the train.
+  contains: A11y.Sensory
 - name: a cliché
   format: md
   input: |

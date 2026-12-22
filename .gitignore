@@ -53,3 +53,4 @@ __pycache__/
 !/.vale/DispatchR/
 !/.vale/config/
 .vale/config/grammars/
+.vale/config/templates/
