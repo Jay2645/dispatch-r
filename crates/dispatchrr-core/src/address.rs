@@ -83,8 +83,9 @@ impl DccAddress {
         }
     }
 
-    /// Long address 0, for use only when a person or a file names long address
-    /// 0, such as a JMRI roster entry marked long with number 0.
+    /// Long address 0. Use it only when a person or a file asks for that
+    /// address. For example, a [JMRI](https://www.jmri.org/) roster entry can
+    /// have the number 0 and be marked as a long address.
     pub fn long_zero() -> Self {
         Self(Kind::Long(0))
     }
