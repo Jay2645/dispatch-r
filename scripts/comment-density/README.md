@@ -126,8 +126,8 @@ code lines.
 
 ## Rebuilding the counts
 
-Unpack each library crate into one folder and clone each listed project into
-another. For each folder, run
+Put the source of each library crate in one folder and clone each listed
+project into another. For each folder, run
 `rustloc --by-file --output json <folder> > <counts>/<folder>.json` from
 inside the parent folder, leaving the file empty if rustloc fails. Then:
 

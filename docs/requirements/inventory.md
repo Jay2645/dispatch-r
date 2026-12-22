@@ -71,7 +71,7 @@ this file" there covers this file too.
   contents come in many shapes (single boxes, set boxes, loose loads), how
   full a container is comes from the space its actual contents take, each by
   its own size where known, and is always shown as an estimate. It also says
-  whether one particular thing fits at all, and how long the room left will
+  whether a chosen thing fits at all, and how long the room left will
   last at the rate things have been arriving. Fit is judged by a thing's
   longest side and not only by volume (a long set box does not fit a shorter
   tub however empty it is).
@@ -410,7 +410,7 @@ this file" there covers this file too.
 - **INV-51.** From what is packed, or in any place, Dispatch-R shows which
   trains can be made up and how long each would be, either by group or by
   counting cars of chosen kinds, so a person can see before leaving whether what
-  they have packed makes up a train of a given length.
+  they have packed makes up a train as long as they want.
 - **INV-52.** An item's record keeps its repair history: each bad order, what
   it was, when it was raised and when it was repaired.
 - **INV-53.** Marking a bad order repaired offers to return the item to where
@@ -446,7 +446,7 @@ this file" there covers this file too.
 - **INV-58.** A locomotive's record offers, with one tap each, to drive it on
   a throttle and to program its decoder, where those are switched on.
 - **INV-59.** Each person chooses which fields (INV-26), shown as rows, the
-  record of every piece of rolling stock shows. One piece can be given fields
+  record of every piece of rolling stock shows. One piece can have fields
   of its own, and adding one offers a switch that adds that field, by
   default, to every piece that same person records after it. Such a record
   is called rolling stock on screen, not a car, where it may be any kind.

@@ -128,7 +128,7 @@ design and every change is measured against this file.
 - **JMRI-1.** A new Dispatch-R project does not depend on JMRI in any way.
 - **JMRI-2.** Someone can close Dispatch-R and switch to JMRI with no friction
   and no "export" button.
-- **JMRI-3.** Someone can open an existing JMRI folder and it just works.
+- **JMRI-3.** Someone can open an existing JMRI folder and it works.
 - **JMRI-4.** How the internals achieve that is open. Dispatch-R may keep
   extra data that JMRI does not read.
 - **JMRI-5.** Dispatch-R runs from a folder hosted on a network share (SMB)
@@ -542,9 +542,9 @@ The inventory and shop requirements, INV-1 onward, are in
 - **PROJ-6. Everything is reviewed before it is committed.** Every design
   document and every change, code included, gets an adversarial review by
   someone unbiased, who did not do the work. Keeping personal details out is
-  part of the reviewer's job. If there is truly nobody else to review a
-  change, whoever owns the repository it is being committed to decides whether
-  it goes in unreviewed: the project's owner, or the owner of a fork.
+  part of the reviewer's job. If nobody else can review a change, whoever
+  owns the repository it is being committed to decides whether it goes in
+  unreviewed: the project's owner, or the owner of a fork.
   - Work done by an AI agent gets three rounds. Each has a fresh reviewer who
     is not given the author's account of what changed or why, and each is on
     the work as the round before left it. They end early only when a reviewer
@@ -552,8 +552,8 @@ The inventory and shop requirements, INV-1 onward, are in
     person the work is for overrules a decision the author made on a finding,
     or volunteers guidance that changes the work under review. Their agreement
     with what the author did restarts nothing. After the third round the lead
-    agent (the agent that did the work and runs the rounds) judges whether the
-    findings still open are genuine, and gets more rounds or commits the
+    agent (the agent that did the work and runs the rounds) judges whether
+    the findings still open need fixing, and gets more rounds or commits the
     change as it stands. The lead agent tells the person, who can object; their
     input on the work starts three fresh rounds. A finding that would change one
     of the person's own decisions waits for them. More rounds never hurt.

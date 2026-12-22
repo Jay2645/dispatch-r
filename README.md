@@ -73,7 +73,7 @@ large language models (LLMs), otherwise known as "AI".
 Use of these models is controversial. There are multiple reasons why this
 project opted to use LLMs to help with its development:
 
-1. [One goal of the project](docs/VISION.md) is that folks can drive a train
+1. [One goal of the project](docs/VISION.md) is that people can drive a train
    remotely, e.g. a train club can have a member that couldn't make it to a
    show still drive a train on the layout, if they were set up to do so. Remote
    driving needs some level of internet access, which also provides a
@@ -109,8 +109,8 @@ project opted to use LLMs to help with its development:
    expects said human to watch what goes into the project and review it
    themselves; that is to say, anything committed cannot be fully "vibe-coded".
    When properly used, reviewed, and policed, code written with the help
-   of LLMs is capable of being superior to the results that could be
-   produced by either an LLM or a human acting independently.
+   of LLMs can be superior to the results that could be produced by either
+   an LLM or a human acting independently.
 
 LLM use is a turn-off for some, and that is a decision which should be
 respected. [JMRI](https://www.jmri.org/) is a fantastic, industry-standard

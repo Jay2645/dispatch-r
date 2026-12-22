@@ -3,14 +3,13 @@
 Nothing is committed to Dispatch-R until someone who did not do the work has
 tried to find what is wrong with it (requirement PROJ-6 in
 [REQUIREMENTS.md](../REQUIREMENTS.md)). Documents are reviewed in the same way
-as code. The one exception is a repository's owner who truly has nobody else to
-ask: the decision is then the owner's, as
-[CONTRIBUTING.md](../../CONTRIBUTING.md) says under "Steps for every change". An
-AI agent also has its plans and designs reviewed before it shows them to the
-person it is working for.
+as code. The one exception is a repository's owner with nobody else to ask:
+the decision is then the owner's, as [CONTRIBUTING.md](../../CONTRIBUTING.md)
+says under "Steps for every change". An AI agent also has its plans and
+designs reviewed before it shows them to the person it is working for.
 
 The review is adversarial on purpose. A reviewer who is told what changed, or
-why a choice was made, tends to agree with it. The reviewer gets the work, the
+why a choice was made, often agrees with it. The reviewer gets the work, the
 yardstick to measure it against, and nothing else.
 
 ## If you did the work
@@ -51,7 +50,7 @@ yardstick to measure it against, and nothing else.
   review, the count starts again from zero. Guidance that leaves that work
   untouched does not restart it. After the third round, you make the judgment
   call on what is still open (see "After the last round"). Decide whether the
-  remaining findings are genuine. Then decide whether to get more reviews or
+  remaining findings need fixing. Then decide whether to get more reviews or
   commit the change as it stands. Tell the person what you decided; they can
   still object, and their input on the work starts three fresh rounds. A finding
   that would change one of the person's own decisions waits for them. More
@@ -286,8 +285,7 @@ outside it:
 - In code: a bug, a missing test, `unsafe`, a panic in library code, structure
   copied from JMRI's source, words a user reads written into the code where
   they cannot be translated, a dependency whose license the project does not
-  allow, or a crate written from scratch where a published one would have
-  done.
+  allow, or a crate of our own where a published one would have done.
 
 **What counts as a finding.** Each finding names a concrete harm to someone:
 a user, an operator, a maintainer, or the owner. It does the wrong thing,
@@ -368,12 +366,11 @@ leave it out, and if nothing is left, say so plainly.
 
 **After the last round.** When findings that matter are still open after
 the third round of an agent's work, the lead agent (the agent that did the
-work and runs the review rounds) judges whether they are
-genuine and whether the change gets more rounds or goes in as it stands.
-To go in as it stands, the lead writes down, for each open finding, why it
-is not genuine or not worth another round. A fresh reviewer is given this
-brief, the third round's report, the tree the third round reviewed, that
-written call, and the staged tree. It
+work and runs the review rounds) judges whether they need fixing and
+whether the change gets more rounds or goes in as it stands. To go in as
+it stands, the lead writes down why each open finding needs no fix or no
+further round. A fresh reviewer is given this brief, the third round's report,
+the tree the third round reviewed, that written call, and the staged tree. It
 reads in full whatever changed since the third round, and checks that the
 call answers every open finding and that nothing else changed; it does not
 judge the rest of the work again. Then it ends with "Review verdict: judgment call recorded (tree

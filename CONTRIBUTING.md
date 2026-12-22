@@ -74,7 +74,7 @@ all in review.
 - No `unsafe` in any code we control, and none in any interface we provide.
   The workspace forbids it and the automatic checks look for it.
 - Try every safe alternative first: a different crate, a different design, a
-  small cost in speed. If you are truly stuck, stop and ask the owner. Never
+  small cost in speed. If none of them works, stop and ask the owner. Never
   add it on your own.
 - A dependency may use `unsafe` inside itself. Where two would do, prefer the
   safer one.
@@ -258,9 +258,9 @@ we write in JMRI's formats.
     - **Understandable**: The information and user interface should be easy
       to comprehend, using clear language, logical structure, and consistent
       design patterns
-    - **Robust**: Digital content should be compatible with a wide range of
-      browsers, devices, and assistive technology, and stay accessible
-      even as technology evolves
+    - **Robust**: Digital content should be compatible with many browsers,
+      devices, and assistive technology, and stay accessible even as
+      technology evolves
 - As this applies down to our source code, it means that every source file
   should be easy and clear to understand (this does not mean it is heavily
   commented), well-structured, and organized.
@@ -305,8 +305,8 @@ we write in JMRI's formats.
      is committed.
    - A change sent in from outside is reviewed as a pull request by the
      owner, who reviews and merges every pull request.
-   - If there is truly nobody else to review it, the decision belongs to
-     whoever owns the repository you are committing to: the project's own, or
+   - If nobody else can review it, the decision belongs to whoever owns
+     the repository you are committing to: the project's own, or
      your own fork of it. If that is not you, do not commit it, and say so
      where they will see it.
 5. **Commit** with an imperative summary line and a short body saying why.

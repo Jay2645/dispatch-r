@@ -19,9 +19,8 @@ when the direction changes, they change with it.
 - **Dispatch-R keeps working when the layout's power is off.** Inventory, the
   roster, and operations planning work with no command station connected. When
   the layout powers up, Dispatch-R reconnects by itself.
-- **Your folder is a JMRI folder.** Open an existing JMRI folder and it just
-  works, and you can stop Dispatch-R and carry on in JMRI with nothing to
-  export.
+- **Your folder is a JMRI folder.** Open an existing JMRI folder and it works,
+  and you can stop Dispatch-R and carry on in JMRI with nothing to export.
 - **It runs where you run trains:** a Linux PC, a
   [Raspberry Pi](https://www.raspberrypi.com/), a Windows laptop at a show, or
   a container on a home server. It may well build on a Mac, but it is not
@@ -294,7 +293,7 @@ if wanted.
 
 - Dispatch-R is potentially exposed to the open internet. It uses secure
   practices to keep the hosted server safe from attackers (where
-  possible), and adopts best practices to keep devices and data safe.
+  possible), and to keep devices and data safe.
 - Emergency stop is on every screen that can move a train through Dispatch-R,
   such as a throttle, the dispatcher's desk, a local panel, speed matching, or
   sending an automated train: one button that sets the speed of every train to
@@ -422,7 +421,7 @@ as at a show.
 
 Dispatch-R has no AI of its own. It offers an interface through which an
 assistant can do anything a person can: set Dispatch-R up, run it, run a
-train, help program a decoder, and act as dispatcher or crew. How much a given
+train, help program a decoder, and act as dispatcher or crew. How much an
 assistant may do is set by the permissions you give it, and it obeys
 the same safety rules as everyone else. "Set the Super Chief to 50" sets that
 train's throttle to 50%, and "send the Super Chief to Chicago" starts an
