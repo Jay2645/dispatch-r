@@ -14,8 +14,5 @@ To open the page, run this command from the top folder of the repository:
 dx serve --package dispatchrr-web
 ```
 
-This command builds the small version that a phone downloads:
-
-```sh
-dx bundle --package dispatchrr-web --profile web-page --debug-symbols false
-```
+[docs/install.md](../../docs/install.md) builds the small version that a phone
+downloads and puts it in the server.

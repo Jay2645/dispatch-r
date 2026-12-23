@@ -14,9 +14,14 @@ dispatchrr-equipment = { path = "../dispatchrr-equipment" }
 dispatchrr-equipment-server = { path = "../dispatchrr-equipment-server" }
 dispatchrr-server-shell = { path = "../dispatchrr-server-shell" }
 jmri-records = { path = "../jmri-records" }
+rust-embed = { version = "8.14", features = ["debug-embed"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
 
 [dev-dependencies]
 tempfile = "3"
+tokio = { version = "1", features = ["io-util", "net", "process"] }
 
 [lints]
 workspace = true
