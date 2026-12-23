@@ -186,7 +186,7 @@ These decisions follow the standing rules below:
   publish to an [MQTT](https://mqtt.org/) broker that carries
   [LocoNet](https://www.digitrax.com/support/loconet/home/). What comes in that
   way is seen only afterwards, as an observation. A broker used as a transport
-  needs access rules of its own, and Dispatch-R warns, where it can tell, when
+  needs access rules of its own, and Dispatch-R warns when it can tell that
   one of these paths is open to guests.
 - **A script is one more such path.** A script is
   ordinary [Python](https://www.python.org/), and Python can do whatever the
@@ -222,9 +222,10 @@ locomotive. They must never be lost and are safe to send twice.
   The person is shown the request and decides what to do. A late request never
   quietly puts back what someone else changed. Requests that only add something,
   such as logging a new bad order, have nothing to collide with and, if the
-  sender is allowed to make them, go through whenever the area they belong to
-  can be written. Where it cannot, the kind of request decides whether it is
-  held or refused (0004, section 12). Issuing or releasing a track warrant is
+  sender is allowed to make them, go through whenever the area
+  they belong to can be written. If the area cannot be written,
+  the kind of request decides whether it is held or refused
+  (0004, section 12). Issuing or releasing a track warrant is
   the exception (section 5): it is done at once or refused, never queued or
   held. A held request is answered as held, never as saved, and the sender keeps
   it queued until it is answered as saved. Every record that a request creates
@@ -235,8 +236,8 @@ locomotive. They must never be lost and are safe to send twice.
 - **A new label code can collide, so it is treated as a change.** A device
   that creates things while offline may only use item and container codes
   that the layout has set aside for it beforehand, each scheme counted on its
-  own. One that has used them up records the new item with no label code yet,
-  and, where label codes are used, the code is given when the device is back
+  own. A device that runs out of codes records the new item without one. If
+  the layout uses label codes, the item gets a code when the device is back
   in reach. A request to create an item, a set, or a container whose code is
   already taken is shown to the person; it never goes through by itself.
 - **Work that spreads across modules is one change.** When a module, while
@@ -345,11 +346,12 @@ other way it is the opposite.
 - **Anything sent to hardware is live control, whatever it also saves.**
   Writing to a decoder is the case in point. The write is live control. Saving
   the new values is a separate layout change, made only after the write is
-  confirmed: by the hardware where it can tell, otherwise by a requester allowed
-  to confirm decoder writes. Which writes the hardware can confirm is for the
-  hardware record. Because a decoder write is live control, a queued or
-  repeated request can never reprogram whatever locomotive happens to be
-  on the programming track later.
+  confirmed. Some hardware can confirm a write itself. If the hardware cannot,
+  a person or a program has to confirm that the write worked. That person or
+  program must have permission to confirm decoder writes. Which writes the
+  hardware can confirm is for the hardware record. Because a decoder write
+  is live control, a queued or repeated request can never reprogram whatever
+  locomotive happens to be on the programming track later.
 - An emergency stop goes ahead of every other request, and ends the leases that
   programs hold (0004, section 11).
 
@@ -529,11 +531,12 @@ other way it is the opposite.
   ID, which would be a second key for one physical thing. What a visiting
   thing is given when it comes from no Dispatch-R layout at all, as a
   member's locomotive kept in JMRI or on paper does, is for the show record.
-  Where one key has to do, as in a web address, an MQTT topic, or Home
-  Assistant's hidden ID, the two are written together, layout first with a
-  hyphen between, which is how Home Assistant's hidden ID is made for every
-  thing anyway. The layout it is visiting never publishes an AT Protocol
-  record for it. Only its owner does, from the layout it belongs to.
+  A web address, an MQTT topic, and Home Assistant's hidden ID each hold only
+  one key. To make that key for a visiting thing, Dispatch-R joins two IDs with
+  a hyphen. The ID of the thing's home layout comes first, and the ID of the
+  thing comes second. Every hidden ID in Home Assistant has this form. A layout
+  never publishes an AT Protocol record for a visiting thing. Only the person
+  who owns the thing can publish that record from their own layout.
 - One consequence to know: this kind of ID shows when a thing was first
   recorded. Publishing the record publicly shows everyone that date too.
 - **The code on a label is something else.** The short code on a label ("0042")
@@ -570,14 +573,14 @@ other way it is the opposite.
   not guess, because quietly making a new ID would leave Home Assistant, and
   anything already published, pointing at an ID that no longer stands for
   anything. It lists the pair and the user decides, unless a rule settles
-  the match; a match that follows from a rule is not a guess. Where a layout
+  the match; a match that follows from a rule is not a guess. If a layout
   carries its label codes in the road number, a car relabeled in JMRI comes
   back with a different label code and everything else the same. Under such
   a scheme, road numbers often repeat, so the rule pairs entries one for
   one: it settles a relabel when one entry has gone missing and one has
-  appeared that agree on road, type, and base number. The item number and
-  the other things JMRI holds for a car (its color, length, owner, date
-  built, and the like) tell them apart where several fit at once.
+  appeared that agree on road, type, and base number. If several entries
+  fit at once, Dispatch-R compares the item number and the other things
+  JMRI holds for a car (its color, length, owner, date built, and the like).
   Only when two entries are alike in everything JMRI records is the user asked
   (INV-18). The inventory record sets the rules out.
 - A check-out is a deliberate, marked copy that shares the layout's ID. Any
@@ -630,13 +633,14 @@ other way it is the opposite.
 - **Operations.** Industries, routes, trains, schedules, and timetables. They
   are built on places and equipment. Every train has a kind, such as passenger,
   freight, local, or mixed (UI-34), and a scheduled train has the days of the
-  week it runs (AUTO-7). The kind and the days are kept in JMRI's fields where
-  JMRI has fields for them, and in the extras where it does not. A track warrant
-  (UI-31) is the dispatcher's paperwork, kept with the layout; it is a different
-  thing from JMRI's warrants for running a train automatically, which belong to
-  automation. Its track is held from the moment the line takes it, and issuing
-  or releasing one is never queued, held, or carried out late (sections 1 and 8;
-  0004, section 12). The details are for the storage and safety records.
+  week it runs (AUTO-7). If JMRI has fields for the kind and the days,
+  Dispatch-R saves them there. If not, Dispatch-R saves them in the extras. A
+  track warrant (UI-31) is the dispatcher's paperwork, kept with the layout; it
+  is a different thing from JMRI's warrants for running a train automatically,
+  which belong to automation. Its track is held from the moment the line takes
+  it, and issuing or releasing one is never queued, held, or carried out late
+  (sections 1 and 8; 0004, section 12). The details are for the storage and
+  safety records.
 - **Model time.** The fast clock.
 
 Each of these parts of the model is a module of its own, which other modules
@@ -650,7 +654,7 @@ by ID.
 1. **The collection** (equipment, places, shop state). Needs no layout at all.
    This layer is the inventory.
 2. **The layout's devices** (accessories, signals, sensors). Needs no track
-   diagram; what a signal protects may point into layer 3 where it exists.
+   diagram. If layer 3 exists, a signal can point to the track it protects.
 3. **The track** (how it joins up, blocks, occupancy).
 
 Operations sits on layer 1 and may point into layer 3. **A spot where cars are
@@ -750,9 +754,10 @@ Like the core, the shells leave trains, cars, and track to the modules.
   the emergency stop button and whenever it has to stop trains on its own
   account, unless one person's controller drops off (0004, section 11). Using
   the first also makes the connection drop every movement command it had queued.
-  The second stops one person's train when their controller drops off. Where a
-  command station's only stop-everything message also changes track power, what
-  its connection does instead is for the hardware record. What the shell holds
+  The second stops one person's train when their controller drops off.
+  Some command stations can stop every train only with a message that
+  also changes track power. The hardware record will settle what the
+  connection to such a command station sends instead. What the shell holds
   for each train is a handle it never looks inside. The shell relies on one fact
   about a layout and no more: what is on it can be stopped;
 - **the web shell:** navigation by job, the office, the look switch, language,
@@ -905,9 +910,9 @@ and that first real connection. Until then the rules above are the contract.
   does not write a rival. What it lacks goes in a small helper crate of ours
   that sits on top of it, or is offered back to its authors. A crate is
   adopted only if its license is one the project allows, it is looked after,
-  and it does not drag `unsafe` into our own code; where two would do, the
-  safer one is preferred. Whoever chooses records what was found and why it
-  was or was not used, in the README of the crate that needed it.
+  and it does not drag `unsafe` into our own code. Given a choice of two crates,
+  Dispatch-R uses the safer one. Whoever chooses records what was found and why
+  it was or was not used, in the README of the crate that needed it.
 - A stand-alone crate has a plain name with no prefix, checked to be free
   before it is used, its own README, examples, and version, and never depends
   on a `dispatchrr-` crate. Types that belong to a
@@ -1035,7 +1040,7 @@ depends on it.
 | **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out, check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings, and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
-| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done where one cannot; which clock leads when a command station also broadcasts one; what runs on a helper machine (HW-17) and how it connects to the server. How LocoNet is written, licensed, and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
+| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done if a command station cannot do that; which clock leads when a command station also broadcasts one; what runs on a helper machine (HW-17) and how it connects to the server. How LocoNet is written, licensed, and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
 | **The interface record.** The public interface offered to other programs: how requests, answers, and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream (including catching up after a gap), and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
 | **The safety record.** The interlocking rules in full (HW-18) and how route locks are written down so that a restart does not release them; when a route made by a program ends, on track with no detection; how long a staged change may wait before it is confirmed again; whether an approved flow may carry a request a person made from farther away; permissions and safety rules for trains and track power, including what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group; which decoder writes on the main are refused (HW-19) | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching, and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
