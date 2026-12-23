@@ -34,6 +34,7 @@ fn entry<'a>((road, number, parts): &'a Split<'_>) -> LocomotiveEntry<'a> {
         road,
         number,
         parts,
+        dcc_key: None,
     }
 }
 
@@ -44,7 +45,8 @@ fn links<'a>(equipment: &[&'a str], dcc: &[&'a str]) -> Vec<(&'a str, &'a str)> 
     let equipment_entries: Vec<_> = split_equipment.iter().map(entry).collect();
     let dcc_entries: Vec<_> = split_dcc.iter().map(entry).collect();
 
-    let mut linked: Vec<_> = link_locomotives(&equipment_entries, &dcc_entries)
+    let mut linked: Vec<_> = link_locomotives(&equipment_entries, &dcc_entries, true)
+        .pairs
         .into_iter()
         .filter_map(|link| Some((*equipment.get(link.equipment)?, *dcc.get(link.dcc)?)))
         .collect();
@@ -63,11 +65,17 @@ fn count(equipment: &[&str], dcc: &[&str]) -> usize {
 fn count_split(equipment: &[Split<'_>], dcc: &[Split<'_>]) -> usize {
     let equipment_entries: Vec<_> = equipment.iter().map(entry).collect();
     let mut dcc_entries: Vec<_> = dcc.iter().map(entry).collect();
-    let counted = count_locomotives(&equipment_entries, &dcc_entries);
+    let counted = count_locomotives(&equipment_entries, &dcc_entries, true);
 
     dcc_entries.reverse();
-    assert_eq!(count_locomotives(&equipment_entries, &dcc_entries), counted);
-    assert_eq!(count_locomotives(&dcc_entries, &equipment_entries), counted);
+    assert_eq!(
+        count_locomotives(&equipment_entries, &dcc_entries, true),
+        counted
+    );
+    assert_eq!(
+        count_locomotives(&dcc_entries, &equipment_entries, true),
+        counted
+    );
     counted
 }
 

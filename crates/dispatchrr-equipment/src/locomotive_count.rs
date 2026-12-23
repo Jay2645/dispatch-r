@@ -10,41 +10,58 @@ use petgraph::graph::DiGraph;
 use crate::locomotive_link::has_code_or_copy_number;
 use crate::{LocomotiveEntry, link_locomotives};
 
-// Entries with the same road name, full road number, and base number.
+// Entries with the same road name, full road number, and base number. If
+// several equipment entries name the same DCC record, `disputed_key` is the key
+// of that record.
 struct Group<'a> {
     entry: LocomotiveEntry<'a>,
+    disputed_key: Option<&'a str>,
     count: usize,
 }
 
-/// Counts a linked equipment entry and DCC entry as one locomotive. We then
-/// pair as many of the other entries as possible and count each pair as one. An
-/// empty road name matches any road name.
-pub fn count_locomotives(equipment: &[LocomotiveEntry<'_>], dcc: &[LocomotiveEntry<'_>]) -> usize {
-    let links = link_locomotives(equipment, dcc);
-    let linked_equipment = links.iter().map(|link| link.equipment).collect();
-    let linked_dcc = links.iter().map(|link| link.dcc).collect();
-    let equipment_groups = group_unlinked_entries(equipment, &linked_equipment);
-    let dcc_groups = group_unlinked_entries(dcc, &linked_dcc);
-
+/// Counts two linked entries as one locomotive. We then pair as many of the
+/// other entries as possible and count each pair as one. An empty road name
+/// matches any road name. For `dcc_was_read`, see [`link_locomotives`].
+pub fn count_locomotives(
+    equipment: &[LocomotiveEntry<'_>],
+    dcc: &[LocomotiveEntry<'_>],
+    dcc_was_read: bool,
+) -> usize {
+    let links = link_locomotives(equipment, dcc, dcc_was_read);
+    let equipment_groups = group_other_entries(
+        equipment,
+        &links.settled_equipment(),
+        &links.disputed_equipment,
+    );
+    let dcc_groups = group_other_entries(dcc, &links.settled_dcc(), &links.disputed_dcc);
     let pairs = most_pairs(&equipment_groups, &dcc_groups);
-    equipment.len() + dcc.len() - links.len() - pairs
+
+    let dcc_only = dcc.len() - links.pairs.len() - pairs;
+    equipment.len() + dcc_only
 }
 
-fn group_unlinked_entries<'a>(
+fn group_other_entries<'a>(
     entries: &[LocomotiveEntry<'a>],
-    linked: &HashSet<usize>,
+    settled: &HashSet<usize>,
+    disputed: &[usize],
 ) -> Vec<Group<'a>> {
     let mut groups = HashMap::new();
 
     for (index, entry) in entries.iter().copied().enumerate() {
-        // An entry with no base number cannot be paired.
-        if linked.contains(&index) || entry.parts.base.is_empty() {
+        let disputed_key = disputed.contains(&index).then_some(entry.dcc_key).flatten();
+
+        // An entry with no base number can be paired only by its DCC key.
+        if settled.contains(&index) || (disputed_key.is_none() && entry.parts.base.is_empty()) {
             continue;
         }
 
         let group = groups
-            .entry((entry.road, entry.number, &entry.parts.base))
-            .or_insert(Group { entry, count: 0 });
+            .entry((entry.road, entry.number, &entry.parts.base, disputed_key))
+            .or_insert(Group {
+                entry,
+                disputed_key,
+                count: 0,
+            });
         group.count += 1;
     }
 
@@ -69,7 +86,7 @@ fn most_pairs(equipment: &[Group<'_>], dcc: &[Group<'_>]) -> usize {
         graph.add_edge(start, equipment_node, equipment_group.count);
 
         for (dcc_group, dcc_node) in dcc.iter().zip(&dcc_nodes) {
-            if may_be_same_locomotive(&equipment_group.entry, &dcc_group.entry) {
+            if may_be_same_locomotive(equipment_group, dcc_group) {
                 graph.add_edge(equipment_node, *dcc_node, equipment_group.count);
             }
         }
@@ -79,7 +96,17 @@ fn most_pairs(equipment: &[Group<'_>], dcc: &[Group<'_>]) -> usize {
     pairs
 }
 
-fn may_be_same_locomotive(equipment: &LocomotiveEntry<'_>, dcc: &LocomotiveEntry<'_>) -> bool {
+fn may_be_same_locomotive(equipment: &Group<'_>, dcc: &Group<'_>) -> bool {
+    if equipment.disputed_key.is_some() && equipment.disputed_key == dcc.disputed_key {
+        return true;
+    }
+
+    let (equipment, dcc) = (&equipment.entry, &dcc.entry);
+
+    if equipment.parts.base.is_empty() {
+        return false;
+    }
+
     let roads_fit = equipment.road == dcc.road || equipment.road.is_empty() || dcc.road.is_empty();
     let both_have_code_or_copy = has_code_or_copy_number(equipment) && has_code_or_copy_number(dcc);
     let bases_fit = equipment.parts.base == dcc.parts.base && !both_have_code_or_copy;
