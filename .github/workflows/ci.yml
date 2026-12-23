@@ -610,6 +610,20 @@ jobs:
         run: '"$RUNNER_TEMP/dx" bundle --package dispatchrr-web --profile web-page --debug-symbols false --locked'
         env:
           TELEMETRY: "false"
+      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+        with:
+          tool: wasm-tools@1.264.0
+          fallback: none
+      # wasm-tools (https://github.com/bytecodealliance/wasm-tools) checks that
+      # the page uses only the WebAssembly features listed below. Each feature on
+      # the list has the "widely available" status in Baseline
+      # (https://web.dev/baseline). Once another WebAssembly feature becomes
+      # widely available, add it to the list.
+      - name: Refuse WebAssembly features that some browsers do not have yet
+        run: >-
+          wasm-tools validate
+          --features=wasm1,mutable-global,saturating-float-to-int,sign-extension,multi-value,bulk-memory,reference-types,simd,threads,extended-const
+          target/dx/dispatchrr-web/release/web/public/assets/*.wasm
       # The checker refuses a web address unless --simulated is given, because
       # pressing the buttons on a real server could move trains. The server below
       # only hands out files.
