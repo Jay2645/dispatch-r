@@ -44,9 +44,9 @@ equipment-shop-words =
     workshop
     workshops
 
-# Words in the name of a track for equipment with one type of damage, such as
-# "Broken coupler". List words for the damage, such as "broken". Do not list a
-# part on its own, such as "coupler".
+# Some shops have a track for one type of problem. Its name might be "Broken
+# coupler". List words for the problem, such as "broken" or "too light". Do not
+# list a part on its own, such as "coupler".
 equipment-fault-words =
     broken
     missing
@@ -56,6 +56,11 @@ equipment-fault-words =
     damaged
     derails
     bad coupler
+    bad couplers
+    bad wheel
+    bad wheels
+    stalling
+    too light
 
 # Words in the name of a shop track for one step of the work, such as "Needs
 # programming" or "Paint". An "Intake" track holds new equipment until its first
