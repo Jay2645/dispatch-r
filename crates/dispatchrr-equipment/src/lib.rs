@@ -1,8 +1,9 @@
 //! Dispatch-R's server and its browser screens both use this crate's rules for
 //! equipment and places. The crate splits road numbers into their parts,
-//! applies a layout's settings to its equipment, links the engines in
-//! Operations to their roster entries, and counts the locomotives. It does no
-//! I/O.
+//! applies a layout's settings to its equipment, and suggests settings for
+//! label codes. It finds the items that still need a label code, links the
+//! engines in Operations to their roster entries, and counts the locomotives.
+//! It does no I/O.
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
 // Cargo.toml stops using the workspace lints.
@@ -12,6 +13,7 @@ mod locomotive_count;
 mod place_settings;
 mod road_number;
 mod roster_link;
+mod still_to_label;
 mod suggested_codes;
 
 pub use locomotive_count::count_locomotives;
