@@ -123,6 +123,12 @@ repos:
       - id: ruff-format
         args: [--check]
 
+  - repo: https://github.com/ComPWA/taplo-pre-commit
+    rev: ade0f95ddcf661c697d4670d2cfcbe95d0048a0a # frozen: v0.9.3
+    hooks:
+      - id: taplo-format
+        args: [--check]
+
   - repo: local
     hooks:
       # Private notes, working files, and backup copies stay out even when
