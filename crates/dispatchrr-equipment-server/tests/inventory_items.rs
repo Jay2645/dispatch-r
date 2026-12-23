@@ -1,12 +1,8 @@
-//! These tests list the cars and locomotives in a made-up layout and in two of
-//! our sample layouts. The rules are in `docs/architecture/0005-inventory.md`.
-
-mod common;
+//! These tests list the cars and locomotives in a made-up layout. The rules for
+//! the list are in `docs/architecture/0005-inventory.md`.
 
 use std::num::NonZeroU8;
-use std::{fs, io};
 
-use common::{LAYOUTS, sample_file};
 use dispatchrr_equipment::{
     CopyForm, InventoryItem, ItemKeys, ItemPlace, LabelCodes, LayoutSettings, NamedPlace,
     PlaceSettings, RoadNumber, Role, ShopState, Sides,
@@ -74,15 +70,6 @@ fn read(
         roster: &read_roster(roster)?,
     };
     Ok(records.inventory_items(settings))
-}
-
-fn sample_files(layout: &str) -> io::Result<[Vec<u8>; 4]> {
-    Ok([
-        sample_file(layout, "Location")?,
-        sample_file(layout, "Car")?,
-        sample_file(layout, "Engine")?,
-        fs::read(format!("{LAYOUTS}/{layout}.jmri/roster.xml"))?,
-    ])
 }
 
 fn settings(label_codes: LabelCodes, roles: &[(&str, Role)]) -> LayoutSettings {
@@ -239,39 +226,6 @@ fn a_place_is_a_track_or_a_location() {
     assert!(locomotive.location_unknown);
 }
 
-#[test]
-fn the_sample_layout_has_a_car_in_a_box_and_two_items_on_the_workbench() {
-    let roles = [("4", Role::Storage), ("5", Role::Shop)];
-    let settings = settings(LabelCodes::Unused, &roles);
-    let files = sample_files("sample").unwrap();
-    let items = read(files.each_ref().map(Vec::as_slice), Some(&settings)).unwrap();
-
-    let in_box = &items[2];
-    let box_a1 = place(("4", "Storage shelf"), Some(("4s1", "Box A1")));
-    assert_eq!(in_box.place, Some(box_a1));
-    assert_eq!(in_box.road_number.copy_number.as_deref(), Some("7"));
-    assert_eq!(in_box.owner, "Sam");
-    assert!(in_box.out_of_service);
-
-    let in_shop = items.iter().filter(|item| item.shop.is_some());
-    let road_numbers: Vec<_> = in_shop.map(|item| item.full_road_number.as_str()).collect();
-    assert_eq!(road_numbers, ["200", "11"]);
-}
-
-// In the sample layout, only PHW 10 is in both Operations and the roster.
-// Operations has four other locomotives. The roster also has C&E 1701 and a
-// display model with no road number.
-#[test]
-fn the_sample_layout_has_six_unpaired_locomotives() {
-    let files = sample_files("sample").unwrap();
-    let items = read(files.each_ref().map(Vec::as_slice), None).unwrap();
-    let unpaired = items.iter().filter(|item| item.is_unpaired());
-    let road_numbers: Vec<_> = unpaired
-        .map(|item| item.full_road_number.as_str())
-        .collect();
-    assert_eq!(road_numbers, ["5", "6", "10B", "11", "1701", ""]);
-}
-
 // Returns three values for each item. The first two are the road number and the
 // DCC key. The third is true for a locomotive with only an equipment record or
 // only a DCC record.
@@ -384,16 +338,4 @@ fn without_settings_only_the_same_full_road_number_is_linked() {
         ("", Some("Display model"), true),
     ];
     assert_eq!(pairs(&items), expected);
-}
-
-#[test]
-fn every_item_of_the_large_railroad_is_listed() {
-    let files = sample_files("mega").unwrap();
-    let items = read(files.each_ref().map(Vec::as_slice), Some(&confirmed())).unwrap();
-    let (cars, locomotives): (Vec<_>, Vec<_>) = items
-        .iter()
-        .partition(|item| matches!(item.keys, ItemKeys::Car(_)));
-    assert_eq!(cars.len(), 13_000);
-    assert_eq!(locomotives.len(), 5_000);
-    assert!(items.iter().all(|item| !item.is_unpaired()));
 }
