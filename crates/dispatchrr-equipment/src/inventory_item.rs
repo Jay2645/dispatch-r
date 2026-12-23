@@ -1,7 +1,6 @@
 //! The Find screen shows and searches a list of cars and locomotives. The
-//! server builds this list from the files of [JMRI](https://www.jmri.org/), and
-//! the browser reads it. The rules are in
-//! `docs/architecture/0005-inventory.md`.
+//! server builds this list from the layout's files, and the browser reads it.
+//! The rules are in `docs/architecture/0005-inventory.md`.
 
 use crate::{RoadNumber, Role};
 
@@ -12,9 +11,9 @@ pub struct InventoryItem {
     pub keys: ItemKeys,
     /// The road name, such as `ATSF`.
     pub road_name: String,
-    /// The road number as written in JMRI, such as `12345-0042`.
+    /// The road number as the layout's program has it, such as `12345-0042`.
     pub full_road_number: String,
-    /// The type in JMRI, such as Boxcar or Diesel.
+    /// The type of car or locomotive, such as Boxcar or Diesel.
     pub type_name: String,
     /// The parts of the road number.
     pub road_number: RoadNumber,
@@ -34,13 +33,13 @@ pub struct InventoryItem {
     /// The reason that the item is in the shop. The value is `None` if the item
     /// is not in the shop.
     pub shop: Option<ShopState>,
-    /// True if JMRI marks the item as out of service.
+    /// True if the layout's program marks the item as out of service.
     pub out_of_service: bool,
     /// The person who owns the model.
     pub owner: String,
     /// The color, such as Red.
     pub color: String,
-    /// The comment typed in JMRI. Some comments have simple HTML formatting.
+    /// The comment on the item. Some comments have simple HTML formatting.
     pub comment: String,
 }
 
