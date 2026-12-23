@@ -388,6 +388,8 @@ attribute or a storage key, so the real interface can follow them too.
 
 - **Views.** Every view has its own address, a `#hash`, linked from the page
   with `<a href="#name">`. The tool finds views by following those links.
+- **Loading.** A loading screen carries `aria-busy="true"`. The tool starts its
+  checks after the loading screen is gone.
 - **Looks.** `data-looks="real friendly"` on the root lists every look the page offers (`--looks` overrides); any number is allowed. A person's look is read from `localStorage`. The default keys are
   `dr-look` and `dr-shell-look` (the look the person chose), with
   `dr-shell-look-board` and `dr-shell-defaultlook` also set for the shell mockup.

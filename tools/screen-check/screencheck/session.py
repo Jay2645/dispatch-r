@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent.parent
 SETTLE_MS = 150
 # A busy machine needs longer than the 30 seconds that Playwright (https://playwright.dev/) allows.
 DEFAULT_TIMEOUT_MS = 60000
-BLANK_TIMEOUT_MS = 15000  # how long a page may stay blank after it loads
+BLANK_TIMEOUT_MS = 15000  # how long a page may stay blank or keep its loading screen
 MAX_LAYOUT_SHIFT = 0.1  # the "good" limit for cumulative layout shift
 LOCAL_HOSTS = ("127.0.0.1", "localhost")
 
@@ -64,11 +64,17 @@ def bool_js(value):
 
 
 class BlankPage(PlaywrightError):
-    """The page stayed blank after it loaded."""
+    """The page did not show its text."""
 
 
 def wait_for_text(page):
-    """Waits until the page shows some text. Some pages stay blank until a script fills them in."""
+    """Waits until the loading screen is gone and the page shows some text. A script fills in some pages after they load."""
+    loading = page.locator('[aria-busy="true"]').filter(visible=True)
+    try:
+        expect(loading).to_have_count(0, timeout=BLANK_TIMEOUT_MS)
+    except AssertionError as error:
+        raise BlankPage("the page kept showing its loading screen") from error
+
     any_text = re.compile(r"\S")
     try:
         expect(page.locator("body")).to_have_text(any_text, use_inner_text=True, timeout=BLANK_TIMEOUT_MS)
@@ -77,7 +83,7 @@ def wait_for_text(page):
 
 
 def go_to(page, address):
-    """Opens an address and waits until the page shows some text."""
+    """Opens an address and waits until the page is ready to check."""
     page.goto(address)
     wait_for_text(page)
 

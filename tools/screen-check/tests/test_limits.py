@@ -117,6 +117,8 @@ DRAWN_LATE = (
     "</script></body></html>"
 )
 
+LOADING_SCREEN = DRAWN_LATE.replace("<body>", '<body><main aria-busy="true"><h1>T</h1></main>')
+
 
 def late_page(script):
     """Adds a script to DRAWN_LATE. The script runs just before the page appears.
@@ -132,6 +134,23 @@ class DrawnAfterLoading(unittest.TestCase):
         for check in ("touch-target", "alfa"):
             with self.subTest(check):
                 self.assertTrue([line for line in lines_of(DRAWN_LATE, check) if "button" in line.lower()])
+
+    def test_a_button_drawn_after_a_loading_screen_is_checked(self):
+        for check in ("touch-target", "alfa"):
+            with self.subTest(check):
+                self.assertTrue([line for line in lines_of(LOADING_SCREEN, check) if "button" in line.lower()])
+
+    def test_a_loading_screen_that_never_goes_away_is_reported(self):
+        stuck = LOADING_SCREEN.replace("setTimeout", "void")
+        lines = lines_of(stuck, "touch-target", mock.patch.object(session, "BLANK_TIMEOUT_MS", 500))
+        self.assertIn("tool-error", [check_of(line) for line in lines], lines)
+
+    def test_a_view_that_keeps_its_loading_screen_is_reported(self):
+        stuck = LOADING_SCREEN.replace("<button", '<a href="#two">Two</a><button').replace(
+            "setTimeout", "if (location.hash !== '#two') setTimeout"
+        )
+        lines = lines_of(stuck, "cut-short", mock.patch.object(session, "BLANK_TIMEOUT_MS", 2000))
+        self.assertIn("the page kept showing its loading screen", "\n".join(lines))
 
     def test_a_look_lost_by_a_page_that_starts_late_is_reported(self):
         for start in (1, 2):

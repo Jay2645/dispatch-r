@@ -50,12 +50,12 @@ class Sweep:
         return checked
 
     def check_view(self, ctx, view, data):
-        """Runs every check on one view. Returns the links found on it, or None if the view stayed blank."""
+        """Runs every check on one view. Returns the links found on it, or None if the view did not load."""
         place = self.place.on_view(view)
         try:
             page = self.run.open(ctx, self.target, place, perf=True)
-        except BlankPage:
-            self.report.add(place, "cut-short", "the view showed no text, so nothing on it was checked")
+        except BlankPage as error:
+            self.report.add(place, "cut-short", f"{error}, so nothing on it was checked")
             return None
         found = self.scan_page(page, place)
         self.report.add_all(place, js(page, f"wordProblems({json.dumps(self.run.word_rules)})"))
