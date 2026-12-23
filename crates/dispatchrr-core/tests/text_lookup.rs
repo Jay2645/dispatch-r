@@ -158,3 +158,10 @@ fn chinese_uses_the_script_of_the_region() -> TestResult {
     assert_eq!(title("zh-CN".parse()?)?, "车间");
     Ok(())
 }
+
+#[test]
+fn the_debug_text_lists_the_loaded_languages() -> TestResult {
+    let texts = TextLookup::new(&[ENGLISH, GERMAN])?;
+    assert_eq!(format!("{texts:?}"), r#"{"de", "en-US"}"#);
+    Ok(())
+}

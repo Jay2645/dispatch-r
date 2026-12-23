@@ -94,7 +94,8 @@ impl TextLookup {
 
 impl fmt::Debug for TextLookup {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_set().entries(self.languages.keys()).finish()
+        let tags = self.languages.keys().map(LanguageIdentifier::to_string);
+        f.debug_set().entries(tags).finish()
     }
 }
 
