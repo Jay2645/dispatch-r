@@ -5,7 +5,8 @@
 use std::error::Error;
 use std::num::NonZeroU8;
 use std::path::Path;
-use std::{fs, io};
+use std::sync::mpsc;
+use std::{fs, io, thread};
 
 use dispatchrr_equipment::{
     CopyForm, EquipmentAnswers, EquipmentFolders, EquipmentStorage, ItemKeys, ItemPlace,
@@ -145,7 +146,7 @@ fn user_files_on_another_computer_are_not_read() {
         error.to_string().matches("//server.invalid/share").count(),
         1
     );
-    assert_eq!(layout.cars().contents(), None);
+    assert_eq!(seen(&layout), [(None, true); 4]);
 }
 
 // The roster is on another computer that nobody has approved. Dispatch-R still
@@ -348,6 +349,39 @@ fn a_roster_setting_that_cannot_be_used_keeps_the_roster() {
     assert_eq!(seen(&layout), expected);
     let error = layout.dcc().error().unwrap().downcast_ref();
     assert!(matches!(error, Some(JmriStorageError::Roster(..))));
+}
+
+// This test saves the cars 100 times. Each save starts without a .bak. The test
+// renames the file, waits for a read to finish, and then writes the new file.
+#[test]
+fn a_file_is_never_taken_for_no_file_during_a_save() {
+    for _ in 0..100 {
+        let (folder, _) = copy_sample().unwrap();
+        let file = folder.path().join("drive").join(FILES[1]);
+
+        let (read_ended, reads) = mpsc::channel();
+        let save = thread::spawn(move || {
+            let cars = fs::read(&file)?;
+            fs::rename(&file, file.with_extension("xml.bak"))?;
+            reads.try_iter().for_each(drop);
+            reads.recv().map_err(io::Error::other)?;
+            fs::write(&file, cars)
+        });
+
+        // The saving thread ends once it has written the file. After that,
+        // sending to the thread fails and the loop stops.
+        loop {
+            let mut layout = open(folder.path());
+            layout.refresh();
+            assert_ne!(layout.cars().contents().map(Vec::len), Some(0));
+
+            if read_ended.send(()).is_err() {
+                break;
+            }
+        }
+
+        save.join().unwrap().unwrap();
+    }
 }
 
 #[test]

@@ -5,7 +5,7 @@
 
 use std::error::Error;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::{fs, io, str};
 
 use dispatchrr_equipment::{
@@ -64,10 +64,6 @@ impl EquipmentStorage for Collection {
 }
 
 fn read_lines(files: &dyn LayoutFiles, folder: &Path, name: &str) -> Answer<Vec<Line>> {
-    if files.list(folder)?.is_none() {
-        return Err(reason("the folder is missing"));
-    }
-
     let Some(bytes) = files.read(&folder.join(name))? else {
         return Ok(None);
     };
@@ -301,8 +297,8 @@ fn a_folder_that_the_storage_module_did_not_name_is_not_opened() {
     let layout = open(folder.path(), false);
 
     let error = layout.dcc().error().unwrap().downcast_ref();
-    let decoders = folder.path().join("decoders");
-    assert!(matches!(error, Some(AccessError::Outside(path)) if *path == decoders));
+    let file = folder.path().join("decoders/decoders.txt");
+    assert!(matches!(error, Some(AccessError::Outside(path)) if *path == file));
     assert_eq!(layout.dcc().contents(), None);
     assert!(layout.cars().error().is_none());
 }
@@ -366,7 +362,85 @@ fn a_drive_that_goes_away_keeps_the_records() {
     assert_eq!(keys(&layout), Some(all_keys()));
     let error = layout.cars().error().unwrap().downcast_ref();
     assert_eq!(error, Some(&MissingFolder(drive)));
+}
 
-    let restarted = open(folder.path(), true);
-    assert_eq!(keys(&restarted), None);
+// The made-up storage module does not check its folders. If the collection is
+// missing, the module gives `Ok(None)`. `OpenLayout` checks each folder that
+// the module names.
+#[test]
+fn a_drive_that_is_missing_at_the_start_gives_an_error_and_not_an_empty_list() {
+    let folder = make_layout().unwrap();
+    let drive = folder.path().join("layout");
+    fs::rename(&drive, folder.path().join("unplugged")).unwrap();
+    let layout = open(folder.path(), true);
+
+    let error = layout.cars().error().unwrap();
+    let message = format!(
+        "{} is missing. Its drive may not be connected",
+        drive.display()
+    );
+    assert_eq!(error.to_string(), message);
+    assert_eq!(error.downcast_ref(), Some(&MissingFolder(drive)));
+    assert_eq!(layout.cars().contents(), None);
+    assert_eq!(keys(&layout), None);
+}
+
+#[test]
+fn a_folder_that_cannot_be_read_gives_its_error_to_its_type() {
+    let folder = make_layout().unwrap();
+    let decoders = folder.path().join("decoders");
+    fs::remove_dir_all(&decoders).unwrap();
+    fs::write(&decoders, "").unwrap();
+    let layout = open(folder.path(), true);
+
+    let error = layout.dcc().error().unwrap().downcast_ref();
+    assert!(matches!(error, Some(AccessError::Unreadable(path, _)) if *path == decoders));
+    assert!(layout.cars().error().is_none());
+}
+
+// This storage module tries to open the decoders folder before it names any
+// folder. The list `worked` has one entry for each try.
+#[derive(Debug)]
+struct OpensDecodersFirst {
+    program: Collection,
+    worked: Arc<Mutex<Vec<bool>>>,
+}
+
+impl EquipmentStorage for OpensDecodersFirst {
+    fn folders(&self, files: &dyn LayoutFiles) -> EquipmentFolders {
+        let opened = files.list(&self.program.decoders);
+
+        if let Ok(mut worked) = self.worked.lock() {
+            worked.push(opened.is_ok());
+        }
+
+        self.program.folders(files)
+    }
+
+    fn read(&self, files: &dyn LayoutFiles) -> EquipmentAnswers {
+        self.program.read(files)
+    }
+}
+
+// The first refresh lets the storage module open the decoders folder. The
+// module must lose that access before the second refresh asks for its folders.
+#[test]
+fn the_folders_that_an_earlier_refresh_named_are_closed_again() {
+    let folder = make_layout().unwrap();
+    let worked = Arc::new(Mutex::new(Vec::new()));
+    let storage = OpensDecodersFirst {
+        program: Collection {
+            decoders: folder.path().join("decoders"),
+            names_the_folder: true,
+        },
+        worked: Arc::clone(&worked),
+    };
+    let access = LayoutAccess::new(folder.path().join("layout"), vec![]);
+    let mut layout = OpenLayout::new(Box::new(storage), access);
+
+    layout.refresh();
+    layout.refresh();
+
+    assert_eq!(*worked.lock().unwrap(), [false, false]);
+    assert!(layout.dcc().error().is_none());
 }

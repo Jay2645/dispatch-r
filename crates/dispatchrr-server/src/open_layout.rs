@@ -81,11 +81,9 @@ impl FailedFolders {
             return Err(Arc::clone(reason));
         }
 
-        let Some(folder) = folder else {
-            return result;
-        };
+        let reason = folder.and_then(|folder| self.other_folders.get(folder));
 
-        match self.other_folders.get(folder) {
+        match reason {
             Some(reason) => Err(Arc::clone(reason)),
             None => result,
         }
