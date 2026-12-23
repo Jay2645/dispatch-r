@@ -18,8 +18,10 @@ and records a fingerprint of the reviewed diff. The settings of the hook are in
 .claude/settings.json. The hooks set up in .pre-commit-config.yaml look for that
 record before each commit and each push. They compare a commit with its parent,
 and refuse the commit or the push if that diff has no record. The commit check
-measures from HEAD, so `git commit --amend` is judged against the commit it
-replaces; to change the last commit, `git reset --soft HEAD~1` and commit again.
+compares the staged files with HEAD. If nothing is staged, the check passes.
+During `git commit --amend`, HEAD is still the old commit. The check then
+compares the staged files with the commit you want to change. To change the last
+commit, run `git reset --soft HEAD~1` and commit again.
 
 The gate records the change that was reviewed. Changes are stacked, and each is
 committed when it passes, so the later ones are rebuilt on the new main. A
@@ -222,6 +224,9 @@ def change_fingerprint(base_tree, tree, cwd=None):
 def check_commit():
     tree = git("write-tree")
     head = tree_of("HEAD") or empty_tree()
+    if tree == head:
+        return 0
+
     if record_path(change_fingerprint(head, tree)).is_file():
         return 0
     print(f"review-gate: the staged change (tree {tree}) does not match any reviewed change.", file=sys.stderr)
