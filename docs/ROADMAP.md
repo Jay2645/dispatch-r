@@ -27,8 +27,8 @@ it, and this file changes with it.
 | Piece | Status |
 |---|---|
 | Design mockup of the inventory screens, in both looks | in progress |
-| Experiment: a web page written in Rust, loaded on a real phone over a home network with no internet. Is it small and quick enough? (ORD-3) | next |
-| Experiment: does real [JMRI](https://www.jmri.org/) accept a layout's folder that Dispatch-R has changed and saved? Tried on a copy. (ORD-3) | next |
+| Experiment: a web page written in Rust, loaded on a real phone over a home network with no internet. Is it small and quick enough? TODO: try the page on a real phone. The measurements so far come from simulated phones. (ORD-3) | in progress |
+| Experiment: does real [JMRI](https://www.jmri.org/) accept a layout's folder that Dispatch-R has changed and saved? Tried on a copy: JMRI 5.2 and 5.16 both opened the folder and kept the change. (ORD-3) | done |
 | The inventory model, from studying real JMRI folders ([record 0005](architecture/0005-inventory.md)) | done |
 | One general interface for reading a layout, with everything about JMRI behind it in crates of its own ([record 0006](architecture/0006-reading-and-saving-a-layout.md), ARCH-9) | next |
 | **Read-only inventory screen.** Opens a JMRI folder strictly read-only. Finds an item or set by its label code or road and number. Shows which box each item is in. Has pick lists ("all my hoppers") and suggests the next label code. Lists the bad-ordered items. For items in the shop, shows the stage of the work, such as "needs programming". Some folders already keep label codes in the road number or comment field. For a folder like that, the screen also has a "Still to find and label" list of the items with no code. Changes are still made in JMRI. Ships with an install guide. (ORD-2) | next |
