@@ -1,0 +1,11 @@
+//! The server side of the equipment and places module. It applies the rules in
+//! `dispatchrr-equipment` to the records that `model-railroad-records` reads
+//! from a [JMRI](https://www.jmri.org/) profile.
+
+// The workspace sets this too. Repeating it here keeps the rule if this crate's
+// Cargo.toml stops using the workspace lints.
+#![forbid(unsafe_code)]
+
+mod layout_records;
+
+pub use layout_records::LayoutRecords;
