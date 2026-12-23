@@ -5,8 +5,7 @@ use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 
-use dispatchrr_server_shell::layout_folder::{LayoutFiles, LayoutFolder, LayoutFolderError};
-use model_railroad_records::{PathSettingError, Prefix};
+use dispatchrr_server_shell::layout_folder::{LayoutFolder, LayoutFolderError};
 use tempfile::TempDir;
 
 const SHARED: &str = "profile/profile.properties";
@@ -31,19 +30,29 @@ fn look_in(folder: &Path) -> LayoutFolder {
     LayoutFolder {
         profile: folder.to_owned(),
         computer: Some("computer-1".to_owned()),
-        settings: Some(PathBuf::from("settings")),
-        home: Some(PathBuf::from("home")),
-        program: Some(PathBuf::from("program")),
+        settings: Some(folder.join("settings")),
+        home: Some(folder.join("home")),
+        program: Some(folder.join("program")),
     }
 }
 
-fn files_in(user_files: &Path, roster_folder: &Path) -> LayoutFiles {
-    LayoutFiles {
-        locations: user_files.join("operations/OperationsLocationRoster.xml"),
-        cars: user_files.join("operations/OperationsCarRoster.xml"),
-        locomotives: user_files.join("operations/OperationsEngineRoster.xml"),
-        roster: Ok(roster_folder.join("roster.xml")),
-    }
+fn find(look: &LayoutFolder) -> Result<[PathBuf; 4], LayoutFolderError> {
+    let files = look.find_files()?;
+    Ok([
+        files.locations,
+        files.cars,
+        files.locomotives,
+        files.roster?,
+    ])
+}
+
+fn files_in(user_files: &Path, roster_folder: &Path) -> [PathBuf; 4] {
+    [
+        user_files.join("operations/OperationsLocationRoster.xml"),
+        user_files.join("operations/OperationsCarRoster.xml"),
+        user_files.join("operations/OperationsEngineRoster.xml"),
+        roster_folder.join("roster.xml"),
+    ]
 }
 
 // Each error message starts with a path, so the user can tell where to look.
@@ -51,13 +60,14 @@ fn starts_with(error: &LayoutFolderError, path: &Path) -> bool {
     error.to_string().starts_with(&path.display().to_string())
 }
 
+// This test never makes an operations folder. We still expect to get the paths.
 #[test]
 fn the_shared_settings_say_where_the_files_are() {
-    let user_files = Path::new("home").join("files");
+    let home_files = Path::new("home").join("files");
     let cases = [
         ("program:trains", Path::new("program").join("trains")),
-        ("preference:trains", user_files.join("trains")),
-        ("", user_files.clone()),
+        ("preference:trains", home_files.join("trains")),
+        ("", home_files.clone()),
     ];
 
     for (roster, roster_folder) in cases {
@@ -65,9 +75,13 @@ fn the_shared_settings_say_where_the_files_are() {
             "jmri-implementation.user-files=home:files\njmri-jmrit-roster.directory={roster}"
         );
         let folder = layout(&[(SHARED, &settings)]).unwrap();
+        let user_files = folder.path().join(&home_files);
+        let roster_folder = folder.path().join(roster_folder);
+        fs::create_dir_all(&user_files).unwrap();
+        fs::create_dir_all(&roster_folder).unwrap();
 
         let expected = files_in(&user_files, &roster_folder);
-        assert_eq!(look_in(folder.path()).find_files().unwrap(), expected);
+        assert_eq!(find(&look_in(folder.path())).unwrap(), expected);
     }
 }
 
@@ -85,9 +99,10 @@ fn the_named_computers_settings_are_used() {
     for (id, folder_name) in cases {
         let mut look = look_in(folder.path());
         look.computer = id.map(str::to_owned);
-        let files = Path::new("settings").join(folder_name);
+        let files = folder.path().join("settings").join(folder_name);
+        fs::create_dir_all(&files).unwrap();
 
-        assert_eq!(look.find_files().unwrap(), files_in(&files, &files));
+        assert_eq!(find(&look).unwrap(), files_in(&files, &files));
     }
 }
 
@@ -96,7 +111,7 @@ fn an_older_profile_keeps_its_files_in_the_profile_folder() {
     let folder = layout(&[(OLDER, "jmri-implementation.user-files=profile:files")]).unwrap();
 
     let expected = files_in(folder.path(), folder.path());
-    assert_eq!(look_in(folder.path()).find_files().unwrap(), expected);
+    assert_eq!(find(&look_in(folder.path())).unwrap(), expected);
 }
 
 #[test]
@@ -184,14 +199,47 @@ fn settings_that_cannot_be_used_are_an_error() {
     }
 }
 
+// The second case puts a file named "drive" where the folder should be.
+#[test]
+fn a_user_files_folder_that_is_missing_or_cannot_be_read_is_an_error() {
+    let setting = (SHARED, "jmri-implementation.user-files=profile:drive");
+
+    for files in [vec![setting], vec![setting, ("drive", "")]] {
+        let folder = layout(&files).unwrap();
+        let drive = folder.path().join("drive");
+
+        let error = look_in(folder.path()).find_files().unwrap_err();
+
+        assert!(matches!(&error, LayoutFolderError::Unreadable(path, _) if *path == drive));
+        assert!(starts_with(&error, &drive));
+        assert!(error.source().unwrap().is::<io::Error>());
+    }
+}
+
 #[test]
 fn the_operations_files_are_found_without_a_roster_folder() {
-    let folder = layout(&[(SHARED, "jmri-jmrit-roster.directory=program:trains")]).unwrap();
-    let mut look = look_in(folder.path());
-    look.program = None;
-    let mut expected = files_in(folder.path(), folder.path());
-    expected.roster = Err(PathSettingError::MissingFolder(Prefix::Program));
-    assert_eq!(look.find_files().unwrap(), expected);
+    let cases = [
+        ("profile:drive", "drive could not be read"),
+        ("drive", "jmri-jmrit-roster.directory"),
+    ];
+
+    for (roster, problem) in cases {
+        let settings = format!("jmri-jmrit-roster.directory={roster}");
+        let folder = layout(&[(SHARED, &settings)]).unwrap();
+
+        let files = look_in(folder.path()).find_files().unwrap();
+        let error = files.roster.unwrap_err();
+        let cause = error.source().unwrap().to_string();
+
+        let expected = files_in(folder.path(), folder.path());
+        assert_eq!(
+            [files.locations, files.cars, files.locomotives],
+            expected[..3]
+        );
+        assert!(starts_with(&error, folder.path()));
+        assert!(error.to_string().contains(problem));
+        assert!(error.to_string().ends_with(&cause));
+    }
 }
 
 // The sample railroad has no profile.properties, so the test writes one that
@@ -203,10 +251,8 @@ fn the_sample_railroads_files_are_found() {
     let written = sample.to_str().unwrap().replace('\\', "/");
     let settings = format!("jmri-implementation.user-files={written}");
     let folder = layout(&[(SHARED, &settings)]).unwrap();
-    let found = look_in(folder.path()).find_files().unwrap();
-    let roster = found.roster.unwrap();
 
-    for file in [found.locations, found.cars, found.locomotives, roster] {
+    for file in find(&look_in(folder.path())).unwrap() {
         assert!(file.is_file(), "{} is missing", file.display());
     }
 }
