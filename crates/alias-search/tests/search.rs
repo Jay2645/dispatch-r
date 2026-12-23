@@ -61,6 +61,23 @@ fn words_match_in_any_alphabet_with_or_without_accents() {
 }
 
 #[test]
+fn small_mistakes_are_forgiven_only_if_nothing_else_matches() {
+    check(
+        &["stack car", "stock car"],
+        &[("stock", &[1]), ("stokc", &[1]), ("sotck", &[1])],
+    );
+    let roads = ["Baltimore & Ohio", "Pennsylvania", "ATSF"];
+    check(
+        &roads,
+        &[("Baltimro", &[0]), ("Pensyl", &[1]), ("atfs", &[])],
+    );
+    check(&roads, &[("Pensylvna", &[1]), ("Pensylvaia", &[1])]);
+    check(&roads, &[("Pnesylvna", &[]), ("Blatimro", &[])]);
+    check(&["Flatcar"], &[("flatccar", &[0]), ("flattccar", &[0])]);
+    check(&["shelf", "flatcar"], &[("shelf-flatcra", &[])]);
+}
+
+#[test]
 fn ampersands_join_letters_but_separate_digits() {
     check_same(
         &["B & O", "B. & O.", "B&O"],
@@ -81,7 +98,7 @@ fn ampersands_join_letters_but_separate_digits() {
 fn words_written_apart_match_words_written_together() {
     check(
         &["Boxcar", "Box Car"],
-        &[("boxcar", &[0, 1]), ("box car", &[1, 0])],
+        &[("boxcar", &[0, 1]), ("box car", &[1, 0]), ("boxcat", &[0])],
     );
     check(&["box tar", "car"], &[("boxcar", &[])]);
 }
@@ -91,6 +108,16 @@ fn typing_boxc_finds_box_car_and_boxcar() {
     let cars = ["box carts", "box car", "boxcar"];
     check(&cars, &[("boxc", &[0, 1, 2]), ("boxca", &[0, 1, 2])]);
     check(&cars, &[("boxcar", &[1, 2, 0])]);
+}
+
+#[test]
+fn the_parts_without_a_mistake_decide_the_order() {
+    let cars = ["boxcars flatcar", "boxcar flatcar"];
+    check(
+        &cars,
+        &[("boxcar flatcra", &[1, 0]), ("boxcar flatcar", &[1, 0])],
+    );
+    check(&["Flatcars", "Flatcar"], &[("flatcra", &[0, 1])]);
 }
 
 #[test]

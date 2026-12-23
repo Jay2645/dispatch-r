@@ -1,8 +1,16 @@
-//! Searches a list with the words that a person types.
+//! Searches a list with the words that a person types. The
+//! [strsim](https://crates.io/crates/strsim) crate counts typing mistakes.
 
 use std::ops::Range;
 
+use strsim::osa_distance;
+
 use crate::words::{is_chinese, pieces, words};
+
+// A word of 5 to 8 letters may have one typing mistake, and a longer word may
+// have two. [Meilisearch](https://www.meilisearch.com/) has the same limits.
+const ONE_MISTAKE_FROM: usize = 5;
+const TWO_MISTAKES_FROM: usize = 9;
 
 // How well an entry matches the query. The entries with `Whole` come first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -42,7 +50,8 @@ impl Joined {
 // The words of one text. Each number is a position in `SearchList::words`.
 type Positions = Vec<usize>;
 
-/// A list of entries, such as cars. Each entry has one or more texts.
+/// A list of entries, such as cars. Each entry has one or more texts. The query
+/// "flatcra" finds "Flatcar" if no entry has "flatcra".
 #[derive(Debug)]
 pub struct SearchList {
     // Holds every word in the list once, in alphabetical order.
@@ -105,7 +114,8 @@ impl SearchList {
         found.into_iter().map(|(_, position)| position).collect()
     }
 
-    // Ranks every entry for one piece of the query.
+    // Ranks every entry for one piece of the query. Allows typing mistakes only
+    // if no entry has the piece.
     fn rank_entries(&self, piece: &[String]) -> Vec<Option<Rank>> {
         let Some((typed, before)) = piece.split_last() else {
             return self.no_ranks();
@@ -113,7 +123,13 @@ impl SearchList {
         let Some(before) = self.positions_of(before) else {
             return self.no_ranks();
         };
-        self.rank_by_spelling(typed, &before)
+        let by_spelling = self.rank_by_spelling(typed, &before);
+
+        if !before.is_empty() || by_spelling.iter().any(Option::is_some) {
+            return by_spelling;
+        }
+
+        self.rank_by_mistakes(typed).unwrap_or(by_spelling)
     }
 
     // Finds the words in `before`, followed by a word that matches `typed`.
@@ -127,6 +143,24 @@ impl SearchList {
             .collect();
         let joined = self.joined_words(typed, before);
         self.rank_texts(before, &by_word, &joined)
+    }
+
+    // Finds the words that are close to `typed`. Every such word ranks as
+    // `Whole`, so the other parts of the query decide the order. Returns `None`
+    // if `typed` is a number or has fewer than 5 letters.
+    fn rank_by_mistakes(&self, typed: &str) -> Option<Vec<Option<Rank>>> {
+        let allowed = mistakes_allowed(typed.chars().count());
+
+        if allowed == 0 || !is_letters(typed) {
+            return None;
+        }
+
+        let by_mistakes: Vec<_> = self
+            .words
+            .iter()
+            .map(|word| is_close_to(typed, allowed, word).then_some(Rank::Whole))
+            .collect();
+        Some(self.rank_texts(&[], &by_mistakes, &[]))
     }
 
     // Looks for the words in `before`, and then for a matching word right after
@@ -237,4 +271,31 @@ fn word_rank(typed: &str, one_word: bool, word: &str) -> Option<Rank> {
 
 fn is_letters(word: &str) -> bool {
     word.chars().all(char::is_alphabetic)
+}
+
+fn mistakes_allowed(length: usize) -> usize {
+    match length {
+        0..ONE_MISTAKE_FROM => 0,
+        ONE_MISTAKE_FROM..TWO_MISTAKES_FROM => 1,
+        _ => 2,
+    }
+}
+
+// Also compares `typed` with the start of `word`, because the person may still
+// be typing.
+fn is_close_to(typed: &str, allowed: usize, word: &str) -> bool {
+    let length = typed.chars().count();
+    let longest = word.chars().count().min(length + allowed);
+    let lengths = length.saturating_sub(allowed)..=longest;
+    let closest = lengths.map(|start| osa_distance(typed, start_of(word, start)));
+    closest.min().is_some_and(|distance| distance <= allowed)
+}
+
+// Returns the first `length` characters of `word`.
+fn start_of(word: &str, length: usize) -> &str {
+    let end = word
+        .char_indices()
+        .nth(length)
+        .map_or(word.len(), |(index, _)| index);
+    word.get(..end).unwrap_or(word)
 }

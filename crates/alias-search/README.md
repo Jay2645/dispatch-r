@@ -1,7 +1,8 @@
 # alias-search
 
-Searches a list with a few typed words. The crate also finds the other names of
-a railroad, a place, or anything else that has more than one name:
+Searches a list with a few typed words, even if a word has a small typing
+mistake. The crate also finds the other names of a railroad, a place, or
+anything else that has more than one name:
 
 ```rust
 use alias_search::OtherNames;
@@ -24,7 +25,7 @@ let list = SearchList::new(entries.map(|texts| {
     all
 }));
 assert_eq!(list.find("santa fe"), [0]);
-assert_eq!(list.find("espee flatcar"), [1]);
+assert_eq!(list.find("espee flatcra"), [1]);
 ```
 
 The crate works only with text. It never opens a file or uses the network.
@@ -56,6 +57,13 @@ entry. The search lists entries in this order:
    letters or digits. One Chinese character is also enough. "car" finds
    "Boxcar".
 
+If no entry has a part as it is typed, the search allows small typing mistakes.
+"boxcat" finds "Boxcar", but not "Box Car". The part must be one word with at
+least 5 letters and no digits. A word of 5 to 8 letters may have one mistake,
+and a longer word may have two. The word can be unfinished. "pensyl" finds
+"Pennsylvania". If a person types "flatcra", the search ranks "Flatcar" and
+"Flatcars" the same.
+
 ## Dependencies
 
 [deunicode](https://crates.io/crates/deunicode) turns the letters of most
@@ -72,6 +80,9 @@ four small places. We compared deunicode with three other crates:
   uses `unsafe` code, and it only removes accents. It cannot turn "ø", "ł", or
   the Cyrillic alphabet into plain letters.
 
+[strsim](https://crates.io/crates/strsim) counts typing mistakes. It counts two
+swapped letters as one mistake, and has no `unsafe` code.
+
 We also tried [charabia](https://crates.io/crates/charabia),
 [tantivy](https://crates.io/crates/tantivy), and
 [unicode-segmentation](https://crates.io/crates/unicode-segmentation). These
@@ -82,4 +93,5 @@ We compared two search crates.
 [simsearch](https://crates.io/crates/simsearch) also lists entries that have only
 one of the typed words. By default,
 [nucleo-matcher](https://crates.io/crates/nucleo-matcher) finds "ATSF" in any
-text that has those four letters in that order.
+text that has those four letters in that order. The other types of search in
+nucleo-matcher find nothing if a word has a typing mistake.
