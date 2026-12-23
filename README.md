@@ -14,6 +14,9 @@ See [docs/VISION.md](docs/VISION.md) for where the project is going, and
 [docs/ROADMAP.md](docs/ROADMAP.md) lists what is being built now, and
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for working on it.
 
+[docs/install.md](docs/install.md) has the steps for starting the server and
+opening its web page.
+
 ## Building
 
 Building requires a recent stable Rust, installed via
