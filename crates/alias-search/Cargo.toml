@@ -1,0 +1,16 @@
+[package]
+name = "alias-search"
+description = "Finds the other names of a thing, such as \"Santa Fe\" for \"ATSF\". Ignores capitals and accents."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+
+[dependencies]
+deunicode = "1.6.2"
+
+[lints]
+workspace = true
