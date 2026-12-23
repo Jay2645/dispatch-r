@@ -29,7 +29,7 @@ pub struct LayoutFolder {
 }
 
 /// The paths of a layout's files. Any of the files may be missing.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct LayoutFiles {
     /// `OperationsLocationRoster.xml`, which lists the locations and tracks.
     pub locations: PathBuf,
@@ -37,9 +37,9 @@ pub struct LayoutFiles {
     pub cars: PathBuf,
     /// `OperationsEngineRoster.xml`, which lists the locomotives.
     pub locomotives: PathBuf,
-    /// `roster.xml`, which lists the roster entries. If the setting for the
-    /// roster's folder cannot be used, you get an error here instead of a path.
-    pub roster: Result<PathBuf, PathSettingError>,
+    /// `roster.xml`, which lists the roster entries. If the roster's folder
+    /// cannot be found or read, you get an error here instead of a path.
+    pub roster: Result<PathBuf, LayoutFolderError>,
 }
 
 /// The reason a layout's files could not be found.
@@ -50,7 +50,7 @@ pub enum LayoutFolderError {
     /// `profile.properties` at the top and no `profile/` folder.
     NotAProfile(PathBuf),
     /// This file or folder could not be read. You also get this error when the
-    /// profile folder does not exist.
+    /// profile, user-files, or roster folder does not exist.
     Unreadable(PathBuf, io::Error),
     /// This `profile.properties` file is empty. JMRI empties the file for a
     /// moment during each save, so try again.
@@ -60,6 +60,8 @@ pub enum LayoutFolderError {
     InvalidProperties(PathBuf, ProfileError),
     /// This profile's user-files setting could not be turned into a path.
     UserFiles(PathBuf, PathSettingError),
+    /// This profile's roster setting could not be turned into a path.
+    Roster(PathBuf, PathSettingError),
 }
 
 impl LayoutFolder {
@@ -68,7 +70,7 @@ impl LayoutFolder {
     /// # Errors
     ///
     /// Returns a [`LayoutFolderError`] if the folder is not a JMRI profile, or
-    /// if its settings cannot be used to find the user-files folder.
+    /// if its user-files folder cannot be found or read.
     pub fn find_files(&self) -> Result<LayoutFiles, LayoutFolderError> {
         let profile_folders = self.read_settings()?;
         let mut folders = JmriFolders {
@@ -83,16 +85,29 @@ impl LayoutFolder {
             .user_files
             .to_path(&folders)
             .map_err(|error| LayoutFolderError::UserFiles(self.profile.clone(), error))?;
+        check_folder(&user_files)?;
         let operations = user_files.join("operations");
         folders.user_files = Some(user_files);
-        let roster_folder = profile_folders.roster_folder.to_path(&folders);
 
         Ok(LayoutFiles {
             locations: operations.join("OperationsLocationRoster.xml"),
             cars: operations.join("OperationsCarRoster.xml"),
             locomotives: operations.join("OperationsEngineRoster.xml"),
-            roster: roster_folder.map(|folder| folder.join("roster.xml")),
+            roster: self.find_roster(&profile_folders, &folders),
         })
+    }
+
+    fn find_roster(
+        &self,
+        profile_folders: &ProfileFolders,
+        folders: &JmriFolders,
+    ) -> Result<PathBuf, LayoutFolderError> {
+        let roster_folder = profile_folders
+            .roster_folder
+            .to_path(folders)
+            .map_err(|error| LayoutFolderError::Roster(self.profile.clone(), error))?;
+        check_folder(&roster_folder)?;
+        Ok(roster_folder.join("roster.xml"))
     }
 
     fn read_settings(&self) -> Result<ProfileFolders, LayoutFolderError> {
@@ -130,6 +145,14 @@ impl LayoutFolder {
 
         Ok(Vec::new())
     }
+}
+
+// If a drive is not connected, its folders are missing. Without this check, the
+// layout would look empty.
+fn check_folder(folder: &Path) -> Result<(), LayoutFolderError> {
+    fs::read_dir(folder)
+        .map(drop)
+        .map_err(|error| LayoutFolderError::Unreadable(folder.to_owned(), error))
 }
 
 fn read_settings_file(path: &Path) -> Result<Option<Vec<u8>>, LayoutFolderError> {
@@ -173,6 +196,12 @@ impl fmt::Display for LayoutFolderError {
                  cannot be used: {error}",
                 folder.display()
             ),
+            LayoutFolderError::Roster(folder, error) => write!(
+                f,
+                "{}: the setting jmri-jmrit-roster.directory in profile.properties \
+                 cannot be used: {error}",
+                folder.display()
+            ),
         }
     }
 }
@@ -183,7 +212,9 @@ impl Error for LayoutFolderError {
             LayoutFolderError::NotAProfile(_) | LayoutFolderError::EmptySettings(_) => None,
             LayoutFolderError::Unreadable(_, error) => Some(error),
             LayoutFolderError::InvalidProperties(_, error) => Some(error),
-            LayoutFolderError::UserFiles(_, error) => Some(error),
+            LayoutFolderError::UserFiles(_, error) | LayoutFolderError::Roster(_, error) => {
+                Some(error)
+            }
         }
     }
 }
