@@ -172,9 +172,9 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
   North American practice is the first region built (`UI-7`).
 - **Era belongs to each railroad too** (`UI-21`): the same job looks
   different in 1955 and in 2025 (paper train orders and a CTC machine, or a
-  dispatch screen). An era is a set of Realistic presentations, delivered
-  like a region by a module or a user's plugin. Each Realistic screen is
-  built so that its presentation can be replaced without touching what it
+  dispatch screen). An era is a set of Realistic presentations and terms,
+  delivered like a region by a module or a user's plugin. Each Realistic screen
+  is built so that its presentation can be replaced without touching what it
   does.
 - **Language belongs to the person or the device.** A guest's phone can show
   their own language on any layout. If Dispatch-R has none of the languages on
@@ -284,8 +284,8 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
 
 ## 7. The words the screens use
 
-Screens use these words, in both looks, with the meaning given here. A
-region's Realistic look may use its own term in its place, through the
+Screens use these words, in both looks, with the meaning given here. The
+Realistic look for a region or an era may use its own term instead, through the
 translation files.
 
 | Word | Means | In [JMRI](https://www.jmri.org/) |
