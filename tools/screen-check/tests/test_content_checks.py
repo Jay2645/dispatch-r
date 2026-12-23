@@ -394,7 +394,7 @@ class LongLanguage(unittest.TestCase):
         self.assertTrue(any("touch-target" in line and "short text, CJK" in line for line in found))
 
     def test_tall_marks_clipped_by_a_short_line_box_are_flagged_for_that_shape(self):
-        css = ".l {height: 20px; line-height: 20px; overflow: hidden; font: 16px sans-serif}"
+        css = ".l {height: 14px; overflow: hidden; font: 16px/14px sans-serif}"
         found = problems("long-language", css, '<div class="l">Label</div>')
         self.assertTrue(any("ink-clipped" in line and "tall text, stacked marks" in line for line in found))
         # The accented letters of the long shape stand taller too, and are clipped by the same line box.
