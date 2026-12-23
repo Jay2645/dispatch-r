@@ -11,7 +11,7 @@ l10n = "crates/*/i18n/{locale}/**"
 # scale.
 [[filters]]
 path = [
-    "crates/*/i18n/{locale}/region-*.ftl",
-    "crates/*/i18n/{locale}/scale-*.ftl",
+  "crates/*/i18n/{locale}/region-*.ftl",
+  "crates/*/i18n/{locale}/scale-*.ftl",
 ]
 action = "ignore"
