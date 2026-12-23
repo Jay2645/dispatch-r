@@ -24,14 +24,14 @@ pub struct InventoryItem {
     pub label_code: Option<String>,
     /// True if the item should have a label code but has none.
     pub needs_label_code: bool,
-    /// The item's location and track in JMRI. The value is `None` if JMRI has
-    /// no location for the item or if the item is in the shop.
+    /// Where the item is. The value is `None` if the item is in the shop or if
+    /// the layout's program did not record a place.
     pub place: Option<ItemPlace>,
-    /// True if JMRI marks the location as unknown. `place` or `shop` then has
-    /// the last location that JMRI recorded.
+    /// True if the layout's program marks the location as unknown. `place` or
+    /// `shop` then has the last place that the program recorded.
     pub location_unknown: bool,
-    /// The role of the item's track or location. The value is `None` until a
-    /// person confirms the role.
+    /// The role of the innermost place that has one. The value is `None` until
+    /// a person confirms a role.
     pub role: Option<Role>,
     /// The reason that the item is in the shop. The value is `None` if the item
     /// is not in the shop.
@@ -87,33 +87,34 @@ pub enum EquipmentType {
     Locomotive,
 }
 
-/// The location and track that JMRI has for an item.
+/// The place that an item is in, such as a track or a shelf.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ItemPlace {
-    /// The location in JMRI, such as a town or a storage shelf.
-    pub location: NamedPlace,
-    /// The track at the location. The value is `None` if the item isn't on a
-    /// track.
-    pub track: Option<NamedPlace>,
+    /// The innermost place that the item is in.
+    pub place: NamedPlace,
+    /// The places that contain the item's place, from the smallest to the
+    /// largest. For an item on a track in a town, the list holds only the town.
+    pub inside: Vec<NamedPlace>,
 }
 
-/// A location or track in JMRI. Two of them can have the same name.
+/// The key and name of a place. A layout can have several places with the same
+/// name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NamedPlace {
-    /// JMRI's ID, such as `12` for a location or `12s3` for a track.
-    pub id: String,
-    /// The name shown in JMRI.
+    /// The key that the layout's program gives the place.
+    pub key: String,
+    /// The name that a person gave the place.
     pub name: String,
 }
 
 /// The reason that an item is in the shop.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ShopState {
-    /// The item is on a track for one fault, such as "Broken coupler".
+    /// The item is in a place for one fault, such as "Broken coupler".
     Fault(NamedPlace),
-    /// The item is on a track for one stage of work, such as "Needs paint".
+    /// The item is in a place for one stage of work, such as "Needs paint".
     Stage(NamedPlace),
-    /// We do not know why the item is in the shop. Either JMRI has no track for
-    /// the item, or nobody has marked the track as a fault or a stage.
+    /// We do not know why the item is in the shop. Nobody has marked its place
+    /// as a fault or a stage, or the place contains other places.
     Other(ItemPlace),
 }
