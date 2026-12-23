@@ -1,8 +1,8 @@
-# Nothing outside the project depends on Dispatch-R before its first release, so
-# when code changes, the old version is deleted (CODE_QUALITY.md, "Shape").
+# Nothing outside the project uses Dispatch-R before its first release. When
+# code changes, the old version is deleted (CODE_QUALITY.md, "Shape").
 #
-# rustc and clippy have lints about how `#[deprecated]` is used, but no lint
-# refuses the attribute itself.
+# rustc and clippy accept `#[deprecated]` when it is written correctly. This
+# rule refuses every use.
 id: keeps-old-behavior
 language: rust
 severity: error

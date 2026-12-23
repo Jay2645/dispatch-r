@@ -1,10 +1,19 @@
 #!/bin/sh
 # Tests the wording checks in scripts/check-comments.sh on a throwaway
-# repository: a comment about how a review or a change went, "id" as a word in
-# prose, and a one-line doc comment that only repeats the name below it are
-# reported; ID, `id` in backticks or in fenced example code, a doc comment that
-# adds to the name, and "no longer" or "used to" about what the program does are
-# not. Run it from the repository root:
+# repository. These must be reported:
+#
+# - a comment about how a review or a change went
+# - "id" as a word in prose
+# - a one-line doc comment that only repeats the name below it
+#
+# These must pass:
+#
+# - ID in capitals
+# - `id` in backticks or in fenced example code
+# - a doc comment that adds to the name
+# - "no longer" or "used to" about what the program does
+#
+# Run the test from the repository root:
 #
 #     sh scripts/tests/test-check-comment-wording.sh
 

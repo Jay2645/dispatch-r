@@ -1,15 +1,22 @@
-"""[alfa]: Siteimprove Alfa's ACT rules for focus, target size, and text spacing on every view at 412 and 1280.
+"""[alfa]: Runs Siteimprove Alfa's ACT rules for focus, target size, and text spacing.
 
-Alfa (pinned in lint/package.json) implements the W3C ACT rules and reads the page through its own CSS
-cascade. A browser shows focus on one control at a time, and Alfa works out the focus style of every control
-in one pass. lint/alfa.mjs runs it in Node, once for each of the page's looks, in a separate copy of the
-Chromium the other checks use. Each finding prints as `alfa:sia-r<n>`.
+Alfa is pinned in lint/package.json. It tests a page against the W3C ACT rules. Alfa reads the CSS of the page
+to find out how each control will look when it has the focus. Alfa can check the focus style of every control
+at once. In a browser, we would have to move the focus to each control in turn.
 
-Our checks for the same things stay, because each catches something Alfa misses. R65 accepts any change of
-text color as a focus indicator and cannot see a focus style set by script; `focus` compares how a control
-looks before and after a Tab press reaches it. R111 exempts controls inside a line of text, and Alfa runs only
-on the views as loaded; `touch-target` asks 44px of every control in every opened state. R91 to R93 only judge
-`!important` in style attributes; `text-spacing` applies the spacing and looks for what breaks.
+lint/alfa.mjs runs Alfa in Node. It starts a second copy of the Chromium that the other checks use. A page can
+have more than one look. In each look, Alfa checks every view at two widths: 412 and 1280 pixels. Each finding
+prints as `alfa:sia-r<n>`.
+
+We also have our own checks for focus, target size, and text spacing. Our checks find problems that Alfa misses:
+
+- R65 accepts any change of text color as a focus indicator, and cannot see a focus style set by script. Our
+  `focus` check compares how a control looks before and after a Tab press reaches it.
+- R111 skips every control inside a line of text. When Alfa reads a view, the menus and dialogs are closed.
+  Our `touch-target` check opens each menu and dialog, and reports every control under 44px wide or high.
+  Links inside a line of text may be smaller.
+- R91 to R93 judge only `!important` in style attributes. Our `text-spacing` check spreads the text out
+  as far as WCAG asks. It then looks for words that are cut off or cover each other.
 """
 
 import json

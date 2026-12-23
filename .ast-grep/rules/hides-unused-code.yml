@@ -1,10 +1,9 @@
 # Unused code is deleted, never kept with its warning switched off
 # (CODE_QUALITY.md, "Shape").
 #
-# Similar tools: once rustc is told to `forbid` a warning, no attribute can
-# switch that warning off, even in generated code. The serde and thiserror
-# derives generate such attributes, so `forbid` would break the build of any
-# crate that uses either one.
+# With `forbid`, rustc refuses any code that switches a warning off. serde and
+# thiserror generate code that switches some warnings off. Under `forbid`, a
+# crate that uses serde or thiserror would not build.
 id: hides-unused-code
 language: rust
 severity: error

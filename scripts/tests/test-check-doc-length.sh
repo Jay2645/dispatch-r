@@ -1,11 +1,19 @@
 #!/bin/sh
-# Tests the doc comment length limit in scripts/check-comments.sh on a
-# throwaway repository. A doc comment with six lines of text before any
-# heading is reported. A doc comment whose extra lines sit under a made-up
-# "# Notes" heading is reported too, whether the heading comes before or after
-# "# Errors". Prose under "# Examples" is reported. A short doc comment, lines
-# under "# Errors", and example code with no heading before it are not
-# reported. Run it from the repository root:
+# Tests the doc comment length limit in scripts/check-comments.sh on a throwaway
+# repository. These must be reported:
+#
+# - six lines of text before any heading
+# - extra lines under a made-up "# Notes" heading
+# - extra lines under a "# Notes" heading that comes after "# Errors"
+# - prose under "# Examples"
+#
+# These must pass:
+#
+# - a short doc comment
+# - lines under "# Errors"
+# - example code with no heading before it
+#
+# Run the test from the repository root:
 #
 #     sh scripts/tests/test-check-doc-length.sh
 

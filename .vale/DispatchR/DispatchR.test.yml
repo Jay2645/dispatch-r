@@ -777,6 +777,13 @@
     Locomotive identification information accumulates automatically whenever
     individual operators register additional equipment with the administrator.
   contains: Readability.FleschKincaid
+- name: a shell comment above an 8th grade reading level
+  format: sh
+  input: |
+    # Locomotive identification information accumulates automatically whenever
+    # individual operators register additional equipment with the administrator.
+    register=1
+  contains: Readability.FleschKincaid
 - name: a document an 8th grader can read
   format: md
   input: |

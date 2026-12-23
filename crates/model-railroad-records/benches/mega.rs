@@ -1,7 +1,8 @@
-//! Checks how much work the readers do on the large railroad in
-//! `tests/layouts/mega.jmri`. [Gungraun](https://github.com/gungraun/gungraun)
-//! counts the processor instructions that each reader needs. The count hardly
-//! changes between runs, even on a slow or busy computer.
+//! Measures the work it takes to read the files of a large railroad. The files
+//! are in `tests/layouts/mega.jmri`, and each benchmark reads one of them.
+//! [Gungraun](https://github.com/gungraun/gungraun) counts the instructions
+//! that the processor runs to read the file. A slow or busy computer gives
+//! almost the same count as a fast one.
 #![expect(
     missing_docs,
     reason = "Gungraun's macros make public items without doc comments"
@@ -21,9 +22,9 @@ const LOCOMOTIVES: &[u8] =
     include_bytes!("../tests/layouts/mega.jmri/operations/OperationsEngineRoster.xml");
 const ROSTER: &[u8] = include_bytes!("../tests/layouts/mega.jmri/roster.xml");
 
-/// The benchmark fails if a reader uses more instructions than this limit. The
-/// count changes a little with each version of the compiler, so the limits
-/// below leave about 25% to spare.
+/// Fails a benchmark that runs more instructions than its limit. The limit is
+/// in millions. A new compiler can change the number of instructions a little.
+/// The limits below leave about 25% to spare.
 fn at_most(million_instructions: u64) -> LibraryBenchmarkConfig {
     let mut callgrind = Callgrind::default();
     callgrind.hard_limits([(EventKind::Ir, million_instructions * 1_000_000)]);
