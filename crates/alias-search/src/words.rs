@@ -28,7 +28,7 @@ pub(crate) fn words(text: &str) -> Vec<String> {
 // We keep Chinese characters, because deunicode turns two different characters
 // with the same sound into the same letters. Japanese uses 々 to repeat the
 // character before it.
-fn is_chinese(character: char) -> bool {
+pub(crate) fn is_chinese(character: char) -> bool {
     matches!(character,
         '々' | '\u{3400}'..='\u{4DBF}' | '\u{4E00}'..='\u{9FFF}'
         | '\u{F900}'..='\u{FAFF}' | '\u{20000}'..='\u{323AF}')

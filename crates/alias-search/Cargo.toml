@@ -1,6 +1,6 @@
 [package]
 name = "alias-search"
-description = "Finds the other names of a thing, such as \"Santa Fe\" for \"ATSF\". Ignores capitals and accents."
+description = "Searches a list with a few typed words. Also finds other names, such as \"Santa Fe\" for \"ATSF\"."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
