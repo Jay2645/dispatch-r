@@ -4,8 +4,8 @@
 
 use std::collections::HashMap;
 
-use dispatchrr_equipment::{ItemEntry, SuggestedCodes, suggest_codes};
-use model_railroad_records::{Car, Location, Locomotive, RollingStock};
+use dispatchrr_equipment::{EquipmentType, ItemEntry, SuggestedCodes, suggest_codes};
+use model_railroad_records::{Car, Location, Locomotive, RollingStock, Track};
 
 /// What JMRI has on record for a layout.
 #[derive(Debug, Clone, Copy)]
@@ -28,34 +28,60 @@ impl<'a> LayoutRecords<'a> {
 
     /// Returns all the cars and then all the locomotives.
     pub fn item_entries(&self) -> Vec<ItemEntry<'a>> {
+        self.placed_items().iter().map(PlacedItem::entry).collect()
+    }
+
+    pub(crate) fn placed_items(&self) -> Vec<PlacedItem<'a>> {
         let locations: HashMap<_, _> = self
             .locations
             .iter()
             .map(|location| (location.id.as_str(), location))
             .collect();
-        let cars = self.cars.iter().map(|car| &car.common);
-        let locomotives = self.locomotives.iter().map(|locomotive| &locomotive.common);
+        let cars = self.cars.iter();
+        let cars = cars.map(|item| (&item.common, EquipmentType::Car));
+        let locomotives = self.locomotives.iter();
+        let locomotives = locomotives.map(|item| (&item.common, EquipmentType::Locomotive));
         cars.chain(locomotives)
-            .map(|record| item_entry(record, &locations))
+            .map(|(record, equipment)| place_item(record, equipment, &locations))
             .collect()
     }
 }
 
 // JMRI ignores a location ID that matches no location. It also ignores a track
 // ID that the location doesn't have.
-fn item_entry<'a>(
+fn place_item<'a>(
     record: &'a RollingStock,
+    equipment: EquipmentType,
     locations: &HashMap<&str, &'a Location>,
-) -> ItemEntry<'a> {
+) -> PlacedItem<'a> {
     let location_id = record.location_id.as_deref();
     let location = location_id.and_then(|id| locations.get(id)).copied();
     let mut tracks = location.into_iter().flat_map(|location| &location.tracks);
     let track = tracks.find(|track| Some(&track.id) == record.track_id.as_ref());
 
-    ItemEntry {
-        location: location.map(|location| location.id.as_str()),
-        track: track.map(|track| track.id.as_str()),
-        road_number: &record.road_number,
-        comment: &record.comment,
+    PlacedItem {
+        record,
+        equipment,
+        location,
+        track,
+    }
+}
+
+// A car or locomotive with its location and track.
+pub(crate) struct PlacedItem<'a> {
+    pub(crate) record: &'a RollingStock,
+    pub(crate) equipment: EquipmentType,
+    pub(crate) location: Option<&'a Location>,
+    pub(crate) track: Option<&'a Track>,
+}
+
+impl<'a> PlacedItem<'a> {
+    pub(crate) fn entry(&self) -> ItemEntry<'a> {
+        ItemEntry {
+            location: self.location.map(|location| location.id.as_str()),
+            track: self.track.map(|track| track.id.as_str()),
+            road_number: &self.record.road_number,
+            comment: &self.record.comment,
+        }
     }
 }
