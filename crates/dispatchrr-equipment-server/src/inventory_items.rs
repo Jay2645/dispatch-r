@@ -1,18 +1,20 @@
 //! Lists a layout's cars and locomotives for the Find screen. The rules are in
-//! section 1 of `docs/architecture/0005-inventory.md`.
+//! sections 1 and 3 of `docs/architecture/0005-inventory.md`.
 
 use dispatchrr_equipment::{
     InventoryItem, ItemEntry, ItemPlace, ItemReading, LabelCodes, LayoutSettings, NamedPlace,
-    RoadNumber,
+    RoadNumber, Role, ShopState,
 };
 
 use crate::LayoutRecords;
 use crate::layout_records::PlacedItem;
 
 impl LayoutRecords<'_> {
-    /// Returns all the cars and then all the locomotives. Pass `None` if nobody
-    /// has confirmed the settings yet. The roles and label codes are then left
-    /// out.
+    /// Returns all the cars in Operations and then all the locomotives. Pass
+    /// `None` if nobody has confirmed the settings yet. The roles, label codes,
+    /// and shop states are then left out.
+    // TODO: List the locomotives that are only in the roster. Until then, a
+    // locomotive that was never added to Operations is missing from the list.
     pub fn inventory_items(&self, settings: Option<&LayoutSettings>) -> Vec<InventoryItem> {
         let items = self.placed_items();
         let entries: Vec<_> = items.iter().map(PlacedItem::entry).collect();
@@ -37,6 +39,7 @@ fn read_without_settings(item: &ItemEntry<'_>) -> ItemReading {
 
 fn inventory_item((item, reading): (&PlacedItem<'_>, ItemReading)) -> InventoryItem {
     let record = item.record;
+    let (place, shop) = place_and_shop(item, reading.role);
 
     InventoryItem {
         equipment: item.equipment,
@@ -46,13 +49,29 @@ fn inventory_item((item, reading): (&PlacedItem<'_>, ItemReading)) -> InventoryI
         needs_label_code: reading.needs_label_code(),
         road_number: reading.road_number,
         label_code: reading.label_code,
-        place: item_place(item),
+        place,
         location_unknown: record.location_unknown,
         role: reading.role,
+        shop,
         out_of_service: record.out_of_service,
         owner: record.owner.clone(),
         color: record.color.clone(),
         comment: record.comment.clone(),
+    }
+}
+
+fn place_and_shop(
+    item: &PlacedItem<'_>,
+    role: Option<Role>,
+) -> (Option<ItemPlace>, Option<ShopState>) {
+    let place = item_place(item);
+    let track = place.as_ref().and_then(|place| place.track.clone());
+
+    match (role, track) {
+        (None | Some(Role::Layout | Role::Storage), _) => (place, None),
+        (Some(Role::Fault), Some(track)) => (None, Some(ShopState::Fault(track))),
+        (Some(Role::Stage), Some(track)) => (None, Some(ShopState::Stage(track))),
+        (Some(Role::Shop | Role::Fault | Role::Stage), _) => (None, place.map(ShopState::Other)),
     }
 }
 

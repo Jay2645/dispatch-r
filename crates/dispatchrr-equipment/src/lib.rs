@@ -17,7 +17,7 @@ mod roster_link;
 mod still_to_label;
 mod suggested_codes;
 
-pub use inventory_item::{EquipmentType, InventoryItem, ItemPlace, NamedPlace};
+pub use inventory_item::{EquipmentType, InventoryItem, ItemPlace, NamedPlace, ShopState};
 pub use locomotive_count::count_locomotives;
 pub use place_settings::{ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
