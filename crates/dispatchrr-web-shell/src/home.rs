@@ -13,9 +13,7 @@ pub fn Home() -> Element {
 
     rsx! {
         document::Title { {page_title} }
-        main {
-            h1 { {heading} }
-            p { {no_screens} }
-        }
+        h1 { {heading} }
+        p { {no_screens} }
     }
 }
