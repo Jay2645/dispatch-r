@@ -10,12 +10,15 @@
 //! TODO: Load the files that change railroad terms to suit a region or a scale.
 //! The Realistic look needs them.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 use std::error::Error;
 use std::fmt;
 
 use fluent_bundle::concurrent::FluentBundle;
+use fluent_bundle::resolver::ResolverError;
+use fluent_bundle::resolver::errors::ReferenceKind;
 use fluent_bundle::{FluentArgs, FluentError, FluentResource};
 use fluent_langneg::{NegotiationStrategy, negotiate_languages};
 use unic_langid::LanguageIdentifier;
@@ -36,6 +39,9 @@ pub struct TextFile {
 /// Holds Dispatch-R's text in every language it has been translated into.
 pub struct TextLookup {
     languages: BTreeMap<LanguageIdentifier, Messages>,
+    // Holds a gibberish copy of every message. People see the gibberish when a
+    // translation is missing.
+    gibberish: BTreeMap<LanguageIdentifier, Messages>,
 }
 
 impl TextLookup {
@@ -46,50 +52,35 @@ impl TextLookup {
     /// Returns a [`TextFileError`] if a file has a mistake in it, or if two
     /// files in one language use the same key.
     pub fn new(files: &[TextFile]) -> Result<Self, TextFileError> {
-        let mut languages = BTreeMap::new();
+        let languages = load(files)?;
+        let mut gibberish = load(files)?;
 
-        for file in files {
-            add_file(&mut languages, file).map_err(|mistakes| TextFileError {
-                path: file.path,
-                mistakes,
-            })?;
+        for messages in gibberish.values_mut() {
+            messages.set_transform(Some(imitate));
         }
 
-        Ok(Self { languages })
+        Ok(Self {
+            languages,
+            gibberish,
+        })
     }
 
     /// Looks up a message. List the person's languages first and the layout's
     /// default language last. The lookup picks the first language that has text
-    /// files.
-    ///
-    /// TODO: Show gibberish if the message is not translated, so that people
-    /// notice the gap.
+    /// files. If those files do not have the message, people see gibberish.
     ///
     /// # Errors
     ///
-    /// Returns a [`MessageError`] if the message is not translated, or if
-    /// `args` is missing a value.
+    /// Returns a [`MessageError`] if no language has the message, or if `args`
+    /// is missing a value.
     pub fn message(
         &self,
         languages: &[LanguageIdentifier],
         key: &str,
         args: &FluentArgs<'_>,
     ) -> Result<String, MessageError> {
-        let missing = || MessageError::Missing(key.to_owned());
-        let messages = self.closest_to(languages).ok_or_else(missing)?;
-        let message = messages.get_message(key).ok_or_else(missing)?;
-        let pattern = message.value().ok_or_else(missing)?;
-        let mut problems = Vec::new();
-        let text = messages.format_pattern(pattern, Some(args), &mut problems);
-
-        if !problems.is_empty() {
-            return Err(MessageError::Incomplete {
-                key: key.to_owned(),
-                problems: join(&problems),
-            });
-        }
-
-        Ok(text.into_owned())
+        let closest = self.closest_to(languages).into_iter();
+        format_first(closest.chain(self.gibberish.values()), key, args)
     }
 
     // A phone set to `de-AT` can use the text files for `de`. TODO: Choose
@@ -107,6 +98,28 @@ impl fmt::Debug for TextLookup {
         let tags = self.languages.keys().map(LanguageIdentifier::to_string);
         f.debug_set().entries(tags).finish()
     }
+}
+
+fn imitate(text: &str) -> Cow<'_, str> {
+    let upside_down = false;
+    let lengthen = true;
+    let gibberish = fluent_pseudo::transform(text, upside_down, lengthen);
+    // `fluent_pseudo` cannot change Russian letters. Brackets around the text
+    // tell people that a translation is missing.
+    format!("[{gibberish}]").into()
+}
+
+fn load(files: &[TextFile]) -> Result<BTreeMap<LanguageIdentifier, Messages>, TextFileError> {
+    let mut languages = BTreeMap::new();
+
+    for file in files {
+        add_file(&mut languages, file).map_err(|mistakes| TextFileError {
+            path: file.path,
+            mistakes,
+        })?;
+    }
+
+    Ok(languages)
 }
 
 fn add_file(
@@ -144,6 +157,49 @@ fn line_number(text: &str, position: usize) -> usize {
     text_before.filter(|byte| *byte == b'\n').count() + 1
 }
 
+fn format_first<'a>(
+    languages: impl Iterator<Item = &'a Messages>,
+    key: &str,
+    args: &FluentArgs<'_>,
+) -> Result<String, MessageError> {
+    let mut error = MessageError::Missing(key.to_owned());
+
+    for messages in languages {
+        let Some(pattern) = messages
+            .get_message(key)
+            .and_then(|message| message.value())
+        else {
+            continue;
+        };
+        let mut problems = Vec::new();
+        let text = messages.format_pattern(pattern, Some(args), &mut problems);
+
+        if problems.is_empty() {
+            return Ok(text.into_owned());
+        }
+
+        error = MessageError::Incomplete {
+            key: key.to_owned(),
+            problems: join(&problems),
+        };
+
+        if problems.iter().any(is_missing_value) {
+            break;
+        }
+    }
+
+    Err(error)
+}
+
+// Nobody would spot a missing value in the middle of gibberish, so the lookup
+// returns an error instead.
+fn is_missing_value(problem: &FluentError) -> bool {
+    let FluentError::ResolverError(ResolverError::Reference(reference)) = problem else {
+        return false;
+    };
+    matches!(reference, ReferenceKind::Variable { .. })
+}
+
 fn join(problems: &[FluentError]) -> String {
     let problems: Vec<_> = problems.iter().map(FluentError::to_string).collect();
     problems.join("; ")
@@ -170,7 +226,7 @@ impl Error for TextFileError {}
 /// An error from looking up a message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MessageError {
-    /// The message with this key is not translated.
+    /// No language has a message with this key.
     Missing(String),
     /// The message uses a value or a Fluent term that the lookup cannot find.
     Incomplete {
@@ -184,7 +240,7 @@ pub enum MessageError {
 impl fmt::Display for MessageError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Missing(key) => write!(f, "message {key} is not translated"),
+            Self::Missing(key) => write!(f, "no language has a message named {key}"),
             Self::Incomplete { key, problems } => write!(f, "message {key}: {problems}"),
         }
     }

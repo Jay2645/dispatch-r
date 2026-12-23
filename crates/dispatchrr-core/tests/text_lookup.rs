@@ -11,6 +11,7 @@ const ENGLISH: TextFile = TextFile {
     text: "
 -bad-order = bad order
 shop-title = Shop
+yard-track = Track { $track }
 shop-mark = Mark { $car } as a { -bad-order }
 shop-count = { NUMBER($count) ->
     [one] car
@@ -35,7 +36,11 @@ shop-count = { $count ->
 const GERMAN: TextFile = TextFile {
     language: "de",
     path: "de/shop.ftl",
-    text: "shop-title = Werkstatt",
+    text: "
+shop-title = Werkstatt
+yard-title = Rangierbahnhof
+yard-track = Gleis
+",
 };
 
 type TestResult<T = ()> = Result<T, Box<dyn Error>>;
@@ -72,12 +77,39 @@ fn a_message_uses_the_plural_forms_of_its_language() -> TestResult {
 }
 
 #[test]
-fn a_message_that_is_not_translated_is_never_in_english() {
-    let german = count_cars("de en-US", 3).unwrap_err().to_string();
-    assert_eq!(german, "message shop-count is not translated");
-    let british = shop_title("en-GB en-US").unwrap_err().to_string();
-    assert_eq!(british, "message shop-title is not translated");
-    assert!(shop_title("fr").is_err());
+fn a_message_that_is_not_translated_is_gibberish() -> TestResult {
+    assert_eq!(count_cars("de", 3)?, "[ẇaaɠooƞóẇ]");
+    assert_eq!(shop_title("fr")?, "[Ẇeeřķşŧaaŧŧ]");
+    assert_eq!(shop_title("en-GB en-US")?, "[Ẇeeřķşŧaaŧŧ]");
+    let only_german = message("fr en-US", "yard-title", &FluentArgs::new())?;
+    assert_eq!(only_german, "[Řaaƞɠieeřƀaaħƞħooƒ]");
+    Ok(())
+}
+
+#[test]
+fn gibberish_stands_out_in_every_alphabet() -> TestResult {
+    let russian = TextFile {
+        language: "ru",
+        path: "ru/shop.ftl",
+        text: "shop-title = Мастерская",
+    };
+    let texts = TextLookup::new(&[russian])?;
+    let text = texts.message(&["fr".parse()?], "shop-title", &FluentArgs::new())?;
+    assert_eq!(text, "[Мастерская]");
+    Ok(())
+}
+
+#[test]
+fn a_missing_one_letter_label_is_gibberish_too() -> TestResult {
+    let english = TextFile {
+        language: "en-US",
+        path: "en-US/throttle.ftl",
+        text: "throttle-forward = F",
+    };
+    let texts = TextLookup::new(&[english])?;
+    let text = texts.message(&["de".parse()?], "throttle-forward", &FluentArgs::new())?;
+    assert_eq!(text, "[Ƒ]");
+    Ok(())
 }
 
 #[test]
@@ -89,15 +121,13 @@ fn a_person_sees_the_first_language_that_is_loaded() -> TestResult {
 }
 
 #[test]
-fn values_and_terms_fill_a_message() -> TestResult {
+fn a_message_with_a_term_its_language_lacks_is_gibberish() -> TestResult {
     let mut args = FluentArgs::new();
     args.set("car", "ATSF 2650");
 
     // Fluent adds an invisible character before and after each value.
-    let expected = "Mark \u{2068}ATSF 2650\u{2069} as a bad order";
-    assert_eq!(message("en-US", "shop-mark", &args)?, expected);
-    let error = message("pl", "shop-mark", &args).unwrap_err().to_string();
-    assert!(error.contains("-bad-order"), "{error}");
+    let expected = "[Ḿaařķ ]\u{2068}ATSF 2650\u{2069}[ aaş aa ][ƀaaḓ oořḓeeř]";
+    assert_eq!(message("pl", "shop-mark", &args)?, expected);
     Ok(())
 }
 
@@ -106,13 +136,13 @@ fn a_missing_message_and_an_empty_gap_are_errors() {
     let message_error = |key| message("en-US", key, &FluentArgs::new()).unwrap_err();
 
     let missing = message_error("shop-door").to_string();
-    assert_eq!(missing, "message shop-door is not translated");
-    let incomplete = message_error("shop-mark").to_string();
+    assert_eq!(missing, "no language has a message named shop-door");
+    let incomplete = message_error("yard-track").to_string();
     assert!(
-        incomplete.starts_with("message shop-mark: "),
+        incomplete.starts_with("message yard-track: "),
         "{incomplete}"
     );
-    assert!(incomplete.contains("$car"), "{incomplete}");
+    assert!(incomplete.contains("$track"), "{incomplete}");
 }
 
 #[test]

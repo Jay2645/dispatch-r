@@ -12,7 +12,6 @@ knowing [Rust](https://www.rust-lang.org/). In the Realistic look, the
 railroad's region swaps in its own
 words for railroad terms on top of the person's language. A make-believe language, produced from the
 English text, shows up any words that were written into the code by mistake.
-It also stands in for a missing translation.
 
 This record settles the tool and the layout of the text files, which the
 architecture outline ([0001](0001-architecture-outline.md), "Translation, from
@@ -151,10 +150,13 @@ crates/dispatchrr-web-shell/
   made for Firefox. It skips the region and scale files, because they hold only
   the words that differ. TODO: Turn the check on with the second language.
   American English is the only language so far.
-- **A missing message is never shown in English.** A gap can still turn up while
-  the program runs, such as in a plugin. Every build then shows the message in
-  the make-believe language (below), so that people notice the gap. A message
-  counts as missing if it uses a term that its language does not define.
+- **A missing message is never shown in English.** A plugin can still be missing
+  a message when the program runs. Every build then shows the message as
+  gibberish, so that people notice the gap. `fluent-pseudo` makes the gibberish
+  from any language that has the message. The lookup puts brackets around the
+  gibberish. `fluent-pseudo` can change only Latin letters, so Russian text
+  would look normal without the brackets. A message counts as missing if it uses
+  a term that its language does not define.
 - **Safety labels stay readable.** Each control that stops trains or cuts track
   power shows a symbol beside its word. The words for stopping, cutting power,
   and clearing a stop come from Dispatch-R, even in a plugin, so every shipped
