@@ -48,6 +48,7 @@ fn cars_come_before_locomotives() {
                 comment="Runs well"/>"#,
         )
         .unwrap(),
+        roster: &[],
     };
 
     let entry = |location, track, road_number, comment| ItemEntry {
@@ -82,6 +83,7 @@ fn an_item_keeps_only_a_location_and_track_that_exist_together() {
             locations: &locations,
             cars: &cars(&car).unwrap(),
             locomotives: &[],
+            roster: &[],
         };
         let items = records.item_entries();
         assert_eq!((items[0].location, items[0].track), expected, "{name}");
@@ -105,6 +107,7 @@ fn cars_and_locomotives_count_together() {
         locations: &locations,
         cars: &cars,
         locomotives: &locomotives,
+        roster: &[],
     };
     let only_cars = LayoutRecords {
         locomotives: &[],

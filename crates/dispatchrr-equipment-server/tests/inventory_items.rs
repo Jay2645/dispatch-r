@@ -4,14 +4,17 @@
 mod common;
 
 use std::num::NonZeroU8;
+use std::{fs, io};
 
-use common::sample_file;
+use common::{LAYOUTS, sample_file};
 use dispatchrr_equipment::{
-    CopyForm, EquipmentType, InventoryItem, ItemPlace, LabelCodes, LayoutSettings, NamedPlace,
-    PlaceSettings, RoadNumber, Role, ShopState,
+    CopyForm, EquipmentType, InventoryItem, ItemPlace, LabelCodes, LayoutSettings, ListedIn,
+    NamedPlace, PlaceSettings, RoadNumber, Role, ShopState,
 };
 use dispatchrr_equipment_server::LayoutRecords;
-use model_railroad_records::{RecordFileError, read_cars, read_locations, read_locomotives};
+use model_railroad_records::{
+    RecordFileError, read_cars, read_locations, read_locomotives, read_roster,
+};
 
 const LOCATIONS: &[u8] = br#"<operations-config><locations>
     <location id="1" name="Pine Hollow"><track id="1s1" name="Main yard"/></location>
@@ -38,18 +41,50 @@ const LOCOMOTIVES: &[u8] = br#"<operations-config><engines>
     <engine roadName="C&amp;E" roadNumber="10-1" type="Diesel" locationId="1" locUnknown="true"/>
 </engines></operations-config>"#;
 
-const MADE_UP: [&[u8]; 3] = [LOCATIONS, CARS, LOCOMOTIVES];
+const NO_ROSTER: &[u8] = b"<roster-config><roster/></roster-config>";
+const MADE_UP: [&[u8]; 4] = [LOCATIONS, CARS, LOCOMOTIVES, NO_ROSTER];
+
+const ONE_CAR: &[u8] = br#"<operations-config><cars>
+    <car roadName="PHW" roadNumber="13"/>
+</cars></operations-config>"#;
+
+const FOUR_ENGINES: &[u8] = br#"<operations-config><engines>
+    <engine roadName="PHW" roadNumber="10" type="Diesel" owner="Sam" locationId="1"/>
+    <engine roadName="PHW" roadNumber="11-0042"/>
+    <engine roadName="PHW" roadNumber="12"/>
+    <engine roadName="PHW" roadNumber="14"/>
+</engines></operations-config>"#;
+
+const ROSTER: &[u8] = br#"<roster-config><roster>
+    <locomotive id="Old 13" roadName="PHW" roadNumber="13-0043" owner="Club" comment="Runs warm"/>
+    <locomotive id="Old 11" roadName="PHW" roadNumber="11" comment="0099"/>
+    <locomotive id="Old 14" roadName="PHW" roadNumber="14-0044"/>
+    <locomotive id="Old 10" roadName="PHW" roadNumber="10" owner="Club"/>
+    <locomotive id="Display model" roadName="PHW" roadNumber=""/>
+</roster></roster-config>"#;
+
+const PAIRS: [&[u8]; 4] = [LOCATIONS, ONE_CAR, FOUR_ENGINES, ROSTER];
 
 fn read(
-    [locations, cars, locomotives]: [&[u8]; 3],
+    [locations, cars, locomotives, roster]: [&[u8]; 4],
     settings: Option<&LayoutSettings>,
 ) -> Result<Vec<InventoryItem>, RecordFileError> {
     let records = LayoutRecords {
         locations: &read_locations(locations)?,
         cars: &read_cars(cars)?.entries,
         locomotives: &read_locomotives(locomotives)?.entries,
+        roster: &read_roster(roster)?,
     };
     Ok(records.inventory_items(settings))
+}
+
+fn sample_files(layout: &str) -> io::Result<[Vec<u8>; 4]> {
+    Ok([
+        sample_file(layout, "Location")?,
+        sample_file(layout, "Car")?,
+        sample_file(layout, "Engine")?,
+        fs::read(format!("{LAYOUTS}/{layout}.jmri/roster.xml"))?,
+    ])
 }
 
 fn settings(label_codes: LabelCodes, roles: &[(&str, Role)]) -> LayoutSettings {
@@ -96,6 +131,7 @@ fn place(location: (&str, &str), track: Option<(&str, &str)>) -> ItemPlace {
 fn boxcar() -> InventoryItem {
     InventoryItem {
         equipment: EquipmentType::Car,
+        listed_in: ListedIn::Operations,
         road_name: "PHW".to_owned(),
         full_road_number: "100-0042-1".to_owned(),
         type_name: "Boxcar".to_owned(),
@@ -200,7 +236,7 @@ fn a_place_is_a_track_or_a_location() {
 fn the_sample_layout_has_a_car_in_a_box_and_two_items_on_the_workbench() {
     let roles = [("4", Role::Storage), ("5", Role::Shop)];
     let settings = settings(LabelCodes::Unused, &roles);
-    let files = ["Location", "Car", "Engine"].map(|list| sample_file("sample", list).unwrap());
+    let files = sample_files("sample").unwrap();
     let items = read(files.each_ref().map(Vec::as_slice), Some(&settings)).unwrap();
 
     let in_box = &items[2];
@@ -215,13 +251,131 @@ fn the_sample_layout_has_a_car_in_a_box_and_two_items_on_the_workbench() {
     assert_eq!(road_numbers, ["200", "11"]);
 }
 
+// In the sample layout, only PHW 10 is in both Operations and the roster.
+// Operations has four other locomotives. The roster also has C&E 1701 and a
+// display model with no road number.
+#[test]
+fn the_sample_layout_has_six_unpaired_locomotives() {
+    let files = sample_files("sample").unwrap();
+    let items = read(files.each_ref().map(Vec::as_slice), None).unwrap();
+    let unpaired = items.iter().filter(|item| item.is_unpaired());
+    let road_numbers: Vec<_> = unpaired
+        .map(|item| item.full_road_number.as_str())
+        .collect();
+    assert_eq!(road_numbers, ["5", "6", "10B", "11", "1701", ""]);
+}
+
+// Returns three values for each item. The first two are the road number and the
+// roster ID. The third is true if a locomotive is missing from Operations or
+// from the roster.
+fn pairs(items: &[InventoryItem]) -> Vec<(&str, Option<&str>, bool)> {
+    let items = items.iter();
+    items
+        .map(|item| {
+            (
+                item.full_road_number.as_str(),
+                item.roster_id(),
+                item.is_unpaired(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn locomotives_are_linked_and_the_rest_of_the_roster_comes_last() {
+    let items = read(PAIRS, Some(&confirmed())).unwrap();
+    let expected = [
+        ("13", None, false),
+        ("10", Some("Old 10"), false),
+        ("11-0042", Some("Old 11"), false),
+        ("12", None, true),
+        ("14", Some("Old 14"), false),
+        ("13-0043", Some("Old 13"), true),
+        ("", Some("Display model"), true),
+    ];
+    assert_eq!(pairs(&items), expected);
+
+    let linked = &items[1];
+    assert_eq!(linked.type_name, "Diesel");
+    assert_eq!(linked.owner, "Sam");
+    assert_eq!(linked.place, Some(place(("1", "Pine Hollow"), None)));
+}
+
+#[test]
+fn a_locomotive_only_in_the_roster_has_the_values_from_the_roster() {
+    let items = read(PAIRS, Some(&confirmed())).unwrap();
+    let expected = InventoryItem {
+        equipment: EquipmentType::Locomotive,
+        listed_in: ListedIn::Roster("Old 13".to_owned()),
+        full_road_number: "13-0043".to_owned(),
+        type_name: String::new(),
+        road_number: RoadNumber {
+            code: Some("0043".to_owned()),
+            ..RoadNumber::with_base("13")
+        },
+        label_code: Some("0043".to_owned()),
+        place: None,
+        role: None,
+        owner: "Club".to_owned(),
+        color: String::new(),
+        comment: "Runs warm".to_owned(),
+        ..boxcar()
+    };
+    assert_eq!(items[5], expected);
+}
+
+// PHW 11 has two different label codes in this test. The code in Operations is
+// 0042. The code in the roster comment is 0099. We keep the one from
+// Operations.
+#[test]
+fn a_linked_locomotive_gets_the_code_from_the_roster_if_it_has_none() {
+    let mut settings = confirmed();
+    let in_comment = PlaceSettings {
+        role: None,
+        label_codes: Some(LabelCodes::InComment(NonZeroU8::MIN.saturating_add(3))),
+    };
+    settings.locations.insert("9".to_owned(), in_comment);
+    let items = read(PAIRS, Some(&settings)).unwrap();
+
+    let codes = items[1..5].iter();
+    let codes: Vec<_> = codes
+        .map(|item| (item.label_code.as_deref(), item.needs_label_code))
+        .collect();
+    let expected = [
+        (None, true),
+        (Some("0042"), false),
+        (None, true),
+        (Some("0044"), false),
+    ];
+    assert_eq!(codes, expected);
+    assert_eq!(items[4].road_number, RoadNumber::with_base("14"));
+}
+
+#[test]
+fn without_settings_only_the_same_full_road_number_is_linked() {
+    let items = read(PAIRS, None).unwrap();
+    let expected = [
+        ("13", None, false),
+        ("10", Some("Old 10"), false),
+        ("11-0042", None, true),
+        ("12", None, true),
+        ("14", None, true),
+        ("13-0043", Some("Old 13"), true),
+        ("11", Some("Old 11"), true),
+        ("14-0044", Some("Old 14"), true),
+        ("", Some("Display model"), true),
+    ];
+    assert_eq!(pairs(&items), expected);
+}
+
 #[test]
 fn every_item_of_the_large_railroad_is_listed() {
-    let files = ["Location", "Car", "Engine"].map(|list| sample_file("mega", list).unwrap());
+    let files = sample_files("mega").unwrap();
     let items = read(files.each_ref().map(Vec::as_slice), Some(&confirmed())).unwrap();
     let (cars, locomotives): (Vec<_>, Vec<_>) = items
         .iter()
         .partition(|item| item.equipment == EquipmentType::Car);
     assert_eq!(cars.len(), 13_000);
     assert_eq!(locomotives.len(), 5_000);
+    assert!(items.iter().all(|item| !item.is_unpaired()));
 }

@@ -17,6 +17,7 @@ fn suggest(layout: &str, locomotives: &[u8]) -> Result<SuggestedCodes, Box<dyn E
         locations: &read_locations(&sample_file(layout, "Location")?)?,
         cars: &read_cars(&sample_file(layout, "Car")?)?.entries,
         locomotives: &read_locomotives(locomotives)?.entries,
+        roster: &[],
     };
     Ok(records.suggest_codes())
 }
