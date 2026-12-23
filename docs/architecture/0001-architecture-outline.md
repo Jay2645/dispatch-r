@@ -48,10 +48,12 @@ Words used here:
   owner are ordinary permissions. The install's owner can pass any of them on to
   someone else or to a program.
 - **Shell:** the part of the program that runs modules. One shell runs in the
-  server and one in the browser. The modules decide what a layout
-  is. The server shell keeps a list of the files in the layout's JMRI folder.
-  The shell can also stop trains through the hardware connections. When someone
-  signs in, the shell looks up that person in the people module.
+  server and one in the browser. Modules handle everything about the layout
+  itself, such as its cars and track. The server shell keeps track of which
+  files are in the layout's JMRI folder. The server shell can also stop trains.
+  Every hardware connection must have a way to stop trains. The hardware
+  abilities module sets that rule. When someone signs in, the server shell asks
+  the people module who they are.
 - **The office:** the screens where Dispatch-R is set up.
 - **Extras:** a subfolder that Dispatch-R adds to the layout's folder, to
   hold what JMRI's files have no place for. JMRI ignores it.
