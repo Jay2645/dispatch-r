@@ -4,8 +4,8 @@
 
 use std::collections::BTreeMap;
 
-use crate::Role;
 use crate::matching_words::{MatchingWords, split_words};
+use crate::{Role, TrackType};
 
 /// A location, such as a town, a yard, or a room with shelves.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,19 +27,6 @@ pub struct TrackEntry<'a> {
     pub name: &'a str,
     /// The track type, or `None` if it is not known.
     pub track_type: Option<TrackType>,
-}
-
-/// The main use of a track.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TrackType {
-    /// A track where an industry loads and unloads cars.
-    Spur,
-    /// A yard track.
-    Yard,
-    /// A track where railroads exchange cars.
-    Interchange,
-    /// A track where trains wait before and after they run.
-    Staging,
 }
 
 /// Suggests roles for locations and tracks. The map lists each suggested role
