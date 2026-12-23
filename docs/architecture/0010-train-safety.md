@@ -29,6 +29,7 @@ It fills in section 11 of [0004](0004-architecture-outline-continued.md).
 | Manage areas | Set up and change the areas |
 | Stop the clock | Stop the fast clock |
 | Clear a stop | Clear an emergency stop |
+| Give a train back | Let programs take a train again after a person stopped it (section 3) |
 | Release a lock | Free track that a false reading holds (section 5). Confirm the layout when the locks cannot be read (section 6) |
 | Program decoders | Write to a decoder |
 | Confirm decoder writes | Confirm a write that the hardware cannot |
@@ -41,6 +42,9 @@ It fills in section 11 of [0004](0004-architecture-outline-continued.md).
   includes track power and the clock. Both start out left out, because either
   one can start any train on the layout. A guest's permission always lists the
   locomotives (ACC-10).
+- **The permission to give a train back comes with a person's permission to move
+  trains.** It has the same list of locomotives and the same end time. A
+  program has it only if someone gives it to that program separately.
 - **A speed above the limit is carried out at the limit.** The throttle shows
   the speed that was sent.
 - When a guest's time runs out, the guest's trains stop. The guest can still
@@ -126,9 +130,21 @@ task or for a disk.
 - **If someone else stops a train that a person holds,** the person keeps the
   lease at speed zero, and is told who stopped the train.
 - **If someone else stops a train that a program holds,** every later speed
-  command from the program is refused until the program asks for the locomotive
-  again. The program's lease ends once the train has stopped. No other train
-  stops, because this one is already standing.
+  command from the program is refused. The program's lease ends once the train
+  has stopped. No other train stops, because this one is already standing.
+- **If a person stops a train that a program holds or was the last to drive,
+  programs wait until someone with the permission gives the train back.** Until
+  then, every program that asks for the train or sends it a speed is refused.
+  The wait goes on through a restart, and after an emergency stop is cleared.
+  Dispatch-R keeps the wait with the list of trains being driven (0001, section
+  4).
+- A stop through an assistant, or over a link that names no sender, counts as a
+  person's. A person may have asked the assistant for the stop, or pressed a
+  button at the other end of the link. If the assistant or the link holds the
+  train, Dispatch-R cannot tell who asked for the stop. The stop then counts as
+  the holder's, and programs do not wait.
+- If another program stops the train, the first program can ask for the
+  locomotive again right away.
 
 ## 4. Starting trains and switching power
 

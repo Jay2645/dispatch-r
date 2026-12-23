@@ -477,8 +477,10 @@ other way it is the opposite.
   reach. The stopping is done as each hardware connection comes up, before that
   connection accepts any request. A mark that an emergency stop is standing is
   kept beside the list. The mark does not count as a train being driven, and it
-  keeps programs from driving after a restart until someone clears the stop
-  ([0010](0010-train-safety.md), section 3).
+  keeps programs from driving after a restart until someone clears the stop. The
+  trains that programs have to wait for, because a person stopped them, are kept
+  there too and do not count as being driven ([0010](0010-train-safety.md),
+  section 3).
 - **A second scrap is written down: the route locks in force,** in the install's
   data folder, so that a restart never releases a route a train has been given.
   A lock is on disk before its route is given. See [0010](0010-train-safety.md),
