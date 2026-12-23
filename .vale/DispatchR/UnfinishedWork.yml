@@ -12,3 +12,5 @@ tokens:
   - 'ERASE THIS'
   - 'XXX'
   - 'HACK'
+  - '(?i:(?:not|\w+n[''’]t) (?:been )?(?:added|available|built|completed?|done|finished|handled|implemented|supported|working|written) yet)'
+  - '(?i:(?:not|\w+n[''’]t) yet (?:been )?(?:added|available|built|completed?|done|finished|handled|implemented|supported|working|written))'
