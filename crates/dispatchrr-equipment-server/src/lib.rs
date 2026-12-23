@@ -8,5 +8,7 @@
 
 mod inventory_items;
 mod layout_records;
+mod settings_file;
 
 pub use layout_records::LayoutRecords;
+pub use settings_file::{SettingsError, read_settings};

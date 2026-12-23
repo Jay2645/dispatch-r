@@ -278,3 +278,19 @@ installer confirms or changes it. Until they do, the screen shows JMRI's
 locations, tracks, and road numbers as they are, and Dispatch-R applies no roles
 or codes to them. The first time Dispatch-R writes the folder, the confirmed
 settings move into its extras.
+
+The settings are in a TOML file (0004, section 14). Each location and track has
+the ID that the layout's program gives it, such as JMRI's `2` and `2s1`. In this
+example, a label code is the last four digits of a road number such as
+`12345-0042`:
+
+```toml
+label_codes = { after-road-number = 4 } # or { in-comment = 4 }, or "none"
+copy_numbers = "plain" # "plain" is 3150-1, and "parentheses" is 3150-(1)
+
+[places.2] # a location
+role = "shop" # or "layout", or "storage"
+
+[places.2s1] # a track in that location
+role = "fault" # or "stage", or any role that a location can have
+```
