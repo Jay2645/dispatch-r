@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from run_tool import of_check, run_tool
+from run_tool import BROWSER, of_check, run_tool
 from screencheck import pixel
 from screencheck.session import js
 
@@ -309,7 +309,7 @@ class FastPathMatchesSlowPath(unittest.TestCase):
     def test_every_candidate_gets_the_same_ratio_either_way(self):
         """One picture of the whole page, cut up, must agree with a picture of each rectangle alone."""
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch()
+            browser = playwright[BROWSER].launch()
             page = browser.new_context(viewport={"width": 800, "height": 600}).new_page()
             page.set_content(FIXTURE)
             found = js(page, "pixelCandidates(['svg text'])")

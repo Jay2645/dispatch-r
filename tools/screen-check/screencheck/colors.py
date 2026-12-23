@@ -41,6 +41,8 @@ def toggle_looks_same(page, control):
 
 def check_forced_colors(run, ctx, target, place):
     """[forced-colors]: every control has a boundary. A toggle's two states look different."""
+    if not run.report.wants("forced-colors"):
+        return
     page = forced_page(run, ctx, target, place)
     run.report.add_all(place, js(page, "boundaries()"))
     for control in js(page, "toggles()"):
@@ -84,6 +86,8 @@ def look_alike_pairs(states, lightness):
 
 def check_color_blind(run, ctx, target, place):
     """[color-blind]: states that differ by color must differ in lightness under each color-vision simulation."""
+    if not run.report.wants("color-blind"):
+        return
     page = run.open(ctx, target, place)
     states = js(page, "states()")
     if len(states) > 1:

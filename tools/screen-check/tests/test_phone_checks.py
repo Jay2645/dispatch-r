@@ -16,8 +16,9 @@ from unittest import mock
 
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
-from run_tool import CHECK, of_check, run_pages, run_tool
+from run_tool import BROWSER, CHECK, needs, of_check, run_pages, run_tool
 from screencheck import jobs
+from screencheck.checklist import CANNOT_RUN
 from screencheck.long_language import PASSES
 from screencheck.report import Report
 from screencheck.session import Run, Target, js
@@ -74,7 +75,8 @@ class NeverPressesWhatCouldMoveATrain(unittest.TestCase):
             f"<script>new WebSocket('ws://localhost:{port}/')</script>"
         )
         # Every pass that presses or loads a page: the click pass, the slow-phone taps, and the look reloads.
-        checks = "dead-control,no-network,slow,look-persists"
+        wanted = ("dead-control", "no-network", "slow", "look-persists")
+        checks = ",".join(check for check in wanted if check not in CANNOT_RUN[BROWSER])
         try:
             lines = run_tool(HEAD % ("", body), *options_for(checks, "412"))
         finally:
@@ -94,7 +96,7 @@ class NeverPressesWhatCouldMoveATrain(unittest.TestCase):
             "<button>Plain</button></div>"
         )
         with sync_playwright() as playwright:
-            page = playwright.chromium.launch().new_page()
+            page = playwright[BROWSER].launch().new_page()
             page.set_content(HEAD % ("", body))
             for listing in ("toggleControls()", "submitters()", "announceControls()", "textFields()", "cards()"):
                 self.assertEqual(js(page, listing), [], listing)
@@ -103,7 +105,7 @@ class NeverPressesWhatCouldMoveATrain(unittest.TestCase):
     def test_a_card_holding_the_emergency_stop_is_never_clicked_as_a_card(self):
         body = '<div data-card><button data-control="stop" data-estop>Stop</button></div>'
         with sync_playwright() as playwright:
-            page = playwright.chromium.launch().new_page()
+            page = playwright[BROWSER].launch().new_page()
             page.set_content(HEAD % ("", body))
             self.assertEqual(js(page, "cards()"), [])
 
@@ -377,6 +379,14 @@ class BrokenWord(unittest.TestCase):
         body = '<span aria-hidden="true"><span class="narrow">Northwestern</span></span>'
         self.assertTrue(problems("broken-word", self.CSS + " .narrow {display: block}", body))
 
+    def test_a_word_beside_an_invisible_character_passes(self):
+        """The heading holds an invisible character that makes the text run from right to left.
+
+        In Firefox (https://www.firefox.com/), that character has an empty box of its own. The empty box sits lower
+        than the rest of the heading.
+        """
+        self.assertEqual(problems("broken-word", "", "<h1>\u202eHome\u202c</h1>"), [])
+
     def test_whole_hyphenated_and_marked_words_pass(self):
         self.assertEqual(problems("broken-word", self.CSS, '<p style="width:70px">well-known road</p>'), [])
         self.assertEqual(
@@ -531,6 +541,7 @@ class SameJobSameComponent(unittest.TestCase):
         self.assertTrue([m for m in problems("same-job-same-component", "", body) if "did not flip" in m])
 
 
+@needs("swipe-scroll")
 class SwipeScroll(unittest.TestCase):
     TALL = ".tall {height: 3000px} .panel {height: 700px; background: #eee; %s}"
     PANEL = '<div class="tall"><div class="panel">Panel</div></div>'
@@ -623,6 +634,7 @@ class ModalDialogIsNotNearItsControl(unittest.TestCase):
         self.assertEqual([m for m in found if "from its control" in m], [])
 
 
+@needs("layout-shift")
 class LayoutShift(unittest.TestCase):
     SCRIPT = "<script>setTimeout(() => { const d = document.createElement('div'); d.style.height = '400px'; d.textContent = 'Late banner'; document.querySelector('main').prepend(d) }, 20)</script>"
     BODY = "<p style='margin: 300px 0 0'>Content that moves</p>"
@@ -634,6 +646,7 @@ class LayoutShift(unittest.TestCase):
         self.assertEqual(problems("layout-shift", "", self.BODY), [])
 
 
+@needs("forced-colors")
 class ForcedColorsChoices(unittest.TestCase):
     CSS = "[role=radio] {display: inline-block; padding: 8px 12px; margin: 4px; border: 1px solid #888; background: #eee; color: #000; font: 16px sans-serif} [role=radio][aria-checked=true] {%s}"
     BODY = '<div role="radiogroup" aria-label="Units"><span role="radio" aria-checked="true" tabindex="0" data-control="u-ft">ft</span><span role="radio" aria-checked="false" tabindex="-1" data-control="u-cm">cm</span></div>'
@@ -647,6 +660,10 @@ class ForcedColorsChoices(unittest.TestCase):
 
     def test_a_chosen_radio_with_a_thicker_border_passes_even_though_it_is_already_selected(self):
         self.assertEqual(self.lines("border: 3px solid #000; background: #fc0"), [])
+
+    def test_a_page_with_two_states_is_checked_in_a_browser_that_cannot_run_color_blind(self):
+        body = '<span data-state="on">Track</span> <span data-state="off">Track</span>'
+        self.assertEqual(problems("forced-colors", "", body), [])
 
 
 class FocusKept(unittest.TestCase):

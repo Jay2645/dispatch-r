@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from playwright.sync_api import Error as PlaywrightError
-from run_tool import CHECK
+from run_tool import BROWSER, CHECK, QUICK_RUN
 from screencheck import cli, jobs, long_language, session, sheet, sourcelint
 from screencheck.report import Report
 
@@ -46,7 +46,7 @@ class MissingTools(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             page = Path(folder) / "t.html"
             page.write_text(PAGE, encoding="utf-8")
-            argv = ["check.py", str(page), "--widths", "412", "--themes", "light", "--looks", "a", "--jobs", "1"]
+            argv = ["check.py", str(page), *QUICK_RUN, "--widths", "412", "--looks", "a"]
             with (
                 mock.patch.object(session, "perf_script", side_effect=AssertionError("web-vitals was read")),
                 mock.patch.object(sys, "argv", [*argv, "--checks", "component-style"]),
@@ -62,7 +62,7 @@ class CouldNotRun(unittest.TestCase):
             page = Path(folder) / "t.html"
             page.write_text(PAGE, encoding="utf-8")
             (Path(folder) / "t.screens.json").write_text("{not json", encoding="utf-8")
-            argv = ["check.py", str(page), "--widths", "412", "--themes", "light", "--looks", "a", "--checks", "axe"]
+            argv = ["check.py", str(page), *QUICK_RUN, "--widths", "412", "--looks", "a", "--checks", "axe"]
             with mock.patch.object(sys, "argv", argv):
                 self.assertEqual(cli.main("t"), 2)
 
@@ -79,7 +79,7 @@ class CouldNotRun(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             page = Path(folder) / "t.html"
             page.write_text(PAGE, encoding="utf-8")
-            argv = ["check.py", str(page), "--widths", "412", "--themes", "light", "--jobs", "1", "--checks", "clipped"]
+            argv = ["check.py", str(page), *QUICK_RUN, "--widths", "412", "--checks", "clipped"]
             out = io.StringIO()
             with (
                 mock.patch.object(jobs, "find_looks", side_effect=PlaywrightError("browser closed")),
@@ -94,7 +94,7 @@ class CouldNotRun(unittest.TestCase):
             page = Path(folder) / "t.html"
             page.write_text(PAGE, encoding="utf-8")
             run = subprocess.run(  # noqa: S603 - this repository's own tool
-                [sys.executable, str(CHECK), str(page), "--widths", "412", "--jobs", "2", "--checks", "clipped"],
+                [sys.executable, str(CHECK), str(page), "--browser", BROWSER, "--jobs", "2", "--checks", "clipped"],
                 capture_output=True,
                 text=True,
                 check=False,

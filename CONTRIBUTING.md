@@ -290,11 +290,11 @@ used to check files we write in JMRI's formats.
    [WebKit](https://webkit.org/) (Safari). Nothing may be cut off,
    scroll sideways, sit on top of something else, or be hard to read, at any
    of those sizes. `tools/screen-check` runs these checks, and more, on a page
-   for you in Chromium; its README covers that and the other two engines.
-   Screens use only web features that are Baseline "widely available"
-   (ACC-12); [MDN](https://developer.mozilla.org/) shows each feature's
-   Baseline status. When a person finds a screen problem the checker missed,
-   the fix includes a new check, or a sharper one, that would have caught it.
+   for you. Run it once for each engine. Screens use only web features that are
+   Baseline "widely available" (ACC-12); [MDN](https://developer.mozilla.org/)
+   shows each feature's Baseline status. When a person finds a screen problem
+   the checker missed, the fix includes a new check, or a sharper one, that
+   would have caught it.
 2. **Add tests with new logic.** Code for a protocol needs tests built from
    real messages: ones captured from the hardware, or the examples a published
    specification gives. Every bug fixed comes with a test that fails

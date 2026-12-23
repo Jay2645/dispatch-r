@@ -48,7 +48,7 @@ def lighthouse_installed():
 
 
 def chromium_path():
-    """Finds the Chromium that Playwright installed. Every other check uses it too."""
+    """Finds the Chromium that Playwright installed."""
     with sync_playwright() as playwright:
         return playwright.chromium.executable_path
 

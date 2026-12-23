@@ -36,14 +36,14 @@ _worker = {}  # this process's browser, pages, and options, set up by start_work
 
 
 def start_worker(args):
-    """Starts the page server and Chromium (https://www.chromium.org/) once for each worker process."""
+    """Starts the page server and the browser once for each worker process."""
     playwright = sync_playwright().start()
     server = Server()
     pages = read_pages(args, server)
     _worker.update(
         args=args,
         pages=pages,
-        browser=playwright.chromium.launch(),
+        browser=playwright[args.browser].launch(),
         stops=[playwright.stop],
         playwright=playwright,
         done=0,
@@ -64,7 +64,7 @@ def ensure_browser():
         return
     if browser.is_connected():
         browser.close()
-    _worker.update(browser=_worker["playwright"].chromium.launch(), done=0)
+    _worker.update(browser=_worker["playwright"][_worker["args"].browser].launch(), done=0)
 
 
 def new_run():
@@ -193,7 +193,10 @@ def do_item(item):
 
 
 class WorkPool:
-    """Runs items in this process (jobs = 1) or in a pool of worker processes, each with its own Chromium."""
+    """Shares the items among worker processes. The `--jobs` option sets the number of workers.
+
+    Every worker process opens its own browser. With `--jobs 1`, the class starts no workers and does the work itself.
+    """
 
     def __init__(self, args, jobs):
         self.executor = None

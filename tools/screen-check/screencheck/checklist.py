@@ -110,6 +110,12 @@ CHECKS = {
     "alfa": "Siteimprove Alfa's ACT rules at 412 and 1280 on every view (shown as alfa:<rule>): a control with no focus indicator in any style (SIA-R65), a target under 44px (R111) or under 24px and crowded (R113), text spacing locked with !important in a style attribute (R91 to R93)",
 }
 
+# These checks use a tool or a measurement that only Chromium (https://www.chromium.org/) has.
+CHROMIUM_ONLY = {"alfa", "color-blind", "layout-shift", "lighthouse", "slow", "swipe-scroll"}
+# Some checks do not work in every browser. For each browser, this table names the checks that the tool skips. The tool
+# skips the forced-colors check in WebKit (https://webkit.org/), because WebKit has no forced colors mode.
+CANNOT_RUN = {"chromium": set(), "firefox": CHROMIUM_ONLY, "webkit": CHROMIUM_ONLY | {"forced-colors"}}
+
 # The WCAG 2.2 success criterion each check covers (or that it is a project rule), for the README table.
 WCAG = {
     "clipped": "1.4.4, 1.4.10",

@@ -4,9 +4,10 @@
     python check.py path/to/*.html
     python check.py http://localhost:8080/ --simulated --widths 320,1280 --looks real
     python check.py page.html --quick --checks estop,axe
+    python check.py page.html --browser firefox
 
-The screen check opens each page in a real Chromium-family browser at phone,
-tablet, and desktop sizes in every look and theme. It visits every "#view" the
+The screen check opens each page in a real browser at phone, tablet, and
+desktop sizes in every look and theme. It visits every "#view" the
 page links to and prints one line per problem, followed by a count. If anything
 is wrong, the tool exits with status 1. If the tool cannot run, it exits with
 status 2.

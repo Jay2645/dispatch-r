@@ -108,7 +108,9 @@
           if (/[-\u00ad\u2010\u2011]/.test(m[0]) && !/^[0-9]+(-[0-9]+)+$/.test(m[0])) continue; // 4-8-4 is one word
           range.setStart(n, m.index);
           range.setEnd(n, m.index + m[0].length);
-          const rects = [...range.getClientRects()];
+          // Firefox (https://www.firefox.com/) gives an invisible character an empty box. The check looks at the visible
+          // letters and skips the empty boxes.
+          const rects = [...range.getClientRects()].filter((r) => r.width > 0);
           const tops = rects.map((r) => r.top);
           if (rects.length > 1 && Math.max(...tops) - Math.min(...tops) > rects[0].height * 0.5)
             out.push(['broken-word', '"' + m[0] + '" is split over two lines: ' + this.name(e)]);

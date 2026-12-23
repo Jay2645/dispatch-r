@@ -555,8 +555,8 @@ jobs:
       - run: cargo llvm-cov report --summary-only
       - run: cargo crap --workspace --lcov lcov.info --fail-above --threshold 30
 
-  # Builds the same web page that a phone would download. Then this job opens
-  # every screen in the browser and looks for problems.
+  # This job builds the web page that a phone would download. The job opens every
+  # screen of that page in three browsers and looks for problems.
   web-page:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -578,7 +578,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm ci --prefix tools/screen-check/lint
       - run: pip install -r tools/screen-check/requirements.txt
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m playwright install --with-deps chromium firefox webkit
       # Dioxus (https://dioxuslabs.com/) publishes this checksum with the release
       # (dx-x86_64-unknown-linux-gnu.sha256). Use the version of dx that matches
       # the version of dioxus in Cargo.lock.
@@ -628,4 +628,9 @@ jobs:
         run: |
           python -m http.server 8080 --bind 127.0.0.1 --directory target/dx/dispatchrr-web/release/web/public &
           curl --silent --show-error --retry 10 --retry-connrefused --output /dev/null http://127.0.0.1:8080/
-          python tools/screen-check/check.py http://127.0.0.1:8080/ --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings
+          failed=0
+          for browser in chromium firefox webkit; do
+            echo "Checking every screen in $browser"
+            python tools/screen-check/check.py http://127.0.0.1:8080/ --browser "$browser" --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings || failed=1
+          done
+          exit "$failed"
