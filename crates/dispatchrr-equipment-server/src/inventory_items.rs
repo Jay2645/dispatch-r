@@ -6,7 +6,7 @@ use std::collections::HashSet;
 use dispatchrr_equipment::{
     DccRecord, EquipmentRecord, InventoryItem, ItemEntry, ItemKeys, ItemPlace, ItemReading,
     LabelCodes, LayoutSettings, LocomotiveEntry, LocomotiveRecord, Place, PlaceLookup, RoadNumber,
-    Sides, link_locomotives,
+    Sides, SuggestedCodes, link_locomotives, suggest_codes,
 };
 
 /// The records that the list of cars and locomotives is built from.
@@ -43,6 +43,17 @@ impl InventoryRecords {
             .chain(locomotives)
             .chain(only_dcc)
             .collect()
+    }
+
+    /// Suggests where this layout keeps its label codes and how it numbers
+    /// copies of the same car. A person has to confirm both suggestions before
+    /// we use them.
+    pub fn suggest_codes(&self) -> SuggestedCodes {
+        let locomotives = self.locomotives.iter();
+        let locomotives = locomotives.map(|locomotive| &locomotive.equipment);
+        let items = self.cars.iter().chain(locomotives).map(ItemEntry::from);
+        let items: Vec<_> = items.collect();
+        suggest_codes(&items, &PlaceLookup::new(&self.places))
     }
 }
 

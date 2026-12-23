@@ -1,9 +1,6 @@
 //! Lists the cars and locomotives of a [JMRI](https://www.jmri.org/) profile.
-//! Also suggests where the layout keeps its label codes.
 
-use dispatchrr_equipment::{
-    InventoryItem, ItemEntry, LayoutSettings, PlaceLookup, SuggestedCodes, suggest_codes,
-};
+use dispatchrr_equipment::{InventoryItem, LayoutSettings};
 use dispatchrr_jmri_storage::{car_records, dcc_records, locomotive_records, places};
 use jmri_records::{Car, Location, Locomotive, RosterEntry};
 
@@ -36,17 +33,5 @@ impl LayoutRecords<'_> {
             dcc_was_read: true,
         };
         records.items(settings)
-    }
-
-    /// Suggests where this layout keeps its label codes and how it numbers
-    /// copies of the same car. A person has to confirm both suggestions before
-    /// we use them.
-    pub fn suggest_codes(&self) -> SuggestedCodes {
-        let cars = car_records(self.cars, self.locations);
-        let locomotives = locomotive_records(self.locomotives, self.locations);
-        let locomotives = locomotives.iter().map(|locomotive| &locomotive.equipment);
-        let items = cars.iter().chain(locomotives).map(ItemEntry::from);
-        let items: Vec<_> = items.collect();
-        suggest_codes(&items, &PlaceLookup::new(&places(self.locations)))
     }
 }

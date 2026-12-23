@@ -1,75 +1,126 @@
 //! These tests list the cars and locomotives in a made-up layout. The rules for
 //! the list are in `docs/architecture/0005-inventory.md`.
 
+mod common;
+
 use std::num::NonZeroU8;
 
+use common::{dcc, equipment};
 use dispatchrr_equipment::{
-    CopyForm, InventoryItem, ItemKeys, ItemPlace, LabelCodes, LayoutSettings, NamedPlace,
-    PlaceSettings, RoadNumber, Role, ShopState, Sides,
+    CopyForm, DccRecord, EquipmentRecord, InventoryItem, ItemKeys, ItemPlace, LabelCodes,
+    LayoutSettings, LocomotiveRecord, NamedPlace, Place, PlaceSettings, RoadNumber, Role,
+    ShopState, Sides,
 };
-use dispatchrr_equipment_server::LayoutRecords;
-use jmri_records::{RecordFileError, read_cars, read_locations, read_locomotives, read_roster};
+use dispatchrr_equipment_server::InventoryRecords;
 
-const LOCATIONS: &[u8] = br#"<operations-config><locations>
-    <location id="1" name="Pine Hollow"><track id="1s1" name="Main yard"/></location>
-    <location id="2" name="Cabinet"><track id="2s1" name="Drawer 3"/></location>
-    <location id="3" name="Workshop">
-        <track id="3s1" name="Broken coupler"/>
-        <track id="3s2" name="Needs paint"/>
-        <track id="3s3" name="Bench"/>
-    </location>
-</locations></operations-config>"#;
+fn places() -> Vec<Place> {
+    let places = [
+        ("1", "Pine Hollow", None),
+        ("1s1", "Main yard", Some("1")),
+        ("2", "Cabinet", None),
+        ("2s1", "Drawer 3", Some("2")),
+        ("3", "Workshop", None),
+        ("3s1", "Broken coupler", Some("3")),
+        ("3s2", "Needs paint", Some("3")),
+        ("3s3", "Bench", Some("3")),
+    ];
+    let places = places.map(|(key, name, inside)| Place {
+        key: key.to_owned(),
+        name: name.to_owned(),
+        inside: inside.map(str::to_owned),
+        track_type: None,
+    });
+    places.into()
+}
 
-const CARS: &[u8] = br#"<operations-config><cars>
-    <car roadName="PHW" roadNumber="100-0042-1" type="Boxcar" color="Red" owner="Sam"
-        comment="Runs well" locationId="1" secLocationId="1s1"/>
-    <car roadNumber="200" locationId="2" secLocationId="2s1" outOfService="true"/>
-    <car roadNumber="301" locationId="3" secLocationId="3s1"/>
-    <car roadNumber="302" locationId="3" secLocationId="3s2"/>
-    <car roadNumber="303" locationId="3" secLocationId="3s3"/>
-    <car roadNumber="304" locationId="3"/>
-    <car roadNumber="400"/>
-</cars></operations-config>"#;
+fn records(
+    cars: Vec<EquipmentRecord>,
+    locomotives: Vec<EquipmentRecord>,
+    dcc: Vec<DccRecord>,
+) -> InventoryRecords {
+    let locomotives = locomotives.into_iter().map(|equipment| LocomotiveRecord {
+        equipment,
+        dcc_key: None,
+    });
 
-const LOCOMOTIVES: &[u8] = br#"<operations-config><engines>
-    <engine roadName="C&amp;E" roadNumber="10-1" type="Diesel" locationId="1" locUnknown="true"/>
-</engines></operations-config>"#;
+    InventoryRecords {
+        places: places(),
+        cars,
+        locomotives: locomotives.collect(),
+        dcc,
+        dcc_was_read: true,
+    }
+}
 
-const NO_ROSTER: &[u8] = b"<roster-config><roster/></roster-config>";
-const MADE_UP: [&[u8]; 4] = [LOCATIONS, CARS, LOCOMOTIVES, NO_ROSTER];
+fn at(place: &str, record: EquipmentRecord) -> EquipmentRecord {
+    EquipmentRecord {
+        place: Some(place.to_owned()),
+        ..record
+    }
+}
 
-const ONE_CAR: &[u8] = br#"<operations-config><cars>
-    <car roadName="PHW" roadNumber="13"/>
-</cars></operations-config>"#;
-
-const FOUR_ENGINES: &[u8] = br#"<operations-config><engines>
-    <engine roadName="PHW" roadNumber="10" type="Diesel" owner="Sam" locationId="1"/>
-    <engine roadName="PHW" roadNumber="11-0042"/>
-    <engine roadName="PHW" roadNumber="12"/>
-    <engine roadName="PHW" roadNumber="14"/>
-</engines></operations-config>"#;
-
-const ROSTER: &[u8] = br#"<roster-config><roster>
-    <locomotive id="Old 13" roadName="PHW" roadNumber="13-0043" owner="Club" comment="Runs warm"/>
-    <locomotive id="Old 11" roadName="PHW" roadNumber="11" comment="0099"/>
-    <locomotive id="Old 14" roadName="PHW" roadNumber="14-0044"/>
-    <locomotive id="Old 10" roadName="PHW" roadNumber="10" owner="Club"/>
-    <locomotive id="Display model" roadName="PHW" roadNumber=""/>
-</roster></roster-config>"#;
-
-const PAIRS: [&[u8]; 4] = [LOCATIONS, ONE_CAR, FOUR_ENGINES, ROSTER];
-
-fn read(
-    [locations, cars, locomotives, roster]: [&[u8]; 4],
-    settings: Option<&LayoutSettings>,
-) -> Result<Vec<InventoryItem>, RecordFileError> {
-    let records = LayoutRecords {
-        locations: &read_locations(locations)?,
-        cars: &read_cars(cars)?.entries,
-        locomotives: &read_locomotives(locomotives)?.entries,
-        roster: &read_roster(roster)?,
+fn made_up() -> InventoryRecords {
+    let boxcar = EquipmentRecord {
+        type_name: "Boxcar".to_owned(),
+        color: "Red".to_owned(),
+        owner: "Sam".to_owned(),
+        comment: "Runs well".to_owned(),
+        ..at("1s1", equipment("PHW100-0042-1", "PHW", "100-0042-1"))
     };
-    Ok(records.inventory_items(settings))
+    let stored = EquipmentRecord {
+        out_of_service: true,
+        ..at("2s1", equipment("200", "", "200"))
+    };
+    let cars = vec![
+        boxcar,
+        stored,
+        at("3s1", equipment("301", "", "301")),
+        at("3s2", equipment("302", "", "302")),
+        at("3s3", equipment("303", "", "303")),
+        at("3", equipment("304", "", "304")),
+        equipment("400", "", "400"),
+    ];
+    let locomotive = EquipmentRecord {
+        type_name: "Diesel".to_owned(),
+        location_unknown: true,
+        ..at("1", equipment("C&E10-1", "C&E", "10-1"))
+    };
+    records(cars, vec![locomotive], vec![])
+}
+
+// PHW 12 has no DCC record. The locomotives with the DCC keys `Old 13` and
+// `Display model` have no equipment record. The other locomotives have both
+// records.
+fn with_dcc() -> InventoryRecords {
+    let diesel = EquipmentRecord {
+        type_name: "Diesel".to_owned(),
+        owner: "Sam".to_owned(),
+        ..at("1", equipment("PHW10", "PHW", "10"))
+    };
+    let locomotives = vec![
+        diesel,
+        equipment("PHW11-0042", "PHW", "11-0042"),
+        equipment("PHW12", "PHW", "12"),
+        equipment("PHW14", "PHW", "14"),
+    ];
+    let dcc = vec![
+        DccRecord {
+            owner: "Club".to_owned(),
+            comment: "Runs warm".to_owned(),
+            ..dcc("Old 13", "PHW", "13-0043")
+        },
+        DccRecord {
+            comment: "0099".to_owned(),
+            ..dcc("Old 11", "PHW", "11")
+        },
+        dcc("Old 14", "PHW", "14-0044"),
+        DccRecord {
+            owner: "Club".to_owned(),
+            ..dcc("Old 10", "PHW", "10")
+        },
+        dcc("Display model", "PHW", ""),
+    ];
+    records(vec![equipment("PHW13", "PHW", "13")], locomotives, dcc)
 }
 
 fn settings(label_codes: LabelCodes, roles: &[(&str, Role)]) -> LayoutSettings {
@@ -145,8 +196,8 @@ fn boxcar() -> InventoryItem {
 }
 
 #[test]
-fn an_item_has_the_values_from_jmri_and_the_parts_of_its_road_number() {
-    let items = read(MADE_UP, Some(&confirmed())).unwrap();
+fn an_item_has_the_values_from_its_record_and_the_parts_of_its_road_number() {
+    let items = made_up().items(Some(&confirmed()));
     assert_eq!(items.len(), 8);
     assert_eq!(items[0], boxcar());
 
@@ -159,8 +210,8 @@ fn an_item_has_the_values_from_jmri_and_the_parts_of_its_road_number() {
 }
 
 #[test]
-fn without_settings_everything_is_as_jmri_has_it() {
-    let items = read(MADE_UP, None).unwrap();
+fn without_settings_an_item_keeps_the_values_from_its_record() {
+    let items = made_up().items(None);
     let expected = InventoryItem {
         road_number: RoadNumber::with_base("100-0042-1"),
         label_code: None,
@@ -182,7 +233,7 @@ fn without_settings_everything_is_as_jmri_has_it() {
 
 #[test]
 fn an_item_in_the_shop_has_a_fault_or_a_stage_instead_of_a_place() {
-    let items = read(MADE_UP, Some(&confirmed())).unwrap();
+    let items = made_up().items(Some(&confirmed()));
     let coupler = named("3s1", "Broken coupler");
     let paint = named("3s2", "Needs paint");
     let bench = place(("3", "Workshop"), Some(("3s3", "Bench")));
@@ -204,7 +255,7 @@ fn an_item_in_the_shop_has_a_fault_or_a_stage_instead_of_a_place() {
 #[test]
 fn a_location_with_tracks_does_not_name_a_fault() {
     let settings = settings(LabelCodes::Unused, &[("3", Role::Fault)]);
-    let items = read(MADE_UP, Some(&settings)).unwrap();
+    let items = made_up().items(Some(&settings));
     let workshop = place(("3", "Workshop"), None);
     let bench = place(("3", "Workshop"), Some(("3s3", "Bench")));
     assert_eq!(items[4].shop, Some(ShopState::Other(bench)));
@@ -213,7 +264,7 @@ fn a_location_with_tracks_does_not_name_a_fault() {
 
 #[test]
 fn a_place_is_a_track_or_a_location() {
-    let items = read(MADE_UP, Some(&confirmed())).unwrap();
+    let items = made_up().items(Some(&confirmed()));
     let drawer = place(("2", "Cabinet"), Some(("2s1", "Drawer 3")));
     let locomotive = items.last().unwrap();
 
@@ -243,8 +294,8 @@ fn pairs(items: &[InventoryItem]) -> Vec<(&str, Option<&str>, bool)> {
 }
 
 #[test]
-fn locomotives_are_linked_and_the_rest_of_the_roster_comes_last() {
-    let items = read(PAIRS, Some(&confirmed())).unwrap();
+fn locomotives_with_only_a_dcc_record_come_last() {
+    let items = with_dcc().items(Some(&confirmed()));
     let expected = [
         ("13", None, false),
         ("10", Some("Old 10"), false),
@@ -268,8 +319,8 @@ fn locomotives_are_linked_and_the_rest_of_the_roster_comes_last() {
 }
 
 #[test]
-fn a_locomotive_only_in_the_roster_has_the_values_from_the_roster() {
-    let items = read(PAIRS, Some(&confirmed())).unwrap();
+fn a_locomotive_with_only_a_dcc_record_has_the_values_from_that_record() {
+    let items = with_dcc().items(Some(&confirmed()));
     let expected = InventoryItem {
         keys: ItemKeys::Locomotive(Sides::Dcc("Old 13".to_owned())),
         full_road_number: "13-0043".to_owned(),
@@ -289,18 +340,18 @@ fn a_locomotive_only_in_the_roster_has_the_values_from_the_roster() {
     assert_eq!(items[5], expected);
 }
 
-// PHW 11 has two different label codes in this test. The code in Operations is
-// 0042. The code in the roster comment is 0099. We keep the one from
-// Operations.
+// PHW 11 has two different label codes in this test. The code in its equipment
+// record is 0042. The code in the comment of its DCC record is 0099. We keep
+// the one from the equipment record.
 #[test]
-fn a_linked_locomotive_gets_the_code_from_the_roster_if_it_has_none() {
+fn a_locomotive_without_a_label_code_gets_the_one_from_its_dcc_record() {
     let mut settings = confirmed();
     let in_comment = PlaceSettings {
         role: None,
         label_codes: Some(LabelCodes::InComment(NonZeroU8::MIN.saturating_add(3))),
     };
     settings.places.insert("9".to_owned(), in_comment);
-    let items = read(PAIRS, Some(&settings)).unwrap();
+    let items = with_dcc().items(Some(&settings));
 
     let codes = items[1..5].iter();
     let codes: Vec<_> = codes
@@ -317,8 +368,8 @@ fn a_linked_locomotive_gets_the_code_from_the_roster_if_it_has_none() {
 }
 
 #[test]
-fn a_display_model_only_in_the_roster_needs_a_label_code() {
-    let items = read(PAIRS, Some(&confirmed())).unwrap();
+fn a_display_model_with_only_a_dcc_record_needs_a_label_code() {
+    let items = with_dcc().items(Some(&confirmed()));
     let display_model = items.last().unwrap();
     assert_eq!(display_model.dcc_key(), Some("Display model"));
     assert!(display_model.needs_label_code);
@@ -326,7 +377,7 @@ fn a_display_model_only_in_the_roster_needs_a_label_code() {
 
 #[test]
 fn without_settings_only_the_same_full_road_number_is_linked() {
-    let items = read(PAIRS, None).unwrap();
+    let items = with_dcc().items(None);
     let expected = [
         ("13", None, false),
         ("10", Some("Old 10"), false),
@@ -339,4 +390,25 @@ fn without_settings_only_the_same_full_road_number_is_linked() {
         ("", Some("Display model"), true),
     ];
     assert_eq!(pairs(&items), expected);
+}
+
+// We need at least ten cars and locomotives to suggest where the label codes
+// are. This layout has exactly ten: five cars and five locomotives.
+#[test]
+fn cars_and_locomotives_count_together() {
+    let items = |numbers: [u8; 5]| -> Vec<_> {
+        let numbers = numbers.map(|number| format!("{number}-00{number}"));
+        let items = numbers
+            .iter()
+            .map(|number| equipment(number, "PHW", number));
+        items.collect()
+    };
+    let cars = items([20, 21, 22, 23, 24]);
+    let both = records(cars.clone(), items([30, 31, 32, 33, 34]), vec![]);
+    let only_cars = records(cars, vec![], vec![]);
+
+    let four = NonZeroU8::new(4).unwrap();
+    let after_number = Some(LabelCodes::AfterRoadNumber(four));
+    assert_eq!(both.suggest_codes().label_codes, after_number);
+    assert_eq!(only_cars.suggest_codes().label_codes, None);
 }
