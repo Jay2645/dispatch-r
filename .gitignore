@@ -30,7 +30,7 @@ docs/plans/
 docs/handoffs/
 .agent/
 
-# Python caches
+# Python (https://www.python.org/) saves compiled modules in these files.
 __pycache__/
 *.pyc
 

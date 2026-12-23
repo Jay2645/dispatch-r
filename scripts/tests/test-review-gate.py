@@ -32,7 +32,9 @@ REFUSED = 1
 # command writes to the repository being committed to. The tests hide them, and
 # also SKIP, which a person may have set for other pre-commit hooks.
 OUTER_GIT_VARIABLES = ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR", "SKIP")
-# Claude Code sets this for the commands it runs; the gate checks only those.
+# Claude Code (https://claude.com/product/claude-code) sets this variable when
+# it runs a command. If a person runs the command, the variable is missing and
+# the gate lets the command through.
 AGENT_MARKER = "CLAUDE_CODE_CHILD_SESSION"
 PASSING_VERDICTS = (
     "nothing needs changing",

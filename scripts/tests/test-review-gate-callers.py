@@ -28,13 +28,17 @@ USER_SETTINGS = Path.home() / ".claude" / "settings.json"
 PRE_COMMIT_ENTRY = re.compile(r"^\s*entry:\s*(.+)$")
 NAMES_THE_GATE = re.compile(r"(?<![\w-])(review-gate\.py|run-review-gate\.sh)")
 
-# How every caller runs the gate: `sh -c LOADER REPOSITORY ARGUMENTS...`. It
-# runs scripts/run-review-gate.sh as committed (as staged, before its first
-# commit), never the working copy, so a broken or edited working copy can
-# neither lock every session out nor wave a commit through. The first lookup
-# is quiet, since HEAD has no wrapper on the commit that adds it. With no wrapper
-# in either, it fails. A Claude Code guard hook adds `|| true`, so a shell
-# error never reads as a refusal.
+# How every caller runs the gate: `sh -c LOADER REPOSITORY ARGUMENTS...`. Each
+# caller runs the copy of scripts/run-review-gate.sh in the last commit. Edits
+# to the file take effect after they are committed. A half-finished edit cannot
+# break the gate. The first `git show` fails while the script is being added,
+# because HEAD does not have the script yet. That error is hidden, and the
+# second `git show` reads the staged script. The loader fails if the script is
+# neither committed nor staged. The hooks in .claude/settings.json end with
+# `|| true` to hide a loader failure. A syntax error in a script makes the shell
+# exit with status 2. Claude Code (https://claude.com/product/claude-code)
+# refuses a command when a hook exits with status 2. If the hooks did not end
+# with `|| true`, a typo in the script would block every command.
 LOADER = (
     'w=$(git -C "$0" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C "$0" show :scripts/run-review-gate.sh)'
     ' && exec sh -c "$w" "$0/scripts/run-review-gate.sh" "$@"'

@@ -1,8 +1,9 @@
-# Each Rust file opens with a short paragraph on what it is for
-# (CODE_QUALITY.md, "Comments").
+# Each Rust (https://www.rust-lang.org/) file opens with a short paragraph on
+# what it is for (CODE_QUALITY.md, "Comments").
 #
 # `missing_docs` in rustc covers only crates and public modules.
-# `missing_docs_in_private_items` in Clippy covers every private item.
+# `missing_docs_in_private_items` in Clippy
+# (https://github.com/rust-lang/rust-clippy) covers every private item.
 id: file-has-no-opening
 language: rust
 severity: error

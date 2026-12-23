@@ -1,10 +1,12 @@
 #!/bin/sh
-# Tests the emoji check in scripts/check-comments.sh on a throwaway repository:
-# a decorative symbol in a comment is reported, in Python, Rust, and JavaScript
-# (.js and .mjs), and one inside a string is not, even when the string holds "#"
-# or "//". When the script gets file names, it reads only those files. Without a
-# grep that takes -P it must print an error and fail. Run it from the repository
-# root:
+# Tests the emoji check in scripts/check-comments.sh on a throwaway repository.
+# The script must report decorative symbols in comments. It reads Python
+# (https://www.python.org/), Rust (https://www.rust-lang.org/), and JavaScript
+# files (.js and .mjs). Decorative symbols are allowed in quoted strings. Some
+# of our test strings contain "#" or "//", which look like the start of a
+# comment. When the script gets file names, it reads only those files. The
+# script needs a grep with the -P option. If there is none, it must print an
+# error and fail. Run it from the repository root:
 #
 #     sh scripts/tests/test-check-comments.sh
 

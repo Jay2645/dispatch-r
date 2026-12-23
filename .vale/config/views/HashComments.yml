@@ -1,5 +1,6 @@
-# What Vale reads in a shell, YAML, or TOML file: each run of comment lines, so
-# that a sentence broken across lines is read whole. Comments are Markdown.
+# Vale (https://vale.sh/) checks the comments in shell, YAML, and TOML files.
+# Comment lines that follow each other are checked as one piece of text. Vale
+# reads the text as Markdown.
 engine: tree-sitter
 scopes:
   - expr: (comment)+ @comment
