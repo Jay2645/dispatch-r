@@ -90,7 +90,7 @@ impl<'a> PlaceLookup<'a> {
         path
     }
 
-    /// Lists the places directly inside the one with this key.
+    /// Lists the places directly inside the place with this key.
     pub fn contents(&self, key: &str) -> &[&'a Place] {
         self.contents.get(key).map_or(&[], Vec::as_slice)
     }

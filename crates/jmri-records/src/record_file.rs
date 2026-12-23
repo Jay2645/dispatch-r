@@ -26,7 +26,7 @@ pub enum RecordFileError {
         /// Where and why the XML could not be read.
         error: roxmltree::Error,
     },
-    /// The root element is not the one the file should have.
+    /// The root element shows that this is another type of file.
     WrongRoot {
         /// The file's name, such as `OperationsLocationRoster.xml`.
         file: &'static str,

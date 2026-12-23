@@ -27,8 +27,9 @@ pub struct InventoryItem {
     /// True if the layout's program marks the location as unknown. `place` or
     /// `shop` then has the last place that the program recorded.
     pub location_unknown: bool,
-    /// The role of the innermost place that has one. The value is `None` until
-    /// a person confirms a role.
+    /// A car on a track gets the role of the track. If the track has no role,
+    /// the car gets the role of the yard around it. If the yard has no role,
+    /// the value is `None`.
     pub role: Option<Role>,
     /// The reason that the item is in the shop. The value is `None` if the item
     /// is not in the shop.
@@ -82,8 +83,8 @@ pub enum Sides {
     /// not know its place, type, or color.
     Dcc(String),
     /// The locomotive has both records. Its details are from the equipment
-    /// record. If the equipment record has no label code, we use the one in the
-    /// DCC record.
+    /// record. If the equipment record has no label code, we use the code from
+    /// the DCC record.
     Both {
         /// The key of the equipment record.
         equipment: String,

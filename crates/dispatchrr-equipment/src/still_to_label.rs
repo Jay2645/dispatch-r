@@ -8,8 +8,8 @@ use std::collections::HashSet;
 use crate::{ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceLookup, code_in_comment};
 
 impl ItemReading {
-    /// Returns true if label codes are in use at the item's place, but the item
-    /// has none.
+    /// Returns true if the item's place uses label codes and the item has no
+    /// label code yet.
     pub fn needs_label_code(&self) -> bool {
         self.label_codes != LabelCodes::Unused && self.label_code.is_none()
     }

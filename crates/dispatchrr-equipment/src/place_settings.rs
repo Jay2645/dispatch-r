@@ -96,9 +96,8 @@ pub struct ItemEntry<'a> {
 /// The role, label code, and road number of a car or locomotive.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ItemReading {
-    /// The item's role comes from its place, or from the nearest outer place
-    /// with a role. Items on a shop track get the role `Shop` until the track
-    /// is marked `Fault` or `Stage`.
+    /// A car on a track gets the role of the track. If the track has no role,
+    /// the car gets the role of the yard around it.
     pub role: Option<Role>,
     /// Where label codes are written at the item's place.
     pub label_codes: LabelCodes,
@@ -188,8 +187,8 @@ impl LayoutSettings {
         }
     }
 
-    // Looks for a role at the smallest place first, and then at each place
-    // around it. `path` lists the places in that order.
+    // Looks for a role at the item's place first, and then at each place around
+    // it. Returns the first role found. `path` lists the places in that order.
     pub(crate) fn innermost_role(&self, path: &[&Place]) -> Option<Role> {
         path.iter()
             .find_map(|place| self.places.get(&place.key)?.role)

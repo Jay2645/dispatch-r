@@ -336,8 +336,7 @@ fn a_locomotive_only_in_the_roster_has_the_values_from_the_roster() {
 }
 
 // PHW 11 has two different label codes in this test. The code in Operations is
-// 0042. The code in the roster comment is 0099. We keep the one from
-// Operations.
+// 0042, and the code in the roster comment is 0099. We keep 0042.
 #[test]
 fn a_linked_locomotive_gets_the_code_from_the_roster_if_it_has_none() {
     let mut settings = confirmed();

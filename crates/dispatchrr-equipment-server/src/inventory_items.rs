@@ -11,9 +11,9 @@ use dispatchrr_equipment::{
 use crate::LayoutRecords;
 
 impl LayoutRecords<'_> {
-    /// Returns the cars and then the locomotives. The ones with only a DCC
-    /// record come last. Pass `None` if nobody has confirmed the settings yet.
-    /// The roles, label codes, and shop states are then left out.
+    /// Lists the cars and then the locomotives. Locomotives with only a DCC
+    /// record are at the end. If nobody has confirmed the settings, pass
+    /// `None`. The list then has no roles, label codes, or shop states.
     pub fn inventory_items(&self, settings: Option<&LayoutSettings>) -> Vec<InventoryItem> {
         let places = self.places();
         let places = PlaceLookup::new(&places);
@@ -91,7 +91,7 @@ fn link_sides(locomotives: &mut [InventoryItem], dcc: Vec<InventoryItem>) -> Vec
 }
 
 // Some locomotives have a label code only in the DCC record. If the equipment
-// record has no code, we use the one from the DCC record.
+// record has no label code, we use the code from the DCC record.
 fn add_dcc_details(locomotive: &mut InventoryItem, entry: &InventoryItem) {
     if let (ItemKeys::Locomotive(Sides::Equipment(equipment)), Some(dcc)) =
         (&locomotive.keys, entry.dcc_key())
