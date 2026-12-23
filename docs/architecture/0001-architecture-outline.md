@@ -809,10 +809,9 @@ Like the core, the shells leave trains, cars, and track to the modules.
   one crate, Cargo would merge the features that the crates in one build
   ask for. A workspace-wide check would then run with all the parts
   switched on together, and the combination that the browser uses would be easy
-  to leave unchecked. The browser never has to build server code. The server
-  has to build the screens parts only if it is to render pages itself,
-  which section 8 leaves to an experiment. A module that is only a library
-  for others may have just the shared part.
+  to leave unchecked. The browser never builds a server part, and the server
+  never builds a screens part. A module that is only a library for others may
+  have just the shared part.
 
 Rules for dependencies, fixed now:
 
@@ -1014,14 +1013,21 @@ above are the contract.
 - A screen's list of views and controls (UI-21) may mark a control as one that
   only some looks have, such as a CTC machine's Code button, as long as the
   function behind it is reachable in every look.
-- An early experiment on a real phone checks whether a Rust page compiled this
-  way is small and quick enough there. The experiment also settles whether the
-  server renders the first view of a page as well, to make a phone's first load
-  faster. If it does, the server program links the screens parts as well, and a
-  screens part has to build for the server as well as for the browser. A
-  screens part still depends on shared parts and other screens only, never on
-  a server part, so the dependency rules in section 6 stand. The rule in
-  section 7 holds either way.
+- The browser draws every view, and the server sends only files and data, so
+  each screen is built for one place. An early experiment compared this with a
+  server that draws the first view, on a simulated phone with a slow
+  connection:
+
+  | First view drawn by | View appears | Answers a tap |
+  |---|---|---|
+  | The browser | 2.2 seconds | 2.2 seconds |
+  | The server | 0.6 seconds | 2.6 seconds |
+
+  TODO: Start to download the page's WebAssembly file together with its script.
+  The times in the table depend on that, and the browser now waits for the
+  script first.
+
+  TODO: Try the page on a real phone, to check that it is quick enough there.
 
 ### Translation, from the first screen
 

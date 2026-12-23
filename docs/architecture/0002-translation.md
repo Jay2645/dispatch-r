@@ -258,9 +258,8 @@ crates/dispatchrr-web-shell/
 
 - The text files are compiled into the program, so the web page carries its
   words with it and needs no internet, as at a show. Every language adds to
-  the size of the page a phone loads. Whether the page loads only the
-  person's language is settled with the experiment that measures the page on
-  a phone.
+  the size of the page a phone loads. The page carries every language for as
+  long as a phone downloads less than 1 MB.
 - A test in each crate loads all its files and fails on a file that does not
   parse, and on a message in another language that uses a gap the English
   message does not have. The test allows `$form-of-address` in every message.

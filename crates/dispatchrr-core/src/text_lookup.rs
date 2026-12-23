@@ -102,13 +102,22 @@ impl TextLookup {
         Ok(words.map(str::to_owned).collect())
     }
 
-    // A phone set to `de-AT` can use the text files for `de`. TODO: Choose
-    // Traditional Chinese for a phone set to `zh-TW`.
-    fn closest_to(&self, languages: &[LanguageIdentifier]) -> Option<&Messages> {
+    /// Returns the language that [`Self::message`] uses for a person. A phone
+    /// set to `de-AT` can use the text files for `de`.
+    ///
+    /// TODO: Choose Traditional Chinese for a phone set to `zh-TW`.
+    pub fn closest_language(
+        &self,
+        languages: &[LanguageIdentifier],
+    ) -> Option<&LanguageIdentifier> {
         let loaded: Vec<_> = self.languages.keys().collect();
         let strategy = NegotiationStrategy::Filtering;
         let closest = negotiate_languages(languages, &loaded, None, strategy);
-        self.languages.get(**closest.first()?)
+        closest.first().map(|language| **language)
+    }
+
+    fn closest_to(&self, languages: &[LanguageIdentifier]) -> Option<&Messages> {
+        self.languages.get(self.closest_language(languages)?)
     }
 }
 

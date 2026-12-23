@@ -45,6 +45,11 @@ yanked = "warn"
 # check only warns, because a dependency we do not control may need the other
 # version.
 multiple-versions = "warn"
+deny = [
+  { crate = "fluent-bundle", wrappers = [
+    "dispatchrr-core",
+  ], reason = "use the text lookup in dispatchrr-core" },
+]
 
 [sources]
 # Crates come from crates.io and nowhere else.
