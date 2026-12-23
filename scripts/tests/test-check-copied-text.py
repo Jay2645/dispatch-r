@@ -87,6 +87,19 @@ class CopiedText(unittest.TestCase):
         address = "https://example.com/" + TEN.replace(" ", "/")
         self.assert_passes({"a.md": address}, {JAVA: address})
 
+    def test_counting_passes(self):
+        # One of our track plans and a JMRI (https://www.jmri.org/) class both list the numbers from 10 to 21.
+        ours = '"pieces": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]'
+        self.assert_passes({"plan.omrif": ours}, {JAVA: "{ 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21 }"})
+
+    def test_a_copied_table_of_numbers_is_reported(self):
+        table = "3 14 15 92 65 35 89 79 32 38"
+        self.assert_reported({"a.rs": table}, {JAVA: table}, table)
+
+    def test_counting_does_not_hide_the_copied_words_beside_it(self):
+        ours = f"1 2 3 4 5 6 7 8 9 10 11 {TEN}"
+        self.assertEqual(self.check({"a.md": ours}, {JAVA: ours})[0], 1)
+
     def test_a_submodule_is_skipped(self):
         commit = ["git", "-c", "user.name=a", "-c", "user.email=a@example.com", "commit", "-q", "--allow-empty"]
         with tempfile.TemporaryDirectory() as repo, tempfile.TemporaryDirectory() as clone:

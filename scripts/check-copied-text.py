@@ -47,6 +47,12 @@ def runs(found):
     return [tuple(found[start : start + RUN]) for start in range(len(found) - RUN + 1)]
 
 
+def only_counts(run):
+    """Returns true for numbers in counting order, like "10 11 12". Many lists in JMRI and Dispatch-R count like this."""
+    first = run[0]
+    return first.isdigit() and run == tuple(str(int(first) + step) for step in range(len(run)))
+
+
 def our_files():
     listing = subprocess.run(["git", "ls-files", "-z", "--", ".", *SKIPPED], capture_output=True, text=True, check=True)
     # A submodule is a folder, but Git lists it like a file.
@@ -85,7 +91,7 @@ def main():
     parser.add_argument("jmri", type=Path, help="a clone of JMRI")
     folder = parser.parse_args().jmri
     ours = our_files()
-    our_runs = {run for found in ours.values() for run in runs(found)}
+    our_runs = {run for found in ours.values() for run in runs(found) if not only_counts(run)}
     sources = jmri_file_for_each_shared_run(folder, our_runs)
     copied = [(name, *passage) for name, found in ours.items() for passage in shared_passages(found, sources)]
 
