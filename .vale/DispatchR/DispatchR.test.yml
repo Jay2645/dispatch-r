@@ -242,6 +242,22 @@
   input: |
     //! Where a JMRI profile keeps its Operations files and its roster.
   contains: DispatchR.RepeatedPossessive
+- name: a sentence that gives a thing two names
+  format: rs
+  input: |
+    // A plain entry has no code or copy number, so its base number is its full
+    // number.
+  contains: DispatchR.TwoNames
+- name: a sentence that gives several things two names
+  format: rs
+  input: |
+    // Most entries have no code, so their base numbers are their full numbers.
+  contains: DispatchR.TwoNames
+- name: a thing named once
+  format: rs
+  input: |
+    // An entry with no code is matched by its whole road number.
+  want: ""
 - name: an optional thing in an aside, named only as someone's own
   format: rs
   input: |
@@ -1531,4 +1547,82 @@
     /// only safe choice is to stop. While `cars.xml` is saved, the only program
     /// that may write is the server. On a phone, the only copy stays on the
     /// server. The save failed, and the only copy is the backup.
+  want: ""
+- name: 'a condition added at the end with "where"'
+  format: rs
+  input: |
+    /// Links each engine to its roster entry, where the rule finds exactly one.
+  contains: DispatchR.WhereForIf
+- name: a condition in the middle of a sentence
+  format: md
+  input: |
+    Dispatch-R warns the person, where it can, before a train moves.
+  contains: DispatchR.WhereForIf
+- name: a clause that ends in "where the hardware can"
+  format: md
+  input: |
+    A gauge shows what a decoder reports back where the hardware can.
+  contains: DispatchR.WhereForIf
+- name: a clause that ends in "where codes are used"
+  format: md
+  input: |
+    Show the label code where codes are used.
+  contains: DispatchR.WhereForIf
+- name: a condition in parentheses
+  format: md
+  input: |
+    The hosted server is kept safe (where possible).
+  contains: DispatchR.WhereForIf
+- name: 'a sentence that opens with "where" and a condition'
+  format: md
+  input: |
+    Where two connections lead to the same station, only one sends commands.
+  contains: DispatchR.WhereForIf
+- name: a condition with "or" after its first comma
+  format: md
+  input: |
+    Where an item has two faults, or a fault and a stage, the person picks one.
+  contains: DispatchR.WhereForIf
+- name: a condition at the end of a table cell
+  format: md
+  input: |
+    | Item  | Shown on                       |
+    | ----- | ------------------------------ |
+    | Label | the box, where a label is used |
+  contains: DispatchR.WhereForIf
+- name: a heading that opens with "where"
+  format: md
+  input: |
+    Where to look, and when.
+  want: ""
+- name: a bold condition at the start of a sentence
+  format: md
+  input: |
+    **Where a train is late,** the crew waits.
+  contains: DispatchR.WhereForIf
+- name: a clause that ends in "where the rule finds exactly one"
+  format: md
+  input: |
+    Link each engine to its entry where the rule finds exactly one.
+  contains: DispatchR.WhereForIf
+- name: a condition after a semicolon
+  format: md
+  input: |
+    Look at each crate; where two would do, the safer one is better.
+  contains: DispatchR.WhereForIf
+- name: 'a condition that opens with "if"'
+  format: md
+  input: |
+    If two connections lead to the same station, only one sends commands.
+  want: ""
+- name: '"where" for a place'
+  format: md
+  input: |
+    The car goes to the yard, where a crew sorts the train. The map shows where
+    each car is.
+  want: ""
+- name: 'a question that opens with "where"'
+  format: md
+  input: |
+    Where is the car, and who moved the car?
   want: ""

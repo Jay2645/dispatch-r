@@ -18,7 +18,7 @@ and the decisions they rest on, are in 0001.
 - **No entry point serves anything without sign-in or an invite,** and no web
   request is ever treated as coming from nobody in particular. The complete
   list of exceptions:
-  - the sign-in page, and the page where an invite is used;
+  - the sign-in page, and the page for using an invite;
   - the page where the one-time setup code creates the install's owner, which
     is never offered over the internet;
   - the calendar link: long, unguessable, replaceable, and offered on the
@@ -40,7 +40,7 @@ and the decisions they rest on, are in 0001.
   same-computer and plain-http entry points, and the open throttle protocols,
   refuse any connection whose source address is not a local one (or one of the
   ranges the user has named). A router or a container set up wrongly adds no
-  forwarding marks, so this is a second, independent line of defense. Where a
+  forwarding marks, so this is a second, independent line of defense. If a
   network setup hides the real source address, this check cannot help, and the
   install guide has to say so. Some container setups do that. A proxy or a
   tunnel that runs on the Dispatch-R computer itself hides the real source
@@ -60,7 +60,7 @@ and the decisions they rest on, are in 0001.
   internet entry point. The check made from outside before Dispatch-R is
   opened to the internet tries the local HTTPS entry point as well.
 - **The link between a proxy and Dispatch-R carries everything:** passwords
-  as they are typed, every session, and every token. Where the two are on
+  as they are typed, every session, and every token. If the two are on
   different computers, that link is as open as any other plain http on the
   network between them. The install guide has to say how to encrypt it.
 - A computer with no screen of its own, such as a container, has the
@@ -192,13 +192,13 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   home on one system and at a show on another with nothing to change in its
   record.
 - **Each computer's settings name the one connection that drives
-  locomotives** on each command station it can reach. Where two connections
+  locomotives** on each command station it can reach. If two connections
   lead to the same command station, only the named one sends throttle
-  commands, so the two never give a locomotive conflicting orders. The
-  other still listens. Where a layout has several command stations, each
-  locomotive is driven through exactly one, which the computer's connection
-  settings give or the person taking a throttle picks. A command is never
-  sent to every station (UI-26). Who holds a locomotive belongs to the
+  commands, so the two never give a locomotive conflicting orders. The other
+  still listens. On a layout with several command stations, each locomotive is
+  driven through exactly one. Either the computer's connection settings name
+  that command station, or the person taking a throttle picks it. A command is
+  never sent to every station (UI-26). Who holds a locomotive belongs to the
   locomotive's address on its command station, whichever roster entry or
   typed address reached it. Choosing by where the locomotive is standing
   is a refinement for when the track model exists.
@@ -353,7 +353,8 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   stopped (UI-20).
 - **When track power goes off, every locomotive Dispatch-R drives on that
   track is set to zero,** so that power coming back on starts none of them.
-  Where a program was driving one, that is the emergency stop above (HW-15).
+  If a program was driving a locomotive on that track, Dispatch-R makes the
+  emergency stop (HW-15).
 - **Bad-ordering a locomotive that is being driven never takes it off its
   throttle.** The bad order is recorded at once, and the locomotive stays on
   the throttle until it has stopped. Only then can it be released, and no
@@ -380,11 +381,11 @@ layout's folder someone uses, works inside these:
   would write there is refused with that reason, or, for the kinds of request
   that only add something (a new locomotive while another program still owns the
   roster, a new bad order), is held and written when the area opens. A track
-  warrant is never held, and is refused (0001, section 5). A held request is
-  kept in the extras where those can be written. Where they cannot, the only
-  copy is the one the sender has, which is why a sender keeps a held request
-  until it is told it is saved. The storage record will settle which requests
-  are held and how a person sees what is waiting.
+  warrant is never held, and is refused (0001, section 5). Dispatch-R keeps a
+  held request in the extras. The sender also keeps a copy of every held request
+  until Dispatch-R reports that the request is saved. If the extras cannot be
+  written, the sender has the only copy. The storage record will settle which
+  requests are held and how a person sees what is waiting.
 - **When a file changes outside Dispatch-R, what happens depends on what
   Dispatch-R was doing with it:**
   - A file Dispatch-R only reads is reloaded, and the file wins.

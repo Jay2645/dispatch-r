@@ -1,0 +1,11 @@
+# This rule catches a sentence that gives one thing two names. An example is "A
+# plain entry has no code, so its base number is its full number." To fix the
+# example, write what the program does: "If an entry has no code, compare the
+# whole road number."
+extends: existence
+message: "'%s' gives one thing two names. Say what the program does instead, as in 'compare the whole road number'."
+level: error
+ignorecase: true
+tokens:
+  - '\bits (?:[\w-]+ ){1,3}(?:is|are) (?:also |just |simply )?its\b(?! own\b)'
+  - '\btheir (?:[\w-]+ ){1,3}(?:is|are) (?:also |just |simply )?their\b(?! own\b)'

@@ -28,8 +28,8 @@ extend-select = [
 ]
 
 [lint.per-file-ignores]
-# The check scripts are command-line programs, so printing their findings is
-# their job. They run git and cargo by fixed argument lists.
+# The check scripts are command-line programs, and they print what they find.
+# They run git and cargo with a list of arguments and no shell.
 "scripts/*.py" = ["T201", "S603", "S607"]
 
 [lint.mccabe]

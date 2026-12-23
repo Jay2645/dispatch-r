@@ -229,15 +229,14 @@ outside it:
 - Work that does more than was asked, or is much larger than its purpose
   needs: unused code, options nobody asked for, a second copy of an
   existing helper. Judge it against the request, not only the diff.
-- Machinery built for this project where a standard path exists: a custom
-  launcher, wrapper, parser, check, or workaround that a mainstream tool or
-  the platform already provides, above all a workaround that exists only to
-  suit one person's machine. Picture someone new to the project reading this
-  code. If they would ask why it was not done the standard way, report it. For
-  anything the work builds itself, name two or three established alternatives
-  it could use instead; research them on the web if you do not know the field.
-  The work must explain in a sentence or two why its own version is better. If
-  it does not, report that as a problem.
+- A custom launcher, wrapper, parser, check, or workaround for something that a
+  mainstream tool or the platform already does. The worst case is a workaround
+  that suits only one person's machine. Picture someone new to the project
+  reading this code. If they would ask why it was not done the standard way,
+  report it. For anything the work builds itself, name two or three established
+  alternatives it could use instead; research them on the web if you do not know
+  the field. The work must explain in a sentence or two why its own version is
+  better. If it does not, report that as a problem.
 - Abstraction that earns nothing: a trait or interface with one
   implementation, a factory that builds one type, a layer that only passes
   calls along, defensive branches for cases that cannot happen.
@@ -341,7 +340,7 @@ leave it out, and if nothing is left, say so plainly.
    - the requirement ID or the source you checked;
    - what will go wrong if nobody fixes the problem;
    - the smallest change that would fix it;
-   - the new or sharpened test that would have caught it, or "none" where no
+   - the new or sharpened test that would have caught it, or "none" if no
      sensible test exists (often so for documents). For code, that is an
      automated test. For a screen, it is a check in `tools/screen-check`.
 2. **Minor findings** (at most 6, one line each).

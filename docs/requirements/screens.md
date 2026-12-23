@@ -121,8 +121,7 @@ this file" there covers this file too.
   Realistic job's working surface stands for something that exists in real
   life, and anyone should be able to say what. Elements shared across
   screens are the exceptions: the search, the personal menu, the top bar,
-  the emergency stop where a screen has one (HW-10), the help (UI-45), and a
-  display's closing hint.
+  the emergency stop (HW-10), the help (UI-45), and a display's closing hint.
 - **UI-11.** Everything is obvious. Many model railroaders are older and not at
   home with computers. Anything that can be tapped looks like it, and targets
   are large. The whole card or row is the target, not a few words inside it.

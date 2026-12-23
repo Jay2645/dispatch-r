@@ -254,7 +254,7 @@ can also come earlier if wanted.
 - When Dispatch-R opens a folder holding something it will not run or show,
   it warns you at once. You can find a list of these things below, in the
   section "If you are coming from JMRI".
-- **Where changes can be lost,** stated plainly:
+- **You can lose changes in these ways:**
   - Running both programs on the same folder at the same moment. Dispatch-R
     watches for it, stops writing, and lists what you need to redo. It looks
     again just before every save, but a save by the other program in the instant

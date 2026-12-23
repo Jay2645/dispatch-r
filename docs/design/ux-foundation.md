@@ -17,7 +17,7 @@ Friendly look each job also goes by a plain name (`UI-18`).
 
 | Job | Friendly name | Contents |
 |---|---|---|
-| **The cab** | Drive | The throttle, with the locomotive's camera view on the same screen where it has one |
+| **The cab** | Drive | The throttle. If the locomotive has a camera, its view is on the same screen. |
 | **Conductor** | Train paperwork | A train's paperwork: its switch list, its work, reporting in |
 | **Dispatcher** | Dispatch | One or more areas of the railroad, each from one spot to the whole line: lining routes, clearing signals, track warrants, the train sheet, the emergency stop |
 | **Yardmaster** | Yard | Yards: making up and breaking down trains, what is on each track |
@@ -65,11 +65,11 @@ varied, made-up examples, never one person's setup.
 ## 2. The frame around every screen
 
 - **A top bar** with the layout's name and the small, side-by-side heralds of
-  every railroad the layout models (where there are more than fit, as
-  many as fit and "+N"; each herald's accessible name is its railroad's
-  name), a status line for the
-  layout's connections, and the personal menu (the person's look, language,
-  units, theme, reading settings, and sign-in). The top bar has no drop-down for
+  every railroad the layout models (each herald's accessible name is
+  its railroad's name), a status line for the layout's connections,
+  and the personal menu (the person's look, language, units, theme,
+  reading settings, and sign-in). If the heralds do not all fit, the bar
+  shows as many as fit, and then "+N". The top bar has no drop-down for
   jobs. On a phone, the top bar slides away while the page scrolls down and
   returns when it scrolls up, when anything in it has focus, or when track power
   or a connection changes; with reduced motion it hides and returns without
@@ -154,8 +154,8 @@ allows are listed side by side for both looks and the two lists match.
 - **The cab's screen is a throttle in both looks** (`UI-4`). The
   Realistic one may resemble a control stand or a steam backhead, but there
   is no 3D cab.
-- **Where a job has no real-world counterpart** (most of the office's set-up
-  screens), the two looks may be the same.
+- **A job with no real-world counterpart** (most of the office's set-up screens)
+  may have the same screen in both looks.
 
 ## 4. Region and language
 
@@ -192,13 +192,16 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
   connected, neither the switch nor the key shows. On a phone the key stays
   pinned at the top edge while the rest of the top bar slides away, and the
   page leaves room for it.
-- Where the full bar is, it is pinned to the bottom of the screen across the
-  content, at every size, drawn in that look's style (a key on the Friendly
-  throttle, a button on the control stand or the dispatcher's panel): always
-  visible, always in the same place, and never behind a menu or a scroll. On the
-  dispatcher's desk and on a local panel it is easy to find without being the
-  largest, and may be a thin bar along the bottom edge, never smaller than a
-  touch target, so most of the space serves the job (`HW-10`). While a throttle is attached to that screen, even
+- On every screen size, the full bar is pinned to the bottom of the screen
+  and is as wide as the content. The Realistic look and the Friendly look
+  each draw the bar in a different style. On the Friendly throttle, the
+  bar looks like a key. On the control stand and the dispatcher's panel,
+  the bar looks like a button. The bar is always visible and always in the
+  same place. Opening a menu or scrolling the page never covers or moves
+  the bar. On the dispatcher's desk and on a local panel it is easy to
+  find without being the largest, and may be a thin bar along the bottom
+  edge, never smaller than a touch target, so most of the space serves
+  the job (`HW-10`). While a throttle is attached to that screen, even
   hidden, the stop there is the largest control, as on a throttle; its size
   never changes while it is being touched. Everywhere else it is larger than
   any other control. On a phone, where the bar of jobs runs along the bottom
@@ -288,7 +291,7 @@ translation files.
 | **Look** | Realistic or Friendly | |
 | **Place** | Anywhere a thing can be: a room, a shelf, a drawer, a bag, a track on the layout. Places nest, and a place is shown as its path ("Storage cabinet › Shelf A1"). A storage spot is never called a track. | A location, or a track within it |
 | **Box** (N scale: **Jewel case**) | The packaging one item or a set lives in, such as the box it came in, and may carry a label; the item's scale chooses the word | Not a separate thing: in the first supported numbering scheme the label code rides in the road number (`INV-8`) |
-| **Label** | The label on a box or a container, where one is used | |
+| **Label** | The label on a box or a container. Each layout chooses whether to use labels. | |
 | **Label code** | The short code written on a label, such as `0042`, or a container's letters. Unique across the layout, and always typeable. Never called a box number, since the code belongs to the item, not its box. | In the first supported scheme, the part of the road number after the hyphen (`INV-8`) |
 | **Item number** | A number that separates items in one box that share a road number, as in `-2` | The last part of the road number |
 | **Copy number** | A number that separates copies that share a road name and number, as in `-1` and `-2` in `3150-1`, `3150-2` (`INV-14`) | The last part of the road number |
@@ -328,7 +331,7 @@ this?"):
   it every time; the screen check lets through a signal showing a quoted aspect
   only so that a rulebook name is not flagged.
 
-The screen check holds every entry to these rules where it can (`help-text`).
+The screen check enforces the rules that a program can check (`help-text`).
 
 ## 8. How a screen is designed
 
@@ -360,10 +363,10 @@ The screen check holds every entry to these rules where it can (`help-text`).
   Realistic object is something a railroader would find in that place,
   beside the things around it: a corkboard holds pinned paper (forms,
   cards, tags, notes), never a metal plate.
-- **Act on the thing itself.** Where a screen draws something that can be
-  changed (a switch or signal on a track diagram, a route), tapping it
-  changes it. Separate controls may also exist, but are never the only way.
-  When an action takes more than one tap, each tap shows what can come next
+- **Act on the thing itself.** To change something shown on a screen, a person
+  taps its picture. On a track diagram, for example, a person taps a switch, a
+  signal, or a route. Separate controls may also exist, but are never the only
+  way. When an action takes more than one tap, each tap shows what can come next
   (a route's first tap lights every place the train can go).
 - **A value looks like what it is, everywhere.** A label code looks like the
   label on a box: a plain printed label that is the same for items and

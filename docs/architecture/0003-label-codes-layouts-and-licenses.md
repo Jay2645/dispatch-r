@@ -105,9 +105,10 @@ same boxes and shelves (INV-10).
   are unique in the world. An ID that arrives from another layout is always read
   together with the ID of the layout it came from.
 - **The layout has a scale, and an item may carry its own,** because many
-  people own equipment in more than one scale. An item's scale, or the
-  layout's where the item has none, turns scale feet into real inches or
-  centimeters and fills in usual lengths (INV-22). See INV-42 for gauges.
+  people own equipment in more than one scale. Dispatch-R uses the item's scale
+  to turn scale feet into real inches or centimeters, and to fill in usual
+  lengths (INV-22). An item with no scale of its own takes the layout's scale.
+  See INV-42 for gauges.
 
 ## 3. The LocoNet license question
 
