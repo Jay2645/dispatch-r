@@ -174,7 +174,9 @@ def check_page(run, pool, index, plan):
     path = contract_path(run.args, plan.files, target.name)
     contract = load_contract(path)
     found_looks = pool.map([("looks", index, None)])[0]
-    run.merge_state(found_looks["state"])  # a failed lookup is reported as a tool-error
+    if not found_looks["looks"]:  # the page did not open, so no other check can run
+        run.merge_state(found_looks["state"])
+        return None
     plan = plan._replace(looks=found_looks["looks"])
     views, data = sweep_page(run, pool, index, plan)
     if run.args.write_contract and path:

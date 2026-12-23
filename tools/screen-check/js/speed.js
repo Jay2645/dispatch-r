@@ -1,7 +1,8 @@
 // What the speed check measures in the page. This file is one JavaScript object literal.
 ({
-  // Resolves when nothing has changed in the page for 100ms (changes inside data-live, such as a clock, do not
-  // count) with the time (since navigation) of the last change. After `limit` ms it gives up and gives the limit.
+  // Waits until the page shows some text and then stays the same for 100ms. The result is the time of the last
+  // change, in milliseconds since navigation. Changes inside data-live are ignored, because a clock there never
+  // stops changing. If the wait takes longer than `limit` ms, the result is `limit`.
   settled(limit) {
     return new Promise((done) => {
       let last = performance.getEntriesByType('navigation')[0].loadEventEnd || performance.now();
@@ -12,7 +13,7 @@
         if (real) last = performance.now();
       }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
       const tick = () =>
-        performance.now() - last > 100
+        performance.now() - last > 100 && document.body.innerText.trim()
           ? done(last)
           : performance.now() > limit
             ? done(limit)

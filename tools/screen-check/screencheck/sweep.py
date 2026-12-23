@@ -10,7 +10,7 @@ from .equalaccess import check_equal_access
 from .explore import Explorer, wait_until_still
 from .help_text import help_problems
 from .pixel import check_field_edges, check_pixel_contrast
-from .session import bool_js, js
+from .session import BlankPage, bool_js, js
 from .sizes import is_phone
 from .swipe import check_swipe_scroll
 from .visual import baseline_or_compare, save_for_sheet
@@ -29,25 +29,34 @@ class Sweep:
         self.report = run.report
 
     def run_all(self, data):
-        """Checks every view; fills `data` with each view's control ids. Returns the views found."""
-        todo, done = [""], set()
+        """Checks every view; fills `data` with each view's control ids. Returns the views that were checked."""
+        todo, done, checked = [""], set(), set()
         with self.run.browsing(self.place.size, self.place.theme, self.place.look) as ctx:
             while todo and len(done) < MAX_VIEWS:
                 view = todo.pop(0)
-                if view not in done:
-                    done.add(view)
-                    todo += [v for v in self.check_view(ctx, view, data) if v not in done]
+                if view in done:
+                    continue
+                done.add(view)
+                links = self.check_view(ctx, view, data)
+                if links is None:
+                    continue
+                checked.add(view)
+                todo += [v for v in links if v not in done]
         left = sorted(set(todo) - done)
         if left:
             self.report.add(
                 self.place.on_view("#all"), "cut-short", f"stopped at {MAX_VIEWS} views; not checked: {', '.join(left)}"
             )
-        return done
+        return checked
 
     def check_view(self, ctx, view, data):
-        """Runs every check on one view; returns the links found on it."""
+        """Runs every check on one view. Returns the links found on it, or None if the view stayed blank."""
         place = self.place.on_view(view)
-        page = self.run.open(ctx, self.target, place, perf=True)
+        try:
+            page = self.run.open(ctx, self.target, place, perf=True)
+        except BlankPage:
+            self.report.add(place, "cut-short", "the view showed no text, so nothing on it was checked")
+            return None
         found = self.scan_page(page, place)
         self.report.add_all(place, js(page, f"wordProblems({json.dumps(self.run.word_rules)})"))
         if place.theme == "light":  # the same words in every theme; reported once per page

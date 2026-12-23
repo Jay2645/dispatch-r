@@ -69,6 +69,8 @@ async function auditView(context, url, rules, input) {
   const page = await context.newPage();
   try {
     await page.goto(url);
+    // Some pages stay blank until a script fills them in.
+    await page.waitForFunction(() => window.document.body.innerText.trim());
     await page.waitForTimeout(SETTLE_MS);
     const document = await page.evaluateHandle(() => window.document);
     // Alfa makes its element ids with crypto.randomUUID, which a browser offers only on a secure page (https or

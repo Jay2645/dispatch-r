@@ -2,7 +2,7 @@
 
 import json
 
-from .session import SETTLE_MS, each_view, js
+from .session import SETTLE_MS, each_view, go_to, js, wait_for_text
 
 ALL_SETTINGS = "[...document.querySelectorAll('[data-setting]')].map(e => e.getAttribute('data-setting'))"
 SETTINGS_MENUS = 6  # how many menus to open while looking for settings
@@ -12,12 +12,13 @@ def check_look_persists(run, target, views, place):
     """[look-persists]: set a look once, visit every view, reload: it must still be the same."""
     with run.browsing(place.size, place.theme, place.look, once=True) as ctx:
         page = ctx.new_page()
-        page.goto(target.url)
+        go_to(page, target.url)
         page.wait_for_timeout(SETTLE_MS)
         for view in sorted(v for v in views if v):
-            page.goto(target.url + view)
+            go_to(page, target.url + view)
             page.wait_for_timeout(80)
         page.reload()
+        wait_for_text(page)
         page.wait_for_timeout(SETTLE_MS)
         stored = page.evaluate("(ks) => ks.map(k => [k, localStorage.getItem(k)])", run.args.person_look_keys)
     for key, value in stored:
@@ -62,10 +63,11 @@ def check_setting(run, target, ctx, place, spec_and_other_view):
         return
     option.click()
     page.wait_for_timeout(200)
-    page.goto(target.url + other_view)
+    go_to(page, target.url + other_view)
     page.wait_for_timeout(100)
     after_view = page.evaluate("(k) => localStorage.getItem(k)", key)
     page.reload()
+    wait_for_text(page)
     page.wait_for_timeout(SETTLE_MS)
     after_reload = page.evaluate("(k) => localStorage.getItem(k)", key)
     if after_view != value or after_reload != value:
