@@ -1,7 +1,7 @@
-"""Builds a train on the made-up railroad.
+"""Builds a train on the made-up sample railroad in JMRI (https://www.jmri.org/).
 
-scripts/save-sample-railroad.sh runs this script in JMRI (https://www.jmri.org/).
-The steps to save the railroad again are in README.md.
+JMRI then saves the railroad with its new train. To save the railroad with
+another version of JMRI, follow sample.jmri/README.md.
 """
 
 import jmri

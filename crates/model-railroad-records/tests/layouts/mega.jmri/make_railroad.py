@@ -1,7 +1,6 @@
-"""Builds the made-up railroad saved in this folder.
+"""Builds the made-up mega railroad in JMRI (https://www.jmri.org/).
 
-scripts/save-sample-railroad.sh runs this script in JMRI (https://www.jmri.org/).
-The steps to save the railroad again are in README.md.
+To save the railroad with another version of JMRI, follow sample.jmri/README.md.
 """
 
 import jmri
