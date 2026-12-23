@@ -309,7 +309,7 @@ translation files.
 | **Pick list** | The items to grab for a purpose, grouped by where they are | |
 | **Manufacturer** | Who made the model | For a locomotive, the roster's manufacturer; otherwise however the folder records it |
 | **Still to find and label** | Things recorded in the layout that have no label code yet, in places that use label codes; elsewhere an item with no code is never shown as waiting for one (`INV-14`) | |
-| **Roster** | The locomotives that can be driven, with their decoder settings | The roster |
+| **Roster** | The locomotives that can be driven and the cars that have a decoder, with their decoder settings | The roster |
 | **Throttle** | The control that drives one or more locomotives or consists | The same |
 | **Emergency stop** | Sets the speed of every train to zero | |
 

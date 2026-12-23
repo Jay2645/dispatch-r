@@ -45,23 +45,26 @@ another program follows the files and behavior of that program instead.
 - **Places have any number of levels.** The record of a place names the place
   that contains it. A place at the top of the tree names none. If the program
   has types of track, such as a spur or a yard track, the record gives the type.
-- **A locomotive has an equipment side and a DCC side** (0001, section 5). The
-  storage module hands over whichever sides the program keeps. A program that
-  keeps the two in separate lists, as JMRI does, hands over separate records,
-  each with its own key. If the program itself ties the two sides together, the
-  equipment record also gives the key of the DCC side, and that key decides the
-  pair. Without that key, the rules in [0005](0005-inventory.md) pair them. The
-  roster module gives the equipment module what it needs from each DCC record.
-  If a program keeps a decoder address for a car, the address is part of that
-  car's record.
+- **A locomotive has an equipment side and a DCC side** (0001, section 5). A car
+  with a decoder has both sides too. The storage module hands over whichever
+  sides the program keeps. A program that keeps the two in separate lists, as
+  JMRI does, hands over separate records, each with its own key. If the program
+  itself ties the two sides together, the equipment record also gives the key of
+  the DCC side, and that key decides the pair. Without that key, the rules in
+  [0005](0005-inventory.md) pair them. The roster module gives the equipment
+  module what it needs from each DCC record. If a program keeps the decoder
+  address inside the record of the car or locomotive, the storage module makes a
+  DCC record from it, and the equipment record names that DCC record. The module
+  gives each of these DCC records a key that no other DCC record has, even if a
+  car and a locomotive share a key.
 - **Sometimes the key of the DCC side does not lead to one pair.** If the DCC
-  records were read and none has the key, the rules in 0005 pair the locomotive.
-  If the DCC records cannot be read now, Dispatch-R looks for the key in the
-  last good copy (section 2). If that copy has no such key, the screen shows
-  that the locomotive's DCC record cannot be read now. The person is not asked
-  to pair that locomotive. If several equipment records give the key of the same
-  DCC record, none of these records is paired with any other until the person
-  says which one is right.
+  records were read and none has the key, the rules in 0005 apply. If the DCC
+  records cannot be read now, Dispatch-R looks for the key in the last good copy
+  (section 2). If that copy has no such key, the screen shows that the DCC
+  record of that car or locomotive cannot be read now. The person is not asked
+  to pair it. If several equipment records give the key of the same DCC record,
+  none of these records is paired with any other until the person says which one
+  is right.
 - **Text is handed over as the person typed it.** Finding a label code in a road
   number or a comment is the equipment module's job, and works the same for
   every program.
