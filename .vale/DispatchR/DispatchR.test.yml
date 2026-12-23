@@ -870,6 +870,16 @@
   input: |
     echo "only repeats the name; write what the name does not"
   contains: DispatchR.CutShort
+- name: a clause after "what" that stops at "cannot"
+  format: sh
+  input: |
+    echo "only repeats the name; write what the name cannot"
+  contains: DispatchR.CutShort
+- name: a clause after "what" that stops at "can't"
+  format: sh
+  input: |
+    echo "only repeats the name; write what the name can't"
+  contains: DispatchR.CutShort
 - name: a complete clause after "what"
   format: sh
   input: |

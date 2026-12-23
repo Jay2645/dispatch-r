@@ -68,6 +68,17 @@ repos:
         entry: python3 scripts/tests/test-vale-in-tests.py
         pass_filenames: false
         files: ^(\.vale\.ini|\.vale/config/|scripts/tests/test-vale-in-tests\.py)
+      - id: vale
+        alias: commit-wording
+        name: the wording of the commit message
+        entry: sh scripts/check-commit-wording.sh
+        stages: [commit-msg]
+      - id: vale
+        alias: commit-wording-tests
+        name: the tests of the commit message's wording check
+        entry: python3 scripts/tests/test-check-commit-wording.py
+        pass_filenames: false
+        files: ^scripts/(check-commit-wording\.sh|tests/test-check-commit-wording\.py)$
       # A reviewer reads the comments and messages of the staged code without
       # seeing the code, as docs/process/review.md asks. This hook prints them. It
       # runs only when asked for by name.
