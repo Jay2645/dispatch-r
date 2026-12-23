@@ -1,12 +1,12 @@
-//! These tests check the roles suggested for one location and its tracks. The
-//! roles are in `docs/architecture/0005-inventory.md`, section 1.
+//! These tests check the roles suggested for places. The roles are in
+//! `docs/architecture/0005-inventory.md`, section 1.
 
 use std::collections::BTreeMap;
 use std::error::Error;
 
 use dispatchrr_core::{TextFile, TextLookup};
 use dispatchrr_equipment::{
-    LocationEntry, MatchingWords, Role, TEXT_FILES, TrackEntry, TrackType, suggest_roles,
+    MatchingWords, Place, PlaceLookup, Role, TEXT_FILES, TrackType, suggest_roles,
 };
 
 const LAYOUT: Option<Role> = Some(Role::Layout);
@@ -37,36 +37,41 @@ equipment-neutral-words = keller
 
 type TestResult<T = ()> = Result<T, Box<dyn Error>>;
 type Track<'a> = (&'a str, Option<TrackType>);
+type Roles = BTreeMap<String, Option<Role>>;
 
-// The location has the ID `location`. The ID of each track is its name.
-fn suggest_in(
-    language: &str,
-    name: &str,
-    tracks: &[Track<'_>],
-) -> TestResult<BTreeMap<String, Role>> {
+fn place(key: &str, name: &str, inside: Option<&str>, track_type: Option<TrackType>) -> Place {
+    Place {
+        key: key.to_owned(),
+        name: name.to_owned(),
+        inside: inside.map(str::to_owned),
+        track_type,
+    }
+}
+
+// The key of the location is `location`. The key of each track is its name.
+fn suggest_in(language: &str, name: &str, tracks: &[Track<'_>]) -> TestResult<Roles> {
+    let tracks = tracks.iter();
+    let mut places: Vec<_> = tracks
+        .map(|&(name, track_type)| place(name, name, Some("location"), track_type))
+        .collect();
+    places.push(place("location", name, None, None));
+    suggest_for(language, &places)
+}
+
+fn suggest_for(language: &str, places: &[Place]) -> TestResult<Roles> {
     let texts = TextLookup::new(&[TEXT_FILES, &[GERMAN]].concat())?;
     let words = MatchingWords::read(&texts, &language.parse()?)?;
-    let tracks = tracks.iter().map(|&(name, track_type)| TrackEntry {
-        id: name,
-        name,
-        track_type,
-    });
-    let location = LocationEntry {
-        id: "location",
-        name,
-        tracks: tracks.collect(),
-    };
-    Ok(suggest_roles(&[location], &words))
+    Ok(suggest_roles(&PlaceLookup::new(places), &words))
 }
 
 fn location_role(name: &str, tracks: &[Track<'_>]) -> TestResult<Option<Role>> {
-    Ok(suggest_in("en-US", name, tracks)?.get("location").copied())
+    let suggested = suggest_in("en-US", name, tracks)?;
+    Ok(suggested.get("location").copied().flatten())
 }
 
 fn track_role(location: &str, track: Track<'_>) -> TestResult<Option<Role>> {
-    Ok(suggest_in("en-US", location, &[track])?
-        .get(track.0)
-        .copied())
+    let suggested = suggest_in("en-US", location, &[track])?;
+    Ok(suggested.get(track.0).copied().flatten())
 }
 
 #[test]
@@ -234,14 +239,14 @@ fn an_industry_with_storage_or_shop_spurs_gets_no_suggestion() -> TestResult {
 fn the_words_are_in_the_layouts_language() -> TestResult {
     let role = |name| -> TestResult<Option<Role>> {
         let suggested = suggest_in("de", name, &[("Gleis 1", YARD)])?;
-        Ok(suggested.get("location").copied())
+        Ok(suggested.get("location").copied().flatten())
     };
 
     assert_eq!(role("Regal 2")?, STORAGE);
     assert_eq!(role("Shelf 2")?, LAYOUT);
 
     let suggested = suggest_in("de", "Bahnhof", &[("Kupplung defekt", YARD)])?;
-    assert_eq!(suggested.get("Kupplung defekt").copied(), FAULT);
+    assert_eq!(suggested.get("Kupplung defekt").copied().flatten(), FAULT);
     assert!(suggest_in("pl", "Regal 2", &[]).is_err());
     Ok(())
 }
@@ -279,7 +284,7 @@ fn a_shelf_in_a_shop_is_storage() -> TestResult {
         ("Paint broken shelf", YARD),
     ];
     let suggested = suggest_in("en-US", "Workshop", &tracks)?;
-    let role = |track| suggested.get(track).copied();
+    let role = |track| suggested.get(track).copied().flatten();
 
     assert_eq!(role("location"), SHOP);
     assert_eq!(role("Shelf 1"), STORAGE);
@@ -319,5 +324,144 @@ fn a_track_named_for_a_town_or_an_industry_gets_no_suggestion() -> TestResult {
         }
     }
 
+    Ok(())
+}
+
+// Each entry has the name of a place, the name of the place around it, and the
+// track type. The key of a place is its name.
+fn suggest_map(tree: &[(&str, &str, Option<TrackType>)]) -> TestResult<Roles> {
+    let places = tree
+        .iter()
+        .map(|&(name, inside, track_type)| place(name, name, Some(inside), track_type));
+    suggest_for("en-US", &places.collect::<Vec<_>>())
+}
+
+fn suggest_tree(tree: &[(&str, &str, Option<TrackType>)]) -> TestResult<Vec<Option<Role>>> {
+    let suggested = suggest_map(tree)?;
+    let role = |name| suggested.get(name).copied().flatten();
+    Ok(tree.iter().map(|&(name, ..)| role(name)).collect())
+}
+
+#[test]
+fn a_person_is_asked_about_a_track_with_no_location_around_it() -> TestResult {
+    let names = [
+        "Storage A",
+        "Shop",
+        "Main yard",
+        "Broken coupler",
+        "Broken shelf",
+    ];
+
+    for name in names {
+        for track_type in [SPUR, YARD, INTERCHANGE, STAGING] {
+            let suggested = suggest_map(&[(name, "", track_type)])?;
+            assert_eq!(suggested, [(name.to_owned(), None)].into(), "{name}");
+        }
+    }
+
+    assert_eq!(suggest_tree(&[("Shelf 1", "", UNKNOWN)])?, [STORAGE]);
+    Ok(())
+}
+
+#[test]
+fn a_location_is_judged_by_the_tracks_directly_inside_it() -> TestResult {
+    let tree = [
+        ("House", "", UNKNOWN),
+        ("Closet", "House", UNKNOWN),
+        ("Red tote", "Closet", UNKNOWN),
+        ("Pine Hollow", "House", UNKNOWN),
+        ("Main yard", "Pine Hollow", YARD),
+        ("Hallway", "House", UNKNOWN),
+        ("Athearn", "Hallway", UNKNOWN),
+    ];
+    let expected = [None, STORAGE, None, LAYOUT, None, None, None];
+    assert_eq!(suggest_tree(&tree)?, expected);
+    Ok(())
+}
+
+#[test]
+fn a_track_can_be_several_levels_inside_a_shop() -> TestResult {
+    let tree = [
+        ("Workshop", "", UNKNOWN),
+        ("Bench", "Workshop", UNKNOWN),
+        ("Needs paint", "Bench", UNKNOWN),
+        ("Cabinet", "Workshop", UNKNOWN),
+        ("Intake", "Cabinet", UNKNOWN),
+    ];
+    assert_eq!(suggest_tree(&tree)?, [SHOP, None, STAGE, STORAGE, None]);
+    Ok(())
+}
+
+#[test]
+fn a_track_that_contains_places_is_not_a_fault() -> TestResult {
+    let tree = [
+        ("Hallway", "", UNKNOWN),
+        ("Broken coupler", "Hallway", YARD),
+        ("RIP track", "Hallway", YARD),
+        ("Red tote", "Broken coupler", UNKNOWN),
+        ("Blue tote", "RIP track", UNKNOWN),
+        ("Bad wheel", "", YARD),
+        ("Tray", "Bad wheel", UNKNOWN),
+    ];
+    let expected = [None, None, SHOP, None, None, None, None];
+    assert_eq!(suggest_tree(&tree)?, expected);
+    Ok(())
+}
+
+#[test]
+fn places_inside_each_other_still_get_suggestions() -> TestResult {
+    let tree = [("Shelf 1", "Box 1", UNKNOWN), ("Box 1", "Shelf 1", UNKNOWN)];
+    assert_eq!(suggest_tree(&tree)?, [STORAGE, STORAGE]);
+    Ok(())
+}
+
+#[test]
+fn a_person_is_asked_about_a_town_in_a_storage_room() -> TestResult {
+    let suggested = suggest_map(&[
+        ("Basement", "", UNKNOWN),
+        ("Shelf 1", "Basement", UNKNOWN),
+        ("Pine Hollow", "Basement", UNKNOWN),
+        ("Mill", "Pine Hollow", SPUR),
+    ])?;
+    let expected = [("Basement", STORAGE), ("Pine Hollow", None)];
+    assert_eq!(
+        suggested,
+        expected.map(|(key, role)| (key.to_owned(), role)).into()
+    );
+    Ok(())
+}
+
+#[test]
+fn the_tracks_of_a_town_in_a_shop_are_not_shop_tracks() -> TestResult {
+    for track_type in [SPUR, YARD, INTERCHANGE, STAGING] {
+        let tree = [
+            ("Workshop", "", UNKNOWN),
+            ("Pine Hollow", "Workshop", UNKNOWN),
+            ("Mill", "Pine Hollow", SPUR),
+            ("Needs paint", "Pine Hollow", track_type),
+            ("Side room", "Pine Hollow", UNKNOWN),
+            ("Intake", "Side room", UNKNOWN),
+        ];
+        assert_eq!(suggest_tree(&tree)?[3], None);
+        assert_eq!(suggest_tree(&tree)?[5], None);
+    }
+
+    let tree = [
+        ("Workshop", "", UNKNOWN),
+        ("Pine Hollow", "Workshop", UNKNOWN),
+        ("Broken Bow", "Pine Hollow", SPUR),
+    ];
+    assert_eq!(suggest_tree(&tree)?, [SHOP, None, None]);
+    Ok(())
+}
+
+#[test]
+fn a_shop_track_that_contains_places_is_not_a_stage() -> TestResult {
+    let tree = [
+        ("Workshop", "", UNKNOWN),
+        ("Intake", "Workshop", YARD),
+        ("Tray", "Intake", UNKNOWN),
+    ];
+    assert_eq!(suggest_tree(&tree)?, [SHOP, None, None]);
     Ok(())
 }
