@@ -78,8 +78,9 @@ Words used here:
    Section 1 covers scripts and the paths that lie outside Dispatch-R.
 3. **Different types of state are kept apart:** the layout (the folder), the
    install (secrets and this computer's settings), and the live state of the
-   layout (in memory only, apart from the list of trains being driven and the
-   route locks in force, which section 4 describes).
+   layout (in memory only, apart from the list of trains being driven, the
+   route locks in force, and the last known place of each train, which section 4
+   describes).
 4. **Every thing has one permanent ID, in one format, used everywhere.** A thing
    never has a second key. The format is chosen for the strictest place an ID
    will ever be used.
@@ -425,7 +426,7 @@ other way it is the opposite.
 |---|---|---|---|
 | **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
 | **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer or container. The data folder is never inside the layout's folder or on a network share that other computers can read | Yes |
-| **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory only, apart from the two pieces written down below | No, apart from those two |
+| **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory only, apart from the three pieces written down below | No, apart from those three |
 
 - The layout's folder can be copied, checked out to a show laptop, or handed
   to JMRI, and none of Dispatch-R's secrets travel with it. The connection
@@ -483,6 +484,13 @@ other way it is the opposite.
   data folder, so that a restart never releases a route a train has been given.
   A lock is on disk before its route is given. See [0010](0010-train-safety.md),
   section 6, for what a lock holds.
+- **A third scrap is written down: which train was last on which track,** in the
+  install's data folder. Detectors show that a block is occupied, but most
+  cannot tell which train is there. After a restart the trains come back marked
+  "last known", and the list never decides that track is clear
+  ([0009](0009-track-model.md), section 5). If the home program keeps the names
+  of trains in the layout's folder, as JMRI does, Dispatch-R also saves them
+  there when it closes or hands the layout over.
 - A history entry is saved as part of the change it records, whether that change
   was requested or observed. Nothing that listens to events writes an entry
   afterwards. Live control is not history. A train's run may be summed up in one
@@ -676,8 +684,8 @@ by ID.
 Operations sits on layer 1 and may point into layer 3. **A spot where cars are
 set out and a length of physical track are different things, linked by
 reference.** JMRI does not tie an Operations track to a block, so Dispatch-R
-must load a folder where no link exists and must never require one. The
-record that designs the track model works inside this constraint.
+must load a folder where no link exists and must never require one.
+[0009](0009-track-model.md) designs the track.
 
 ### Working with JMRI
 
@@ -1066,9 +1074,8 @@ depends on it.
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The interface record.** The public interface offered to other programs: how requests, answers, and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream (including catching up after a gap), and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
-| **The track record.** The track model (layer 3). Signals, dispatching, and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the storage module for JMRI, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
-| **The dispatching record.** Route reservation (within the interlocking rules in [0010](0010-train-safety.md), which govern route locks), signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
+| **The dispatching record.** Route reservation (within the interlocking rules in [0010](0010-train-safety.md), which govern route locks), signal logic, dispatching, the automation model, the format of a track diagram's drawing, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
 | **The operations record.** Routes, trains, and building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
 | **The decoder record.** Reading and writing decoders, and the format of decoder definitions and their conversion from JMRI's | Any work on decoder programming |
 | **The plugin record.** Loading plugins, and the limits on a sandboxed plugin's use of the module contract | Any work on plugins |

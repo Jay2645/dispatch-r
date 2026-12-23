@@ -151,8 +151,8 @@ task or for a disk.
 
 These rules hold for every switch and signal that Dispatch-R controls. A block
 is free, or not free with a reason. A block that has lost its reading is not
-free. A block with no detection is a case of its own. The track record defines
-blocks and routes.
+free. A block with no detection is a case of its own. See
+[0009](0009-track-model.md) for what a block and a route are.
 
 ### When a switch may move
 
