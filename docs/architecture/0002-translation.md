@@ -12,6 +12,7 @@ knowing [Rust](https://www.rust-lang.org/). In the Realistic look, the
 railroad's region swaps in its own
 words for railroad terms on top of the person's language. A make-believe language, produced from the
 English text, shows up any words that were written into the code by mistake.
+It also stands in for a missing translation.
 
 This record settles the tool and the layout of the text files, which the
 architecture outline ([0001](0001-architecture-outline.md), "Translation, from
@@ -101,7 +102,7 @@ crates/dispatchrr-web-shell/
 ```
 
 - One folder per language, named by its language tag (`en-US`, `de`,
-  `en-GB`). American English is the source language and is always complete.
+  `en-GB`). American English is the source language.
 - A crate's messages file is named after the crate and holds messages only.
   Every key starts with its area, so two crates' keys never collide.
 - **`dispatchrr-railroad-terms` defines the terms many modules share** (box, bad
@@ -137,11 +138,28 @@ crates/dispatchrr-web-shell/
 
 ### Language and region
 
-- **Language belongs to the person or the device** (0001). The
-  lookup tries the person's language first and falls back to American English
-  for any message not yet translated, so a half-finished translation still
-  shows a complete screen. A message that refers to a term its language does
-  not define yet counts as not translated, and is shown in English too.
+- **Language belongs to the person or the device** (0001). People choose a
+  language in their personal menu. Until they choose, they see the first language
+  on their phone's list that Dispatch-R has. A close match counts, such as `de`
+  for a phone set to `de-AT`. If Dispatch-R has none of the languages, they see
+  the layout's default language (UI-37).
+- **A language ships only when it is complete.** An automatic check fails if a
+  language is missing a message, so a new English message needs a translation
+  in every shipped language before it is merged. The check uses the count of
+  missing messages from
+  [compare-locales](https://github.com/mozilla/compare-locales), which Mozilla
+  made for Firefox. It skips the region and scale files, because they hold only
+  the words that differ. TODO: Turn the check on with the second language.
+  American English is the only language so far.
+- **A missing message is never shown in English.** A gap can still turn up while
+  the program runs, such as in a plugin. Every build then shows the message in
+  the make-believe language (below), so that people notice the gap. A message
+  counts as missing if it uses a term that its language does not define.
+- **Safety labels stay readable.** Each control that stops trains or cuts track
+  power shows a symbol beside its word. The words for stopping, cutting power,
+  and clearing a stop come from Dispatch-R, even in a plugin, so every shipped
+  language has them. If someone adds another language, Dispatch-R offers that
+  language only if it has these words.
 - **Region belongs to the railroad,** as era does (UI-21), and a shared
   place or screen follows the region chosen for it (UI-15). Region shapes
   the Realistic look only (UI-7). In that look, the region file for the language replaces
@@ -177,12 +195,13 @@ crates/dispatchrr-web-shell/
   borrowed from English. The list can be longer or shorter than the English one.
 - The lists come from the layout's default language (UI-37). People with
   different languages on their screens then get the same suggestions.
-- A language with no list does not use the American English list. The rules that
-  need the list suggest nothing in that language, because English words would
-  miss a German shelf called "Regal" and suggest the wrong role for it.
+- Every shipped language has every list. If a plugin has no list in the layout's
+  language, the rules that need the list suggest nothing. The American English
+  list would miss a German shelf called "Regal" and suggest the wrong role for
+  it.
 - TODO: Decide how to find words in a language that writes them without spaces,
-  such as Japanese. The rules compare whole words, so they cannot use a list in
-  such a language yet.
+  such as Japanese, before one ships. The rules compare whole words, so they
+  cannot use a list in such a language yet.
 
 ### Built in
 
