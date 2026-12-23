@@ -22,7 +22,11 @@
 
   // [motion]: animations that never stop.
   motion() {
-    return document
+    // When a progress bar has no value, the browser animates it. `getAnimations` does not list that animation.
+    const bars = [...document.querySelectorAll('progress:not([value])')]
+      .filter((e) => this.visible(e) && getComputedStyle(e).appearance !== 'none')
+      .map((e) => ['motion', 'progress bar moves with reduced motion requested: ' + this.name(e)]);
+    const endless = document
       .getAnimations()
       .filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity)
       .map((a) => [
@@ -32,6 +36,7 @@
           ' ' +
           (a.animationName || a.id || ''),
       ]);
+    return bars.concat(endless);
   },
 
   // [forced-colors]: controls with no border or outline of their own.

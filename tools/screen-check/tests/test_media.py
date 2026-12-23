@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from screencheck.colors import forced_page
 from screencheck.report import Place, Report
-from screencheck.session import Run, Target
+from screencheck.session import Run, Target, js
 
 TARGET = Target("page.html", "data:text/html,<p>Text</p>")
 
@@ -37,6 +37,14 @@ class MediaFeaturesHold(unittest.TestCase):
         ctx = self.run_.context("412", theme, "real")
         self.addCleanup(ctx.close)
         return ctx, self.run_.open(ctx, TARGET, Place("page.html", "412", theme, "real"))
+
+    def test_a_progress_bar_that_keeps_moving_is_reported(self):
+        _, page = self.opened("light")
+        still = ('<progress value="0.5">', "<progress style='appearance: none'>", "<progress hidden>")
+        page.set_content("".join(still))
+        self.assertEqual(js(page, "motion()"), [])
+        page.set_content("<progress>")
+        self.assertEqual([check for check, _ in js(page, "motion()")], ["motion"])
 
     def test_more_contrast_holds_while_motion_is_allowed_and_after(self):
         _, page = self.opened("contrast")

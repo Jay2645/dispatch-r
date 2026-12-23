@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{app_title}</title>
+    <style>
+      :root {
+        --font: system-ui, sans-serif;
+
+        color-scheme: light dark;
+        font-family: var(--font);
+      }
+
+      /* People see the loading screen until Dispatch-R draws the page inside
+         `#main`. */
+      #main:not(:empty) + .loading-screen {
+        display: none;
+      }
+
+      /* The progress bar appears only if the page takes longer than a second to
+         load. */
+      .loading-screen progress {
+        animation: appear 0.01s 1s both;
+      }
+
+      @keyframes appear {
+        from {
+          opacity: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .loading-screen progress {
+          animation: none;
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="main"></div>
+    <main class="loading-screen" aria-busy="true">
+      <h1 id="loading-name">{app_title}</h1>
+      <progress aria-labelledby="loading-name"></progress>
+    </main>
+  </body>
+</html>

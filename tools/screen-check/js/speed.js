@@ -1,8 +1,9 @@
 // What the speed check measures in the page. This file is one JavaScript object literal.
 ({
-  // Waits until the page shows some text and then stays the same for 100ms. The result is the time of the last
-  // change, in milliseconds since navigation. Changes inside data-live are ignored, because a clock there never
-  // stops changing. If the wait takes longer than `limit` ms, the result is `limit`.
+  // Waits until the loading screen is gone and the page shows some text. The page must also stay the same for 100ms.
+  // The result is the time of the last change, in milliseconds since navigation. Changes inside data-live are
+  // ignored, because a clock there never stops changing. If the wait takes longer than `limit` ms, the result is
+  // `limit`.
   settled(limit) {
     return new Promise((done) => {
       let last = performance.getEntriesByType('navigation')[0].loadEventEnd || performance.now();
@@ -12,8 +13,9 @@
         );
         if (real) last = performance.now();
       }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+      const busy = () => [...document.querySelectorAll('[aria-busy="true"]')].some((e) => e.checkVisibility());
       const tick = () =>
-        performance.now() - last > 100 && document.body.innerText.trim()
+        performance.now() - last > 100 && document.body.innerText.trim() && !busy()
           ? done(last)
           : performance.now() > limit
             ? done(limit)

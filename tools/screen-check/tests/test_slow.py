@@ -82,6 +82,13 @@ class SlowPhone(unittest.TestCase):
         </script></body></html>"""
         self.assertIn("to settle", "\n".join(slow_lines(page)))
 
+    def test_a_loading_screen_shown_for_a_second_is_flagged(self):
+        page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title></head><body>
+        <main aria-busy="true"><h1>S</h1></main><script>
+        setTimeout(() => { document.body.innerHTML = '<main><h1>S</h1></main>'; }, 1000);
+        </script></body></html>"""
+        self.assertIn("to settle", "\n".join(slow_lines(page)))
+
     def test_a_slow_emergency_stop_drawn_a_second_late_is_flagged(self):
         page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title></head><body><script>
         const busy = () => { const end = performance.now() + 400; while (performance.now() < end); };
