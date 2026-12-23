@@ -6,11 +6,18 @@ use dispatchrr_core::{LanguageIdentifier, MessageError, TextFile, TextLookup};
 
 /// This crate's text files. Give them to `TextLookup::new` together with the
 /// files of the other crates.
-pub const TEXT_FILES: &[TextFile] = &[TextFile {
-    language: "en-US",
-    path: "crates/dispatchrr-equipment/i18n/en-US/matching-words.ftl",
-    text: include_str!("../i18n/en-US/matching-words.ftl"),
-}];
+pub const TEXT_FILES: &[TextFile] = &[
+    TextFile {
+        language: "en-GB",
+        path: "crates/dispatchrr-equipment/i18n/en-GB/matching-words.ftl",
+        text: include_str!("../i18n/en-GB/matching-words.ftl"),
+    },
+    TextFile {
+        language: "en-US",
+        path: "crates/dispatchrr-equipment/i18n/en-US/matching-words.ftl",
+        text: include_str!("../i18n/en-US/matching-words.ftl"),
+    },
+];
 
 /// The words that this crate looks for, in the layout's language.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -98,6 +105,19 @@ equipment-neutral-words = keller
             MatchingWords::read(&texts, &file.language.parse()?)?;
         }
 
+        Ok(())
+    }
+
+    #[test]
+    fn a_british_layout_uses_british_words() -> Result<(), Box<dyn Error>> {
+        let texts = TextLookup::new(TEXT_FILES)?;
+        let british = MatchingWords::read(&texts, &"en-GB".parse()?)?;
+        let american = MatchingWords::read(&texts, &"en-US".parse()?)?;
+
+        assert!(british.storage.contains(&"cupboard".to_owned()));
+        assert!(!american.storage.contains(&"cupboard".to_owned()));
+        assert!(!british.shop.contains(&"shop".to_owned()));
+        assert!(american.shop.contains(&"shop".to_owned()));
         Ok(())
     }
 

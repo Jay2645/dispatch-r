@@ -7,8 +7,8 @@
 //! [i18n-embed](https://github.com/kellpossible/cargo-i18n) only logs it.
 //! Dispatch-R has its own loader so that every mistake comes back as an error.
 //!
-//! TODO: Load the files that change railroad terms to suit a region or a scale.
-//! The Realistic look needs them.
+//! TODO: Load the files that change railroad terms to suit a region, an era, or
+//! a scale. The Realistic look needs them.
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
