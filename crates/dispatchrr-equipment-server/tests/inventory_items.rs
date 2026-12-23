@@ -8,8 +8,8 @@ use std::{fs, io};
 
 use common::{LAYOUTS, sample_file};
 use dispatchrr_equipment::{
-    CopyForm, EquipmentType, InventoryItem, ItemPlace, LabelCodes, LayoutSettings, ListedIn,
-    NamedPlace, PlaceSettings, RoadNumber, Role, ShopState,
+    CopyForm, InventoryItem, ItemKeys, ItemPlace, LabelCodes, LayoutSettings, NamedPlace,
+    PlaceSettings, RoadNumber, Role, ShopState, Sides,
 };
 use dispatchrr_equipment_server::LayoutRecords;
 use jmri_records::{RecordFileError, read_cars, read_locations, read_locomotives, read_roster};
@@ -135,8 +135,7 @@ fn place(location: (&str, &str), track: Option<(&str, &str)>) -> ItemPlace {
 
 fn boxcar() -> InventoryItem {
     InventoryItem {
-        equipment: EquipmentType::Car,
-        listed_in: ListedIn::Operations,
+        keys: ItemKeys::Car("PHW100-0042-1".to_owned()),
         road_name: "PHW".to_owned(),
         full_road_number: "100-0042-1".to_owned(),
         type_name: "Boxcar".to_owned(),
@@ -165,7 +164,8 @@ fn an_item_has_the_values_from_jmri_and_the_parts_of_its_road_number() {
     assert_eq!(items[0], boxcar());
 
     let locomotive = items.last().unwrap();
-    assert_eq!(locomotive.equipment, EquipmentType::Locomotive);
+    let sides = Sides::Equipment("C&E10-1".to_owned());
+    assert_eq!(locomotive.keys, ItemKeys::Locomotive(sides));
     assert_eq!(locomotive.type_name, "Diesel");
     assert!(locomotive.needs_label_code);
     assert_eq!(locomotive.road_number.copy_number.as_deref(), Some("1"));
@@ -273,15 +273,15 @@ fn the_sample_layout_has_six_unpaired_locomotives() {
 }
 
 // Returns three values for each item. The first two are the road number and the
-// roster ID. The third is true if a locomotive is missing from Operations or
-// from the roster.
+// DCC key. The third is true for a locomotive with only an equipment record or
+// only a DCC record.
 fn pairs(items: &[InventoryItem]) -> Vec<(&str, Option<&str>, bool)> {
     let items = items.iter();
     items
         .map(|item| {
             (
                 item.full_road_number.as_str(),
-                item.roster_id(),
+                item.dcc_key(),
                 item.is_unpaired(),
             )
         })
@@ -303,6 +303,11 @@ fn locomotives_are_linked_and_the_rest_of_the_roster_comes_last() {
     assert_eq!(pairs(&items), expected);
 
     let linked = &items[1];
+    let sides = Sides::Both {
+        equipment: "PHW10".to_owned(),
+        dcc: "Old 10".to_owned(),
+    };
+    assert_eq!(linked.keys, ItemKeys::Locomotive(sides));
     assert_eq!(linked.type_name, "Diesel");
     assert_eq!(linked.owner, "Sam");
     assert_eq!(linked.place, Some(place(("1", "Pine Hollow"), None)));
@@ -312,8 +317,7 @@ fn locomotives_are_linked_and_the_rest_of_the_roster_comes_last() {
 fn a_locomotive_only_in_the_roster_has_the_values_from_the_roster() {
     let items = read(PAIRS, Some(&confirmed())).unwrap();
     let expected = InventoryItem {
-        equipment: EquipmentType::Locomotive,
-        listed_in: ListedIn::Roster("Old 13".to_owned()),
+        keys: ItemKeys::Locomotive(Sides::Dcc("Old 13".to_owned())),
         full_road_number: "13-0043".to_owned(),
         type_name: String::new(),
         road_number: RoadNumber {
@@ -362,7 +366,7 @@ fn a_linked_locomotive_gets_the_code_from_the_roster_if_it_has_none() {
 fn a_display_model_only_in_the_roster_needs_a_label_code() {
     let items = read(PAIRS, Some(&confirmed())).unwrap();
     let display_model = items.last().unwrap();
-    assert_eq!(display_model.roster_id(), Some("Display model"));
+    assert_eq!(display_model.dcc_key(), Some("Display model"));
     assert!(display_model.needs_label_code);
 }
 
@@ -389,7 +393,7 @@ fn every_item_of_the_large_railroad_is_listed() {
     let items = read(files.each_ref().map(Vec::as_slice), Some(&confirmed())).unwrap();
     let (cars, locomotives): (Vec<_>, Vec<_>) = items
         .iter()
-        .partition(|item| item.equipment == EquipmentType::Car);
+        .partition(|item| matches!(item.keys, ItemKeys::Car(_)));
     assert_eq!(cars.len(), 13_000);
     assert_eq!(locomotives.len(), 5_000);
     assert!(items.iter().all(|item| !item.is_unpaired()));

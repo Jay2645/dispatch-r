@@ -29,9 +29,7 @@ mod still_to_label;
 mod suggested_codes;
 mod suggested_roles;
 
-pub use inventory_item::{
-    EquipmentType, InventoryItem, ItemPlace, ListedIn, NamedPlace, ShopState,
-};
+pub use inventory_item::{InventoryItem, ItemKeys, ItemPlace, NamedPlace, ShopState, Sides};
 pub use locomotive_count::count_locomotives;
 pub use matching_words::{MatchingWords, TEXT_FILES};
 pub use place_settings::{

@@ -1,12 +1,11 @@
-//! These tests check that we can tell which locomotives are missing from
-//! Operations or the roster in [JMRI](https://www.jmri.org/).
+//! These tests check that we can tell which locomotives have only an equipment
+//! record or only a DCC record.
 
-use dispatchrr_equipment::{EquipmentType, InventoryItem, ListedIn, RoadNumber};
+use dispatchrr_equipment::{InventoryItem, ItemKeys, RoadNumber, Sides};
 
-fn item(equipment: EquipmentType, listed_in: ListedIn) -> InventoryItem {
+fn item(keys: ItemKeys) -> InventoryItem {
     InventoryItem {
-        equipment,
-        listed_in,
+        keys,
         road_name: String::new(),
         full_road_number: String::new(),
         type_name: String::new(),
@@ -25,28 +24,30 @@ fn item(equipment: EquipmentType, listed_in: ListedIn) -> InventoryItem {
 }
 
 #[test]
-fn a_locomotive_in_only_one_list_is_unpaired() {
-    let id = "PHW 10";
+fn a_locomotive_with_only_one_side_is_unpaired() {
+    let key = |text: &str| text.to_owned();
+    let both = Sides::Both {
+        equipment: key("PHW10"),
+        dcc: key("Old 10"),
+    };
     let cases = [
-        (EquipmentType::Car, ListedIn::Operations, None, false),
-        (EquipmentType::Locomotive, ListedIn::Operations, None, true),
+        (ItemKeys::Car(key("PHW300")), None, false),
         (
-            EquipmentType::Locomotive,
-            ListedIn::Roster(id.to_owned()),
-            Some(id),
+            ItemKeys::Locomotive(Sides::Equipment(key("PHW10"))),
+            None,
             true,
         ),
         (
-            EquipmentType::Locomotive,
-            ListedIn::Both(id.to_owned()),
-            Some(id),
-            false,
+            ItemKeys::Locomotive(Sides::Dcc(key("Old 10"))),
+            Some("Old 10"),
+            true,
         ),
+        (ItemKeys::Locomotive(both), Some("Old 10"), false),
     ];
 
-    for (equipment, listed_in, roster_id, unpaired) in cases {
-        let item = item(equipment, listed_in);
-        assert_eq!(item.roster_id(), roster_id);
+    for (keys, dcc_key, unpaired) in cases {
+        let item = item(keys);
+        assert_eq!(item.dcc_key(), dcc_key);
         assert_eq!(item.is_unpaired(), unpaired);
     }
 }

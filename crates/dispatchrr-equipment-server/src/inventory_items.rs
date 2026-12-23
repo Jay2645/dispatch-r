@@ -4,8 +4,8 @@
 use std::collections::HashSet;
 
 use dispatchrr_equipment::{
-    DccRecord, EquipmentRecord, EquipmentType, InventoryItem, ItemEntry, ItemPlace, ItemReading,
-    LabelCodes, LayoutSettings, ListedIn, LocomotiveEntry, PlaceLookup, RoadNumber,
+    DccRecord, EquipmentRecord, InventoryItem, ItemEntry, ItemKeys, ItemPlace, ItemReading,
+    LabelCodes, LayoutSettings, LocomotiveEntry, PlaceLookup, RoadNumber, Sides,
     link_engines_to_roster,
 };
 
@@ -18,9 +18,9 @@ impl LayoutRecords<'_> {
     pub fn inventory_items(&self, settings: Option<&LayoutSettings>) -> Vec<InventoryItem> {
         let places = self.places();
         let places = PlaceLookup::new(&places);
-        let items = |records, equipment| equipment_items(records, equipment, &places, settings);
-        let cars = items(self.car_records(), EquipmentType::Car);
-        let mut engines = items(self.locomotive_records(), EquipmentType::Locomotive);
+        let cars = equipment_items(self.car_records(), ItemKeys::Car, &places, settings);
+        let locomotives = self.locomotive_records();
+        let mut engines = equipment_items(locomotives, engine_keys, &places, settings);
         let roster = dcc_items(self.dcc_records(), &places, settings);
         let only_in_roster = link_to_roster(&mut engines, roster);
         cars.into_iter()
@@ -30,16 +30,20 @@ impl LayoutRecords<'_> {
     }
 }
 
+fn engine_keys(equipment: String) -> ItemKeys {
+    ItemKeys::Locomotive(Sides::Equipment(equipment))
+}
+
 fn equipment_items(
     records: Vec<EquipmentRecord>,
-    equipment: EquipmentType,
+    keys: fn(String) -> ItemKeys,
     places: &PlaceLookup<'_>,
     settings: Option<&LayoutSettings>,
 ) -> Vec<InventoryItem> {
     let readings = read_all(records.iter(), places, settings);
     let items = records.into_iter().zip(readings);
     items
-        .map(|(record, reading)| equipment_item(record, equipment, reading, places, settings))
+        .map(|(record, reading)| equipment_item(record, keys, reading, places, settings))
         .collect()
 }
 
@@ -65,9 +69,8 @@ fn read_all<'a>(
     }
 }
 
-// Finds the locomotives that are in both Operations and the roster, and fills
-// in their roster ID and label code. Returns the roster entries that are left
-// over.
+// Finds the DCC record of each locomotive, and fills in the DCC key and label
+// code. Returns the locomotives that have only a DCC record.
 fn link_to_roster(engines: &mut [InventoryItem], roster: Vec<InventoryItem>) -> Vec<InventoryItem> {
     let links = link_engines_to_roster(&locomotive_entries(engines), &locomotive_entries(&roster));
 
@@ -91,8 +94,13 @@ fn link_to_roster(engines: &mut [InventoryItem], roster: Vec<InventoryItem>) -> 
 // Some locomotives have a label code only in the roster. If Operations has no
 // code, we use the one from the roster.
 fn add_roster_details(engine: &mut InventoryItem, entry: &InventoryItem) {
-    if let Some(id) = entry.roster_id() {
-        engine.listed_in = ListedIn::Both(id.to_owned());
+    if let (ItemKeys::Locomotive(Sides::Equipment(equipment)), Some(dcc)) =
+        (&engine.keys, entry.dcc_key())
+    {
+        engine.keys = ItemKeys::Locomotive(Sides::Both {
+            equipment: equipment.clone(),
+            dcc: dcc.to_owned(),
+        });
     }
 
     if engine.label_code.is_none() {
@@ -122,7 +130,7 @@ fn read_without_settings(item: &ItemEntry<'_>) -> ItemReading {
 
 fn equipment_item(
     record: EquipmentRecord,
-    equipment: EquipmentType,
+    keys: fn(String) -> ItemKeys,
     reading: ItemReading,
     places: &PlaceLookup<'_>,
     settings: Option<&LayoutSettings>,
@@ -132,8 +140,7 @@ fn equipment_item(
     let shop = key.and_then(|key| settings?.shop_state(key, places));
 
     InventoryItem {
-        equipment,
-        listed_in: ListedIn::Operations,
+        keys: keys(record.key),
         road_name: record.road_name,
         full_road_number: record.road_number,
         type_name: record.type_name,
@@ -153,8 +160,7 @@ fn equipment_item(
 
 fn dcc_item((record, reading): (DccRecord, ItemReading)) -> InventoryItem {
     InventoryItem {
-        equipment: EquipmentType::Locomotive,
-        listed_in: ListedIn::Roster(record.key),
+        keys: ItemKeys::Locomotive(Sides::Dcc(record.key)),
         road_name: record.road_name,
         full_road_number: record.road_number,
         type_name: String::new(),

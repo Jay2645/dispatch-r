@@ -8,10 +8,8 @@ use crate::{RoadNumber, Role};
 /// A car or locomotive on the Find screen.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InventoryItem {
-    /// A car or a locomotive.
-    pub equipment: EquipmentType,
-    /// JMRI has the item in Operations, in the roster, or in both.
-    pub listed_in: ListedIn,
+    /// The type of the item and the keys of its records.
+    pub keys: ItemKeys,
     /// The road name, such as `ATSF`.
     pub road_name: String,
     /// The road number as written in JMRI, such as `12345-0042`.
@@ -47,44 +45,52 @@ pub struct InventoryItem {
 }
 
 impl InventoryItem {
-    /// JMRI's ID for the item's roster entry. The value is `None` if the item
-    /// is not in the roster.
-    pub fn roster_id(&self) -> Option<&str> {
-        match &self.listed_in {
-            ListedIn::Operations => None,
-            ListedIn::Roster(id) | ListedIn::Both(id) => Some(id),
+    /// The key of the locomotive's DCC record. The value is `None` for a car. A
+    /// locomotive without a DCC record also has `None`.
+    pub fn dcc_key(&self) -> Option<&str> {
+        match &self.keys {
+            ItemKeys::Locomotive(Sides::Dcc(dcc) | Sides::Both { dcc, .. }) => Some(dcc),
+            ItemKeys::Locomotive(Sides::Equipment(_)) | ItemKeys::Car(_) => None,
         }
     }
 
-    /// Returns true for a locomotive that is only in Operations or only in the
-    /// roster. The answer for a car is always false because the roster has only
-    /// locomotives.
+    /// Returns true for a locomotive with only an equipment record or only a
+    /// DCC record. The answer for a car is always false.
     pub fn is_unpaired(&self) -> bool {
-        self.equipment == EquipmentType::Locomotive && !matches!(self.listed_in, ListedIn::Both(_))
+        matches!(
+            self.keys,
+            ItemKeys::Locomotive(Sides::Equipment(_) | Sides::Dcc(_))
+        )
     }
 }
 
-/// JMRI can have a locomotive in Operations, in the roster, or in both. Cars
-/// are only in Operations. `Roster` and `Both` hold the ID of the roster entry.
-/// JMRI shows this ID as the name of the locomotive.
+/// The keys that the layout's program gives the records of an item.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ListedIn {
-    /// The item is only in Operations.
-    Operations,
-    /// The locomotive is only in the roster. It has no place, type, or color.
-    Roster(String),
-    /// The locomotive is in Operations and in the roster. Its details are from
-    /// Operations. The roster fills in the label code if Operations has none.
-    Both(String),
+pub enum ItemKeys {
+    /// Any car, including a caboose or passenger car.
+    Car(String),
+    /// Any locomotive, including a B unit.
+    Locomotive(Sides),
 }
 
-/// A car or a locomotive.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EquipmentType {
-    /// Any car, including a caboose or passenger car.
-    Car,
-    /// Any locomotive, including a B unit.
-    Locomotive,
+/// The records of a locomotive. The equipment record holds the details of the
+/// model and its place. The DCC record is for the decoder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Sides {
+    /// The key of the equipment record. The locomotive has no DCC record.
+    Equipment(String),
+    /// The key of the DCC record. The locomotive has no equipment record. We do
+    /// not know its place, type, or color.
+    Dcc(String),
+    /// The locomotive has both records. Its details are from the equipment
+    /// record. If the equipment record has no label code, we use the one in the
+    /// DCC record.
+    Both {
+        /// The key of the equipment record.
+        equipment: String,
+        /// The key of the DCC record.
+        dcc: String,
+    },
 }
 
 /// The place that an item is in, such as a track or a shelf.
