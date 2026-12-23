@@ -5,8 +5,7 @@
 //! - split a road number into its parts
 //! - apply a layout's settings to its equipment
 //! - suggest settings for label codes, and find items that still need a code
-//! - suggest a role for a location, using the word lists in the crate's text
-//!   files
+//! - suggest a role for a place, using the word lists in the crate's text files
 //! - link the engines in Operations to their roster entries
 //! - count the locomotives
 

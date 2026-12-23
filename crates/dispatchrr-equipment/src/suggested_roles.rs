@@ -1,6 +1,6 @@
-//! Suggests roles for locations. A person then confirms or changes each
-//! suggestion. The suggestions come from names and track types. The roles are
-//! in `docs/architecture/0005-inventory.md`, section 1.
+//! Suggests roles for locations and tracks. A person then confirms or changes
+//! each suggestion. The suggestions come from names and track types. The roles
+//! are in `docs/architecture/0005-inventory.md`, section 1.
 
 use std::collections::BTreeMap;
 
@@ -42,8 +42,9 @@ pub enum TrackType {
     Staging,
 }
 
-/// Suggests roles for a person to confirm. The key is the ID of a location. A
-/// location with no suggestion is not in the map.
+/// Suggests roles for locations and tracks. The map lists each suggested role
+/// under the ID of its location or track. If a track is not in the map, use the
+/// role of its location.
 pub fn suggest_roles(
     locations: &[LocationEntry<'_>],
     words: &MatchingWords,
@@ -51,8 +52,22 @@ pub fn suggest_roles(
     let mut suggested = BTreeMap::new();
 
     for location in locations {
-        if let Some(role) = suggest_location_role(location, words) {
+        let location_role = suggest_location_role(location, words);
+
+        if let Some(role) = location_role {
             suggested.insert(location.id.to_owned(), role);
+        }
+
+        for track in &location.tracks {
+            let track_role = if location_role == Some(Role::Shop) {
+                suggest_shop_track_role(track, words)
+            } else {
+                suggest_other_track_role(track, words)
+            };
+
+            if let Some(role) = track_role {
+                suggested.insert(track.id.to_owned(), role);
+            }
         }
     }
 
@@ -129,6 +144,35 @@ fn has_train_track(tracks: &[TrackEntry<'_>]) -> bool {
 // or a town, such as `Broken Bow`.
 fn is_yard_or_unknown(track: &TrackEntry<'_>) -> bool {
     matches!(track.track_type, Some(TrackType::Yard) | None)
+}
+
+fn suggest_shop_track_role(track: &TrackEntry<'_>, words: &MatchingWords) -> Option<Role> {
+    let is_storage = has_word(track.name, &words.storage);
+
+    match (
+        has_word(track.name, &words.fault),
+        has_word(track.name, &words.stage),
+    ) {
+        (true, true) => None,
+        (true, false) => Some(Role::Fault),
+        (false, true) => Some(Role::Stage),
+        (false, false) => is_storage.then_some(Role::Storage),
+    }
+}
+
+fn suggest_other_track_role(track: &TrackEntry<'_>, words: &MatchingWords) -> Option<Role> {
+    if !is_yard_or_unknown(track) {
+        return None;
+    }
+
+    match (
+        has_word(track.name, &words.shop),
+        has_word(track.name, &words.fault),
+    ) {
+        (true, false) => Some(Role::Shop),
+        (false, true) => Some(Role::Fault),
+        _ => None,
+    }
 }
 
 // Matches whole words only. The name `Boxford` does not match the word `box`.

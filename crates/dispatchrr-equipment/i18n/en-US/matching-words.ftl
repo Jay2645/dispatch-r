@@ -50,7 +50,10 @@ equipment-shop-words =
 equipment-fault-words =
     broken
     missing
-    loose
+    loose coupler
+    loose couplers
+    loose wheel
+    loose wheels
     bent
     cracked
     damaged
