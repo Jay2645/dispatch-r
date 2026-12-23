@@ -35,4 +35,4 @@ pub use places::{Place, PlaceLookup, TrackType};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
 pub use roster_link::{LocomotiveEntry, RosterLink, link_engines_to_roster};
 pub use suggested_codes::{SuggestedCodes, suggest_codes};
-pub use suggested_roles::{LocationEntry, TrackEntry, suggest_roles};
+pub use suggested_roles::suggest_roles;

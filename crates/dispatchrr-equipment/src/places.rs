@@ -95,7 +95,11 @@ impl<'a> PlaceLookup<'a> {
         self.contents.get(key).map_or(&[], Vec::as_slice)
     }
 
-    fn container(&self, place: &Place) -> Option<&'a Place> {
+    pub(crate) fn iter(&self) -> impl Iterator<Item = &'a Place> {
+        self.by_key.values().copied()
+    }
+
+    pub(crate) fn container(&self, place: &Place) -> Option<&'a Place> {
         self.get(place.inside.as_deref()?)
     }
 }
