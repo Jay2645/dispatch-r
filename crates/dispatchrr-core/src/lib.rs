@@ -13,5 +13,9 @@
 #![forbid(unsafe_code)]
 
 pub mod address;
+pub mod text_lookup;
 
 pub use address::{DccAddress, DccAddressError};
+pub use fluent_bundle::FluentArgs;
+pub use text_lookup::{MessageError, TextFile, TextFileError, TextLookup};
+pub use unic_langid::LanguageIdentifier;
