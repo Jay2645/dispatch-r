@@ -56,7 +56,7 @@ def find_settings(run, target, ctx, place):
 
 
 def pick_another(page, key, spec):
-    """Picks a different value for a setting. A click on a value that is already picked would change nothing."""
+    """Switches a setting to a different value. A page saves a setting when the value changes."""
     for other in page.query_selector_all(f'[data-setting^="{key}="]:not([data-setting="{spec}"])'):
         if other.is_visible():
             other.click()

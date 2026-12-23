@@ -122,9 +122,9 @@ class SettingsPersist(unittest.TestCase):
         self.assertTrue(self.lines("document.title = 'friendly'"))
 
     def theme_menu(self, on_pick):
-        """Checks a menu with two themes. The page saves nothing until a person picks another theme.
+        """Checks a menu with two themes. The page saves the theme when a person switches to a different one.
 
-        After each pick, the menu hides itself.
+        The menu closes after each pick.
         """
         body = (
             '<a href="#two">Two</a><button data-control="themes" aria-haspopup="menu" onclick="menu.hidden = false">Theme</button>'
