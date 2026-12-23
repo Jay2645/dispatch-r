@@ -194,6 +194,22 @@ proposal already filled in, costs the person a minute.
   separate. Likely matches are suggested, such as a road number that equals a
   DCC address (INV-44). Until the person answers, the read-only screen marks
   these entries as unpaired.
+- **A car can have a decoder** that runs its lights or sound (INV-21). If the
+  car's equipment record names its DCC record, the rules in 0006, section 1 pair
+  the two. JMRI gives no such name, and nothing in the roster shows if an entry
+  is for a car or a locomotive. Many people list their locomotives only in the
+  roster, and a car can have the same road name and number as one of them.
+  Pairing the two by road number would hide the locomotive and show its address
+  on the car. Dispatch-R only suggests a car, and a person decides. An unpaired
+  roster entry gets a suggestion if a car has the same road name and base
+  number. The person can confirm that car, pick any other car, or answer that
+  the entry is not for a car. Dispatch-R saves the answer and does not suggest a
+  car that the person turned down for that entry again.
+- Until a person pairs the roster entry with a car, the entry is listed as an
+  unpaired locomotive. After that, the entry is part of the car, and leaves the
+  inventory's list and count of locomotives. The entry stays in the roster,
+  where the car can still be found for a throttle or for programming. A car with
+  no DCC record is never marked as unpaired.
 - **Counting unpaired locomotives.** Within either list, each entry is a
   different locomotive. An unpaired engine and an unpaired roster entry with the
   same road name may be the same locomotive if their full road numbers match, or
@@ -204,7 +220,8 @@ proposal already filled in, costs the person a minute.
   road name fits any other. If several equipment records name the same DCC
   record, any of them may be the right one (0006, section 1). A locomotive whose
   DCC record cannot be read now counts as one. An entry that fits nothing else
-  counts as one. A DCC address does not affect the count.
+  counts as one. A DCC record is not counted if it belongs to a car or if the
+  equipment record of a car names it. A DCC address does not affect the count.
 - If possible, Dispatch-R gives an Operations entry the road and number that
   lead JMRI to the right roster entry (0001 section 5). JMRI cannot pair the
   Operations entry with the roster entry if only one of them has a code after
@@ -251,13 +268,13 @@ proposal already filled in, costs the person a minute.
   Dispatch-R lists the old and new entries together, and the person pairs them.
   For example, someone may have changed the road number or corrected the road
   name. See section 5 of 0001.
-- **Only a thing with nothing new to pair it with goes to the trash**
-  (INV-48), with its history, extras, and last JMRI entries as read,
-  so restoring it writes them back. For a locomotive, that is when both its
-  Operations and roster entries have gone. Losing one only drops that
-  side. Its [Home Assistant](https://www.home-assistant.io/) entity is marked
-  unavailable, not deleted. If the entry comes back in JMRI under the same
-  road and number, it is the same thing and leaves the trash (0001 section
+- **Only a thing with nothing new to pair it with goes to the trash** (INV-48),
+  with its history, extras, and last JMRI entries as read, so restoring it
+  writes them back. For a locomotive, or a car paired with a roster entry, that
+  is when both its Operations and roster entries have gone. Losing one only
+  drops that side. Its [Home Assistant](https://www.home-assistant.io/) entity
+  is marked unavailable, not deleted. If the entry comes back in JMRI under the
+  same road and number, it is the same thing and leaves the trash (0001 section
   5). A record deleted in Dispatch-R never comes back this way.
 - **Places follow the same rules.** A JMRI location or track is matched by
   the ID that JMRI gave it, so renaming it keeps it. One whose entry has gone

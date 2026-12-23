@@ -368,17 +368,17 @@ The inventory and shop requirements, INV-1 onward, are in
   track without going through Dispatch-R (HW-4) are outside this, and a
   switch moved that way is shown as it is.
 - **HW-19.** A decoder can be programmed on the programming track, or on the
-  main while its locomotive is on the layout. A write on the main reaches
-  every decoder on that address, so Dispatch-R first names the other locomotives
-  on record that answer it, and refuses a write that could change a locomotive
-  someone else holds, or leave a moving one out of its throttle's reach (a new
-  address, direction, speed steps, or a reset); the full list of those writes is
-  for the safety record. A confirmed value is saved to the record of the
-  locomotive it was confirmed on, and offered, marked unconfirmed, for the
-  others. Within either, Dispatch-R picks the way of reading and writing that
-  the command station and the decoder support, so a person never has to choose
-  one. Hardware usually cannot read a value back on the main. If the value
-  cannot be read back, a person or a program has to confirm that the write
+  main while its locomotive is on the layout. A write on the main reaches every
+  decoder on that address, so Dispatch-R first names the other locomotives and
+  cars on record that answer it, and refuses a write that could change a
+  locomotive someone else holds, or leave a moving one out of its throttle's
+  reach (a new address, direction, speed steps, or a reset); the full list of
+  those writes is for the safety record. A confirmed value is saved to the
+  record of the locomotive it was confirmed on, and offered, marked unconfirmed,
+  for the others. Within either, Dispatch-R picks the way of reading and writing
+  that the command station and the decoder support, so a person never has to
+  choose one. Hardware usually cannot read a value back on the main. If the
+  value cannot be read back, a person or a program has to confirm that the write
   worked. That person or program must have permission to confirm decoder writes
   ([0001](architecture/0001-architecture-outline.md) section 1). A visiting
   locomotive's record names who it belongs to and asks whoever programs it to

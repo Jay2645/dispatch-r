@@ -634,10 +634,11 @@ other way it is the opposite.
 
 - **Equipment.** One record per physical thing. A locomotive has an equipment
   side (road, number, type, where it is, what is wrong with it) and a DCC side
-  (address, decoder, function names, settings). The equipment module owns the
-  thing and its ID, and the roster module attaches the DCC side to that same
-  ID. Recording a new locomotive is one change across both, saved together as
-  section 1 describes.
+  (address, decoder, function names, settings). A car with a decoder, such as a
+  lit caboose, has a DCC side too. The equipment module owns the thing and its
+  ID, and the roster module attaches the DCC side to that same ID. Recording a
+  new locomotive is one change across both, saved together as section 1
+  describes.
 - **Places.** One tree of any depth: a room, a shelf, a drawer, a tote, a
   tub, a box; or a yard and its tracks. A box is a place like any
   other ([0003](0003-label-codes-layouts-and-licenses.md)). JMRI has two levels

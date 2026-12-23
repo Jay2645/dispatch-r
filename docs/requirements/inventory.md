@@ -146,7 +146,11 @@ this file" there covers this file too.
   each item the box it goes into and where that box is kept.
 - **INV-21.** An item's record carries who made the model and its catalog
   number. A locomotive's record also carries its decoder: maker and model,
-  whether it has sound, and its address, or that it has none.
+  whether it has sound, and its address, or that it has none. A car can have a
+  decoder that runs its lights or sound, and the car's record then carries the
+  same details. A car with no decoder is never marked as missing one. Rules
+  about the address of a locomotive, or about driving or programming one, also
+  apply to a car with a decoder.
 - **INV-22.** Recording a new car or locomotive offers its length already
   filled in with the usual prototype length for its type, with the other
   common lengths to pick from. Any other length can be typed in scale feet,
