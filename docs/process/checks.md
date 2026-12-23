@@ -139,9 +139,9 @@ on its own from the repository root:
   Python, JavaScript, and shell files, it reads the comments and the strings. In
   YAML and TOML files, it reads the comments. In our Python and shell tests, it
   skips the strings that are test data. Every rule reads every type of file,
-  unless `.vale.ini` switches the rule off. The commit hooks install Vale. The
-  hooks also use Vale to check each commit message against the same rules as our
-  Markdown files.
+  unless `.vale.ini` switches the rule off. The commit hooks install Vale. When
+  an LLM agent commits, the hooks also check the commit message against the same
+  rules as our Markdown files.
   `pre-commit run vale-sync` fetches the grammars and published rules it needs,
   then `pre-commit run vale --all-files` runs it and the rules' own tests.
   `pre-commit run comments-only --hook-stage manual` refuses nothing: it prints

@@ -70,8 +70,8 @@ repos:
         files: ^(\.vale\.ini|\.vale/config/|scripts/tests/test-vale-in-tests\.py)
       - id: vale
         alias: commit-wording
-        name: the wording of the commit message
-        entry: sh scripts/check-commit-wording.sh
+        name: the wording of an LLM agent's commit message
+        entry: sh scripts/check-commit-wording.sh --agents-only
         stages: [commit-msg]
       - id: vale
         alias: commit-wording-tests
