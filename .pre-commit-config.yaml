@@ -305,6 +305,13 @@ repos:
         pass_filenames: false
         files: ^\.ast-grep/
 
+      - id: taplo
+        name: TOML formatting
+        entry: taplo fmt --check
+        language: python
+        additional_dependencies: [taplo==0.9.3]
+        types: [toml]
+
       - id: check-suppressions
         name: every noqa has a reason
         entry: sh scripts/check-suppressions.sh
