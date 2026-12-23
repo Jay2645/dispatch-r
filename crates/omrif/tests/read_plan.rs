@@ -193,17 +193,25 @@ fn every_unit_in_the_format_is_read() {
 }
 
 #[test]
-fn a_later_version_1_and_a_plan_with_no_version_are_read() {
+fn a_plan_is_read_whatever_its_version() {
     let plan = read_plan(SIDING.as_bytes()).unwrap();
-    assert_eq!(read_changed("\"1.0\"", "\"1.7\"").unwrap(), plan);
+
+    for version in ["1.1", "2.0", "0.9"] {
+        let read = read_changed("\"1.0\"", &format!("\"{version}\"")).unwrap();
+        assert_eq!(read, plan, "{version}");
+    }
+
     assert_eq!(read_changed("\"version\": \"1.0\",", "").unwrap(), plan);
 }
 
 #[test]
-fn another_version_is_refused_before_the_rest_is_read() {
+fn a_plan_that_cannot_be_read_names_its_unknown_version() {
     let error = read_plan(br#"{ "version": "2.0", "tracks": [] }"#).unwrap_err();
-    assert_eq!(error.to_string(), "OMRIF version 2.0 is not supported");
-    assert!(read_changed("\"1.0\"", "\"10.0\"").is_err());
+    assert_eq!(
+        error.to_string(),
+        "cannot read a plan from OMRIF version 2.0: missing field `layout` at line 1 column 34"
+    );
+    assert!(error.source().is_some());
 }
 
 #[test]
