@@ -1,12 +1,11 @@
 //! These tests make small profiles in a temporary folder and look for the
 //! layout's files.
 
-use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::{fs, io};
 
-use dispatchrr_equipment::{Answer, LayoutFiles};
+use dispatchrr_equipment::{Answer, LayoutFiles, Reason};
 use dispatchrr_jmri_storage::{JmriStorage, JmriStorageError, ProfileFiles};
 use tempfile::TempDir;
 
@@ -67,11 +66,11 @@ fn look_in(folder: &Path) -> JmriStorage {
     }
 }
 
-fn find_files(folder: &Path) -> Result<ProfileFiles, JmriStorageError> {
+fn find_files(folder: &Path) -> Result<ProfileFiles, Reason> {
     look_in(folder).find_files(&OnDisk(folder))
 }
 
-fn find(look: &JmriStorage, folder: &Path) -> Result<[PathBuf; 4], JmriStorageError> {
+fn find(look: &JmriStorage, folder: &Path) -> Result<[PathBuf; 4], Reason> {
     let files = look.find_files(&OnDisk(folder))?;
     Ok([
         files.locations,
@@ -91,7 +90,7 @@ fn files_in(user_files: &Path, roster_folder: &Path) -> [PathBuf; 4] {
 }
 
 // Each error message starts with a path, so the user can tell where to look.
-fn starts_with(error: &JmriStorageError, path: &Path) -> bool {
+fn starts_with(error: &Reason, path: &Path) -> bool {
     error.to_string().starts_with(&path.display().to_string())
 }
 
@@ -172,15 +171,18 @@ fn a_folder_with_neither_form_of_settings_is_not_a_profile() {
     for folder in [empty, missing_shared] {
         let error = find_files(folder.path()).unwrap_err();
 
-        assert!(matches!(&error, JmriStorageError::NotAProfile(path) if path == folder.path()));
+        let not_a_profile = error.downcast_ref();
+        assert!(
+            matches!(not_a_profile, Some(JmriStorageError::NotAProfile(path)) if path == folder.path())
+        );
         assert!(starts_with(&error, folder.path()));
         assert!(error.source().is_none());
     }
 }
 
 // The message names the path once.
-fn assert_names_unreadable(error: &JmriStorageError, path: &Path) {
-    assert!(matches!(error, JmriStorageError::Unreadable(reason) if reason.is::<io::Error>()));
+fn assert_names_unreadable(error: &Reason, path: &Path) {
+    assert!(error.is::<io::Error>());
     assert!(starts_with(error, path));
     let shown = path.display().to_string();
     assert_eq!(error.to_string().matches(&shown).count(), 1);
@@ -193,7 +195,10 @@ fn a_profile_folder_that_is_not_there_cannot_be_read() {
     let error = find_files(missing).unwrap_err();
 
     assert!(starts_with(&error, missing));
-    assert!(matches!(&error, JmriStorageError::MissingFolder(path) if path == missing));
+    let missing_folder = error.downcast_ref();
+    assert!(
+        matches!(missing_folder, Some(JmriStorageError::MissingFolder(path)) if path == missing)
+    );
 }
 
 // Reading a folder as a file fails on every system, so each case makes a folder
@@ -228,7 +233,8 @@ fn an_empty_settings_file_is_an_error() {
 
         let error = find_files(folder.path()).unwrap_err();
 
-        assert!(matches!(&error, JmriStorageError::EmptyFile(found) if *found == path));
+        let empty_file = error.downcast_ref();
+        assert!(matches!(empty_file, Some(JmriStorageError::EmptyFile(found)) if *found == path));
         assert!(starts_with(&error, &path));
         assert!(error.source().is_none());
     }
@@ -266,7 +272,10 @@ fn a_user_files_folder_that_is_missing_or_cannot_be_read_is_an_error() {
     let error = find_files(missing.path()).unwrap_err();
     let drive = missing.path().join("drive");
     assert!(starts_with(&error, &drive));
-    assert!(matches!(&error, JmriStorageError::MissingFolder(path) if *path == drive));
+    let missing_folder = error.downcast_ref();
+    assert!(
+        matches!(missing_folder, Some(JmriStorageError::MissingFolder(path)) if *path == drive)
+    );
     let drive = file.path().join("drive");
     assert_names_unreadable(&find_files(file.path()).unwrap_err(), &drive);
 }

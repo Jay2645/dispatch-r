@@ -7,9 +7,7 @@ use std::sync::Arc;
 
 use dispatchrr_equipment::{Answer, InventoryItem, LayoutFiles, LayoutSettings, Reason};
 use dispatchrr_equipment_server::InventoryRecords;
-use dispatchrr_jmri_storage::{
-    JmriStorage, JmriStorageError, car_records, dcc_records, locomotive_records, places,
-};
+use dispatchrr_jmri_storage::{JmriStorage, car_records, dcc_records, locomotive_records, places};
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
 use dispatchrr_server_shell::layout_access::LayoutAccess;
 use jmri_records::{
@@ -42,8 +40,8 @@ impl LayoutFiles for OpenedFiles<'_> {
 pub struct OpenLayout {
     storage: JmriStorage,
     access: LayoutAccess,
-    error: Option<JmriStorageError>,
-    roster_error: Option<JmriStorageError>,
+    error: Option<Reason>,
+    roster_error: Option<Reason>,
     locations: LastGoodCopy<Vec<Location>>,
     cars: LastGoodCopy<RollingStockList<Car>>,
     locomotives: LastGoodCopy<RollingStockList<Locomotive>>,
@@ -123,13 +121,13 @@ impl OpenLayout {
 
     /// The reason the last refresh could not find the layout's files, or `None`
     /// if it found them.
-    pub fn error(&self) -> Option<&JmriStorageError> {
+    pub fn error(&self) -> Option<&Reason> {
         self.error.as_ref()
     }
 
     /// The reason the roster's folder could not be found or read. The earlier
     /// roster stays until the folder can be read again.
-    pub fn roster_error(&self) -> Option<&JmriStorageError> {
+    pub fn roster_error(&self) -> Option<&Reason> {
         self.roster_error.as_ref()
     }
 
