@@ -215,7 +215,7 @@ fn an_item_in_the_shop_has_a_fault_or_a_stage_instead_of_a_place() {
 }
 
 #[test]
-fn a_fault_needs_a_track_to_name_it() {
+fn a_location_with_tracks_does_not_name_a_fault() {
     let settings = settings(LabelCodes::Unused, &[("3", Role::Fault)]);
     let items = read(MADE_UP, Some(&settings)).unwrap();
     let workshop = place(("3", "Workshop"), None);
