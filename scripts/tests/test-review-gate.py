@@ -537,11 +537,30 @@ class CheckCommitTest(unittest.TestCase):
         self.repo.stage("list.txt", text({25: "changed"}))
         self.assertEqual(self.check_commit(), 0)
 
+    def test_passes_when_nothing_is_staged(self):
+        # A fresh clone of main has no review records. The test repository starts with no review records too.
+        self.repo.git("reset", "-q", "--hard")
+        self.assertEqual(self.check_commit(), 0)
+
+    def test_a_file_that_is_changed_but_not_staged_does_not_matter(self):
+        self.repo.git("reset", "-q", "--hard")
+        (self.repo.path / "first.txt").write_text("changed")
+        self.assertEqual(self.check_commit(), 0)
+        self.repo.git("add", "first.txt")
+        self.assertEqual(self.check_commit(), REFUSED)
+
+    def test_an_empty_commit_does_not_get_unreviewed_work_past_the_push_check(self):
+        self.repo.git("commit", "-q", "--no-verify", "-m", "unreviewed")
+        self.assertEqual(self.check_commit(), 0)
+        self.repo.git("commit", "-q", "--allow-empty", "-m", "empty")
+        self.assertEqual(gate("check-push", cwd=self.repo.path).returncode, REFUSED)
+
     def test_an_amend_is_measured_from_head_and_the_refusal_names_the_way_round(self):
         self.stacked()
         self.repo.stage("list.txt", text({25: "changed"}))
         self.repo.git("commit", "-q", "-m", "change")
-        # The state the hook runs in during `git commit --amend` with only a new message.
+        # Someone stages another change and runs `git commit --amend`. HEAD is still the old commit when the hook runs.
+        self.repo.stage("list.txt", text({25: "changed", 26: "unreviewed"}))
         result = gate("check-commit", cwd=self.repo.path)
         self.assertEqual(result.returncode, REFUSED)
         self.assertIn("git reset --soft HEAD~1", result.stderr)
