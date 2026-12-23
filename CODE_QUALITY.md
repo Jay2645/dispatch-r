@@ -60,7 +60,7 @@ documentation, and even our source code. The checklist is in
   Choose names that make the purpose of each thing clear. Limits are in
   `clippy.toml`, `ruff.toml`, and
   `tools/screen-check/lint/eslint.config.mjs`.
-- **The standard path first.** Where a mainstream tool, library, or the platform
+- **The standard path first.** If a mainstream tool, library, or the platform
   already does the job, use it instead of building our own, and prefer the
   established project to a thin wrapper around it. When you build something
   yourself, explain in a sentence or two why this project needs it. List the
@@ -156,7 +156,7 @@ this line. If so, say why it is the way it is. If not, say nothing.
   earns its place by giving a reason, a limit, a trap, or the unit and range of a
   number.
 - **Explain what looks arbitrary.** Much of this code matches the behavior of
-  something else: a protocol, a decoder, JMRI. Where a line is odd because the
+  something else: a protocol, a decoder, JMRI. If a line is odd because the
   outside world is odd, say so. Name the source, such as a section of the
   specification or a file that JMRI saved. These are the comments most worth
   writing.

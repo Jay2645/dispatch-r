@@ -103,8 +103,8 @@ like the real thing. Its `lang` is then the tool's, so `lang` is not checked.
 
 The tool runs in Chromium only. For [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)
 ([Firefox](https://www.firefox.com/)) and [WebKit](https://webkit.org/) (Safari), open
-the page yourself. Where no browser of an engine is installed,
-[Playwright](https://playwright.dev/)'s builds stand in, at any window size:
+the page yourself. If you do not have Firefox or Safari,
+[Playwright](https://playwright.dev/) can install a copy of each engine and open the page at any window size:
 
 ```sh
 python -m playwright install firefox webkit
@@ -158,7 +158,7 @@ tool uses axe-core unmodified, and Dispatch-R does not ship or link it. Each vio
 `[axe:<rule-id>] <target> <help>`. In the contrast theme the `wcag2aaa` set is added, which brings axe's
 enhanced contrast rule (7:1; 4.5:1 for large text).
 
-Where axe already does a job (contrast, names, landmarks, language, alt text), the tool does not repeat it.
+If axe already checks something, the tool does not check it again. For example, axe checks that every control has a name, that the page has landmarks and states its language, and that every image has alt text. It also checks the contrast of text on a plain background.
 
 Still home-grown, because they are project rules or axe cannot test them: the
 44px `touch-target` and 8px `tap-spacing` (axe's `target-size` only asks for

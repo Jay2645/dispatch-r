@@ -4,14 +4,14 @@ Part of [Dispatch-R's requirements](../REQUIREMENTS.md). The section "Rules for
 this file" there covers this file too.
 
 - **UI-1.** Each screen emulates the real-world railroad job it stands for,
-  wherever that is possible. The realism is selectively compressed, the way
-  modelers compress scenery: where a real railroad splits work among people
-  that a model railroad would not (a tower operator beside the dispatcher,
-  for one), the jobs are merged.
-- **UI-2.** Where a screen stands for a real-world job, it has a realistic
-  version, which presents a real railroad, and a user-friendly version, which
-  presents a model railroad, among the looks that are switched on. With the
-  Realistic module switched off, there is no Realistic look. Which
+  wherever that is possible. The realism is selectively compressed, much as
+  modelers compress scenery. Some work is split among several people on a real
+  railroad but not on a model railroad. Dispatch-R merges those jobs, such as
+  the tower operator's and the dispatcher's.
+- **UI-2.** A screen that stands for a real-world job has two versions. The
+  realistic version presents a real railroad. The user-friendly version presents
+  a model railroad. A version is available only while its look is switched on.
+  With the Realistic module switched off, there is no Realistic look. Which
   one a person sees is their own setting, kept in their personal menu. Both
   versions always show the same information, offer the same functions, and allow
   the same changes. Beyond presentation, how a change is made may differ where
@@ -40,10 +40,10 @@ this file" there covers this file too.
   numbered function keys with their names. Each function is latching (tap on,
   tap off) or momentary (on while held), as the roster records it, and the
   person can change which. The brake is a handle with release, lap, service, and
-  emergency positions, shown as a brake valve in the Realistic look and as brake
-  keys in the Friendly one, where the emergency position is called "Stop this
-  train": service and release work the decoder's brake function where it
-  has one. Where the decoder has none, the throttle slows the locomotive
+  emergency positions. The Realistic look shows a brake valve. The Friendly
+  look shows brake keys, and calls the emergency position "Stop this train".
+  The service and release positions work the decoder's brake function.
+  If the decoder has no brake function, the throttle slows the locomotive
   at the rate its momentum settings give, and braking never changes the
   settings in the decoder. The brake acts on every locomotive that this
   throttle drives in the train, including the locomotives in a consist. The
@@ -66,14 +66,15 @@ this file" there covers this file too.
   has been working. Slowing under a decoder's momentum is braking, so the brake
   gauge shows it as the brake applied. The same state always gives the same
   reading, and a gauge never changes what is sent to the locomotive. A person
-  can hide these worked-out gauges with a switch in their own menu. Where the
+  can hide these worked-out gauges with a switch in their own menu. If the
   supplies module is on (HW-12), the fuel, water, and tender gauges show its
-  levels. Where real readings exist, a gauge shows them instead: what a decoder
-  or detector reports back where the hardware can (speed measured on the track,
-  or RailCom reports from a decoder). Dispatch-R adds no momentum of
-  its own. Where a decoder has momentum, the throttle estimates from the
-  momentum settings in the decoder how the locomotive is slowing or speeding up,
-  and shows that speed as an estimate. The locomotive's moving speed is kept as
+  levels. Some hardware sends real readings. For example, a detector can measure
+  a locomotive's speed on the track, and a decoder with RailCom can report how
+  fast the locomotive is going. A gauge with a real reading shows that reading
+  in place of the worked-out one. Dispatch-R adds no momentum of its own. For a
+  decoder with momentum, the throttle uses the momentum settings in the decoder
+  to estimate the locomotive's speed as it slows down or speeds up. The throttle
+  shows that speed as an estimate. The locomotive's moving speed is kept as
   one signed number that is positive for forward and negative for reverse, so a
   change of direction while it is still moving shows it easing through zero
   before it picks up speed the other way, never jumping from forward to reverse.
@@ -110,9 +111,9 @@ this file" there covers this file too.
   happens, such as a board's flaps turning over once when a train's status
   changes.
 - **UI-9.** Localization is easy, and is thought about from the first moment,
-  not added later. Where a scale has its own word for something on screen,
-  screens use it for items of that scale, such as N scale's "jewel case" for a
-  box. Each item's scale chooses the word for it. A word not tied to one item,
+  not added later. Some scales have their own words. In N scale, for example,
+  a box is a "jewel case". Screens use a scale's words for the items of that
+  scale. Each item's scale chooses the word for it. A word not tied to one item,
   such as a heading, uses the layout's scale.
 - **UI-10.** The Realistic look is skeuomorphic: it is drawn as the real
   objects of the job look, such as paper forms on a clipboard, a tag on a
@@ -245,13 +246,13 @@ this file" there covers this file too.
   throttle takes only what ACC-10 allows), and only once they accept it on a
   screen or throttle they have open. Until then it stays with the giver. The
   locomotives keep their speed and direction within the new holder's limits, so
-  one above a speed cap slows to it, and both people are told. Where a layout
-  has several command stations, each locomotive is driven through exactly one,
-  which the computer's connection settings give or the person picks. A command
-  is never sent to every station. These states belong to the locomotive's
-  address on its command station, whichever roster entry or typed address
-  reached it. A locomotive in a consist is shown as part of it and is taken only
-  with its whole consist.
+  one above a speed cap slows to it, and both people are told. On a layout
+  with several command stations, each locomotive is driven through exactly one.
+  Either the computer's connection settings name that command station, or the
+  person picks it. A command is never sent to every station. These states belong
+  to the locomotive's address on its command station, whichever roster entry or
+  typed address reached it. A locomotive in a consist is shown as part of it and
+  is taken only with its whole consist.
 - **UI-27.** The layout can be split among any number of dispatchers, each
   with an area of any size, from most of the railroad down to one spot such
   as a yard or a junction. One person can hold several areas side by side
@@ -265,13 +266,13 @@ this file" there covers this file too.
   one place is the same thing.
 - **UI-28.** The dispatcher's diagram shows each train's place, number, and
   direction. The diagram can be zoomed, moved, and searched to jump to a switch,
-  a signal, or a train. Where track runs off the edge of an area's diagram, the
+  a signal, or a train. If track runs off the edge of an area's diagram, the
   diagram names the place it goes to, and tapping the name opens the next area.
   Picking a train on the diagram, the train sheet, or the radio log picks it
   out in all three. An overview shows every area as a
   small diagram with its occupancy and trouble shown by more than color.
   Tapping one opens that area. It doubles as each desk's map of where it
-  is, and can open as a display across several screens. Where a camera
+  is, and can open as a display across several screens. If a camera
   integration gives feeds, the overview can show them too.
 - **UI-29.** A status strip sums up the whole layout: track power,
   connections, stopped trains, and alarms.
@@ -281,12 +282,12 @@ this file" there covers this file too.
   records when each train passes each station. A long sheet scrolls inside
   itself, not the page. Times are model time while the fast clock is on,
   otherwise real time.
-- **UI-31.** Where the railroad's region and era use them, the dispatcher
-  issues track warrants: written permission for a train to occupy a stretch of
-  track, filled in on that era's form. A warrant that overlaps one still in
-  force, or a route set, locked, or signaled for another train, or track where
-  detection shows another train or has lost its reading, is refused, and its
-  track stays held until it is released: no route, signal, or train is sent
+- **UI-31.** A track warrant is written permission for a train to occupy a
+  stretch of track. On a railroad whose region and era use track warrants, the
+  dispatcher issues them on that era's form. A warrant that overlaps one still
+  in force, or a route set, locked, or signaled for another train, or track
+  where detection shows another train or has lost its reading, is refused, and
+  its track stays held until it is released: no route, signal, or train is sent
   into it (HW-18). Its track is held from the moment it is issued, and issuing
   or releasing one is never queued, held, or carried out late: it is done at
   once or refused.
@@ -369,10 +370,10 @@ this file" there covers this file too.
 - **UI-43.** On the dispatcher's diagram and a local panel, a whole route can
   be lined by tapping the track where it starts and then where it ends.
   Dispatch-R works out the switches between, and HW-18 applies to every one.
-  Where more than one way joins them, Dispatch-R lines the most direct one
-  that is free. Another can be had by naming a track to go through.
-  The panel for a yard also offers one key for each yard track, which lines
-  the ladder to that track. A route is lined whole or not at all: when it
+  If more than one route joins the two places, Dispatch-R lines the most direct
+  route that is free. A person can get another route by naming a track to go
+  through. The panel for a yard also offers one key for each yard track, which
+  lines the ladder to that track. A route is lined whole or not at all: when it
   cannot be lined, nothing moves, and the person is told what is in the way.
 - **UI-44.** Whoever holds an area, or may work every area, can in one step
   set every signal in it to stop and put every switch back to normal, as at

@@ -3,9 +3,9 @@ the one way that never trusts the working copy (LOADER below). Its arguments mus
 still parse, so an option cannot be removed while a hook still passes it.
 
 The callers are the hook commands in .claude/settings.json, the `entry:`
-lines of .pre-commit-config.yaml, the machine-level callers listed in
-scripts/tests/review-gate-callers.txt, and, where they exist, the hook
-commands in ~/.claude/settings.json and the hook files in git's hooks folder.
+lines of .pre-commit-config.yaml, and the machine-level callers listed in
+scripts/tests/review-gate-callers.txt. If ~/.claude/settings.json has hook
+commands, or git's hooks folder has hook files, those are callers too.
 The argparse parser in the gate reads the arguments.
 Run it from anywhere:
 

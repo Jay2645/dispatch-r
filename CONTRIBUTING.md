@@ -75,7 +75,7 @@ all in review.
 - Try every safe alternative first: a different crate, a different design, a
   small cost in speed. If none of them works, stop and ask the owner. Never
   add it on your own.
-- A dependency may use `unsafe` inside itself. Where two would do, prefer the
+- A dependency may use `unsafe` inside itself. Given a choice of two, prefer the
   safer one.
 - Loading plugins and running user scripts are the two exceptions, because a
   user has to switch each one on. If either ever needs `unsafe`, that code

@@ -27,7 +27,7 @@ disallowed-names = ["..", "data2", "temp", "tmp"]
 # coordinates.
 allowed-idents-below-min-chars = ["..", "e", "f"]
 
-# A sleep hides a race instead of fixing it. Where the wait itself is the point,
+# A sleep hides a race instead of fixing it. If the wait itself is the point,
 # give the reason in `#[expect(clippy::disallowed_methods, reason = "...")]`.
 disallowed-methods = [
   { path = "std::thread::sleep", reason = "wait for the event itself, such as a channel or a condition variable" },

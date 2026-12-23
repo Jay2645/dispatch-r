@@ -273,7 +273,7 @@ on its own from the repository root:
 The checks that run on every change finish in about 20 minutes. A check that has
 caught nothing in about 50 changes is reviewed and dropped unless it guards
 safety. LLM agents note each catch in their pull requests, so that catches can
-be counted. Where an established, maintained checker already does a job
+be counted. If an established, maintained checker already does a job
 ([axe](https://github.com/dequelabs/axe-core) for accessibility, and clippy and
 ruff for code), use it rather than writing our own. Our own checks cover only
 what is particular to this project.

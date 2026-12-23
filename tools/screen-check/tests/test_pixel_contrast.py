@@ -144,7 +144,7 @@ class SameWordsOnTwoBackgrounds(unittest.TestCase):
 
 
 class TextFields(unittest.TestCase):
-    """axe cannot judge a field over a background image; its words are its value, or its placeholder while empty."""
+    """axe cannot judge a field over a background image. A field shows its value. An empty field shows its placeholder."""
 
     def test_an_empty_field_with_no_placeholder_has_nothing_to_measure(self):
         self.assertEqual(pixel_lines(FIELD_PAGE.format(hint="#222", attrs="")), [])
