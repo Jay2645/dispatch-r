@@ -265,6 +265,30 @@ class TextOutsideBox(unittest.TestCase):
         self.assertEqual(problems("text-outside-box", self.CSS, "<button>Short</button>"), [])
 
 
+class ScrolledList(unittest.TestCase):
+    """The page has a scrolling list of links and a button below the list. The list shows two links and half of the third."""
+
+    CSS = "body {font: 16px sans-serif} .list {height: 110px; overflow: auto; border: 1px solid; background: #eee} a {display: block; height: 44px} %s"
+    BODY = '<div class="list" tabindex="0"><a href="#a">Arrivals</a><a href="#b">Boxcars</a><a href="#c">Cabooses</a><a href="#d">Depots</a></div><button>Save</button>'
+
+    def test_links_that_are_scrolled_out_of_the_list_pass(self):
+        for check in ("overlap", "text-outside-box"):
+            with self.subTest(check):
+                self.assertEqual(problems(check, self.CSS % "", self.BODY), [])
+
+    def test_a_button_on_top_of_a_link_that_shows_is_flagged(self):
+        found = problems("overlap", self.CSS % "button {display: block; margin-top: -100px}", self.BODY)
+        self.assertIn('a "Arrivals" and button "Save"', "".join(found))
+
+    def test_a_long_name_that_sticks_out_of_its_tile_in_the_list_is_flagged(self):
+        css = self.CSS % "a {width: 40px; white-space: nowrap; border: 1px solid}"
+        self.assertIn('"Arrivals"', "".join(problems("text-outside-box", css, self.BODY)))
+
+    def test_a_list_that_sticks_out_of_its_card_is_flagged(self):
+        css = self.CSS % ".card {height: 60px; border: 1px solid} .list {border: 0; background: none}"
+        self.assertIn('"Cabooses"', "".join(problems("text-outside-box", css, f'<div class="card">{self.BODY}</div>')))
+
+
 class TextOverPicture(unittest.TestCase):
     CSS = '.pic {position: relative; width: 120px; height: 90px; background: #456 url("data:image/gif;base64,R0lGODlhAQABAAAAACw=")} .band {position: absolute; left: 0; bottom: 8px; width: %s; background: #000; color: #fff; font: bold 16px sans-serif; white-space: nowrap}'
     BODY = '<div class="pic" role="img" aria-label="Photo"><span class="band">%s</span></div>'

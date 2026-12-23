@@ -58,7 +58,7 @@
   },
   "tools/screen-check/js/scan.js": {
     "complexity": {
-      "count": 6
+      "count": 5
     }
   },
   "tools/screen-check/js/surfaces.js": {

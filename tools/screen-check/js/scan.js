@@ -270,7 +270,8 @@
     return out;
   },
 
-  // Text and controls worth comparing for [overlap], with their boxes.
+  // Finds the text and the controls to compare for [overlap]. If a scroll area hides part of an item, the
+  // function returns only the visible part.
   overlapCandidates() {
     return [
       ...document.body.querySelectorAll('button, a, input, select, h1, h2, h3, label, span, b, strong, p, td, th, li'),
@@ -278,19 +279,10 @@
       .filter((e) => {
         if (!this.visible(e)) return false;
         const own = this.ownText(e) || /^(BUTTON|A|INPUT|SELECT)$/.test(e.tagName);
-        if (!own || e.closest('.menu, [role=dialog], [role=menu], [aria-hidden="true"]')) return false;
-        for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) {
-          const cs = getComputedStyle(x);
-          if (!/(auto|scroll)/.test(cs.overflowY + cs.overflowX)) continue;
-          const ar = x.getBoundingClientRect(),
-            r = e.getBoundingClientRect();
-          if (r.bottom <= ar.top + 1 || r.top >= ar.bottom - 1 || r.right <= ar.left + 1 || r.left >= ar.right - 1)
-            return false; // scrolled out of its own area
-        }
-        return true;
+        return own && !e.closest('.menu, [role=dialog], [role=menu], [aria-hidden="true"]') && !!this.clippedRect(e);
       })
       .map((e) => {
-        const r = e.getBoundingClientRect();
+        const r = this.clippedRect(e);
         return { e, l: r.left, t: r.top, r: r.right, b: r.bottom, bar: this.barOf(e) };
       });
   },
