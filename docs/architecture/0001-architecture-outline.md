@@ -350,16 +350,18 @@ other way it is the opposite.
 
 - A live-control request is acted on at once or not at all. Such a request is
   **never queued for later, never retried by the server, never replayed** from a
-  phone's queue, and it goes stale within moments.
+  phone's queue, and it goes stale within moments. Only a stop may be sent again,
+  until the hardware confirms it.
 - **Anything sent to hardware is live control, whatever it also saves.**
   Writing to a decoder is the case in point. The write is live control. Saving
   the new values is a separate layout change, made only after the write is
   confirmed. Some hardware can confirm a write itself. If the hardware cannot,
   a person or a program has to confirm that the write worked. That person or
-  program must have permission to confirm decoder writes. Which writes the
-  hardware can confirm is for the hardware record. Because a decoder write
-  is live control, a queued or repeated request can never reprogram whatever
-  locomotive happens to be on the programming track later.
+  program must have permission to confirm decoder writes. Record
+  [0008](0008-hardware-connections.md) lists which writes the hardware can
+  confirm. Because a decoder write is live control, a queued or repeated request
+  can never reprogram whatever locomotive happens to be on the programming track
+  later.
 - An emergency stop goes ahead of every other request, and ends the leases that
   programs hold (0004, section 11).
 
@@ -765,10 +767,10 @@ Like the core, the shells leave trains, cars, and track to the modules.
   (0004, section 11). Using the first also makes the connection drop every
   movement command it had queued. The second stops one person's train when their
   controller drops off. Some command stations can stop every train only with a
-  message that also changes track power. The hardware record will settle what
-  the connection to such a command station sends instead. What the shell holds
-  for each train is a handle it never looks inside. The shell relies on one fact
-  about a layout and no more: what is on it can be stopped;
+  message that also changes track power. See
+  [0008](0008-hardware-connections.md) for what each connection sends. What the
+  shell holds for each train is a handle it never looks inside. The shell relies
+  on one fact about a layout and no more: what is on it can be stopped;
 - **the web shell:** navigation by job, the office, the look switch, language,
   and the emergency stop control, which every screen that can move a train
   places, and, as a compact key beside the power switch while track power is
@@ -1051,7 +1053,6 @@ depends on it.
 | **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out, check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings, and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
-| **The hardware record.** Hardware abilities, in detail, including how each command station is told to set every train to zero without changing track power, and what is done if a command station cannot do that; which clock leads when a command station also broadcasts one; what runs on a helper machine (HW-17) and how it connects to the server. How LocoNet is written, licensed, and credited is set out in [0003](0003-label-codes-layouts-and-licenses.md) | The first hardware connection |
 | **The interface record.** The public interface offered to other programs: how requests, answers, and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream (including catching up after a gap), and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
 | **The safety record.** The interlocking rules in full (HW-18) and how route locks are written down so that a restart does not release them; when a route made by a program ends, on track with no detection; how long a staged change may wait before it is confirmed again; whether an approved flow may carry a request a person made from farther away; permissions and safety rules for trains and track power, including what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group; which decoder writes on the main are refused (HW-19) | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching, and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |

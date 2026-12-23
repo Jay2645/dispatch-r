@@ -1,0 +1,239 @@
+# 0008. Hardware connections
+
+**Status:** Accepted
+
+## The decision
+
+1. **Each connection lists what its hardware can do.** The rest of Dispatch-R
+   asks for an ability, such as reading a sensor, and never for a brand.
+2. **An emergency stop sets the speed of every locomotive to zero, one by one,
+   and checks that the command station did it.** Track power stays on, except
+   where a command station has no other way to reach every train.
+3. **A lost connection is noticed within seconds.** When the connection comes
+   back, Dispatch-R stops the trains first, then reads the state of the
+   hardware, and only then accepts new commands.
+4. **The fast clock in Dispatch-R leads,** unless someone picks a command
+   station's clock instead.
+5. **A helper machine runs Dispatch-R as a helper.** If the helper loses the
+   server while Dispatch-R is driving trains, the helper stops the trains on its
+   own command stations by itself.
+
+The requirements this answers are HW-1 to HW-4, HW-10, HW-14, HW-15, HW-17,
+HW-19, HW-21, and UI-20. It fills in section 10 of
+[0004](0004-architecture-outline-continued.md). Who may move a train, and when,
+is for the safety record.
+
+## 1. Abilities
+
+A connection offers any of these abilities. The table shows what three systems
+offer through their public interfaces.
+
+| Ability | [DCC-EX](https://dcc-ex.com/) | [LocoNet](https://www.digitrax.com/support/loconet/home/) | [Home Assistant](https://www.home-assistant.io/) |
+|---|---|---|---|
+| Throttle: speed, direction, and functions | yes | yes | no |
+| Track power | each track, or every track | the whole command station | no |
+| Accessories: switches, signals, and lights | yes | yes | yes |
+| Sensors | yes | yes | yes |
+| Programming | programming track and main | programming track and main | no |
+| Fast clock | yes | yes | no |
+| Measurements | current on each track | speed, from an [IoTT](https://myiott.org/) PurpleHat | any sensor that gives a number |
+
+- **The list comes from the hardware that answered.** One command station may
+  lack an ability that another of the same brand has. A screen offers only what
+  is there.
+- **Every reading is either known or not known.** A sensor's reading, a switch's
+  position, and the state of track power are not known until the hardware has
+  reported them. They stop being known when the connection is lost, or when a
+  detector reports that it cannot measure. Home Assistant marks such an entity
+  as `unavailable` or `unknown`. Dispatch-R never shows an old reading as if it
+  were current.
+- **A reading and a command are different facts.** If a switch has no feedback,
+  Dispatch-R records the position it asked for, marked as not proven (HW-18).
+- The shared module that defines the abilities is `dispatchrr-hardware`. Each
+  connection is a module that depends on it (0001, section 6). See
+  [0003](0003-label-codes-layouts-and-licenses.md) for how LocoNet is licensed
+  and credited.
+- The simulator offers every ability. Tests can tell the simulator to drop its
+  link, refuse a command, or lose an answer.
+
+## 2. Sending commands
+
+- **Only the newest speed for a locomotive waits to be sent.** If a person turns
+  a knob quickly, the steps along the way are dropped. An old speed never
+  arrives after a newer one.
+- **A command is sent once, unless it is a stop** (0001, section 1). If there is
+  no answer, the connection reports that, and does not send the command again.
+- **Some command stations let go of a locomotive that nobody commands.** The
+  LocoNet specification gives about 200 seconds. While one of Dispatch-R's
+  throttles or programs holds a locomotive there, the connection repeats the
+  speed that the command station last reported. A stop throws away a waiting
+  repeat, and no repeat is sent until the stop is confirmed.
+- **A command station can hold only so many locomotives.** If its list is full,
+  the connection refuses the next locomotive and the person is told why.
+- On LocoNet, a locomotive that a handheld throttle holds stays with that
+  throttle (UI-26). Dispatch-R only ever sets such a locomotive's speed to zero.
+- The crate for each protocol names each message and its parts. The connection
+  module describes them in plain words from its translation files, for people
+  who watch a connection (HW-21).
+
+## 3. Stopping trains
+
+Every connection can stop every train, and can stop one train alone. Both stops
+use the emergency-stop step that DCC gives each locomotive, which sets the speed
+to zero at once, without momentum.
+
+### Every train
+
+1. The connection throws away every movement command that is waiting.
+2. It sends the stop to every locomotive that the command station lists and to
+   every locomotive that Dispatch-R was driving through this connection. Moving
+   locomotives go first.
+3. It checks that the command station has reported each one at zero since the
+   stop.
+4. If a locomotive is not confirmed, the connection sends its stop again.
+   Sending a stop twice does no harm. If someone at a throttle drives the
+   locomotive in the meantime, the connection sends no more stops to it.
+5. After three seconds, every screen names each locomotive that is still not
+   confirmed, so that someone can switch track power off.
+
+| System | The stop |
+|---|---|
+| DCC-EX | `<!>`, which stops every locomotive on the command station's list. Then an emergency stop for each locomotive that Dispatch-R was driving, because a command station that has restarted may have lost its list |
+| LocoNet | An emergency stop in the slot of every locomotive. If the connection cannot read every slot, it sends `OPC_IDLE` first, which stops every decoder at once and pauses the track |
+| Home Assistant | Nothing to send, because it reaches no trains |
+
+- **The stop goes to each LocoNet slot because of what `OPC_IDLE` leaves
+  behind.** Nobody can drive on a paused track, but HW-10 lets a person at a
+  throttle carry on. [Digitrax](https://www.digitrax.com/) also documents that
+  trains take up their old speeds when the pause ends.
+- LocoNet's published specification describes up to 120 slots, and a newer
+  command station can have 400. Some locomotives may then be in slots that the
+  connection cannot read.
+- **A LocoNet consist is stopped and checked through its top locomotive.** The
+  slots linked to it hold no speed, so they count as stopped with it.
+- **A paused track counts as track power off,** whoever paused it. A handheld
+  throttle can do so. Every locomotive that Dispatch-R drives there is then set
+  to zero (HW-15).
+- **Ending a pause counts as switching track power on** (0004, section 11).
+  Before track power comes on, the connection sets every locomotive it can reach
+  to zero. If it cannot confirm one, the person is told that trains may start.
+- Sending a stop to 120 slots takes about a third of a second of LocoNet's time,
+  and reading them all back takes more than a second.
+- A command station can run trains by itself, as DCC-EX does with an
+  [EXRAIL](https://dcc-ex.com/exrail/index.html) sequence. Such a sequence may
+  start a train again after the stop. The sequence is outside Dispatch-R, as a
+  handheld throttle is (HW-4), and the train is shown moving.
+
+### One train
+
+The connection stops the locomotives of that train and checks that the command
+station has reported each one at zero. If one is not confirmed, the connection
+repeats the stop until someone drives that locomotive again. After three
+seconds, every screen names it.
+
+## 4. Losing a connection, and getting it back
+
+- **Each connection asks its hardware a harmless question every second.** After
+  five seconds with no answer, the connection counts as lost. The question goes
+  to the command station itself, because a network bridge can stay up while the
+  command station is off.
+- Every screen then shows what was lost. If Dispatch-R is driving any train, the
+  emergency stop goes out through every other connection (HW-17).
+- **When the hardware answers again,** the connection does these things in
+  order:
+  1. finds out what is there and what it can do;
+  2. makes the stop, if one is owed;
+  3. reads track power, the locomotives, and the switches and sensors;
+  4. accepts requests.
+- **Opening a USB connection restarts some command stations.** DCC-EX on an
+  [Arduino](https://www.arduino.cc/) board is one. After any gap, the connection
+  reads everything again and trusts nothing from before. Before the person
+  connects such a command station, the screen shows that it may restart.
+
+TODO: try the limits in this record on real command stations, over Wi-Fi as well
+as cable. If five seconds is too short, a weak signal stops every train for no
+reason.
+
+## 5. Switches and sensors
+
+HW-18 counts a switch without feedback as lined once the command station accepts
+the command. Each system shows that in its own way:
+
+| System | Accepted | Refused |
+|---|---|---|
+| DCC-EX, for a switch set up in the command station | it answers with the new position | it answers `<X>` |
+| DCC-EX, for a plain accessory address | no answer is documented, so the command counts as accepted if the command station still answers its next question | not reported |
+| LocoNet, asked with `OPC_SW_ACK` | it answers that it took the command | it answers that it is full |
+| Home Assistant | the entity's new state arrives | the action returns an error |
+
+- If a command is refused, or an expected answer does not come, the switch's
+  position is not known, and the screen shows that.
+- When a connection comes up, it asks for the state of each sensor. A sensor
+  that cannot be asked is not known until it next reports.
+- Some readers report which locomotive is in a section. Silence from the reader
+  never counts as clear track.
+
+## 6. Which decoder writes the hardware confirms
+
+| Where | DCC-EX | LocoNet |
+|---|---|---|
+| Programming track | confirmed: the answer holds the value, or -1 if the write failed | confirmed if the command station reports the result: the answer names what failed, such as no decoder found. Some command stations accept the write and never report |
+| Main | no answer | confirmed only if the command station and the decoder can both report back |
+
+A write that the hardware cannot confirm waits for a person or a program to
+confirm it (HW-19). The decoder record covers the rest of programming.
+
+## 7. The fast clock
+
+- Dispatch-R's clock leads. A connection with the clock ability passes on the
+  time and speed, so clocks on the layout show the same time. If something else
+  changes a command station's clock, Dispatch-R's clock carries on and the
+  office shows the difference. Setting the clock back at once could start a
+  contest between two programs.
+- **A person can pick one command station's clock to lead instead.** Dispatch-R
+  then follows its time and speed. Picking it needs the permission to move
+  trains, because trains on the timetable may set off.
+- After a restart, Dispatch-R's clock stays stopped until someone starts it,
+  even if the clock that leads is running (UI-20).
+- The model date is always Dispatch-R's.
+
+## 8. Helper machines
+
+- **A helper is a computer near part of the layout that runs Dispatch-R as a
+  helper.** A helper and its server run the same version of the program. A
+  helper runs only connections. The layout's folder, the sign-ins, and the web
+  page stay on the server.
+- **A helper calls the server.** Someone who may manage connections makes a code
+  in the office, and the helper uses the code once. The helper then has a token
+  that is good only for being that helper, on the local network (ACC-6).
+- The server decides everything. The helper passes commands to its command
+  stations and passes back what they report.
+- **The helper and the server send each other a message every second.** The one
+  from the server includes whether Dispatch-R is driving any train on the
+  layout. A command to move a train or switch track power on also counts as
+  driving, until the next message. If no message reaches the helper for five
+  seconds and Dispatch-R was driving, the helper makes the emergency stop on its
+  command stations. The trains there stop even when the server has crashed or
+  lost its power.
+- Removing a helper disconnects its command stations. If Dispatch-R is driving
+  any train, the emergency stop goes out first, and the token ends afterwards
+  (HW-14).
+- The office lists each helper with what it runs, its state, and when it was
+  last heard from (HW-17). It also lists the USB devices the helper has found,
+  so that nobody has to know a port name.
+- **A plain network bridge works too,** such as the IoTT Stick or a program that
+  shares a serial port. Nothing of ours is installed there, so it cannot stop
+  trains by itself. The office shows that beside the bridge.
+
+## 9. At both ends of the size range
+
+- **A shelf of cars or a circle of track:** one connection, or only the
+  simulator. No helper and no setting from this record is needed.
+- **The largest layouts** (ARCH-8): LocoNet carries at most about 400 speed
+  commands a second, so a layout with 1,321 trains needs many command stations.
+  Every command station has a connection of its own, so a stop reaches them all
+  at once.
+
+TODO: try the stop on a real DCC-EX command station and a real LocoNet command
+station. The rules in section 3 come from their public documents, and a wrong
+detail there could leave a train running.

@@ -42,7 +42,8 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| The track record, the safety record, and the hardware record | later |
+| How Dispatch-R connects to a command station and stops every train through it ([record 0008](architecture/0008-hardware-connections.md)) | done |
+| The track record and the safety record | later |
 | The [LocoNet](https://www.digitrax.com/support/loconet/home/) license question, sent to [Digitrax](https://www.digitrax.com/); any terms Digitrax offers applied to the LocoNet crates (HW-8) | in progress |
 | Roster, throttle, and phone throttle, with the simulated command station | later |
 | LocoNet as the first hardware connection, and the [WiThrottle](https://withrottle.com/) server for existing throttle apps | later |
