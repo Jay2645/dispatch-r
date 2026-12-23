@@ -1,7 +1,7 @@
 # "(`X.md` says how)", "0004, section 12 says which", "The storage record says
-# how". Raw text keeps the file name and the link around it, which Vale
-# otherwise blanks. A gap in a pattern may hold a line break and the next
-# line's comment marker.
+# how". Vale (https://vale.sh/) normally removes file names and links before a
+# rule reads the text. This rule reads the raw text to find them. A sentence can
+# continue on the next comment line, and the patterns allow for that.
 extends: existence
 message: "'%s': write what the reader needs, or 'See X for Y.'"
 level: error

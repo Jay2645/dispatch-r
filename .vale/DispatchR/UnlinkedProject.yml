@@ -1,8 +1,16 @@
-# "Prettier formats the scripts." in a document that has not linked Prettier
-# before that sentence. Code and headings are passed over, and the first mention
-# after them needs the link. In a Rust file, the rule reads only the comments. To
-# cover another project, add its name to `names`. Vale's `conditional` rules find
-# a missing link, but pass one that comes after the first mention.
+# Finds a project that is named before it is linked, as in "Prettier formats the
+# scripts." The rule skips code and headings. The first mention in ordinary text
+# needs the link. In the comments of Python (https://www.python.org/), shell,
+# YAML, and TOML files, put the address in parentheses after the name: "Prettier
+# (https://prettier.io/) formats the scripts."
+#
+# The rule cannot see the name of the file. The first lines show if the file is
+# code. In a code file, the rule checks only the comments. To cover another
+# project, add its name to `names`.
+#
+# Vale (https://vale.sh/) has a rule type called `conditional` that finds a
+# missing link. A rule of that type passes when the link is anywhere in the file.
+# We want the link at the first mention.
 extends: script
 message: "'%s' is named here for the first time; link it to its website or GitHub repository."
 level: error
@@ -20,24 +28,53 @@ script: |
     "jscpd", "lychee", "markdownlint", "odiff", "reg-cli", "ruff", "rustup",
     "stylelint"
   ]
+  // YAML and Markdown files can both start with "---". Vale finds front matter
+  // only in Markdown.
+  yaml_document := text.has_prefix(scope, "---\n") && is_undefined(front_matter)
+  code_openings := [
+    "#!",                            // a script
+    "\"\"\"|(?:import|from) \\w",    // Python
+    "(?:- )?[a-z][\\w.-]*\\s*[:=]",  // a setting in YAML or TOML
+    "\\[{1,2}[\\w.-]+\\]{1,2}\n",    // a table in TOML
+    "#[^\n]*\n[^\n]"                 // a comment with no blank line below it
+  ]
+  // The file may start with a one-line comment and a blank line. Skip both
+  // before looking for code.
+  code_opening := text.re_match("^(?:#[^\n]*\n\n)?(?:" + text.join(code_openings, "|") + ")", scope)
+  // Look for docstrings in two places: at the top of the file and just below a
+  // line that ends in a colon.
+  docstring := "(?:\\A(?:#[^\n]*\n|\n)*|:[ \t]*(?:#[^\n]*)?\n[ \t]*)\"\"\"(?s:.*?)\"\"\""
+
   prose := scope
-  passed_over := []
-  // Every Rust file here opens with a comment, so a file that begins with two
-  // slashes is read as Rust. The slashes of each comment become spaces, so that
-  // every word keeps its place in the file.
+  comments := undefined
   if text.has_prefix(scope, "//") {
+    comments = text.re_find("(?m)(?:^[ \t]*//[^\n]*\n?)+", scope, -1)
+    // Replace the slashes with spaces so that Vale reports the right column.
     prose = text.replace(prose, "//!", "   ", -1)
     prose = text.replace(prose, "///", "   ", -1)
     prose = text.replace(prose, "//", "  ", -1)
-    code_lines := text.re_find("(?m)^[ \t]*(?:[^/\\s]|/[^/])[^\n]*", scope, -1)
-    if !is_undefined(code_lines) {
-      passed_over = code_lines
+  } else if code_opening || yaml_document {
+    comments = text.re_find("(?m)" + docstring + "|(?:^[ \t]*#(?:[ !][^\n]*)?(?:\n|$))+|[ \t]# [^\n]*", scope, -1)
+    prose = text.replace(prose, "#", " ", -1)
+    if is_undefined(comments) {
+      comments = []
     }
   }
 
-  code_and_headings := text.re_find("(?ms)^[ \t]*```.*?^[ \t]*```|`[^`\n]*`|^[ \t]*#[^\n]*", prose, -1)
-  if !is_undefined(code_and_headings) {
-    passed_over = append(passed_over, code_and_headings...)
+  passed_over := text.re_find("(?ms)^[ \t]*```.*?^[ \t]*```|`[^`\n]*`|^[ \t]*#[^\n]*", prose, -1)
+  // In a shell script, the lines between "<<EOF" and "EOF" are the text of
+  // another file. The rule skips them.
+  heredocs := text.re_find("<<-?[ \t]*['\"]?([A-Za-z_]+)['\"]?[^\n]*\n", scope, -1)
+  if is_undefined(comments) || is_undefined(heredocs) {
+    heredocs = []
+  }
+
+  for opening in heredocs {
+    start := opening[0].end
+    closing := text.re_find("(?m)^[ \t]*" + opening[1].text + "$", scope[start:], 1)
+    if !is_undefined(closing) {
+      passed_over = append(passed_over || [], [{begin: start, end: start + closing[0][0].begin}])
+    }
   }
 
   links := text.re_find("\\[[^\\]]*\\](?:\\(\\s*http|\\[)", prose, -1)
@@ -57,8 +94,10 @@ script: |
 
   matches := []
   for name in names {
-    // A name of two words can be split over two lines.
+    // A name such as "Claude Code" can start on one line and end on the next.
+    // At the start of a sentence, "stylelint" becomes "Stylelint".
     pattern := text.replace(name, " ", "\\s+", -1)
+    pattern = "[" + text.to_upper(name[:1]) + name[:1] + "]" + pattern[1:]
     mentions := text.re_find("(?:^|[^\\w/.-])(" + pattern + ")(?:$|[^\\w-])", prose, -1)
     if is_undefined(mentions) {
       continue
@@ -66,11 +105,13 @@ script: |
 
     for mention in mentions {
       place := mention[1]
-      if inside(place, passed_over) {
+      if inside(place, passed_over) || (!is_undefined(comments) && !inside(place, comments)) {
         continue
       }
 
-      if !inside(place, links) {
+      after := text.substr(prose, place.end, len(prose))
+      linked := inside(place, links) || text.re_match("^\\s+\\(https?://", after)
+      if !linked {
         matches = append(matches, {begin: place.begin, end: place.end})
       }
       break

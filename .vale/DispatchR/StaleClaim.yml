@@ -1,4 +1,4 @@
-# "No published crate reads JMRI profiles."
+# "No published crate reads these profiles."
 extends: existence
 message: "'%s' states something about the outside world that can go out of date; leave it out."
 level: error

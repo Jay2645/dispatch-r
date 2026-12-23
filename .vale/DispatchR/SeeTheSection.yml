@@ -1,5 +1,6 @@
 # "(see the section "The folder" in docs/reference/jmri-inventory-files.md)"
-# Vale reads inline code as asterisks, so a path in backticks shows as \*+.
+# Vale (https://vale.sh/) replaces inline code with asterisks. The `\*+` in the
+# second pattern finds a path in backticks.
 extends: existence
 message: "These brackets only point to a project document. Use a sentence instead, such as 'See CONTRIBUTING.md for the license rule.'"
 level: error
