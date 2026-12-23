@@ -39,11 +39,17 @@ expect() {
 expect 1 jmri-names crates/jmri-panels/src/lib.rs text
 expect 1 jmri-names crates/dispatchrr-shop/src/decoder_pro.rs text
 expect 1 jmri-names web/DecoderPro.html text
+expect 1 jmri-names crates/jmri-records-extra/README.md text
+expect 0 jmri-names crates/jmri-records/README.md text
+expect 0 jmri-names crates/dispatchrr-jmri-storage/README.md text
 expect 0 jmri-names docs/reference/jmri-panel-files.md text
 expect 0 jmri-names crates/shop/tests/Example.jmri/profile/profile.properties text
 expect 0 jmri-names crates/dispatchrr-shop/src/decoder_programming.rs text
 
 expect 1 jmri-code-names crates/shop/Cargo.toml 'name = "jmri-roster"'
+expect 1 jmri-code-names crates/shop/Cargo.toml 'name = "jmri-records-extra"'
+expect 0 jmri-code-names crates/jmri-records/Cargo.toml 'name = "jmri-records"'
+expect 0 jmri-code-names crates/dispatchrr-jmri-storage/Cargo.toml 'name = "dispatchrr-jmri-storage"'
 expect 1 jmri-code-names crates/shop/src/lib.rs 'pub(crate) mod jmri_roster {'
 expect 0 jmri-code-names crates/shop/src/lib.rs 'mod decoder_programming;'
 expect 0 jmri-code-names crates/shop/src/lib.rs '//! Reads and writes JMRI folders.'

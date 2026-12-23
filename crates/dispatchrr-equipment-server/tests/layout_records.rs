@@ -5,7 +5,7 @@ use std::num::NonZeroU8;
 
 use dispatchrr_equipment::{ItemEntry, LabelCodes};
 use dispatchrr_equipment_server::LayoutRecords;
-use model_railroad_records::{
+use jmri_records::{
     Car, Location, Locomotive, RecordFileError, read_cars, read_locations, read_locomotives,
 };
 

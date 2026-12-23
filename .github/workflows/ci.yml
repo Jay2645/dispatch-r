@@ -347,7 +347,7 @@ jobs:
       - name: Save the railroad with JMRI
         run: sh scripts/save-sample-railroad.sh "$RUNNER_TEMP/JMRI"
       - name: Read the railroad
-        run: cargo test -p model-railroad-records --locked
+        run: cargo test -p jmri-records --locked
 
   # Every night, the tests read the railroads that other modelers published. The
   # job fails if one of them can no longer be downloaded.
@@ -365,7 +365,7 @@ jobs:
       - name: Download the railroads
         run: git submodule update --init --checkout
       - name: Read the railroads
-        run: cargo test -p model-railroad-records --test other_layouts --locked -- --include-ignored
+        run: cargo test -p jmri-records --test other_layouts --locked -- --include-ignored
 
   # JMRI's words may not be copied (CONTRIBUTING.md, "JMRI: match it, never copy
   # it"). Every night, this job downloads the current JMRI and looks for its
@@ -484,7 +484,7 @@ jobs:
 
   # This job reads the saved files of a railroad as large as Miniatur
   # Wunderland, and fails if that takes too many processor instructions. The
-  # limits are in crates/model-railroad-records/benches/mega.rs.
+  # limits are in crates/jmri-records/benches/mega.rs.
   speed:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -501,7 +501,7 @@ jobs:
         with:
           valgrind-strategy: system
       - name: Read a very large railroad within the limits
-        run: cargo bench -p model-railroad-records --bench mega --locked
+        run: cargo bench -p jmri-records --bench mega --locked
 
   # On a pull request, only the changed code is mutated, so every change is
   # checked by tests that fail when it breaks.

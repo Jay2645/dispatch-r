@@ -12,9 +12,7 @@ use dispatchrr_equipment::{
     NamedPlace, PlaceSettings, RoadNumber, Role, ShopState,
 };
 use dispatchrr_equipment_server::LayoutRecords;
-use model_railroad_records::{
-    RecordFileError, read_cars, read_locations, read_locomotives, read_roster,
-};
+use jmri_records::{RecordFileError, read_cars, read_locations, read_locomotives, read_roster};
 
 const LOCATIONS: &[u8] = br#"<operations-config><locations>
     <location id="1" name="Pine Hollow"><track id="1s1" name="Main yard"/></location>

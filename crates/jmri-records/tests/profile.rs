@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use model_railroad_records::{
+use jmri_records::{
     JmriFolders, PathSetting, PathSettingError, Prefix, ProfileError, ProfileFolders,
 };
 

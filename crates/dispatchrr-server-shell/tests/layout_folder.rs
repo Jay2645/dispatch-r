@@ -246,8 +246,8 @@ fn the_operations_files_are_found_without_a_roster_folder() {
 // points to it.
 #[test]
 fn the_sample_railroads_files_are_found() {
-    let sample = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../model-railroad-records/tests/layouts/sample.jmri");
+    let sample =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../jmri-records/tests/layouts/sample.jmri");
     let written = sample.to_str().unwrap().replace('\\', "/");
     let settings = format!("jmri-implementation.user-files={written}");
     let folder = layout(&[(SHARED, &settings)]).unwrap();

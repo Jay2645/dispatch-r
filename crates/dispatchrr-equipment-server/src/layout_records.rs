@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 
 use dispatchrr_equipment::{EquipmentType, ItemEntry, SuggestedCodes, suggest_codes};
-use model_railroad_records::{Car, Location, Locomotive, RollingStock, RosterEntry, Track};
+use jmri_records::{Car, Location, Locomotive, RollingStock, RosterEntry, Track};
 
 /// What JMRI has on record for a layout.
 #[derive(Debug, Clone, Copy)]

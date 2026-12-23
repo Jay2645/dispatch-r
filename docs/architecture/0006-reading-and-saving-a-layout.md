@@ -110,11 +110,6 @@ would leave that data behind.
 - The interface is experimental until a storage module for a second real program
   has been built on it. Until then it can change in any release.
 
-TODO: rename `model-railroad-records` to `jmri-records`. The crate reads only
-JMRI's files, and the current name hides that. Its README must also tell people
-that the JMRI project did not make the crate. The commit hooks refuse JMRI's
-name in a crate, so they must allow these two names first.
-
 TODO: move the code that reads JMRI's files out of `dispatchrr-server-shell`,
 `dispatchrr-equipment-server`, and `dispatchrr-server` and into
 `dispatchrr-jmri-storage`. Then other people can use the rest of Dispatch-R

@@ -1,7 +1,7 @@
 //! Tests for reading the roster that [JMRI](https://www.jmri.org/) saves. See
 //! `docs/reference/jmri-inventory-files.md` for the format of the roster file.
 
-use model_railroad_records::{RecordFileError, RosterAddress, RosterEntry, read_roster};
+use jmri_records::{RecordFileError, RosterAddress, RosterEntry, read_roster};
 
 fn read(locomotives: &str) -> Result<Vec<RosterEntry>, RecordFileError> {
     let file = format!(

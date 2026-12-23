@@ -2,9 +2,7 @@
 //! See `docs/reference/jmri-inventory-files.md` for the format of the
 //! locomotive file.
 
-use model_railroad_records::{
-    Locomotive, RecordFileError, RollingStock, RollingStockList, read_locomotives,
-};
+use jmri_records::{Locomotive, RecordFileError, RollingStock, RollingStockList, read_locomotives};
 
 fn read(engines: &str) -> Result<RollingStockList<Locomotive>, RecordFileError> {
     let file = format!(

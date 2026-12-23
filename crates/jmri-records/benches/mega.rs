@@ -10,7 +10,7 @@
 
 use gungraun::prelude::*;
 use gungraun::{Callgrind, EventKind};
-use model_railroad_records::{
+use jmri_records::{
     Car, Location, Locomotive, RecordFileError, RollingStockList, RosterEntry, read_cars,
     read_locations, read_locomotives, read_roster,
 };

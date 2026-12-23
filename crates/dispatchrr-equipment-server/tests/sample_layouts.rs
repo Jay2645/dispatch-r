@@ -8,7 +8,7 @@ use std::error::Error;
 use common::sample_file;
 use dispatchrr_equipment::{LabelCodes, SuggestedCodes};
 use dispatchrr_equipment_server::LayoutRecords;
-use model_railroad_records::{read_cars, read_locations, read_locomotives};
+use jmri_records::{read_cars, read_locations, read_locomotives};
 
 const NO_LOCOMOTIVES: &[u8] = b"<operations-config><engines/></operations-config>";
 

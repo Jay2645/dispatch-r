@@ -3,7 +3,7 @@
 //! `docs/reference/jmri-inventory-files.md` for the format of the location
 //! file.
 
-use model_railroad_records::{Location, RecordFileError, Track, TrackType, read_locations};
+use jmri_records::{Location, RecordFileError, Track, TrackType, read_locations};
 
 fn read(locations: &str) -> Result<Vec<Location>, RecordFileError> {
     let file = format!(

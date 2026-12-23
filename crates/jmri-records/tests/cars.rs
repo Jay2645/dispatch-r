@@ -1,7 +1,7 @@
 //! Tests for reading the cars that [JMRI](https://www.jmri.org/) saves. See
 //! `docs/reference/jmri-inventory-files.md` for the format of the car file.
 
-use model_railroad_records::{Car, RecordFileError, RollingStock, RollingStockList, read_cars};
+use jmri_records::{Car, RecordFileError, RollingStock, RollingStockList, read_cars};
 
 fn read(cars: &str) -> Result<RollingStockList<Car>, RecordFileError> {
     let file = format!(

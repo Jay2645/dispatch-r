@@ -11,7 +11,7 @@ use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
 use dispatchrr_server_shell::layout_folder::{LayoutFolder, LayoutFolderError};
 use tempfile::TempDir;
 
-const SAMPLE: &str = "../model-railroad-records/tests/layouts/sample.jmri";
+const SAMPLE: &str = "../jmri-records/tests/layouts/sample.jmri";
 const SETTINGS: &str = "profile/profile.properties";
 const ON_DRIVE: &str = "jmri-implementation.user-files=profile:drive";
 const FILES: [&str; 4] = [

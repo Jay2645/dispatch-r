@@ -125,7 +125,8 @@ on its own from the repository root:
   or with the package line of a JMRI Java file. They also refuse a crate, module,
   file, or folder named after JMRI or
   [DecoderPro](https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml),
-  apart from files in `docs/reference/` and layout folders that end in `.jmri`.
+  apart from the two crates made for JMRI, files in `docs/reference/`, and layout
+  folders that end in `.jmri`.
   `python3 scripts/check-copied-text.py <clone of JMRI>` runs every night. The
   script fails if one of our files has ten or more words in a row that are also in
   JMRI's code, sample scripts, help pages, or screen text.
@@ -239,15 +240,15 @@ on its own from the repository root:
   server or in git notes, after a change is committed. None of them can stop an
   agent from committing an unreviewed tree on its own machine, which is the one
   thing the gate is for.
-- Speed: `cargo bench -p model-railroad-records --bench mega` fails when a reader
+- Speed: `cargo bench -p jmri-records --bench mega` fails when a reader
   does much more work than before on a railroad as large as Miniatur Wunderland.
   [Gungraun](https://github.com/gungraun/gungraun) counts processor instructions,
   so a slow or busy computer gives the same result. You need
   [Valgrind](https://valgrind.org/), which has no Windows version, and
   `cargo install gungraun-runner --locked --version <the version in Cargo.lock>`. If a
   change is worth the extra work, raise the limit in
-  `crates/model-railroad-records/benches/mega.rs` in the same change.
-- `cargo test -p model-railroad-records --test other_layouts` reads railroads that
+  `crates/jmri-records/benches/mega.rs` in the same change.
+- `cargo test -p jmri-records --test other_layouts` reads railroads that
   other modelers published. The test for a railroad you have not downloaded is
   shown as ignored. See
   [other-layouts/README.md](../../other-layouts/README.md) for how to download them.

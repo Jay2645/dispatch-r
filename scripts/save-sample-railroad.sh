@@ -1,6 +1,6 @@
 #!/bin/sh
-# The tests of model-railroad-records read made-up railroads that were saved by
-# JMRI (https://www.jmri.org/). This script builds the railroads again in JMRI,
+# The tests of jmri-records read made-up railroads that were saved by JMRI
+# (https://www.jmri.org/). This script builds the railroads again in JMRI,
 # without opening a window, and replaces the saved files in the repository. With
 # --dry-run, the script runs JMRI and only lists the files that would be
 # replaced. Usage:
@@ -22,7 +22,7 @@ if [ $# -ne 1 ] || [ ! -f "$1/jmri.jar" ]; then
     exit 2
 fi
 jmri=$(cd "$1" && pwd)
-layouts=$(cd "$(dirname "$0")/../crates/model-railroad-records/tests/layouts" && pwd)
+layouts=$(cd "$(dirname "$0")/../crates/jmri-records/tests/layouts" && pwd)
 
 # JMRI gets empty settings folders, so the script never opens or changes the
 # railroad of the person who runs it.

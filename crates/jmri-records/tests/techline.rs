@@ -2,7 +2,7 @@
 //! [JMRI](https://www.jmri.org/) 4.26 saved. The expected values were copied
 //! from the layout's XML files.
 
-use model_railroad_records::{Car, RollingStock, Track, TrackType, read_cars, read_locations};
+use jmri_records::{Car, RollingStock, Track, TrackType, read_cars, read_locations};
 
 const LOCATIONS: &[u8] =
     include_bytes!("layouts/techline.jmri/operations/OperationsLocationRoster.xml");

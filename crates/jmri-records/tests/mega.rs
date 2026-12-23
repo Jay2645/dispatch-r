@@ -3,7 +3,7 @@
 //! running the script `make_railroad.py` in that folder. The expected values
 //! come from the script.
 
-use model_railroad_records::{
+use jmri_records::{
     RollingStock, RosterAddress, read_cars, read_locations, read_locomotives, read_roster,
 };
 

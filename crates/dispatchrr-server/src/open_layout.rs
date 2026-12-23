@@ -6,7 +6,7 @@ use dispatchrr_equipment::{InventoryItem, LayoutSettings};
 use dispatchrr_equipment_server::LayoutRecords;
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
 use dispatchrr_server_shell::layout_folder::{LayoutFolder, LayoutFolderError};
-use model_railroad_records::{
+use jmri_records::{
     Car, Location, Locomotive, RollingStockList, RosterEntry, read_cars, read_locations,
     read_locomotives, read_roster,
 };
