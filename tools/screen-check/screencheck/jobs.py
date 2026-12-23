@@ -1,10 +1,15 @@
-"""The work, cut into items that run in one process or in several.
+"""Splits the screen check into items of work. One process can run them all, or several can share them.
 
-An item is a tuple of (kind, page index, payload). The tuple is one of ("looks", index, None), ("sweep", index,
-(place, full)), ("steps", index, (look, views, size, step)), ("reading", index, (look, views, size)), and
-("speed", index, (look, views)). Each worker process has its own browser and page server, and runs one item at a
-time with a fresh Run, so items cannot disturb each other. The result of an item is a plain dictionary that the
-main process merges into its own Run.
+An item is a tuple of (task, page index, payload). The payload depends on the task:
+
+- "looks": None
+- "sweep": (place, full)
+- "steps": (look, views, size, step)
+- "reading": (look, views, size)
+- "speed": (look, views)
+
+Each worker process has its own browser and page server. To keep the items apart, the process starts a fresh Run
+for each one. The result of an item is a plain dictionary that the main process merges into its own Run.
 """
 
 import atexit
@@ -159,23 +164,23 @@ def do_item(item):
     If the browser closes or times out, the item is tried again with a fresh browser; if it fails
     again the failure is reported as a problem and the rest of the work goes on.
     """
-    kind, index, payload = item
+    task, index, payload = item
     target = _worker["pages"].targets[index]
     for attempt in range(ATTEMPTS):
         ensure_browser()
         run = new_run()
         try:
-            result = HANDLERS[kind](run, target, payload)
+            result = HANDLERS[task](run, target, payload)
             break
         except PlaywrightError as error:
             note = str(error).splitlines()[0][:140]
-            result = dict(FALLBACK[kind])
+            result = dict(FALLBACK[task])
             _worker["done"] = RECYCLE_AFTER  # so the next try starts with a fresh browser
     else:
         run.report.add(
             Place(target.name, "all", "any", "any", "#all"),
             "tool-error",
-            f"{kind} work failed after {ATTEMPTS} tries: {note}",
+            f"{task} work failed after {ATTEMPTS} tries: {note}",
         )
     _worker["done"] += 1
     result["state"] = run.export_state()

@@ -43,7 +43,7 @@ _spec.loader.exec_module(check)
 # build output and Node packages only if they were committed.
 NOT_MEASURED = check.LEFT_OUT_FOLDERS | {"target", "node_modules"}
 
-FIELDS = ("kind", "project", "documented", "code", "docs", "comments")
+FIELDS = ("type", "project", "documented", "code", "docs", "comments")
 
 
 def crate_folders(project: Path) -> list[Path]:
@@ -114,12 +114,12 @@ def rows_for(sample: str, project: Path, number: int, items: list[dict]) -> list
             continue
         cargo_toml = (folder / "Cargo.toml").read_text(errors="replace")
         if sample == "library":
-            kind, name, documented = "library", project.name, ""
+            crate_type, name, documented = "library", project.name, ""
         else:
-            kind = "screens" if SCREENS_DEPENDENCY.search(cargo_toml) else "server"
+            crate_type = "screens" if SCREENS_DEPENDENCY.search(cargo_toml) else "server"
             name, documented = f"app-{number}", "yes" if requires_docs(project, folder) else "no"
         rows.append(
-            {"kind": kind, "project": name, "documented": documented}
+            {"type": crate_type, "project": name, "documented": documented}
             | {key: total[key] for key in ("code", "docs", "comments")}
         )
     return rows

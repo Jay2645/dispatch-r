@@ -81,10 +81,10 @@ class Run:
         self.wrapped = set()  # page names the tool had to wrap
         self.contract = {}  # page -> contract JSON
         self.entities = defaultdict(lambda: defaultdict(set))  # page -> entity -> names
-        self.values = defaultdict(set)  # (page, theme, look, kind) -> styles
+        self.values = defaultdict(set)  # (page, theme, look, value) -> styles
         self.job_navs = defaultdict(dict)  # (theme, look, size) -> {page: jobs}
         self.titles = defaultdict(set)  # page title -> {(page, view)}
-        self.components = defaultdict(list)  # (theme, look, size, kind) -> [(page, style, label)]
+        self.components = defaultdict(list)  # (theme, look, size, component) -> [(page, style, label)]
         self.axe_source = None
         self.ace_source = None
         self.word_rules = word_rules()
@@ -199,10 +199,10 @@ class Run:
 
         stopped = "" if self.args.simulated else " (stopped)"  # see keep_to_own_server
 
-        def on_contact(kind, address):
+        def on_contact(connection, address):
             url = urllib.parse.urlparse(address)
             if url.netloc not in self.own_hosts | {host} and (stopped or url.hostname not in LOCAL_HOSTS):
-                note("no-network", f"{kind} to another host{stopped}: {url.netloc}")
+                note("no-network", f"{connection} to another host{stopped}: {url.netloc}")
 
         def on_web_socket(socket):  # the context's guard would stop it silently; here it is also reported
             if urllib.parse.urlparse(socket.url).netloc in self.own_hosts | {host}:

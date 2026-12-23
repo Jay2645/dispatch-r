@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fails a crate that has far more comments than comparable crates of its kind.
+"""Fails a crate that has far more comments than comparable crates of its type.
 
 Run it from the repository root. It needs cargo, git, and rustloc 0.29.0:
 
@@ -7,24 +7,27 @@ Run it from the repository root. It needs cargo, git, and rustloc 0.29.0:
     python3 scripts/check-comment-density.py --derive
 
 For every workspace crate it counts doc-comment lines and other comment lines
-per line of non-test code, using rustloc. A crate with 1,000 or more code lines
-fails when either ratio passes the line for its kind (LIMITS). A crate never
-fails for having too few comments. The table of every crate is printed, and is
-added to FILE as well when one is given (the CI job summary).
+per line of non-test code, using rustloc. LIMITS holds the highest ratios allowed
+for each type of crate. A crate with 1,000 or more code lines fails if either of
+its ratios is above the limit. A crate never fails for having too few comments.
+The script prints a table of all the crates. If you name a FILE, the script adds
+the table there too. CI uses this for the job summary.
 
 Lists every found problem. If anything is wrong, the script exits with status 1.
 If git, cargo, or rustloc cannot run, the script exits with status 2. It does the
 same if rustloc skips a file.
 
---derive prints the lines and middle halves worked out from the comparable
-crates' counts in scripts/comment-density/counts.csv. The tests check that
-LIMITS matches them. See scripts/comment-density/README.md for how those
-counts were made and how the lines are drawn.
+--derive works out the limits again from the counts of comparable crates in
+scripts/comment-density/counts.csv. --derive also prints the median comment ratios
+for each type of crate. Beside each median are the lowest and highest ratios in
+the middle half of the crates. The tests check that LIMITS matches the limits
+that --derive prints. See scripts/comment-density/README.md for the source of the
+counts and the way the limits were chosen.
 
-rustloc does the counting. It reads `'"'` correctly and treats
-`cfg(all(test, ...))` and `mod tests;` files as tests (tokei and cargo-warloc do
-not; the README has the comparison). This script adds only the kinds, the lines,
-and a guard against skipped files.
+rustloc does the counting, because it reads `'"'` correctly and can tell which
+files are tests. The README compares it with tokei and cargo-warloc. This script
+sorts the crates into types, compares each crate with its limits, and stops if
+rustloc skipped a file.
 """
 
 import argparse
@@ -94,8 +97,8 @@ class ToolFailed(Exception):
     """cargo, git, or rustloc could not be run, or rustloc skipped a file."""
 
 
-def kind_of(crate: str) -> str:
-    """Works out a crate's kind from its name.
+def type_of(crate: str) -> str:
+    """Works out a crate's type from its name.
 
     The server shell is treated like a `-server` crate, and the web shell like a
     `-screens` crate.
@@ -195,7 +198,7 @@ def verdict(crate: str, counts: Counts) -> tuple[bool, str]:
     """
     if counts.code < MIN_CODE:
         return True, f"not checked: under {MIN_CODE:,} code lines"
-    limit = LIMITS[kind_of(crate)]
+    limit = LIMITS[type_of(crate)]
     over = []
     if counts.total_ratio() > limit.total:
         over.append(f"all comments over {limit.total}")
@@ -219,17 +222,20 @@ def against_middle(value: float, quartiles: tuple[float, float, float, float]) -
 
 
 def report(counts: dict[str, Counts], spreads: dict) -> tuple[bool, str]:
-    """Returns True if every crate passes, along with a Markdown table that has a row for each crate.
+    """Checks every crate and builds a Markdown table with a row for each one.
+
+    The first value returned is True if every crate passes.
 
     `spreads` comes from derive() and holds the quartiles of the comment ratios
-    for each kind of crate. Each row shows where a crate falls among the
-    quartiles, so the crate can aim for the middle. One ratio counts every
-    comment, and the other leaves out doc comments.
+    for each type of crate. Each crate has two comment ratios. One ratio counts
+    every comment, and the other leaves out doc comments. The table shows
+    whether each ratio is below, within, or above the middle half of similar
+    crates.
     """
     lines = [
         "### Comment density",
         "",
-        "| Crate | Kind | Code lines | Doc | Other | Total | Other, total against the middle half | Result |",
+        "| Crate | Type | Code lines | Doc | Other | Total | Other, total against the middle half | Result |",
         "|---|---|--:|--:|--:|--:|---|---|",
     ]
     all_pass = True
@@ -239,12 +245,11 @@ def report(counts: dict[str, Counts], spreads: dict) -> tuple[bool, str]:
         all_pass = all_pass and passed
         ratios = ("–", "–", "–", "–")
         if c.code:
-            kind = spreads[kind_of(crate)]
-            middle = (
-                f"{against_middle(c.other_ratio(), kind['other'])}, {against_middle(c.total_ratio(), kind['total'])}"
-            )
-            ratios = (f"{c.docs / c.code:.2f}", f"{c.other_ratio():.2f}", f"{c.total_ratio():.2f}", middle)
-        lines.append(f"| {crate} | {kind_of(crate)} | {c.code} | {' | '.join(ratios)} | {said} |")
+            quartiles = spreads[type_of(crate)]
+            other = against_middle(c.other_ratio(), quartiles["other"])
+            total = against_middle(c.total_ratio(), quartiles["total"])
+            ratios = (f"{c.docs / c.code:.2f}", f"{c.other_ratio():.2f}", f"{c.total_ratio():.2f}", f"{other}, {total}")
+        lines.append(f"| {crate} | {type_of(crate)} | {c.code} | {' | '.join(ratios)} | {said} |")
     return all_pass, "\n".join(lines) + "\n"
 
 
@@ -286,7 +291,9 @@ def read_counts(path: Path = COUNTS) -> list[dict]:
 
 
 def derive(rows: list[dict]) -> dict[str, dict[str, tuple[float, float, float, float]]]:
-    """Each kind's spread of all comments and of other comments.
+    """Works out how much the comment ratios vary within each type of crate.
+
+    One set of figures counts all comments, and the other leaves out doc comments.
 
     The total line for server and screens comes from server crates that
     require a doc comment on every public item, as Dispatch-R's crates do:
@@ -300,21 +307,21 @@ def derive(rows: list[dict]) -> dict[str, dict[str, tuple[float, float, float, f
     def other(row: dict) -> float:
         return row["comments"] / row["code"]
 
-    by_kind = defaultdict(list)
+    by_type = defaultdict(list)
     for row in rows:
-        by_kind[row["kind"]].append(row)
-    documented_server = [row for row in by_kind["server"] if row["documented"] == "yes"]
+        by_type[row["type"]].append(row)
+    documented_server = [row for row in by_type["server"] if row["documented"] == "yes"]
     return {
-        "library": {"total": spread(by_kind["library"], total), "other": spread(by_kind["library"], other)},
-        "server": {"total": spread(documented_server, total), "other": spread(by_kind["server"], other)},
-        "screens": {"total": spread(documented_server, total), "other": spread(by_kind["screens"], other)},
+        "library": {"total": spread(by_type["library"], total), "other": spread(by_type["library"], other)},
+        "server": {"total": spread(documented_server, total), "other": spread(by_type["server"], other)},
+        "screens": {"total": spread(documented_server, total), "other": spread(by_type["screens"], other)},
     }
 
 
 def print_derived() -> None:
-    for kind, parts in derive(read_counts()).items():
+    for crate_type, parts in derive(read_counts()).items():
         for part, (low, median, high, line) in parts.items():
-            print(f"{kind:8} {part:5} median {median:.2f}  middle half {low:.2f}-{high:.2f}  line {line:.3f}")
+            print(f"{crate_type:8} {part:5} median {median:.2f}  middle half {low:.2f}-{high:.2f}  line {line:.3f}")
 
 
 def rustloc_items(rustloc: str) -> list[dict]:

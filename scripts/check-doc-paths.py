@@ -42,7 +42,7 @@ from pathlib import Path, PurePosixPath
 
 GUIDES = ["AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "CODE_QUALITY.md", "docs/process/checks.md"]
 WORKFLOWS = ".github/workflows/*.yml"
-# The kinds of file searched for heading references.
+# The script looks for heading references in these files.
 TEXT_FILES = ("*.md", "*.sh", "*.py", "*.rs", "*.toml", "*.yml", "*.yaml")
 # A path: plain name parts joined by slashes, or a name with a known file ending.
 PATH_LIKE = re.compile(r"^\.?[\w.-]+(/[\w.-]+)*/?$")
@@ -187,7 +187,7 @@ def heading_problems(file, texts):
 
 
 def is_text(file):
-    return any(fnmatch.fnmatch(file, kind) for kind in TEXT_FILES)
+    return any(fnmatch.fnmatch(file, pattern) for pattern in TEXT_FILES)
 
 
 def main():

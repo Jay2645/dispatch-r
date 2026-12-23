@@ -89,11 +89,11 @@ def check_color_blind(run, ctx, target, place):
     if len(states) > 1:
         cdp = ctx.new_cdp_session(page)
         scratch = ctx.new_page()
-        for kind in DEFICIENCIES:
-            cdp.send("Emulation.setEmulatedVisionDeficiency", {"type": kind})
+        for deficiency in DEFICIENCIES:
+            cdp.send("Emulation.setEmulatedVisionDeficiency", {"type": deficiency})
             page.wait_for_timeout(80)
             for name_a, name_b in look_alike_pairs(states, lightness_of(scratch, page, states)):
-                run.report.add(place, "color-blind", f"states {name_a} and {name_b} look alike under {kind}")
+                run.report.add(place, "color-blind", f"states {name_a} and {name_b} look alike under {deficiency}")
         scratch.close()
     page.close()
 

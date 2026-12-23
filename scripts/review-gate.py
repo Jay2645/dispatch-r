@@ -172,7 +172,7 @@ def git(*args, cwd=None):
 
 
 def object_type(name, cwd=None):
-    """What kind of git object a name is ("tree", "commit", ...), or "" if there is none."""
+    """Asks git for the type of an object, such as "tree" or "commit". If there is no such object, returns ""."""
     out = subprocess.run(["git", "cat-file", "-t", name], cwd=cwd, capture_output=True, text=True, check=False)
     return out.stdout.strip() if out.returncode == 0 else ""
 
@@ -299,9 +299,9 @@ def block_texts(block):
     return [value for value in inputs.values() if isinstance(value, str)]
 
 
-def texts(entries, kind):
-    """Every piece of text in the entries of one kind ("user" or "assistant"), in order."""
-    return [text for entry in entries if entry.get("type") == kind for b in blocks(entry) for text in block_texts(b)]
+def texts(entries, writer):
+    """Returns everything that one writer wrote, in the order of the entries. `writer` is "user" or "assistant"."""
+    return [text for entry in entries if entry.get("type") == writer for b in blocks(entry) for text in block_texts(b)]
 
 
 def first_prompt(entries):

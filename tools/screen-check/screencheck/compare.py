@@ -32,12 +32,12 @@ def common_style(items):
 
 
 def check_components(run):
-    """[component-style]: one kind of component (same name, state, and surface) looks the same everywhere.
+    """[component-style]: one type of component (same name, state, and surface) looks the same everywhere.
 
-    A kind seen once has nothing to be compared with. With a majority, the odd ones are named against it; with
-    no majority (two that differ) each is compared with the first, which is all that can be said.
+    The check needs at least two components of a type. If two or more share a style, the check reports the
+    components that differ from the most common style. If no two match, it compares each one with the first.
     """
-    for (theme, look, size, kind), items in run.components.items():
+    for (theme, look, size, component), items in run.components.items():
         if len(items) < 2:  # noqa: PLR2004 - one instance has nothing to compare with
             continue
         reference_page, reference, count = common_style(items)
@@ -48,22 +48,22 @@ def check_components(run):
                 run.report.add(
                     Place(page, size, theme, look, "#all"),
                     "component-style",
-                    f"{kind} differs from {how} (as on {reference_page}) in {', '.join(different)}: {label}",
+                    f"{component} differs from {how} (as on {reference_page}) in {', '.join(different)}: {label}",
                 )
 
 
 def check_names_and_values(run, page):
-    """[entity-name] and [value-style]: the same thing has one name. One kind of value has one look."""
+    """[entity-name] and [value-style]: reports a thing with two names. It also reports a type of value drawn in two styles."""
     for entity, names in run.entities[page].items():
         if len(names) > 1:
             shown = " / ".join(f'"{n}"' for n in sorted(names))
             run.report.add(Place(page, "all", ANY, ANY, "#all"), "entity-name", f"{entity} is shown as {shown}")
-    for (value_page, theme, look, kind), styles in run.values.items():
+    for (value_page, theme, look, value), styles in run.values.items():
         if value_page == page and len(styles) > 1:
             run.report.add(
                 Place(page, "all", theme, look, "#all"),
                 "value-style",
-                f"{kind} is drawn in {len(styles)} different styles",
+                f"{value} is drawn in {len(styles)} different styles",
             )
 
 

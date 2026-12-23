@@ -21,13 +21,13 @@ def check(*lines: str) -> subprocess.CompletedProcess:
 
 
 class PersonalDetails(unittest.TestCase):
-    def refused(self, kind: str, *lines: str) -> None:
+    def refused(self, detail: str, *lines: str) -> None:
         for line in lines:
             with self.subTest(line):
                 result = check("A clean line.", line)
                 self.assertEqual(result.returncode, 1, result.stderr)
                 self.assertIn("notes.md:2: ", result.stderr)
-                self.assertIn(kind, result.stderr)
+                self.assertIn(detail, result.stderr)
 
     def allowed(self, *lines: str) -> None:
         for line in lines:

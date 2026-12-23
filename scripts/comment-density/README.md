@@ -1,7 +1,7 @@
 # Comment density
 
 `scripts/check-comment-density.py` fails a crate that has far more comments
-than comparable open-source crates of its kind (requirement PROJ-11). The
+than comparable open-source crates of its type (requirement PROJ-11). The
 lines are drawn from the counts of the comparable crates in `counts.csv`,
 and `measure.py` is the script that made the counts.
 
@@ -47,18 +47,18 @@ miscount a file containing the character literal `'"'`, which turned up in
 about 3% of the sample's lines; in one crate it hid nearly every doc comment.
 rustloc read every such file correctly.
 
-## The kinds and their lines
+## Limits for each type of crate
 
-A crate's kind comes from its name, as the architecture record sets out. A name
+A crate's type comes from its name, as the architecture record sets out. A name
 ending in `-server` is a server part, and a name ending in `-screens` is a
 screens part. The server shell is treated like a `-server` crate, and the web
 shell like a `-screens` crate. Anything else is a library: the core, a module's
 shared part, or a stand-alone protocol or format crate.
 
-The table gives the limits for each kind, in comment lines per line of code. The
+The table gives the limits for each type, in comment lines per line of code. The
 check covers crates with 1,000 or more lines of code.
 
-| Kind | Total | Other | Other, middle half of comparable crates |
+| Type | Total | Other | Other, middle half of comparable crates |
 |---|--:|--:|--:|
 | Library | 1.0 | 0.18 | 0.02 to 0.08 |
 | Server | 0.8 | 0.14 | 0.02 to 0.06 |
@@ -73,7 +73,8 @@ one decimal place and the other line to two. `--derive` prints the figures:
 
     python3 scripts/check-comment-density.py --derive
 
-- The **other** line of each kind comes from the sample of that kind.
+- The limit for **other** comments comes from the sample crates of the same
+  type.
 - The **total** line for libraries comes from the library sample. For server
   and screens parts it comes from the server crates in the sample that switch
   on `missing_docs`, because Dispatch-R's crates must document every public
@@ -134,7 +135,7 @@ project into another. For each folder, run
 `rustloc --by-file --output json <folder> > <counts>/<folder>.json` from
 inside the parent folder, leaving the file empty if rustloc fails. Then:
 
-    (echo kind,project,documented,code,docs,comments
+    (echo type,project,documented,code,docs,comments
      python3 scripts/comment-density/measure.py library <crates> <crate counts>
      python3 scripts/comment-density/measure.py apps <projects> <project counts>
     ) > scripts/comment-density/counts.csv

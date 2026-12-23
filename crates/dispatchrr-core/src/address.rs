@@ -11,12 +11,12 @@ const LONG_MAX: u16 = 10_239;
 /// value is one a decoder can hold, and every short address sorts before every
 /// long one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub struct DccAddress(Kind);
+pub struct DccAddress(AddressType);
 
 // Private, like the field that holds it: together they keep another crate from
 // building an address the constructors would have refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-enum Kind {
+enum AddressType {
     Short(u8),
     Long(u16),
 }
@@ -64,7 +64,7 @@ impl DccAddress {
         }
 
         match u8::try_from(n) {
-            Ok(short) if n <= SHORT_MAX => Ok(Self(Kind::Short(short))),
+            Ok(short) if n <= SHORT_MAX => Ok(Self(AddressType::Short(short))),
             _ => Err(DccAddressError::ShortOutOfRange(n)),
         }
     }
@@ -78,7 +78,7 @@ impl DccAddress {
     pub fn long(n: u16) -> Result<Self, DccAddressError> {
         match n {
             0 => Err(DccAddressError::Zero),
-            1..=LONG_MAX => Ok(Self(Kind::Long(n))),
+            1..=LONG_MAX => Ok(Self(AddressType::Long(n))),
             _ => Err(DccAddressError::LongOutOfRange(n)),
         }
     }
@@ -87,12 +87,12 @@ impl DccAddress {
     /// address. For example, a [JMRI](https://www.jmri.org/) roster entry can
     /// have the number 0 and be marked as a long address.
     pub fn long_zero() -> Self {
-        Self(Kind::Long(0))
+        Self(AddressType::Long(0))
     }
 
     /// Makes a short address for 1–127 and a long address for larger numbers.
     /// Some command stations start long addresses at 100, so call
-    /// [`DccAddress::short`] or [`DccAddress::long`] when you know the kind.
+    /// [`DccAddress::short`] or [`DccAddress::long`] when you know the type.
     ///
     /// # Errors
     ///
@@ -109,23 +109,23 @@ impl DccAddress {
     /// The numeric address.
     pub fn number(self) -> u16 {
         match self.0 {
-            Kind::Short(n) => u16::from(n),
-            Kind::Long(n) => n,
+            AddressType::Short(n) => u16::from(n),
+            AddressType::Long(n) => n,
         }
     }
 
     /// Whether this is a long (extended) address. Long address 3 and short
     /// address 3 can belong to two locomotives on one layout.
     pub fn is_long(self) -> bool {
-        matches!(self.0, Kind::Long(_))
+        matches!(self.0, AddressType::Long(_))
     }
 }
 
 impl fmt::Display for DccAddress {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.0 {
-            Kind::Short(n) => write!(f, "{n}"),
-            Kind::Long(n) => write!(f, "{n} (long)"),
+            AddressType::Short(n) => write!(f, "{n}"),
+            AddressType::Long(n) => write!(f, "{n} (long)"),
         }
     }
 }

@@ -1,4 +1,4 @@
-kind,project,documented,code,docs,comments
+type,project,documented,code,docs,comments
 library,automotive_diag-0.1.29,,1778,667,9
 library,bacnet-rs-0.3.2,,14892,4384,685
 library,can-dbc-10.0.0,,1737,94,65

@@ -1,4 +1,5 @@
-// Components of one kind alike: text alignment and on/off controls.
+// Compares controls of the same type. These checks cover how their text is aligned and how on/off
+// controls are drawn.
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
@@ -37,20 +38,21 @@
     return real.length ? real[0][0] : counts.full ? 'full' : null;
   },
 
-  // [align-consistent]: controls of one kind (the same data-component, or the same tag and classes) side
-  // by side in one container align their text alike as drawn: one-line labels hugging the left while
-  // wrapped ones are centered is the typical fault (a flex button with justify-content: flex-start and
-  // text-align: center). Controls whose text fills the line fit any alignment.
+  // [align-consistent] finds neighboring controls of the same type that align their text differently.
+  // Controls are the same type if they share a data-component, or a tag and classes. The fault often
+  // comes from a flex button that sets both justify-content: flex-start and text-align: center. A short label
+  // then sits on the left, and a wrapped label is centered. If the text fills the whole line, every
+  // alignment looks the same, so the check skips that control.
   alignConsistentProblems() {
     const groups = new Map();
     for (const e of this.showing(this.CONTROL_SELECTOR)) {
       if (!e.parentElement || e.closest('svg')) continue;
-      const kind = e.getAttribute('data-component') || e.tagName + '.' + [...e.classList].sort().join('.');
+      const type = e.getAttribute('data-component') || e.tagName + '.' + [...e.classList].sort().join('.');
       let box = e.parentElement;
       // a control alone in its list item or cell belongs to the whole list, not to that item
       while (box.children.length === 1 && box.parentElement && box.parentElement !== document.body)
         box = box.parentElement;
-      const key = kind + '|' + [...document.querySelectorAll('*')].indexOf(box);
+      const key = type + '|' + [...document.querySelectorAll('*')].indexOf(box);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(e);
     }
@@ -58,8 +60,8 @@
     for (const members of groups.values()) {
       if (members.length < 2) continue;
       const classes = members.map((e) => [e, this.visualAlignment(e)]).filter(([, c]) => c && c !== 'full');
-      const kinds = new Set(classes.map(([, c]) => c));
-      if (kinds.size < 2) continue;
+      const alignments = new Set(classes.map(([, c]) => c));
+      if (alignments.size < 2) continue;
       const [first, second] = [classes[0], classes.find(([, c]) => c !== classes[0][1])];
       out.push([
         'align-consistent',
