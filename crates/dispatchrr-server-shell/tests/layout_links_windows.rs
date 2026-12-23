@@ -5,8 +5,31 @@
 use std::fs;
 use std::os::windows::fs::{symlink_dir, symlink_file};
 use std::path::PathBuf;
+use std::process::Command;
 
 use dispatchrr_server_shell::layout_access::{AccessError, LayoutAccess};
+
+// A junction is a Windows link that points to a folder. Anyone can make a
+// junction, but Windows can ask for extra rights to make a symbolic link. This
+// test runs `mklink` because the standard library cannot make junctions.
+#[test]
+fn a_junction_to_a_folder_on_this_computer_is_followed() {
+    let folder = tempfile::tempdir().unwrap();
+    let layout = folder.path().join("layout");
+    let shelf = folder.path().join("shelf");
+    fs::create_dir(&layout).unwrap();
+    fs::create_dir(&shelf).unwrap();
+    fs::write(shelf.join("cars.txt"), "PHW 10").unwrap();
+    let junction = layout.join("junction");
+    let mut make_junction = Command::new("cmd");
+    make_junction.args(["/C", "mklink", "/J"]);
+    let made = make_junction.arg(&junction).arg(&shelf).status().unwrap();
+    assert!(made.success());
+
+    let access = LayoutAccess::new(layout, vec![]);
+    let contents = access.read(&junction.join("cars.txt")).unwrap();
+    assert_eq!(contents.as_deref(), Some(b"PHW 10".as_slice()));
+}
 
 // On Windows, a file can hold extra contents under a name such as `cars.txt:a`.
 // The file on the shelf has extra contents. The link in the layout has none.

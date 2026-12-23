@@ -161,6 +161,24 @@ jobs:
           MSRV: ${{ steps.msrv.outputs.version }}
         run: cargo "+$MSRV" test --workspace --locked
 
+  # Windows reads paths and links in its own way. This job runs the tests of
+  # every crate that opens files or works with paths. Some of those tests run
+  # only on Windows.
+  windows:
+    if: github.event_name != 'schedule'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: >-
+          cargo test --locked --no-fail-fast -p dispatchrr-server-shell
+          -p dispatchrr-server -p dispatchrr-jmri-storage -p jmri-records
+
   # This job looks for unused Python (https://www.python.org/) code. The screen
   # checker's JavaScript and settings files must be formatted and linted. No
   # code may be copied and pasted, including in the Rust crates. Ruff
