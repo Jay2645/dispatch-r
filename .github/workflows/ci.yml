@@ -278,8 +278,10 @@ jobs:
       - name: Links inside the repository
         run: git ls-files -z -- '*.md' | xargs -0 "$RUNNER_TEMP/lychee" --offline --no-progress
 
-  # Links to other sites change under us, so they are checked nightly, not on
-  # every change.
+  # This job checks the links to other sites every night. Those sites can move or
+  # delete a page at any time. A site that does not answer one night is often
+  # back the next. The job saves the date when a link first gets no answer. After
+  # 14 days without an answer, the job reports the link.
   links:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -292,8 +294,19 @@ jobs:
         run: >-
           sh scripts/fetch-tool.sh "$RUNNER_TEMP" "$LYCHEE_URL" "$LYCHEE_SHA256"
           lychee-x86_64-unknown-linux-gnu/lychee
-      # Tracked Markdown only, as in the hygiene job.
-      - run: git ls-files -z -- '*.md' | xargs -0 "$RUNNER_TEMP/lychee" --no-progress
+      # Each run starts from the newest saved cache and saves a new one when it
+      # ends. GitHub does not let a run change a cache that is already saved.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: unanswered-links.json
+          key: unanswered-links-${{ github.run_id }}
+          restore-keys: unanswered-links-
+      - run: python3 scripts/check-outside-links.py "$RUNNER_TEMP/lychee" unanswered-links.json
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always()
+        with:
+          path: unanswered-links.json
+          key: unanswered-links-${{ github.run_id }}
 
   # The main branch is pushed to the mirror by hand after a merge, and a missed
   # push shows up here. The address is the repository variable MIRROR_URL, and
