@@ -5,18 +5,21 @@
 ## The decision
 
 1. **Each connection lists what its hardware can do.** The rest of Dispatch-R
-   asks for an ability, such as reading a sensor, and never for a brand.
-2. **An emergency stop sets the speed of every locomotive to zero, one by one,
-   and checks that the command station did it.** Track power stays on, except
-   where a command station has no other way to reach every train.
+   asks for an ability, such as reading a sensor. The brand makes no difference
+   to it.
+2. **An emergency stop sets the speed of every locomotive to zero.** Dispatch-R
+   sends a separate stop to each locomotive, and then checks that the command
+   station reports each locomotive at zero. Track power stays on. If separate
+   stops cannot reach every train on a command station, Dispatch-R first pauses
+   the track there. The pause stops every train on that track at once.
 3. **A lost connection is noticed within seconds.** When the connection comes
    back, Dispatch-R stops the trains first, then reads the state of the
    hardware, and only then accepts new commands.
-4. **The fast clock in Dispatch-R leads,** unless someone picks a command
-   station's clock instead.
+4. **The fast clock in Dispatch-R sets the time for the layout.** A person can
+   pick a command station's clock to set the time instead.
 5. **A helper machine runs Dispatch-R as a helper.** If the helper loses the
    server while Dispatch-R is driving trains, the helper stops the trains on its
-   own command stations by itself.
+   command stations.
 
 The requirements this answers are HW-1 to HW-4, HW-10, HW-14, HW-15, HW-17,
 HW-19, HW-21, and UI-20. It fills in section 10 of
@@ -47,8 +50,9 @@ offer through their public interfaces.
   detector reports that it cannot measure. Home Assistant marks such an entity
   as `unavailable` or `unknown`. Dispatch-R never shows an old reading as if it
   were current.
-- **A reading and a command are different facts.** If a switch has no feedback,
-  Dispatch-R records the position it asked for, marked as not proven (HW-18).
+- **A position that Dispatch-R asked for is not a reading.** If a switch has no
+  feedback, Dispatch-R records the position it asked for, marked as not proven
+  (HW-18).
 - The shared module that defines the abilities is `dispatchrr-hardware`. Each
   connection is a module that depends on it (0001, section 6). See
   [0003](0003-label-codes-layouts-and-licenses.md) for how LocoNet is licensed
@@ -61,8 +65,9 @@ offer through their public interfaces.
 - **Only the newest speed for a locomotive waits to be sent.** If a person turns
   a knob quickly, the steps along the way are dropped. An old speed never
   arrives after a newer one.
-- **A command is sent once, unless it is a stop** (0001, section 1). If there is
-  no answer, the connection reports that, and does not send the command again.
+- **Each command is sent once. Only a stop may be sent again** (0001, section
+  1). If there is no answer, the connection reports that, and does not send the
+  command again.
 - **Some command stations let go of a locomotive that nobody commands.** The
   LocoNet specification gives about 200 seconds. While one of Dispatch-R's
   throttles or programs holds a locomotive there, the connection repeats the
@@ -111,9 +116,9 @@ to zero at once, without momentum.
   connection cannot read.
 - **A LocoNet consist is stopped and checked through its top locomotive.** The
   slots linked to it hold no speed, so they count as stopped with it.
-- **A paused track counts as track power off,** whoever paused it. A handheld
-  throttle can do so. Every locomotive that Dispatch-R drives there is then set
-  to zero (HW-15).
+- **A paused track counts as track power off.** The pause can come from
+  Dispatch-R, a handheld throttle, or another program. Every locomotive that
+  Dispatch-R drives on that track is then set to zero (HW-15).
 - **Ending a pause counts as switching track power on** (0004, section 11).
   Before track power comes on, the connection sets every locomotive it can reach
   to zero. If it cannot confirm one, the person is told that trains may start.
@@ -145,10 +150,10 @@ seconds, every screen names it.
   2. makes the stop, if one is owed;
   3. reads track power, the locomotives, and the switches and sensors;
   4. accepts requests.
-- **Opening a USB connection restarts some command stations.** DCC-EX on an
-  [Arduino](https://www.arduino.cc/) board is one. After any gap, the connection
-  reads everything again and trusts nothing from before. Before the person
-  connects such a command station, the screen shows that it may restart.
+- **Opening a USB connection restarts some command stations,** such as DCC-EX on
+  an [Arduino](https://www.arduino.cc/) board. After any gap, the connection
+  reads everything again. Before the person connects such a command station, the
+  screen shows that it may restart.
 
 TODO: try the limits in this record on real command stations, over Wi-Fi as well
 as cable. If five seconds is too short, a weak signal stops every train for no
@@ -170,8 +175,8 @@ the command. Each system shows that in its own way:
   position is not known, and the screen shows that.
 - When a connection comes up, it asks for the state of each sensor. A sensor
   that cannot be asked is not known until it next reports.
-- Some readers report which locomotive is in a section. Silence from the reader
-  never counts as clear track.
+- Some readers report which locomotive is in a section. If the reader reports
+  nothing, the section does not count as clear.
 
 ## 6. Which decoder writes the hardware confirms
 

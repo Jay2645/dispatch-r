@@ -352,9 +352,10 @@ can also come earlier if wanted.
   are all outside its rules. Dispatch-R warns you about the ones it finds, such
   as a command station or a Stick that accepts connections from the network. The
   warning explains how to turn those connections off.
-- If Dispatch-R itself crashes, trains keep their last speed. Every layout needs
-  a stop within reach that does not depend on Dispatch-R: a button on the
-  command station, a handheld throttle, or the power switch.
+- If Dispatch-R itself crashes, trains keep their last speed. A helper computer
+  that loses the server stops the trains on its own part of the layout. Every
+  layout needs a stop within reach that does not depend on Dispatch-R: a button
+  on the command station, a handheld throttle, or the power switch.
 
 ## Phones and guests
 
