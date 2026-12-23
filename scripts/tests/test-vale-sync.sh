@@ -1,7 +1,10 @@
 #!/bin/sh
-# Tests scripts/vale-sync.sh with a stand-in for Vale that prints the grammar
-# URL it was given. A bumped release must move the URL with it, and a rev with
-# no "# frozen:" comment must be refused. Run it from the repository root:
+# Tests scripts/vale-sync.sh with a stand-in for Vale (https://vale.sh/) that
+# prints the grammar URL it was given. The script looks up the Vale release in
+# .pre-commit-config.yaml. The release number is in a comment such as
+# "# frozen: v1.2.3". The test changes the number to v9.9.9 and checks that the
+# URL has the new number. Then the test takes the comment out, and the script
+# must fail. Run it from the repository root:
 #
 #     sh scripts/tests/test-vale-sync.sh
 

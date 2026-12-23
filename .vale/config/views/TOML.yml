@@ -1,6 +1,6 @@
-# A reviewer reads the comments that this view prints from a TOML file. Vale would
-# leave out names in backticks if it read the comments as Markdown, so this view
-# reads them as plain text.
+# A reviewer reads the comments that this view prints from a TOML file. Vale
+# (https://vale.sh/) would leave out names in backticks if it read the comments
+# as Markdown, so this view reads them as plain text.
 engine: tree-sitter
 scopes:
   - expr: (comment)+ @comment

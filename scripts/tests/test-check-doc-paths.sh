@@ -1,20 +1,24 @@
 #!/bin/sh
-# Tests scripts/check-doc-paths.py on a throwaway repository holding a good and
-# a broken reference of each form it reads:
+# Tests scripts/check-doc-paths.py on a throwaway repository. The test writes one
+# good example and one broken example of each of these:
 #
-#   - a backticked path in a guide;
+#   - a path in backticks in a guide;
 #   - a path and a glob in a workflow;
-#   - a heading cited as ("Heading"), as ", under "Heading"", and as
-#     "under "Heading" in FILE.md", in Markdown, in a shell comment, and in a
-#     Rust comment that breaks across lines.
+#   - each of the three ways to cite a heading in Markdown:
+#       FILE.md ("Heading")
+#       FILE.md, under "Heading"
+#       under "Heading" in FILE.md
+#   - a heading cited in a shell comment;
+#   - a heading cited in a Rust (https://www.rust-lang.org/) comment that breaks
+#     across lines.
 #
-# It also holds a backticked path to a file that exists but is not tracked, and
-# a README.md in a subfolder beside the root one, which a file in that subfolder
-# must reach first, as a Markdown link would. A broken reference in the check
-# scripts' own tests is test data, and is left alone. Files are read from disk,
-# so a fix counts before it is staged, and a guide git does not track is
-# reported.
-# Run it from the repository root:
+# One path names a file that exists but was never added to git. The test also
+# writes a README.md in the root and another in a subfolder. When a file in the
+# subfolder names README.md, the script must pick the one beside it. The tests
+# of the check scripts hold broken examples on purpose, and the script must skip
+# them. The script reads the files on disk. You can check a fix before you stage
+# it. The script also reports a guide that was never added to git. Run this test
+# from the repository root:
 #
 #     sh scripts/tests/test-check-doc-paths.sh
 

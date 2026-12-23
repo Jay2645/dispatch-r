@@ -2,7 +2,8 @@
 # Tests scripts/changed-assertions.sh on a throwaway repository. The script must
 # list each of these lost assertions:
 #
-# - an assertion in a unit test inside a Rust source file
+# - an assertion in a unit test inside a Rust (https://www.rust-lang.org/)
+#   source file
 # - every assertion in a test file that was deleted
 # - a "|| fail" and an "expect" in a shell test beside its script
 # - an assertion on a line that starts with "--"

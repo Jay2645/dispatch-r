@@ -1,7 +1,7 @@
 # A script that deletes, moves, or overwrites files offers `--dry-run`
-# (CONTRIBUTING.md, "Real layouts and real data"). Ruff has no rule about the
-# options a script offers. Tests are left out, because they work in temporary
-# folders.
+# (CONTRIBUTING.md, "Real layouts and real data"). Ruff
+# (https://docs.astral.sh/ruff/) has no rule about the options a script offers.
+# Tests are left out, because they work in temporary folders.
 id: python-script-has-no-dry-run
 language: python
 severity: error

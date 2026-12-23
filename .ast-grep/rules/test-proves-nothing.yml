@@ -1,9 +1,11 @@
 # An assertion that a result exists passes even when the result is wrong
 # (CODE_QUALITY.md, "Tests"). One beside a stronger assertion is fine.
 #
-# Similar tools: clippy's assertions_on_result_states reads only `Result`, and
-# refuses the assertion even beside a stronger one. Mutation testing finds such a
-# test only when it can change the code under test.
+# clippy (https://github.com/rust-lang/rust-clippy) has a similar lint called
+# assertions_on_result_states. It checks only values of type `Result`, and
+# refuses the assertion even when the test has a stronger one. Mutation testing
+# changes the code and runs the tests again. It finds a weak test only when it
+# changes the code that the test covers.
 id: test-proves-nothing
 language: rust
 severity: error

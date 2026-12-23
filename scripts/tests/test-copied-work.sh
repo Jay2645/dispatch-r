@@ -48,8 +48,9 @@ expect 1 jmri-code-names crates/shop/src/lib.rs 'pub(crate) mod jmri_roster {'
 expect 0 jmri-code-names crates/shop/src/lib.rs 'mod decoder_programming;'
 expect 0 jmri-code-names crates/shop/src/lib.rs '//! Reads and writes JMRI folders.'
 
-# The header lines of a JMRI source file and a DCC-EX one, and the package line
-# of a JMRI file that has no header.
+# The source files of JMRI (https://www.jmri.org/) and DCC-EX
+# (https://dcc-ex.com/) start with headers like these. Some JMRI files have no
+# header. The hook finds those by a line that starts with "package jmri".
 expect 1 copyleft-headers crates/shop/src/lib.rs '// This file is part of JMRI.'
 expect 1 copyleft-headers crates/shop/src/lib.rs \
     ' * JMRI is free software; you can redistribute it and/or modify it under the'

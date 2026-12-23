@@ -1,4 +1,5 @@
-# Matches each comment or message of two or more words, so that Vale prints it.
+# Matches each comment or message of two or more words, so that Vale
+# (https://vale.sh/) prints it.
 extends: existence
 message: "%s"
 level: suggestion
