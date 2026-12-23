@@ -7,4 +7,4 @@
 
 # Tells GitHub (https://github.com/) to fold these files in a pull request. JMRI
 # (https://www.jmri.org/) generated them, and they are too long to read there.
-crates/model-railroad-records/tests/layouts/mega.jmri/**/*.xml linguist-generated
+crates/jmri-records/tests/layouts/mega.jmri/**/*.xml linguist-generated

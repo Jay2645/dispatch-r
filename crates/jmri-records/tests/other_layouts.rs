@@ -9,10 +9,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::{fs, io};
 
+use jmri_records::{RecordFileError, read_cars, read_locations, read_locomotives, read_roster};
 use libtest_mimic::{Arguments, Failed, Trial};
-use model_railroad_records::{
-    RecordFileError, read_cars, read_locations, read_locomotives, read_roster,
-};
 use walkdir::WalkDir;
 
 struct Reader {

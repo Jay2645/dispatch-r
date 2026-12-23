@@ -7,7 +7,7 @@ use dispatchrr_equipment::{
     EquipmentType, InventoryItem, ItemEntry, ItemPlace, ItemReading, LabelCodes, LayoutSettings,
     ListedIn, LocomotiveEntry, NamedPlace, RoadNumber, Role, ShopState, link_engines_to_roster,
 };
-use model_railroad_records::RosterEntry;
+use jmri_records::RosterEntry;
 
 use crate::LayoutRecords;
 use crate::layout_records::PlacedItem;

@@ -10,7 +10,7 @@ holds Dispatch-R, run:
 
 ```sh
 sh scripts/save-sample-railroad.sh <the JMRI folder>
-cargo test -p model-railroad-records
+cargo test -p jmri-records
 ```
 
 The script has JMRI run `make_railroad.py`, which enters the railroad. The script

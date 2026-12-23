@@ -7,10 +7,10 @@ use std::sync::mpsc;
 use std::{fs, io, thread};
 
 use dispatchrr_server_shell::last_good_copy::{LastGoodCopy, ReadError};
-use model_railroad_records::{Location, RecordFileError, read_locations};
+use jmri_records::{Location, RecordFileError, read_locations};
 
 const SAMPLE: &str = include_str!(
-    "../../model-railroad-records/tests/layouts/sample.jmri/operations/OperationsLocationRoster.xml"
+    "../../jmri-records/tests/layouts/sample.jmri/operations/OperationsLocationRoster.xml"
 );
 
 fn read_sample(file: &Path) -> io::Result<LastGoodCopy<Vec<Location>>> {

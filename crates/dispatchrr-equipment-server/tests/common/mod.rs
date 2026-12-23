@@ -2,7 +2,7 @@
 
 use std::{fs, io};
 
-pub const LAYOUTS: &str = "../model-railroad-records/tests/layouts";
+pub const LAYOUTS: &str = "../jmri-records/tests/layouts";
 
 pub fn sample_file(layout: &str, list: &str) -> io::Result<Vec<u8>> {
     fs::read(format!(

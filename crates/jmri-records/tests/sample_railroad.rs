@@ -2,7 +2,7 @@
 //! [JMRI](https://www.jmri.org/) made the railroad by running the script
 //! `make_railroad.py` in that folder. The expected values come from the script.
 
-use model_railroad_records::{
+use jmri_records::{
     Car, Location, Locomotive, RollingStock, RosterAddress, RosterEntry, Track, TrackType,
     read_cars, read_locations, read_locomotives, read_roster,
 };

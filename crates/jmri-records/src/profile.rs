@@ -113,7 +113,7 @@ impl PathSetting {
     /// ```
     /// use std::path::{Path, PathBuf};
     ///
-    /// use model_railroad_records::{JmriFolders, PathSetting, Prefix};
+    /// use jmri_records::{JmriFolders, PathSetting, Prefix};
     ///
     /// let folders = JmriFolders {
     ///     profile: PathBuf::from("/trains/Club.jmri"),
@@ -129,7 +129,7 @@ impl PathSetting {
     /// };
     ///
     /// assert_eq!(setting.to_path(&folders)?, Path::new("/home/someone/Club"));
-    /// # Ok::<(), model_railroad_records::PathSettingError>(())
+    /// # Ok::<(), jmri_records::PathSettingError>(())
     /// ```
     pub fn to_path(&self, folders: &JmriFolders) -> Result<PathBuf, PathSettingError> {
         let path = Path::new(&self.path);
@@ -206,7 +206,7 @@ impl ProfileFolders {
     /// # Example
     ///
     /// ```
-    /// use model_railroad_records::{Prefix, ProfileFolders};
+    /// use jmri_records::{Prefix, ProfileFolders};
     ///
     /// // The contents of profile/profile.properties.
     /// let shared: &[u8] = b"jmri-implementation.user-files=home\\:Club\n";
@@ -216,7 +216,7 @@ impl ProfileFolders {
     /// let folders = ProfileFolders::from_properties(shared, Some(computer))?;
     /// assert_eq!(folders.user_files.prefix, Some(Prefix::Home));
     /// assert_eq!(folders.user_files.path, "Mine");
-    /// # Ok::<(), model_railroad_records::ProfileError>(())
+    /// # Ok::<(), jmri_records::ProfileError>(())
     /// ```
     pub fn from_properties(
         shared_settings: &[u8],

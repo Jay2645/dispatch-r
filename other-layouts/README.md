@@ -23,7 +23,7 @@ museum's railroad is by far the largest, and the other seven together take about
 Then run the tests:
 
 ```sh
-cargo test -p model-railroad-records --test other_layouts
+cargo test -p jmri-records --test other_layouts
 ```
 
 ## The railroads

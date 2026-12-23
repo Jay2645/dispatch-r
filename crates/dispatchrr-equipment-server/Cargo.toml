@@ -11,7 +11,7 @@ categories.workspace = true
 
 [dependencies]
 dispatchrr-equipment = { path = "../dispatchrr-equipment" }
-model-railroad-records = { path = "../model-railroad-records" }
+jmri-records = { path = "../jmri-records" }
 serde = { version = "1", default-features = false, features = [
   "alloc",
   "derive",

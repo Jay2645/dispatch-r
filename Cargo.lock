@@ -183,7 +183,7 @@ name = "dispatchrr-equipment-server"
 version = "0.0.1"
 dependencies = [
  "dispatchrr-equipment",
- "model-railroad-records",
+ "jmri-records",
  "serde",
  "toml",
 ]
@@ -195,7 +195,7 @@ dependencies = [
  "dispatchrr-equipment",
  "dispatchrr-equipment-server",
  "dispatchrr-server-shell",
- "model-railroad-records",
+ "jmri-records",
  "tempfile",
 ]
 
@@ -203,7 +203,7 @@ dependencies = [
 name = "dispatchrr-server-shell"
 version = "0.0.1"
 dependencies = [
- "model-railroad-records",
+ "jmri-records",
  "tempfile",
 ]
 
@@ -451,6 +451,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "jmri-records"
+version = "0.0.1"
+dependencies = [
+ "gungraun",
+ "java-properties",
+ "libtest-mimic",
+ "roxmltree",
+ "walkdir",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -485,17 +496,6 @@ name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
-
-[[package]]
-name = "model-railroad-records"
-version = "0.0.1"
-dependencies = [
- "gungraun",
- "java-properties",
- "libtest-mimic",
- "roxmltree",
- "walkdir",
-]
 
 [[package]]
 name = "once_cell"

@@ -31,7 +31,7 @@ repos:
         args: [--maxkb=100, --enforce-all]
         # npm writes the lockfile, and JMRI (https://www.jmri.org/) saved the
         # techline and mega layouts. These files may be over 100 KB.
-        exclude: ^(tools/screen-check/lint/package-lock\.json|crates/model-railroad-records/tests/layouts/(techline\.jmri/operations/OperationsLocationRoster|mega\.jmri/(roster|operations/\w+))\.xml)$
+        exclude: ^(tools/screen-check/lint/package-lock\.json|crates/jmri-records/tests/layouts/(techline\.jmri/operations/OperationsLocationRoster|mega\.jmri/(roster|operations/\w+))\.xml)$
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: 8dc88d495a00d8777322d609d3bbeb32fe16bfda # frozen: v0.12.0.1-1
@@ -113,21 +113,22 @@ repos:
         pass_filenames: false
         always_run: true
 
-      # The names JMRI and DecoderPro
-      # (https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml) belong
-      # to JMRI, so no file of ours is named after them. The hook allows the
-      # descriptions of JMRI in docs/reference/. It also allows the layout
-      # folders that JMRI saved, which end in `.jmri`.
+      # Refuses a file or folder named after JMRI or DecoderPro
+      # (https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml). Those
+      # names are trademarks of the JMRI project. The crates jmri-records and
+      # dispatchrr-jmri-storage can have JMRI in their names because they handle
+      # JMRI's files. Pages in docs/reference/ can too, because they describe
+      # JMRI. A layout folder saved by JMRI can keep its `.jmri` ending.
       - id: jmri-names
         name: no file or folder named after JMRI
         entry: Name it for what it does, not after JMRI or DecoderPro (CONTRIBUTING.md, "Crates").
         language: fail
         files: (?i)((?<!\.)jmri|decoder[-_ ]?pro(?![a-z]))
-        exclude: ^docs/reference/
+        exclude: ^(docs/reference|crates/jmri-records|crates/dispatchrr-jmri-storage)/
 
       - id: jmri-code-names
         name: no crate or module named after JMRI
-        entry: (?i)^\s*(pub(\([^)]*\))?\s+)?(mod\s+|name\s*=\s*")[\w-]*(jmri|decoder[-_]?pro(?![a-z]))
+        entry: (?i)^\s*(pub(\([^)]*\))?\s+)?(mod\s+|name\s*=\s*")(?!(jmri-records|dispatchrr-jmri-storage)")[\w-]*(jmri|decoder[-_]?pro(?![a-z]))
         language: pygrep
         types_or: [rust, toml]
 

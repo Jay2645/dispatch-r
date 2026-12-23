@@ -4,7 +4,7 @@
 //! train. The train has not left yet. The tests for `sample.jmri` itself are in
 //! `tests/sample_railroad.rs`.
 
-use model_railroad_records::{RollingStock, read_cars, read_locomotives};
+use jmri_records::{RollingStock, read_cars, read_locomotives};
 
 const CARS: &[u8] = include_bytes!("layouts/sample_train.jmri/operations/OperationsCarRoster.xml");
 const LOCOMOTIVES: &[u8] =

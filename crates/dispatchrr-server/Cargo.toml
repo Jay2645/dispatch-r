@@ -13,7 +13,7 @@ categories.workspace = true
 dispatchrr-equipment = { path = "../dispatchrr-equipment" }
 dispatchrr-equipment-server = { path = "../dispatchrr-equipment-server" }
 dispatchrr-server-shell = { path = "../dispatchrr-server-shell" }
-model-railroad-records = { path = "../model-railroad-records" }
+jmri-records = { path = "../jmri-records" }
 
 [dev-dependencies]
 tempfile = "3"

@@ -9,7 +9,7 @@ use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::{fmt, fs, io};
 
-use model_railroad_records::{JmriFolders, PathSettingError, ProfileError, ProfileFolders};
+use jmri_records::{JmriFolders, PathSettingError, ProfileError, ProfileFolders};
 
 /// Where to look for a layout's files.
 #[derive(Debug, Clone, PartialEq, Eq)]

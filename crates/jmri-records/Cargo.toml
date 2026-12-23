@@ -1,5 +1,5 @@
 [package]
-name = "model-railroad-records"
+name = "jmri-records"
 description = "Finds where a JMRI profile keeps its Operations files and roster, and reads its locations, tracks, cars, locomotives, and roster entries."
 version.workspace = true
 edition.workspace = true
