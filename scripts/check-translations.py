@@ -1,11 +1,21 @@
 #!/usr/bin/env python3
-"""Finds messages that are in the American English files but missing from another language.
+"""Checks that every language has a translation of every message.
 
 compare-locales (https://github.com/mozilla/compare-locales) compares the text files. When a message
 is missing, compare-locales reports it and still exits with status 0. The newer moz.l10n
-(https://github.com/mozilla/moz.l10n) also exits with status 0. This script fails if a message is
-missing, has a mistake, or is no longer in the American English files. It also fails if a language
-has text files but is not listed in l10n.toml, because compare-locales would skip that language.
+(https://github.com/mozilla/moz.l10n) also exits with status 0. This script fails if a language
+lacks a message or has a mistake in one. The script also fails if a language still has a message
+that someone deleted from the American English files. Every language with text files has to be listed
+in l10n.toml, because compare-locales skips the others.
+
+The script also looks for `message("some-key")` in the code of each crate. The script fails if the
+American English files do not have that key. A key has to be in quotes so that the script can find
+it.
+
+The macro in i18n-embed-fl (https://github.com/kellpossible/cargo-i18n) checks keys too, but that
+macro works only with the i18n-embed loader. If a text file has a mistake, i18n-embed writes a line
+to the log and carries on. Dispatch-R needs an error there, so Dispatch-R loads the text files
+without i18n-embed.
 
 Run it from the repository root:
 
@@ -15,11 +25,15 @@ Lists every found problem. If anything is wrong, the script exits with status 1.
 """
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 PROBLEMS = ("missing", "errors", "warnings", "obsolete")
+KEY_IN_CODE = re.compile(r'\bmessage\(\s*"([^"]+)"')
+KEY_WITHOUT_QUOTES = re.compile(r'(?<![.\w])(?<!fn )message\((?!\s*")\s*([^()]*)')
+KEY_IN_FILE = re.compile(r"^([a-z][a-z0-9-]*) *=", re.MULTILINE)
 
 
 def compare(*options):
@@ -27,6 +41,11 @@ def compare(*options):
     # If a text file has a mistake, compare-locales exits with status 1. Its report lists the
     # mistake.
     return subprocess.run(command, stdout=subprocess.PIPE, text=True, check=False).stdout
+
+
+def find_all(pattern, files):
+    texts = [file.read_text(encoding="utf-8") for file in files]
+    return sorted({key for text in texts for key in pattern.findall(text)})
 
 
 def main():
@@ -38,12 +57,24 @@ def main():
     for language in unlisted:
         print(f"{language} has text files. Add it to `locales` in l10n.toml.")
 
+    code = list(Path("crates").glob("*/src/**/*.rs"))
+    without_quotes = [(file, key) for file in code for key in find_all(KEY_WITHOUT_QUOTES, [file])]
+
+    for file, key in without_quotes:
+        print(f'{file} calls message({key}). Write the key in quotes, as in message("yard-title").')
+
+    american_keys = find_all(KEY_IN_FILE, Path("crates").glob("*/i18n/en-US/*.ftl"))
+    unknown = [key for key in find_all(KEY_IN_CODE, code) if key not in american_keys]
+
+    for key in unknown:
+        print(f"The code uses the message {key}. Add it to an American English text file.")
+
     incomplete = any(count[problem] for count in counts.values() for problem in PROBLEMS)
 
     if incomplete:
         print(compare())
 
-    return 1 if unlisted or incomplete else 0
+    return 1 if unlisted or without_quotes or unknown or incomplete else 0
 
 
 if __name__ == "__main__":

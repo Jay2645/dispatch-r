@@ -187,7 +187,8 @@ on its own from the repository root:
   ([cargo-hack](https://github.com/taiki-e/cargo-hack)) builds each feature on its own, so a
   module can be switched off.
 - Translations: `pre-commit run check-translations --all-files` checks
-  that every language has every message. It uses Mozilla's
+  that every language has every message. The same command checks that the
+  American English files have each message the code uses. It uses Mozilla's
   [compare-locales](https://github.com/mozilla/compare-locales). `l10n.toml`
   lists the languages.
 - Words, TOML, and links: `pre-commit run typos --all-files` ([typos](https://github.com/crate-ci/typos), at the version the commit hooks pin; American English; project words in `_typos.toml`),

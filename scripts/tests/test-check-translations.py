@@ -15,7 +15,7 @@ BRITISH = {"en-GB/yard.ftl": "yard-title = Yard\nyard-turnout = Points\n"}
 
 
 class Translations(unittest.TestCase):
-    def check(self, files):
+    def check(self, files, code=""):
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(ROOT / "l10n.toml", folder)
 
@@ -24,12 +24,16 @@ class Translations(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
 
+            source = Path(folder) / "crates" / "yard" / "src" / "lib.rs"
+            source.parent.mkdir()
+            source.write_text(code, encoding="utf-8")
+
             command = [sys.executable, str(SCRIPT)]
             result = subprocess.run(command, cwd=folder, capture_output=True, text=True, check=False)
         return result.returncode, result.stdout + result.stderr
 
-    def assert_reported(self, files, reason):
-        status, output = self.check(files)
+    def assert_reported(self, files, reason, code=""):
+        status, output = self.check(files, code)
         self.assertEqual(status, 1, output)
         self.assertIn(reason, output)
 
@@ -53,6 +57,23 @@ class Translations(unittest.TestCase):
 
     def test_a_language_that_is_not_listed_is_reported(self):
         self.assert_reported(AMERICAN | BRITISH | {"de/yard.ftl": ""}, "de has text files")
+
+    def test_a_message_that_the_code_uses_passes(self):
+        status, output = self.check(AMERICAN | BRITISH, 'message("yard-title")')
+        self.assertEqual((status, output), (0, ""))
+
+    def test_a_key_in_the_code_that_no_file_has_is_reported(self):
+        code = 'let title = message(\n    "yard-tilte",\n);'
+        self.assert_reported(AMERICAN | BRITISH, "yard-tilte", code)
+
+    def test_a_key_without_quotes_is_reported(self):
+        for key in ("KEY", 'format!("yard-{name}")'):
+            self.assert_reported(AMERICAN | BRITISH, "crates/yard/src/lib.rs calls", f"message({key})")
+
+    def test_other_functions_can_take_any_key(self):
+        code = "pub fn message(key: &str) {\n    texts.message(key)\n}\n"
+        status, output = self.check(AMERICAN | BRITISH, code)
+        self.assertEqual((status, output), (0, ""))
 
     def test_files_for_a_region_an_era_or_a_scale_can_differ(self):
         names = ["region-north-america", "region-north-america-1950s", "scale-n"]
