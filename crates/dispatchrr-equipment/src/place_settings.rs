@@ -9,7 +9,9 @@ use std::iter;
 use std::num::NonZeroU8;
 
 use crate::suggested_codes::could_be_base_number;
-use crate::{CopyForm, NamedPlace, PlaceLookup, RoadNumber, RoadNumberSettings, code_in_comment};
+use crate::{
+    CopyForm, NamedPlace, Place, PlaceLookup, RoadNumber, RoadNumberSettings, code_in_comment,
+};
 
 /// The confirmed settings for a layout.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -164,10 +166,10 @@ impl LayoutSettings {
         settings: &[LabelCodes],
     ) -> ItemReading {
         let path = item.place.map(|key| places.path(key)).unwrap_or_default();
-        let mut path_settings = path.iter().filter_map(|place| self.places.get(&place.key));
-        let role = path_settings.clone().find_map(|place| place.role);
-        let label_codes = path_settings
-            .find_map(|place| place.label_codes)
+        let role = self.innermost_role(&path);
+        let label_codes = path
+            .iter()
+            .find_map(|place| self.places.get(&place.key)?.label_codes)
             .unwrap_or(self.label_codes);
 
         let (road_number, label_code) = match self.read_code(item, label_codes) {
@@ -184,6 +186,13 @@ impl LayoutSettings {
             label_code,
             road_number,
         }
+    }
+
+    // Looks for a role at the smallest place first, and then at each place
+    // around it. `path` lists the places in that order.
+    pub(crate) fn innermost_role(&self, path: &[&Place]) -> Option<Role> {
+        path.iter()
+            .find_map(|place| self.places.get(&place.key)?.role)
     }
 
     // Looks for a code that the item got at another place. Skips road numbers,
