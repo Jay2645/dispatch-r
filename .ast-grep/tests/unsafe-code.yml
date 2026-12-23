@@ -1,0 +1,53 @@
+id: unsafe-code
+invalid:
+  - |
+    fn speed() -> u8 { unsafe { read(ADDRESS) } }
+  - |
+    pub unsafe fn read() {}
+  - |
+    unsafe impl Send for Roster {}
+  - |
+    unsafe trait Roster {}
+  - |
+    pub unsafe trait Roster {}
+  - |
+    unsafe extern "C" { fn stop(); }
+  - |
+    macro_rules! read { () => { unsafe { speed() } }; }
+  - |
+    macro_rules! stop { () => { #[no_mangle] pub fn stop() {} }; }
+  - |
+    type Reader = unsafe fn() -> u8;
+  - |
+    #[no_mangle]
+    pub fn stop() {}
+  - |
+    #[unsafe(export_name = "stop")]
+    pub fn stop() {}
+  - |
+    #[unsafe(link_section = ".stop")]
+    pub fn stop() {}
+  - |
+    #[cfg_attr(unix, no_mangle)]
+    pub fn stop() {}
+valid:
+  - |
+    // A stop is unsafe (the train may still move).
+  - |
+    let speed = 3; // unsafe (the decoder may stop)
+  - |
+    /* Reading is unsafe {see the README}. */
+  - |
+    let message = "That speed is unsafe (too fast)";
+  - |
+    println!("unsafe");
+  - |
+    /// Not `unsafe`.
+    pub trait Roster { fn unsafely(&self); }
+  - |
+    println!("{}", export_name);
+  - |
+    #[serde(rename = "export_name")]
+    struct Column;
+  - |
+    #![forbid(unsafe_code)]

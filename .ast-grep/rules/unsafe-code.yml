@@ -1,0 +1,36 @@
+# Refuses `unsafe` code in Rust (https://www.rust-lang.org/). The rule is in
+# CONTRIBUTING.md, under "Safe Rust". The lints in Cargo.toml forbid unsafe code
+# too, but someone could turn them off. This check would still find the code. If
+# the project's owner lets a crate use unsafe code, list the crate's folder here:
+#
+#     ignores: ['crates/plugin-loader/**']
+id: unsafe-code
+language: rust
+severity: error
+message: Write this without `unsafe`. If no safe way works, ask the project's owner.
+rule:
+  any:
+    - kind: unsafe_block
+    - kind: function_modifiers
+      regex: '\bunsafe\b'
+    - any:
+        - kind: impl_item
+        - kind: trait_item
+        - kind: foreign_mod_item
+      has:
+        regex: '^unsafe$'
+    - kind: attribute_item
+      has:
+        kind: identifier
+        regex: '^(unsafe|no_mangle|export_name)$'
+        stopBy: end
+    # Unsafe code inside a macro.
+    - kind: token_tree
+      has:
+        regex: '^unsafe$'
+    - kind: token_tree
+      follows:
+        regex: '^#$'
+      has:
+        kind: identifier
+        regex: '^(no_mangle|export_name)$'
