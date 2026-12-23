@@ -259,7 +259,8 @@ and the work of a helper machine.
   someone is working by hand, which is either a throttle page in a browser or a
   throttle app on one of the open protocols. A program's is one held through a
   token, or by an automation, a script, or a flow. What comes in with no sender
-  named, as over MQTT, is settled by the safety record.
+  named, as over MQTT, counts as a program's ([0010](0010-train-safety.md),
+  section 2).
 - **A controller holds a lease on what it controls.** A throttle page on a
   phone, a remote operator, and a running automation each hold a lease on their
   trains. A lease ends when the controller's connection goes away (for a
@@ -313,16 +314,16 @@ and the work of a helper machine.
   The lease outlasts the one message, and lapses when the broker or the
   integration drops off. A speed set from a Home Assistant dashboard holds for
   as long as Home Assistant is connected. An assistant's lease is held by the
-  assistant interface and outlasts the conversation. When the conversation
-  ends, a train the assistant has set moving keeps its speed. A flow which
-  dies behind a broker that stays up, or an assistant whose conversation has
-  ended, is not noticed. The train keeps its last speed, as it would under any
-  throttle left alone. A time limit can be set on an adapter's link by those
-  who want that caught. The limit is off unless someone sets it. A program that
-  drives trains through the public interface with a token of its own, without
-  such an adapter, has to keep its lease alive itself. It does so by
-  holding the event stream open or by renewing on a timer. The safety
-  record settles the detail.
+  assistant interface and outlasts the conversation. When the conversation ends,
+  a train the assistant has set moving keeps its speed. A flow which dies behind
+  a broker that stays up, or an assistant whose conversation has ended, is not
+  noticed. The train keeps its last speed, as it would under any throttle left
+  alone. A time limit can be set on an adapter's link by those who want that
+  caught. The limit is off unless someone sets it. A program that drives trains
+  through the public interface with a token of its own, without such an adapter,
+  has to keep its lease alive itself. It does so by holding the event stream
+  open or by renewing on a timer. See [0010](0010-train-safety.md), section 2,
+  for the times.
 - **When Dispatch-R itself has to stop a train, it stops every train,** unless
   the train is one person's whose controller dropped off (above), or a train a
   person is driving that track power went off under, which sets it to zero
@@ -349,7 +350,8 @@ and the work of a helper machine.
   out,** for every change that reaches one, whatever asked for it. The actions
   that a module or plugin takes by itself are interlocked too. The interlocking
   is checked in the line, so no way in goes around it. Paths that reach the
-  track without Dispatch-R are outside it. The safety record sets out the rules.
+  track without Dispatch-R are outside it. See [0010](0010-train-safety.md),
+  section 5, for the rules.
 - **Switching track power on needs the same permission as moving trains,**
   because a command station can start trains again when it powers up.
 - **Starting the fast clock, changing its speed, date, or time, or switching
@@ -370,9 +372,8 @@ and the work of a helper machine.
   starts nothing. The brake stops that train only. The emergency stop of
   every train is the button above (UI-4).
 
-The rules themselves (who may do what, speed caps, time limits) belong to the
-safety record, which is written before the first code that
-moves a train.
+See [0010](0010-train-safety.md) for the rules themselves: who may do what,
+speed caps, and time limits.
 
 ## 12. The rules for storage
 

@@ -20,8 +20,8 @@
 
 The requirements this answers are HW-1 to HW-4, HW-10, HW-14, HW-15, HW-17,
 HW-19, HW-21, and UI-20. It fills in section 10 of
-[0004](0004-architecture-outline-continued.md). Who may move a train, and when,
-is for the safety record.
+[0004](0004-architecture-outline-continued.md). See [0010](0010-train-safety.md)
+for who may move a train, and when.
 
 ## 1. Abilities
 

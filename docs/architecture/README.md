@@ -24,3 +24,4 @@ what follows from it.
 | 0006 | [Reading and saving a layout](0006-reading-and-saving-a-layout.md) | Accepted |
 | 0007 | [Saving changes to a layout](0007-saving-changes-to-a-layout.md) | Accepted |
 | 0008 | [Hardware connections](0008-hardware-connections.md) | Accepted |
+| 0010 | [Train safety and permissions](0010-train-safety.md) | Accepted |

@@ -267,20 +267,20 @@ locomotive. They must never be lost and are safe to send twice.
   answering something it has observed, with nobody asking. Switching such a
   module on is a request like any other. It needs every permission the module
   declares that its own actions use, and the install records who made it. After
-  that those actions do not hang on that person's permissions, so signals do
-  not stop being set because a member has left or a role has changed. They are
-  limited to what the module declared, they are recorded under the module's
-  name like any other change, and they end when the module is switched off.
-  They never include moving a train or switching track power on. Anything that
-  does either runs as an automation, with someone's permissions behind it. A
-  plugin is a module in this as in everything else. A plugin runs for the whole
+  that those actions do not hang on that person's permissions, so signals do not
+  stop being set because a member has left or a role has changed. They are
+  limited to what the module declared, they are recorded under the module's name
+  like any other change, and they end when the module is switched off. They
+  never include moving a train or switching track power on. Anything that does
+  either runs as an automation, with someone's permissions behind it. A plugin
+  is a module in this as in everything else. A plugin runs for the whole
   install. Once switched on, it is part of the program until someone switches it
   off. The office always lists every module and plugin that is on. The list
   shows who switched on each module or plugin, and every action the module or
   plugin has declared. The actions a module takes by itself are interlocked like
   any other change, so none throws a switch under a train (0004, section 11);
-  which of them may touch the track at all is for the safety and dispatching
-  records.
+  see [0010](0010-train-safety.md), section 5, for which of them may touch the
+  track.
 - **An automation's or a script's permissions are kept with the install, not in
   the layout's folder,** beside a fingerprint of what it contained when they
   were given. For a script the fingerprint covers its whole folder, so that
@@ -400,7 +400,7 @@ other way it is the opposite.
   written by the shell before a command is handed to a connection, so that disk
   write never happens in the layout's task. The line also hands route locks to
   another task to be written. The route is not given until the write is done.
-  The safety record designs the detail.
+  See [0010](0010-train-safety.md) for the detail.
 - **Nothing slow happens in that task.** Saving files and talking to hardware
   are handed to other tasks. Even at the size of the largest layouts
   (ARCH-8), with about 1,300 trains reporting where they are (HW-17), changes
@@ -475,11 +475,14 @@ other way it is the opposite.
   replace a stop that works without Dispatch-R (a button on the command station,
   a handheld throttle, the power switch), which every layout should have within
   reach. The stopping is done as each hardware connection comes up, before that
-  connection accepts any request. The safety record settles the detail.
-- **A second scrap is written down: the route locks in force,** in the
-  install's data folder, so that a restart never releases a route a train has
-  been given. A lock is on disk before its route is given. How locks are
-  written down is for the safety record.
+  connection accepts any request. A mark that an emergency stop is standing is
+  kept beside the list. The mark does not count as a train being driven, and it
+  keeps programs from driving after a restart until someone clears the stop
+  ([0010](0010-train-safety.md), section 3).
+- **A second scrap is written down: the route locks in force,** in the install's
+  data folder, so that a restart never releases a route a train has been given.
+  A lock is on disk before its route is given. See [0010](0010-train-safety.md),
+  section 6, for what a lock holds.
 - A history entry is saved as part of the change it records, whether that change
   was requested or observed. Nothing that listens to events writes an entry
   afterwards. Live control is not history. A train's run may be summed up in one
@@ -652,7 +655,8 @@ other way it is the opposite.
   is a different thing from JMRI's warrants for running a train automatically,
   which belong to automation. Its track is held from the moment the line takes
   it, and issuing or releasing one is never queued, held, or carried out late
-  (sections 1 and 8; 0004, section 12). The details are for the safety record.
+  (sections 1 and 8; 0004, section 12). See [0010](0010-train-safety.md) for the
+  rules it follows on the track.
 - **Model time.** The fast clock.
 
 Each of these parts of the model is a module of its own, which other modules
@@ -998,14 +1002,15 @@ above are the contract.
   in the layout's folder, and are sent as ordinary requests, checked like any
   other. A reload, sign-out, or switch of looks never sends or loses them. When
   a stop discards them, the person is told.
-- **A staged change never moves a train that a stop or a failure is holding.**
-  A staged change records what the person saw when it was set up, and
-  sending it shows a conflict if that has changed or a stop it would undo has
-  been made since (section 1). Layout changes staged together go all or none;
-  if a group partly fails, the person is shown exactly which parts went
-  through, and a signal clears only once its route is lined (HW-18). Live
-  control and track warrants are never sent offline or late. How a group is
-  carried, ordered, and aged is for the interface and safety records.
+- **A staged change never moves a train that a stop or a failure is holding.** A
+  staged change records what the person saw when it was set up, and sending it
+  shows a conflict if that has changed or a stop it would undo has been made
+  since (section 1). Layout changes staged together go all or none; if a group
+  partly fails, the person is shown exactly which parts went through, and a
+  signal clears only once its route is lined (HW-18). Live control and track
+  warrants are never sent offline or late. How a group is carried is for the
+  interface record. See [0010](0010-train-safety.md), section 4, for the order of
+  the changes in a group and how long a group may wait.
 - A screen's list of views and controls (UI-21) may mark a control as one that
   only some looks have, such as a CTC machine's Code button, as long as the
   function behind it is reachable in every look.
@@ -1055,10 +1060,9 @@ depends on it.
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The interface record.** The public interface offered to other programs: how requests, answers, and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream (including catching up after a gap), and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
-| **The safety record.** The interlocking rules in full (HW-18) and how route locks are written down so that a restart does not release them; when a route made by a program ends, on track with no detection; how long a staged change may wait before it is confirmed again; whether an approved flow may carry a request a person made from farther away; permissions and safety rules for trains and track power, including what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group; which decoder writes on the main are refused (HW-19) | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching, and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the storage module for JMRI, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
-| **The dispatching record.** Route reservation (within the safety record's interlocking rules, which govern route locks), signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
+| **The dispatching record.** Route reservation (within the interlocking rules in [0010](0010-train-safety.md), which govern route locks), signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
 | **The operations record.** Routes, trains, and building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
 | **The decoder record.** Reading and writing decoders, and the format of decoder definitions and their conversion from JMRI's | Any work on decoder programming |
 | **The plugin record.** Loading plugins, and the limits on a sandboxed plugin's use of the module contract | Any work on plugins |
