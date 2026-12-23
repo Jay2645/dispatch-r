@@ -120,11 +120,12 @@ fn a_road_number_can_have_a_copy_number_while_the_code_is_in_the_comment() {
 }
 
 #[test]
-fn an_item_has_no_code_where_codes_are_unused() {
+fn an_item_keeps_a_code_from_elsewhere_where_codes_are_unused() {
     let reading = read(NOT_CONFIRMED, None, "3150-1234");
 
-    assert_eq!(reading.label_code, None);
-    assert_eq!(reading.road_number.copy_number.as_deref(), Some("1234"));
+    assert_eq!(reading.label_codes, LabelCodes::Unused);
+    assert_eq!(reading.label_code.as_deref(), Some("1234"));
+    assert_eq!(reading.road_number.copy_number, None);
 }
 
 #[test]
