@@ -10,6 +10,7 @@ repository.workspace = true
 categories.workspace = true
 
 [dependencies]
+dispatchrr-core = { path = "../dispatchrr-core" }
 petgraph = { version = "0.8.3", default-features = false }
 
 [lints]
