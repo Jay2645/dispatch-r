@@ -1,0 +1,11 @@
+# This rule catches a sentence or clause that ends in words such as "did it" or
+# "do so". An example is "Dispatch-R checks that the command station did it." The
+# reader has to look back to find the action. To fix the example, name the action:
+# "Dispatch-R checks that the command station stopped every locomotive."
+extends: existence
+message: "'%s' does not name the action. Repeat the verb, as in 'stopped the train' or 'reads the file'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:did|do|does|doing|done)\s(?:it|so)\b(?=\s?[.,;:!?)]|\s*\z)'

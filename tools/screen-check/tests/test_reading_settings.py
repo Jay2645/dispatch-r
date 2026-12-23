@@ -14,8 +14,9 @@ from screencheck.report import parse_line
 SIZES_FIELD = 1  # the second field: the widths where the problem was found
 VIEW_FIELD = 4  # the fifth tab-separated field of a problem line: the view and what was done on it
 
-# The text size a person picked is read from localStorage, as the real interface does it. The column keeps 1.5em of
-# padding on each side, so a large size leaves the words only a narrow strip.
+# When a person picks a text size, the real interface saves it in localStorage. This test page loads the size from
+# the same place. The paragraph on the page has 1.5em of padding on its left and right. Larger text makes the
+# padding wider too. At the largest size, the text is squeezed into a narrow column.
 READING_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title>
 <style>body {margin: 0; font: 1em sans-serif} p {margin: 0; padding: 0 1.5em}</style>
 <script>document.documentElement.style.fontSize = (localStorage.getItem('%(key)s') || '100') * 0.18 + 'px'</script>

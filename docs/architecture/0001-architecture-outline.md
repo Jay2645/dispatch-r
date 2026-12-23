@@ -72,9 +72,9 @@ Words used here:
    Dispatch-R changes it.** No database is used. JMRI may change the same
    folder; how the two share it is settled in 0004, section 12.
 2. **Everything that changes the layout joins one orderly line.** A request
-   passes one permission check. An observation is taken as fact. Nothing in
-   the code of Dispatch-R reaches the hardware or the files any other way,
-   except stopping trains, which goes straight to the hardware.
+   passes one permission check. An observation is taken as fact. An order to
+   stop trains goes straight to the hardware. Every other command to the
+   hardware and every change to the files goes through the line.
    Section 1 covers scripts and the paths that lie outside Dispatch-R.
 3. **Different types of state are kept apart:** the layout (the folder), the
    install (secrets and this computer's settings), and the live state of the
@@ -852,7 +852,7 @@ Rules for saving a module's data and for what the module may touch:
 - A module may read files that are its own business and live outside the
   layout's folder: the decoder definitions (the set shipped with the program
   and any newer set fetched or imported), a plugin. Only the module that owns
-  them does so. Automations and scripts are part of the layout, so
+  the files may read them. Automations and scripts are part of the layout, so
   they live in the folder and are read through the storage service like
   everything else there, which is also where their fingerprints are taken.
 - **Only a connection module talks to hardware,** and only to carry out what
@@ -952,8 +952,8 @@ above are the contract.
 ## 7. The public interface
 
 - **One interface covers everything a person can do:** setting Dispatch-R up,
-  running it, and running a train. Our own screens have no private back channel,
-  so if a screen can do it, the interface can do it.
+  running it, and running a train. Our own screens use the same interface for
+  every action.
 - **The interface is produced from what the modules declare.** Each request
   and each question comes with its name, the shape of its data, a description,
   and the permission it needs. From those descriptions come the interface

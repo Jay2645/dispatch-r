@@ -1,0 +1,11 @@
+# This rule catches a phrase such as "one by one" that has a comma on each side.
+# An example is "An emergency stop sets the speed of every locomotive to zero,
+# one by one, and checks each speed." To fix the example, put the phrase beside
+# its verb: "In an emergency, Dispatch-R stops the locomotives one by one."
+extends: existence
+message: "'%s' interrupts the sentence. Put the phrase beside its verb, as in 'stops the locomotives one by one'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - ',\s(?:all\sat\sonce|at\sthe\ssame\stime|(?:each\s)?in\sturn|one\safter\s(?:another|the\sother)|one\sat\sa\stime|one\sby\sone|side\sby\sside|step\sby\sstep),'

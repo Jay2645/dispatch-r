@@ -460,8 +460,9 @@ own PDS.
   Records for a group or for yourself need a server that supports AT
   Protocol's permissioned data. If a server lacks it, those records are
   simply not published; they are never made public as a fallback.
-- **Public, if you choose:** a profile of your layout and its railroads,
-  your roster with its pictures, a log of trains run.
+- **For everyone to see:** a profile of your layout and its railroads, your
+  roster with its pictures, a log of trains run. You choose which of these to
+  publish.
 - **For a club or crew:** sessions, crew lists, RSVPs, show dates.
 - **Between layouts:** a car forwarded off your layout arrives on a
   friend's.

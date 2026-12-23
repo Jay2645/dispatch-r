@@ -150,10 +150,10 @@ crates/dispatchrr-web-shell/
 ### Language, region, and era
 
 - **Language belongs to the person or the device** (0001). People choose a
-  language in their personal menu. Until they choose, they see the first language
-  on their phone's list that Dispatch-R has. A close match counts, such as `de`
-  for a phone set to `de-AT`. If Dispatch-R has none of the languages, they see
-  the layout's default language (UI-37).
+  language in their personal menu. Until they choose a language, they see the
+  first language on their phone's list that Dispatch-R has. A close match counts,
+  such as `de` for a phone set to `de-AT`. If Dispatch-R has none of the
+  languages, they see the layout's default language (UI-37).
 - **A language ships only when it is complete.** An automatic check fails if a
   language is missing a message, so a new English message needs a translation in
   every shipped language before it is merged. The check uses the count of

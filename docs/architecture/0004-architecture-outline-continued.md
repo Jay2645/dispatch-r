@@ -139,9 +139,10 @@ as its protocol allows, and it turns what it receives into requests for the
 permission check. It has no abilities of its own.
 
 **An adapter can start with the program.** For example, the WiThrottle
-server can be set to start by itself whenever Dispatch-R starts, the way
-[JMRI](https://www.jmri.org/)'s startup list does it. Throttle apps then
-find the server without anyone opening a screen.
+server can be set to start by itself whenever Dispatch-R starts. Throttle apps
+then find the server without anyone opening a screen.
+[JMRI](https://www.jmri.org/) has a similar setting. In JMRI, a person can add
+the WiThrottle server to the list of things that run at startup.
 
 **The open throttle protocols are the stated exception to sign-in.**
 WiThrottle and similar protocols have no way to sign in. Club members must still
