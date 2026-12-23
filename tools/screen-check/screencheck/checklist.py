@@ -27,7 +27,7 @@ CHECKS = {
     "whole-card": "clicking a card's corner does not do what its one control does",
     "opens-in-view": "something a control opens appears off screen",
     "popup-near": "a menu opens more than 24px from its control (a pinned emergency stop strip between them is not counted), or a phone sheet is see-through",
-    "topbar": "the phone top bar is over 64px tall",
+    "topbar": "the phone top bar is over 64px tall. The limit grows with the text size",
     "home": "no Home control on screen without scrolling, or it does not reach home",
     "units": "the wrong unit system showing",
     "module-off": "a switched-off module leaves something behind",

@@ -229,6 +229,27 @@ class EstopWithASideColumn(unittest.TestCase):
 STRIP = ".strip {width: 200px; overflow-x: auto} .strip div {width: 600px}"
 
 
+class TopBarHeight(unittest.TestCase):
+    BAR = '<header data-topbar style="height: %dpx">Dispatch-R</header>'
+
+    def found(self, text_size, height):
+        return problems("topbar", f":root {{font-size: {text_size}}}", self.BAR % height)
+
+    def test_a_bar_of_64_pixels_passes(self):
+        for text_size in ("100%", "62.5%"):
+            with self.subTest(text_size):
+                self.assertEqual(self.found(text_size, 64), [])
+
+    def test_a_taller_bar_is_flagged(self):
+        self.assertIn("(limit 64)", "".join(self.found("100%", 70)))
+
+    def test_a_bar_grows_with_the_text_size(self):
+        self.assertEqual(self.found("150%", 96), [])
+
+    def test_a_bar_that_grows_more_than_the_text_is_flagged(self):
+        self.assertIn("(limit 96)", "".join(self.found("150%", 103)))
+
+
 class ScrollCue(unittest.TestCase):
     def test_sideways_scroll_without_a_cue_is_flagged(self):
         self.assertTrue(problems("scroll-cue", STRIP, '<div class="strip"><div>wide</div></div>'))
