@@ -181,7 +181,7 @@ outside it:
 - A promise the work makes that it cannot keep, or that another part of it
   takes back.
 - A fact that is wrong.
-- A step that depends on something not yet built, decided, or known.
+- A step that depends on something still to be built, decided, or learned.
 - A way someone could lose data, or a train could move when it should not.
 - Too much detail for this type of work. A requirement or the architecture
   outline gives a rule, and a later record or the code settles the steps. Ask

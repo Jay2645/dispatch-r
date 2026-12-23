@@ -1397,6 +1397,51 @@
   input: |
     // FIXME: read the roster.
   contains: DispatchR.UnfinishedWork
+- name: a comment that begins with "Not done yet"
+  format: rs
+  input: |
+    // Not done yet: reading the roster.
+  contains: DispatchR.UnfinishedWork
+- name: a comment that begins with "Not finished yet"
+  format: rs
+  input: |
+    // Not finished yet: reading the roster.
+  contains: DispatchR.UnfinishedWork
+- name: a locomotive that has not been run yet
+  format: md
+  input: |
+    The locomotive has not been run yet.
+  want: ""
+- name: a screen that has not been built yet
+  format: md
+  input: |
+    The roster screen has not been built yet.
+  contains: DispatchR.UnfinishedWork
+- name: a screen that hasn't been built yet
+  format: md
+  input: |
+    The roster screen hasn't been built yet.
+  contains: DispatchR.UnfinishedWork
+- name: a screen that is not yet built
+  format: md
+  input: |
+    The roster screen is not yet built.
+  contains: DispatchR.UnfinishedWork
+- name: a screen that hasn't yet been built
+  format: md
+  input: |
+    The roster screen hasn't yet been built.
+  contains: DispatchR.UnfinishedWork
+- name: a feature that is not yet supported
+  format: md
+  input: |
+    Older profiles are not yet supported.
+  contains: DispatchR.UnfinishedWork
+- name: a feature that is not supported yet
+  format: md
+  input: |
+    Older profiles are not supported yet.
+  contains: DispatchR.UnfinishedWork
 - name: two short orders in one sentence
   format: md
   input: |

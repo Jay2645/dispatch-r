@@ -6,12 +6,16 @@
 # - extra lines under a made-up "# Notes" heading
 # - extra lines under a "# Notes" heading that comes after "# Errors"
 # - prose under "# Examples"
+# - ordinary text after a "TODO:" paragraph
+# - long text under a heading that comes right after a "TODO:" line
+# - long text below example code that comes right after a "TODO:" line
 #
 # These must pass:
 #
 # - a short doc comment
 # - lines under "# Errors"
 # - example code with no heading before it
+# - a long paragraph that starts with "TODO:"
 #
 # Run the test from the repository root:
 #
@@ -97,6 +101,48 @@ cat >short.rs <<'RS'
 /// ```
 pub fn find() {}
 RS
+cat >todo.rs <<'RS'
+/// Reads a profile.
+///
+/// TODO: read the profiles that older versions of JMRI saved. Until then,
+/// people have to open an older profile in JMRI and save it again. Many clubs
+/// never update the computer beside their layout. The profile on that computer
+/// may be years old.
+pub fn todo() {}
+RS
+cat >todo_heading.rs <<'RS'
+/// Reads a profile.
+///
+/// TODO: read older profiles.
+/// # Notes
+/// The TODO paragraph stops at the heading above. The script counts every line
+/// of this section. The section is too long, and the script must report the
+/// whole doc comment.
+pub fn todo_heading() {}
+RS
+sed 's/# Notes/# Examples/' todo_heading.rs >todo_examples.rs
+cat >todo_example.rs <<'RS'
+/// Reads a profile.
+///
+/// TODO: read older profiles.
+/// ```
+/// read();
+/// ```
+/// The TODO paragraph stops at the example code above. The script counts every
+/// line of this paragraph. The paragraph is too long, and the script must
+/// report the whole doc comment.
+pub fn todo_example() {}
+RS
+cat >after_todo.rs <<'RS'
+/// Reads a profile.
+///
+/// TODO: read older profiles.
+///
+/// The TODO paragraph stops at the blank line above. The script counts every
+/// line of this paragraph. The paragraph is too long, and the script must
+/// report the whole doc comment.
+pub fn after_todo() {}
+RS
 git add .
 
 got=$(sh "$script" long.rs 2>/dev/null)
@@ -117,15 +163,15 @@ if [ "$got" != "$want" ]; then
     failures=$((failures + 1))
 fi
 
-for file in after.rs prose.rs; do
+for file in after.rs prose.rs after_todo.rs todo_heading.rs todo_examples.rs todo_example.rs; do
     if ! sh "$script" "$file" 2>/dev/null | grep -q "^$file:1: a doc comment of"; then
         echo "FAIL: $file was not reported"
         failures=$((failures + 1))
     fi
 done
 
-if ! sh "$script" short.rs example.rs >/dev/null 2>&1; then
-    echo "FAIL: a short doc comment, or one with example code, was refused"
+if ! sh "$script" short.rs example.rs todo.rs >/dev/null 2>&1; then
+    echo "FAIL: the script refused short.rs, example.rs, or todo.rs; all three should pass"
     failures=$((failures + 1))
 fi
 

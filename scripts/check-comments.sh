@@ -14,20 +14,22 @@
 #   - code that has been commented out;
 #   - a to-do with nothing after it, even one with a name in brackets;
 #   - an ordinary comment with more lines than MAX_LINES;
-#   - a doc comment with more lines of text than MAX_DOC_LINES. The "# Errors",
-#     "# Panics", and "# Safety" sections, blank lines, and example code are not
-#     counted;
+#   - a doc comment with more lines of text than MAX_DOC_LINES. The count skips
+#     blank lines, example code, "TODO:" paragraphs, and the "# Errors",
+#     "# Panics", and "# Safety" sections;
 #   - an emoji or decorative symbol (box drawing, arrows, sparkles) in a
 #     comment in a Rust, Python, or JavaScript file.
 #
-# Only line comments are read. Everything but the emoji check reads the
-# "//" comments in Rust files (doc comments too, which have a length limit
-# of their own); the emoji check also reads "//" comments in JavaScript and "#"
-# comments in Python, and skips what is inside a string on the same line. A
-# string that runs over several lines is not followed. The check cannot tell
-# whether a comment is useful and still true. The review before each commit
-# judges that. Missing doc comments are caught separately, by the compiler's
-# `missing_docs` warning.
+# The checks read line comments in Rust files. A few checks apply to one type of
+# comment. For example, the length limit for doc comments applies only to "///"
+# comments. The emoji check also reads "//" comments in JavaScript and "#"
+# comments in Python. The emoji check ignores symbols in a one-line string. If a
+# string runs over several lines, the check can report a symbol in the string by
+# mistake.
+#
+# No script can tell whether a comment is useful and still true. The review
+# before each commit judges that. The compiler's `missing_docs` warning catches
+# missing doc comments.
 #
 # Clippy, ruff, and ESLint do a similar job for code. None of them has a rule
 # for banners, running commentary, or change stories. ruff's ERA001 and clippy
@@ -37,10 +39,10 @@
 # a doc comment's first paragraph, so it would pass a short first sentence
 # followed by a long second paragraph.
 #
-# The patterns are narrow, so a hit is nearly always real. If one is not, reword
-# the comment. The emoji check needs GNU grep with -P. Run it from the
-# repository root, with no arguments for every tracked file, or with the files
-# to read:
+# A hit is nearly always a real problem. If it is a false alarm, reword the
+# comment. The emoji check needs GNU grep with -P. Run this script from the
+# repository root. The script checks every tracked file. To check only some
+# files, name them after the command:
 #
 #     sh scripts/check-comments.sh [file ...]
 #
@@ -55,9 +57,8 @@ set -f
 # The longest an ordinary (non-doc) comment may run. A longer explanation
 # belongs in the crate's README or a decision record.
 MAX_LINES=12
-# The longest the text of an item's doc comment may run, outside its Errors,
-# Panics, and Safety sections. CODE_QUALITY.md asks for one sentence on what
-# the item is for.
+# The most lines of text that a doc comment may have. CODE_QUALITY.md asks for
+# one sentence on what the item is for.
 MAX_DOC_LINES=3
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -185,10 +186,12 @@ found=$(
         ' "$file"
     done
 
-    # The text of a `///` doc comment. Example code is left out, along with the
-    # Errors, Panics, and Safety sections. Any other heading counts as text, so
-    # a made-up section cannot carry a long explanation past the limit.
-    # Blank doc lines between paragraphs are not counted.
+    # This loop counts the lines of text in each `///` doc comment. The loop
+    # skips blank lines, example code, and the Errors, Panics, and Safety
+    # sections. Text under any other heading is counted. Otherwise, a heading
+    # such as "# Notes" could hide a long explanation. The loop also skips a
+    # paragraph that starts with "TODO:". A note about unfinished work needs
+    # room to say what is missing and why it matters.
     for file in $files; do
         [ -f "$file" ] || continue
         awk -v max="$MAX_DOC_LINES" -v file="$file" '
@@ -196,19 +199,21 @@ found=$(
                 if (text > max) {
                     printf "%s:%d: a doc comment of %d lines   <- longer than %d lines; say what the item is for in a sentence\n", file, start, text, max
                 }
-                text = 0; skipped = 0; fenced = 0; open = 0
+                text = 0; skipped = 0; todo = 0; fenced = 0; open = 0
             }
             /^[[:space:]]*\/\/\/([^\/]|$)/ {
                 if (!open) { open = 1; start = NR }
                 line = $0
                 sub(/^[[:space:]]*\/\/\/[[:space:]]?/, "", line)
-                if (line ~ /^(```|~~~)/) { fenced = !fenced; next }
+                if (line ~ /^(```|~~~)/) { fenced = !fenced; todo = 0; next }
                 if (fenced) next
                 if (line ~ /^# (Errors|Panics|Safety)[[:space:]]*$/) { skipped = 1; next }
-                if (line ~ /^# Examples?[[:space:]]*$/) { skipped = 0; next }
-                if (line ~ /^#/) skipped = 0
+                if (line ~ /^# Examples?[[:space:]]*$/) { skipped = 0; todo = 0; next }
+                if (line ~ /^#/) { skipped = 0; todo = 0 }
                 if (skipped) next
-                if (line ~ /[^[:space:]]/) text++
+                if (line !~ /[^[:space:]]/) { todo = 0; next }
+                if (line ~ /^TODO:/) todo = 1
+                if (!todo) text++
                 next
             }
             { if (open) report() }
