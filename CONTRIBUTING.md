@@ -297,9 +297,9 @@ used to check files we write in JMRI's formats.
    without the fix; a screen problem gets its check in `tools/screen-check`.
    See `CODE_QUALITY.md` for what makes a test worth having.
 3. **Let the checks run.** The checks in `docs/process/checks.md` run by
-   themselves on every pull request. You run two yourself: the screen check
-   in step 1, and `python3 scripts/check-private-terms.py` if you keep a
-   private word list.
+   themselves on every pull request. You run the screen check in step 1
+   yourself. If you keep a private word list, also run
+   `python3 scripts/check-private-terms.py`.
 4. **Get it reviewed.** The review is done by someone who did not do the work
    and has not been told what to expect. The steps of a review and the
    list of problems to look for are in

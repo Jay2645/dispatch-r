@@ -99,8 +99,8 @@ def failed(audit, items):
 
 
 def failures(report):
-    """(check, text): `lighthouse:<audit>` for each audit that scored below full marks, and `tool-error` for
-    each audit that Lighthouse could not run, so a failed audit never looks like a pass."""
+    """Lists a `(check, text)` pair for each audit that scored below full marks. The check is named
+    `lighthouse:<audit>`. If Lighthouse could not run an audit, the check is named `tool-error`."""
     out = []
     for audit_id in AUDITS:
         audit = report["audits"].get(audit_id)
