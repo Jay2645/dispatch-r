@@ -7,7 +7,7 @@ use std::num::NonZeroU8;
 
 use common::place;
 use dispatchrr_equipment::{
-    CopyForm, ItemEntry, LabelCodes, PlaceLookup, SuggestedCodes, suggest_codes,
+    CopyForm, ItemEntry, LabelCodes, Place, PlaceLookup, SuggestedCodes, suggest_codes,
 };
 
 const FOUR: NonZeroU8 = NonZeroU8::MIN.saturating_add(3);
@@ -37,10 +37,26 @@ fn item((place, road_number, comment): &Car) -> ItemEntry<'_> {
 }
 
 fn suggest(cars: &[Car]) -> SuggestedCodes {
-    let items: Vec<_> = cars.iter().map(item).collect();
     let places = ["1", "2", "3", "4"].map(|key| place(key, None));
     let tracks = ["1s1", "1s2"].map(|key| place(key, Some("1")));
-    suggest_codes(&items, &PlaceLookup::new(&[&places[..], &tracks].concat()))
+    suggest_in(&[&places[..], &tracks].concat(), cars)
+}
+
+fn suggest_in(places: &[Place], cars: &[Car]) -> SuggestedCodes {
+    let items: Vec<_> = cars.iter().map(item).collect();
+    suggest_codes(&items, &PlaceLookup::new(places))
+}
+
+fn house() -> [Place; 7] {
+    [
+        place("house", None),
+        place("basement", Some("house")),
+        place("shelf", Some("basement")),
+        place("box", Some("shelf")),
+        place("tote", Some("shelf")),
+        place("closet", Some("house")),
+        place("drawer", Some("closet")),
+    ]
 }
 
 fn label_codes(number: &str, comment: &str) -> Option<LabelCodes> {
@@ -167,7 +183,7 @@ fn only_a_location_that_clearly_differs_is_listed() {
 
     assert_eq!(suggested.label_codes, AFTER_NUMBER);
     assert_eq!(
-        suggested.locations.into_iter().collect::<Vec<_>>(),
+        suggested.places.into_iter().collect::<Vec<_>>(),
         [("3".to_owned(), LabelCodes::InComment(FOUR))]
     );
 }
@@ -178,18 +194,18 @@ fn locations_are_listed_when_the_layout_has_no_clear_setting() {
     let suggested = suggest(&list);
 
     assert_eq!(suggested.label_codes, None);
-    assert_eq!(suggested.locations.get("1").copied(), AFTER_NUMBER);
-    assert_eq!(suggested.locations.get("2").copied(), UNUSED);
+    assert_eq!(suggested.places.get("1").copied(), AFTER_NUMBER);
+    assert_eq!(suggested.places.get("2").copied(), UNUSED);
 }
 
 #[test]
 fn cars_on_all_the_tracks_of_a_location_count_together() {
     let coded = [cars(5, "1s1", "31#-00#", ""), cars(5, "1s2", "32#-01#", "")];
     let list = [coded.concat(), cars(10, "2", "33#", "")].concat();
-    let locations = suggest(&list).locations;
+    let places = suggest(&list).places;
 
-    assert_eq!(locations.get("1").copied(), AFTER_NUMBER);
-    assert_eq!(locations.len(), 2);
+    assert_eq!(places.get("1").copied(), AFTER_NUMBER);
+    assert_eq!(places.len(), 2);
 }
 
 #[test]
@@ -198,7 +214,57 @@ fn cars_in_a_place_that_does_not_exist_count_only_for_the_layout() {
     let suggested = suggest(&list);
 
     assert_eq!(suggested.label_codes, None);
-    assert_eq!(suggested.locations.into_keys().collect::<Vec<_>>(), ["1"]);
+    assert_eq!(suggested.places.into_keys().collect::<Vec<_>>(), ["1"]);
+}
+
+#[test]
+fn a_location_is_compared_with_the_location_around_it() {
+    let shelf = [cars(6, "box", "31#", "00#"), cars(6, "tote", "32#", "01#")].concat();
+    let drawer = cars(30, "drawer", "33#-02#", "");
+
+    // Everything in the basement is on the shelf, so both have the same answer.
+    // Only the basement is listed.
+    let suggested = suggest_in(&house(), &[shelf.clone(), drawer.clone()].concat());
+    assert_eq!(suggested.label_codes, AFTER_NUMBER);
+    let suggested: Vec<_> = suggested.places.into_iter().collect();
+    assert_eq!(
+        suggested,
+        [("basement".to_owned(), LabelCodes::InComment(FOUR))]
+    );
+
+    // Half of the cars in the basement have no code, so the basement has no
+    // clear answer. The shelf is then compared with the house.
+    let bare = cars(12, "basement", "34#", "");
+    let suggested = suggest_in(&house(), &[shelf, bare, drawer].concat());
+    assert_eq!(suggested.label_codes, AFTER_NUMBER);
+    let suggested: Vec<_> = suggested.places.into_iter().collect();
+    assert_eq!(
+        suggested,
+        [("shelf".to_owned(), LabelCodes::InComment(FOUR))]
+    );
+}
+
+#[test]
+fn a_track_that_differs_is_not_listed() {
+    let list = [cars(30, "box", "31#-00#", ""), cars(10, "tote", "32#", "")].concat();
+    let suggested = suggest_in(&house(), &list);
+    assert_eq!(suggested.label_codes, AFTER_NUMBER);
+    assert_eq!(suggested.places, [].into());
+}
+
+#[test]
+fn places_inside_each_other_are_compared_only_once() {
+    let places = [
+        place("shelf", Some("closet")),
+        place("closet", Some("shelf")),
+    ];
+    let list = [
+        cars(10, "shelf", "31#-00#", ""),
+        cars(30, "attic", "32#", ""),
+    ]
+    .concat();
+    let suggested = suggest_in(&places, &list);
+    assert_eq!(suggested.places, [].into());
 }
 
 #[test]

@@ -1,16 +1,10 @@
 //! These tests look up places in a house with a layout. The layout's program
 //! can save bad data, so some tests use a list of places with mistakes in it.
 
-use dispatchrr_equipment::{Place, PlaceLookup};
+mod common;
 
-fn place(key: &str, inside: Option<&str>) -> Place {
-    Place {
-        key: key.to_owned(),
-        name: format!("The {key}"),
-        inside: inside.map(str::to_owned),
-        track_type: None,
-    }
-}
+use common::place;
+use dispatchrr_equipment::{Place, PlaceLookup};
 
 fn house() -> Vec<Place> {
     vec![
@@ -73,6 +67,7 @@ fn a_place_inside_a_missing_place_is_at_the_top() {
     let places = PlaceLookup::new(&list);
     assert_eq!(keys(&places.path("shelf")), ["shelf"]);
     assert_eq!(places.get("closet"), None);
+    assert_eq!(keys(places.contents("closet")), ["shelf"]);
 }
 
 #[test]

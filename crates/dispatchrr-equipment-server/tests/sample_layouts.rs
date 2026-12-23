@@ -26,7 +26,7 @@ fn suggest(layout: &str, locomotives: &[u8]) -> Result<SuggestedCodes, Box<dyn E
 fn no_codes_or_copies() -> SuggestedCodes {
     SuggestedCodes {
         label_codes: Some(LabelCodes::Unused),
-        locations: [].into(),
+        places: [].into(),
         copy_form: None,
     }
 }
