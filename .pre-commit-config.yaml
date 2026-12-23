@@ -275,12 +275,12 @@ repos:
         files: ^scripts/(check-blank-lines\.py|tests/test-check-blank-lines\.py)$
 
       - id: check-translations
-        name: every language has every message
+        name: the text files have every message
         entry: python scripts/check-translations.py
         language: python
         additional_dependencies: &compare-locales [compare-locales==9.0.5]
         pass_filenames: false
-        files: ^(crates/.*/i18n/|l10n\.toml$|scripts/check-translations\.py$)
+        files: ^(crates/.*/i18n/|crates/.*/src/.*\.rs$|l10n\.toml$|scripts/check-translations\.py$)
 
       - id: translations-tests
         name: the translation check's tests

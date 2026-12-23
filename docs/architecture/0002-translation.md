@@ -267,9 +267,9 @@ crates/dispatchrr-web-shell/
 - A test over the whole program loads each language's assembled set, in both
   looks, and fails on a message that refers to a term the set does not define,
   and on a region, era, or scale file that defines a term its `terms.ftl` lacks.
-  A second test fails on a key used in the code that the American English file
-  lacks. For this test, the screens have to name their keys in one recognizable
-  way, which is settled with the first screen.
+- To show a message, the code for a screen calls `message("web-shell-home")`
+  with the key of the message in quotes. An automatic check looks up each key in
+  the American English files. If a key is not there, the check fails.
 
 ### The make-believe language
 
@@ -281,9 +281,9 @@ crates/dispatchrr-web-shell/
 - Any plain English on a screen shown in it was written into the code instead
   of coming from the files. The lengthening also shows where a screen assumes
   how long a word is.
-- The automatic checks render the screens in the make-believe language and
-  fail on any plain English words left on them. How that is done is set with
-  the first screen, because it depends on how screens are tested.
+- Every crate with screens has a test that draws each screen in the make-believe
+  language. If any plain English is left on a screen, the test fails. The test
+  runs without a browser.
 - Screens are also checked in three shapes of text, because a screen that
   fits English can still fail elsewhere: the longest, the shortest (Japanese
   or Chinese, where a label of two characters must still look like a
