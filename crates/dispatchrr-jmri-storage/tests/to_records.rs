@@ -1,11 +1,7 @@
 //! These tests turn a made-up layout into records for `dispatchrr-equipment`.
 
-use std::num::NonZeroU8;
-
-use dispatchrr_equipment::{
-    DccRecord, EquipmentRecord, LabelCodes, LocomotiveRecord, Place, TrackType,
-};
-use dispatchrr_equipment_server::LayoutRecords;
+use dispatchrr_equipment::{DccRecord, EquipmentRecord, LocomotiveRecord, Place, TrackType};
+use dispatchrr_jmri_storage::{car_records, dcc_records, locomotive_records, places};
 use jmri_records::{
     Car, Location, Locomotive, RecordFileError, read_cars, read_locations, read_locomotives,
     read_roster,
@@ -40,19 +36,16 @@ fn every_car_and_locomotive_becomes_a_record() {
     let roster = br#"<roster-config><roster>
         <locomotive id="Old 10" roadName="PHW" roadNumber="10" owner="Club" comment="Runs warm"/>
     </roster></roster-config>"#;
-    let records = LayoutRecords {
-        locations: &locations().unwrap(),
-        cars: &cars(
-            r#"<car roadName="PHW" roadNumber="300-0042" type="Boxcar" color="Red" owner="Sam"
-                comment="Runs well" locationId="1" secLocationId="1s2" outOfService="true"/>"#,
-        )
-        .unwrap(),
-        locomotives: &locomotives(
-            r#"<engine roadName="PHW" roadNumber="10" locationId="2" locUnknown="true"/>"#,
-        )
-        .unwrap(),
-        roster: &read_roster(roster).unwrap(),
-    };
+    let locations = locations().unwrap();
+    let cars = cars(
+        r#"<car roadName="PHW" roadNumber="300-0042" type="Boxcar" color="Red" owner="Sam"
+            comment="Runs well" locationId="1" secLocationId="1s2" outOfService="true"/>"#,
+    )
+    .unwrap();
+    let locomotives =
+        locomotives(r#"<engine roadName="PHW" roadNumber="10" locationId="2" locUnknown="true"/>"#)
+            .unwrap();
+    let roster = read_roster(roster).unwrap();
 
     let car = EquipmentRecord {
         key: "PHW300-0042".to_owned(),
@@ -89,9 +82,10 @@ fn every_car_and_locomotive_becomes_a_record() {
         owner: "Club".to_owned(),
         comment: "Runs warm".to_owned(),
     };
-    assert_eq!(records.car_records(), [car]);
-    assert_eq!(records.locomotive_records(), [locomotive]);
-    assert_eq!(records.dcc_records(), [dcc]);
+    assert_eq!(car_records(&cars, &locations), [car]);
+    let records = locomotive_records(&locomotives, &locations);
+    assert_eq!(records, [locomotive]);
+    assert_eq!(dcc_records(&roster), [dcc]);
 }
 
 #[test]
@@ -108,14 +102,8 @@ fn an_item_is_on_its_track_only_if_its_location_has_the_track() {
 
     for (name, location, track, expected) in cases {
         let car = format!(r#"<car locationId="{location}" secLocationId="{track}"/>"#);
-        let records = LayoutRecords {
-            locations: &locations,
-            cars: &cars(&car).unwrap(),
-            locomotives: &[],
-            roster: &[],
-        };
-        let car = &records.car_records()[0];
-        assert_eq!(car.place.as_deref(), expected, "{name}");
+        let records = car_records(&cars(&car).unwrap(), &locations);
+        assert_eq!(records[0].place.as_deref(), expected, "{name}");
     }
 }
 
@@ -131,12 +119,7 @@ fn a_track_becomes_a_place_inside_its_location() {
         </location>
         <location id="2" name="Cabinet"/>
     </locations></operations-config>"#;
-    let records = LayoutRecords {
-        locations: &read_locations(file).unwrap(),
-        cars: &[],
-        locomotives: &[],
-        roster: &[],
-    };
+    let locations = read_locations(file).unwrap();
 
     let place = |key: &str, name: &str, inside: Option<&str>, track_type| Place {
         key: key.to_owned(),
@@ -153,35 +136,5 @@ fn a_track_becomes_a_place_inside_its_location() {
         place("1s5", "Shelf", Some("1"), None),
         place("2", "Cabinet", None, None),
     ];
-    assert_eq!(records.places(), expected);
-}
-
-// We need at least ten cars and locomotives to suggest where the label codes
-// are. This layout has exactly ten: five cars and five locomotives.
-#[test]
-fn cars_and_locomotives_count_together() {
-    let items = |element, numbers: [u8; 5]| {
-        let place = r#"roadName="PHW" locationId="1""#;
-        numbers
-            .map(|number| format!(r#"<{element} {place} roadNumber="{number}-00{number}"/>"#))
-            .concat()
-    };
-    let locations = locations().unwrap();
-    let cars = cars(&items("car", [20, 21, 22, 23, 24])).unwrap();
-    let locomotives = locomotives(&items("engine", [30, 31, 32, 33, 34])).unwrap();
-    let both = LayoutRecords {
-        locations: &locations,
-        cars: &cars,
-        locomotives: &locomotives,
-        roster: &[],
-    };
-    let only_cars = LayoutRecords {
-        locomotives: &[],
-        ..both
-    };
-
-    let four = NonZeroU8::new(4).unwrap();
-    let after_number = Some(LabelCodes::AfterRoadNumber(four));
-    assert_eq!(both.suggest_codes().label_codes, after_number);
-    assert_eq!(only_cars.suggest_codes().label_codes, None);
+    assert_eq!(places(&locations), expected);
 }

@@ -36,6 +36,7 @@ exceptions:
   - alias-search
   - axe-core
   - dispatchrr-equipment-server
+  - dispatchrr-jmri-storage
   - jmri-records
   - omrif
   - web-vitals
