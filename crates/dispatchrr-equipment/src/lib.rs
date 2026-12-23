@@ -11,6 +11,7 @@
 //! - suggest a role for a place, using the word lists in the crate's text files
 //! - link the equipment record of a car or locomotive to its DCC record
 //! - count the locomotives
+//! - define what a storage module gives to Dispatch-R
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
 // Cargo.toml stops using the workspace lints.
@@ -27,6 +28,7 @@ mod records;
 mod road_number;
 mod shop_state;
 mod still_to_label;
+mod storage;
 mod suggested_codes;
 mod suggested_roles;
 
@@ -41,5 +43,8 @@ pub use place_settings::{
 pub use places::{Place, PlaceLookup, TrackType};
 pub use records::{DccRecord, EquipmentRecord};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
+pub use storage::{
+    Answer, EquipmentAnswers, EquipmentFolders, EquipmentStorage, LayoutFiles, Reason,
+};
 pub use suggested_codes::{SuggestedCodes, suggest_codes};
 pub use suggested_roles::suggest_roles;

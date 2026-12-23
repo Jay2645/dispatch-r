@@ -71,7 +71,11 @@ another program follows the files and behavior of that program instead.
 - **Each type of record is read separately.** Places, cars, the equipment side
   of locomotives, and the DCC side are four types. For each type, the storage
   module gives either the records or the reason it cannot read them now. If the
-  roster's drive is not connected, the cars still update.
+  roster's drive is not connected, the cars still update. A list of records is
+  always complete. The records of one type can be in several files. If the
+  storage module cannot read one of those files, it gives the reason and no
+  list. A shorter list would look as if someone had deleted the missing cars or
+  places.
 - **Dispatch-R keeps the last good copy of each type.** The storage module keeps
   no copy. Dispatch-R also saves a list of the types that the layout has had
   records of. If a drive is not connected after a restart, that list keeps the
