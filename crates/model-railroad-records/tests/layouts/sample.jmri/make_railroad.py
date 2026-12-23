@@ -1,4 +1,8 @@
-"""Builds this made-up railroad. JMRI runs the script; README.md has the steps."""
+"""Builds this made-up railroad.
+
+scripts/save-sample-railroad.sh runs this script in JMRI (https://www.jmri.org/).
+The steps to save the railroad again are in README.md.
+"""
 
 import jmri
 from jarray import array
@@ -23,7 +27,8 @@ from jmri.jmrit.operations.rollingstock.engines import (
 )
 from jmri.jmrit.roster import Roster, RosterEntry
 
-# JMRI runs this script as Python 2, which garbles a degree sign typed as text.
+# JMRI runs this script in version 2 of Python (https://www.python.org/). If you type a degree sign
+# in the script, that version garbles it.
 DEGREE_SIGN = chr(0xB0)
 
 

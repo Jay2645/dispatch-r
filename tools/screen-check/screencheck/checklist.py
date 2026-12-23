@@ -279,7 +279,8 @@ LAYOUT_CHECKS = {
     "field-hint",
     "narrow",
 }
-# The rule sets axe-core runs. The landmark and heading rules are in `best-practice`.
+# The screen check runs these groups of axe-core (https://github.com/dequelabs/axe-core) rules. The landmark and
+# heading rules are in `best-practice`.
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
 

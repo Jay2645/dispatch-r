@@ -1,10 +1,10 @@
 """[aria-snapshot]: saves the accessibility tree of each view with --baseline and matches it with --compare.
 
-The tree (roles, names, states, and link targets, as a screen reader gets them) is Playwright's ARIA snapshot,
-and `to_match_aria_snapshot` in Playwright matches it. The first line of a baseline file is
-`/children: deep-equal`, which makes the match fail when an element is added, and also when one is missing.
-The rest is the snapshot. The file is plain YAML and may be edited by hand: a name that changes by itself (a
-clock) can be written as a /regex/.
+Playwright (https://playwright.dev/) saves the tree as an ARIA snapshot. The tree has the roles, names, states,
+and link targets that a screen reader gets. With --compare, `to_match_aria_snapshot` compares the page with the
+saved file. Each baseline file starts with `/children: deep-equal`. That line makes the check fail if the page
+gains or loses an element. The file is plain YAML and may be edited by hand. Some names keep changing, such as
+the time on a clock. Write those as a /regex/.
 """
 
 import difflib

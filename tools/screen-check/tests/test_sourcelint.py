@@ -1,5 +1,7 @@
-"""Fixture tests for the source checks (html-validate and stylelint). They need node and
-`npm ci --prefix tools/screen-check/lint`, and are skipped without them.
+"""Fixture tests for the source checks. They need node and `npm ci --prefix tools/screen-check/lint`, and are
+skipped without them.
+
+The source checks are html-validate (https://html-validate.org/) and stylelint (https://stylelint.io/).
 
     python -m unittest discover tools/screen-check/tests
 """

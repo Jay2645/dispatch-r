@@ -1,7 +1,8 @@
 """Screenshots: saved as a baseline, or compared with one (--baseline, --compare).
 
-Pixels are compared by odiff (pinned in lint/package.json), which skips anti-aliased edges, so a font that
-renders a shade differently is not a change.
+odiff (https://github.com/dmtrKovalenko/odiff) compares each screenshot with its baseline, pixel by pixel. The
+version of odiff is set in lint/package.json. A font can look slightly different from one run to the next, and
+odiff ignores that by skipping the smoothed edges of letters.
 """
 
 import re

@@ -1,4 +1,8 @@
-"""Builds a train on the made-up railroad. JMRI runs the script; README.md has the steps."""
+"""Builds a train on the made-up railroad.
+
+scripts/save-sample-railroad.sh runs this script in JMRI (https://www.jmri.org/).
+The steps to save the railroad again are in README.md.
+"""
 
 import jmri
 from jmri.jmrit.operations import OperationsXml

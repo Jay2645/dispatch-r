@@ -36,7 +36,7 @@ _worker = {}  # this process's browser, pages, and options, set up by start_work
 
 
 def start_worker(args):
-    """Starts this process's page server and Chromium. Runs once per worker process."""
+    """Starts the page server and Chromium (https://www.chromium.org/) once for each worker process."""
     playwright = sync_playwright().start()
     server = Server()
     pages = read_pages(args, server)

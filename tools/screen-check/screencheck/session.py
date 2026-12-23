@@ -13,7 +13,8 @@ from .words import word_rules
 
 HERE = Path(__file__).resolve().parent.parent
 SETTLE_MS = 150
-DEFAULT_TIMEOUT_MS = 60000  # a busy machine needs longer than Playwright's 30 seconds
+# A busy machine needs longer than the 30 seconds that Playwright (https://playwright.dev/) allows.
+DEFAULT_TIMEOUT_MS = 60000
 MAX_LAYOUT_SHIFT = 0.1  # the "good" limit for cumulative layout shift
 LOCAL_HOSTS = ("127.0.0.1", "localhost")
 
@@ -53,7 +54,7 @@ def js_with(page, method, argument):
 
 
 def bool_js(value):
-    """A Python bool as a JavaScript literal."""
+    """Turns True or False from Python (https://www.python.org/) into JavaScript."""
     return "true" if value else "false"
 
 
@@ -226,10 +227,13 @@ class Run:
 
 
 def keep_to_own_server(ctx, hosts):
-    """Lets every page of a browser context, popups included, reach only the server this tool starts (`hosts`). The
-    tool presses every control, so a page file that calls another server on this machine (a Dispatch-R or JMRI
-    server driving real trains) must not reach it. Pages the tool opens report what was stopped as
-    [no-network]. --simulated lifts this, for a server that drives no real hardware."""
+    """Lets the pages and popups in a browser context reach only the servers in `hosts`.
+
+    The tool presses every control on a page. If a button sent a command to Dispatch-R or JMRI
+    (https://www.jmri.org/) on this machine, a real train could move. `Run.open` watches each page it opens and
+    reports the blocked requests as [no-network]. The tool blocks requests from popups too, but it does not
+    report them. Use --simulated to let the requests through when no real trains are connected.
+    """
 
     def on_route(route):
         if urllib.parse.urlparse(route.request.url).netloc in hosts:

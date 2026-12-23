@@ -1,8 +1,8 @@
-"""[html-validate] and [stylelint]: the source of the page, checked before any browser starts.
+"""Checks the source of the page before any browser starts.
 
-Both run from the packages pinned in lint/package.json (`npm ci --prefix tools/screen-check/lint`). A page
-given as a web address has no source file here, so it is skipped. Without the packages the run stops and
-prints how to install them, as it does for the other outside tools.
+The check runs html-validate (https://html-validate.org/) and stylelint (https://stylelint.io/). Both run from
+the packages pinned in lint/package.json (`npm ci --prefix tools/screen-check/lint`). The check skips pages that
+are given as a web address. If the packages are missing, the run stops and prints how to install them.
 """
 
 import json
