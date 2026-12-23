@@ -39,7 +39,7 @@ pub use place_settings::{
     ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role, SettingsMistake,
 };
 pub use places::{Place, PlaceLookup, TrackType};
-pub use records::{DccRecord, EquipmentRecord};
+pub use records::{DccRecord, EquipmentRecord, LocomotiveRecord};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
 pub use suggested_codes::{SuggestedCodes, suggest_codes};
 pub use suggested_roles::suggest_roles;

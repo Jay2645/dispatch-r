@@ -2,7 +2,9 @@
 
 use std::num::NonZeroU8;
 
-use dispatchrr_equipment::{DccRecord, EquipmentRecord, LabelCodes, Place, TrackType};
+use dispatchrr_equipment::{
+    DccRecord, EquipmentRecord, LabelCodes, LocomotiveRecord, Place, TrackType,
+};
 use dispatchrr_equipment_server::LayoutRecords;
 use jmri_records::{
     Car, Location, Locomotive, RecordFileError, read_cars, read_locations, read_locomotives,
@@ -75,6 +77,10 @@ fn every_car_and_locomotive_becomes_a_record() {
         owner: String::new(),
         color: String::new(),
         comment: String::new(),
+    };
+    let locomotive = LocomotiveRecord {
+        equipment: locomotive,
+        dcc_key: None,
     };
     let dcc = DccRecord {
         key: "Old 10".to_owned(),

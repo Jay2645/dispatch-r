@@ -5,23 +5,40 @@ use std::collections::HashSet;
 
 use dispatchrr_equipment::{
     DccRecord, EquipmentRecord, InventoryItem, ItemEntry, ItemKeys, ItemPlace, ItemReading,
-    LabelCodes, LayoutSettings, LocomotiveEntry, PlaceLookup, RoadNumber, Sides, link_locomotives,
+    LabelCodes, LayoutSettings, LocomotiveEntry, LocomotiveRecord, Place, PlaceLookup, RoadNumber,
+    Sides, link_locomotives,
 };
 
-use crate::LayoutRecords;
+/// The records that the list of cars and locomotives is built from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InventoryRecords {
+    /// The places where the cars and locomotives can be.
+    pub places: Vec<Place>,
+    /// Every car, including cabooses and passenger cars.
+    pub cars: Vec<EquipmentRecord>,
+    /// The equipment records of the locomotives.
+    pub locomotives: Vec<LocomotiveRecord>,
+    /// The DCC records of the locomotives.
+    pub dcc: Vec<DccRecord>,
+    /// False if the DCC records could not be read this time. `dcc` can then
+    /// hold the records from an earlier read.
+    pub dcc_was_read: bool,
+}
 
-impl LayoutRecords<'_> {
+impl InventoryRecords {
     /// Returns the cars and then the locomotives. The ones with only a DCC
     /// record come last. Pass `None` if nobody has confirmed the settings yet.
     /// The roles, label codes, and shop states are then left out.
-    pub fn inventory_items(&self, settings: Option<&LayoutSettings>) -> Vec<InventoryItem> {
-        let places = self.places();
-        let places = PlaceLookup::new(&places);
-        let cars = equipment_items(self.car_records(), ItemKeys::Car, &places, settings);
-        let equipment = self.locomotive_records();
+    pub fn items(self, settings: Option<&LayoutSettings>) -> Vec<InventoryItem> {
+        let places = PlaceLookup::new(&self.places);
+        let cars = equipment_items(self.cars, ItemKeys::Car, &places, settings);
+        let locomotives = self.locomotives.into_iter();
+        let (equipment, dcc_keys): (Vec<_>, Vec<_>) = locomotives
+            .map(|record| (record.equipment, record.dcc_key))
+            .unzip();
         let mut locomotives = equipment_items(equipment, locomotive_keys, &places, settings);
-        let dcc = dcc_items(self.dcc_records(), &places, settings);
-        let only_dcc = link_sides(&mut locomotives, dcc);
+        let dcc = dcc_items(self.dcc, &places, settings);
+        let only_dcc = link_sides(&mut locomotives, &dcc_keys, dcc, self.dcc_was_read);
         cars.into_iter()
             .chain(locomotives)
             .chain(only_dcc)
@@ -70,9 +87,15 @@ fn read_all<'a>(
 
 // Finds the DCC record of each locomotive, and fills in the DCC key and label
 // code. Returns the locomotives that have only a DCC record.
-fn link_sides(locomotives: &mut [InventoryItem], dcc: Vec<InventoryItem>) -> Vec<InventoryItem> {
-    let equipment_entries = locomotive_entries(locomotives);
-    let links = link_locomotives(&equipment_entries, &locomotive_entries(&dcc), true);
+fn link_sides(
+    locomotives: &mut [InventoryItem],
+    dcc_keys: &[Option<String>],
+    dcc: Vec<InventoryItem>,
+    dcc_was_read: bool,
+) -> Vec<InventoryItem> {
+    let equipment_entries = locomotive_entries(locomotives, dcc_keys.iter().map(Option::as_deref));
+    let dcc_entries = locomotive_entries(&dcc, dcc.iter().map(InventoryItem::dcc_key));
+    let links = link_locomotives(&equipment_entries, &dcc_entries, dcc_was_read);
 
     for link in &links.pairs {
         let locomotive = locomotives.get_mut(link.equipment);
@@ -80,6 +103,19 @@ fn link_sides(locomotives: &mut [InventoryItem], dcc: Vec<InventoryItem>) -> Vec
 
         if let (Some(locomotive), Some(entry)) = (locomotive, entry) {
             add_dcc_details(locomotive, entry);
+        }
+    }
+
+    for &index in &links.unread {
+        if let (Some(locomotive), Some(Some(dcc))) =
+            (locomotives.get_mut(index), dcc_keys.get(index))
+        {
+            add_dcc_key(locomotive, dcc, |equipment, dcc| Sides::DccNotRead {
+                equipment,
+                dcc,
+            });
+            // The label code may be in the DCC record that we could not read.
+            locomotive.needs_label_code = false;
         }
     }
 
@@ -94,12 +130,10 @@ fn link_sides(locomotives: &mut [InventoryItem], dcc: Vec<InventoryItem>) -> Vec
 // Some locomotives have a label code only in the DCC record. If the equipment
 // record has no code, we use the one from the DCC record.
 fn add_dcc_details(locomotive: &mut InventoryItem, entry: &InventoryItem) {
-    if let (ItemKeys::Locomotive(Sides::Equipment(equipment)), Some(dcc)) =
-        (&locomotive.keys, entry.dcc_key())
-    {
-        locomotive.keys = ItemKeys::Locomotive(Sides::Both {
-            equipment: equipment.clone(),
-            dcc: dcc.to_owned(),
+    if let Some(dcc) = entry.dcc_key() {
+        add_dcc_key(locomotive, dcc, |equipment, dcc| Sides::Both {
+            equipment,
+            dcc,
         });
     }
 
@@ -110,13 +144,25 @@ fn add_dcc_details(locomotive: &mut InventoryItem, entry: &InventoryItem) {
     locomotive.needs_label_code &= locomotive.label_code.is_none();
 }
 
-fn locomotive_entries(items: &[InventoryItem]) -> Vec<LocomotiveEntry<'_>> {
-    let entries = items.iter().map(|item| LocomotiveEntry {
-        road: &item.road_name,
-        number: &item.full_road_number,
-        parts: &item.road_number,
-        dcc_key: item.dcc_key(),
-    });
+fn add_dcc_key(locomotive: &mut InventoryItem, dcc: &str, sides: fn(String, String) -> Sides) {
+    if let ItemKeys::Locomotive(Sides::Equipment(equipment)) = &locomotive.keys {
+        locomotive.keys = ItemKeys::Locomotive(sides(equipment.clone(), dcc.to_owned()));
+    }
+}
+
+fn locomotive_entries<'a>(
+    items: &'a [InventoryItem],
+    dcc_keys: impl Iterator<Item = Option<&'a str>>,
+) -> Vec<LocomotiveEntry<'a>> {
+    let entries = items
+        .iter()
+        .zip(dcc_keys)
+        .map(|(item, dcc_key)| LocomotiveEntry {
+            road: &item.road_name,
+            number: &item.full_road_number,
+            parts: &item.road_number,
+            dcc_key,
+        });
     entries.collect()
 }
 

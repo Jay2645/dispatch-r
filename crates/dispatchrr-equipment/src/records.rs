@@ -34,6 +34,16 @@ pub struct EquipmentRecord {
     pub comment: String,
 }
 
+/// The equipment record of a locomotive.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LocomotiveRecord {
+    /// What the model is and where it is.
+    pub equipment: EquipmentRecord,
+    /// The key of the locomotive's DCC record. The value is `None` if the
+    /// layout's program does not name one.
+    pub dcc_key: Option<String>,
+}
+
 /// The part of a locomotive's DCC record that this crate uses. Each text field
 /// holds exactly what a person typed.
 #[derive(Debug, Clone, PartialEq, Eq)]
