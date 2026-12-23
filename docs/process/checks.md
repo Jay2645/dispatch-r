@@ -272,12 +272,15 @@ on its own from the repository root:
   thing the gate is for.
 - Speed: `cargo bench -p jmri-records --bench mega` fails when a reader
   does much more work than before on a railroad as large as Miniatur Wunderland.
+  `cargo bench -p alias-search --bench search` fails when making or searching a
+  list of 18,000 entries takes much more work than before.
   [Gungraun](https://github.com/gungraun/gungraun) counts processor instructions,
   so a slow or busy computer gives the same result. You need
   [Valgrind](https://valgrind.org/), which has no Windows version, and
   `cargo install gungraun-runner --locked --version <the version in Cargo.lock>`. If a
   change is worth the extra work, raise the limit in
-  `crates/jmri-records/benches/mega.rs` in the same change.
+  the benchmark's file (`crates/jmri-records/benches/mega.rs` or
+  `crates/alias-search/benches/search.rs`) in the same change.
 - `cargo test -p jmri-records --test other_layouts` reads railroads that
   other modelers published. The test for a railroad you have not downloaded is
   shown as ignored. See
