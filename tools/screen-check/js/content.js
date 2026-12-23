@@ -192,6 +192,21 @@
     return null;
   },
 
+  // A scroll area can hide part of a line of text. The function returns the part that a person sees before scrolling. It
+  // checks `box` and every scroll area between the text and `box`.
+  shownInScrollAreas(line, e, box) {
+    const part = { left: line.left, top: line.top, right: line.right, bottom: line.bottom };
+    for (let x = e; x && x !== box.parentElement; x = x.parentElement) {
+      if (!/auto|scroll/.test(getComputedStyle(x).overflow)) continue;
+      const area = x.getBoundingClientRect();
+      part.left = Math.max(part.left, area.left);
+      part.top = Math.max(part.top, area.top);
+      part.right = Math.min(part.right, area.right);
+      part.bottom = Math.min(part.bottom, area.bottom);
+    }
+    return part;
+  },
+
   // [text-outside-box]: a text's lines must lie inside the border box of the control, card, or tile it is in.
   textOutsideBoxProblems() {
     const out = [],
@@ -202,9 +217,10 @@
       const b = box.getBoundingClientRect();
       for (const n of [...e.childNodes].filter((x) => x.nodeType === 3 && x.textContent.trim())) {
         range.selectNodeContents(n);
-        const r = [...range.getClientRects()].find(
-          (q) => q.left < b.left - 1 || q.right > b.right + 1 || q.top < b.top - 1 || q.bottom > b.bottom + 1,
-        );
+        const r = [...range.getClientRects()]
+          .map((line) => this.shownInScrollAreas(line, e, box))
+          .filter((q) => q.right > q.left && q.bottom > q.top)
+          .find((q) => q.left < b.left - 1 || q.right > b.right + 1 || q.top < b.top - 1 || q.bottom > b.bottom + 1);
         if (r) {
           out.push(['text-outside-box', 'text sticks out of its ' + this.name(box) + ': ' + this.label(e)]);
           break;
