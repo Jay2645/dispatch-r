@@ -137,7 +137,7 @@ class DrawnAfterLoading(unittest.TestCase):
                 self.assertTrue([line for line in lines_of(DRAWN_LATE, check) if "button" in line.lower()])
 
     def test_a_button_drawn_after_a_loading_screen_is_checked(self):
-        for check in ("touch-target", "alfa"):
+        for check in {"touch-target", "alfa"} - CANNOT_RUN[BROWSER]:
             with self.subTest(check):
                 self.assertTrue([line for line in lines_of(LOADING_SCREEN, check) if "button" in line.lower()])
 
