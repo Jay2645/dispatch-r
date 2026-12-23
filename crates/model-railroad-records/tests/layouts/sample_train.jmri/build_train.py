@@ -8,8 +8,8 @@ from jmri.jmrit.operations.routes import RouteManager
 from jmri.jmrit.operations.trains import TrainManager
 
 
-def manager(kind):
-    return jmri.InstanceManager.getDefault(kind)
+def manager(manager_class):
+    return jmri.InstanceManager.getDefault(manager_class)
 
 
 def build_train():
