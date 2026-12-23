@@ -11,6 +11,10 @@
 # - ID in capitals
 # - `id` in backticks or in fenced example code
 # - a doc comment that adds to the name
+# - `id` in a web address
+# - the name of a mode, such as "review mode"
+# - a person who reviews a switch list
+# - a label with an old code printed on it
 # - "no longer" or "used to" about what the program does
 #
 # Run the test from the repository root:
@@ -67,6 +71,10 @@ pub other: String,
 pub idea: String,
 // The slot is no longer held once the train has stopped.
 /// The buffer used to read the file.
+// See https://station.example/cars?id=3 for the format.
+// In review mode, the layout stays locked.
+// The reviewer of a switch list signs here.
+/// Shows the old code beside the new one on the label.
 /// Looks up a car by `get(id)`, as `Cars::get(id)` does.
 /// ```
 /// let id = cars.first().id;

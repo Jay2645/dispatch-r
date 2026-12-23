@@ -1,0 +1,11 @@
+# Refuses a decorative symbol in a comment (CODE_QUALITY.md, "Comments"). The
+# symbols are arrows, box drawing, dingbats, and emoji. The rule ignores symbols
+# inside strings. An ast-grep (https://ast-grep.github.io/) rule covers one
+# language, and each language we check has a copy of this rule.
+id: symbol-in-javascript-comment
+language: javascript
+severity: error
+message: Use plain words in place of the symbol.
+rule:
+  kind: comment
+  regex: '[\x{2190}-\x{21FF}\x{2500}-\x{257F}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{1F000}-\x{1FAFF}]'

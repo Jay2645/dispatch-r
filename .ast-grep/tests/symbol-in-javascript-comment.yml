@@ -1,0 +1,14 @@
+id: symbol-in-javascript-comment
+invalid:
+  - |
+    const t = `a`; // done ✅
+  - |
+    /* tick ✓ */
+valid:
+  - |
+    const s = "// ✓";
+  - |
+    const re = /["'] \/\/ →/;
+  - |
+    const t = `
+    // → `;
