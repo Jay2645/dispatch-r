@@ -111,6 +111,28 @@
     return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
   },
 
+  // Returns true if the page has no background color or picture. The browser then picks the color, and in dark mode it
+  // picks a dark color.
+  hasDefaultBackground() {
+    return [document.documentElement, document.body].every((e) => {
+      const c = getComputedStyle(e);
+      return c.backgroundImage === 'none' && this.rgba(c.backgroundColor)[3] === 0;
+    });
+  },
+
+  // Finds the browser's default background color for the current light or dark mode. The function adds an element with
+  // that background to the page, and returns the color of that element. Drawing the color on a canvas does not work in
+  // dark mode, because a canvas always uses the light color.
+  defaultBackground() {
+    if (this._defaultBackground) return this._defaultBackground;
+    const probe = document.createElement('span');
+    probe.style.backgroundColor = 'Canvas';
+    document.documentElement.append(probe);
+    this._defaultBackground = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return this._defaultBackground;
+  },
+
   // The solid color behind an element, or null where an image or gradient
   // makes it unknowable and the element declares no data-bg.
   background(e) {
@@ -126,7 +148,7 @@
       const bg = this.rgba(c.backgroundColor);
       if (bg[3] > 0) layers.push(bg);
       if (bg[3] >= 0.99) break;
-      if (x === document.documentElement) layers.push(this.rgba('Canvas'));
+      if (x === document.documentElement) layers.push(this.rgba(this.defaultBackground()));
     }
     let acc = layers[layers.length - 1].slice(0, 3).concat([1]);
     for (let i = layers.length - 2; i >= 0; i--) acc = this.over(layers[i], acc);

@@ -58,6 +58,23 @@ def js_with(page, method, argument):
     return page.evaluate("(argument) => " + CALL + "." + method + "(argument)", argument)
 
 
+@contextmanager
+def painted_background(page):
+    """If a page has no background, this function gives it the browser's default background color.
+
+    The page looks the same. axe and IBM Equal Access assume that a page with no background color is white. In dark
+    mode that guess is wrong, and their contrast results are wrong too.
+    """
+    if not js(page, "hasDefaultBackground()"):
+        yield
+        return
+    style = page.add_style_tag(content="html {background-color: Canvas !important}")
+    try:
+        yield
+    finally:
+        style.evaluate("e => e.remove()")
+
+
 def bool_js(value):
     """Turns True or False from Python (https://www.python.org/) into JavaScript."""
     return "true" if value else "false"

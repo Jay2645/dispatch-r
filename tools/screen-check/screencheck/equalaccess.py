@@ -7,6 +7,7 @@ definite failures are reported (not "needs review"); each prints as `equal-acces
 import json
 
 from .output import complain
+from .session import painted_background
 from .sourcelint import LINT
 
 ACE_SCRIPT = LINT / "node_modules" / "accessibility-checker-engine" / "ace.js"  # pinned in lint/package.json
@@ -37,5 +38,7 @@ def check_equal_access(run, page, place):
     if place.size not in RUN_SIZES or not run.report.wants("equal-access"):
         return
     page.evaluate(ace_source(run))
-    for rule, path, message in page.evaluate(_RUN % json.dumps(POLICY)):
+    with painted_background(page):
+        found = page.evaluate(_RUN % json.dumps(POLICY))
+    for rule, path, message in found:
         run.report.add(place, f"equal-access:{rule}", f"{path} {message}")
