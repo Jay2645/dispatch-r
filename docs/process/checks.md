@@ -194,7 +194,11 @@ on its own from the repository root:
 - Words, TOML, and links: `pre-commit run typos --all-files` ([typos](https://github.com/crate-ci/typos), at the version the commit hooks pin; American English; project words in `_typos.toml`),
   `taplo fmt --check` ([Taplo](https://taplo.tamasfe.dev/)) for TOML formatting, and `git ls-files -z -- '*.md' | xargs -0 lychee --offline --no-progress`
   ([lychee](https://lychee.cli.rs/)) for links
-  to files in the repository (the nightly run also follows links to other sites).
+  to files in the repository. The nightly run also follows links to other sites
+  with `python3 scripts/check-outside-links.py lychee unanswered-links.json`. If
+  a page is gone, the script reports the link that night. If a site does not
+  answer, the script reports the link after 14 days with no answer. No program
+  can follow a link to a site that refuses automated visitors.
 - Tests: `cargo nextest run --workspace` ([cargo-nextest](https://nexte.st)) runs the
   tests. Run the doctests with `cargo test --doc --workspace`, because nextest skips them.
 - Workflow files: `zizmor --offline .github/workflows` ([zizmor](https://docs.zizmor.sh/)) and
@@ -224,6 +228,7 @@ on its own from the repository root:
   `python3 scripts/tests/test-check-comment-density.py`
   (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
   `python3 scripts/tests/test-check-copied-text.py`,
+  `python3 scripts/tests/test-check-outside-links.py`,
   `python3 scripts/tests/test-vale-in-tests.py` (needs Vale),
   `python3 scripts/tests/test-check-commit-wording.py` (needs Vale),
   `pre-commit run blank-lines-tests --all-files`,

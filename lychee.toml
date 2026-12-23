@@ -4,9 +4,6 @@
 
 # A link to a heading ("#section") must name a heading that exists.
 include_fragments = "anchor-only"
-# Slow or rate-limited sites answer 429 now and then; that is not a broken link.
-accept = ["200..=299", "429"]
-# The pages on raspberrypi.com exist, but the site refuses automated visitors
-# (403 Forbidden). lychee cannot accept a status for one site only, so the site
-# is skipped.
-exclude = ['^https://www\.raspberrypi\.com/']
+# A site that answers 403 (Forbidden) or 429 (Too Many Requests) is up, but it
+# refuses automated visitors. lychee counts the link as working.
+accept = ["200..=299", "403", "429"]
