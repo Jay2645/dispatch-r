@@ -90,6 +90,10 @@ crates/dispatchrr-inventory-screens/
   i18n/
     en-US/
       dispatchrr-inventory-screens.ftl     this crate's messages
+crates/dispatchrr-equipment/
+  i18n/
+    en-US/
+      matching-words.ftl                   words to look for in typed names
 crates/dispatchrr-web-shell/
   i18n/
     en-US/
@@ -152,6 +156,33 @@ crates/dispatchrr-web-shell/
 - The only region built at first is North American practice, in American
   English. Adding one means adding one region file for each language that has
   words of its own for it. The code does not change for the words.
+
+### Words to look for in typed names
+
+- Some rules look for words in names that people typed. For example, a
+  [JMRI](https://www.jmri.org/) location called "Shelf 2" is probably storage
+  ([0005](0005-inventory.md)). Each language has its own lists of these words.
+- A crate keeps its lists in `matching-words.ftl`. Each list is one message. Each
+  line of the message holds one word or phrase, in lowercase:
+
+  ```
+  # Words in the name of a place that stores equipment. Include plurals.
+  equipment-storage-words =
+      shelf
+      shelves
+      carry case
+  ```
+
+- A translator lists the words that modelers use in names, including words
+  borrowed from English. The list can be longer or shorter than the English one.
+- The lists come from the layout's default language (UI-37). People with
+  different languages on their screens then get the same suggestions.
+- A language with no list does not use the American English list. The rules that
+  need the list suggest nothing in that language, because English words would
+  miss a German shelf called "Regal" and suggest the wrong role for it.
+- TODO: Decide how to find words in a language that writes them without spaces,
+  such as Japanese. The rules compare whole words, so they cannot use a list in
+  such a language yet.
 
 ### Built in
 
