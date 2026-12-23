@@ -297,6 +297,14 @@ repos:
         additional_dependencies: &ast-grep [ast-grep-cli==0.51.4]
         types_or: [rust, shell, python]
 
+      # ast-grep (https://ast-grep.github.io/) skips the code below an
+      # `ast-grep-ignore` comment. This hook refuses those comments.
+      - id: no-ast-grep-ignore
+        name: no ast-grep-ignore comments
+        entry: 'ast-grep-ignore'
+        language: pygrep
+        types_or: [rust, shell, python]
+
       - id: ast-grep-tests
         name: the ast-grep rules' tests
         entry: ast-grep test --config .ast-grep/sgconfig.yml --skip-snapshot-tests

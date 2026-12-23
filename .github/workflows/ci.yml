@@ -114,15 +114,6 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: sh scripts/changed-assertions.sh "origin/$BASE_REF" >> "$GITHUB_STEP_SUMMARY"
-      # The lints already forbid unsafe code in Rust
-      # (https://www.rust-lang.org/). This step still finds it if someone edits
-      # the lint settings. Only the two exceptions in CONTRIBUTING.md ("Safe
-      # Rust") may use unsafe code. If you add a crate for one of them, skip its
-      # folder here with --exclude-dir=<its folder name>. A comment that has
-      # `unsafe` right before a bracket fails this check too, and has to be
-      # reworded.
-      - name: No unsafe in our crates
-        run: "! grep -rnE --include='*.rs' '\\bunsafe[[:space:]]*(\\{|\\(|fn|impl|trait|extern)|#\\[(no_mangle|export_name)' crates/"
       # Every dependency's license has to be on the list in deny.toml; duplicate
       # versions and odd sources are checked too. Known security problems are
       # the advisories job's.
@@ -131,10 +122,10 @@ jobs:
         with:
           command: check bans sources licenses
 
-  # `rust-version` in Cargo.toml is the oldest Rust that the workspace builds
-  # with. This job builds and tests with exactly that version, so the number
-  # cannot quietly go stale. When a change needs a newer Rust, raise
-  # `rust-version` in the same change.
+  # `rust-version` in Cargo.toml is the oldest Rust (https://www.rust-lang.org/)
+  # that the workspace builds with. This job builds and tests the workspace with
+  # that version. If the code needs a newer Rust, the job fails. When a change
+  # needs a newer Rust, raise `rust-version` in the same change.
   oldest-rust:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest

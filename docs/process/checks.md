@@ -5,10 +5,10 @@ that runs each on your own machine. Most of the rules they enforce are in
 [CONTRIBUTING.md](../../CONTRIBUTING.md) and [CODE_QUALITY.md](../../CODE_QUALITY.md).
 The rest are stated below.
 
-Before you call a change finished, all these commands must pass. The automatic
-checks that run on every change do the same, and also search the code for
-`unsafe` as a second guard. They treat every compiler warning as an error in
-the tests as well as the build, so clear any warning these commands print.
+Before you call a change finished, all these commands must pass. The same
+commands run automatically on every change. The automatic run fails if the
+compiler gives any warning while it builds the code or the tests. Fix every
+warning before you call the change finished.
 
 ```sh
 cargo fmt --all --check
@@ -111,13 +111,15 @@ on its own from the repository root:
   `scripts/` for the common commands that delete, move, or overwrite files. It
   refuses a script that uses one of them and does not offer `--dry-run`.
   `pre-commit run ast-grep --all-files` runs it on its own.
-- `unsafe` code: the workspace's lints forbid it, `sh scripts/check-crate-lints.sh`
-  fails if a crate does not take those lints, and `.github/workflows/ci.yml`
-  searches the code for the word. A crate that needs one of the two exceptions
-  in `CONTRIBUTING.md`, "Safe Rust", restates the workspace's lints instead of
-  taking them, and allows `unsafe` only at named places. The path of its
-  `Cargo.toml` goes in the `exempt` list in `scripts/check-crate-lints.sh`, and
-  the search leaves it out with `--exclude-dir=<the crate's folder name>`.
+- `unsafe` code: the workspace's lints forbid it. `sh scripts/check-crate-lints.sh`
+  fails if a crate does not use those lints. ast-grep refuses `unsafe` code too,
+  in case someone edits the lints. A commit hook refuses `ast-grep-ignore`
+  comments, because they tell ast-grep to skip the code below them. The "Safe
+  Rust" section of `CONTRIBUTING.md` describes the only crates that may use
+  `unsafe` code. To add one of these crates, copy the workspace's lints into its
+  `Cargo.toml`. Then allow `unsafe` only at the places that need it. Add the path
+  of that `Cargo.toml` to the `exempt` list in `scripts/check-crate-lints.sh`,
+  and add the crate's folder to `ignores` in `.ast-grep/rules/unsafe-code.yml`.
 - Crate licenses: `cargo deny check licenses` checks every crate in
   `Cargo.lock`, including the crates that a dependency pulls in, against the
   list in `deny.toml`. Whoever reviews a change looks at any change to
