@@ -31,7 +31,7 @@ repos:
         exclude: ^(tools/screen-check/lint/package-lock\.json|crates/model-railroad-records/tests/layouts/(techline\.jmri/operations/OperationsLocationRoster|mega\.jmri/(roster|operations/\w+))\.xml)$
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: a6564f5d57444e123433a5c9af733e3975c77229 # frozen: v0.11.0.1-1
+    rev: 8dc88d495a00d8777322d609d3bbeb32fe16bfda # frozen: v0.12.0.1-1
     hooks:
       - id: shellcheck
         files: ^scripts/.*\.sh$
@@ -39,7 +39,7 @@ repos:
   # The wording of Markdown, Rust comments, Rust strings, and the comments in
   # Python, shell, YAML, and TOML files (settings in .vale.ini).
   - repo: https://github.com/vale-cli/vale
-    rev: 96031a585bdf31c77f8bd763c7932ebe04c6be77 # frozen: v3.31.0
+    rev: 25540b75b3156918ac8b83da064c1db8ce318141 # frozen: v3.32.0
     hooks:
       - id: vale-sync
         entry: sh scripts/vale-sync.sh
