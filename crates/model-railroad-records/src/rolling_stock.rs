@@ -104,6 +104,15 @@ pub struct RollingStockList<T> {
     pub duplicates: Vec<T>,
 }
 
+impl<T> Default for RollingStockList<T> {
+    fn default() -> Self {
+        RollingStockList {
+            entries: Vec::new(),
+            duplicates: Vec::new(),
+        }
+    }
+}
+
 impl<T> RollingStockList<T> {
     pub(crate) fn read<'a, 'input>(
         list: Node<'a, 'input>,

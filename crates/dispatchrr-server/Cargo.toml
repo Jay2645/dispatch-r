@@ -1,0 +1,22 @@
+[package]
+name = "dispatchrr-server"
+description = "Joins the Dispatch-R server shell and the modules into one program."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+
+[dependencies]
+dispatchrr-equipment = { path = "../dispatchrr-equipment" }
+dispatchrr-equipment-server = { path = "../dispatchrr-equipment-server" }
+dispatchrr-server-shell = { path = "../dispatchrr-server-shell" }
+model-railroad-records = { path = "../model-railroad-records" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

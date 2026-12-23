@@ -185,6 +185,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "dispatchrr-server"
+version = "0.0.1"
+dependencies = [
+ "dispatchrr-equipment",
+ "dispatchrr-equipment-server",
+ "dispatchrr-server-shell",
+ "model-railroad-records",
+ "tempfile",
+]
+
+[[package]]
 name = "dispatchrr-server-shell"
 version = "0.0.1"
 dependencies = [
