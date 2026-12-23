@@ -16,6 +16,7 @@
 // Cargo.toml stops using the workspace lints.
 #![forbid(unsafe_code)]
 
+mod dcc_key_link;
 mod inventory_item;
 mod locomotive_count;
 mod locomotive_link;
@@ -29,6 +30,7 @@ mod still_to_label;
 mod suggested_codes;
 mod suggested_roles;
 
+pub use dcc_key_link::LocomotiveLinks;
 pub use inventory_item::{InventoryItem, ItemKeys, ItemPlace, NamedPlace, ShopState, Sides};
 pub use locomotive_count::count_locomotives;
 pub use locomotive_link::{LocomotiveEntry, LocomotiveLink, link_locomotives};

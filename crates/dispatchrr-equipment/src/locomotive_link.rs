@@ -3,9 +3,10 @@
 //! entry in each list if both entries are for the same locomotive. The full
 //! rules are in `docs/architecture/0005-inventory.md`, section 5.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
-use crate::RoadNumber;
+use crate::dcc_key_link::link_by_dcc_key;
+use crate::{LocomotiveLinks, RoadNumber};
 
 /// The road name and number from an equipment record or a DCC record.
 #[derive(Debug, Clone, Copy)]
@@ -16,6 +17,9 @@ pub struct LocomotiveEntry<'a> {
     pub number: &'a str,
     /// The parts of `number`, from [`RoadNumber::read`].
     pub parts: &'a RoadNumber,
+    /// The key of the locomotive's DCC record. An equipment entry has `None` if
+    /// its record does not name a DCC record.
+    pub dcc_key: Option<&'a str>,
 }
 
 /// An equipment entry and a DCC entry for the same locomotive.
@@ -37,31 +41,46 @@ type Key<'a> = (&'a str, &'a str);
 // key.
 type ByKey<'a> = HashMap<Key<'a>, Option<usize>>;
 
-/// Links two entries that have the same road name and the same road number. If
-/// there is no exact match, `2650-0042` is linked to `2650` instead. An entry
-/// with several matches is not linked. The links can come in any order.
+/// Links entries by DCC key first, and then by road name and road number. Set
+/// `dcc_was_read` to `false` if the DCC records could not be read this time.
+/// `dcc` can then hold the records from an earlier read.
 pub fn link_locomotives(
     equipment: &[LocomotiveEntry<'_>],
     dcc: &[LocomotiveEntry<'_>],
-) -> Vec<LocomotiveLink> {
-    let mut equipment = entries_that_can_link(equipment);
-    let mut dcc = entries_that_can_link(dcc);
+    dcc_was_read: bool,
+) -> LocomotiveLinks {
+    let mut links = link_by_dcc_key(equipment, dcc, dcc_was_read);
+    // We check the DCC keys first. If an entry is linked by its key, or if its
+    // key has a problem, we skip the road number check for that entry.
+    let mut skipped_equipment = links.settled_equipment();
+    skipped_equipment.extend(&links.disputed_equipment);
+    let mut skipped_dcc = links.settled_dcc();
+    skipped_dcc.extend(&links.disputed_dcc);
+    let mut equipment = entries_that_can_link(equipment, &skipped_equipment);
+    let mut dcc = entries_that_can_link(dcc, &skipped_dcc);
     let equipment_by_number = by_key(&equipment, full_number);
     let dcc_by_number = by_key(&dcc, full_number);
-    let mut links = link_single_matches(&equipment_by_number, &dcc_by_number);
+    let by_number = link_single_matches(&equipment_by_number, &dcc_by_number);
+    links.pairs.extend(by_number);
 
     equipment.retain(|(_, entry)| !dcc_by_number.contains_key(&full_number(entry)));
     dcc.retain(|(_, entry)| !equipment_by_number.contains_key(&full_number(entry)));
-    links.extend(link_by_base_number(equipment, dcc));
+    links.pairs.extend(link_by_base_number(equipment, dcc));
     links
 }
 
-// Leaves out entries with no road name, road number, or base number.
-fn entries_that_can_link<'a>(entries: &[LocomotiveEntry<'a>]) -> Vec<Indexed<'a>> {
+// Returns the entries that have a road name, a road number, and a base number.
+// Leaves out entries that are already linked by DCC key, and entries whose DCC
+// key has a problem.
+fn entries_that_can_link<'a>(
+    entries: &[LocomotiveEntry<'a>],
+    settled: &HashSet<usize>,
+) -> Vec<Indexed<'a>> {
     entries
         .iter()
         .copied()
         .enumerate()
+        .filter(|(index, _)| !settled.contains(index))
         .filter(|(_, entry)| !entry.road.is_empty() && !entry.parts.base.is_empty())
         .collect()
 }

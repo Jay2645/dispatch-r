@@ -71,9 +71,10 @@ fn read_all<'a>(
 // Finds the DCC record of each locomotive, and fills in the DCC key and label
 // code. Returns the locomotives that have only a DCC record.
 fn link_sides(locomotives: &mut [InventoryItem], dcc: Vec<InventoryItem>) -> Vec<InventoryItem> {
-    let links = link_locomotives(&locomotive_entries(locomotives), &locomotive_entries(&dcc));
+    let equipment_entries = locomotive_entries(locomotives);
+    let links = link_locomotives(&equipment_entries, &locomotive_entries(&dcc), true);
 
-    for link in &links {
+    for link in &links.pairs {
         let locomotive = locomotives.get_mut(link.equipment);
         let entry = dcc.get(link.dcc);
 
@@ -82,7 +83,7 @@ fn link_sides(locomotives: &mut [InventoryItem], dcc: Vec<InventoryItem>) -> Vec
         }
     }
 
-    let linked: HashSet<_> = links.iter().map(|link| link.dcc).collect();
+    let linked: HashSet<_> = links.pairs.iter().map(|link| link.dcc).collect();
     let entries = dcc.into_iter().enumerate();
     entries
         .filter(|(index, _)| !linked.contains(index))
@@ -114,6 +115,7 @@ fn locomotive_entries(items: &[InventoryItem]) -> Vec<LocomotiveEntry<'_>> {
         road: &item.road_name,
         number: &item.full_road_number,
         parts: &item.road_number,
+        dcc_key: item.dcc_key(),
     });
     entries.collect()
 }
