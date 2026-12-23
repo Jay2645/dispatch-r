@@ -1,17 +1,20 @@
-//! These tests open a copy of the sample layout and then change its files. The
-//! files are in a folder named `drive`, which stands in for a separate drive.
+//! These tests open a copy of a sample layout. Some tests also change files in
+//! the copy. Each copy keeps its files in a folder named `drive`. We treat that
+//! folder as a drive that someone can unplug.
 
 use std::num::NonZeroU8;
 use std::path::Path;
 use std::{fs, io};
 
-use dispatchrr_equipment::{CopyForm, LabelCodes, LayoutSettings};
+use dispatchrr_equipment::{
+    CopyForm, ItemKeys, ItemPlace, LabelCodes, LayoutSettings, NamedPlace, PlaceSettings, Role,
+};
 use dispatchrr_server::open_layout::OpenLayout;
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
 use dispatchrr_server_shell::layout_folder::{LayoutFolder, LayoutFolderError};
 use tempfile::TempDir;
 
-const SAMPLE: &str = "../jmri-records/tests/layouts/sample.jmri";
+const LAYOUTS: &str = "../jmri-records/tests/layouts";
 const SETTINGS: &str = "profile/profile.properties";
 const ON_DRIVE: &str = "jmri-implementation.user-files=profile:drive";
 const FILES: [&str; 4] = [
@@ -36,6 +39,11 @@ const ALL_GOOD: Seen = [
 const ALL_ITEMS: usize = 13;
 
 fn copy_sample() -> io::Result<(TempDir, OpenLayout)> {
+    copy_layout("sample.jmri")
+}
+
+fn copy_layout(name: &str) -> io::Result<(TempDir, OpenLayout)> {
+    let original = Path::new(LAYOUTS).join(name);
     let folder = tempfile::tempdir()?;
     let profile = folder.path();
     fs::create_dir_all(profile.join("drive").join("operations"))?;
@@ -43,10 +51,7 @@ fn copy_sample() -> io::Result<(TempDir, OpenLayout)> {
     fs::write(profile.join(SETTINGS), ON_DRIVE)?;
 
     for name in FILES {
-        fs::copy(
-            Path::new(SAMPLE).join(name),
-            profile.join("drive").join(name),
-        )?;
+        fs::copy(original.join(name), profile.join("drive").join(name))?;
     }
 
     let layout = OpenLayout::new(LayoutFolder {
@@ -73,6 +78,14 @@ fn seen(layout: &OpenLayout) -> Seen {
         entries(layout.locomotives(), |engines| engines.entries.len()),
         entries(layout.roster(), Vec::len),
     ]
+}
+
+fn codes_after_road_number() -> LayoutSettings {
+    LayoutSettings {
+        label_codes: LabelCodes::AfterRoadNumber(NonZeroU8::MIN.saturating_add(3)),
+        copy_form: CopyForm::Plain,
+        places: [].into(),
+    }
 }
 
 fn count_items(layout: &OpenLayout) -> Option<usize> {
@@ -192,12 +205,72 @@ fn a_roster_setting_that_cannot_be_used_keeps_the_roster() {
 fn the_inventory_list_uses_the_settings() {
     let (_folder, mut layout) = copy_sample().unwrap();
     layout.refresh();
-    let settings = LayoutSettings {
-        label_codes: LabelCodes::AfterRoadNumber(NonZeroU8::MIN.saturating_add(3)),
-        copy_form: CopyForm::Plain,
-        places: [].into(),
-    };
-
-    let items = layout.inventory_items(Some(&settings)).unwrap();
+    let items = layout
+        .inventory_items(Some(&codes_after_road_number()))
+        .unwrap();
     assert!(items.iter().all(|item| item.needs_label_code));
+}
+
+#[test]
+fn the_sample_layout_has_a_car_in_a_box_and_two_items_on_the_workbench() {
+    let (_folder, mut layout) = copy_sample().unwrap();
+    layout.refresh();
+    let places = [("4", Role::Storage), ("5", Role::Shop)].map(|(key, role)| {
+        let (role, label_codes) = (Some(role), None);
+        (key.to_owned(), PlaceSettings { role, label_codes })
+    });
+    let settings = LayoutSettings {
+        label_codes: LabelCodes::Unused,
+        copy_form: CopyForm::Plain,
+        places: places.into(),
+    };
+    let items = layout.inventory_items(Some(&settings)).unwrap();
+
+    let named = |key: &str, name: &str| NamedPlace {
+        key: key.to_owned(),
+        name: name.to_owned(),
+    };
+    let box_a1 = ItemPlace {
+        place: named("4s1", "Box A1"),
+        inside: vec![named("4", "Storage shelf")],
+    };
+    let in_box = &items[2];
+    assert_eq!(in_box.place, Some(box_a1));
+    assert_eq!(in_box.road_number.copy_number.as_deref(), Some("7"));
+    assert_eq!(in_box.owner, "Sam");
+    assert!(in_box.out_of_service);
+
+    let in_shop = items.iter().filter(|item| item.shop.is_some());
+    let road_numbers: Vec<_> = in_shop.map(|item| item.full_road_number.as_str()).collect();
+    assert_eq!(road_numbers, ["200", "11"]);
+}
+
+// In the sample layout, only PHW 10 is in both Operations and the roster.
+// Operations has four other locomotives. The roster also has C&E 1701 and a
+// display model with no road number.
+#[test]
+fn the_sample_layout_has_six_unpaired_locomotives() {
+    let (_folder, mut layout) = copy_sample().unwrap();
+    layout.refresh();
+    let items = layout.inventory_items(None).unwrap();
+    let unpaired = items.iter().filter(|item| item.is_unpaired());
+    let road_numbers: Vec<_> = unpaired
+        .map(|item| item.full_road_number.as_str())
+        .collect();
+    assert_eq!(road_numbers, ["5", "6", "10B", "11", "1701", ""]);
+}
+
+#[test]
+fn every_item_of_the_large_railroad_is_listed() {
+    let (_folder, mut layout) = copy_layout("mega.jmri").unwrap();
+    layout.refresh();
+    let items = layout
+        .inventory_items(Some(&codes_after_road_number()))
+        .unwrap();
+    let (cars, locomotives): (Vec<_>, Vec<_>) = items
+        .iter()
+        .partition(|item| matches!(item.keys, ItemKeys::Car(_)));
+    assert_eq!(cars.len(), 13_000);
+    assert_eq!(locomotives.len(), 5_000);
+    assert!(items.iter().all(|item| !item.is_unpaired()));
 }
