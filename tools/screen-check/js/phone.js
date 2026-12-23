@@ -148,7 +148,7 @@
           box: d.getBoundingClientRect(),
           name: this.name(d),
           z: getComputedStyle(d).zIndex,
-          kind: 'element',
+          type: 'element',
           el: d,
         });
       }
@@ -156,7 +156,7 @@
         if (host.closest(this.POPUP)) continue;
         for (const which of ['::before', '::after']) {
           const box = this.pseudoBox(host, which);
-          if (box) decorations.push({ box, name: this.name(host) + which, z: box.z, kind: which, el: host });
+          if (box) decorations.push({ box, name: this.name(host) + which, z: box.z, type: which, el: host });
         }
       }
       for (const d of decorations) {
@@ -176,8 +176,8 @@
   paintsOver(d, t) {
     if (d.z !== 'auto' && parseInt(d.z, 10) > 0) return true;
     const before = !!(t.compareDocumentPosition(d.el) & Node.DOCUMENT_POSITION_FOLLOWING);
-    if (d.kind === '::after') return true;
-    if (d.kind === '::before') return before && !d.el.contains(t);
+    if (d.type === '::after') return true;
+    if (d.type === '::before') return before && !d.el.contains(t);
     return before;
   },
 

@@ -31,8 +31,10 @@ from tree_sitter import Language, Parser
 
 BLOCKS = {"if_expression", "match_expression", "for_expression", "while_expression", "loop_expression"}
 PARTS_OF_THE_NEXT_STATEMENT = {"line_comment", "block_comment", "attribute_item"}
-# The kinds of node that a method call, a field, `?`, or `.await` wraps around a
-# block, each with the field that holds the block, or None for the first child.
+# A method call, a field, `?`, or `.await` puts another node around a block.
+# WRAPPERS lists each type of node with the field that holds the block. In a method
+# call, for example, the field named `function` holds the block. None means that
+# the block is the first child of the node.
 WRAPPERS = {
     "call_expression": "function",
     "field_expression": "value",

@@ -34,21 +34,21 @@
     return !!document.querySelector('[data-display]');
   },
 
-  // Names of data-entity elements: [["kind:id", name], ...].
+  // Names of data-entity elements: [["type:id", name], ...].
   entities() {
     return [...document.querySelectorAll('[data-entity]')]
       .filter((e) => this.visible(e))
       .map((e) => [e.getAttribute('data-entity'), e.getAttribute('data-name') || this.text(e, 80)]);
   },
 
-  // The look of each data-value element: {kind: [signature, ...]}.
+  // The look of each data-value element: {type: [signature, ...]}.
   valueStyles() {
     const out = {};
     for (const e of document.querySelectorAll('[data-value]')) {
       if (!this.visible(e)) continue;
       const c = getComputedStyle(e);
-      // Family, weight, colors, and border style tell one kind of value from another; its size and
-      // spacing may change with where it is drawn.
+      // Every road number should have the same font, weight, colors, and border style. Size and
+      // spacing are left out because they can change from place to place.
       const sig = [c.fontFamily, c.fontWeight, c.color, c.backgroundColor, c.borderTopStyle, c.borderTopColor].join(
         ' | ',
       );

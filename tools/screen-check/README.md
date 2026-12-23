@@ -246,7 +246,7 @@ criterion the check covers.
 | `repeat` | the same text twice in a row or card, a code (`data-value`) said again beside it ("A1" next to "Box A1"), or repeated log entries | (project rule) |
 | `entity-name` | the same thing shown under different names | 3.2.4 |
 | `size-outlier` | a card much taller or shorter than the others in its row | (project rule) |
-| `value-style` | one kind of value drawn in different styles | 3.2.4 |
+| `value-style` | one type of value drawn in different styles | 3.2.4 |
 | `status-words` | a status shown without words | 1.4.1 |
 | `truncate` | text cut with an ellipsis where not allowed | 1.4.4, 1.4.10 |
 | `no-network` | a request to another host; every request and web socket to a server other than the one the tool starts is also stopped unless --simulated is given | (project rule) |
@@ -286,7 +286,7 @@ criterion the check covers.
 | `reading-settings` | a layout problem that appears once a reader changes the text size, font, or spacing in the settings on the page. The tool runs every layout check at phone and desktop sizes, along with `truncate`, `part-over-text`, and `decoration-over-text`. The tool tries every combination of those settings. When every setting is at its largest, it also clicks the openers on each view. Each problem is shown as `[check] text`, with the first combination that caused it | 1.4.4, 1.4.10, 1.4.12 (UI-39, the reading settings) |
 | `decoration-over-text` | a decoration (a pseudo-element with content, or an aria-hidden or `data-decoration` element) painted over text in the same card | 1.4.3 |
 | `slow` | on a slow phone (CPU 4 times slower, 412 wide): a view that takes over 300ms to settle, a task over 100ms while a fling decays over 1.5s, any frame over 33ms during that fling, or a tap on a button, link, tab, menu item, or field that takes over 200ms to show (the emergency stop over 50ms); budgets are at the top of `screencheck/speed.py`; always run alone, after everything else, with one worker | 2.2.2 (project rule) |
-| `align-consistent` | buttons of one kind (same `data-component`, or same tag and classes) side by side in one container whose text is aligned differently: another `text-align` or items alignment, or the text starting more than 2px apart from the left of each | 3.2.4 (project rule) |
+| `align-consistent` | neighboring buttons of the same type that align their text differently. Buttons are the same type if they share a `data-component`, or a tag and classes. The check compares where the text is drawn, and allows a difference of 2px | 3.2.4 (project rule) |
 | `dead-filter-option` | a choice in a filter (`data-filter`, not `data-filter-new`) that leaves the results empty; results are marked with `data-result-count` or `data-results` | (project rule) |
 | `phone-font` | layout problems (cut off, overlapping, past the edge, broken words) that appear on a 360 or 412 phone once system fonts are replaced by Roboto, at 100%, 130%, and 200% text; the font (SIL Open Font License) is downloaded once into the user's cache, checked by hash, and never stored in the repository | 1.4.4, 1.4.10 |
 | `cut-short` | part of a page left unchecked because a limit was reached: the click pass on a view ran out of time, the page has more views than the tool visits, or it has none of the reading settings the reading sweep needs | (the tool, not the page) |
@@ -313,7 +313,7 @@ criterion the check covers.
 and the project asks 44px, so `touch-target` is the stricter. Content that scrolls under a bar in the middle of a page is normal, so `fixed-covers` judges the top and the bottom of the scroll only. `orientation`
 (1.3.4) is covered by the two phone-sideways sizes, on which every check runs.
 
-The page-side checks are in `js/`, in one file per kind of work. They follow the project's style by hand: a bad condition is an early exit, nesting stays shallow, and nothing is printed to the console. [Prettier](https://prettier.io/) (pinned, in the automatic checks) keeps the formatting.
+The checks that run inside the page are in `js/`. Each file there covers one subject, such as phones or components. They follow the project's style by hand: a bad condition is an early exit, nesting stays shallow, and nothing is printed to the console. [Prettier](https://prettier.io/) (pinned, in the automatic checks) keeps the formatting.
 
 To add a check, write a method in `js/` that returns `[name, text]`
 pairs and call it from `scan()` or `extra()` (or write a step in `screencheck/` and add it to `LOOK_STEPS` in `screencheck/jobs.py`), then
@@ -417,18 +417,21 @@ attribute or a storage key, so the real interface can follow them too.
 - **Words.** `words.json` lists words the screens must not use (phrases and regexes, with what to say instead); every "Never called ..." in the glossary (`docs/design/ux-foundation.md`, section 7) with a phrase of two or more words is added. A new rule is one line there.
 - **Regions.** `data-region="<id>"` on the main blocks of a view (the shell's engineer view: `loco-chips`, `cab`, `throttle`, `functions`, `readings`, `radio`). The contract may list, per view, an `order` at its top level, `"order": {"#engineer": ["loco-chips", ...]}`; on a phone the regions' top edges must come in that order.
 - **Keyboard order.** `data-keyboard-spatial="<reason>"` on a subtree whose tab order follows a drawing (a track diagram, path by path) skips the reading-order check inside it; the reason must not be empty.
-- **Components.** `data-component="<kind>"` on each instance of a repeated piece
-  that is meant to look the same everywhere: `nav-item`, `nav-subitem` (a view
-  nested under a job in a side column), `nav-group-heading`, `tab` (a tab in a
-  tab strip), `primary-button`, and so on. In one run, each kind must be drawn
-  with the same font, colors, border, radius, and padding (within 2px) on every
-  page checked, separately for each look, theme, size, state (selected or
-  current, disabled, and the rest), and surface (the nearest `data-surface`
-  value, so a heading on one scene is not compared with one on another; a page
-  without `data-surface` is compared as one surface). Run all pages in one command to compare
-  them. Only plain shared components carry a kind: a skeuomorphic Realistic
-  object (a paper slip, a stamp, a lever) is drawn as itself and must not be
-  given a shared kind such as `primary-button`.
+- **Components.** If a button, a tab, or another part should look the same
+  everywhere, put `data-component="<type>"` on every copy of it. The types
+  include `nav-item`, `nav-subitem` (a view nested under a job in a side
+  column), `nav-group-heading`, `tab` (a tab in a tab strip), `primary-button`,
+  and so on. The tool compares all the parts of one type in a run. Their fonts,
+  colors, and border styles must match. The sizes of their text, borders,
+  corners, and padding may differ by 2px. The tool compares two parts only if
+  they have the same look, theme, screen size, state, and surface. The state is
+  selected, disabled, or neither. To find the surface of a part, the tool looks
+  for `data-surface` on the part itself and then on each element around the
+  part. The tool uses the first value it finds. If a page has no `data-surface`,
+  the whole page counts as one surface. Run all pages in one command to compare
+  them. The Realistic look draws some controls as real objects, such as a paper
+  slip, a stamp, or a lever. Leave `data-component` off those, because each has
+  its own design.
 - **Navigation.** Groups of navigation are `nav`, `role=navigation`, `role=tablist`, or `data-nav`; a destination (href, `data-view`, or `data-nav-target`) may show in only one at a time. `data-nav-level="job"` or `"view"` on a group makes them different levels: a job link and its first view may share an address across levels, but not within one. `data-nav-ok` exempts a group.
 - **Skip link.** The first control on a page, inside its `header`, is a link to the `id` of its `main` element, unless the
   page has no controls before `main`. To hide the link until it has focus, use `opacity: 0` and
@@ -459,10 +462,12 @@ attribute or a storage key, so the real interface can follow them too.
 - **Surfaces.** `data-surface` on paper, panels, tags, sheets, and bars. Once a
   page declares any, controls and text must sit on one (or on app chrome).
   `data-stamp` on an ink impression, which must lie fully inside its surface.
-- **Names and values.** `data-entity="<kind>:<id>"` (with `data-name`, or its
-  text) on every place a named thing shows: all names for one id must match.
-  `data-value="<kind>"` (road-number, box-code, place, time, date): one kind is
-  drawn in one style per look. `data-status` on a status, which needs words.
+- **Names and values.** Wherever a page shows the name of a car, a train, or
+  anything else, add `data-entity="<type>:<id>"`. The tool reads the name from
+  `data-name` or from the element's text, and reports an ID with two names. Mark
+  each value with `data-value="<type>"`. The types are road-number, box-code,
+  place, time, and date. Within a look, every value of one type must have the
+  same style. `data-status` on a status, which needs words.
 - **Truncation.** `data-truncate-ok` where an ellipsis is allowed; the full
   text must then be in `title` or `aria-label`.
 - **Backgrounds.** `data-bg="<css color>"` on an element whose background is

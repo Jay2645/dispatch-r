@@ -92,13 +92,13 @@ class Sweep:
         }
         for entity, name in js(page, "entities()"):
             self.run.entities[place.page][entity].add(name)
-        for kind, styles in js(page, "valueStyles()").items():
-            self.run.values[(place.page, place.theme, place.look, kind)].update(styles)
+        for value, styles in js(page, "valueStyles()").items():
+            self.run.values[(place.page, place.theme, place.look, value)].update(styles)
         jobs = js(page, "jobNav()")
         if jobs:
             self.run.job_navs[(place.theme, place.look, place.size)].setdefault(place.page, [tuple(j) for j in jobs])
-        for kind, style, label in js(page, "components()"):
-            self.run.components[(place.theme, place.look, place.size, kind)].append((place.page, style, label))
+        for component, style, label in js(page, "components()"):
+            self.run.components[(place.theme, place.look, place.size, component)].append((place.page, style, label))
 
     def check_estop(self, page, place):
         """[estop]: visible, big enough, and uncovered. The stop is checked at the top and again at the bottom."""

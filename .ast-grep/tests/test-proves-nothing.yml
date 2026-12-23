@@ -63,9 +63,9 @@ valid:
     fn finds_no_car() { assert!(!find("9999").is_some()); }
   - |
     #[test]
-    fn reads_the_kind() {
+    fn reads_the_file_type() {
         assert!(read("roster.xml").is_ok());
-        let Kind::Roster = kind() else { panic!("not a roster") };
+        let FileType::Roster = file_type() else { panic!("not a roster") };
     }
   - |
     #[cfg(test)]

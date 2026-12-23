@@ -38,37 +38,37 @@ def crate_with(code: int, docs: int, other: int) -> "density.Counts":
     return density.Counts(code=code, docs=docs, other=other)
 
 
-class Kinds(unittest.TestCase):
-    def test_module_parts_take_their_kind_from_the_name(self):
-        self.assertEqual(density.kind_of("dispatchrr-equipment"), "library")
-        self.assertEqual(density.kind_of("dispatchrr-equipment-server"), "server")
-        self.assertEqual(density.kind_of("dispatchrr-equipment-screens"), "screens")
+class Types(unittest.TestCase):
+    def test_module_parts_take_their_type_from_the_name(self):
+        self.assertEqual(density.type_of("dispatchrr-equipment"), "library")
+        self.assertEqual(density.type_of("dispatchrr-equipment-server"), "server")
+        self.assertEqual(density.type_of("dispatchrr-equipment-screens"), "screens")
 
     def test_a_shell_counts_with_its_side(self):
-        self.assertEqual(density.kind_of("dispatchrr-server-shell"), "server")
-        self.assertEqual(density.kind_of("dispatchrr-web-shell"), "screens")
+        self.assertEqual(density.type_of("dispatchrr-server-shell"), "server")
+        self.assertEqual(density.type_of("dispatchrr-web-shell"), "screens")
 
     def test_core_and_stand_alone_crates_are_libraries(self):
-        self.assertEqual(density.kind_of("dispatchrr-core"), "library")
-        self.assertEqual(density.kind_of("loconet"), "library")
+        self.assertEqual(density.type_of("dispatchrr-core"), "library")
+        self.assertEqual(density.type_of("loconet"), "library")
 
 
 class Lines(unittest.TestCase):
-    """Comment counts just over and just under each limit, for each kind of crate."""
+    """Tries every type of crate with one comment too many, then with one fewer."""
 
     def test_just_over_a_total_line_fails_and_just_under_passes(self):
-        for kind, name in (("library", "a"), ("server", "a-server"), ("screens", "a-screens")):
-            limit = density.LIMITS[kind]
+        for crate_type, name in (("library", "a"), ("server", "a-server"), ("screens", "a-screens")):
+            limit = density.LIMITS[crate_type]
             over = round(limit.total * 1000) + 1
-            with self.subTest(kind=kind):
+            with self.subTest(crate_type):
                 self.assertFalse(density.verdict(name, crate_with(1000, over, 0))[0])
                 self.assertTrue(density.verdict(name, crate_with(1000, over - 1, 0))[0])
 
     def test_just_over_an_other_line_fails_and_just_under_passes(self):
-        for kind, name in (("library", "a"), ("server", "a-server"), ("screens", "a-screens")):
-            limit = density.LIMITS[kind]
+        for crate_type, name in (("library", "a"), ("server", "a-server"), ("screens", "a-screens")):
+            limit = density.LIMITS[crate_type]
             over = round(limit.other * 1000) + 1
-            with self.subTest(kind=kind):
+            with self.subTest(crate_type):
                 self.assertFalse(density.verdict(name, crate_with(1000, 0, over))[0])
                 self.assertTrue(density.verdict(name, crate_with(1000, 0, over - 1))[0])
 
@@ -190,17 +190,17 @@ class Rustloc(unittest.TestCase):
 class Limits(unittest.TestCase):
     def test_limits_are_the_lines_the_comparable_crates_give(self):
         derived = density.derive(density.read_counts())
-        for kind, limit in density.LIMITS.items():
-            with self.subTest(kind=kind):
-                self.assertEqual(limit.total, round(derived[kind]["total"][3], 1))
-                self.assertEqual(limit.other, round(derived[kind]["other"][3], 2))
+        for crate_type, limit in density.LIMITS.items():
+            with self.subTest(crate_type):
+                self.assertEqual(limit.total, round(derived[crate_type]["total"][3], 1))
+                self.assertEqual(limit.other, round(derived[crate_type]["other"][3], 2))
 
     def test_the_readme_states_the_limits_and_middle_halves(self):
         readme = (ROOT / "scripts" / "comment-density" / "README.md").read_text()
-        for kind, limit in density.LIMITS.items():
-            low, _, high, _ = SPREADS[kind]["other"]
-            with self.subTest(kind=kind):
-                row = f"| {kind.capitalize()} | {limit.total} | {limit.other} | {low:.2f} to {high:.2f} |"
+        for crate_type, limit in density.LIMITS.items():
+            low, _, high, _ = SPREADS[crate_type]["other"]
+            with self.subTest(crate_type):
+                row = f"| {crate_type.capitalize()} | {limit.total} | {limit.other} | {low:.2f} to {high:.2f} |"
                 self.assertIn(row, readme)
         median = SPREADS["library"]["total"][1]
         self.assertIn(f"around {median:.1f} in published library crates", " ".join(readme.split()))
@@ -251,7 +251,7 @@ def documented_module(number: int, why_every: int) -> str:
     for i in range(10):
         why = "    // The specification sets the top bit on every opcode.\n" if i % why_every == 0 else ""
         parts.append(
-            f"/// Reads the opcode of a frame of kind {number}-{i}.\n///\n/// # Errors\n///\n"
+            f"/// Reads the opcode of a frame of type {number}-{i}.\n///\n/// # Errors\n///\n"
             f"/// [`FrameError::Short`] if the frame is shorter than its length byte says.\n"
             f"pub fn opcode_{i}(frame: &[u8]) -> Result<u8, FrameError> {{\n"
             f"    let first = frame.first().ok_or(FrameError::Short)?;\n{why}"

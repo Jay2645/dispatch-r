@@ -12,7 +12,7 @@ sentence on a help page. When a match turns up, write the sentence again in your
 
 Similar tools are jscpd and passim. jscpd compares code between files of one language, so a Rust
 comment is never compared with a help page. passim finds repeated passages in large collections of
-books, and needs Apache Spark. This check compares files of any kind and needs only Python.
+books, and needs Apache Spark. This check compares files of any type and needs only Python.
 """
 
 import argparse

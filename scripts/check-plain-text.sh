@@ -1,6 +1,6 @@
 #!/bin/sh
 # Checks that committed text makes sense to someone who has only this
-# repository. It looks for the common kinds of private reference:
+# repository. It looks for the common types of private reference:
 #
 #   - a numbered or lettered phase ("phase 2", "Phase 1d", "Phase R"), or a
 #     numbered work package;
