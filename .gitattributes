@@ -8,3 +8,7 @@
 # Tells GitHub (https://github.com/) to fold these files in a pull request. JMRI
 # (https://www.jmri.org/) generated them, and they are too long to read there.
 crates/jmri-records/tests/layouts/mega.jmri/**/*.xml linguist-generated
+
+# AnyRail (https://www.anyrail.com/) exported this file. The setting `-text`
+# keeps the line endings that AnyRail wrote.
+crates/omrif/tests/plans/anyrail.omrif -text linguist-generated

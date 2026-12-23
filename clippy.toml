@@ -24,7 +24,7 @@ excessive-nesting-threshold = 4
 # the names clippy refuses by default, which are `foo`, `baz`, and `quux`.
 disallowed-names = ["..", "data2", "temp", "tmp"]
 # `e` for an error and `f` for a formatter are usual in Rust
-# (https://www.rust-lang.org/). The `..` stands for the names clippy allows by
+# (https://www.rust-lang.org/). The `..` stands for the names Clippy allows by
 # default, which are the usual loop counters and coordinates.
 allowed-idents-below-min-chars = ["..", "e", "f"]
 
@@ -34,3 +34,8 @@ disallowed-methods = [
   { path = "std::thread::sleep", reason = "wait for the event itself, such as a channel or a condition variable" },
   { path = "tokio::time::sleep", reason = "wait for the event itself, such as a channel or a notification", allow-invalid = true },
 ]
+
+# Clippy asks for backticks around a word with a capital letter in the middle.
+# AnyRail (https://www.anyrail.com/) is the name of a program and needs no
+# backticks. The `..` stands for the names Clippy allows by default.
+doc-valid-idents = ["..", "AnyRail"]

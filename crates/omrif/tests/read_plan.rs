@@ -1,6 +1,5 @@
-//! Tests for reading a track plan. The plans in `plans/` are made up. The
-//! expected values come from the description of each field at
-//! <https://www.omrif.com/spec/>.
+//! Tests for reading two made-up track plans. The expected values come from the
+//! description of each field at <https://www.omrif.com/spec/>.
 
 use std::error::Error;
 
