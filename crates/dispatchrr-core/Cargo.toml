@@ -10,6 +10,11 @@ repository.workspace = true
 categories.workspace = true
 
 [dependencies]
+fluent-bundle = "0.16.0"
+# The feature `cldr` picks the right script for a region, such as Traditional
+# Chinese for Taiwan.
+fluent-langneg = { version = "0.13.1", features = ["cldr"] }
+unic-langid = "0.9.6"
 
 [lints]
 workspace = true

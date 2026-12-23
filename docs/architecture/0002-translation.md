@@ -140,8 +140,10 @@ crates/dispatchrr-web-shell/
 - **Language belongs to the person or the device** (0001). The
   lookup tries the person's language first and falls back to American English
   for any message not yet translated, so a half-finished translation still
-  shows a complete screen. A message that refers to a term its language does
-  not define yet counts as not translated, and is shown in English too.
+  shows a complete screen. If no files match the language exactly, the lookup
+  uses the closest ones, such as `de` for a phone set to `de-AT`. A message that
+  refers to a term its language does not define yet counts as not translated,
+  and is shown in English too.
 - **Region belongs to the railroad,** as era does (UI-21), and a shared
   place or screen follows the region chosen for it (UI-15). Region shapes
   the Realistic look only (UI-7). In that look, the region file for the language replaces
