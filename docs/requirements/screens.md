@@ -114,7 +114,10 @@ this file" there covers this file too.
   not added later. Some scales have their own words. In N scale, for example,
   a box is a "jewel case". Screens use a scale's words for the items of that
   scale. Each item's scale chooses the word for it. A word not tied to one item,
-  such as a heading, uses the layout's scale.
+  such as a heading, uses the layout's scale. A language ships only when every
+  message has a translation, and an automatic check enforces this. A missing
+  message is never shown in English. It shows as gibberish, so that people
+  notice it.
 - **UI-10.** The Realistic look is skeuomorphic: it is drawn as the real
   objects of the job look, such as paper forms on a clipboard, a tag on a
   string, a control stand, or a dispatcher's panel. Every element on a
@@ -320,7 +323,8 @@ this file" there covers this file too.
   finds any of them.
 - **UI-37.** The office sets the layout's default language. Shared screens and
   displays use that language, since they have no person or device language of
-  their own.
+  their own. If Dispatch-R has none of a person's languages, that person's
+  screens use the default language too.
 - **UI-38.** A list that has grown long, of locomotives, trains, places,
   connections, modules, or anything else, starts from search, recent items, and
   items that belong to the person, then filters and pages. The list never lays

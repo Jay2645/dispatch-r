@@ -177,7 +177,9 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
   built so that its presentation can be replaced without touching what it
   does.
 - **Language belongs to the person or the device.** A guest's phone can show
-  their own language on any layout.
+  their own language on any layout. If Dispatch-R has none of the languages on
+  the phone, the phone shows the layout's default language (`UI-37`).
+- **A missing translation shows as gibberish, never as English** (`UI-9`).
 - Every word on every screen comes from the translation files (`UI-9`).
   Screens do not assume how long a word is: buttons and labels wrap or grow.
 
@@ -186,6 +188,8 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
 - The stop is on every screen from which a train can be set moving: throttles,
   the dispatcher's screens, local panels, speed matching, running on the
   main, and sending an automated train (`HW-10`).
+- **Each control that stops trains or cuts track power shows a symbol** beside
+  its word, so that a person can find it in any language (record 0002).
 - **On a screen without the full bar,** a compact red stop key sits beside
   the power switch in the top bar while power is on or its state is unknown,
   so any screen that can switch track power on can also stop everything.

@@ -108,7 +108,8 @@ decision.
 12. **Every word can be translated.** Language and regional railroad practice
     are settings, thought about from the first screen. A module can bring a
     region or an era: a 1950s railroad's Realistic screens look like the 1950s.
-    Each module provides its own translations.
+    Each module provides its own translations. A language ships only when it is
+    complete, so nobody is left with a half-translated screen.
 13. **Safe Rust.** No `unsafe` in any code we control or any interface we
     provide, and we avoid it wherever possible elsewhere. Loadable plugins
     and user scripts are the only exceptions, and you have to turn each one
