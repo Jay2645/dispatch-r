@@ -35,12 +35,12 @@ pub enum TrackType {
 
 /// Finds places by key, and finds what is around or inside a place.
 #[derive(Debug, Clone, Default)]
-pub struct Places<'a> {
+pub struct PlaceLookup<'a> {
     by_key: BTreeMap<&'a str, &'a Place>,
     contents: BTreeMap<&'a str, Vec<&'a Place>>,
 }
 
-impl<'a> Places<'a> {
+impl<'a> PlaceLookup<'a> {
     /// Sorts a layout's places by key. If a key repeats, only the first place
     /// with that key is kept.
     // TODO: The layout's program can save bad data. Report a key that two
