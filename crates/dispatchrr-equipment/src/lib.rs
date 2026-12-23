@@ -6,6 +6,7 @@
 //! - split a road number into its parts
 //! - apply a layout's settings to its equipment
 //! - find out why an item is in the shop
+//! - check a layout's settings against its places
 //! - suggest settings for label codes, and find items that still need a code
 //! - suggest a role for a place, using the word lists in the crate's text files
 //! - link the engines in Operations to their roster entries
@@ -33,7 +34,9 @@ pub use inventory_item::{
 };
 pub use locomotive_count::count_locomotives;
 pub use matching_words::{MatchingWords, TEXT_FILES};
-pub use place_settings::{ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role};
+pub use place_settings::{
+    ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role, SettingsMistake,
+};
 pub use places::{Place, PlaceLookup, TrackType};
 pub use records::{DccRecord, EquipmentRecord};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};

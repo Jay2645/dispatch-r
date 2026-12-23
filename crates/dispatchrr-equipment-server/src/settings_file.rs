@@ -63,9 +63,8 @@ enum RoleInFile {
     Stage,
 }
 
-/// Reads the text of a settings file. The caller has to check the settings
-/// against the layout. Every place must exist, and a place with the role
-/// `fault` or `stage` must not contain other places.
+/// Reads the text of a settings file. The caller then has to compare the
+/// settings with the layout by calling [`LayoutSettings::check_places`].
 ///
 /// # Errors
 ///
