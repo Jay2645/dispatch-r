@@ -42,12 +42,12 @@ OWNERS = ["Club", "Sam"]
 YARDS = ["Yard 1", "Yard 2"]
 
 
-def manager(kind):
-    return jmri.InstanceManager.getDefault(kind)
+def manager(manager_class):
+    return jmri.InstanceManager.getDefault(manager_class)
 
 
-def set_names(kind, names):
-    manager(kind).setNames(array(names, String))
+def set_names(list_class, names):
+    manager(list_class).setNames(array(names, String))
 
 
 def shorten_lists():
@@ -69,8 +69,8 @@ def pick_in_rotation(items, index):
     return items[index % len(items)]
 
 
-def add_track(town, name, kind):
-    track = town.addTrack(name, kind)
+def add_track(town, name, track_type):
+    track = town.addTrack(name, track_type)
     track.setLength(9000)
     return track
 

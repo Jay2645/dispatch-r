@@ -27,12 +27,12 @@ from jmri.jmrit.roster import Roster, RosterEntry
 DEGREE_SIGN = chr(0xB0)
 
 
-def manager(kind):
-    return jmri.InstanceManager.getDefault(kind)
+def manager(manager_class):
+    return jmri.InstanceManager.getDefault(manager_class)
 
 
-def set_names(kind, names):
-    manager(kind).setNames(array(names, String))
+def set_names(list_class, names):
+    manager(list_class).setNames(array(names, String))
 
 
 def shorten_lists():
@@ -47,8 +47,8 @@ def shorten_lists():
     set_names(EngineLengths, ["40", "50", "66"])
 
 
-def add_track(location, name, kind, length):
-    track = location.addTrack(name, kind)
+def add_track(location, name, track_type, length):
+    track = location.addTrack(name, track_type)
     track.setLength(length)
     return track
 
@@ -73,9 +73,9 @@ def add_locations():
     locations.newLocation("Workbench")
 
 
-def add_car(road, number, kind, length):
+def add_car(road, number, car_type, length):
     car = manager(CarManager).newRS(road, number)
-    car.setTypeName(kind)
+    car.setTypeName(car_type)
     car.setLength(length)
     car.setColorName("Red")
     car.setWeight("3.5")
