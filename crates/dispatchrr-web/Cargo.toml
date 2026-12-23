@@ -19,6 +19,7 @@ dispatchrr-web-shell = { path = "../dispatchrr-web-shell" }
 # Dioxus (https://dioxuslabs.com/) fails to build unless the `Location` feature
 # of web-sys is on.
 web-sys = { version = "0.3", features = [
+  "console",
   "Document",
   "Element",
   "HtmlElement",

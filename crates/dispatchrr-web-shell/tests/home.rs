@@ -1,4 +1,4 @@
-//! Draws the first page without a browser and reads its words.
+//! Checks the words on each screen. These tests run without a browser.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -7,6 +7,7 @@ use dioxus::document::{Document, NoOpDocument};
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
 use dispatchrr_web_shell::Home;
+use dispatchrr_web_shell::views::show_view;
 use dispatchrr_web_shell::words::{TEXT_FILES, Words};
 
 #[component]
@@ -19,10 +20,7 @@ fn Page(language: String) -> Element {
 #[test]
 fn the_first_page_has_a_heading_and_one_line() {
     let page = dioxus_ssr::render_element(rsx! { Page { language: "en-GB" } });
-    assert_eq!(
-        page,
-        "<main><h1>Home</h1><p>No screens are installed.</p></main>"
-    );
+    assert_eq!(page, "<h1>Home</h1><p>No screens are installed.</p>");
 }
 
 // People see or hear the words in these attributes.
@@ -86,25 +84,30 @@ fn english_between_two_messages_is_not_gibberish() {
     }
 }
 
-// This page has been translated only into Klingon, but the reader asked for
-// English. Dispatch-R turns the words into gibberish in brackets so that people
-// notice the missing translation.
+// These screens have been translated only into Klingon, but the reader asked
+// for English. Dispatch-R turns the words into gibberish in brackets so that
+// people notice the missing translation.
 #[test]
-fn every_word_on_the_first_page_comes_from_a_text_file() {
+fn every_word_on_the_screens_comes_from_a_text_file() {
     let klingon = TextFile {
         language: "tlh",
         ..TEXT_FILES[0]
     };
-    let tab = Rc::new(Tab::default());
-    let mut page = VirtualDom::new(Home)
-        .with_root_context(Words::new(&[klingon], &[]).unwrap())
-        .with_root_context::<Rc<dyn Document>>(tab.clone());
-    page.rebuild_in_place();
-    let page = dioxus_ssr::render(&page);
-    let title = tab.title.borrow();
+    let words = Words::new(&[klingon], &[]).unwrap();
+    let page_not_found = || show_view(&[], "#shop-floor");
 
-    for text in words_in(&page).into_iter().chain([title.as_str()]) {
-        assert!(is_gibberish(text), "{text:?}");
+    for screen in [Home, page_not_found] {
+        let tab = Rc::new(Tab::default());
+        let mut page = VirtualDom::new(screen)
+            .with_root_context(words.clone())
+            .with_root_context::<Rc<dyn Document>>(tab.clone());
+        page.rebuild_in_place();
+        let page = dioxus_ssr::render(&page);
+        let title = tab.title.borrow();
+
+        for text in words_in(&page).into_iter().chain([title.as_str()]) {
+            assert!(is_gibberish(text), "{text:?}");
+        }
     }
 }
 

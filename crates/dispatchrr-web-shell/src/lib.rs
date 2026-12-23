@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 mod home;
+pub mod views;
 pub mod words;
 
 pub use home::Home;
