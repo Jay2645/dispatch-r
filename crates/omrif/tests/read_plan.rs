@@ -1,12 +1,16 @@
-//! Tests for reading a track plan. The plan in `plans/siding.omrif` is made up.
-//! The expected values come from the description of each field at
+//! Tests for reading a track plan. The plans in `plans/` are made up. The
+//! expected values come from the description of each field at
 //! <https://www.omrif.com/spec/>.
 
 use std::error::Error;
 
-use omrif::{Endpoint, EndpointId, Plan, PlanError, Point, Section, SectionId, Unit, read_plan};
+use omrif::{
+    Crossingpoint, Endpoint, EndpointId, Leg, Part, PartId, PartType, Plan, PlanError, Point,
+    Route, Section, SectionId, Switchpoint, Travel, Unit, read_plan,
+};
 
 const SIDING: &str = include_str!("plans/siding.omrif");
+const CROSSOVER: &str = include_str!("plans/crossover.omrif");
 
 fn read_changed(old: &str, new: &str) -> Result<Plan, PlanError> {
     assert_eq!(
@@ -15,6 +19,16 @@ fn read_changed(old: &str, new: &str) -> Result<Plan, PlanError> {
         "the plan should have {old} once"
     );
     read_plan(SIDING.replace(old, new).as_bytes())
+}
+
+fn route(from: u64, to: u64, direction_of_travel: Travel, length: f64) -> Route {
+    Route {
+        from: EndpointId(from),
+        to: EndpointId(to),
+        direction_of_travel,
+        length,
+        section: Some(SectionId(0)),
+    }
 }
 
 #[test]
@@ -53,6 +67,114 @@ fn an_end_with_no_height_is_at_height_zero() {
         direction: 270.0,
     };
     assert_eq!(plan.endpoints[..2], [raised, flat]);
+}
+
+#[test]
+fn a_switch_has_its_label_routes_and_legs() {
+    let plan = read_plan(SIDING.as_bytes()).unwrap();
+    let leg = |to, leg| Switchpoint {
+        from: EndpointId(0),
+        to: EndpointId(to),
+        leg,
+    };
+    let switch = Part {
+        id: PartId(10),
+        guid: Some("00000000-0000-4000-8000-000000000001".to_owned()),
+        part_type: PartType::TurnoutLeft,
+        label: Some("East switch".to_owned()),
+        on_bridge: false,
+        hidden: false,
+        endpoints: vec![EndpointId(0), EndpointId(1), EndpointId(2)],
+        routes: vec![
+            route(0, 1, Travel::Both, 6.0),
+            route(0, 2, Travel::Forth, 6.25),
+        ],
+        switchpoints: vec![leg(1, Leg::Normal), leg(2, Leg::Left)],
+        crossingpoints: vec![],
+    };
+    assert_eq!(plan.parts[0], switch);
+}
+
+#[test]
+fn a_piece_can_leave_out_everything_optional() {
+    let plan = read_plan(SIDING.as_bytes()).unwrap();
+    let flex = Part {
+        id: PartId(11),
+        guid: None,
+        part_type: PartType::Flex,
+        label: None,
+        on_bridge: true,
+        hidden: true,
+        endpoints: vec![EndpointId(3), EndpointId(4)],
+        routes: vec![Route {
+            section: None,
+            ..route(3, 4, Travel::Back, 12.0)
+        }],
+        switchpoints: vec![],
+        crossingpoints: vec![],
+    };
+    assert_eq!(plan.parts[1], flex);
+}
+
+#[test]
+fn a_crossover_has_a_choice_at_every_end_and_the_routes_that_cross() {
+    let plan = read_plan(CROSSOVER.as_bytes()).unwrap();
+    let crossover = &plan.parts[0];
+    let choices_at = |end| -> Vec<(u64, Leg)> {
+        crossover
+            .switchpoints
+            .iter()
+            .filter(|choice| choice.from == EndpointId(end))
+            .map(|choice| (choice.to.0, choice.leg))
+            .collect()
+    };
+    assert_eq!(choices_at(0), [(1, Leg::Normal), (3, Leg::Right)]);
+    assert_eq!(choices_at(1), [(0, Leg::Normal), (2, Leg::Left)]);
+    assert_eq!(choices_at(2), [(3, Leg::Normal), (1, Leg::Left)]);
+    assert_eq!(choices_at(3), [(2, Leg::Normal), (0, Leg::Right)]);
+
+    let crossing = Crossingpoint {
+        from1: EndpointId(0),
+        to1: EndpointId(3),
+        from2: EndpointId(2),
+        to2: EndpointId(1),
+    };
+    assert_eq!(crossover.crossingpoints, [crossing]);
+}
+
+#[test]
+fn every_part_type_and_leg_in_the_format_is_read() {
+    let types = [
+        ("straight", PartType::Straight),
+        ("curve", PartType::Curve),
+        ("turnout-right", PartType::TurnoutRight),
+        ("turnout", PartType::Turnout),
+        ("threeway", PartType::ThreeWay),
+        ("fourway", PartType::FourWay),
+        ("crossing", PartType::Crossing),
+        ("slipswitch", PartType::SlipSwitch),
+        ("crossover", PartType::Crossover),
+        ("buffer", PartType::Buffer),
+        ("stubs", PartType::Stubs),
+        ("turntable", PartType::Turntable),
+        ("transfertable", PartType::TransferTable),
+        ("unknown", PartType::Unknown),
+        ("a type added later", PartType::Unknown),
+    ];
+
+    for (name, part_type) in types {
+        let plan = read_changed("\"flex\"", &format!("\"{name}\"")).unwrap();
+        assert_eq!(plan.parts[1].part_type, part_type, "{name}");
+    }
+
+    for (name, leg) in [
+        ("R", Leg::Right),
+        ("LL", Leg::FarLeft),
+        ("RR", Leg::FarRight),
+    ] {
+        let plan = read_changed("\"L\"", &format!("\"{name}\"")).unwrap();
+        assert_eq!(plan.parts[0].switchpoints[1].leg, leg, "{name}");
+    }
 }
 
 #[test]

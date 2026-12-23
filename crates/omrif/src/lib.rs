@@ -4,6 +4,8 @@
 //! that connect. It also divides the track into electrical sections. Open the
 //! file in your program, then pass the contents to [`read_plan`].
 
+mod part;
 mod plan;
 
+pub use part::{Crossingpoint, Leg, Part, PartId, PartType, Route, Switchpoint, Travel};
 pub use plan::{Endpoint, EndpointId, Plan, PlanError, Point, Section, SectionId, Unit, read_plan};
