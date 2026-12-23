@@ -1,20 +1,22 @@
 #!/bin/sh
-# Checks that every "# noqa" in the project's Python, and every file-wide
-# "# ruff: noqa", has a reason beside it. The reason is three or more words,
-# either after the rule codes on the same line or in a comment on the line just
-# above:
+# Checks that every "# noqa" in a Python (https://www.python.org/) file, and
+# every file-wide `# ruff: noqa`, has a reason beside it. The reason is three or
+# more words, either after the rule codes on the same line or in a comment on
+# the line just above:
 #
 #     # The argument list is fixed, never taken from a user.
 #     subprocess.run(["git", "status"])  # noqa: S603
 #     value = table[key]  # noqa: PLR2004 - the size the protocol fixes
 #
-# Similar tools: ruff's PGH004 requires rule codes on every "# noqa". RUF100
-# flags one that suppresses nothing. Neither rule asks for a reason. In Rust,
-# clippy's allow_attributes_without_reason requires
-# `#[expect(..., reason = "...")]` (Cargo.toml). In JavaScript, ESLint's
-# eslint-comments/require-description requires a reason for "eslint-disable".
-# Run this script from the repository root, with no arguments for every tracked
-# Python file, or with the files to read:
+# Similar tools: PGH004 in ruff (https://docs.astral.sh/ruff/) requires rule
+# codes on every "# noqa". RUF100 flags one that suppresses nothing. Neither
+# rule asks for a reason. For Rust (https://www.rust-lang.org/), Cargo.toml
+# turns on a lint in Clippy (https://github.com/rust-lang/rust-clippy) that
+# requires a reason. The lint is allow_attributes_without_reason. For
+# JavaScript, a plugin for ESLint (https://eslint.org/) has a similar rule
+# called eslint-comments/require-description. Run this script from the
+# repository root. The script reads every tracked Python file unless you name
+# some:
 #
 #     sh scripts/check-suppressions.sh [file.py ...]
 #

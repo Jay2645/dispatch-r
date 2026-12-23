@@ -8,8 +8,9 @@ names to check only those:
 
 Lists every found problem. If anything is wrong, the script exits with status 1.
 
-Similar tools: gitleaks and pre-commit's pygrep hooks search files for patterns too. This check also
-looks up which network addresses are reserved, and names what to use instead.
+Similar tools: gitleaks (https://github.com/gitleaks/gitleaks) and pre-commit's pygrep hooks search
+files for patterns too. This check also looks up which network addresses are reserved, and names
+what to use instead.
 """
 
 import ipaddress
@@ -39,7 +40,7 @@ WIDE_RANGE_PREFIX = 16
 HOME_FOLDER = re.compile(
     r"(?<![\w.])(?:(?:/var)?/home/|(?:/mnt/[a-z])?/Users/|(?i:[A-Z]:\\{1,2}Users\\{1,2}))([\w.-]+)"
 )
-# `runner` is the user on the computers GitHub runs jobs on.
+# GitHub (https://github.com/) runs the automatic checks under the user name `runner`.
 EXAMPLE_PEOPLE = {"someone", "runner"}
 
 # In code, `.local` is often a field, so only a web address, a login, or a port marks a computer.

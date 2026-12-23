@@ -1,9 +1,10 @@
 #!/bin/sh
-# Runs `vale sync` with the grammars of the Vale release the commit hooks pin.
-# The hook builds Vale from source, so the program calls itself "master" and
-# cannot pick the release on its own. The release comes from the "# frozen:"
-# comment on the hook's rev, which Dependabot moves along with the rev. The
-# commit hooks run it from the repository root, with Vale on the path.
+# Runs `vale sync` with the grammars of the Vale (https://vale.sh/) release that
+# the commit hooks pin. The hook builds Vale from source, so the program calls
+# itself "master" and cannot pick the release on its own. The script reads the
+# release from the "# frozen:" comment beside the pinned commit. Dependabot
+# updates the two together. The commit hooks run it from the repository root,
+# with Vale on the path.
 
 set -u
 release=$(grep -A1 'repo: https://github.com/vale-cli/vale$' .pre-commit-config.yaml |

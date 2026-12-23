@@ -1,12 +1,12 @@
 #!/bin/sh
 # Lists test assertions that a change removed or rewrote, when the same change
 # also touches code that is not a test. A test that quietly gets weaker next to
-# a code change is what a reviewer most needs to see. Every changed Rust,
-# Python, JavaScript, and shell file is read, even one that is not a test file,
-# because Rust keeps unit tests in the same file as the code. The script only
-# prints a note (Markdown, for a job summary). It fails only when it cannot work
-# out the change, so a missing base is never mistaken for "nothing to note".
-# Usage:
+# a code change is what a reviewer most needs to see. Every changed Rust
+# (https://www.rust-lang.org/), Python (https://www.python.org/), JavaScript,
+# and shell file is read. Rust unit tests sit in the same file as the code, so
+# reading only the test files would miss them. The script only prints a note
+# (Markdown, for a job summary). If git cannot work out the change, the script
+# fails. Usage:
 #
 #     sh scripts/changed-assertions.sh origin/main
 #

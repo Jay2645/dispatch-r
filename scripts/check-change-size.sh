@@ -18,10 +18,10 @@
 # You can also pass a commit after --cached. The script then counts every
 # line that differs between that commit and the staged files.
 #
-# Other tools, such as pr-size-labeler on GitHub's marketplace, measure a pull
-# request once it is open. This script runs before the commit, while a big
-# change is still easy to split. The script takes the line counts from git and
-# compares the total with the limit.
+# GitHub (https://github.com/) has actions such as pr-size-labeler, but they
+# measure a pull request after it is open. This script runs before the commit,
+# while a big change is still easy to split. The script takes the line counts
+# from git and compares the total with the limit.
 
 set -u
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Checks that Rust comments are wrapped at column 80.
+"""Checks that code comments are wrapped at column 80.
 
-Each `//`, `///`, and `//!` comment line ends by column 80, counting its
-indentation, as rustfmt's `comment_width` counts it. A line broken early is
-wrong too: the next line's first word must not fit on it. A blank comment line,
-a list item, or a heading starts a new paragraph, and the indented lines below a
-list item belong to it. Headings, code blocks, table rows, link definitions,
-quotes, other indented lines, and a line holding one long word are kept as
-written.
+The script reads Rust (https://www.rust-lang.org/) files. Each `//`, `///`, and
+`//!` comment line ends by column 80, counting its indentation, as rustfmt's
+`comment_width` counts it. A line broken early is wrong too: the next line's
+first word must not fit on it. A blank comment line, a list item, or a heading
+starts a new paragraph, and the indented lines below a list item belong to it.
+Headings, code blocks, table rows, link definitions, quotes, other indented
+lines, and a line holding one long word are kept as written.
 
 Similar tools: rustfmt wraps long comments only on nightly Rust. Rustfmt never
 joins a line broken early. cargo-spellcheck can reflow doc comments, but not

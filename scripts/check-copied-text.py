@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Fails when our text repeats ten or more words in a row from JMRI.
+"""Finds text copied from JMRI (https://www.jmri.org/).
 
-Every tracked file is compared with JMRI's Java files, sample scripts, help pages, and screen text.
-The argument is a clone of JMRI, kept outside this repository. Run the script from the repository
-root:
+The script fails if one of our files shares ten or more words in a row with JMRI. Every tracked file
+is compared with the Java files, sample scripts, help pages, and screen text of JMRI. The argument
+is a clone of JMRI, kept outside this repository. Run the script from the repository root:
 
     python3 scripts/check-copied-text.py ../JMRI
 
-Case, punctuation, and line breaks are ignored, so a sentence in a Rust comment matches the same
-sentence on a help page. When a match turns up, write the sentence again in your own words.
+Case, punctuation, and line breaks are ignored, so a sentence in a comment matches the same sentence
+on a help page. When a match turns up, write the sentence again in your own words.
 
-Similar tools are jscpd and passim. jscpd compares code between files of one language, so a Rust
-comment is never compared with a help page. passim finds repeated passages in large collections of
-books, and needs Apache Spark. This check compares files of any type and needs only Python.
+Similar tools are jscpd (https://github.com/kucherenko/jscpd) and passim. jscpd compares code
+between files of one language, so a code comment is never compared with a help page. passim finds
+repeated passages in large collections of books, and needs Apache Spark. This check compares files
+of any type and needs only Python (https://www.python.org/).
 """
 
 import argparse

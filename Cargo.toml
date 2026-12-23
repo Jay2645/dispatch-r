@@ -5,7 +5,8 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.0.1"
 edition = "2024"
-# 1.85 is the first Rust with the 2024 edition, which the workspace uses.
+# 1.85 is the first version of Rust (https://www.rust-lang.org/) with the 2024
+# edition, which the workspace uses.
 rust-version = "1.85"
 authors = ["The Dispatch-R contributors"]
 license = "MIT OR Apache-2.0"
@@ -37,8 +38,10 @@ unreachable = "warn"
 todo = "warn"
 unimplemented = "warn"
 indexing_slicing = "warn"
-# A nursery lint, so named here; the limit is in clippy.toml. Pedantic already
-# warns about functions with too many lines.
+# This lint is in the nursery group of clippy
+# (https://github.com/rust-lang/rust-clippy), and that group is off. The limit
+# is in clippy.toml. The pedantic group already warns about functions with too
+# many lines.
 cognitive_complexity = "warn"
 # Deeply nested blocks hide the main path; use early returns.
 excessive_nesting = "warn"

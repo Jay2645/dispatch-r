@@ -1,6 +1,6 @@
-# The settings for lychee, which checks links. When a change comes in, lychee
-# checks only the links inside the repository (--offline). The nightly run also
-# checks links to other sites.
+# lychee (https://lychee.cli.rs/) checks our links with these settings. When a
+# change comes in, lychee checks only the links inside the repository
+# (--offline). The nightly run also checks links to other sites.
 
 # A link to a heading ("#section") must name a heading that exists.
 include_fragments = "anchor-only"

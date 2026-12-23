@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""Checks that each multi-line block in Rust has a blank line before and after.
+"""Checks that each multi-line block has a blank line before and after.
 
-The blocks are `if`, `match`, `for`, `while`, and `loop` statements, and a `let`
-whose value is one of those. Method calls on the end of a block are part of the
-block. A block that opens or closes the block around it needs no blank line on
-that side. Comments and attributes directly above a block belong to the block,
-so the blank line goes above them.
+The script reads Rust (https://www.rust-lang.org/) files. The blocks are `if`,
+`match`, `for`, `while`, and `loop` statements, and a `let` whose value is one
+of those. Method calls on the end of a block are part of the block. A block that
+opens or closes the block around it needs no blank line on that side. Comments
+and attributes directly above a block belong to the block, so the blank line
+goes above them.
 
 The check reads the code with tree-sitter (https://tree-sitter.github.io/) and
 its Rust grammar, which `.pre-commit-config.yaml` pins. The grammar does not
 parse the code inside a macro call, so blocks there are not checked.
 
 Similar tools: rustfmt can set a minimum number of blank lines, but only for the
-whole file (`blank_lines_lower_bound`, nightly only). Clippy has no lint for
-spacing between statements. ESLint's padding-line-between-statements does this
-job for JavaScript only.
+whole file (`blank_lines_lower_bound`, nightly only). Clippy
+(https://github.com/rust-lang/rust-clippy) has no lint for spacing between
+statements. For JavaScript, padding-line-between-statements in ESLint
+(https://eslint.org/) does this job.
 
 To check every tracked Rust file, run from the repository root:
 

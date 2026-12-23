@@ -38,9 +38,9 @@ _spec = importlib.util.spec_from_file_location(
 )
 check = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check)
-# Folders anywhere in a cloned project that hold no crate of its own to measure:
-# the check's left-out folders, build output, and Node packages. A clone has
-# build output and Node packages only if they were committed.
+# Some projects commit their build output (`target`) or their Node (https://nodejs.org/) packages
+# (`node_modules`). This script leaves out those two folders as well as the ones in
+# `LEFT_OUT_FOLDERS`.
 NOT_MEASURED = check.LEFT_OUT_FOLDERS | {"target", "node_modules"}
 
 FIELDS = ("type", "project", "documented", "code", "docs", "comments")

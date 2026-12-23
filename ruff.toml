@@ -1,4 +1,5 @@
-# The settings Ruff uses for every Python file here. Run Ruff from the top
+# Ruff (https://docs.astral.sh/ruff/) checks every Python
+# (https://www.python.org/) file here with these settings. Run Ruff from the top
 # folder of the repository:
 #   ruff check . && ruff format --check .
 line-length = 120

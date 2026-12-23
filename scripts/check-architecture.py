@@ -13,10 +13,10 @@ If cargo is missing or fails, the script prints cargo's error and exits with sta
 Similar tools: cargo-deny's [bans] can list the crates that may depend on another crate. The list
 for every Dispatch-R crate would be kept by hand, and a new crate that someone forgot to list would
 slip through. cargo-guppy is a library for querying the dependency graph, so using it means writing
-a Rust program that does what these few lines do. cargo-hakari builds workspace-hack crates, and
-cargo-modules draws the modules inside one crate. Those two have no rules about which crate may
-depend on which. This script reads `cargo metadata` and applies the rule by name, so a new crate is
-covered the moment it exists.
+a Rust (https://www.rust-lang.org/) program that does what these few lines do. cargo-hakari builds
+workspace-hack crates, and cargo-modules draws the modules inside one crate. Those two have no rules
+about which crate may depend on which. This script reads `cargo metadata` and applies the rule by
+name, so a new crate is covered the moment it exists.
 """
 
 import json
