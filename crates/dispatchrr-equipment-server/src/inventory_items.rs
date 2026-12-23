@@ -4,13 +4,12 @@
 use std::collections::HashSet;
 
 use dispatchrr_equipment::{
-    EquipmentType, InventoryItem, ItemEntry, ItemPlace, ItemReading, LabelCodes, LayoutSettings,
-    ListedIn, LocomotiveEntry, PlaceLookup, RoadNumber, link_engines_to_roster,
+    DccRecord, EquipmentRecord, EquipmentType, InventoryItem, ItemEntry, ItemPlace, ItemReading,
+    LabelCodes, LayoutSettings, ListedIn, LocomotiveEntry, PlaceLookup, RoadNumber,
+    link_engines_to_roster,
 };
-use jmri_records::RosterEntry;
 
 use crate::LayoutRecords;
-use crate::layout_records::PlacedItem;
 
 impl LayoutRecords<'_> {
     /// Returns the cars, the locomotives in Operations, and then the ones that
@@ -19,24 +18,11 @@ impl LayoutRecords<'_> {
     pub fn inventory_items(&self, settings: Option<&LayoutSettings>) -> Vec<InventoryItem> {
         let places = self.places();
         let places = PlaceLookup::new(&places);
-        let records = self.placed_items();
-        let operations = records.iter().map(PlacedItem::entry);
-        let entries: Vec<_> = operations
-            .chain(self.roster.iter().map(entry_without_place))
-            .collect();
-
-        let mut readings = match settings {
-            Some(settings) => settings.read_items(&entries, &places),
-            None => entries.iter().map(read_without_settings).collect(),
-        };
-
-        let roster_readings = readings.split_off(records.len());
-        let items = records.iter().zip(readings);
-        let items = items.map(|(item, reading)| inventory_item(item, reading, &places, settings));
-        let mut cars: Vec<_> = items.collect();
-        let mut engines = cars.split_off(self.cars.len());
-        let roster = self.roster.iter().zip(roster_readings).map(roster_item);
-        let only_in_roster = link_to_roster(&mut engines, roster.collect());
+        let items = |records, equipment| equipment_items(records, equipment, &places, settings);
+        let cars = items(self.car_records(), EquipmentType::Car);
+        let mut engines = items(self.locomotive_records(), EquipmentType::Locomotive);
+        let roster = dcc_items(self.dcc_records(), &places, settings);
+        let only_in_roster = link_to_roster(&mut engines, roster);
         cars.into_iter()
             .chain(engines)
             .chain(only_in_roster)
@@ -44,11 +30,38 @@ impl LayoutRecords<'_> {
     }
 }
 
-fn entry_without_place(entry: &RosterEntry) -> ItemEntry<'_> {
-    ItemEntry {
-        place: None,
-        road_number: &entry.road_number,
-        comment: &entry.comment,
+fn equipment_items(
+    records: Vec<EquipmentRecord>,
+    equipment: EquipmentType,
+    places: &PlaceLookup<'_>,
+    settings: Option<&LayoutSettings>,
+) -> Vec<InventoryItem> {
+    let readings = read_all(records.iter(), places, settings);
+    let items = records.into_iter().zip(readings);
+    items
+        .map(|(record, reading)| equipment_item(record, equipment, reading, places, settings))
+        .collect()
+}
+
+fn dcc_items(
+    records: Vec<DccRecord>,
+    places: &PlaceLookup<'_>,
+    settings: Option<&LayoutSettings>,
+) -> Vec<InventoryItem> {
+    let readings = read_all(records.iter(), places, settings);
+    records.into_iter().zip(readings).map(dcc_item).collect()
+}
+
+fn read_all<'a>(
+    records: impl Iterator<Item = impl Into<ItemEntry<'a>>>,
+    places: &PlaceLookup<'_>,
+    settings: Option<&LayoutSettings>,
+) -> Vec<ItemReading> {
+    let entries: Vec<_> = records.map(Into::into).collect();
+
+    match settings {
+        Some(settings) => settings.read_items(&entries, places),
+        None => entries.iter().map(read_without_settings).collect(),
     }
 }
 
@@ -107,22 +120,23 @@ fn read_without_settings(item: &ItemEntry<'_>) -> ItemReading {
     }
 }
 
-fn inventory_item(
-    item: &PlacedItem<'_>,
+fn equipment_item(
+    record: EquipmentRecord,
+    equipment: EquipmentType,
     reading: ItemReading,
     places: &PlaceLookup<'_>,
     settings: Option<&LayoutSettings>,
 ) -> InventoryItem {
-    let record = item.record;
-    let place = item.place.and_then(|key| ItemPlace::find(key, places));
-    let shop = item.place.and_then(|key| settings?.shop_state(key, places));
+    let key = record.place.as_deref();
+    let place = key.and_then(|key| ItemPlace::find(key, places));
+    let shop = key.and_then(|key| settings?.shop_state(key, places));
 
     InventoryItem {
-        equipment: item.equipment,
+        equipment,
         listed_in: ListedIn::Operations,
-        road_name: record.road_name.clone(),
-        full_road_number: record.road_number.clone(),
-        type_name: record.type_name.clone(),
+        road_name: record.road_name,
+        full_road_number: record.road_number,
+        type_name: record.type_name,
         needs_label_code: reading.needs_label_code(),
         road_number: reading.road_number,
         label_code: reading.label_code,
@@ -131,18 +145,18 @@ fn inventory_item(
         role: reading.role,
         shop,
         out_of_service: record.out_of_service,
-        owner: record.owner.clone(),
-        color: record.color.clone(),
-        comment: record.comment.clone(),
+        owner: record.owner,
+        color: record.color,
+        comment: record.comment,
     }
 }
 
-fn roster_item((entry, reading): (&RosterEntry, ItemReading)) -> InventoryItem {
+fn dcc_item((record, reading): (DccRecord, ItemReading)) -> InventoryItem {
     InventoryItem {
         equipment: EquipmentType::Locomotive,
-        listed_in: ListedIn::Roster(entry.id.clone()),
-        road_name: entry.road_name.clone(),
-        full_road_number: entry.road_number.clone(),
+        listed_in: ListedIn::Roster(record.key),
+        road_name: record.road_name,
+        full_road_number: record.road_number,
         type_name: String::new(),
         needs_label_code: reading.needs_label_code(),
         road_number: reading.road_number,
@@ -152,8 +166,8 @@ fn roster_item((entry, reading): (&RosterEntry, ItemReading)) -> InventoryItem {
         role: reading.role,
         shop: None,
         out_of_service: false,
-        owner: entry.owner.clone(),
+        owner: record.owner,
         color: String::new(),
-        comment: entry.comment.clone(),
+        comment: record.comment,
     }
 }
