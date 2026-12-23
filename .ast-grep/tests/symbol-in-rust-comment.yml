@@ -1,0 +1,24 @@
+id: symbol-in-rust-comment
+invalid:
+  - |
+    // Sparkles ✨
+  - |
+    /// box ─ drawing
+    pub fn f() {}
+  - |
+    /* arrow → here */
+  - |
+    pub const A: u8 = 1; // tick ✓
+valid:
+  - |
+    pub const URL: &str = "http://example.invalid/✓";
+  - |
+    pub const C: char = '✓'; // plain
+  - |
+    const ART: &str = "
+    // a → b
+    ";
+  - |
+    const R: &str = r#"a " // → "#;
+  - |
+    // 1 + 1 = 2, café, and 20 °C

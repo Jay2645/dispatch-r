@@ -3,8 +3,9 @@
 
 [default]
 locale = "en-us"
-# A pattern in a script that looks like a misspelling.
-extend-ignore-re = ["\\[Pp\\]hases\\?"]
+# Skips search patterns like "[Aa]fter". Without this setting, typos reports
+# "fter" as a misspelled word.
+extend-ignore-re = ["\\[[A-Z][a-z]\\][a-z]+"]
 
 [files]
 # The British English files have their own spelling hook in

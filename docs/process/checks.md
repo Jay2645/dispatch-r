@@ -85,11 +85,11 @@ on its own from the repository root:
   but not `#[allow]`. For a warning about unused or unreachable code,
   [ast-grep](https://ast-grep.github.io/) refuses even `#[expect]`. In Python, `sh scripts/check-suppressions.sh` fails without
   a reason of three or more words beside every `# noqa`, either after its codes
-  or on the line just above. `sh scripts/check-comments.sh` also rejects emoji and
-  decorative symbols in comments.
+  or on the line just above.
 - Comments: `sh scripts/check-comments.sh` fails on banners, running commentary,
   the story of a change, commented-out code, empty to-dos, over-long comments,
-  "id" written in prose, and doc comments that only repeat a name.
+  "id" written in prose, and doc comments that only repeat a name. ast-grep
+  refuses emoji and decorative symbols in Rust, Python, and JavaScript comments.
   `python3 scripts/check-comment-density.py` (needs
   [rustloc](https://github.com/arthur-debert/rustloc) 0.29.0:
   `cargo install rustloc@0.29.0 --locked`) fails a crate of 1,000 code lines or

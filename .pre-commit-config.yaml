@@ -229,7 +229,7 @@ repos:
         name: comment policy
         entry: sh scripts/check-comments.sh
         language: unsupported
-        files: \.(rs|py|js|mjs)$
+        types: [rust]
 
       - id: check-change-size
         name: a change small enough to review in one sitting
@@ -295,7 +295,7 @@ repos:
         entry: ast-grep scan --config .ast-grep/sgconfig.yml
         language: python
         additional_dependencies: &ast-grep [ast-grep-cli==0.51.4]
-        types_or: [rust, shell, python]
+        types_or: [rust, shell, python, javascript]
 
       - id: ast-grep-tests
         name: the ast-grep rules' tests

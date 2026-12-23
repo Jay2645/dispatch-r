@@ -1,8 +1,7 @@
 #!/bin/sh
-# Checks the comments in Rust (https://www.rust-lang.org/), Python
-# (https://www.python.org/), and JavaScript source against the parts of the
-# comment policy that a program can judge. The policy is in CODE_QUALITY.md,
-# under "Comments". The script refuses:
+# Checks the comments in Rust (https://www.rust-lang.org/) source against the
+# parts of the comment policy that a program can judge. The policy is in
+# CODE_QUALITY.md, under "Comments". The script refuses:
 #
 #   - banners and dividers;
 #   - a running commentary of steps ("Step 1:", "Now we ...");
@@ -17,16 +16,12 @@
 #   - an ordinary comment with more lines than MAX_LINES;
 #   - a doc comment with more lines of text than MAX_DOC_LINES. The count skips
 #     blank lines, example code, "TODO:" paragraphs, and the "# Errors",
-#     "# Panics", and "# Safety" sections;
-#   - an emoji or decorative symbol (box drawing, arrows, sparkles) in a
-#     comment in a Rust, Python, or JavaScript file.
+#     "# Panics", and "# Safety" sections.
 #
 # The checks read line comments in Rust files. A few checks apply to one type of
 # comment. For example, the length limit for doc comments applies only to "///"
-# comments. The emoji check also reads "//" comments in JavaScript and "#"
-# comments in Python. The emoji check ignores symbols in a one-line string. If a
-# string runs over several lines, the check can report a symbol in the string by
-# mistake.
+# comments. Emoji and other symbols in comments are refused by the ast-grep
+# (https://ast-grep.github.io/) rules whose names start with "symbol-in".
 #
 # No script can tell whether a comment is useful and still true. The review
 # before each commit judges that. The compiler's `missing_docs` warning catches
@@ -42,10 +37,10 @@
 # first paragraph, so it would pass a short first sentence followed by a long
 # second paragraph.
 #
-# A hit is nearly always a real problem. If it is a false alarm, reword the
-# comment. The emoji check needs GNU grep with -P. Run this script from the
-# repository root. The script checks every tracked file. To check only some
-# files, name them after the command:
+# If the script reports a comment that follows the policy, fix the script, and add
+# the comment to the script's tests. Run this script from the repository root.
+# The script checks every tracked file. To check only some files, name them after
+# the command:
 #
 #     sh scripts/check-comments.sh [file ...]
 #
@@ -69,32 +64,11 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     exit 2
 fi
 
-if ! echo x | LC_ALL=C.UTF-8 grep -qP '\x{2190}|x' 2>/dev/null; then
-    echo "check-comments: the emoji check needs grep -P (GNU grep built with PCRE); install it and run this again" >&2
-    exit 2
-fi
-
 if [ $# -eq 0 ]; then
-    all_files=$(git -c core.quotePath=off ls-files '*.rs' '*.py' '*.js' '*.mjs')
+    files=$(git -c core.quotePath=off ls-files '*.rs')
 else
-    all_files=$(printf '%s\n' "$@" | grep -E '\.(rs|py|js|mjs)$')
+    files=$(printf '%s\n' "$@" | grep -E '\.rs$')
 fi
-files=$(printf '%s\n' "$all_files" | grep -E '\.rs$')
-
-# The decorative characters are emoji, pictographs, dingbats, sparkles,
-# arrows, and box drawing. Plain ASCII punctuation is fine.
-symbol='[\x{2190}-\x{21FF}\x{2500}-\x{257F}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{1F000}-\x{1FAFF}]'
-# Whole string literals, so a comment marker inside one is passed over.
-double='"(?:[^"\\]|\\.)*"'
-single="'(?:[^'\\\\]|\\\\.)*'"
-rust_char="'(?:[^'\\\\]|\\\\.)'"
-# shellcheck disable=SC2016 # the backticks are JavaScript's, not the shell's
-template='`(?:[^`\\]|\\.)*`'
-# From the start of the line, code and whole strings, then the comment marker
-# and a symbol after it. In Rust, a "'" with no partner starts a lifetime.
-python_comment="^(?:[^\"'#]|$double|$single)*+#.*$symbol"
-rust_comment="^(?:[^\"'/]|/(?!/)|$double|$rust_char|')*+//.*$symbol"
-js_comment="^(?:[^\"'\`/]|/(?!/)|$double|$single|$template)*+//.*$symbol"
 
 # Reports every line of every file that matches the pattern, under a label.
 scan() {
@@ -117,7 +91,10 @@ found=$(
         '^[[:space:]]*//[/!]?[[:space:]]*([Ss]tep [0-9]+[:.)]|(First|Now|Next|Then|Finally),? (we|let.?s) )'
 
     scan "history of the code; move this comment to the commit message" \
-        '^[[:space:]]*//.*(^|[^A-Za-z])([Pp]reviously (this|it|we|the code|the function)|(was|were) (previously|formerly)|[Ww]as (refactored|rewritten)|[Rr]efactor(ed|ing)|[Ww]e now|[Oo]ld (implementation|code)|[Nn]ew implementation|[Rr]eviewers?|(in|In|during|During|per|Per|after|After|from|From) (the |a |code )?review)([^A-Za-z]|$)'
+        '^[[:space:]]*//.*(^|[^A-Za-z])([Pp]reviously (this|it|we|the code|the function)|(was|were) (previously|formerly)|[Ww]as (refactored|rewritten)|[Rr]efactor(ed|ing)|[Ww]e now|[Oo]ld (implementation|code path)|[Nn]ew implementation|[Rr]eviewers? (asked|found|noted|pointed out|said|suggested|wanted))([^A-Za-z]|$)'
+
+    scan "history of the code; move this comment to the commit message" \
+        '^[[:space:]]*//.*(^|[^A-Za-z])([Ii]n|[Dd]uring|[Pp]er|[Aa]fter|[Ff]rom) (the |a |code )?review[[:space:]]*([.,;:)]|$)'
 
     scan "commented-out code; delete it" \
         '^[[:space:]]*//[[:space:]]*(let[[:space:]]+(mut[[:space:]]+)?[A-Za-z_(][^=]*=.*;|fn[[:space:]]+[a-z_][A-Za-z0-9_]*[(<].*|pub(\([a-z]+\))?[[:space:]]+(fn|struct|enum|mod|use|const|static|trait|type)[[:space:]].*[;{]|use[[:space:]]+[a-z_][A-Za-z0-9_]*(::.*)?;|impl([[:space:]]|<).*\{|(struct|enum)[[:space:]]+[A-Z][A-Za-z0-9_]*.*[;{]|return([[:space:]]+[^[:space:]]+)?;|(if|for|while|match)[[:space:]].*[)a-z_0-9][[:space:]]\{|\}?[[:space:]]*else[[:space:]]*\{|[A-Za-z_][A-Za-z0-9_:.]*!?\(.*\)\??;|[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*[-+*/]?=[[:space:]][^=].*;|\})[[:space:]]*$'
@@ -125,19 +102,8 @@ found=$(
     scan "a to-do with no reason; write what is missing and why it matters" \
         '//.*(TODO|FIXME|XXX|HACK)(\([^)]*\))?[[:space:]]*:?[[:space:]]*$'
 
-    for file in $all_files; do
-        [ -f "$file" ] || continue
-        case $file in
-        *.py) comment=$python_comment ;;
-        *.rs) comment=$rust_comment ;;
-        *) comment=$js_comment ;;
-        esac
-        LC_ALL=C.UTF-8 grep -nP -- "$comment" "$file" \
-            | sed "s|^|$file:|; s|\$|   <- emoji or decorative symbol in a comment; use plain words|"
-    done
-
-    # "id" as a word in a comment's prose. Text in backticks and example code
-    # between ``` fences in doc comments are code, and are passed over.
+    # "id" as a word in a comment's prose. The check skips web addresses, text
+    # in backticks, and example code between ``` fences.
     for file in $files; do
         [ -f "$file" ] || continue
         reason="write ID in prose; put backticks around a name from the code"
@@ -149,6 +115,7 @@ found=$(
                 prose = $0
                 sub(/^[[:space:]]*\/\/[\/!]?/, "", prose)
                 gsub(/`[^`]*`/, "", prose)
+                gsub(/https?:\/\/[^[:space:])>]*/, "", prose)
                 if (prose ~ /(^|[^A-Za-z0-9_])(id|ids|Id|Ids)([^A-Za-z0-9_]|$)/)
                     printf "%s:%d:%s   <- %s\n", file, NR, $0, reason
             }

@@ -1,0 +1,15 @@
+id: symbol-in-python-comment
+invalid:
+  - |
+    # Done ✓
+  - |
+    y = 1  # arrow → here
+valid:
+  - |
+    x = "# not a comment ✓"
+  - |
+    X = """
+    # a → b
+    """
+  - |
+    w = "✓"  # plain
