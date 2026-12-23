@@ -84,10 +84,11 @@ varied, made-up examples, never one person's setup.
 - **A help key** sits in the top bar of every screen except a display: in
   the Realistic look a wayside phone box labeled "Help", whose handset lifts
   off its hook when pressed, since a crew with a question calls the
-  dispatcher; in the Friendly look a "?" button. It offers a tour of the
-  screen that picks out each kind of control in turn, with a few words on
-  what it does and when to use it; a "What's this?" mode, in which the next
-  control tapped is explained; and reading the help aloud. While help is
+  dispatcher; in the Friendly look a "?" button. The help key offers a tour
+  of the screen. The tour picks out each type of control in turn, with a
+  few words on what it does and when to use it. The help key also has a
+  "What's this?" mode. In that mode, a person taps a control to learn what
+  it does. The help key also offers to read the help aloud. While help is
   open, a tap only explains a control, but anything that stops a train or
   turns track power off still acts at once, and the emergency stop is never
   covered. Nothing on a screen is explained until the person asks

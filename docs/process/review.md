@@ -107,7 +107,7 @@ write-tree`, or `GIT_INDEX_FILE=… git write-tree` for a change staged in its
 own index file on top of another. Then the base, which is the full 40-character
 hash of the commit the diff under review starts from]
 
-**Kind of work:** [one line, for example "a decision record on
+**Type of work:** [one line, for example "a decision record on
 storage" or "code: the first reader for roster files"]
 
 **Comment read:** [the last line of the comment read's report, or "no code
@@ -180,10 +180,10 @@ outside it:
 - A fact that is wrong.
 - A step that depends on something not yet built, decided, or known.
 - A way someone could lose data, or a train could move when it should not.
-- Detail beyond what this kind of work should settle: step-by-step workings
-  in a requirement or the architecture outline that a later record or the
-  code will settle. Ask for it to be cut back to the rule it serves, not
-  completed. A gap in such detail is a finding only if the rule the work
+- Too much detail for this type of work. A requirement or the architecture
+  outline gives a rule, and a later record or the code settles the steps. Ask
+  the author to cut the detail back to the rule it serves. Never ask for more
+  detail. A gap in such detail is a finding only if the rule the work
   states would itself let a train move when it should not, lose data, or
   open a security hole.
 - A security hole: a way in that skips sign-in, a secret kept where others can
@@ -345,8 +345,8 @@ leave it out, and if nothing is left, say so plainly.
      automated test. For a screen, it is a check in `tools/screen-check`.
 2. **Minor findings** (at most 6, one line each).
 2a. **Proposed checks** (optional, at most 3): a new lint, CI step, or
-   screen check that would catch a kind of problem automatically from now
-   on, with what it would catch and roughly how to build it. Proposed checks
+   screen check. Name the problem that the check would catch from now on, and
+   say roughly how to build it. Proposed checks
    follow the same rule as all checks: a check that has caught nothing in
    about 50 changes is reviewed and dropped unless it guards safety.
 3. **Personal details and private references:** every hit, or "none found",

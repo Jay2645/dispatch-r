@@ -50,7 +50,7 @@ this file" there covers this file too.
   emergency position stops them at once and sets this throttle's speed to
   zero, so moving the handle out of it starts nothing. The brake's
   emergency position stops only this train. The emergency stop (HW-10)
-  stops every train. The Realistic throttle matches the kind of locomotive:
+  stops every train. The Realistic throttle matches the type of locomotive:
   a steam engine's backhead for steam, a control stand for a diesel. Every
   control on a throttle stands for a command that can be sent (speed,
   direction, or a function), or belongs to an optional module that is switched
@@ -297,16 +297,17 @@ this file" there covers this file too.
   break-down ends with the train's switch list.
 - **UI-33.** A change that has been sent shows that it is on its way until
   the layout answers, as a CTC machine's Code lamp stays lit.
-- **UI-34.** Every train has a kind (such as passenger, freight, local, or
-  mixed). A word and a small symbol beside the train's number show its kind on
+- **UI-34.** Every train has a type (such as passenger, freight, local, or
+  mixed). A word and a small symbol beside the train's number show its type on
   the superintendent's map and timetable and on the dispatcher's train sheet.
-- **UI-35.** The superintendent's office shows a system map with each
-  train's run, a card for each train (kind, where from and to, days while
-  the fast clock is on, engine, its work, whether it runs itself), the
-  employee timetable with mileposts, and the railroad's named routes with
-  their lengths. A route lists its stops in order, with their mileposts, and
-  the trains that run on it, and can be changed there. The map and timetable
-  can be narrowed by route, direction, and kind, and a large timetable is
+- **UI-35.** The superintendent's office shows a system map with each train's
+  run, the employee timetable with mileposts, and the railroad's named routes
+  with their lengths. It also has a card for each train. The card shows the
+  train's type, start, destination, engine, and work, and whether the train runs
+  itself. While the fast clock is on, the card also shows the days of the week
+  when the train runs. A route lists its stops in order, with their mileposts,
+  and the trains that run on it, and can be changed there. The map and timetable
+  can be narrowed by route, direction, and type, and a large timetable is
   shown a route or subdivision at a time, as real employee timetables are.
 - **UI-36.** Every switch, signal, and sensor has a record: its address and
   hardware; for a switch its motor, feedback, and normal position; for a
@@ -381,10 +382,11 @@ this file" there covers this file too.
 - **UI-45.** Every screen except a display has a help key in its top bar:
   in the Realistic look a wayside phone box labeled "Help", whose handset
   lifts off its hook when pressed, since a crew with a question calls the
-  dispatcher; in the Friendly look a "?" button. It offers a tour of the
-  screen that picks out each kind of control in turn, with a few words on
-  what it does and when to use it; a "What's this?" mode, in which the next
-  control tapped is explained; and reading the help aloud. While help is
+  dispatcher; in the Friendly look a "?" button. The help key offers a tour
+  of the screen. The tour picks out each type of control in turn, with a
+  few words on what it does and when to use it. The help key also has a
+  "What's this?" mode. In that mode, a person taps a control to learn what
+  it does. The help key also offers to read the help aloud. While help is
   open, a tap only explains a control, but anything that stops a train or
   turns track power off still acts at once, and the emergency stop is never
   covered.

@@ -312,8 +312,8 @@ The children of a `locomotive`:
     inconsistent about a plain `dcc`: some parts of JMRI treat the address as
     long and others as short. Some entries have a `dccAddress` and no
     `locoaddress`. For those, JMRI decides between short and long by looking at
-    which command station is connected. A reader only sees the file, so it
-    cannot tell which kind of address a plain `dcc` or a `dccAddress` is.
+    which command station is connected. The file alone does not show whether a
+    plain `dcc` or a `dccAddress` is short or long.
   - In `dcclocoaddress`, `longaddress="yes"` means long; any other value,
     or none, means short.
 - `functionlabels`: one `functionlabel` per named function, with its number,

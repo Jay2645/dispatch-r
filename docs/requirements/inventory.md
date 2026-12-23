@@ -18,9 +18,10 @@ this file" there covers this file too.
   collection holds, each choice narrowing the other, and is matched
   to the right record later in the shop.
 - **INV-5.** Bad-order reasons come as presets, and the user can add new ones.
-  The presets follow the kind of equipment: a locomotive's (it stalls, needs
-  programming) are not offered for a car, nor a car's (a coupler, too light)
-  for a locomotive.
+  Each type of equipment has its own presets. When someone reports a bad order
+  on a car or a locomotive, the screen lists only the presets for that type.
+  The presets for a locomotive include "stalls" and "needs programming", and the
+  presets for a car include "coupler" and "too light".
 - **INV-6.** A label code is a short code that identifies one item or set.
   The code is kept in the record of that item or set. The code belongs
   to the item or set and stays with it when the box changes, so a code on
@@ -42,8 +43,9 @@ this file" there covers this file too.
   - A label code names an item or a set, not always one item. A set and its
     box share the set's code. An item in a set may carry an item number after
     the code, as in `12345-0042-1`. Not every item in a set has one.
-- **INV-9.** "I want to grab all my boxcars" (or any other kind) answers with
-  what to grab and where it is. The answer names each thing by its label code.
+- **INV-9.** A person can ask for all their boxcars, or for all
+  their items of any other type. The answer lists what to grab
+  and where it is. The list names each thing by its label code.
   A thing with no label code is named by its road and number, name, or box
   marking. A pick list can be narrowed by type, road, and the maker of the
   model, and for locomotives by steam or diesel and by the builder of the real
@@ -161,9 +163,9 @@ this file" there covers this file too.
   away from its usual place for a while, such as a tub taken out to be worked
   on, and still shows where it belongs. A box sits inside a container or on
   a shelf. A model in its box is at that place. A model out of its box has
-  its own place, and its box stays where it is (INV-36). Places of every kind
-  (a room, a shelf, a drawer, a tote, a tub, a box) are one tree of any depth,
-  and the screens show them as that tree. A place can be added inside any other
+  its own place, and its box stays where it is (INV-36). Places of every
+  type (a room, a shelf, a drawer, a tote, a tub, a box) form one tree of any
+  depth, and the screens show the tree. A place can be added inside any other
   place or at the top level. Moving a place moves everything inside it. A place
   can carry a note on its conditions, such as an unheated shed or a liner that
   may harm paint over time, and can be marked as hard to get to (behind the
@@ -237,16 +239,18 @@ this file" there covers this file too.
   layout and what is stored, for people who rotate equipment.
 - **INV-29.** People can bring in a collection they keep in a spreadsheet and
   take it out again as one, so no one's records are trapped in Dispatch-R.
-  Bringing one in drops nothing without showing it first: each tab can become
-  a kind of thing, each column maps to a field or becomes a field the person
-  adds (INV-26), a count on a row ("(2x)") becomes that many items
-  (INV-11), a location column becomes places (INV-23), the person says what
-  their placeholders and combined values mean ("--", "Yes, Kit"), a meaning
-  (sold, to be sold) can be given to the color of a row or cell, a tab that
-  adds to another tab's rows (a locomotive's speed curve) can be joined to
-  them, and any column or formatting left unused is shown before anything is
-  saved. Taking it out again gives back the same columns (prices only for
-  someone who may see them, INV-31).
+  Before saving a spreadsheet's records, Dispatch-R shows everything it would
+  leave out, including unused columns and formatting. Each tab can become a
+  type of thing. Each column maps to a field or becomes a field the person
+  adds (INV-26). A count on a row ("(2x)") becomes that many items (INV-11),
+  and a location column becomes places (INV-23). The person chooses what their
+  placeholders and combined values mean ("--", "Yes, Kit"). If a row or a
+  cell has a color, the person can choose what the color means. Red might mean
+  "sold". Tabs about the same items can be joined. For example, a tab of speed
+  curves can be joined to the tab of locomotives. A person can also save the
+  collection as a new spreadsheet. The new spreadsheet has the same columns
+  as the one they brought in. Only someone who may see prices gets the price
+  columns (INV-31).
 - **INV-30.** A wish list sits beside the collection: wanted (now or someday),
   not sure it exists, owned, sold. The "do I already own this?" check shows the
   wish list at a show. A wish can be tied to a group (INV-37), and a group can
@@ -263,8 +267,7 @@ this file" there covers this file too.
   people who may not see them, as in INV-27.
 - **INV-32.** Things beside the trains can be kept too, such as reference
   books, timetables, and railroad documents, with their own simple fields
-  (title, author, year, publisher, kind, price) and a place, like anything
-  else.
+  (title, author, year, publisher, type, price) and a place, like anything else.
 - **INV-33.** Labels can carry a printed QR or bar code as well as the label
   code. Pointing a phone's camera at one opens that record (a box's label
   opens the item or set it belongs to). Scanning a box's label and then a
@@ -344,11 +347,11 @@ this file" there covers this file too.
   of every item and every track. For dual-gauge track, it records both gauges.
   Operations never send a car onto track it cannot run on.
 - **INV-43.** Any list of the collection can also be shown as a table, like
-  the spreadsheets many people keep today: a column per field, with the
-  columns, their order, sorting, and filters chosen by the person and kept as
-  named views (an "operations prep" view, a "work to do" view), for any kind
-  of thing kept (cars of one scale or one road, locomotives, passenger cars,
-  books) or for everything. A view can group rows by any fields in turn
+  the spreadsheets many people keep today, with a column for each field. The
+  person chooses the columns, their order, sorting, and filters, and can keep
+  them as a named view, such as "operations prep" or "work to do". A view can
+  show one type of thing (cars of one scale or one road, locomotives, passenger
+  cars, books) or everything. A view can group rows by any fields in turn
   (diesel, then builder, then model), show a small photo on each row, and be
   printed or exported. The person can set rules that mark a view's rows and
   cells. For example, one rule might mark the items that are for sale, sold, or
@@ -357,8 +360,9 @@ this file" there covers this file too.
 - **INV-44.** Possible duplicates are pointed out: two items or sets with the
   same label code (other than the members of one set, INV-8), two items with
   the same road and name (a named sleeper or locomotive), and two locomotives
-  on one layout with the same decoder address of the same kind (short or
-  long), which would answer the same commands. Sharing an address on purpose
+  on one layout that would answer the same commands. Locomotives
+  answer the same commands if their decoder addresses match. A
+  short 3 and a long 3 do not match. Sharing an address on purpose
   is a normal way to run locomotives together. That notice is marked once
   as "these run together" and stays quiet after. Taking any of those
   locomotives on a throttle still shows which others will answer and where
@@ -420,10 +424,12 @@ this file" there covers this file too.
   has not been to a show or on the layout for a while. Groups (INV-37) are
   suggested when they are short of a member, whether one is bad-ordered,
   missing, or sold, or the group is below its target size (INV-30).
-- **INV-51.** From what is packed, or in any place, Dispatch-R shows which
-  trains can be made up and how long each would be, either by group or by
-  counting cars of chosen kinds, so a person can see before leaving whether what
-  they have packed makes up a train as long as they want.
+- **INV-51.** Dispatch-R lists the trains that a person can make up from the
+  cars they have packed. The list shows the length of each train. Dispatch-R can
+  make the same list for the cars in any place. The cars for a train can come
+  from a group, or the person can choose the types of car to use. At home, a
+  person can find out whether the packed cars are enough for the length of train
+  they want.
 - **INV-52.** An item's record keeps its repair history: each bad order, what
   it was, when it was raised and when it was repaired.
 - **INV-53.** Marking a bad order repaired offers to return the item to where
@@ -461,5 +467,8 @@ this file" there covers this file too.
 - **INV-59.** Each person chooses which fields (INV-26), shown as rows, the
   record of every piece of rolling stock shows. One piece can have fields
   of its own, and adding one offers a switch that adds that field, by
-  default, to every piece that same person records after it. Such a record
-  is called rolling stock on screen, not a car, where it may be any kind.
+  default, to every piece that same person records after it. On screen, "rolling
+  stock" is the name for cars, locomotives, and all other equipment that runs
+  on the rails. If a list or a record is only for cars, the screen uses the word
+  "car". If the list or the record is also for locomotives or other equipment,
+  the screen uses "rolling stock".

@@ -89,9 +89,9 @@ on its own from the repository root:
   "id" written in prose, and doc comments that only repeat a name.
   `python3 scripts/check-comment-density.py` (needs
   [rustloc](https://github.com/arthur-debert/rustloc) 0.29.0:
-  `cargo install rustloc@0.29.0 --locked`) fails a crate
-  of 1,000 code lines or more with far more comments than comparable crates
-  of its kind, counted as in `scripts/comment-density/README.md`.
+  `cargo install rustloc@0.29.0 --locked`) fails a crate of 1,000 code lines or
+  more with far more comments than comparable crates of its type. See
+  `scripts/comment-density/README.md` for how the comments are counted.
   `python3 scripts/check-comment-wrap.py` fails a Rust comment line that runs
   past column 80 or is broken early. Code blocks, tables, link definitions, and
   indented lines, other than a list item's, are kept as written.
@@ -135,7 +135,7 @@ on its own from the repository root:
 - Wording: Vale refuses the sentence shapes in
   `.vale/DispatchR` and the published rules that `.vale.ini` turns on. It reads
   Rust comments and strings, Markdown, and the comments of Python, shell, YAML,
-  and TOML files. Every rule reads every kind of file, unless `.vale.ini` switches
+  and TOML files. Every rule reads every type of file, unless `.vale.ini` switches
   the rule off. The commit hooks install it. `pre-commit run vale-sync` fetches the
   grammars and published rules it needs, then `pre-commit run vale --all-files`
   runs it and the rules' own tests. `pre-commit run comments-only --hook-stage
@@ -206,7 +206,7 @@ on its own from the repository root:
   `pre-commit run --all-files` runs them on everything, and
   `pre-commit install` makes git run them for you, before each commit,
   before each push, on each commit message, and after each commit. Add `-f` to
-  replace hooks installed some other way, and run it again when the kinds of
+  replace hooks installed some other way, and run it again when the types of
   hook in `default_install_hook_types` change.
 - Review gate, for LLM agents: once installed as above, git refuses a commit
   that [Claude Code](https://claude.com/product/claude-code) makes

@@ -314,8 +314,8 @@ The inventory and shop requirements, INV-1 onward, are in
 - **HW-14.** A command station can be connected and disconnected from the
   top bar's status line by a person with the permission to manage
   connections. Connecting takes one tap and leaves track power as it was,
-  wherever the command station allows. Adding a connection starts from what
-  kind it is: Dispatch-R looks for the device on the computers it reaches,
+  wherever the command station allows. To add a connection, a person first
+  picks its type. Dispatch-R looks for the device on the computers it reaches,
   so nobody has to know a port name.
   Disconnecting while Dispatch-R is driving any train asks first, then makes
   the emergency stop (HW-10) through every connection, this one included,
@@ -393,9 +393,10 @@ The inventory and shop requirements, INV-1 onward, are in
   what it read, and lists the decoder models that match. The roster offered
   there lists first the locomotives that have no address or need programming.
 - **HW-21.** Someone with the permission to manage connections can watch the
-  messages passing on each connection, each described in plain words with its
-  raw bytes beside it, narrow them to the kinds wanted, and save them to a
-  file to share when asking for help. The saved file leaves out passwords,
+  messages passing on each connection. Each message is described in plain
+  words, with its raw bytes beside it. The person can choose which types
+  of message to show, and can save the shown messages to a file. The person
+  can share the file when asking for help. The file leaves out passwords,
   keys, network addresses, people's names, device names, and the raw bytes of
   any message it cannot describe.
 
@@ -425,8 +426,9 @@ The inventory and shop requirements, INV-1 onward, are in
   can follow the fast clock.
 - **HA-2.** The Home Assistant integration should be explored fully and may go
   maximalist.
-- **HA-3.** Every kind of thing Dispatch-R puts into Home Assistant can be
-  switched off individually, so it never clutters to-do lists and the like.
+- **HA-3.** Each type of thing that Dispatch-R adds to Home Assistant has its
+  own switch. A person can turn off a type that clutters a to-do list, for
+  example.
 - **HA-4.** Home Assistant automations can run the layout too: manage
   trains, timetables, schedules, and dispatching. Whether that goes through the
   API or more directly is open.
@@ -597,7 +599,7 @@ The inventory and shop requirements, INV-1 onward, are in
   code needs and no more, so the project does not fill up with comments
   that nobody needs. As much of the policy as a program can judge is checked
   automatically. Once a crate is big enough to compare, the automatic checks
-  fail it when it has far more comments than comparable crates of its kind.
+  fail it when it has far more comments than comparable crates of its type.
   That count never fails a crate for having too few comments, and only the
   owner adds an exception to it.
 

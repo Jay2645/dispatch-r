@@ -46,7 +46,7 @@
   input: |
     /// [JMRI](https://www.jmri.org/) keeps its files in two folders: a user-files
     /// folder and a roster folder. A command is never repeated unless one of
-    /// these holds: it is a read. Kinds: short and long.
+    /// these holds: it is a read. Types: short and long.
     pub struct A;
   want: ""
 - name: an order not to do something, then a reason after a colon
@@ -972,7 +972,7 @@
 - name: labels that name the thing
   format: md
   input: |
-    **Kind of work:** a record on storage. Similar tools: rustfmt joins no lines.
+    **Type of work:** a record on storage. Similar tools: rustfmt joins no lines.
   want: ""
 - name: a claim about every maintained tool
   format: md
@@ -1625,4 +1625,20 @@
   format: md
   input: |
     Where is the car, and who moved the car?
+  want: ""
+- name: '"kind" for a type of thing'
+  format: md
+  input: |
+    Each kind of car has its own list.
+  contains: DispatchR.Kind
+- name: '"kinds" in a comment'
+  format: py
+  input: |
+    # The kinds of file to read.
+  contains: DispatchR.Kind
+- name: '"type" for a type of thing, and the words of a license'
+  format: md
+  input: |
+    Each type of car has its own list. The software comes without warranty of any
+    kind.
   want: ""
