@@ -429,6 +429,11 @@ The inventory and shop requirements, INV-1 onward, are in
   onto track without the wire or rail its locomotives need. If a person is
   driving the train, Dispatch-R warns the dispatcher and does not hold the
   train.
+- **HW-25.** Someone who has already drawn their track plan in
+  [AnyRail](https://www.anyrail.com/) can bring the track into Dispatch-R
+  instead of drawing it again. An optional module reads the file that AnyRail
+  exports in the [Open Model Railroad Interchange
+  Format](https://www.omrif.com/) (OMRIF).
 
 ## 9. The friction to remove
 

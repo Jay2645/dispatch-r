@@ -170,7 +170,7 @@ In the order it is being built:
 | 4 | **Real railroading** | Industries, routes, trains, car forwarding, manifests, switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal, or fuel along the way. |
 | 5 | **Program a locomotive** | Read and write decoder settings on the programming track or on the main, with the handful people change first up front; identify a locomotive set on the programming track; and an easy way to speed match two locomotives. |
 | 6 | **Tie into the smart home** | Home Assistant and [MQTT](https://mqtt.org/) in both directions; lights that follow the fast clock; accessories of every type. |
-| 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, routes lined by tapping where they start and end, the dispatcher's desk, and a radio between crews, the dispatcher, and automated trains. |
+| 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, routes lined by tapping where they start and end, the dispatcher's desk, and a radio between crews, the dispatcher, and automated trains. You can bring in a track plan you drew in [AnyRail](https://www.anyrail.com/). |
 | 8 | **Automation** | Trains that run themselves, visual flows, scripts. |
 | 9 | **Share the hobby** | Optional [AT Protocol](https://atproto.com/) records, and friends operating from afar. |
 
