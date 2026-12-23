@@ -1,6 +1,7 @@
 # This rule catches the word "kind" in place of "type". Write "A decoder address
-# has two types", not "two kinds". Vale reads comments and text only. A reviewer
-# checks the names in the code, such as a parameter called `kind`.
+# has two types", not "two kinds". Vale (https://vale.sh/) reads comments and
+# text only. A reviewer checks the names in the code, such as a parameter called
+# `kind`.
 extends: existence
 message: "Write 'type' instead of '%s', or build the sentence another way."
 level: error

@@ -1,7 +1,9 @@
-# "Each one stands for a folder JMRI knows" gives a program a mind. A person can
-# know, want, and see, so the second pattern passes a verb with a word for a
-# person just before it. Similar tools: Google.Anthropomorphism refuses
-# only "sees" and "tells", and refuses them of a person too.
+# "Each one stands for a folder the server knows" gives a program a mind. People
+# do know, want, and see things. The second pattern allows these verbs after a
+# word such as "reader" or "owner".
+#
+# Similar tools: Google.Anthropomorphism refuses two verbs, "sees" and "tells".
+# It also refuses them in a sentence about a person.
 extends: existence
 message: "'%s' gives a mind to a thing; say what the thing does."
 level: error

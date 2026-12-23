@@ -1,6 +1,5 @@
-# "A search of crates.io found no crate that reads JMRI profiles: the only
-# result is a WiThrottle client, which knows nothing about profiles. So this
-# crate is new."
+# "A search of crates.io found no crate that reads profiles: the only result is
+# a throttle client, which knows nothing about profiles. So this crate is new."
 extends: existence
 message: "'%s' defends a choice; state the fact or the choice in a plain sentence."
 level: error

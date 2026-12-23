@@ -72,9 +72,10 @@ on its own from the repository root:
   network. Those reserved for examples pass, and so does `/home/someone`.
 - Notes that text was replaced: [Vale](https://vale.sh/) refuses the usual wording of such notes
   (`.vale/DispatchR/HistoryNote.yml`).
-- Links to other projects: in a document and in the comments of a Rust file, Vale
-  refuses the first mention of another project if the mention has no link
-  (`.vale/DispatchR/UnlinkedProject.yml`, which has the list of names).
+- Links to other projects: Vale refuses the first mention of another project if
+  the mention has no link. The rule reads documents and the comments in Rust,
+  Python, shell, YAML, and TOML files. The list of names is in
+  `.vale/DispatchR/UnlinkedProject.yml`.
 - Agent-only instructions: Vale refuses the usual wording of instructions for LLM
   agents in code and in documents for people (`.vale/DispatchR/AgentOnly.yml`).
   `.vale.ini` lists the documents that may have them.

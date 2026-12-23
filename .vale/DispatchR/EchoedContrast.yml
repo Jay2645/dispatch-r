@@ -1,4 +1,4 @@
-# "JMRI keeps one type per model, not per locomotive."
+# "The roster keeps one type per model, not per locomotive."
 extends: existence
 message: "Delete the words after the comma in '%s'. For example, 'JMRI keeps one type per model, not per locomotive' becomes 'JMRI keeps one type per model'."
 level: error

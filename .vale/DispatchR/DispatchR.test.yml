@@ -1381,6 +1381,192 @@
     /// ```
     pub struct Node;
   want: ""
+- name: a project in small letters that starts a sentence
+  format: md
+  input: |
+    Lychee checks the links.
+  contains: DispatchR.UnlinkedProject
+- name: a project named in a shell comment without a link
+  format: sh
+  input: |
+    #!/bin/sh
+    # Formats the scripts with Prettier.
+    echo done
+  contains: DispatchR.UnlinkedProject
+- name: a project linked the first time a shell comment names it
+  format: sh
+  input: |
+    #!/bin/sh
+    # Formats the scripts with Prettier
+    # (https://prettier.io/). Prettier needs no settings.
+    echo done
+  want: ""
+- name: a project named only in the code of a shell script
+  format: sh
+  input: |
+    #!/bin/sh
+    # Formats the scripts.
+    echo "Prettier is done"
+  want: ""
+- name: a project named in the opening text of a Python file
+  format: py
+  input: |
+    """Formats the scripts with Prettier."""
+
+    import sys
+  contains: DispatchR.UnlinkedProject
+- name: a project named in a Python comment after some code
+  format: py
+  input: |
+    """Formats the scripts."""
+
+    import sys
+
+    # Prettier needs no settings.
+    WIDTH = 80
+  contains: DispatchR.UnlinkedProject
+- name: a project named in a comment at the end of a line of code
+  format: py
+  input: |
+    """Formats the scripts."""
+
+    WIDTH = 80  # the same as in Prettier
+  contains: DispatchR.UnlinkedProject
+- name: a project named only in the code of a Python file
+  format: py
+  input: |
+    """Formats the scripts."""
+
+    NAME = "Prettier"
+  want: ""
+- name: a project named in a YAML comment without a link
+  format: yml
+  input: |
+    steps:
+      # Prettier formats the scripts.
+      - run: format
+  contains: DispatchR.UnlinkedProject
+- name: a project named only in the settings of a YAML file
+  format: yml
+  input: |
+    name: Format
+    steps:
+      - name: Run Prettier
+  want: ""
+- name: a project named in a TOML comment without a link
+  format: toml
+  input: |
+    [format]
+    # Prettier formats the scripts.
+    width = 80
+  contains: DispatchR.UnlinkedProject
+- name: a project named only in the settings of a TOML file
+  format: toml
+  input: |
+    [package]
+    description = "Reads trains from JMRI"
+  want: ""
+- name: a class with the name of a project in a Python file that starts with an import
+  format: py
+  input: |
+    import ast
+
+
+    class Node:
+        pass
+  want: ""
+- name: a project named in the comment of a Python file that starts with an import
+  format: py
+  input: |
+    import ast
+
+    # Prettier formats the scripts.
+    WIDTH = 80
+  contains: DispatchR.UnlinkedProject
+- name: a class with the name of a project below a string of several lines
+  format: py
+  input: |
+    """Formats the scripts."""
+
+    TEXT = """
+    abc
+    """
+
+
+    class Node:
+        """Holds one line."""
+  want: ""
+- name: a project named in the docstring of a function
+  format: py
+  input: |
+    """Formats the scripts."""
+
+
+    def run():
+        """Runs Prettier."""
+  contains: DispatchR.UnlinkedProject
+- name: a project named in the comment of a YAML file that starts with dashes
+  format: yml
+  input: |
+    ---
+    # Prettier formats the scripts.
+    name: Format
+  contains: DispatchR.UnlinkedProject
+- name: a project named in a comment above the settings of a YAML file
+  format: yml
+  input: |
+    # Settings for Prettier
+
+    name: Format
+  contains: DispatchR.UnlinkedProject
+- name: a project named below the first setting of a YAML file
+  format: yml
+  input: |
+    # Settings for the formatter
+    name: Format
+    # Prettier formats the scripts.
+  contains: DispatchR.UnlinkedProject
+- name: a project named at the end of a line in a YAML file
+  format: yml
+  input: |
+    name: Format
+    width: 80 # the same as in Prettier
+  contains: DispatchR.UnlinkedProject
+- name: a project named in the comment of a TOML file that starts with a list
+  format: toml
+  input: |
+    [[bin]]
+    # Prettier formats the scripts.
+    name = "format"
+  contains: DispatchR.UnlinkedProject
+- name: a project named in a file that a shell script writes
+  format: sh
+  input: |
+    #!/bin/sh
+    # Formats the scripts.
+    cat >notes.md <<'MD'
+    # Prettier
+    MD
+  want: ""
+- name: a project named in a shell comment below a file that the script writes
+  format: sh
+  input: |
+    #!/bin/sh
+    # Formats the scripts.
+    cat >notes.md <<'MD'
+    # Notes
+    MD
+    # Prettier formats the notes.
+  contains: DispatchR.UnlinkedProject
+- name: a project named in a document that starts with settings
+  format: md
+  input: |
+    ---
+    name: notes
+    ---
+
+    Prettier formats the scripts.
+  contains: DispatchR.UnlinkedProject
 - name: a TODO in a doc comment and in a comment
   format: rs
   input: |

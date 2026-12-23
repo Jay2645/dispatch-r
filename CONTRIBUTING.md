@@ -217,9 +217,10 @@ used to check files we write in JMRI's formats.
   and the reason for it, as in "TODO: read the roster. The roster is needed
   before a locomotive can be picked from a list." The reader has not seen your
   plan, so leave its stages out.
-- **Link other projects.** The first time a document names another project,
-  it links to that project's website or its [GitHub](https://github.com/) repository,
-  or both.
+- **Link other projects.** The first time a document names another project, it
+  links to that project's website or its [GitHub](https://github.com/)
+  repository, or both. Comments in scripts and settings files have no links, so
+  write the address after the name: `Vale (https://vale.sh/)`.
 - **No personal details.** No names of people and no e-mail or network
   addresses. No host names or file paths from someone's computer, and nothing
   about anyone's home, club, or collection. Use made-up examples.

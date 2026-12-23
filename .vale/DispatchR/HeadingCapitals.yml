@@ -1,7 +1,11 @@
-# "AI/LLM Policy" is "AI/LLM policy". Similar tools: Google.Headings takes names
-# only from a Vale vocabulary, which would also exempt those names from every
-# other rule, and passes a heading with one wrong capital in five words. A new
-# name goes in the list below; words all in capitals, such as DCC, need no entry.
+# "AI/LLM Policy" is "AI/LLM policy". Similar tools: Google.Headings allows one
+# wrong capital in a heading of five words. Google.Headings also refuses a name
+# such as Santa Fe until the name is in a vocabulary file for Vale
+# (https://vale.sh/). Once a word is in that vocabulary, Vale's other rules stop
+# checking the word.
+#
+# To allow a new name in a heading, add it to the list below. Words all in
+# capitals, such as DCC, need no entry.
 extends: capitalization
 message: "'%s': a heading has a capital on its first word and on names only. List a new name in .vale/DispatchR/HeadingCapitals.yml."
 level: error
