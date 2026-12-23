@@ -12,6 +12,7 @@ categories.workspace = true
 [dependencies]
 fluent-bundle = "0.16.0"
 fluent-langneg = "0.13.1"
+fluent-pseudo = "0.3.3"
 unic-langid = "0.9.6"
 
 [lints]
