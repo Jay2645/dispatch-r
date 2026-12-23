@@ -165,9 +165,9 @@ task or for a disk.
 
 ## 5. Interlocking
 
-These rules hold for every switch and signal that Dispatch-R controls. A block
-is free, or not free with a reason. A block that has lost its reading is not
-free. A block with no detection is a case of its own. See
+These rules hold for every switch, turntable, and signal that Dispatch-R
+controls. A block is free, or not free with a reason. A block that has lost its
+reading is not free. A block with no detection is a case of its own. See
 [0009](0009-track-model.md) for what a block and a route are.
 
 ### When a switch may move
@@ -182,6 +182,14 @@ A switch moves only if:
 
 A switch that is on no track diagram has no block, so it counts as track with no
 detection.
+
+### When a turntable may move
+
+The bridge of a turntable or a transfer table follows the rules for a switch. It
+may also move with a train on it, if the whole train is on the bridge and is
+standing still ([0009](0009-track-model.md), section 2). If the bridge is
+occupied and Dispatch-R cannot tell whether the whole train is on it, someone on
+the local network has to confirm that first.
 
 ### Track with no detection
 
