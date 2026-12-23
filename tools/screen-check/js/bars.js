@@ -2,9 +2,9 @@
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
-  // True if the element is at least `size` px each way, part of it is covered, and everything covering it is
-  // pinned chrome (a fixed or sticky bar): normal scrolling under a bar, not a small target. A target in a bar
-  // itself, or one too small on its own, is judged as it is.
+  // Returns true if a bar covers part of the target, nothing else covers it,
+  // and the target is at least `size` px each way. A person can scroll such a
+  // target out from under the bar. Returns false for a target that is in a bar.
   coveredOnlyByChrome(selector, size) {
     const e = document.querySelector(selector);
     if (!e || this.barOf(e)) return false;
@@ -118,9 +118,10 @@
     return out;
   },
 
-  // Height of a pinned emergency stop strip that lies between a control and a
-  // popup below it. A popup may be pushed down to clear the strip, so the strip
-  // is not counted in the distance (the emergency stop being visible always wins).
+  // Returns the height of the emergency stop strip if it lies between a control
+  // and the popup below. Returns 0 if the strip is anywhere else. A page can
+  // open a popup below the strip to keep the strip in view. The check subtracts
+  // this height from the gap between the control and the popup.
   estopStripBetween(trigger, popup) {
     for (const es of this.showing('[data-estop]')) {
       const strip = this.barOf(es) || es;
@@ -136,9 +137,10 @@
     return r.top + r.height / 2 < window.innerHeight / 2 ? 'top' : 'bottom';
   },
 
-  // Only bars on the given side ('top' or 'bottom') are judged: a top bar at the
-  // top of the scroll, a bottom bar at the bottom. Content passing under a bar
-  // in between is normal scrolling.
+  // Checks the bars on one side of the window, either 'top' or 'bottom'. When
+  // the page is scrolled to its top, only a top bar can hide content for good.
+  // When the page is scrolled to its bottom, only a bottom bar can. Anywhere
+  // else, content under a bar can scroll back into view.
   coveredByBars(side) {
     const out = [],
       vw = window.innerWidth,

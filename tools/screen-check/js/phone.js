@@ -1,7 +1,9 @@
-// Checks found on a phone and in drawings: bottom bars, sideways scrolling, filters, cut-off and
-// broken words, and decorations over text.
-// This file is one JavaScript object literal. screencheck/session.py joins all the files in
-// this folder into one object, so methods call each other with `this`.
+// Checks for phones and for drawings. They cover bottom bars, sideways
+// scrolling, filters, cut-off words, broken words, and decorations over text.
+//
+// This file is one JavaScript object literal. screencheck/session.py joins all
+// the files in this folder into one object, so methods call each other with
+// `this`.
 ({
   // A bar along the bottom of the window: wide, not tall, and in the lower half. A side column that
   // is pinned (sticky) is not one.
@@ -116,8 +118,9 @@
     return out;
   },
 
-  // The box of a pseudo-element (::before or ::after) with content, or null. Only absolutely
-  // positioned ones can be placed from their style.
+  // Finds the box of a ::before or ::after pseudo-element. The pseudo-element
+  // must have content and use `position: absolute`. If not, the function
+  // returns null.
   pseudoBox(host, which) {
     const c = getComputedStyle(host, which);
     if (!c.content || c.content === 'none' || c.content === 'normal' || c.position !== 'absolute') return null;
@@ -223,7 +226,8 @@
   },
 
   // A page marks its result count with data-result-count, or its list of results with data-results.
-  // This returns true if there are no results, false if there are some, and null if the page has neither mark.
+  // Returns true if there are no results and false if there are some. Returns
+  // null if the page has neither mark.
   resultsEmpty() {
     const count = this.showing('[data-result-count]')[0];
     if (count) return parseInt(count.textContent.replace(/[^0-9]/g, '') || '0', 10) === 0;

@@ -69,8 +69,10 @@
     return out;
   },
 
-  // The job navigation (data-nav-level="job": the bottom bar, the side column) and what its controls open
-  // to extend it (the More sheet, by aria-controls or data-opens).
+  // Finds the elements marked data-nav-level="job". Pages put this mark on the
+  // bottom bar or the side column. A control there can open more of the
+  // navigation, such as the More sheet. An aria-controls or data-opens
+  // attribute names the sheet, and the sheet is part of the result.
   jobNavigation() {
     const navs = [...document.querySelectorAll('[data-nav-level="job"]')];
     for (const control of navs.flatMap((n) => [...n.querySelectorAll('[aria-controls], [data-opens]')])) {
@@ -81,8 +83,9 @@
     return navs;
   },
 
-  // [content-first]: on a phone the view's content starts in the top third of the window, and the view's
-  // tabs (data-nav-level="view") stay on one row.
+  // [content-first]: on a phone, the main content starts in the top third of
+  // the window. The tabs of the view stay on one row. The page marks them
+  // data-nav-level="view".
   contentFirstProblems(phone) {
     if (!phone || window.innerWidth > this.PHONE_WIDTH) return [];
     const out = [],
@@ -135,7 +138,8 @@
     return rows;
   },
 
-  // [raw-link]: a link left in the browser's own style (underlined, default blue, or visited purple).
+  // [raw-link]: finds a link that has no style from the page. The browser
+  // underlines such a link and colors it blue or purple.
   rawLinkProblems() {
     const plain = ['rgb(0, 0, 238)', 'rgb(85, 26, 139)', 'rgb(158, 158, 255)', 'rgb(208, 173, 240)'];
     return this.showing('a[href]')
@@ -145,7 +149,7 @@
           /underline/.test(getComputedStyle(a).textDecorationLine) &&
           plain.includes(getComputedStyle(a).color),
       )
-      .map((a) => ['raw-link', "a link in the browser's own style: " + this.label(a)]);
+      .map((a) => ['raw-link', 'a link with no style from the page: ' + this.label(a)]);
   },
 
   // [autofocus]: a control that takes focus as the page loads, which moves a screen reader past what comes
@@ -176,7 +180,8 @@
       .map((a) => ['new-tab', 'opens a new tab without a warning: ' + this.label(a)]);
   },
 
-  // The nearest box a text sits in: a control, card, or tile, or any box with a background or border.
+  // Finds the nearest box around a text. The box is a control, a card, or any
+  // element with a background or a border.
   nearestBox(e) {
     for (let x = e; x && x !== document.body; x = x.parentElement) {
       const c = getComputedStyle(x);
@@ -216,8 +221,10 @@
       const r = f.getBoundingClientRect();
       if (r.width < 24 || r.height < 24 || r.width > document.documentElement.clientWidth * 0.95) return false;
       if (f.matches('img, picture, svg, [role=img], [data-placeholder]')) return true;
-      // a box with a picture as its background, hardly any words, no data-surface, and no controls inside
-      // (a textured panel or board is a surface, not a picture)
+      // Count a box with a background image as a picture if it has few words
+      // and no controls. Panels and boards can have a texture as their
+      // background image. Pages mark them with data-surface, and this check
+      // skips them.
       return (
         /url\(/.test(getComputedStyle(f).backgroundImage) &&
         !f.closest('[data-surface]') &&
@@ -329,12 +336,14 @@
     }
   },
 
-  // Every hint a field can show: the one showing now, and those it lists.
+  // Returns every hint that a field can show. The hint showing now comes first,
+  // and the hints in `listed` follow.
   hintVariants(f, listed) {
     return [...new Set([f.getAttribute('placeholder') || '', ...listed].map((x) => String(x).trim()).filter(Boolean))];
   },
 
-  // Whether a placeholder fits the field's content box, measured with the field's own font and spacing.
+  // True if a placeholder fits inside its field. The width is measured in the
+  // font and letter spacing of the field.
   placeholderFits(f, text) {
     const c = getComputedStyle(f);
     if (!this._hint) this._hint = document.createElement('canvas').getContext('2d');
@@ -369,8 +378,8 @@
     return text.slice(0, cut) + pad + text.slice(cut);
   },
 
-  // Replaces every visible text and placeholder with one to three CJK characters (short text), the other
-  // extreme from long text. For the long-language pass.
+  // Replaces every visible text and placeholder with two or three Chinese
+  // characters. The long-language pass uses this to try short text.
   pseudoShortText() {
     const short = (text) => (text.trim().length > 12 ? '確認済' : '確認');
     for (const n of this.pseudoTextNodes()) n.textContent = short(n.textContent);

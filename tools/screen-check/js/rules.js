@@ -2,8 +2,8 @@
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
-  // Wording rules for the [copy] check. Each is [pattern, problem].
-  // Add a line here to forbid more.
+  // Wording rules for the [copy] check. Each rule has a pattern to look for and
+  // the message to report. Add a line here to forbid more.
   COPY_RULES: [
     [/\d\s+of\s+\d/, 'shows "of <number>" after a value'],
     [/\bis normal\b/i, 'reassures that a state is normal'],
@@ -12,8 +12,9 @@
     [/\bRead-only\.\s+\S/, 'explains how the screen works'],
   ],
 
-  // Phrases that must not show, for the [retired-words] check. Each is
-  // [pattern, what it is, selector that allows it]. Add a line to ban more.
+  // Phrases that must not show, for the [retired-words] check. An entry has a
+  // pattern, a name for the phrase, and a selector for the places where the
+  // phrase is allowed. Add a line to ban more.
   RETIRED: [
     [/\bJMRI\b/, 'JMRI named', '[data-jmri-ok]'],
     [/\bFind a box\b/i, 'retired wording "Find a box"'],
@@ -30,8 +31,9 @@
   ESTOP_STRIP_MAX: 96,
   // A part may be this far (px) from the object it belongs to and still count as touching.
   ATTACHED_GAP: 2,
-  // How far (px) beyond each line of text's own box the background is looked at. None: a line
-  // above or below it (a neighbor's border) is not behind this text.
+  // How far (px) past each line of text to measure the background. Keep this at
+  // 0. With a larger number, the check would pick up the borders of nearby
+  // boxes.
   PIXEL_MARGIN: 0,
   // How far (px) a baseline may be from a rule on a ruled surface.
   RULED_TOLERANCE: 3,
@@ -56,8 +58,12 @@
   PHONE_WIDTH: 480,
   // The emergency stop is a bar pinned to the bottom of the window: its bottom edge is at most this far above it.
   ESTOP_BOTTOM_GAP: 24,
-  PICTURE_TEXT_MAX: 40, // a box with a background picture and more words than this is a card, not a picture frame
-  INDICATOR_MAX: 64, // a thing this small or smaller replaying an animation is a state indicator, not a rebuilt view
+  // A box with a background image counts as a picture only if its text has this
+  // many characters or fewer.
+  PICTURE_TEXT_MAX: 40,
+  // A state indicator can be up to this wide and this high (px). The check for
+  // replayed animations ignores elements of this size or smaller.
+  INDICATOR_MAX: 64,
   REPLAY_VIEW_SHARE: 0.5, // replayed animations over this share of the window count as the whole view
   // Where parentheses are not allowed in text: option and picker labels, list rows, and cards.
   ROW_SELECTOR: 'li, tr, [data-card], [role=listitem], [role=row]',

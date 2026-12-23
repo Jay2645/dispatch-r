@@ -16,7 +16,7 @@
       const key = this.name(e) + ' ' + this.text(e, 25);
       if (!seen.has(key)) {
         seen.add(key);
-        out.push(['surface', 'drawn on the page background, not on a data-surface: ' + this.label(e)]);
+        out.push(['surface', 'needs a data-surface behind it: ' + this.label(e)]);
       }
     }
     return out;
@@ -89,7 +89,8 @@
     return null;
   },
 
-  // Where a line of text sits: the y of its baseline, from the font's own ascent.
+  // Finds the y position of the baseline of a line of text. The ascent of the
+  // font gives the distance from the top of the line to the baseline.
   baselineOf(rect, style) {
     if (!this._ruler) this._ruler = document.createElement('canvas').getContext('2d');
     this._ruler.font = style.font;

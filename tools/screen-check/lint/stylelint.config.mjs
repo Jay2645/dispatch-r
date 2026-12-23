@@ -1,4 +1,5 @@
-// The stylelint settings for the screen check's source lint (screencheck/sourcelint.py).
+// Settings for stylelint (https://stylelint.io/). The script sourcelint.py runs
+// it on a page file.
 export default {
   extends: ['stylelint-config-recommended'],
   plugins: [
@@ -9,9 +10,11 @@ export default {
   ],
   overrides: [{ files: ['**/*.html'], customSyntax: 'postcss-html' }],
   rules: {
-    // Off on purpose: the mockups layer the look and theme overrides after the base rules, so a later, more
-    // general rule overriding an earlier specific one is intended. The real screens will order this with CSS
-    // cascade layers (@layer) instead.
+    // This check is off. It would refuse the order of the rules in our mockups.
+    // The mockups put the rules for the look and the theme after the base
+    // rules.
+    //
+    // TODO: use cascade layers (@layer) to order the rules of the real screens.
     'no-descending-specificity': null,
     'scale-unlimited/declaration-strict-value': [
       ['/color$/', 'fill', 'stroke', 'font-family', 'z-index'],

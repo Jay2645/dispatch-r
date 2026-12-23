@@ -74,7 +74,7 @@ on its own from the repository root:
   (`.vale/DispatchR/HistoryNote.yml`).
 - Links to other projects: Vale refuses the first mention of another project if
   the mention has no link. The rule reads documents and the comments in Rust,
-  Python, shell, YAML, and TOML files. The list of names is in
+  Python, JavaScript, shell, YAML, and TOML files. The list of names is in
   `.vale/DispatchR/UnlinkedProject.yml`.
 - Agent-only instructions: Vale refuses the usual wording of instructions for LLM
   agents in code and in documents for people (`.vale/DispatchR/AgentOnly.yml`).
@@ -133,15 +133,16 @@ on its own from the repository root:
   each setting under `[workspace.package]` in `Cargo.toml` from there.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
-- Wording: Vale refuses the sentence shapes in
-  `.vale/DispatchR` and the published rules that `.vale.ini` turns on. It reads
-  Rust comments and strings, Markdown, and the comments of Python, shell, YAML,
-  and TOML files. Every rule reads every type of file, unless `.vale.ini` switches
-  the rule off. The commit hooks install it. `pre-commit run vale-sync` fetches the
-  grammars and published rules it needs, then `pre-commit run vale --all-files`
-  runs it and the rules' own tests. `pre-commit run comments-only --hook-stage
-  manual` refuses nothing: it prints the comments and messages of the staged code
-  for the comment read in [review.md](review.md).
+- Wording: Vale refuses the sentence shapes in `.vale/DispatchR` and the
+  published rules that `.vale.ini` turns on. It reads Markdown files. In Rust
+  and JavaScript files, it reads the comments and the strings. In Python, shell,
+  YAML, and TOML files, it reads the comments. Every rule reads every type of
+  file, unless `.vale.ini` switches the rule off. The commit hooks install it.
+  `pre-commit run vale-sync` fetches the grammars and published rules it needs,
+  then `pre-commit run vale --all-files` runs it and the rules' own tests.
+  `pre-commit run comments-only --hook-stage manual` refuses nothing: it prints
+  the comments and messages of the staged code for the comment read in
+  [review.md](review.md).
 - Accessible documents: [markdownlint](https://github.com/DavidAnson/markdownlint)
   refuses a skipped heading level, a second top heading, bold text used as a
   heading, an image with no alt text, and link text such as "click here".

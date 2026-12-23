@@ -1,7 +1,10 @@
-// Points to start a swipe from, and what a swipe changed. This file is one JavaScript object
-// literal; screencheck/session.py joins all the files in this folder into one object.
+// Finds points to start a swipe from, and finds what a swipe changed.
+//
+// This file is one JavaScript object literal. screencheck/session.py joins all
+// the files in this folder into one object.
 ({
-  // A grid of start points over the window: columns x rows, away from the very edges.
+  // Returns the points where a swipe starts. They form a grid over the window
+  // and stay away from the edges.
   swipeGrid(columns, rows) {
     const vw = document.documentElement.clientWidth,
       vh = window.innerHeight,
@@ -12,8 +15,9 @@
     return out;
   },
 
-  // Where a swipe is not tried: something meant to be dragged (a slider, a dial, a map, marked data-drag),
-  // and pinned chrome (the emergency stop bar, the job bar, and anything fixed or sticky).
+  // The swipe check skips a point if this returns true. It returns true on
+  // anything that a person drags, such as a slider or a map marked data-drag.
+  // It also returns true on a fixed or sticky bar, such as the emergency stop.
   isDragSurface(x, y) {
     const e = document.elementFromPoint(x, y);
     return !!(e && (e.closest('[data-drag]') || e.matches('input[type=range]') || this.barOf(e)));
@@ -39,8 +43,9 @@
     );
   },
 
-  // Where a sideways swipe must move a scroller: inside its data-scroll-area when the page marks one, else
-  // its own box and its immediate card (data-card).
+  // Finds the element where a sideways swipe must move the scroller. The first
+  // choice is the data-scroll-area around the scroller. The next is the card
+  // around the scroller, and the last is the scroller itself.
   swipeAreaOf(scroller) {
     return scroller.closest('[data-scroll-area]') || scroller.closest('[data-card]') || scroller;
   },

@@ -39,10 +39,9 @@ repos:
       - id: shellcheck
         files: ^scripts/.*\.sh$
 
-  # Checks the wording of our documents and code comments. In Rust files, the
-  # hook checks the strings too. TODO: check the comments and strings in
-  # JavaScript files. The text that our scripts print needs the same check. The
-  # settings are in .vale.ini.
+  # Checks the wording of our documents and code comments. In Rust and JavaScript
+  # files, the hook checks the strings too. TODO: check the text that our scripts
+  # print. The settings are in .vale.ini.
   - repo: https://github.com/vale-cli/vale
     rev: 25540b75b3156918ac8b83da064c1db8ce318141 # frozen: v3.32.0
     hooks:
@@ -50,7 +49,7 @@ repos:
         entry: sh scripts/vale-sync.sh
       - id: vale
         args: [--output=line]
-        types_or: [rust, markdown, python, shell, yaml, toml]
+        types_or: [rust, markdown, python, shell, javascript, yaml, toml]
       - id: vale
         alias: vale-rules-tests
         name: the wording rules' tests

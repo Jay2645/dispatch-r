@@ -10,7 +10,8 @@
     for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
       const c = getComputedStyle(a);
       if (c.overflowX === 'visible' && c.overflowY === 'visible') continue;
-      // Content is clipped at the padding box: it never shows over the area's own border.
+      // Leave out the borders of a scroll area. The browser never draws the
+      // content over them.
       const ar = a.getBoundingClientRect();
       part = {
         left: Math.max(part.left, ar.left + parseFloat(c.borderLeftWidth)),
@@ -129,9 +130,10 @@
     };
   },
 
-  // [field-edge]: an empty text field must still show where it is by its border or its fill, at 3:1 against
-  // what is around it (WCAG 1.4.11). Over a solid color that is judged here; over an image or gradient the
-  // field becomes a candidate to measure from pixels (see edgeCandidate).
+  // [field-edge]: the border or the fill of an empty text field must have 3:1
+  // contrast with the background around the field (WCAG 1.4.11). A field on a
+  // solid color is checked here. A field on an image or a gradient goes into
+  // `candidates`, and its contrast is measured from pixels (see edgeCandidate).
   fieldEdges() {
     const problems = [],
       candidates = [];
@@ -147,11 +149,11 @@
         candidates.push(this.edgeCandidate(e, edges));
         continue;
       }
-      const best = Math.max(...edges.map((x) => this.ratioBetween(this.over(x, around), around)));
-      if (best < this.EDGE_NEEDS)
+      const contrast = Math.max(...edges.map((x) => this.ratioBetween(this.over(x, around), around)));
+      if (contrast < this.EDGE_NEEDS)
         problems.push([
           'field-edge',
-          `${this.label(e)}: its edge is ${best.toFixed(2)}:1 against what is around it (needs 3)`,
+          `${this.label(e)}: its edge is ${contrast.toFixed(2)}:1 against the background around it (needs 3)`,
         ]);
     }
     return { problems, candidates };
@@ -216,9 +218,12 @@
     window.__scSaved = [];
   },
 
-  // Contrast of drawn (SVG) text against the shape it sits on, or null if there is none to
-  // judge. Pixels are no use here: a drawing's own outlines (a stamp's border) lie right beside
-  // the letters. The shape is the first filled one under the middle of the text.
+  // Returns the contrast between drawn (SVG) text and the shape under the
+  // middle of the text. If no filled shape is there, the text is compared with
+  // the background of the drawing. Returns null if that background is unknown.
+  //
+  // Measuring pixels would give a wrong result here. The letters can touch an
+  // outline in the drawing, such as the border of a stamp.
   drawnTextRatio(e, ink) {
     const r = e.getBoundingClientRect();
     const under = document
@@ -235,7 +240,8 @@
     return !this.visiblePart(e) || this.coveredBy(e) !== '';
   },
 
-  // The CSS color the letters are painted in: the fill for drawn (SVG) text, else the text fill color.
+  // The CSS color of the letters. Drawn (SVG) text uses its fill, and other
+  // text uses the text fill color.
   paintColor(e, style) {
     return e.ownerSVGElement ? style.fill : style.webkitTextFillColor || style.color;
   },
@@ -251,9 +257,10 @@
     return r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
   },
 
-  // Where to look at the background behind an element's text, in window coordinates: the lines of
-  // text with a few pixels around them, but never outside the element's own border (so its edge,
-  // shadow, and the plate it sits on are left out) or outside the window.
+  // Returns one rectangle for each line of text, in window coordinates. The
+  // background is measured inside these rectangles. A rectangle stops at the
+  // border of the element. If the element is in a scroll area, the rectangle
+  // also stops at the edge of that area.
   sampleRects(e) {
     const box = e.getBoundingClientRect(),
       c = getComputedStyle(e),
@@ -270,8 +277,8 @@
       right: Math.min(clip.right, box.right - (parseFloat(c.borderRightWidth) || 0) - edge),
       bottom: Math.min(clip.bottom, box.bottom - (parseFloat(c.borderBottomWidth) || 0) - edge),
     };
-    // Only the element's own text: text in a child (a plate, a tag) is another element's business,
-    // with its own color and its own edge.
+    // Read only the text directly in this element. A child, such as a plate or
+    // a tag, has a separate color and edge, and is measured separately.
     for (const n of [...e.childNodes].filter((x) => x.nodeType === 3 && x.textContent.trim())) {
       range.selectNodeContents(n);
       for (const r of range.getClientRects()) {

@@ -49,7 +49,8 @@
       if (!e.parentElement || e.closest('svg')) continue;
       const type = e.getAttribute('data-component') || e.tagName + '.' + [...e.classList].sort().join('.');
       let box = e.parentElement;
-      // a control alone in its list item or cell belongs to the whole list, not to that item
+      // Some list items and table cells hold only one control. Compare that
+      // control with the controls in the other items or cells.
       while (box.children.length === 1 && box.parentElement && box.parentElement !== document.body)
         box = box.parentElement;
       const key = type + '|' + [...document.querySelectorAll('*')].indexOf(box);
@@ -99,7 +100,8 @@
     });
   },
 
-  // The box a toggle belongs to: its data-component, else its parent.
+  // Finds the box that a toggle belongs to. The box is the nearest element with
+  // a data-component. If there is none, the box is the parent of the toggle.
   toggleHost(e) {
     return e.closest('[data-component]') || e.parentElement || e;
   },
@@ -137,7 +139,7 @@
       .filter((id) => id);
   },
 
-  // The words showing in a toggle's box: its name and its state text (ON/OFF, Connected, ...).
+  // The words showing in the box of a toggle, such as "Track power ON".
   toggleText(e) {
     return (this.toggleHost(e).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80);
   },
