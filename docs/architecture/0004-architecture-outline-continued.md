@@ -374,9 +374,10 @@ moves a train.
 The storage record, which is written before the first code that writes to a
 layout's folder someone uses, works inside these:
 
-- The folder is a JMRI folder. For anything JMRI can represent, JMRI's file is
-  the record, written the way that makes the most sense to JMRI (0001, section
-  5).
+- For anything the layout's home program can represent, the home program's data
+  is the record, written the way that makes the most sense to that program
+  ([0006](0006-reading-and-saving-a-layout.md)). The rest of this section
+  uses JMRI as the example. Its rules hold for every home program.
 - **An area set read-only is never written, whatever is asked.** Dispatch-R
   refuses requests that would write in a read-only area, and explains that
   the area is read-only. The exception is a request that only adds something,
@@ -488,29 +489,29 @@ layout's folder someone uses, works inside these:
 ## 15. Needs of the first pieces of work
 
 - **The read-only inventory screen** comes first. It must already respect the
-  crate layout. The JMRI file reader is a stand-alone crate. Equipment and
-  places are a shared-model module, and inventory is a feature module that lists
-  it. The web page fetches its data the way the public interface later will.
-  It accepts no requests at all, so it leaves out the permission check, the
-  extras, and IDs. The folder it reads is one that JMRI is still writing.
-  Sometimes JMRI is still saving a file when the page reads it. The page must
-  then try again, keep the last good copy, and never show an empty layout
-  (section 12). The page must not be able to change a folder that someone uses.
-  Mount the folder read-only, or block writes with file permissions or in the
-  file share's settings. Then a bug in our code cannot change anyone's files.
-  The screen runs without sign-in, on the plain-http entry point only. It
-  already makes that entry point's three refusals: anything carrying a proxy's
-  forwarding marks, anything from an address that is not local, and anything
-  sent to a name or address that does not belong to this server, or sent by
-  another site's page. Which names and addresses belong to this server is a
-  setting that the person installing it fills in. Nothing is taken from the
-  request. It ships with an install guide, which warns whoever runs it not to
-  forward that port, and not to put a proxy or a tunnel in front of it on that
-  computer or any other. The exception ends when sign-in is built. Until then,
-  anyone on that network, guests included, can see where every item is kept.
-  Nothing outside may build on what it serves, because things are addressed
-  there by JMRI's identifiers until permanent IDs arrive. Its words are already
-  in translation files.
+  crate layout. The JMRI file reader is a stand-alone crate, used only by the
+  storage module for JMRI. Equipment and places are a shared-model module, and
+  inventory is a feature module that lists it. The web page fetches its data the
+  way the public interface later will. It accepts no requests at all, so it
+  leaves out the permission check, the extras, and IDs. The folder it reads is
+  one that JMRI is still writing. Sometimes JMRI is still saving a file when the
+  page reads it. The page must then try again, keep the last good copy, and
+  never show an empty layout (section 12). The page must not be able to change a
+  folder that someone uses. Mount the folder read-only, or block writes with
+  file permissions or in the file share's settings. Then a bug in our code
+  cannot change anyone's files. The screen runs without sign-in, on the
+  plain-http entry point only. It already makes that entry point's three
+  refusals: anything carrying a proxy's forwarding marks, anything from an
+  address that is not local, and anything sent to a name or address that does
+  not belong to this server, or sent by another site's page. Which names and
+  addresses belong to this server is a setting that the person installing it
+  fills in. Nothing is taken from the request. It ships with an install guide,
+  which warns whoever runs it not to forward that port, and not to put a proxy
+  or a tunnel in front of it on that computer or any other. The exception ends
+  when sign-in is built. Until then, anyone on that network, guests included,
+  can see where every item is kept. Nothing outside may build on what it serves,
+  because things are addressed there by JMRI's identifiers until permanent IDs
+  arrive. Its words are already in translation files.
 - **The first version that writes to a layout** builds the permission check, the
   event stream, the entry points, and sign-in for real. It also stores the state
   of the layout and of the install.

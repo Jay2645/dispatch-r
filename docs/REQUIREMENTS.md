@@ -38,8 +38,8 @@ design and every change is measured against this file.
 - **Layout:** one model railroad, or a collection kept without track. A layout
   includes any track it has and everything that goes with it (the equipment,
   where it is stored, the people). Dispatch-R keeps a layout as one folder with
-  its own name and scale, laid out as [JMRI](https://www.jmri.org/) lays out a
-  profile.
+  its own name and scale. A new layout is laid out as
+  [JMRI](https://www.jmri.org/) lays out a profile.
 - **Railroad:** one of the real or made-up railroads a layout models, with its
   own name, herald, paperwork, region, and era. A layout models one railroad
   or several (UI-15).
@@ -130,8 +130,8 @@ design and every change is measured against this file.
 ## 4. JMRI compatibility
 
 - **JMRI-1.** A new Dispatch-R project does not depend on JMRI in any way.
-- **JMRI-2.** Someone can close Dispatch-R and switch to JMRI with no friction
-  and no "export" button.
+- **JMRI-2.** With a layout kept for JMRI, someone can close Dispatch-R and
+  switch to JMRI with no friction and no "export" button.
 - **JMRI-3.** Someone can open an existing JMRI folder and it works.
 - **JMRI-4.** How the internals achieve that is open. Dispatch-R may keep
   extra data that JMRI does not read.
@@ -149,11 +149,11 @@ design and every change is measured against this file.
   and shows what changed, for review before each release.
 - **JMRI-7.** If a JMRI feature is left out, the documents explain in plain
   words what a user loses.
-- **JMRI-8. Work with JMRI.** As a guiding rule, look at how JMRI will
-  interpret the data, and always provide it in the way that makes the most
-  sense to JMRI. Conventions that help JMRI, such as carrying a label code in
-  a car's road number, are fair game. What is not: renaming the road names or
-  numbers a person entered, behind their back, to steer JMRI.
+- **JMRI-8. Work with JMRI.** As a guiding rule for a layout kept for JMRI, look
+  at how JMRI will interpret the data, and always provide it in the way that
+  makes the most sense to JMRI. Conventions that help JMRI, such as carrying a
+  label code in a car's road number, are fair game. What is not: renaming the
+  road names or numbers a person entered, behind their back, to steer JMRI.
 
 ## 5. Screens
 
@@ -583,6 +583,12 @@ The inventory and shop requirements, INV-1 onward, are in
   [Miniatur Wunderland](https://www.miniatur-wunderland.com/)'s size: 13,000
   cars, about 5,000 locomotives, 3,752 switches, 1,434 signals, and 1,321
   trains. Tests load a layout of that size and check that it still works.
+- **ARCH-9.** Dispatch-R works with its own records of a layout, and reads and
+  saves them through one general interface. Dispatch-R ships with JMRI behind
+  that interface. Someone can add another model railroad program there without
+  changing the crates that the project publishes. Everything about JMRI, XML
+  included, stays in the crates made for JMRI, so that other people can use the
+  rest without an XML library.
 
 ## 16. The project in public
 
@@ -691,8 +697,10 @@ change any of them, but nobody reopens one without asking.
 
 ### JMRI
 
-- The project folder is always a JMRI-compatible folder. The extras that
-  only Dispatch-R keeps sit in a subfolder that JMRI ignores.
+- A layout kept for JMRI is always a folder that JMRI can open. A new layout is
+  kept for JMRI unless someone picks another program. A layout kept for another
+  program follows that program instead (ARCH-9). The extras that only Dispatch-R
+  keeps sit in a subfolder that JMRI ignores.
 - Dispatch-R keeps rolling backups of every file it writes.
 - A folder stays in the JMRI file-format version it was found in. Dispatch-R
   never upgrades it silently.

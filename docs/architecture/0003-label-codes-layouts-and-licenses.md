@@ -12,12 +12,12 @@
    itself carries a label is its owner's choice. A storage container (a tote,
    a tub, a drawer, a carry case) may carry a container code, in a scheme of
    its own.
-2. **A layout is one folder, and it may model several railroads.** The folder
-   is laid out as [JMRI](https://www.jmri.org/) lays out a profile. Each
-   railroad the layout models has its own name, herald, paperwork, region, and
-   era. IDs are unique within the layout. Together with the ID of the
-   layout, they are unique in the world. The scale belongs to the layout,
-   and an item may carry its own.
+2. **A layout is one folder, and it may model several railroads.** A layout kept
+   for [JMRI](https://www.jmri.org/) is laid out as JMRI lays out a profile
+   ([0006](0006-reading-and-saving-a-layout.md)). Each railroad the layout
+   models has its own name, herald, paperwork, region, and era. IDs are unique
+   within the layout. Together with the ID of the layout, they are unique in the
+   world. The scale belongs to the layout, and an item may carry its own.
 3. **[LocoNet](https://www.digitrax.com/support/loconet/home/) is published
    under the project's license, as other open-source LocoNet projects are.**
    The license question has been put to [Digitrax](https://www.digitrax.com/),
@@ -91,7 +91,8 @@ same boxes and shelves (INV-10).
 - **The layout** is one model railroad, or a collection kept without track. A
   layout includes any track it has and everything that goes with it (the
   equipment, where it is stored, the people). Dispatch-R keeps a layout as one
-  folder, laid out as JMRI lays out a profile. The layout has a name and a
+  folder, laid out as its home program expects
+  ([0006](0006-reading-and-saving-a-layout.md)). The layout has a name and a
   permanent ID of its own. One server runs one layout.
 - **A railroad** is one of the real or made-up railroads a layout models. A
   railroad is a thing in the layout with its own ID, name, herald, paperwork,

@@ -21,3 +21,4 @@ what follows from it.
 | 0003 | [Label codes, layouts, and licenses](0003-label-codes-layouts-and-licenses.md) | Accepted |
 | 0004 | [Architecture outline, continued](0004-architecture-outline-continued.md) | Accepted |
 | 0005 | [The inventory model](0005-inventory.md) | Accepted |
+| 0006 | [Reading and saving a layout](0006-reading-and-saving-a-layout.md) | Accepted |

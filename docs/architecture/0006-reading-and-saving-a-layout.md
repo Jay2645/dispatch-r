@@ -1,0 +1,135 @@
+# 0006. Reading and saving a layout
+
+**Status:** Accepted
+
+## The decision
+
+1. **Dispatch-R works with its own records of a layout:** cars, locomotives,
+   places, faults, and so on.
+2. **A storage module connects Dispatch-R to one other model railroad program.**
+   It reads that program's data into Dispatch-R's records, and it saves changes
+   in the way that makes the most sense to that program.
+3. **Dispatch-R comes with a storage module for [JMRI](https://www.jmri.org/).**
+   A new layout is kept in a JMRI folder unless someone picks another program.
+   Anyone can write a storage module for another program without changing the
+   crates that this project publishes.
+4. **Each layout has one home program.** The layout's data is kept in the form
+   that this program uses. The home program has the last word on everything it
+   has a place for. What it has no place for goes in Dispatch-R's extras.
+5. **Everything about JMRI stays in the crates made for it,** along with the
+   libraries that read XML and Java properties. The rest of Dispatch-R builds
+   without them.
+
+The requirements this answers are ARCH-9, JMRI-1 to JMRI-4, and JMRI-8. Records
+0001 to 0005 describe a layout whose home program is JMRI. A storage module for
+another program follows the files and behavior of that program instead.
+
+## 1. The records
+
+- **Each shared-model module defines the records and changes for its own part of
+  the model** (0001, section 6). They are in its shared crate and use
+  Dispatch-R's terms. A storage module depends on the shared crates of the
+  modules whose data its program keeps. If a program has no signals, its storage
+  module leaves signals out, and Dispatch-R keeps them in the extras.
+- **Every record carries the key that the home program gives the thing.** The
+  key is text, and no two things of the same type in a layout share one.
+  Dispatch-R compares keys and never takes one apart. If a program gives a place
+  no key, the storage module can use the names of the place and of the places
+  that contain it. Renaming the place then looks like one place gone and a new
+  one, and a person pairs them (0005, section 8). The extras hold the permanent
+  ID that belongs to each key (0001, section 5).
+- **The key is separate from the road number.** JMRI makes one from the other,
+  but another program may not.
+- **Places have any number of levels.** The record of a place names the place
+  that contains it. A place at the top of the tree names none. If the program
+  has types of track, such as a spur or a yard track, the record gives the type.
+- **A locomotive has an equipment side and a DCC side** (0001, section 5). The
+  storage module hands over whichever sides the program keeps. A program that
+  keeps the two in separate lists, as JMRI does, hands over separate records,
+  each with its own key. The roster module gives the equipment module what it
+  needs from each DCC record to pair them by the rules in
+  [0005](0005-inventory.md). If a program keeps a decoder address for a car, the
+  address is part of that car's record.
+- **Text is handed over as the person typed it.** Finding a label code in a road
+  number or a comment is the equipment module's job, and works the same for
+  every program.
+
+## 2. Reading
+
+- **Each type of record is read separately.** Places, cars, the equipment side
+  of locomotives, and the DCC side are four types. For each type, the storage
+  module gives either the records or the reason it cannot read them now. If the
+  roster's drive is not connected, the cars still update.
+- **Dispatch-R keeps the last good copy of each type.** The storage module keeps
+  no copy. Dispatch-R also saves a list of the types that the layout has had
+  records of. If a drive is not connected after a restart, that list keeps the
+  layout from looking empty.
+- When the home program changes something, the storage module gives the new
+  records. Dispatch-R works out what changed (0005, section 8).
+
+## 3. Saving
+
+- **A change is saved whole, or the person is told what was not saved.** One
+  change can touch records from several modules, such as a new locomotive's
+  equipment and roster records. If the home program has changed one of those
+  things since Dispatch-R last read it, nothing is written.
+- **The home program may act on a change.** For example, moving a car can change
+  what JMRI's trains do with it. The person is told about such an effect and
+  agrees before anything is saved.
+- **Nothing is dropped silently.** Dispatch-R saves in the extras every fact
+  that the home program has no place for, as part of the same change. If the
+  program holds only a simpler version of a fact, the extras keep the full one.
+- **The extras have the same form for every home program.** The server shell
+  reads and writes them.
+- The rules in 0004, section 12 apply to every storage module.
+
+## 4. The layout's folder
+
+A layout is one folder, whatever its home program is. The folder holds the home
+program's files, laid out as that program expects, and the extras. The extras go
+where the home program ignores them. A program that keeps its data in a database
+or on a server needs a record first, because a copy or a check-out of the folder
+would leave that data behind.
+
+## 5. Crates
+
+| Crate | Contents | Used by |
+|---|---|---|
+| `model-railroad-records` | Reads JMRI's files. Stands alone, with nothing about Dispatch-R in it. | the storage module for JMRI |
+| `dispatchrr-profile-storage` | The storage module for JMRI. It finds the files of a JMRI profile and turns what they hold into Dispatch-R's records. | the program's list of modules |
+| `dispatchrr-equipment` | The equipment records, and the interface that a storage module for them fulfills | the server, the browser, and every storage module |
+
+- **JMRI has two crates so that the reader can be used alone.** Any
+  [Rust](https://www.rust-lang.org/) program can read JMRI's files with
+  `model-railroad-records`, without taking in Dispatch-R's records.
+  `dispatchrr-profile-storage` connects that reader to Dispatch-R.
+- **Only those two crates and the server program are meant to need an XML
+  library.** The server program needs one because it includes the storage module
+  for JMRI. The other crates, such as `dispatchrr-core`, `dispatchrr-equipment`,
+  and `dispatchrr-equipment-server`, build without one.
+- The interface is experimental until a storage module for a second real program
+  has been built on it. Until then it can change in any release.
+
+TODO: move the code that reads JMRI's files out of `dispatchrr-server-shell`,
+`dispatchrr-equipment-server`, and `dispatchrr-server` and into
+`dispatchrr-profile-storage`. Then other people can use the rest of Dispatch-R
+without an XML library.
+
+TODO: replace the types in `dispatchrr-equipment` that follow JMRI's two lists
+of locomotives and two levels of places with the records in section 1. Another
+program has no way to fill in those types.
+
+TODO: have [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) refuse the
+two JMRI crates, the XML library, and the properties library in any crate that
+the table above does not allow to use them. Otherwise a later change could bring
+one back unnoticed.
+
+TODO: run the server's tests with a second storage module as well. The module
+reads a made-up program with one level of places and one entry for each
+locomotive. If the interface fits only JMRI, those tests fail.
+
+## Left to later records
+
+The first version of the interface only reads. The storage record adds saving. It
+settles the answers that a storage module can give. It also covers a save that
+stops partway.

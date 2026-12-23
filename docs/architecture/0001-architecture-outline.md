@@ -15,8 +15,12 @@ Words used here:
 - **Layout:** one model railroad, or a collection kept without track. A layout
   includes any track it has and everything that goes with it (the equipment,
   where it is stored, the people). Dispatch-R keeps a layout as one folder with
-  a name and a permanent ID of its own, laid out as
-  [JMRI](https://www.jmri.org/) lays out a profile.
+  a name and a permanent ID of its own.
+- **Home program:** the model railroad program that a layout's data is kept for.
+  Each layout has one. Dispatch-R comes with support for
+  [JMRI](https://www.jmri.org/), and a new layout is laid out as JMRI lays out a
+  profile. This record describes such a layout.
+  [0006](0006-reading-and-saving-a-layout.md) covers other home programs.
 - **Railroad:** a real or made-up railroad that a layout models, with its own
   name, herald, paperwork, region, and era
   ([0003](0003-label-codes-layouts-and-licenses.md)).
@@ -49,14 +53,15 @@ Words used here:
   someone else or to a program.
 - **Shell:** the part of the program that runs modules. One shell runs in the
   server and one in the browser. Modules handle everything about the layout
-  itself, such as its cars and track. The server shell keeps track of which
-  files are in the layout's JMRI folder. The server shell can also stop trains.
-  Every hardware connection must have a way to stop trains. The hardware
-  abilities module sets that rule. When someone signs in, the server shell asks
-  the people module who they are.
+  itself, such as its cars and track. A storage module reads and saves the
+  layout. The server shell can also stop trains. Every hardware connection must
+  have a way to stop trains. The hardware abilities module sets that rule. When
+  someone signs in, the server shell asks the people module who they are.
+- **Storage module:** the module that reads and saves a layout for one home
+  program ([0006](0006-reading-and-saving-a-layout.md)).
 - **The office:** the screens where Dispatch-R is set up.
 - **Extras:** a subfolder that Dispatch-R adds to the layout's folder, to
-  hold what JMRI's files have no place for. JMRI ignores it.
+  hold what the home program has no place for. JMRI ignores it.
 - **Lease:** a controller's standing claim on the trains it is driving, which
   ends when the controller goes away.
 
@@ -131,8 +136,8 @@ These decisions follow the standing rules below:
                |                    |                       |
                v                    v                       v
         storage service        events out            hardware connections
-        (the JMRI folder       (to every screen,     (DCC-EX, LocoNet,
-         and the extras)        integration and       simulator, Home
+        (the home program's    (to every screen,     (DCC-EX, LocoNet,
+         data, the extras)      integration and       simulator, Home
                                 log that listens)     Assistant devices)
 
    EMERGENCY STOP skips the line: straight to the hardware.
@@ -167,19 +172,20 @@ These decisions follow the standing rules below:
   browser. The server is the authority. The same rules run in the browser so a
   screen can hide a control the person may not use.
 - **The permission check is the only way in.** Only a hardware connection talks
-  to hardware, and only to carry out what the permission check has passed.
-  Nothing but the storage service touches the layout's folder. These two limits
-  make "one set of permissions for every way of moving a train" true in the code
-  and not just on paper. The exception is stopping. A request whose only effect
-  is to stop a train or bring its speed to zero is never refused when it comes
-  from a valid source, whatever permissions that source has. The stop still has
-  to come in the way every request does: through sign-in, an invite, a token, an
-  adapter, or an open throttle protocol. A guest whose time has run out still
-  holds the throttle, and is still a valid source. A token that was taken away
-  or has run out is not one, so a stop sent with that token is refused (ACC-6).
-  An emergency stop, the stop when a controller drops off and the stop after a
-  crash are never held up by anything (0004, section 11). The way Dispatch-R is
-  put together helps hold the line (section 6).
+  to hardware, and only to carry out what the permission check has passed. Only
+  the storage service and the storage module it runs touch the layout's folder.
+  These two limits make "one set of permissions for every way of moving a train"
+  true in the code and not just on paper. The exception is stopping. A request
+  whose only effect is to stop a train or bring its speed to zero is never
+  refused when it comes from a valid source, whatever permissions that source
+  has. The stop still has to come in the way every request does: through
+  sign-in, an invite, a token, an adapter, or an open throttle protocol. A guest
+  whose time has run out still holds the throttle, and is still a valid source.
+  A token that was taken away or has run out is not one, so a stop sent with
+  that token is refused (ACC-6). An emergency stop, the stop when a controller
+  drops off and the stop after a crash are never held up by anything (0004,
+  section 11). The way Dispatch-R is put together helps hold the line (section
+  6).
 - **Some paths to the track do not pass through Dispatch-R at all,** and it
   cannot police them: a handheld throttle that talks by cable or by radio
   straight to the command station, a network port built into the command
@@ -711,6 +717,7 @@ modular means drawing the crate lines well.
    shared-model modules    equipment and places · roster · layout devices ·
         ^                  track · operations · clock · people
         |
+   storage modules         JMRI · ...
    feature modules         inventory · decoder programming · dispatching ·
    connection modules      automation · DCC-EX · LocoNet · simulator · ...
    integration modules     MQTT · Home Assistant · assistant interface ·
@@ -744,23 +751,22 @@ Like the core, the shells leave trains, cars, and track to the modules.
 
 - **the server shell:** the storage service, the permission check, the event
   stream, sign-in, tokens, and the web server with its entry points. The storage
-  service does depend on the shape of a JMRI folder: which files there are and
-  which area each belongs to. Every module's data lives in that one folder, so
-  this cannot be left to a module. What the files mean is the modules' business,
-  not the shell's. The server shell also holds the safety spine: emergency stop
-  and leases (0004, section 11). For that it needs two things from every
-  connection, and the module that defines the hardware abilities (0004, section
-  10), which the server shell lists as a dependency, requires them: a way to
-  bring every train on that command station to zero, whoever is driving it,
-  leaving track power as it was wherever the command station offers a way to;
-  and a way to stop one thing it has been handed. Dispatch-R uses the first for
-  the emergency stop button and whenever it has to stop trains on its own
-  account, unless one person's controller drops off (0004, section 11). Using
-  the first also makes the connection drop every movement command it had queued.
-  The second stops one person's train when their controller drops off.
-  Some command stations can stop every train only with a message that
-  also changes track power. The hardware record will settle what the
-  connection to such a command station sends instead. What the shell holds
+  service hands each change to the layout's storage module and keeps the extras.
+  Only the storage module deals with the home program's files
+  ([0006](0006-reading-and-saving-a-layout.md)). The server shell also holds the
+  safety spine: emergency stop and leases (0004, section 11). For that it needs
+  two things from every connection, and the module that defines the hardware
+  abilities (0004, section 10), which the server shell lists as a dependency,
+  requires them: a way to bring every train on that command station to zero,
+  whoever is driving it, leaving track power as it was wherever the command
+  station offers a way to; and a way to stop one thing it has been handed.
+  Dispatch-R uses the first for the emergency stop button and whenever it has to
+  stop trains on its own account, unless one person's controller drops off
+  (0004, section 11). Using the first also makes the connection drop every
+  movement command it had queued. The second stops one person's train when their
+  controller drops off. Some command stations can stop every train only with a
+  message that also changes track power. The hardware record will settle what
+  the connection to such a command station sends instead. What the shell holds
   for each train is a handle it never looks inside. The shell relies on one fact
   about a layout and no more: what is on it can be stopped;
 - **the web shell:** navigation by job, the office, the look switch, language,
@@ -776,6 +782,9 @@ Like the core, the shells leave trains, cars, and track to the modules.
   These are the "helper" pieces: not core, but used by several others.
   Operations lists equipment as a dependency. Dispatching lists track and
   operations.
+- **A storage module** reads and saves a layout for one home program
+  ([0006](0006-reading-and-saving-a-layout.md)). A server runs one of them, and
+  the one that its layout uses cannot be switched off.
 - **A feature module** is something a person does: inventory, programming a
   decoder, dispatching. **A connection module** reaches hardware. **An
   integration module** connects to something outside.
@@ -822,19 +831,17 @@ What a module declares to the shells:
   shape of its data, a sentence saying what it does, and the permission it
   needs (section 7);
 - the events it publishes;
-- the data it saves and which part of which file that is;
+- the records it saves;
 - its screens and where they sit in the navigation, and its settings page and
   on/off switch;
 - whether it starts with the program.
 
 Rules for saving a module's data and for what the module may touch:
 
-- **No module opens anything inside the layout's folder.** The storage service
-  owns every file there. A module declares which parts of which files are its
-  own, and the storage service reads and writes them: in JMRI's file where JMRI
-  has a place for the data, otherwise in the module's part of the extras. One
-  JMRI file often holds parts belonging to two modules, and each is given only
-  its own.
+- **Only the storage module opens the home program's files, and only the storage
+  service opens the extras.** Every other module defines its records, and is
+  given only its own. Its data is saved in the home program's files if they have
+  a place for the data, and otherwise in the module's part of the extras.
 - A module may read files that are its own business and live outside the
   layout's folder: the decoder definitions (the set shipped with the program
   and any newer set fetched or imported), a plugin. Only the module that owns
@@ -902,9 +909,10 @@ Rules for saving a module's data and for what the module may touch:
 **The exact contract is not designed here.** The contract gets a record of its
 own once inventory and the first connection to real hardware both exist, and is
 drawn from those two. No module is started before then beyond inventory with the
-shared modules it needs, the people module that sign-in needs, and what it takes
-to run the first train: the roster, a throttle with track power, the simulator,
-and that first real connection. Until then the rules above are the contract.
+shared modules it needs, the storage module for JMRI, and the people module that
+sign-in needs. The first train adds a few more: the roster, a throttle with
+track power, the simulator, and that first real connection. Until then the rules
+above are the contract.
 
 ### The stand-alone crates
 
@@ -925,14 +933,14 @@ and that first real connection. Until then the rules above are the contract.
   bytes; the server supplies the socket or serial port. With no I/O of their
   own, protocol crates stay usable in any Rust program and testable from
   captured messages.
-- **A stand-alone crate is pulled in only where it is needed.** The JMRI files
-  crate is used by the server shell's storage service and by the modules whose
-  data lives in JMRI's files. Each crate that speaks a command station's or a
-  throttle's protocol ([DCC-EX](https://dcc-ex.com/), LocoNet,
+- **A stand-alone crate is pulled in only where it is needed.** The crate that
+  reads JMRI's files is used by the storage module for JMRI and by nothing else.
+  Each crate that speaks a command station's or a throttle's protocol
+  ([DCC-EX](https://dcc-ex.com/), LocoNet,
   [WiThrottle](https://withrottle.com/)) is used by its own connection or
   adapter module and never reaches the browser. The NMRA basics crate is
-  different: it holds plain types such as an address, does no
-  system-specific encoding, and is used on both sides.
+  different: it holds plain types such as an address, does no system-specific
+  encoding, and is used on both sides.
 
 ## 7. The public interface
 
@@ -1047,7 +1055,7 @@ depends on it.
 | **The interface record.** The public interface offered to other programs: how requests, answers, and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream (including catching up after a gap), and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
 | **The safety record.** The interlocking rules in full (HW-18) and how route locks are written down so that a restart does not release them; when a route made by a program ends, on track with no detection; how long a staged change may wait before it is confirmed again; whether an approved flow may carry a request a person made from farther away; permissions and safety rules for trains and track power, including what holds each lease, an assistant's included, how an emergency stop is cleared and who may clear it, whether a train may be started while a connection is down, what a train running to its timetable does when the clock module is switched off, what a stop made by someone else does to the lease of whoever was driving, and how an emergency stop ending a lease applies to commands that arrive with no sender named, as over MQTT, and the order of track power and switches in changes sent together as a group; which decoder writes on the main are refused (HW-19) | The first code that moves a train |
 | **The track record.** The track model (layer 3). Signals, dispatching, and automation all stand on it, so it deserves the most careful design of any record here. | The first code that moves a train |
-| **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
+| **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the storage module for JMRI, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
 | **The dispatching record.** Route reservation (within the safety record's interlocking rules, which govern route locks), signal logic, dispatching, the automation model, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
 | **The operations record.** Routes, trains, and building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
 | **The decoder record.** Reading and writing decoders, and the format of decoder definitions and their conversion from JMRI's | Any work on decoder programming |
