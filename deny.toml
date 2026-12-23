@@ -49,6 +49,12 @@ deny = [
   { crate = "fluent-bundle", wrappers = [
     "dispatchrr-core",
   ], reason = "use the text lookup in dispatchrr-core" },
+  { crate = "axum", wrappers = [
+    "dispatchrr-server-shell",
+  ], reason = "the server shell checks each request before the server answers it" },
+  { crate = "axum-server", wrappers = [
+    "dispatchrr-server-shell",
+  ], reason = "the server shell checks each request before the server answers it" },
 ]
 
 [sources]
