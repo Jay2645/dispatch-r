@@ -39,8 +39,8 @@ pub struct ProfileFiles {
     pub cars: PathBuf,
     /// `OperationsEngineRoster.xml`, which lists the locomotives.
     pub locomotives: PathBuf,
-    /// `roster.xml`, which lists the roster entries. If the roster's folder
-    /// cannot be found or read, you get the reason here instead of a path.
+    /// `roster.xml`, which lists the roster entries. If JMRI's setting for the
+    /// roster folder cannot be used, this field holds the reason.
     pub roster: Result<PathBuf, Reason>,
 }
 
@@ -51,8 +51,8 @@ pub enum JmriStorageError {
     /// profile. An older profile is still accepted if it has a
     /// `profile.properties` at the top and no `profile/` folder.
     NotAProfile(PathBuf),
-    /// The profile, user-files, or roster folder is missing. If the folder is
-    /// on another drive, check that the drive is connected.
+    /// The profile folder is missing. If the folder is on another drive, check
+    /// that the drive is connected.
     MissingFolder(PathBuf),
     /// This file is empty. JMRI empties a file for a moment during each save,
     /// so try again.
@@ -98,16 +98,12 @@ impl JmriStorage {
     ///
     /// # Errors
     ///
-    /// Fails if the folder is not a JMRI profile. Also fails if the user-files
-    /// folder cannot be found or read.
+    /// Fails if the folder is not a JMRI profile. Also fails if the settings do
+    /// not lead to a user-files folder.
     pub fn find_files(&self, files: &dyn LayoutFiles) -> Result<ProfileFiles, Reason> {
         let found = self.find_folders(files)?;
-        check_folder(files, &found.user_files)?;
         let operations = found.user_files.join("operations");
-        let roster = found.roster.and_then(|folder| {
-            check_folder(files, &folder)?;
-            Ok(folder.join("roster.xml"))
-        });
+        let roster = found.roster.map(|folder| folder.join("roster.xml"));
 
         Ok(ProfileFiles {
             locations: operations.join("OperationsLocationRoster.xml"),
@@ -182,8 +178,8 @@ fn read_older_settings(files: &dyn LayoutFiles, settings_folder: &Path) -> Resul
     Ok(Vec::new())
 }
 
-// If a drive is not connected, its folders are missing. Without this check, the
-// layout would look empty.
+// Checks that the profile folder exists. The folder is missing if its drive is
+// not connected.
 fn check_folder(files: &dyn LayoutFiles, folder: &Path) -> Result<(), Reason> {
     let entries = files.list(folder)?;
     let missing = || JmriStorageError::MissingFolder(folder.to_owned()).into();

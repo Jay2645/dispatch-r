@@ -207,21 +207,15 @@ fn a_prefix_needs_a_folder_on_this_computer() {
 }
 
 #[test]
-fn a_user_files_folder_that_is_missing_or_cannot_be_read_is_an_error() {
+fn a_user_files_folder_that_is_missing_or_cannot_be_read_is_named() {
     let setting = (SHARED, "jmri-implementation.user-files=profile:drive");
     let missing = MemoryFiles::new(&[setting]);
     let unreadable = MemoryFiles::new(&[setting]).with_unreadable("drive");
 
-    let error = problem(&missing).unwrap();
-    assert!(starts_with(&error, "drive"));
-    let missing_folder = error.downcast_ref();
-    assert!(
-        matches!(missing_folder, Some(JmriStorageError::MissingFolder(path))
-        if *path == in_layout("drive"))
-    );
-    let error = problem(&unreadable).unwrap();
-    assert!(starts_with(&error, "drive"));
-    assert!(error.is::<io::Error>());
+    for files in [missing, unreadable] {
+        assert!(problem(&files).is_none());
+        assert_eq!(storage().folders(&files), folders("drive", "drive"));
+    }
 }
 
 #[test]

@@ -142,9 +142,8 @@ would leave that data behind.
   has been built on it. Until then it can change in any release.
 
 TODO: move the rest of the code for JMRI's files into `dispatchrr-jmri-storage`.
-`dispatchrr-server` still reads the files. While JMRI saves a file, the file can
-be empty or missing for a moment. The code that deals with this is still in
-`dispatchrr-server-shell`.
+While JMRI saves a file, the file can be empty or missing for a moment. The code
+that deals with this is still in `dispatchrr-server-shell`.
 
 TODO: have [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) refuse the
 two JMRI crates, the XML library, and the properties library in any crate that

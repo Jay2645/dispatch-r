@@ -155,10 +155,10 @@ fn a_file_that_cannot_be_opened_gives_the_reason_it_was_handed() {
 }
 
 #[test]
-fn a_missing_roster_folder_gives_a_reason_for_the_roster_records() {
-    let [places, cars, locomotives, dcc] = reasons(read(&profile_with(ROSTER, None)));
-    assert_eq!([places, cars, locomotives], [None, None, None]);
-    assert!(dcc.unwrap().contains("shelf is missing"));
+fn a_missing_roster_folder_has_no_roster_records() {
+    let answers = read(&profile_with(ROSTER, None));
+    assert!(matches!(answers.dcc, Ok(None)));
+    assert_eq!(reasons(answers), [None, None, None, None]);
 }
 
 #[test]

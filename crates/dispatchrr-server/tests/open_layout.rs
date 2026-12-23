@@ -8,11 +8,12 @@ use std::path::Path;
 use std::{fs, io};
 
 use dispatchrr_equipment::{
-    CopyForm, ItemKeys, ItemPlace, LabelCodes, LayoutSettings, NamedPlace, PlaceSettings, Role,
+    CopyForm, EquipmentAnswers, EquipmentFolders, EquipmentStorage, ItemKeys, ItemPlace,
+    LabelCodes, LayoutFiles, LayoutSettings, NamedPlace, PlaceSettings, Role,
 };
 use dispatchrr_jmri_storage::{JmriStorage, JmriStorageError};
-use dispatchrr_server::open_layout::OpenLayout;
-use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
+use dispatchrr_server::open_layout::{MissingFolder, OpenLayout};
+use dispatchrr_server_shell::last_good_copy::{LastGoodCopy, UnknownFolder};
 use dispatchrr_server_shell::layout_access::{AccessError, LayoutAccess};
 use tempfile::TempDir;
 
@@ -26,11 +27,11 @@ const FILES: [&str; 4] = [
     "roster.xml",
 ];
 
-// One pair for each file in FILES. The first value is the number of entries.
-// The second is true if the file has an error.
+// One pair for each file in FILES. The first value is the number of records
+// from that file. The second value is true if the records have an error.
 type Seen = [(Option<usize>, bool); 4];
 const ALL_GOOD: Seen = [
-    (Some(5), false),
+    (Some(10), false),
     (Some(6), false),
     (Some(5), false),
     (Some(3), false),
@@ -62,22 +63,19 @@ fn copy_layout(name: &str) -> io::Result<(TempDir, OpenLayout)> {
 
 fn open(profile: &Path) -> OpenLayout {
     let access = LayoutAccess::new(profile.to_owned(), vec![]);
-    OpenLayout::new(JmriStorage::default(), access)
+    OpenLayout::new(Box::new(JmriStorage::default()), access)
 }
 
-fn entries<T: Default>(
-    copy: &LastGoodCopy<T>,
-    count: impl Fn(&T) -> usize,
-) -> (Option<usize>, bool) {
-    (copy.contents().map(count), copy.error().is_some())
+fn entries<T>(copy: &LastGoodCopy<Vec<T>>) -> (Option<usize>, bool) {
+    (copy.contents().map(Vec::len), copy.error().is_some())
 }
 
 fn seen(layout: &OpenLayout) -> Seen {
     [
-        entries(layout.locations(), Vec::len),
-        entries(layout.cars(), |cars| cars.entries.len()),
-        entries(layout.locomotives(), |engines| engines.entries.len()),
-        entries(layout.roster(), Vec::len),
+        entries(layout.places()),
+        entries(layout.cars()),
+        entries(layout.locomotives()),
+        entries(layout.dcc()),
     ]
 }
 
@@ -122,8 +120,6 @@ fn folders_outside_the_profile_are_read() {
     layout.refresh();
 
     assert_eq!(seen(&layout), ALL_GOOD);
-    assert!(layout.error().is_none());
-    assert!(layout.roster_error().is_none());
 }
 
 // The user files are on another computer that nobody has approved. Dispatch-R
@@ -138,7 +134,7 @@ fn user_files_on_another_computer_are_not_read() {
 
     layout.refresh();
 
-    let error = layout.error().unwrap();
+    let error = layout.cars().error().unwrap();
     let refused = error.downcast_ref();
     assert!(
         matches!(refused, Some(AccessError::NotApproved(path, Some(share)))
@@ -149,7 +145,7 @@ fn user_files_on_another_computer_are_not_read() {
         error.to_string().matches("//server.invalid/share").count(),
         1
     );
-    assert_eq!(seen(&layout), [(None, false); 4]);
+    assert_eq!(layout.cars().contents(), None);
 }
 
 // The roster is on another computer that nobody has approved. Dispatch-R still
@@ -162,14 +158,13 @@ fn a_roster_on_another_computer_is_not_read() {
 
     layout.refresh();
 
-    let error = layout.roster_error().unwrap().downcast_ref();
+    let error = layout.dcc().error().unwrap().downcast_ref();
     assert!(
         matches!(error, Some(AccessError::NotApproved(_, Some(share)))
         if share.to_string() == r"\\server.invalid\share")
     );
-    assert!(layout.error().is_none());
     let mut expected = ALL_GOOD;
-    expected[3] = (None, false);
+    expected[3] = (None, true);
     assert_eq!(seen(&layout), expected);
 }
 
@@ -184,7 +179,7 @@ fn a_user_files_folder_that_cannot_be_read_is_named() {
 
     layout.refresh();
 
-    let error = layout.error().unwrap();
+    let error = layout.cars().error().unwrap();
     let unreadable = error.downcast_ref();
     assert!(matches!(unreadable, Some(AccessError::Unreadable(path, _)) if *path == drive));
     assert_eq!(
@@ -195,6 +190,57 @@ fn a_user_files_folder_that_cannot_be_read_is_named() {
         1
     );
     assert!(error.source().unwrap().is::<io::Error>());
+}
+
+// [JMRI](https://www.jmri.org/) empties its settings for a moment while it
+// saves them. This storage module imitates that moment by naming no folders.
+// The settings are back when the module reads the records.
+#[derive(Debug)]
+struct EmptyAtFirst(JmriStorage);
+
+impl EquipmentStorage for EmptyAtFirst {
+    fn folders(&self, _: &dyn LayoutFiles) -> EquipmentFolders {
+        EquipmentFolders::default()
+    }
+
+    fn read(&self, files: &dyn LayoutFiles) -> EquipmentAnswers {
+        self.0.read(files)
+    }
+}
+
+#[test]
+fn a_type_with_no_known_folder_is_an_error_and_not_an_empty_list() {
+    let (folder, _) = copy_sample().unwrap();
+    fs::remove_dir_all(folder.path().join("drive")).unwrap();
+    let access = LayoutAccess::new(folder.path().to_owned(), vec![]);
+    let mut layout = OpenLayout::new(Box::new(EmptyAtFirst(JmriStorage::default())), access);
+
+    layout.refresh();
+
+    assert_eq!(seen(&layout), [(None, true); 4]);
+    let error = layout.cars().error().unwrap().downcast_ref();
+    assert_eq!(error, Some(&UnknownFolder));
+}
+
+#[test]
+fn a_missing_profile_folder_gives_every_type_its_error() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    layout.refresh();
+    let profile = folder.path().to_owned();
+    let moved = profile.with_extension("moved");
+    fs::rename(&profile, &moved).unwrap();
+    layout.refresh();
+    fs::rename(&moved, &profile).unwrap();
+    assert_eq!(seen(&layout), ALL_GOOD.map(|(count, _)| (count, true)));
+    let expected = MissingFolder(profile);
+    let missing = Some(&expected);
+    assert_eq!(layout.places().error().unwrap().downcast_ref(), missing);
+    assert_eq!(layout.cars().error().unwrap().downcast_ref(), missing);
+    assert_eq!(
+        layout.locomotives().error().unwrap().downcast_ref(),
+        missing
+    );
+    assert_eq!(layout.dcc().error().unwrap().downcast_ref(), missing);
 }
 
 #[test]
@@ -231,21 +277,25 @@ fn a_drive_that_goes_away_keeps_everything_until_it_comes_back() {
 
     fs::rename(&drive, &unplugged).unwrap();
     layout.refresh();
-    assert_eq!(seen(&layout), [(None, false); 4]);
+    assert_eq!(seen(&layout), [(None, true); 4]);
     assert_eq!(count_items(&layout), None);
 
     for _ in 0..2 {
         fs::rename(&unplugged, &drive).unwrap();
         layout.refresh();
         assert_eq!(seen(&layout), ALL_GOOD);
-        assert!(layout.error().is_none());
 
         fs::rename(&drive, &unplugged).unwrap();
         layout.refresh();
-        assert_eq!(seen(&layout), ALL_GOOD);
+        assert_eq!(seen(&layout), ALL_GOOD.map(|(count, _)| (count, true)));
         assert_eq!(count_items(&layout), Some(ALL_ITEMS));
-        let error = layout.error().unwrap().downcast_ref();
-        assert!(matches!(error, Some(JmriStorageError::MissingFolder(path)) if *path == drive));
+        let error = layout.cars().error().unwrap();
+        assert_eq!(error.downcast_ref(), Some(&MissingFolder(drive.clone())));
+        assert!(
+            error
+                .to_string()
+                .ends_with("Its drive may not be connected")
+        );
     }
 }
 
@@ -259,16 +309,14 @@ fn a_roster_folder_that_goes_away_affects_only_the_roster() {
     let mut expected = ALL_GOOD;
 
     layout.refresh();
-    expected[3].0 = None;
+    expected[3] = (None, true);
     assert_eq!(seen(&layout), expected);
     assert_eq!(count_items(&layout), Some(11));
-    assert!(layout.error().is_none());
 
     fs::create_dir(&shelf).unwrap();
     fs::rename(drive.join(FILES[3]), shelf.join(FILES[3])).unwrap();
     layout.refresh();
     assert_eq!(seen(&layout), ALL_GOOD);
-    assert!(layout.roster_error().is_none());
 
     // We move the roster's folder and empty the list of cars.
     fs::rename(&shelf, folder.path().join("unplugged")).unwrap();
@@ -280,9 +328,10 @@ fn a_roster_folder_that_goes_away_affects_only_the_roster() {
     layout.refresh();
     expected = ALL_GOOD;
     expected[1].0 = Some(0);
+    expected[3].1 = true;
     assert_eq!(seen(&layout), expected);
-    let error = layout.roster_error().unwrap().downcast_ref();
-    assert!(matches!(error, Some(JmriStorageError::MissingFolder(path)) if *path == shelf));
+    let error = layout.dcc().error().unwrap().downcast_ref();
+    assert_eq!(error, Some(&MissingFolder(shelf)));
 }
 
 #[test]
@@ -294,9 +343,10 @@ fn a_roster_setting_that_cannot_be_used_keeps_the_roster() {
     fs::write(folder.path().join(SETTINGS), settings).unwrap();
     layout.refresh();
 
-    assert_eq!(seen(&layout), ALL_GOOD);
-    assert!(layout.error().is_none());
-    let error = layout.roster_error().unwrap().downcast_ref();
+    let mut expected = ALL_GOOD;
+    expected[3].1 = true;
+    assert_eq!(seen(&layout), expected);
+    let error = layout.dcc().error().unwrap().downcast_ref();
     assert!(matches!(error, Some(JmriStorageError::Roster(..))));
 }
 
