@@ -35,10 +35,10 @@ pub struct SuggestedCodes {
     /// `None` if there is no clear answer. A layout with fewer than ten cars
     /// and locomotives also gets `None`.
     pub label_codes: Option<LabelCodes>,
-    /// Some locations keep label codes in a different place than the rest of
-    /// the layout. The map key is the key of the location. A location with no
-    /// clear answer is left out.
-    pub locations: BTreeMap<String, LabelCodes>,
+    /// Label code settings for the locations that need their own. Look up each
+    /// setting by the key of its location. A location with no clear answer is
+    /// left out.
+    pub places: BTreeMap<String, LabelCodes>,
     /// How copies are numbered. The value is `None` if there are no copies or
     /// both forms are used.
     pub copy_form: Option<CopyForm>,
@@ -47,30 +47,48 @@ pub struct SuggestedCodes {
 /// Suggests settings from the cars and locomotives on a layout.
 pub fn suggest_codes(items: &[ItemEntry<'_>], places: &PlaceLookup<'_>) -> SuggestedCodes {
     let label_codes = suggest_label_codes(items);
+    let by_location = suggest_for_locations(items, places);
+
+    let mut different = BTreeMap::new();
+
+    for (&key, &suggested) in &by_location {
+        // Looks outward for the nearest location with a clear answer.
+        let mut around = places.path(key).into_iter().skip(1);
+        let outer = around.find_map(|place| by_location.get(place.key.as_str()));
+
+        if Some(suggested) != outer.copied().or(label_codes) {
+            different.insert(key.to_owned(), suggested);
+        }
+    }
+
+    SuggestedCodes {
+        label_codes,
+        places: different,
+        copy_form: suggest_copy_form(items),
+    }
+}
+
+// Judges each location by everything inside it. A track uses the setting of its
+// location and gets no suggestion.
+fn suggest_for_locations<'a>(
+    items: &[ItemEntry<'_>],
+    places: &PlaceLookup<'a>,
+) -> BTreeMap<&'a str, LabelCodes> {
     let mut items_by_location: BTreeMap<&str, Vec<ItemEntry<'_>>> = BTreeMap::new();
 
     for item in items {
         let path = item.place.map(|key| places.path(key)).unwrap_or_default();
 
-        if let Some(location) = path.last() {
-            items_by_location
-                .entry(&location.key)
-                .or_default()
-                .push(*item);
+        for location in path.into_iter().filter(|place| !places.is_track(place)) {
+            let items = items_by_location.entry(&location.key).or_default();
+            items.push(*item);
         }
     }
 
-    let locations = items_by_location
+    items_by_location
         .into_iter()
-        .filter_map(|(key, items)| Some((key.to_owned(), suggest_label_codes(&items)?)))
-        .filter(|(_, suggested)| Some(*suggested) != label_codes)
-        .collect();
-
-    SuggestedCodes {
-        label_codes,
-        locations,
-        copy_form: suggest_copy_form(items),
-    }
+        .filter_map(|(key, items)| Some((key, suggest_label_codes(&items)?)))
+        .collect()
 }
 
 fn suggest_label_codes(items: &[ItemEntry<'_>]) -> Option<LabelCodes> {

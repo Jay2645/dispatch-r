@@ -15,7 +15,7 @@ pub fn suggest_roles(
     words: &MatchingWords,
 ) -> BTreeMap<String, Option<Role>> {
     let (tracks, locations): (Vec<_>, Vec<_>) =
-        places.iter().partition(|place| is_track(place, places));
+        places.iter().partition(|place| places.is_track(place));
     let mut suggested = BTreeMap::new();
 
     for location in locations {
@@ -32,16 +32,9 @@ pub fn suggest_roles(
     suggested
 }
 
-// A place inside another place is a track if it has a track type or contains no
-// other places. Every other place is a location.
-fn is_track(place: &Place, places: &PlaceLookup<'_>) -> bool {
-    let is_track = place.track_type.is_some() || places.contents(&place.key).is_empty();
-    is_track && places.container(place).is_some()
-}
-
 fn tracks_at<'a>(location: &'a Place, places: &PlaceLookup<'a>) -> Vec<&'a Place> {
     let contents = places.contents(&location.key).iter().copied();
-    contents.filter(|place| is_track(place, places)).collect()
+    contents.filter(|place| places.is_track(place)).collect()
 }
 
 // A track that contains other places never gets the role `Fault` or `Stage`.

@@ -99,7 +99,14 @@ impl<'a> PlaceLookup<'a> {
         self.by_key.values().copied()
     }
 
-    pub(crate) fn container(&self, place: &Place) -> Option<&'a Place> {
+    // Every place at the top level is a location. A place inside another place
+    // is a track if it has a track type or if nothing is inside it.
+    pub(crate) fn is_track(&self, place: &Place) -> bool {
+        let is_track = place.track_type.is_some() || self.contents(&place.key).is_empty();
+        is_track && self.container(place).is_some()
+    }
+
+    fn container(&self, place: &Place) -> Option<&'a Place> {
         self.get(place.inside.as_deref()?)
     }
 }
