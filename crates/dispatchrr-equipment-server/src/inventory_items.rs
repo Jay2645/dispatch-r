@@ -5,32 +5,31 @@ use std::collections::HashSet;
 
 use dispatchrr_equipment::{
     DccRecord, EquipmentRecord, InventoryItem, ItemEntry, ItemKeys, ItemPlace, ItemReading,
-    LabelCodes, LayoutSettings, LocomotiveEntry, PlaceLookup, RoadNumber, Sides,
-    link_engines_to_roster,
+    LabelCodes, LayoutSettings, LocomotiveEntry, PlaceLookup, RoadNumber, Sides, link_locomotives,
 };
 
 use crate::LayoutRecords;
 
 impl LayoutRecords<'_> {
-    /// Returns the cars, the locomotives in Operations, and then the ones that
-    /// are only in the roster. Pass `None` if nobody has confirmed the settings
-    /// yet. The roles, label codes, and shop states are then left out.
+    /// Returns the cars and then the locomotives. The ones with only a DCC
+    /// record come last. Pass `None` if nobody has confirmed the settings yet.
+    /// The roles, label codes, and shop states are then left out.
     pub fn inventory_items(&self, settings: Option<&LayoutSettings>) -> Vec<InventoryItem> {
         let places = self.places();
         let places = PlaceLookup::new(&places);
         let cars = equipment_items(self.car_records(), ItemKeys::Car, &places, settings);
-        let locomotives = self.locomotive_records();
-        let mut engines = equipment_items(locomotives, engine_keys, &places, settings);
-        let roster = dcc_items(self.dcc_records(), &places, settings);
-        let only_in_roster = link_to_roster(&mut engines, roster);
+        let equipment = self.locomotive_records();
+        let mut locomotives = equipment_items(equipment, locomotive_keys, &places, settings);
+        let dcc = dcc_items(self.dcc_records(), &places, settings);
+        let only_dcc = link_sides(&mut locomotives, dcc);
         cars.into_iter()
-            .chain(engines)
-            .chain(only_in_roster)
+            .chain(locomotives)
+            .chain(only_dcc)
             .collect()
     }
 }
 
-fn engine_keys(equipment: String) -> ItemKeys {
+fn locomotive_keys(equipment: String) -> ItemKeys {
     ItemKeys::Locomotive(Sides::Equipment(equipment))
 }
 
@@ -71,43 +70,43 @@ fn read_all<'a>(
 
 // Finds the DCC record of each locomotive, and fills in the DCC key and label
 // code. Returns the locomotives that have only a DCC record.
-fn link_to_roster(engines: &mut [InventoryItem], roster: Vec<InventoryItem>) -> Vec<InventoryItem> {
-    let links = link_engines_to_roster(&locomotive_entries(engines), &locomotive_entries(&roster));
+fn link_sides(locomotives: &mut [InventoryItem], dcc: Vec<InventoryItem>) -> Vec<InventoryItem> {
+    let links = link_locomotives(&locomotive_entries(locomotives), &locomotive_entries(&dcc));
 
     for link in &links {
-        let engine = engines.get_mut(link.engine);
-        let entry = roster.get(link.roster_entry);
+        let locomotive = locomotives.get_mut(link.equipment);
+        let entry = dcc.get(link.dcc);
 
-        if let (Some(engine), Some(entry)) = (engine, entry) {
-            add_roster_details(engine, entry);
+        if let (Some(locomotive), Some(entry)) = (locomotive, entry) {
+            add_dcc_details(locomotive, entry);
         }
     }
 
-    let linked: HashSet<_> = links.iter().map(|link| link.roster_entry).collect();
-    let entries = roster.into_iter().enumerate();
+    let linked: HashSet<_> = links.iter().map(|link| link.dcc).collect();
+    let entries = dcc.into_iter().enumerate();
     entries
         .filter(|(index, _)| !linked.contains(index))
         .map(|(_, item)| item)
         .collect()
 }
 
-// Some locomotives have a label code only in the roster. If Operations has no
-// code, we use the one from the roster.
-fn add_roster_details(engine: &mut InventoryItem, entry: &InventoryItem) {
+// Some locomotives have a label code only in the DCC record. If the equipment
+// record has no code, we use the one from the DCC record.
+fn add_dcc_details(locomotive: &mut InventoryItem, entry: &InventoryItem) {
     if let (ItemKeys::Locomotive(Sides::Equipment(equipment)), Some(dcc)) =
-        (&engine.keys, entry.dcc_key())
+        (&locomotive.keys, entry.dcc_key())
     {
-        engine.keys = ItemKeys::Locomotive(Sides::Both {
+        locomotive.keys = ItemKeys::Locomotive(Sides::Both {
             equipment: equipment.clone(),
             dcc: dcc.to_owned(),
         });
     }
 
-    if engine.label_code.is_none() {
-        engine.label_code.clone_from(&entry.label_code);
+    if locomotive.label_code.is_none() {
+        locomotive.label_code.clone_from(&entry.label_code);
     }
 
-    engine.needs_label_code &= engine.label_code.is_none();
+    locomotive.needs_label_code &= locomotive.label_code.is_none();
 }
 
 fn locomotive_entries(items: &[InventoryItem]) -> Vec<LocomotiveEntry<'_>> {

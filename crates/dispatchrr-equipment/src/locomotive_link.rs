@@ -1,13 +1,13 @@
-//! [JMRI](https://www.jmri.org/) lists locomotives in two places: Operations
-//! and the roster. This module links an engine in Operations to a roster entry
-//! if they are the same locomotive. The full rules are in
-//! `docs/architecture/0005-inventory.md`, section 5.
+//! Some railroad programs have two lists of locomotives. One list has the
+//! equipment records, and the other has the DCC records. This module links an
+//! entry in each list if both entries are for the same locomotive. The full
+//! rules are in `docs/architecture/0005-inventory.md`, section 5.
 
 use std::collections::HashMap;
 
 use crate::RoadNumber;
 
-/// The road name and number of an engine or roster entry.
+/// The road name and number from an equipment record or a DCC record.
 #[derive(Debug, Clone, Copy)]
 pub struct LocomotiveEntry<'a> {
     /// The road name, such as `ATSF`.
@@ -18,13 +18,13 @@ pub struct LocomotiveEntry<'a> {
     pub parts: &'a RoadNumber,
 }
 
-/// An engine and a roster entry for the same locomotive.
+/// An equipment entry and a DCC entry for the same locomotive.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct RosterLink {
-    /// The engine's index in the list of engines.
-    pub engine: usize,
-    /// The roster entry's index in the list of roster entries.
-    pub roster_entry: usize,
+pub struct LocomotiveLink {
+    /// The index in the list of equipment entries.
+    pub equipment: usize,
+    /// The index in the list of DCC entries.
+    pub dcc: usize,
 }
 
 // An entry with its index in the caller's list.
@@ -37,22 +37,22 @@ type Key<'a> = (&'a str, &'a str);
 // key.
 type ByKey<'a> = HashMap<Key<'a>, Option<usize>>;
 
-/// Links engines to roster entries with the same road name and road number. If
+/// Links two entries that have the same road name and the same road number. If
 /// there is no exact match, `2650-0042` is linked to `2650` instead. An entry
 /// with several matches is not linked. The links can come in any order.
-pub fn link_engines_to_roster(
-    engines: &[LocomotiveEntry<'_>],
-    roster: &[LocomotiveEntry<'_>],
-) -> Vec<RosterLink> {
-    let mut engines = entries_that_can_link(engines);
-    let mut roster = entries_that_can_link(roster);
-    let engines_by_number = by_key(&engines, full_number);
-    let roster_by_number = by_key(&roster, full_number);
-    let mut links = link_single_matches(&engines_by_number, &roster_by_number);
+pub fn link_locomotives(
+    equipment: &[LocomotiveEntry<'_>],
+    dcc: &[LocomotiveEntry<'_>],
+) -> Vec<LocomotiveLink> {
+    let mut equipment = entries_that_can_link(equipment);
+    let mut dcc = entries_that_can_link(dcc);
+    let equipment_by_number = by_key(&equipment, full_number);
+    let dcc_by_number = by_key(&dcc, full_number);
+    let mut links = link_single_matches(&equipment_by_number, &dcc_by_number);
 
-    engines.retain(|(_, engine)| !roster_by_number.contains_key(&full_number(engine)));
-    roster.retain(|(_, entry)| !engines_by_number.contains_key(&full_number(entry)));
-    links.extend(link_by_base_number(engines, roster));
+    equipment.retain(|(_, entry)| !dcc_by_number.contains_key(&full_number(entry)));
+    dcc.retain(|(_, entry)| !equipment_by_number.contains_key(&full_number(entry)));
+    links.extend(link_by_base_number(equipment, dcc));
     links
 }
 
@@ -66,17 +66,16 @@ fn entries_that_can_link<'a>(entries: &[LocomotiveEntry<'a>]) -> Vec<Indexed<'a>
         .collect()
 }
 
-// Links `2650` to `2650-0042`. Either one can be the engine.
-fn link_by_base_number(engines: Vec<Indexed<'_>>, roster: Vec<Indexed<'_>>) -> Vec<RosterLink> {
-    let (engines_with_code_or_copy, engines_without_code_or_copy) =
-        split_by_code_or_copy_number(engines);
-    let (roster_with_code_or_copy, roster_without_code_or_copy) =
-        split_by_code_or_copy_number(roster);
+// Links `2650` to `2650-0042`. Either one can be the equipment entry.
+fn link_by_base_number(equipment: Vec<Indexed<'_>>, dcc: Vec<Indexed<'_>>) -> Vec<LocomotiveLink> {
+    let (equipment_with_code_or_copy, equipment_without_code_or_copy) =
+        split_by_code_or_copy_number(equipment);
+    let (dcc_with_code_or_copy, dcc_without_code_or_copy) = split_by_code_or_copy_number(dcc);
 
-    let mut links = link_single_matches(&engines_without_code_or_copy, &roster_with_code_or_copy);
+    let mut links = link_single_matches(&equipment_without_code_or_copy, &dcc_with_code_or_copy);
     links.extend(link_single_matches(
-        &engines_with_code_or_copy,
-        &roster_without_code_or_copy,
+        &equipment_with_code_or_copy,
+        &dcc_without_code_or_copy,
     ));
     links
 }
@@ -92,13 +91,13 @@ pub(crate) fn has_code_or_copy_number(entry: &LocomotiveEntry<'_>) -> bool {
     entry.parts.code.is_some() || entry.parts.copy_number.is_some()
 }
 
-fn link_single_matches(engines: &ByKey<'_>, roster: &ByKey<'_>) -> Vec<RosterLink> {
-    engines
+fn link_single_matches(equipment: &ByKey<'_>, dcc: &ByKey<'_>) -> Vec<LocomotiveLink> {
+    equipment
         .iter()
-        .filter_map(|(key, engine)| {
-            Some(RosterLink {
-                engine: (*engine)?,
-                roster_entry: (*roster.get(key)?)?,
+        .filter_map(|(key, entry)| {
+            Some(LocomotiveLink {
+                equipment: (*entry)?,
+                dcc: (*dcc.get(key)?)?,
             })
         })
         .collect()
