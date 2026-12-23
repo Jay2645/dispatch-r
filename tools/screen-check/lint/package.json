@@ -6,6 +6,7 @@
     "@double-great/stylelint-a11y": "3.8.4",
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "10.0.1",
+    "@html-eslint/eslint-plugin": "0.70.0",
     "@siteimprove/alfa-act": "0.121.0",
     "@siteimprove/alfa-playwright": "0.84.5",
     "@siteimprove/alfa-rules": "0.121.0",
@@ -29,6 +30,7 @@
     "stylelint-declaration-strict-value": "1.13.0",
     "stylelint-high-performance-animation": "2.1.0",
     "stylelint-plugin-logical-css": "2.1.1",
+    "stylelint-plugin-use-baseline": "1.5.0",
     "web-vitals": "6.2.3"
   }
 }

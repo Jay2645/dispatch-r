@@ -30,7 +30,7 @@ def sourcelint_installed():
     return False
 
 
-def run_linter(name, arguments, ok_exit_codes):
+def run_linter(name, arguments, ok_exit_codes, cwd=LINT):
     """Runs one linter from the pinned packages and returns its JSON report, or raises with its error message.
 
     The report goes through a file because html-validate cuts a long report short in a pipe.
@@ -39,7 +39,7 @@ def run_linter(name, arguments, ok_exit_codes):
         report = Path(folder) / "report.json"
         command = [str(BIN / name), *arguments(report)]
         run = subprocess.run(  # noqa: S603 - the linters pinned in lint/package.json
-            command, capture_output=True, text=True, check=False, timeout=TIMEOUT_SECONDS, cwd=LINT
+            command, capture_output=True, text=True, check=False, timeout=TIMEOUT_SECONDS, cwd=cwd
         )
         if run.returncode not in ok_exit_codes:
             raise RuntimeError(f"{name} exited {run.returncode}: {run.stderr.strip()[:300]}")
