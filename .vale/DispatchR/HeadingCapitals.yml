@@ -17,17 +17,22 @@ exceptions:
   - AT Protocol
   - Claude Code
   - Dispatch-R
+  - English
   - Firefox
   - Fluent
   - Friendly
+  - GitHub
   - Home Assistant
   - IBM Equal Access
+  - JavaScript
   - LocoNet
   - Operations
+  - Python
   - Realistic
   - Rust
   - Safari
   - Siteimprove Alfa
+  - Vale
   - axe-core
   - dispatchrr-equipment-server
   - jmri-records

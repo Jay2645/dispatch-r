@@ -10,4 +10,4 @@ nonword: true
 tokens:
   - '\b(?:if|once|unless|until|when)\s(?:any|anything|everything|it|none|nothing|one|some|something|they)\s(?:are|can|cannot|could|did|do|does|had|has|have|is|was|were|will)(?:\snot|n[''’]t)?(?=[.!?;])'
   - '\bif\sthere\s(?:are|is)\sany(?=[.!?;])'
-  - '\bwhat\s(?:it|the\s\w+)\s(?:can|could|did|do|does|had|has|have)(?:\snot|n[''’]t)(?=[.!?;"]|$)'
+  - '\bwhat\s(?:it|the\s\w+)\s(?:cannot|can[''’]t|(?:can|could|did|do|does|had|has|have)(?:\snot|n[''’]t))(?=[.!?;"]|$)'

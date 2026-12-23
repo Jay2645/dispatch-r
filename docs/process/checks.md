@@ -139,7 +139,9 @@ on its own from the repository root:
   Python, JavaScript, and shell files, it reads the comments and the strings. In
   YAML and TOML files, it reads the comments. In our Python and shell tests, it
   skips the strings that are test data. Every rule reads every type of file,
-  unless `.vale.ini` switches the rule off. The commit hooks install it.
+  unless `.vale.ini` switches the rule off. The commit hooks install Vale. The
+  hooks also use Vale to check each commit message against the same rules as our
+  Markdown files.
   `pre-commit run vale-sync` fetches the grammars and published rules it needs,
   then `pre-commit run vale --all-files` runs it and the rules' own tests.
   `pre-commit run comments-only --hook-stage manual` refuses nothing: it prints
@@ -202,6 +204,7 @@ on its own from the repository root:
   (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
   `python3 scripts/tests/test-check-copied-text.py`,
   `python3 scripts/tests/test-vale-in-tests.py` (needs Vale),
+  `python3 scripts/tests/test-check-commit-wording.py` (needs Vale),
   `pre-commit run blank-lines-tests --all-files`,
   `pre-commit run ast-grep-tests --all-files`,
   `python3 scripts/tests/test-review-gate.py`,
