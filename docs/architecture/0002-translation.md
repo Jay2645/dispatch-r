@@ -160,8 +160,8 @@ crates/dispatchrr-web-shell/
   missing messages from
   [compare-locales](https://github.com/mozilla/compare-locales), which Mozilla
   made for Firefox. It skips the region, era, and scale files, because they hold
-  only the words that differ. TODO: Turn the check on with the second language.
-  American English is the only language so far.
+  only the words that differ. `l10n.toml` lists the languages. American English
+  and British English are the first two.
 - **A missing message is never shown in English.** A plugin can still be missing
   a message when the program runs. Every build then shows the message as
   gibberish, so that people notice the gap. `fluent-pseudo` makes the gibberish
@@ -180,6 +180,11 @@ crates/dispatchrr-web-shell/
   the language replace the terms they define. A sentence such as
   "Write { -label-code } on the label" then takes the railroad's word without a
   second copy of the sentence.
+- **The Friendly look uses the railroad words that the reader knows. The
+  Realistic look uses the words of the railroad on the layout.** A turnout is
+  called "points" in Britain. A British guest at an American layout sees "points"
+  in the Friendly look and "turnout" in the Realistic look. The American words
+  come from the British English region file for North America.
 - If a language has no file for the era, people see the region's words. If it
   has no file for the region either, they see the ordinary terms.
 - **A scale can have words of its own** (UI-9), such as N scale's "jewel case"
@@ -244,9 +249,10 @@ crates/dispatchrr-web-shell/
   language, the rules that need the list suggest nothing. The American English
   list would miss a German shelf called "Regal" and suggest the wrong role for
   it.
-- TODO: Decide how to find words in a language that writes them without spaces,
-  such as Japanese, before one ships. The rules compare whole words, so they
-  cannot use a list in such a language yet.
+- TODO: Decide how to find a word that is joined to another word. The rules
+  compare whole words, so "regal" does not match "Wandregal" (wall shelf).
+  German, Dutch, and the Scandinavian languages join words, and Japanese has no
+  spaces. Settle this before any of these languages ships.
 
 ### Built in
 

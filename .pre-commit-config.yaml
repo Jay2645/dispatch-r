@@ -93,6 +93,10 @@ repos:
         args: []
         pass_filenames: false
         always_run: true
+      - id: typos
+        name: typos (British English)
+        args: [--locale, en-gb]
+        files: /i18n/en-GB/
 
   # Headings, link text, and alt text in Markdown (settings in
   # .markdownlint-cli2.yaml).
@@ -271,6 +275,22 @@ repos:
         additional_dependencies: *tree-sitter
         pass_filenames: false
         files: ^scripts/(check-blank-lines\.py|tests/test-check-blank-lines\.py)$
+
+      - id: check-translations
+        name: every language has every message
+        entry: python scripts/check-translations.py
+        language: python
+        additional_dependencies: &compare-locales [compare-locales==9.0.5]
+        pass_filenames: false
+        files: ^(crates/.*/i18n/|l10n\.toml$|scripts/check-translations\.py$)
+
+      - id: translations-tests
+        name: the translation check's tests
+        entry: python scripts/tests/test-check-translations.py
+        language: python
+        additional_dependencies: *compare-locales
+        pass_filenames: false
+        files: ^(l10n\.toml|scripts/(check-translations\.py|tests/test-check-translations\.py))$
 
       - id: ast-grep
         name: the project's own rules for code

@@ -6,6 +6,11 @@ locale = "en-us"
 # A pattern in a script that looks like a misspelling.
 extend-ignore-re = ["\\[Pp\\]hases\\?"]
 
+[files]
+# The British English files have their own spelling hook in
+# .pre-commit-config.yaml. That hook is called "typos (British English)".
+extend-exclude = ["**/i18n/en-GB/"]
+
 [default.extend-words]
 # axe is an accessibility checker.
 axe = "axe"

@@ -1,0 +1,17 @@
+# Dispatch-R is translated into these languages. scripts/check-translations.py
+# compares each one with the American English files.
+basepath = "."
+locales = ["en-GB", "en-US"]
+
+[[paths]]
+reference = "crates/*/i18n/en-US/**"
+l10n = "crates/*/i18n/{locale}/**"
+
+# Each of these files changes a few railroad terms to suit one region, era, or
+# scale.
+[[filters]]
+path = [
+    "crates/*/i18n/{locale}/region-*.ftl",
+    "crates/*/i18n/{locale}/scale-*.ftl",
+]
+action = "ignore"
