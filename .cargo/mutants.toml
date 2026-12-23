@@ -1,6 +1,10 @@
 # Settings for cargo-mutants (https://mutants.rs/).
 
-# `dispatchrr-web` needs a browser to run, and `cargo test` does not open one.
-# TODO: Test `dispatchrr-web` in a browser. If its code has a mistake, people can
-# get an empty page.
-exclude_globs = ["crates/dispatchrr-web/**"]
+# cargo-mutants skips the files that talk to the browser, because `cargo test`
+# runs without a browser.
+# TODO: Test those files in a browser. A bug in them could leave someone looking
+# at a blank page.
+exclude_globs = [
+  "crates/dispatchrr-web/**",
+  "crates/dispatchrr-web-shell/src/browser.rs",
+]
