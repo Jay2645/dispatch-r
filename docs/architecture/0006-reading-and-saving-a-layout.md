@@ -95,14 +95,14 @@ would leave that data behind.
 
 | Crate | Contents | Used by |
 |---|---|---|
-| `model-railroad-records` | Reads JMRI's files. Stands alone, with nothing about Dispatch-R in it. | the storage module for JMRI |
-| `dispatchrr-profile-storage` | The storage module for JMRI. It finds the files of a JMRI profile and turns what they hold into Dispatch-R's records. | the program's list of modules |
+| `jmri-records` | Reads JMRI's files. Stands alone, with nothing about Dispatch-R in it. | the storage module for JMRI |
+| `dispatchrr-jmri-storage` | The storage module for JMRI. It finds the files of a JMRI profile and turns what they hold into Dispatch-R's records. | the program's list of modules |
 | `dispatchrr-equipment` | The equipment records, and the interface that a storage module for them fulfills | the server, the browser, and every storage module |
 
 - **JMRI has two crates so that the reader can be used alone.** Any
   [Rust](https://www.rust-lang.org/) program can read JMRI's files with
-  `model-railroad-records`, without taking in Dispatch-R's records.
-  `dispatchrr-profile-storage` connects that reader to Dispatch-R.
+  `jmri-records`, without taking in Dispatch-R's records.
+  `dispatchrr-jmri-storage` connects that reader to Dispatch-R.
 - **Only those two crates and the server program are meant to need an XML
   library.** The server program needs one because it includes the storage module
   for JMRI. The other crates, such as `dispatchrr-core`, `dispatchrr-equipment`,
@@ -110,9 +110,14 @@ would leave that data behind.
 - The interface is experimental until a storage module for a second real program
   has been built on it. Until then it can change in any release.
 
+TODO: rename `model-railroad-records` to `jmri-records`. The crate reads only
+JMRI's files, and the current name hides that. Its README must also tell people
+that the JMRI project did not make the crate. The commit hooks refuse JMRI's
+name in a crate, so they must allow these two names first.
+
 TODO: move the code that reads JMRI's files out of `dispatchrr-server-shell`,
 `dispatchrr-equipment-server`, and `dispatchrr-server` and into
-`dispatchrr-profile-storage`. Then other people can use the rest of Dispatch-R
+`dispatchrr-jmri-storage`. Then other people can use the rest of Dispatch-R
 without an XML library.
 
 TODO: replace the types in `dispatchrr-equipment` that follow JMRI's two lists
