@@ -63,14 +63,6 @@ def bool_js(value):
     return "true" if value else "false"
 
 
-def emulate_media(page, **features):
-    """Asks the browser to report media features such as prefers-contrast or forced-colors."""
-    page.context.new_cdp_session(page).send(
-        "Emulation.setEmulatedMedia",
-        {"features": [{"name": k.replace("_", "-"), "value": v} for k, v in features.items()]},
-    )
-
-
 class BlankPage(PlaywrightError):
     """The page stayed blank after it loaded."""
 
@@ -123,6 +115,7 @@ class Run:
         ctx = self.browser.new_context(
             viewport={"width": width, "height": height},
             color_scheme="light" if theme == "contrast" else theme,
+            contrast="more" if theme == "contrast" else "no-preference",
             reduced_motion="reduce",
             has_touch=is_phone(size),
             service_workers="allow" if self.args.simulated else "block",  # a worker's requests would pass the guard
@@ -171,8 +164,6 @@ class Run:
     def open(self, ctx, target, place, perf=False):
         """Opens one view on a fresh page and records console errors and requests to other hosts."""
         page = ctx.new_page()
-        if place.theme == "contrast":
-            emulate_media(page, prefers_contrast="more")
         self._watch(page, target, place)
         go_to(page, target.url + place.view)
         page.wait_for_timeout(SETTLE_MS)
