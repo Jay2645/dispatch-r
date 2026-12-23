@@ -62,3 +62,11 @@ print_stderr = "warn"
 # fires.
 allow_attributes = "warn"
 allow_attributes_without_reason = "warn"
+
+# Builds the web page as small as possible, because a phone downloads it.
+[profile.web-page]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

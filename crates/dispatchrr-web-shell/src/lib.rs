@@ -1,0 +1,10 @@
+//! Draws the frame around every screen in Dispatch-R's web page.
+
+// The workspace sets this too. Repeating it here keeps the rule if this crate's
+// Cargo.toml stops using the workspace lints.
+#![forbid(unsafe_code)]
+
+mod home;
+pub mod words;
+
+pub use home::Home;

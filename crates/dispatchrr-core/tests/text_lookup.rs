@@ -128,6 +128,15 @@ fn a_person_sees_the_first_language_that_is_loaded() -> TestResult {
 }
 
 #[test]
+fn a_screen_reader_can_ask_which_language_a_person_sees() -> TestResult {
+    let texts = TextLookup::new(&[ENGLISH, GERMAN])?;
+    let shown = texts.closest_language(&["pl".parse()?, "de-AT".parse()?]);
+    assert_eq!(shown, Some(&"de".parse()?));
+
+    Ok(())
+}
+
+#[test]
 fn a_message_with_a_term_its_language_lacks_is_gibberish() -> TestResult {
     let mut args = FluentArgs::new();
     args.set("car", "ATSF 2650");

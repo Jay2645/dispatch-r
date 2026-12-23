@@ -1,0 +1,20 @@
+[package]
+name = "dispatchrr-web-shell"
+description = "The frame that Dispatch-R puts around every screen."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+
+[dependencies]
+dioxus = { version = "0.7.10", default-features = false, features = ["lib"] }
+dispatchrr-core = { path = "../dispatchrr-core" }
+
+[dev-dependencies]
+dioxus-ssr = "0.7.10"
+
+[lints]
+workspace = true
