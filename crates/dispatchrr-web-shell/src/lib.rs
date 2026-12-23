@@ -4,6 +4,7 @@
 // Cargo.toml stops using the workspace lints.
 #![forbid(unsafe_code)]
 
+pub mod browser;
 mod home;
 pub mod views;
 pub mod words;

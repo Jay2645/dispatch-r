@@ -1246,7 +1246,6 @@ version = "0.0.1"
 dependencies = [
  "dioxus",
  "dispatchrr-web-shell",
- "web-sys",
 ]
 
 [[package]]
@@ -1256,6 +1255,7 @@ dependencies = [
  "dioxus",
  "dioxus-ssr",
  "dispatchrr-core",
+ "web-sys",
 ]
 
 [[package]]
