@@ -1,5 +1,5 @@
-"""The help-text rules tried on good entries and on entries that each break a rule. No browser is needed,
-except in HelpOnAPage.
+"""These tests run the help-text rules on good entries and on bad ones. Each bad entry breaks one
+rule. Only HelpOnAPage needs a browser.
 
     python -m unittest discover tools/screen-check/tests
 

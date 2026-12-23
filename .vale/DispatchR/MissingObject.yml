@@ -1,0 +1,12 @@
+# Some sentences tell us that a person looks or chooses, but leave out what the
+# person looks at or chooses. This rule catches them. An example is "Dispatch-R
+# stops writing until a person has looked." To fix the example, finish the clause:
+# "Dispatch-R does not write that file until a person confirms which version is
+# accurate."
+extends: existence
+message: "'%s' ends too early. Finish the clause, as in 'until a person confirms which version is accurate'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:after|before|if|once|unless|until|when)\s(?:(?:a|an|another|the)\s(?:\w+\s)?(?:crew|dispatcher|guest|member|operator|owner|person|reviewer|user)|people|somebody|someone|they|you)\s(?:(?:has|have)\s)?(?:approved?|approves|check(?:ed|s)?|chooses?|chosen|confirm(?:ed|s)?|decided?|decides|look(?:ed|s)?|picks?|picked|reviews?|reviewed)\b(?=\s?[.,;:!?)]|\s*\z)'

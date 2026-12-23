@@ -12,9 +12,9 @@ on:
   # from JMRI.
   schedule:
     - cron: "17 3 * * *"
-  # A manual run starts the checks a change gets and the nightly ones, except
-  # mutation testing of the changed code and the note on changed test
-  # assertions. Those two need a pull request to compare against.
+  # A manual run starts the nightly checks and most of the checks that run on a
+  # pull request. Mutation testing of the changed code and the note on changed
+  # test assertions only work on a pull request.
   workflow_dispatch:
 
 # A newer push to the same pull request makes the older run pointless, so it

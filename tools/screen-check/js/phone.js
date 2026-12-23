@@ -97,7 +97,7 @@
     return out;
   },
 
-  // [broken-word]: one word whose letters land on two lines (not hyphenated, except a run of numbers such as 4-8-4; not data-break-ok).
+  // [broken-word]: finds a word that is split across two lines. Hyphenated words and text marked data-break-ok are allowed to split. Numbers joined by hyphens, such as 4-8-4, have to stay on one line.
   brokenWordProblems() {
     const out = [],
       range = document.createRange();

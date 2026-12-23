@@ -109,7 +109,7 @@ documentation, and even our source code. The checklist is in
 ## Tests
 
 - **A test checks behavior.** A test describes what the code should do, and
-  fails when the code stops doing it. An assertion like "the result exists"
+  fails when the code does something else. An assertion like "the result exists"
   proves nothing, and a test that repeats the steps of the code proves only
   that the code is the code.
 - **Every bug fix comes with a test that fails without the fix,** wherever a

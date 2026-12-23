@@ -257,9 +257,9 @@ the first screen"; [record 0002](../architecture/0002-translation.md)):
 - **In a mockup, a stand-in for a real photo or video** (a car's photo, a
   cab camera view) is marked "PLACEHOLDER", so it is never mistaken for a
   designed part of the screen.
-- **Light, dark, and high contrast,** following the device unless the person
-  chooses. Every look supplies all three, and works with the device's forced
-  colors (such as Windows high contrast).
+- **Light, dark, and high contrast.** The screen follows the setting of the
+  device until the person picks one of the three. Every look supplies all three,
+  and works with the device's forced colors (such as Windows high contrast).
 - **Color never carries meaning alone.** A bad order is red and also has the
   words "Bad order"; a status is a word as well as a dot; a signal lamp or an
   occupied block also differs by letter, shape, or position, so a person who

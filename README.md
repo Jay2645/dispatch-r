@@ -75,8 +75,8 @@ project opted to use LLMs to help with its development:
 
 1. [One goal of the project](docs/VISION.md) is that people can drive a train
    remotely. For example, a train club may have a member that couldn't make it
-   to a show. That member can still drive a train on the layout, if they were
-   set up to do so. Remote driving needs some level of internet access. That
+   to a show. If the club has set that member up for remote driving, they can
+   still drive a train on the layout. Remote driving needs some level of internet access. That
    access is also a target for attackers and other malicious actors. Sadly,
    it is the way of the world now that to defend against attacker LLMs, you
    must yourself use LLMs to keep your project secure. Security and safety

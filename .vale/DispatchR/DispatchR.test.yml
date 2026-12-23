@@ -1991,3 +1991,70 @@
     Each type of car has its own list. The software comes without warranty of any
     kind.
   want: ""
+- name: a clause with "except where" after a comma
+  format: md
+  input: |
+    Track power stays on, except where a command station has no other way to stop
+    the trains.
+  contains: DispatchR.TackedOnException
+- name: an exception that names code
+  format: rs
+  input: |
+    // Every car has a load, except `caboose`.
+  contains: DispatchR.TackedOnException
+- name: 'an exception to "every" with no comma'
+  format: md
+  input: |
+    Every car except the caboose has a load.
+  want: ""
+- name: '"one by one" between two actions'
+  format: md
+  input: |
+    An emergency stop sets the speed of every locomotive to zero, one by one, and
+    then reads each speed back.
+  contains: DispatchR.AsideBetweenActions
+- name: '"one by one" beside its verb'
+  format: md
+  input: |
+    In an emergency, Dispatch-R stops the locomotives one by one. Then Dispatch-R
+    reads the speed of each locomotive.
+  want: ""
+- name: a sentence that ends in "did it"
+  format: md
+  input: |
+    **Dispatch-R checks that the command station did it.** Track power stays on.
+  contains: DispatchR.UnnamedAction
+- name: a clause that ends in "can do it"
+  format: rs
+  input: |
+    // If a screen can do it, a script can too.
+  contains: DispatchR.UnnamedAction
+- name: a sentence that ends in "do so"
+  format: md
+  input: |
+    A handheld throttle can do so.
+  contains: DispatchR.UnnamedAction
+- name: '"do so" in the middle of a sentence'
+  format: md
+  input: |
+    A dispatcher can hold a train, and should do so before a crew works on the
+    track.
+  want: ""
+- name: a clause that ends in "has looked"
+  format: md
+  input: |
+    Dispatch-R stops writing until a person has looked.
+  contains: DispatchR.MissingObject
+- name: a clause that ends in "chooses" before a comma
+  format: rs
+  input: |
+    // Until the user chooses, the list stays open.
+  contains: DispatchR.MissingObject
+- name: a clause that names what the person looks at
+  format: md
+  input: |
+    If JMRI (https://www.jmri.org/) changes a file that Dispatch-R was about to
+    save, Dispatch-R does not write that file until a person confirms which
+    version is accurate. Dispatch-R shows both versions side by side. The person
+    picks one version, and Dispatch-R saves that version.
+  want: ""

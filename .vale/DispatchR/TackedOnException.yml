@@ -1,0 +1,12 @@
+# This rule catches an exception that follows a comma. An example is "Track power
+# stays on, except where a command station has no other way to stop the trains."
+# To fix the example, write a second sentence that opens with "If": "Track power
+# stays on. If a command station can only stop its trains by cutting track power,
+# the power goes off."
+extends: existence
+message: "'%s' adds an exception to the end of a sentence. Write the exception as a sentence of its own, such as 'If a car has no road number, ...'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '[,;]\sexcept\b(?:\s\w+)?'
