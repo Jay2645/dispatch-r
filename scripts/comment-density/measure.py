@@ -39,7 +39,7 @@ _spec = importlib.util.spec_from_file_location(
 check = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check)
 # Some projects commit their build output (`target`) or their Node (https://nodejs.org/) packages
-# (`node_modules`). This script leaves out those two folders as well as the ones in
+# (`node_modules`). This script leaves out those two folders and every folder in
 # `LEFT_OUT_FOLDERS`.
 NOT_MEASURED = check.LEFT_OUT_FOLDERS | {"target", "node_modules"}
 

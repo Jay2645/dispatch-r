@@ -2058,3 +2058,113 @@
     version is accurate. Dispatch-R shows both versions side by side. The person
     picks one version, and Dispatch-R saves that version.
   want: ""
+- name: a clause that ends in "had none to send"
+  format: md
+  input: |
+    The server could send pages but had none to send.
+  contains: DispatchR.HasNone
+- name: a clause that ends in "has none"
+  format: rs
+  input: |
+    /// True if the item should have a label code but has none.
+  contains: DispatchR.HasNone
+- name: a clause that names what is missing
+  format: md
+  input: |
+    The server could send pages, but the program had no pages in it. None of the
+    cars has a load. If there is none, the list is empty.
+  want: ""
+- name: a label that ends in "that connect"
+  format: md
+  input: |
+    This part reads:
+
+    - the pairs of ends that connect
+    - the length of each section
+  contains: DispatchR.MissingPartner
+- name: '"that connect" at the end of a sentence'
+  format: rs
+  input: |
+    //! Lists the ends of track that connect. Each section has a name.
+  contains: DispatchR.MissingPartner
+- name: pieces that connect to something
+  format: md
+  input: |
+    The file lists the pieces of track that connect to each other. A cable that
+    connects the station to the computer is in the box.
+  want: ""
+- name: a sentence that opens with "The ones"
+  format: rs
+  input: |
+    /// Returns the cars and then the locomotives. The ones with only a DCC
+    /// record come last.
+  contains: DispatchR.ElidedNoun
+- name: '"the one" before a preposition'
+  format: md
+  input: |
+    The checksum is the one in the release notes.
+  contains: DispatchR.ElidedNoun
+- name: '"the one" before a verb'
+  format: md
+  input: |
+    Look for the one that exists.
+  contains: DispatchR.ElidedNoun
+- name: '"the one" before a noun'
+  format: md
+  input: |
+    That file is the one place for the version number. The train has one car.
+  want: ""
+- name: a role from the smallest place with a role
+  format: md
+  input: |
+    The role of an item comes from the smallest place around it that has a role.
+  contains: DispatchR.SearchInAPhrase
+- name: a type from the last locomotive with a type
+  format: rs
+  input: |
+    /// The type comes from the last locomotive of the model that has a type.
+  contains: DispatchR.SearchInAPhrase
+- name: a search told in steps
+  format: md
+  input: |
+    An item has the same role as the place that holds it. If that place has no
+    role, Dispatch-R looks at the next place out. The number comes from the test
+    script that writes the file. The name comes from the first line.
+  want: ""
+- name: a clause that ends in "are none to print"
+  format: md
+  input: |
+    If there are none to print, the list is empty.
+  contains: DispatchR.HasNone
+- name: 'a role "taken from" the smallest place with a role'
+  format: md
+  input: |
+    The role is taken from the smallest place that has a role.
+  contains: DispatchR.SearchInAPhrase
+- name: '"that" before a noun'
+  format: md
+  input: |
+    Open that link. Dispatch-R opens that link. The request comes from the phone,
+    and the next screen shows the train with its cars. The train comes from the
+    west yard with ten cars. The request comes from the forest line with a note.
+  want: ""
+- name: a role that an item gets from the smallest place with a role
+  format: md
+  input: |
+    An item gets its role from the smallest place that has a role.
+  contains: DispatchR.SearchInAPhrase
+- name: a role that an item takes from the smallest place with a role
+  format: md
+  input: |
+    An item takes the role of the smallest place that has a role.
+  contains: DispatchR.SearchInAPhrase
+- name: a role that is from the smallest place with a role
+  format: md
+  input: |
+    The role is from the smallest place that has a role.
+  contains: DispatchR.SearchInAPhrase
+- name: a label that ends in 'that meet'
+  format: md
+  input: |
+    The list holds the pairs of ends that meet.
+  contains: DispatchR.MissingPartner

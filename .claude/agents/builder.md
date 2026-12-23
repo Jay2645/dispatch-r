@@ -37,7 +37,7 @@ plan.
   and silent fallbacks; never retry a command to the layout unless
   repeating it is known to be harmless.
 - **Follow CODE_QUALITY.md when you write code.** Every rule there applies;
-  the points below are the ones that matter most in a builder's work.
+  the points below matter most in a builder's work.
 - **Happy path on the left:** bad conditions leave early, the success case
   is the last statement, nesting stays shallow (CODE_QUALITY.md, "Write for
   people").

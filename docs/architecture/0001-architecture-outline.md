@@ -467,18 +467,19 @@ other way it is the opposite.
   that started goes on the list in its own right. The mark itself is cleared, so
   that power switched on for a session in which Dispatch-R drives nothing leaves
   the list empty. The list goes by what a locomotive was last told, whoever
-  holds a lease on it. If the program dies and comes back, as a container does
-  within seconds, and the list is not empty, it makes an emergency stop before
-  doing anything else: every train on the layout, not only the ones on the list
-  (0004, section 11). With an empty list it does nothing. Without the list, a
-  crash would leave a train running with nobody holding it and a fresh server
-  with no record of it. This only helps if the program comes back. It does not
-  replace a stop that works without Dispatch-R (a button on the command station,
-  a handheld throttle, the power switch), which every layout should have within
-  reach. The stopping is done as each hardware connection comes up, before that
-  connection accepts any request. A mark that an emergency stop is standing is
-  kept beside the list. The mark does not count as a train being driven, and it
-  keeps programs from driving after a restart until someone clears the stop. The
+  holds a lease on it. A container can restart the program within seconds of a
+  crash. If the list is not empty when the program comes back, the program makes
+  an emergency stop before doing anything else. The emergency stop covers every
+  train on the layout, even a train that is not on the list (0004, section 11).
+  With an empty list it does nothing. Without the list, a crash would leave a
+  train running with nobody holding it and a fresh server with no record of it.
+  This only helps if the program comes back. It does not replace a stop that
+  works without Dispatch-R (a button on the command station, a handheld
+  throttle, the power switch), which every layout should have within reach. The
+  stopping is done as each hardware connection comes up, before that connection
+  accepts any request. A mark that an emergency stop is standing is kept beside
+  the list. The mark does not count as a train being driven, and it keeps
+  programs from driving after a restart until someone clears the stop. The
   trains that programs have to wait for, because a person stopped them, are kept
   there too and do not count as being driven ([0010](0010-train-safety.md),
   section 3).
@@ -675,7 +676,7 @@ build on (section 6). None of them is in the core.
 
 ### Layers that stand on their own
 
-Each layer works without the ones after it, and they refer to each other only
+Each layer works without the layers after it, and they refer to each other only
 by ID.
 
 1. **The collection** (equipment, places, shop state). Needs no layout at all.
@@ -801,8 +802,9 @@ Like the core, the shells leave trains, cars, and track to the modules.
   Operations lists equipment as a dependency. Dispatching lists track and
   operations.
 - **A storage module** turns one home program's files into records and changes
-  into files ([0006](0006-reading-and-saving-a-layout.md)). A server runs one of
-  them, and the one that its layout uses cannot be switched off.
+  into files ([0006](0006-reading-and-saving-a-layout.md)). A server runs one
+  storage module, and the storage module that its layout uses cannot be switched
+  off.
 - **A feature module** is something a person does: inventory, programming a
   decoder, dispatching. **A connection module** reaches hardware. **An
   integration module** connects to something outside.

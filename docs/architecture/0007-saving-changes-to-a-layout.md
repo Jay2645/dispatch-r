@@ -215,12 +215,13 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   module asks for. If the path changes, Dispatch-R asks again. If Dispatch-R
   cannot find the folder, it asks where the folder is on this computer. Both
   answers are kept with the install.
-- **Held requests** (0004, section 12) are the ones that only add something: a
-  new item, a bad order, a note, or a photo link. The item shows that the
-  request is waiting, and the office lists every one. The sender can cancel a
-  request that waits. When the area can be written again, each request goes
-  through every check again, in the order they arrived. If one fails, the person
-  is shown the reason.
+- **While an area is read-only, people can still ask to add a new item, a bad
+  order, a note, or a photo link.** Dispatch-R holds each request until the area
+  is no longer read-only (0004, section 12). The item shows that the request is
+  waiting, and the office lists every one. The sender can cancel a request that
+  waits. When the area is no longer read-only, Dispatch-R goes through the
+  waiting requests, oldest first. It runs every check on each request again. If a
+  request does not pass a check, Dispatch-R shows the reason to the sender.
 - An observation that cannot be saved waits in the install's data folder (0001,
   section 4) and goes into the history with the next save. Its ID keeps it from
   being added twice.
@@ -291,8 +292,9 @@ What JMRI's files hold is described in
   computer can then have a different folder for them. Dispatch-R uses the shared
   setting unless a person picks one of the others. The install keeps that
   choice.
-- **A check-out sets the copy's user-files and roster folders** to the ones
-  placed inside it. JMRI on the other computer then [leaves the originals
+- **A checked-out copy has its own user-files and roster folders.** The
+  check-out places both folders inside the copy, and changes the copy's settings
+  to use them. JMRI on the other computer then [leaves the originals
   alone](https://www.jmri.org/help/en/html/doc/Technical/ProfileFileStructure.shtml).
   Checking in brings the original settings back.
 - **Connection settings in an existing profile are never changed.** Dispatch-R

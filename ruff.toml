@@ -9,7 +9,8 @@ target-version = "py310"
 # PLR1702 is still a preview rule. Only the preview rules named below are on.
 preview = true
 explicit-preview-rules = true
-# The default rules, plus the ones that keep functions small and errors handled.
+# Ruff's default rules stay on. The rules below also catch functions that are too
+# big and errors that the code ignores.
 extend-select = [
   "C901",    # A function with too many branches.
   "PLR0915", # A function with too many statements.

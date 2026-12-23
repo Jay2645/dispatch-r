@@ -3,7 +3,7 @@
 Each page is loaded once, on an emulated phone, and only the audits in AUDITS run. Lighthouse
 (https://github.com/GoogleChrome/lighthouse) uses the Chromium (https://www.chromium.org/) that comes with
 Playwright (https://playwright.dev/). The version of Lighthouse is set in lint/package.json. A page can hold
-several views, and Lighthouse tests the one that shows when the page opens. Lighthouse 13 has no `font-size` or
+several views. Lighthouse tests the view that shows when the page opens. Lighthouse 13 has no `font-size` or
 `tap-targets` audit, so the screen check measures text and touch targets itself, in `min-text` and
 `touch-target`. AUDITS leaves out the accessibility audits in Lighthouse, because they come from axe, which the
 screen check runs directly.

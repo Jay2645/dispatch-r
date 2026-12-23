@@ -19,7 +19,7 @@ pub struct InventoryItem {
     pub road_number: RoadNumber,
     /// The label code from the road number or the comment.
     pub label_code: Option<String>,
-    /// True if the item should have a label code but has none.
+    /// True if the item should have a label code and does not have one.
     pub needs_label_code: bool,
     /// Where the item is. The value is `None` if the item is in the shop or if
     /// the layout's program did not record a place.

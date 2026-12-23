@@ -188,7 +188,10 @@ def record_path(fingerprint, cwd=None):
 
 
 def tree_of(name, cwd=None):
-    """The tree a commit or tree name stands for, or "" if it has none."""
+    """Looks up `name` in git and returns the hash of its tree.
+
+    `name` can be a commit, such as HEAD, or the hash of a tree. If git cannot find the name, the function returns "".
+    """
     out = subprocess.run(
         ["git", "rev-parse", "--verify", "--quiet", f"{name}^{{tree}}"],
         cwd=cwd,

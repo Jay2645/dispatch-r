@@ -54,7 +54,7 @@ said=$(fetch "$work/out" "$url" "$sum" tool-1.0/missing) && fail "a missing prog
 
 said=$(fetch "$work/out" "$url" "$sum" tool-1.0/tool) || fail "the right checksum failed: $said"
 [ -x "$work/out/tool" ] || fail "the program is not there, or not executable"
-[ "$("$work/out/tool" 2>&1)" = hello ] || fail "the program is not the one in the archive"
+[ "$("$work/out/tool" 2>&1)" = hello ] || fail "fetch-tool.sh installed something other than the program in the archive"
 
 [ "$failures" -eq 0 ] || exit 1
 echo "test-fetch-tool: ok"

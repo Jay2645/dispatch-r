@@ -76,10 +76,10 @@ and the decisions they rest on, are in 0001.
 **The entry point decides what may be done. How a session was made decides
 which entry points will accept it.**
 
-- **A password can be typed at any entry point,** including the one that uses
-  plain http on the local network. Anything typed over plain http can be read
-  by whoever is listening on that network. Signing in with a pairing code or an
-  invite is safer where strangers share the network, as at a show.
+- **A password can be typed at any entry point,** including the entry point that
+  uses plain http on the local network. Anything typed over plain http can be
+  read by whoever is listening on that network. Signing in with a pairing code
+  or an invite is safer where strangers share the network, as at a show.
   The sign-in page warns people when the connection is not encrypted.
 - A session made over **plain http**, however it was made, is good at the
   plain-http entry point only.

@@ -1,0 +1,9 @@
+# "The pairs of ends that connect." The words do not explain what connects to what.
+# To fix the example, name both sides: "which piece of track each end connects to."
+extends: existence
+message: "Finish the phrase '%s'. For example, change 'the track that connects' to 'the track that connects to the yard'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:that|which)\s(?:belongs?|connects?|corresponds?|joins?|links|matches|meets?|pairs)\b(?=\s?[.,;:!?)]|\s*\z)'

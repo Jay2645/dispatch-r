@@ -1,5 +1,5 @@
 # "The program ignores a computer's own user-files setting when the shared one
-# starts with profile:."
+# starts with profile:." and "The ones with only a DCC record come last."
 extends: existence
 message: "'%s' leaves the reader to work out what is meant; name it plainly, as in 'the per-computer setting'."
 level: error
@@ -7,3 +7,5 @@ ignorecase: true
 tokens:
   - '\b\w+[''’]s own\b'
   - '\bthe (?:shared|other|same|new|old|first|second|last|next|local|per-computer|main|original) one\b'
+  - '\bthe ones\b'
+  - '\bthe one (?:after|at|before|beside|for|from|in|inside|on|that|which|with)\b'

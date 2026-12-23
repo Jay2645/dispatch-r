@@ -116,7 +116,7 @@
     return [['skip-link', 'the first control is not a link to the main content: ' + this.label(first)]];
   },
 
-  // Puts focus on the skip link. Returns false if the page has none.
+  // Puts focus on the skip link. Returns false if the page has no skip link.
   focusSkipLink() {
     const first = this.firstControl();
     if (!first || !this.isSkipLink(first)) return false;

@@ -216,8 +216,8 @@ jobs:
           tool: zizmor@1.33.1
           fallback: none
       - run: zizmor --offline .github/workflows
-      # The checksum is the one in actionlint_1.7.12_checksums.txt, published
-      # with the release.
+      # This checksum was copied from actionlint_1.7.12_checksums.txt, which is
+      # published with the release.
       - name: Install actionlint
         run: >-
           sh scripts/fetch-tool.sh "$RUNNER_TEMP"
@@ -430,8 +430,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # The checksum is the one in gitleaks_8.30.1_checksums.txt, published
-      # with the release.
+      # This checksum was copied from gitleaks_8.30.1_checksums.txt, which is
+      # published with the release.
       - name: Install gitleaks
         run: >-
           sh scripts/fetch-tool.sh "$RUNNER_TEMP"

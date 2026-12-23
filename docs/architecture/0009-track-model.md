@@ -31,7 +31,7 @@ ends. Choosing routes, signals, and dispatching are for the dispatching record.
 
 ## 1. Starting small
 
-Each step works without the ones below it:
+Each step works without the steps below it:
 
 | Recorded so far | Added by that step |
 |---|---|
