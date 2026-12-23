@@ -181,12 +181,14 @@ used to check files we write in JMRI's formats.
   workspace (`*.workspace = true`), and sets `[lints] workspace = true`.
 - A crate that is specific to Dispatch-R is named `dispatchrr-<something>`.
 - A protocol or a file format gets a stand-alone crate of its own, which does
-  not depend on Dispatch-R and does no I/O, so that anyone can reuse it. It
-  has a plain name with no prefix; check that the name is free before you use
-  it. A name never uses another project's trademark as if it were our own
-  brand: no crate, module, file, or screen named after JMRI or
-  [DecoderPro](https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml).
-  Saying what something works with ("reads and writes JMRI folders") is
+  not depend on Dispatch-R and does no I/O, so that anyone can reuse it. It has
+  a plain name with no prefix; check that the name is free before you use it. A
+  name never uses another project's trademark as if it were our own brand. Only
+  the two crates made for JMRI, `jmri-records` and `dispatchrr-jmri-storage`,
+  have JMRI in their names, and their READMEs say that the JMRI project did not
+  make them. Every other crate, module, file, and screen has a name without
+  [DecoderPro](https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml) or
+  JMRI. Saying what something works with ("reads and writes JMRI folders") is
   fine.
 - Anything specific to one manufacturer stays in crates of its own. Nothing
   outside that manufacturer's crates depends on them, apart from the
