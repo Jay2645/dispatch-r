@@ -172,7 +172,7 @@ on its own from the repository root:
 - Secrets: `gitleaks git --redact --no-banner .` (install [gitleaks](https://github.com/gitleaks/gitleaks))
   looks for passwords, tokens, and keys, in the history too.
 - Dependencies and features: `cargo machete` ([cargo-machete](https://github.com/bnjbvr/cargo-machete))
-  finds unused dependencies, and `cargo hack --each-feature check --workspace`
+  finds unused dependencies. `cargo hack --each-feature check --workspace`
   ([cargo-hack](https://github.com/taiki-e/cargo-hack)) builds each feature on its own, so a
   module can be switched off.
 - Words, TOML, and links: `pre-commit run typos --all-files` ([typos](https://github.com/crate-ci/typos), at the version the commit hooks pin; American English; project words in `_typos.toml`),
@@ -180,7 +180,7 @@ on its own from the repository root:
   ([lychee](https://lychee.cli.rs/)) for links
   to files in the repository (the nightly run also follows links to other sites).
 - Tests: `cargo nextest run --workspace` ([cargo-nextest](https://nexte.st)) runs the
-  tests, and `cargo test --doc --workspace` the doctests, which nextest does not run.
+  tests. Run the doctests with `cargo test --doc --workspace`, because nextest skips them.
 - Workflow files: `zizmor --offline .github/workflows` ([zizmor](https://docs.zizmor.sh/)) and
   `actionlint` ([actionlint](https://github.com/rhysd/actionlint)) check them for
   mistakes and security weaknesses. Every action is pinned by commit.

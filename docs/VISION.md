@@ -404,9 +404,9 @@ as at a show.
 
 ## Automation
 
-- **Built in:** ready-made recipes (shuttle, loop, station stops) and trains
-  the dispatcher runs automatically. Anything that keeps trains from colliding
-  lives here.
+- **Common jobs are built in,** with ready-made recipes (shuttle, loop, station
+  stops) and trains the dispatcher runs automatically. Anything that keeps
+  trains from colliding lives here.
 - **Visual flows are Node-RED itself,** with a set of Dispatch-R nodes. Use the
   Node-RED you already have, Home Assistant's, or let Dispatch-R set one up.
 - **Flows built for LocoNet should keep working.** Dispatch-R speaks LocoNet
