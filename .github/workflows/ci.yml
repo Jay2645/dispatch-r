@@ -36,7 +36,9 @@ env:
   # (https://stylelint.io/) needs 22.22.2 or later. The limit is under `engines`
   # in tools/screen-check/lint/package-lock.json.
   NODE_VERSION: "^22.22.2"
-  # Versions used by more than one job, kept here so each has one place.
+  # Several jobs in this file use the versions below. When you change the version
+  # of Python (https://www.python.org/) or Node, change it in
+  # screen-check-tests.yml too.
   PYTHON_VERSION: "3.12"
   CARGO_MUTANTS: cargo-mutants@27.1.0
   # lychee (https://lychee.cli.rs/) looks for broken links in the Markdown
@@ -552,26 +554,6 @@ jobs:
       - run: cargo llvm-cov --workspace --locked --lcov --output-path lcov.info
       - run: cargo llvm-cov report --summary-only
       - run: cargo crap --workspace --lcov lcov.info --fail-above --threshold 30
-
-  # Tests the screen checker by opening small pages in the browser.
-  screen-check-tests:
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - run: npm ci --prefix tools/screen-check/lint
-      - run: pip install -r tools/screen-check/requirements.txt
-      - run: python -m playwright install --with-deps chromium
-      - run: python -m unittest discover tools/screen-check/tests
 
   # Builds the same web page that a phone would download. Then this job opens
   # every screen in the browser and looks for problems.

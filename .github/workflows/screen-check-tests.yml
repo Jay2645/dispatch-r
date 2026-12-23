@@ -1,0 +1,46 @@
+name: Tests of the screen checker
+
+# The tests open hundreds of small pages in the browser, and take about 20
+# minutes. A pull request runs them only when it changes one of the files below.
+# If this workflow were a required check, GitHub (https://github.com/) would
+# block every pull request that does not run these tests. Leave it out of the
+# required checks.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - tools/screen-check/**
+      - .github/workflows/screen-check-tests.yml
+  workflow_dispatch:
+
+# A newer push to the same pull request cancels the older run. Every commit on
+# the main branch keeps its own run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# This file and ci.yml use the same versions of Python (https://www.python.org/)
+# and Node (https://nodejs.org/). When you change a version here, change it in
+# ci.yml too.
+jobs:
+  screen-check-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "^22.22.2"
+      - run: npm ci --prefix tools/screen-check/lint
+      - run: pip install -r tools/screen-check/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover tools/screen-check/tests
