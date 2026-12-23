@@ -144,7 +144,7 @@ design and every change is measured against this file.
   offline. It shows how old its set is, and keeps the shipped set as the
   fallback. The project keeps a script that does the same fetch and conversion
   and shows what changed, for review before each release.
-- **JMRI-7.** Where a JMRI feature is left out, the documents explain in plain
+- **JMRI-7.** If a JMRI feature is left out, the documents explain in plain
   words what a user loses.
 - **JMRI-8. Work with JMRI.** As a guiding rule, look at how JMRI will
   interpret the data, and always provide it in the way that makes the most
@@ -322,10 +322,9 @@ The inventory and shop requirements, INV-1 onward, are in
   and only then disconnects.
 - **HW-15.** When track power goes off, every locomotive Dispatch-R drives
   on that track is set to zero, so that power coming back on starts none of
-  them. Where a program was driving one, Dispatch-R makes the emergency stop
-  (HW-10), as for any stop it makes itself, so no program carries on when
-  power returns. A handheld throttle on the command station itself is
-  outside this (HW-4).
+  them. If a program was driving a locomotive on that track, Dispatch-R makes
+  the emergency stop (HW-10). No program carries on when power returns. A
+  handheld throttle on the command station itself is outside this (HW-4).
 - **HW-16.** Bad-ordering the locomotive being driven records the bad order
   at once but leaves the locomotive on the throttle until it has stopped;
   then it can be released. No other locomotive is put on the throttle unless
@@ -375,8 +374,9 @@ The inventory and shop requirements, INV-1 onward, are in
   locomotive it was confirmed on, and offered, marked unconfirmed, for the
   others. Within either, Dispatch-R picks the way of reading and writing that
   the command station and the decoder support, so a person never has to choose
-  one. Where the hardware cannot read a value back, as is usual on the main, the
-  write is confirmed as for any decoder write
+  one. Hardware usually cannot read a value back on the main. If the value
+  cannot be read back, a person or a program has to confirm that the write
+  worked. That person or program must have permission to confirm decoder writes
   ([0001](architecture/0001-architecture-outline.md) section 1). A visiting
   locomotive's record names who it belongs to and asks whoever programs it to
   check with them first; before any write that reaches its decoder, on either
@@ -386,10 +386,11 @@ The inventory and shop requirements, INV-1 onward, are in
   where the command station can read back: Dispatch-R reads its address and the
   decoder's maker and version, then searches for that address among the
   locomotives that belong to the layout and those visiting it. Dispatch-R opens
-  the record with that address, with a choice where several share it. Where none
-  has it, or the address is a decoder's factory default, the person either picks
-  the locomotive from the roster or starts a new record filled in with what was
-  read, with the decoder models that match to pick from. The roster offered
+  the record with that address. If several records share the address, the
+  person chooses one. If no record has the address, or the address is a
+  decoder's factory default, the person either picks the locomotive from
+  the roster or starts a new record. Dispatch-R fills in the new record with
+  what it read, and lists the decoder models that match. The roster offered
   there lists first the locomotives that have no address or need programming.
 - **HW-21.** Someone with the permission to manage connections can watch the
   messages passing on each connection, each described in plain words with its
@@ -498,7 +499,7 @@ The inventory and shop requirements, INV-1 onward, are in
   pieces it depends on and can be published independently with those
   dependencies. A "helper" piece that is not part of the core can be used by
   several others. The owner floated this, a small base with everything else
-  plugging in, and "everything should be a container", as ideas. Where a
+  plugging in, and "everything should be a container", as ideas. If a
   different arrangement is better Rust practice, best practice wins.
   ("Container" means a self-contained package with its own list of dependencies,
   which in Rust is a crate: one crate per piece.)

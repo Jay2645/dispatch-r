@@ -21,8 +21,8 @@ this file" there covers this file too.
   The presets follow the kind of equipment: a locomotive's (it stalls, needs
   programming) are not offered for a car, nor a car's (a coupler, too light)
   for a locomotive.
-- **INV-6.** Where label codes are used, a short code (its label code)
-  identifies each item or set and is kept in its record. The code belongs
+- **INV-6.** A label code is a short code that identifies one item or set.
+  The code is kept in the record of that item or set. The code belongs
   to the item or set and stays with it when the box changes, so a code on
   a box's label is the code of the item or set the box belongs to. The
   user can always type the code. A label can be handwriting on something
@@ -53,16 +53,17 @@ this file" there covers this file too.
   out or typed is unique across everything kept in one layout's folder
   (repeats that come in from elsewhere are kept and pointed out, INV-44),
   since one layout can model several railroads that share the same boxes, and
-  short enough to write by hand. Where label codes are used, a person can look
+  short enough to write by hand. If label codes are used, a person can look
   up any code. If no item carries the code, Dispatch-R shows a message such as
   "No item has this code", along with the next code to use. A list shows the
   codes given out most recently. Each code is beside the item or set it belongs
   to.
 - **INV-11.** A car that arrives in the mail, or is bought at a show, can be
-  inventoried quickly. A record can be copied to start a new one, and several
-  alike items (a run of numbered cars, a set) can be recorded in one step,
-  each with its own number, and, where label codes are used, its own code
-  unless they are one set sharing the set's code (INV-8).
+  inventoried quickly. A record can be copied to start a new one, and a group
+  of similar items, such as a run of numbered cars or a set, can be recorded in
+  one step. Each item gets its own number. If label codes are used, each item
+  also gets its own code. The items in one set can share the set's code instead
+  (INV-8).
 - **INV-12.** The system can suggest a place with room for a new item. A
   person can record the number of boxes a place has room for, or the length of
   its shelves. Dispatch-R then shows how full the place is. Given a container's
@@ -117,9 +118,9 @@ this file" there covers this file too.
 - **INV-16.** "Show me all photos of this locomotive" should work. Dispatch-R
   does not manage photos itself. The requirement is for an integration that
   works nicely with an outside photo library that already does that job well
-  (GOAL-4). [Immich](https://immich.app/) is an example. Where one is
-  connected, an item's photos show with its record, and any of them
-  opens to fill the screen, with a tap to see it at full size. However many
+  (GOAL-4). [Immich](https://immich.app/) is an example. Once a photo library
+  is connected, an item's photos appear with its record. Any photo opens
+  to fill the screen, and a tap shows the photo at full size. However many
   photos an item has, its record stays short. It shows a chosen cover photo and
   the count. The full set opens as a gallery that loads photos as they come into
   view and can be swiped through. Dispatch-R only links to the photos,
@@ -307,14 +308,17 @@ this file" there covers this file too.
   hour clears a few. Loose parts that belong with a bad order, such as a screw
   that fell out, can be noted with it and where they are kept. Raising a bad
   order from an item's record can also say where the item now waits, such as a
-  repair tray. Where the folder keeps the bad order as a track named for its
-  reason (INV-40), that track stays in the files JMRI reads and the waiting
-  place is kept in the part of the folder that only Dispatch-R uses. The
+  repair tray. Some folders have JMRI tracks named for bad-order reasons
+  (INV-40). In those folders, JMRI lists a bad-order item on the track that
+  matches the reason. For example, a car with a bad coupler waits in a repair
+  tray, and JMRI lists the car on the track for bad couplers. Dispatch-R saves
+  the waiting place in the part of the folder that only Dispatch-R uses. The
   quick bad order (INV-4) needs no place.
-- **INV-39.** A carry case (a container) can show roughly how heavy it is from
-  the weights of what is in it, where those are known, so packing for a show
-  can aim at a weight as well as a count. While packing, it shows the total so
-  far and how much room is left in each carry case.
+- **INV-39.** Dispatch-R adds up the known weights of the items in a carry
+  case (a container) and shows roughly how heavy the case is. A person packing
+  for a show can aim at a weight as well as a count. While the person packs,
+  Dispatch-R shows the total so far and how much room is left in each carry
+  case.
 - **INV-40.** Collections already kept in JMRI keep their own conventions. A
   folder that uses JMRI tracks for spots or bad-order reasons, locations for
   storage places, or label codes and notes written into the comment field, is
@@ -432,11 +436,11 @@ this file" there covers this file too.
   locomotive), each with the date it was last done, ticked off from the item's
   record or the shop. A task can repeat after a set time or, for a locomotive,
   a set running time. Tasks that are due are listed with the shop's other work
-  (INV-38). A locomotive's running time is the one JMRI keeps in its roster
-  entry, where it has one. Time run under JMRI and under Dispatch-R both add to
-  the running time. A person can correct it by hand. A place can carry a
-  repeating task too, such as renewing the drying packets in a tub. With no
-  tasks set up, nothing is ever due.
+  (INV-38). If a locomotive's roster entry has a running time from JMRI,
+  Dispatch-R uses that running time. Time run under JMRI and under Dispatch-R
+  both add to the running time. A person can correct it by hand. A place can
+  carry a repeating task too, such as renewing the drying packets in a tub. With
+  no tasks set up, nothing is ever due.
 - **INV-55.** Documents can be kept with a record, such as a model's or a
   decoder's instruction sheet or a parts diagram: stored in the part of the
   layout's folder that only Dispatch-R uses, or linked from elsewhere, and

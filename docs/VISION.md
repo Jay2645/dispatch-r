@@ -292,8 +292,8 @@ can also come earlier if wanted.
 ## Safety
 
 - Dispatch-R is potentially exposed to the open internet. It uses secure
-  practices to keep the hosted server safe from attackers (where
-  possible), and to keep devices and data safe.
+  practices to keep the hosted server as safe from attackers as possible, and to
+  keep devices and data safe.
 - Emergency stop is on every screen that can move a train through Dispatch-R,
   such as a throttle, the dispatcher's desk, a local panel, speed matching, or
   sending an automated train: one button that sets the speed of every train to
@@ -436,12 +436,12 @@ for you.
 ## AT Protocol, if you want it
 
 AT Protocol support is optional, switched on per kind of record, and never
-needed to use Dispatch-R. Where it is on, you can sign in with it, and
+needed to use Dispatch-R. If it is on, you can sign in with it, and
 Dispatch-R writes records to your own PDS.
 
 - **Each kind of record has an audience:** everyone, a group, or only you.
   Records for a group or for yourself need a server that supports AT
-  Protocol's permissioned data. Where a server lacks it, those records are
+  Protocol's permissioned data. If a server lacks it, those records are
   simply not published; they are never made public as a fallback.
 - **Public, if you choose:** a profile of your layout and its railroads,
   your roster with its pictures, a log of trains run.
