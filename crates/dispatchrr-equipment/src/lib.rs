@@ -9,7 +9,7 @@
 //! - check a layout's settings against its places
 //! - suggest settings for label codes, and find items that still need a code
 //! - suggest a role for a place, using the word lists in the crate's text files
-//! - link the engines in Operations to their roster entries
+//! - link the equipment record of a locomotive to its DCC record
 //! - count the locomotives
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
@@ -18,12 +18,12 @@
 
 mod inventory_item;
 mod locomotive_count;
+mod locomotive_link;
 mod matching_words;
 mod place_settings;
 mod places;
 mod records;
 mod road_number;
-mod roster_link;
 mod shop_state;
 mod still_to_label;
 mod suggested_codes;
@@ -31,6 +31,7 @@ mod suggested_roles;
 
 pub use inventory_item::{InventoryItem, ItemKeys, ItemPlace, NamedPlace, ShopState, Sides};
 pub use locomotive_count::count_locomotives;
+pub use locomotive_link::{LocomotiveEntry, LocomotiveLink, link_locomotives};
 pub use matching_words::{MatchingWords, TEXT_FILES};
 pub use place_settings::{
     ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role, SettingsMistake,
@@ -38,6 +39,5 @@ pub use place_settings::{
 pub use places::{Place, PlaceLookup, TrackType};
 pub use records::{DccRecord, EquipmentRecord};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
-pub use roster_link::{LocomotiveEntry, RosterLink, link_engines_to_roster};
 pub use suggested_codes::{SuggestedCodes, suggest_codes};
 pub use suggested_roles::suggest_roles;
