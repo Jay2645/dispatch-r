@@ -1,6 +1,6 @@
 [package]
 name = "dispatchrr-server-shell"
-description = "Finds the files of a JMRI profile for the Dispatch-R server."
+description = "Finds the files of a JMRI profile and checks web requests for the Dispatch-R server."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,6 +10,8 @@ repository.workspace = true
 categories.workspace = true
 
 [dependencies]
+http = "1"
+ipnet = "2"
 jmri-records = { path = "../jmri-records" }
 
 [dev-dependencies]

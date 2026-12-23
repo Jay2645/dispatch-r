@@ -13,6 +13,10 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git show:*)"
+    ],
+    "deny": [
+      "Edit(/crates/dispatchrr-server-shell/src/entry_point.rs)",
+      "Edit(/crates/dispatchrr-server-shell/tests/entry_point.rs)"
     ]
   },
   "hooks": {
