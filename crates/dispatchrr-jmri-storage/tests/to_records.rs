@@ -80,8 +80,8 @@ fn every_car_and_locomotive_becomes_a_record() {
         owner: "Club".to_owned(),
         comment: "Runs warm".to_owned(),
     };
-    assert_eq!(car_records(&cars, &locations), [car]);
-    let records = locomotive_records(&locomotives, &locations);
+    assert_eq!(car_records(&cars, Some(&locations)), [car]);
+    let records = locomotive_records(&locomotives, Some(&locations));
     assert_eq!(records, [locomotive]);
     assert_eq!(dcc_records(&roster), [dcc]);
 }
@@ -100,7 +100,7 @@ fn an_item_is_on_its_track_only_if_its_location_has_the_track() {
 
     for (name, location, track, expected) in cases {
         let car = format!(r#"<car locationId="{location}" secLocationId="{track}"/>"#);
-        let records = car_records(&cars(&car).unwrap(), &locations);
+        let records = car_records(&cars(&car).unwrap(), Some(&locations));
         assert_eq!(records[0].place.as_deref(), expected, "{name}");
     }
 }

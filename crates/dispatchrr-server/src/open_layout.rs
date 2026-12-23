@@ -5,7 +5,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use dispatchrr_equipment::{Answer, InventoryItem, LayoutFiles, LayoutSettings, Reason};
+use dispatchrr_equipment::{
+    Answer, EquipmentStorage, InventoryItem, LayoutFiles, LayoutSettings, Reason,
+};
 use dispatchrr_equipment_server::InventoryRecords;
 use dispatchrr_jmri_storage::{JmriStorage, car_records, dcc_records, locomotive_records, places};
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
@@ -108,8 +110,8 @@ impl OpenLayout {
         let roster = self.roster.contents();
         let records = InventoryRecords {
             places: places(locations),
-            cars: car_records(&self.cars.contents()?.entries, locations),
-            locomotives: locomotive_records(&self.locomotives.contents()?.entries, locations),
+            cars: car_records(&self.cars.contents()?.entries, Some(locations)),
+            locomotives: locomotive_records(&self.locomotives.contents()?.entries, Some(locations)),
             dcc: roster.map(|roster| dcc_records(roster)).unwrap_or_default(),
             // We can always pass `true` here. This value only matters if a car
             // or locomotive names its DCC record. The records in Operations

@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use dispatchrr_equipment::{EquipmentFolders, LayoutFiles, Reason};
-use jmri_records::{JmriFolders, PathSettingError, ProfileError, ProfileFolders};
+use jmri_records::{JmriFolders, PathSettingError, ProfileError, ProfileFolders, RecordFileError};
 
 /// The storage module for JMRI. A profile can use several folders on this
 /// computer. If one of these folders is `None` here, a profile that uses the
@@ -57,6 +57,11 @@ pub enum JmriStorageError {
     /// This file is empty. JMRI empties a file for a moment during each save,
     /// so try again.
     EmptyFile(PathBuf),
+    /// This file is missing while JMRI is saving it.
+    BeingSaved(PathBuf),
+    /// This file was read, but its contents are not valid. The file may be cut
+    /// short because JMRI is saving it.
+    Invalid(PathBuf, RecordFileError),
     /// One of the `profile.properties` files in this profile folder has a
     /// mistake in it. Look in the [`ProfileError`] to see which file it is.
     InvalidProperties(PathBuf, ProfileError),
@@ -73,9 +78,9 @@ struct FoundFolders {
 }
 
 impl JmriStorage {
-    /// Finds the user-files and roster folders. Each folder is `None` if the
-    /// profile's settings cannot be read or used.
-    pub fn folders(&self, files: &dyn LayoutFiles) -> EquipmentFolders {
+    // Finds the user-files and roster folders. Each folder is `None` if the
+    // profile's settings cannot be read or used.
+    pub(crate) fn profile_folders(&self, files: &dyn LayoutFiles) -> EquipmentFolders {
         let Ok(found) = self.find_folders(files) else {
             return EquipmentFolders::default();
         };
@@ -217,6 +222,16 @@ impl fmt::Display for JmriStorageError {
             JmriStorageError::EmptyFile(path) => {
                 write!(f, "{} is empty. JMRI may be saving it now", path.display())
             }
+            JmriStorageError::BeingSaved(path) => {
+                write!(
+                    f,
+                    "{} is missing. JMRI may be saving it now",
+                    path.display()
+                )
+            }
+            JmriStorageError::Invalid(path, error) => {
+                write!(f, "{} is not valid: {error}", path.display())
+            }
             JmriStorageError::InvalidProperties(folder, error) => {
                 write!(f, "{}: {error}", folder.display())
             }
@@ -241,7 +256,9 @@ impl Error for JmriStorageError {
         match self {
             JmriStorageError::NotAProfile(_)
             | JmriStorageError::MissingFolder(_)
-            | JmriStorageError::EmptyFile(_) => None,
+            | JmriStorageError::EmptyFile(_)
+            | JmriStorageError::BeingSaved(_) => None,
+            JmriStorageError::Invalid(_, error) => Some(error),
             JmriStorageError::InvalidProperties(_, error) => Some(error),
             JmriStorageError::UserFiles(_, error) | JmriStorageError::Roster(_, error) => {
                 Some(error)

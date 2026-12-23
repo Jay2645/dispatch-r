@@ -7,7 +7,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use common::{LAYOUT, MemoryFiles};
-use dispatchrr_equipment::{EquipmentFolders, Reason};
+use dispatchrr_equipment::{EquipmentFolders, EquipmentStorage, Reason};
 use dispatchrr_jmri_storage::{JmriStorage, JmriStorageError};
 
 const SHARED: &str = "profile/profile.properties";
