@@ -2,6 +2,7 @@
 //! equipment and places. The crate does no I/O because it also runs in a
 //! browser. It can do these jobs:
 //!
+//! - find the places around and inside a place
 //! - split a road number into its parts
 //! - apply a layout's settings to its equipment
 //! - suggest settings for label codes, and find items that still need a code
@@ -17,6 +18,7 @@ mod inventory_item;
 mod locomotive_count;
 mod matching_words;
 mod place_settings;
+mod places;
 mod road_number;
 mod roster_link;
 mod still_to_label;
@@ -29,7 +31,8 @@ pub use inventory_item::{
 pub use locomotive_count::count_locomotives;
 pub use matching_words::{MatchingWords, TEXT_FILES};
 pub use place_settings::{ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role};
+pub use places::{Place, Places, TrackType};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
 pub use roster_link::{LocomotiveEntry, RosterLink, link_engines_to_roster};
 pub use suggested_codes::{SuggestedCodes, suggest_codes};
-pub use suggested_roles::{LocationEntry, TrackEntry, TrackType, suggest_roles};
+pub use suggested_roles::{LocationEntry, TrackEntry, suggest_roles};
