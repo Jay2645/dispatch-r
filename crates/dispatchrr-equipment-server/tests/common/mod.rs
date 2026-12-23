@@ -2,9 +2,10 @@
 
 use std::{fs, io};
 
+pub const LAYOUTS: &str = "../model-railroad-records/tests/layouts";
+
 pub fn sample_file(layout: &str, list: &str) -> io::Result<Vec<u8>> {
-    let layouts = "../model-railroad-records/tests/layouts";
     fs::read(format!(
-        "{layouts}/{layout}.jmri/operations/Operations{list}Roster.xml"
+        "{LAYOUTS}/{layout}.jmri/operations/Operations{list}Roster.xml"
     ))
 }

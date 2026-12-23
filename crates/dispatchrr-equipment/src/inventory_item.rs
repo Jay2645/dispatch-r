@@ -10,6 +10,8 @@ use crate::{RoadNumber, Role};
 pub struct InventoryItem {
     /// A car or a locomotive.
     pub equipment: EquipmentType,
+    /// JMRI has the item in Operations, in the roster, or in both.
+    pub listed_in: ListedIn,
     /// The road name, such as `ATSF`.
     pub road_name: String,
     /// The road number as written in JMRI, such as `12345-0042`.
@@ -44,7 +46,39 @@ pub struct InventoryItem {
     pub comment: String,
 }
 
-/// Which of JMRI's two lists an item comes from.
+impl InventoryItem {
+    /// JMRI's ID for the item's roster entry. The value is `None` if the item
+    /// is not in the roster.
+    pub fn roster_id(&self) -> Option<&str> {
+        match &self.listed_in {
+            ListedIn::Operations => None,
+            ListedIn::Roster(id) | ListedIn::Both(id) => Some(id),
+        }
+    }
+
+    /// Returns true for a locomotive that is only in Operations or only in the
+    /// roster. The answer for a car is always false because the roster has only
+    /// locomotives.
+    pub fn is_unpaired(&self) -> bool {
+        self.equipment == EquipmentType::Locomotive && !matches!(self.listed_in, ListedIn::Both(_))
+    }
+}
+
+/// JMRI can have a locomotive in Operations, in the roster, or in both. Cars
+/// are only in Operations. `Roster` and `Both` hold the ID of the roster entry.
+/// JMRI shows this ID as the name of the locomotive.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ListedIn {
+    /// The item is only in Operations.
+    Operations,
+    /// The locomotive is only in the roster. It has no place, type, or color.
+    Roster(String),
+    /// The locomotive is in Operations and in the roster. Its details are from
+    /// Operations. The roster fills in the label code if Operations has none.
+    Both(String),
+}
+
+/// A car or a locomotive.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EquipmentType {
     /// Any car, including a caboose or passenger car.
