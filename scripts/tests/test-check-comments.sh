@@ -85,7 +85,7 @@ said=$(PATH="$repo/fake-bin:$PATH" sh "$script" 2>&1)
 status=$?
 case $said in *"grep -P"*) mentioned=yes ;; *) mentioned=no ;; esac
 if [ "$status" -ne 2 ] || [ "$mentioned" = no ]; then
-    echo "FAIL: without grep -P, wanted exit status 2 and a message naming it; got $status and:"
+    echo "FAIL: without grep -P, the exit status was $status. It must be 2, and the output must name grep -P. The output was:"
     echo "$said"
     failures=$((failures + 1))
 fi

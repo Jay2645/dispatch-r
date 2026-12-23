@@ -16,6 +16,6 @@ files=$(git ls-files --cached --ignored --exclude-per-directory=.gitignore) || e
 [ -n "$files" ] || exit 0
 
 echo "These files are listed in .gitignore and must not be committed."
-echo "Take each one out with: git rm --cached <file>"
+echo "Run this command for each one: git rm --cached <file>"
 printf '%s\n' "$files"
 exit 1

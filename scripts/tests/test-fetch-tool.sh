@@ -44,7 +44,7 @@ fail() {
 
 said=$(fetch --dry-run "$work/out" "$url" "$sum" tool-1.0/tool) || fail "--dry-run failed: $said"
 [ -e "$work/out/tool" ] && fail "--dry-run wrote the program"
-case $said in *"$work/out/tool"*) ;; *) fail "--dry-run did not say where it would write: $said" ;; esac
+case $said in *"$work/out/tool"*) ;; *) fail "--dry-run left out the path of the program: $said" ;; esac
 
 said=$(fetch "$work/out" "$url" "$wrong" tool-1.0/tool) && fail "a wrong checksum was accepted: $said"
 [ -e "$work/out/tool" ] && fail "a wrong checksum still wrote the program"

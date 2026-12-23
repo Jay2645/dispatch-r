@@ -39,9 +39,9 @@ repos:
       - id: shellcheck
         files: ^scripts/.*\.sh$
 
-  # Checks the wording of our documents and code comments. In Rust and JavaScript
-  # files, the hook checks the strings too. TODO: check the text that our scripts
-  # print. The settings are in .vale.ini.
+  # Checks the wording of our documents and code comments. In Rust, JavaScript,
+  # Python (https://www.python.org/), and shell files, the hook checks the strings
+  # too. The settings are in .vale.ini.
   - repo: https://github.com/vale-cli/vale
     rev: 25540b75b3156918ac8b83da064c1db8ce318141 # frozen: v3.32.0
     hooks:
@@ -62,6 +62,12 @@ repos:
         entry: vale test --config=.vale/comments-only.ini .vale/CommentsOnly
         pass_filenames: false
         files: ^\.vale/
+      - id: vale
+        alias: vale-in-tests
+        name: Vale checks the messages in our tests and skips the test data
+        entry: python3 scripts/tests/test-vale-in-tests.py
+        pass_filenames: false
+        files: ^(\.vale\.ini|\.vale/config/|scripts/tests/test-vale-in-tests\.py)
       # A reviewer reads the comments and messages of the staged code without
       # seeing the code, as docs/process/review.md asks. This hook prints them. It
       # runs only when asked for by name.

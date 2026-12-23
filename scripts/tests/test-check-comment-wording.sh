@@ -78,9 +78,9 @@ git add bad.rs good.rs
 found=$(sh "$script" 2>/dev/null)
 
 # Each line of bad.rs that must be reported, and the start of the reason.
-for expected in "1:says how" "2:says how" "3:write ID" "5:only repeats" "7:only repeats" \
+for expected in "1:history of" "2:history of" "3:write ID" "5:only repeats" "7:only repeats" \
     "9:only repeats" "11:write ID" "13:only repeats" "15:only repeats" \
-    "17:says how" "18:says how" "19:says how" "20:only repeats" "22:only repeats"; do
+    "17:history of" "18:history of" "19:history of" "20:only repeats" "22:only repeats"; do
     line=${expected%%:*}
     reason=${expected#*:}
     if ! printf '%s\n' "$found" | grep "^bad.rs:$line:" | grep -q "<- $reason"; then

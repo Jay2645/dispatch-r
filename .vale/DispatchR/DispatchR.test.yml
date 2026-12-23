@@ -859,7 +859,27 @@
   format: sh
   input: |
     echo "trains, cars and track"
+  contains: DispatchR.SerialComma
+- name: a pattern in a shell string
+  format: sh
+  input: |
+    grep "trains, cars and track[[:space:]]"
   want: ""
+- name: a clause after "what" that stops at "not"
+  format: sh
+  input: |
+    echo "only repeats the name; write what the name does not"
+  contains: DispatchR.CutShort
+- name: a complete clause after "what"
+  format: sh
+  input: |
+    echo "only repeats the name; describe what the item does not do"
+  want: ""
+- name: a message passed to an awk program
+  format: sh
+  input: |
+    awk -v reason="trains, cars and track" '/[[:space:]]/ { print reason }'
+  contains: DispatchR.SerialComma
 - name: a shell comment with a colon after a preposition
   format: sh
   input: |
@@ -884,6 +904,16 @@
   format: py
   input: |
     names = "trains, cars and track"
+  contains: DispatchR.SerialComma
+- name: a raw string in Python
+  format: py
+  input: |
+    pattern = r"trains, cars and track"
+  want: ""
+- name: a value in braces in a Python string
+  format: py
+  input: |
+    text = f"{trains, cars and track} left"
   want: ""
 - name: a list in backticks in a Python comment
   format: py
