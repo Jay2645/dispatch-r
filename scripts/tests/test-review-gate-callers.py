@@ -103,7 +103,7 @@ def parse_error(parser, arguments):
 
 class CallersTest(unittest.TestCase):
     def assert_callers_sound(self, commands):
-        """Every command that names the gate runs it through LOADER, with arguments that parse."""
+        """Fails if a command skips LOADER or uses an option that the gate does not support."""
         parser = load_gate().build_parser()
         for command in filter(NAMES_THE_GATE.search, commands):
             with self.subTest(command=command):

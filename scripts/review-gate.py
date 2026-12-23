@@ -352,7 +352,7 @@ def record_verdict(text, repo, source, dry_run):
 
 
 def file_verdict(line, dry_run):
-    """Records a verdict line that the reviewer hands over, for a session whose hooks do not run."""
+    """Records a verdict line that the reviewer hands over. Cloud sessions need this because their hooks do not run."""
     if os.environ.get("CLAUDE_CODE_REMOTE") != "true":
         print("review-gate: file-verdict works only in a Claude Code cloud session", file=sys.stderr)
         return 1

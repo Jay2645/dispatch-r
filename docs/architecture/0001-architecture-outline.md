@@ -170,7 +170,7 @@ These decisions follow the standing rules below:
   on, described below. A program's permissions can only have come from someone
   who had them, and "everything a person can do" never becomes "anything at
   all".
-- Those rules are plain logic with no I/O, in code that also builds for the
+- Those rules are plain logic with no I/O, and the same code also builds for the
   browser. The server is the authority. The same rules run in the browser so a
   screen can hide a control the person may not use.
 - **The permission check is the only way in.** Only a hardware connection talks
@@ -796,9 +796,9 @@ Like the core, the shells leave trains, cars, and track to the modules.
 
 ### Modules build on one another
 
-- **A shared-model module** holds one part of the model in section 5, with the
-  requests that change it. Equipment and places is one; operations is another.
-  These are the "helper" pieces: not core, but used by several others.
+- **A shared-model module** holds one part of the model in section 5, and the
+  requests that change that part. Equipment and places is one; operations is
+  another. These are the "helper" pieces: not core, but used by several others.
   Operations lists equipment as a dependency. Dispatching lists track and
   operations.
 - **A storage module** turns one home program's files into records and changes

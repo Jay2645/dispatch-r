@@ -356,9 +356,10 @@ this file" there covers this file too.
 - **UI-41.** Nobody needs to be good with numbers. The program does the
   arithmetic: no screen asks a person to add, subtract, convert units, or work
   out a decoder's bits in their head. A person who turns on number help also
-  sees each amount they act on, such as a speed, a time due, a distance, or a
-  count, as words, a gauge, or a position, in a form that belongs in their
-  look.
+  sees each amount as words, a gauge, or a position. Number help covers every
+  amount that a person acts on, such as a speed, a time due, a distance, or a
+  count. The style of the words and gauges matches the look that the person
+  picked.
 - **UI-42.** Every screen can be used with a game controller as fully as
   with a keyboard, using the browser's standard controller support: the
   direction pad or stick moves to the next control in that direction, one

@@ -1,0 +1,12 @@
+# This rule catches a sentence that puts its instructions after the wrong verb. An
+# example is "Test a setting that was already chosen by leaving it first." The
+# words "by leaving it first" explain how to test, but they follow "chosen". To fix
+# the example, write the steps in order: "Pick another choice. Then test the choice
+# that was already picked."
+extends: existence
+message: "In '%s', the words after 'by' seem to explain the wrong verb. Write the steps in order, as in 'Pick another choice, then test the choice that was already picked'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:that|which)\s(?:are|is|was|were|(?:had|has|have)\sbeen)\s(?:\w+\s)?(?:\w+ed|\w+en|\w+own|built|kept|left|lost|made|paid|put|read|sent|set)\sby\s\w+ing\s[^.,;:]{1,30}?\s(?:first|instead)(?=\s?[.,;:!?)]|\s*\z)'

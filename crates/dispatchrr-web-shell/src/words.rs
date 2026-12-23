@@ -30,9 +30,9 @@ pub struct Words {
 }
 
 impl Words {
-    /// Loads the text files of every screen. `preferred` holds a language code,
-    /// such as `en-GB`, for each language that the person reads. Put their
-    /// favorite first.
+    /// Loads the text files of every screen. `preferred` lists the languages
+    /// that the person reads. Each language is a code, such as `en-GB`. Put the
+    /// person's favorite first.
     ///
     /// # Errors
     ///
