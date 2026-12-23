@@ -1,8 +1,8 @@
 # dispatchrr-equipment-server
 
-This crate gives the Dispatch-R server a list of the cars and locomotives in a
-[JMRI](https://www.jmri.org/) profile. It also reads the settings that a person
-confirmed when they installed Dispatch-R. See
+This crate gives the Dispatch-R server a list of the cars and locomotives on a
+layout. When you install Dispatch-R, you confirm a few settings, such as which
+tracks belong to your repair shop. This crate also reads those settings. See
 [record 0005](../../docs/architecture/0005-inventory.md) for the design and an
 example of the settings file.
 

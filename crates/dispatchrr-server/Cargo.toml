@@ -12,6 +12,7 @@ categories.workspace = true
 [dependencies]
 dispatchrr-equipment = { path = "../dispatchrr-equipment" }
 dispatchrr-equipment-server = { path = "../dispatchrr-equipment-server" }
+dispatchrr-jmri-storage = { path = "../dispatchrr-jmri-storage" }
 dispatchrr-server-shell = { path = "../dispatchrr-server-shell" }
 jmri-records = { path = "../jmri-records" }
 

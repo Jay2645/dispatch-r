@@ -3,7 +3,8 @@
 //! up changes. This module never writes to the layout's folder.
 
 use dispatchrr_equipment::{InventoryItem, LayoutSettings};
-use dispatchrr_equipment_server::LayoutRecords;
+use dispatchrr_equipment_server::InventoryRecords;
+use dispatchrr_jmri_storage::{car_records, dcc_records, locomotive_records, places};
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
 use dispatchrr_server_shell::layout_folder::{LayoutFolder, LayoutFolderError};
 use jmri_records::{
@@ -71,13 +72,19 @@ impl OpenLayout {
     /// settings yet. Returns `None` until the three Operations files have been
     /// read. Until the roster has been read, its locomotives are left out.
     pub fn inventory_items(&self, settings: Option<&LayoutSettings>) -> Option<Vec<InventoryItem>> {
-        let records = LayoutRecords {
-            locations: self.locations.contents()?,
-            cars: &self.cars.contents()?.entries,
-            locomotives: &self.locomotives.contents()?.entries,
-            roster: self.roster.contents().map_or(&[], Vec::as_slice),
+        let locations = self.locations.contents()?;
+        let roster = self.roster.contents();
+        let records = InventoryRecords {
+            places: places(locations),
+            cars: car_records(&self.cars.contents()?.entries, locations),
+            locomotives: locomotive_records(&self.locomotives.contents()?.entries, locations),
+            dcc: roster.map(|roster| dcc_records(roster)).unwrap_or_default(),
+            // We can always pass `true` here. This value only matters if a
+            // locomotive has a DCC key. Locomotives in Operations never have
+            // one.
+            dcc_was_read: true,
         };
-        Some(records.inventory_items(settings))
+        Some(records.items(settings))
     }
 
     /// The reason the last refresh could not find the layout's files, or `None`
