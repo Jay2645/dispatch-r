@@ -47,12 +47,13 @@ equipment-fault-words =
     damaged
     faulty
     derails
-    stalls
+    stalling
     too light
     bad coupling
     bad couplings
     bad coupler
     bad couplers
+    bad wheel
     bad wheels
 
 # In Britain, decals are called "transfers".
