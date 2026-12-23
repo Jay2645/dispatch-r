@@ -1025,8 +1025,8 @@ and that first real connection. Until then the rules above are the contract.
   layout can follow more than one region; era is the same.
 - **A region is a set of Realistic presentations plus its own terms:** how a
   signal is drawn, what the paperwork looks like, what the dispatcher's desk
-  is modeled on, what things are called. Only North American practice in
-  American English is built at first.
+  is modeled on, what things are called. An era can change the same things. Only
+  North American practice in American English is built at first.
 - The automatic checks include a make-believe language, so a piece of text
   that was written into the code by mistake shows up at once.
 - [0002](0002-translation.md) sets out the translation tool and how the

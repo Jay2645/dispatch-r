@@ -5,13 +5,14 @@
 ## The decision
 
 Every word Dispatch-R shows a person comes from text files in the format of
-[Project Fluent](https://projectfluent.org/), read by the [`fluent-bundle`](https://github.com/projectfluent/fluent-rs)
-crate. The files live beside the code of the crate that uses them, are built
-into the program, and are plain text that a translator can edit without
-knowing [Rust](https://www.rust-lang.org/). In the Realistic look, the
-railroad's region swaps in its own
-words for railroad terms on top of the person's language. A make-believe language, produced from the
-English text, shows up any words that were written into the code by mistake.
+[Project Fluent](https://projectfluent.org/), read by the
+[`fluent-bundle`](https://github.com/projectfluent/fluent-rs) crate. The files
+live beside the code of the crate that uses them, are built into the program,
+and are plain text that a translator can edit without knowing
+[Rust](https://www.rust-lang.org/). In the Realistic look, railroad terms change
+to the words of the railroad's region and era. A make-believe language, produced
+from the English text, shows up any words that were written into the code by
+mistake.
 
 This record settles the tool and the layout of the text files, which the
 architecture outline ([0001](0001-architecture-outline.md), "Translation, from
@@ -31,10 +32,11 @@ each of these.
   message by the translator, not in our code. English needs two forms, "1 item"
   and "3 items". A language with four plural forms writes four.
 - **Terms.** A message can refer to a term (`{ -box }`). Changing the term in
-  one place changes every message that uses it. A region or a scale can then
-  rename railroad things without rewriting every sentence (below). The sentences
-  of a language choose their articles and endings by the attributes of a term,
-  such as its grammatical gender, so swapping a term keeps the grammar right.
+  one place changes every message that uses it. A region, an era, or a scale can
+  then rename railroad things without rewriting every sentence (below). The
+  sentences of a language choose their articles and endings by the attributes of
+  a term, such as its grammatical gender, so swapping a term keeps the grammar
+  right.
 - **The crates are the reference implementation.** `fluent-bundle` and
   `fluent-pseudo` come from the Project Fluent organization and are licensed
   `Apache-2.0 OR MIT`. They are pure Rust, build for the browser
@@ -85,6 +87,7 @@ crates/dispatchrr-railroad-terms/
     en-US/
       terms.ftl                            the shared railroad terms, in ordinary words
       region-north-america.ftl             what North American practice calls them
+      region-north-america-1950s.ftl       words that were different in the 1950s
       scale-n.ftl                          what N scale modelers call them
 crates/dispatchrr-inventory-screens/
   i18n/
@@ -116,6 +119,12 @@ crates/dispatchrr-web-shell/
   whose terms they rename, and hold only the terms the region calls something
   other than the language's ordinary word. These files override terms and
   never add one that `terms.ftl` lacks.
+- Era files are named `region-<region>-<era>.ftl`, because the words of an era
+  depend on the region. An era file follows the same rules as a region file. It
+  holds only the terms that differ from the region file. The region file for
+  North America has the words of the 1990s.
+- If a module or a plugin adds a region or an era, these files stay in its own
+  crate instead.
 - Scale files are named `scale-<scale>.ftl` and follow the same rules: they
   sit beside the `terms.ftl` whose terms they rename, hold only the terms that
   scale's modelers call something else, with the attributes their grammar
@@ -127,15 +136,16 @@ crates/dispatchrr-web-shell/
   it includes. For each language that makes one set of messages (in Fluent's
   words, a bundle) shared by every module.
 - The Realistic look uses a second set: the same files, with the railroad's
-  region files loaded over the `terms.ftl` files. The Friendly look uses the
-  first set and so always reads in everyday words.
-- A scale's words are everyday words to the people who use that scale, so
-  they apply in both looks. Each set has a variant for each scale that has a
-  file: the scale file is loaded last, over `terms.ftl` and over any region
-  file. Text about one item comes from the variant for the item's scale; text
-  not tied to one item, such as a heading, from the layout's scale.
+  region files loaded over the `terms.ftl` files, and its era files loaded over
+  those. The Friendly look uses the first set and so always reads in everyday
+  words.
+- A scale's words are everyday words to the people who use that scale, so they
+  apply in both looks. Each set has a variant for each scale that has a file:
+  the scale file is loaded last, over all the others. Text about one item comes
+  from the variant for the item's scale; text not tied to one item, such as a
+  heading, from the layout's scale.
 
-### Language and region
+### Language, region, and era
 
 - **Language belongs to the person or the device** (0001). People choose a
   language in their personal menu. Until they choose, they see the first language
@@ -143,12 +153,12 @@ crates/dispatchrr-web-shell/
   for a phone set to `de-AT`. If Dispatch-R has none of the languages, they see
   the layout's default language (UI-37).
 - **A language ships only when it is complete.** An automatic check fails if a
-  language is missing a message, so a new English message needs a translation
-  in every shipped language before it is merged. The check uses the count of
+  language is missing a message, so a new English message needs a translation in
+  every shipped language before it is merged. The check uses the count of
   missing messages from
   [compare-locales](https://github.com/mozilla/compare-locales), which Mozilla
-  made for Firefox. It skips the region and scale files, because they hold only
-  the words that differ. TODO: Turn the check on with the second language.
+  made for Firefox. It skips the region, era, and scale files, because they hold
+  only the words that differ. TODO: Turn the check on with the second language.
   American English is the only language so far.
 - **A missing message is never shown in English.** A plugin can still be missing
   a message when the program runs. Every build then shows the message as
@@ -162,20 +172,51 @@ crates/dispatchrr-web-shell/
   and clearing a stop come from Dispatch-R, even in a plugin, so every shipped
   language has them. If someone adds another language, Dispatch-R offers that
   language only if it has these words.
-- **Region belongs to the railroad,** as era does (UI-21), and a shared
-  place or screen follows the region chosen for it (UI-15). Region shapes
-  the Realistic look only (UI-7). In that look, the region file for the language replaces
-  the terms it defines. A sentence such as "Write { -label-code } on
-  the label" then takes the region's word without a second copy of the
-  sentence.
-- A region with no file in the person's language shows that language's
-  ordinary terms.
-- **A scale can have words of its own** (UI-9), such as N scale's "jewel
-  case" for a box. Unlike a region, a scale's words apply in both looks, and
-  win over the region's for the terms they define (above).
-- The only region built at first is North American practice, in American
-  English. Adding one means adding one region file for each language that has
-  words of its own for it. The code does not change for the words.
+- **Region and era belong to the railroad** (UI-21). A shared place or screen
+  follows the region and era chosen for it (UI-15). Region and era change the
+  words of the Realistic look only. In that look, the region and era files for
+  the language replace the terms they define. A sentence such as
+  "Write { -label-code } on the label" then takes the railroad's word without a
+  second copy of the sentence.
+- If a language has no file for the era, people see the region's words. If it
+  has no file for the region either, they see the ordinary terms.
+- **A scale can have words of its own** (UI-9), such as N scale's "jewel case"
+  for a box. A scale's words apply in both looks, and win over the words of the
+  region and the era (above).
+- The first region and era are North American practice in the 1990s, in American
+  English. A new region or era needs one file for each language that has
+  different words for it. The code does not change for the words.
+
+### How messages address people
+
+- Some languages change words to match a person's gender. "Êtes-vous sûr ?" asks
+  a man if he is sure, and "Êtes-vous sûre ?" asks a woman.
+- **Translators choose words that fit anyone,** such as "Confirmer ?". A native
+  speaker checks that these words sound natural.
+- **Messages about someone else use the person's name,** as in "Sam took the
+  train". Every language keeps these messages neutral, even if its past tense
+  changes with a person's gender. The English messages use "they" if a sentence
+  needs a pronoun.
+- TODO: Add a personal setting, "How should Dispatch-R address you?", before the
+  first language ships where neutral words would sometimes sound unnatural.
+  Follow these rules:
+  - Only languages that need the setting show it. The first choice is neutral,
+    and nobody has to change it.
+  - Dispatch-R never guesses the answer from a name, and never shows the answer
+    to anyone else.
+  - The translator writes all three forms inside the message, like the plural
+    forms. The text lookup fills in `$form-of-address`:
+
+    ```
+    account-signed-in = { $form-of-address ->
+        [feminine] Vous êtes connectée.
+        [masculine] Vous êtes connecté.
+       *[neutral] Bienvenue.
+    }
+    ```
+
+  - An automatic check fails if one of the three forms is missing.
+    compare-locales counts such a message as complete.
 
 ### Words to look for in typed names
 
@@ -212,16 +253,16 @@ crates/dispatchrr-web-shell/
   the size of the page a phone loads. Whether the page loads only the
   person's language is settled with the experiment that measures the page on
   a phone.
-- A test in each crate loads all its files and fails on a file that
-  does not parse, and on a message in another language that uses a gap the
-  English message does not have. (Leaving a gap out is allowed: some
-  languages need to.)
+- A test in each crate loads all its files and fails on a file that does not
+  parse, and on a message in another language that uses a gap the English
+  message does not have. The test allows `$form-of-address` in every message.
+  (Leaving a gap out is allowed: some languages need to.)
 - A test over the whole program loads each language's assembled set, in both
   looks, and fails on a message that refers to a term the set does not define,
-  and on a region or scale file that defines a term its `terms.ftl` lacks. A
-  second test fails on a key used in the code that the American English file
-  lacks. For this test, the screens have to name their keys in one
-  recognizable way, which is settled with the first screen.
+  and on a region, era, or scale file that defines a term its `terms.ftl` lacks.
+  A second test fails on a key used in the code that the American English file
+  lacks. For this test, the screens have to name their keys in one recognizable
+  way, which is settled with the first screen.
 
 ### The make-believe language
 
