@@ -214,7 +214,9 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   writes in the folder or copies it, and reads only the files that the storage
   module asks for. If the path changes, Dispatch-R asks again. If Dispatch-R
   cannot find the folder, it asks where the folder is on this computer. Both
-  answers are kept with the install.
+  answers are kept with the install. Dispatch-R does not read a folder on another
+  computer before someone approves it
+  ([0006](0006-reading-and-saving-a-layout.md), section 2).
 - **Held requests** (0004, section 12) are the ones that only add something: a
   new item, a bad order, a note, or a photo link. The item shows that the
   request is waiting, and the office lists every one. The sender can cancel a
