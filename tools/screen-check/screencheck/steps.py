@@ -28,9 +28,12 @@ def check_look_persists(run, target, views, place):
 
 
 def open_menus(page, count=SETTINGS_MENUS, until=None):
-    """Opens the first menus, so their options are on the page. `until` is a selector that, once found, ends the search."""
+    """Opens the menus on the page one by one, up to `count`. Some options show only while their menu is open.
+
+    `until` is the selector of one option. The function stops when that option is showing.
+    """
     for control in js(page, "openers()")[:count]:
-        if until and page.query_selector(until):
+        if until and page.locator(until).first.is_visible():
             return
         pos = js(page, f"center({json.dumps(control)})")
         if pos:
@@ -52,13 +55,26 @@ def find_settings(run, target, ctx, place):
     return list(dict.fromkeys(settings))
 
 
+def pick_another(page, key, spec):
+    """Picks a different value for a setting. A click on a value that is already picked would change nothing."""
+    for other in page.query_selector_all(f'[data-setting^="{key}="]:not([data-setting="{spec}"])'):
+        if other.is_visible():
+            other.click()
+            page.wait_for_timeout(200)
+            return
+
+
 def check_setting(run, target, ctx, place, spec_and_other_view):
     """[settings-persist]: a setting chosen survives a view change and a reload."""
     spec, other_view = spec_and_other_view
     key, _, value = spec.partition("=")
     page = run.open(ctx, target, place)
-    open_menus(page, until=f'[data-setting="{spec}"]')
-    option = page.query_selector(f'[data-setting="{spec}"]')
+    choice = f'[data-setting="{spec}"]'
+    open_menus(page, until=choice)
+    if js(page, f"isPicked({json.dumps(choice)})"):
+        pick_another(page, key, spec)
+        open_menus(page, until=choice)
+    option = page.query_selector(choice)
     if not option or not option.is_visible():
         return
     option.click()

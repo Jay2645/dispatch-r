@@ -94,6 +94,11 @@
     return on('aria-pressed') || on('aria-selected') || on('aria-checked') || !!e.checked || this.isCurrent(e);
   },
 
+  isPicked(selector) {
+    const e = document.querySelector(selector);
+    return !!e && this.isChosen(e);
+  },
+
   isCurrent(e) {
     const current = e.getAttribute('aria-current');
     return !!current && current !== 'false';
