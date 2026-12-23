@@ -146,7 +146,7 @@ RS
 git add .
 
 got=$(sh "$script" long.rs 2>/dev/null)
-want='long.rs:1: a doc comment of 6 lines   <- longer than 3 lines; say what the item is for in a sentence'
+want='long.rs:1: a doc comment of 6 lines   <- longer than 3 lines; describe what the item does in one sentence'
 if [ "$got" != "$want" ]; then
     echo "FAIL: the long doc comment"
     echo "expected: $want"
@@ -155,7 +155,7 @@ if [ "$got" != "$want" ]; then
 fi
 
 got=$(sh "$script" notes.rs 2>/dev/null)
-want='notes.rs:1: a doc comment of 4 lines   <- longer than 3 lines; say what the item is for in a sentence'
+want='notes.rs:1: a doc comment of 4 lines   <- longer than 3 lines; describe what the item does in one sentence'
 if [ "$got" != "$want" ]; then
     echo "FAIL: a made-up heading ended the counted text"
     echo "expected: $want"

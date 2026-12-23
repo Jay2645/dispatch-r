@@ -1,0 +1,12 @@
+# This rule catches "what it is for". The phrase does not tell the reader what a
+# file does. Instead of "a short paragraph on what it is for", write "a short
+# paragraph describing what that file does".
+extends: existence
+message: "'%s' is vague. Describe what the file, item, or message does. For example, write 'a paragraph describing what that file does'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:what|who)\s(?:(?:it|that|they|this)\s|(?:a|an|each|every|that|the|these|this|those)\s(?:[\w*-]+\s){1,2}|each\s)(?:are|is|was|were)\sfor\b(?!\s(?:a|all|an|any|each|every|that|the|these|this|those)\b)'
+  - '\b(?:what|who)\s(?:all\s(?:the\s)?)?[\w-]+\s(?:are|were)\sfor(?=\s?[.,;:()?!]|\s*\z)'
+  - '\b(?:what|who)(?:[\x27’]s|\s(?:it|that|this)[\x27’]s|\s(?:they|these|those)[\x27’]re)\s(?:[\w\x27’*-]+\s){0,4}for(?=\s?[.,;:()?!]|\s*\z)'

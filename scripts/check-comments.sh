@@ -61,7 +61,7 @@ set -f
 # belongs in the crate's README or a decision record.
 MAX_LINES=12
 # The most lines of text that a doc comment may have. CODE_QUALITY.md asks for
-# one sentence on what the item is for.
+# one sentence describing what the item does.
 MAX_DOC_LINES=3
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -200,7 +200,7 @@ found=$(
         awk -v max="$MAX_DOC_LINES" -v file="$file" '
             function report() {
                 if (text > max) {
-                    printf "%s:%d: a doc comment of %d lines   <- longer than %d lines; say what the item is for in a sentence\n", file, start, text, max
+                    printf "%s:%d: a doc comment of %d lines   <- longer than %d lines; describe what the item does in one sentence\n", file, start, text, max
                 }
                 text = 0; skipped = 0; todo = 0; fenced = 0; open = 0
             }
