@@ -49,7 +49,7 @@ Install once ([Python](https://www.python.org/) 3.10 or newer, [Node](https://no
 ```sh
 python -m venv .venv && . .venv/bin/activate
 pip install -r tools/screen-check/requirements.txt
-python -m playwright install chromium     # on a bare CI machine: --with-deps chromium
+python -m playwright install chromium firefox webkit     # on Debian or Ubuntu, add --with-deps
 npm ci --prefix tools/screen-check/lint   # axe-core, the linters, Lighthouse, Alfa, odiff, reg-cli, and more, pinned
 ```
 
@@ -60,6 +60,7 @@ python tools/screen-check/check.py path/to/*.html                       # everyt
 python tools/screen-check/check.py path/to/page.html --quick                     # phone 412 and desktop 1280 only
 python tools/screen-check/check.py http://localhost:8080/ --simulated --widths 320,1280 --looks real --checks estop,touch-target
 python tools/screen-check/check.py path/to/page.html --quick --sheet /tmp/sheet   # also a contact sheet
+python tools/screen-check/check.py path/to/page.html --browser firefox           # or webkit, for Safari
 python tools/screen-check/check.py --list-checks
 ```
 
@@ -71,16 +72,15 @@ python -m http.server 8080 --bind 127.0.0.1 --directory target/dx/dispatchrr-web
 python tools/screen-check/check.py http://127.0.0.1:8080/ --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings
 ```
 
+The second command checks the page in one browser. The automatic checks run the
+command again with `--browser firefox` and with `--browser webkit`.
+
 When you add a control to the page, add its `data-control` id to `crates/dispatchrr-web/screens.json`.
 
 `--jobs N` splits the work (one item per size, theme, and look, then one per
 look for the once-per-page steps) across N browsers working at once; the
 default is half the CPUs. Problems from every browser are merged into one report
 and one summary. Before calling a page clean, run the full sweep as well as `--quick`.
-
-Each worker starts the [Chromium](https://www.chromium.org/) that
-[Playwright](https://playwright.dev/) installs. Install it once with
-`python -m playwright install chromium`.
 
 A run prints one line per problem per place it happens, which can be thousands
 of lines. A line has seven tab-separated fields: page, sizes, theme, look, view (with what
@@ -98,7 +98,7 @@ A page given as a web address is refused unless `--simulated` is given too: the 
 it finds, taps some twice on purpose, and would drive real trains through a server connected to a command
 station. Give it only for a server running against a simulated command station.
 
-Options: `--jobs`, `--widths` (sizes, `WIDTH` or `WIDTHxHEIGHT`), `--quick`, `--simulated`, `--themes`,
+Options: `--browser`, `--jobs`, `--widths` (sizes, `WIDTH` or `WIDTHxHEIGHT`), `--quick`, `--simulated`, `--themes`,
 `--looks`, `--checks` (only these), `--skip`, `--reading-keys` (the reading settings' storage keys), `--sheet <folder>` (a contact sheet
 of every view at 320, 412, 768, and 1280, as reg-cli's HTML report, written
 outside the repository), `--deep-widths`, `--summary`, `--from-output`, and the storage keys in the page
@@ -108,22 +108,38 @@ A page file with no doctype (a fragment that a host page completes)
 is wrapped in a minimal document by the tool, so it renders in standards mode
 like the real thing. Its `lang` is then the tool's, so `lang` is not checked.
 
-### Trying a page in Firefox and Safari's engines
+### Browsers
 
-The tool runs in Chromium only. For [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)
-([Firefox](https://www.firefox.com/)) and [WebKit](https://webkit.org/) (Safari), open
-the page yourself. If you do not have Firefox or Safari,
-[Playwright](https://playwright.dev/) can install a copy of each engine and open the page at any window size:
+Every screen must work in the three major browser engines and use only web
+features that are widely available (ACC-12). Each run of the tool opens the page
+in one engine. Pick the engine with `--browser`:
+
+- `chromium` uses [Chromium](https://www.chromium.org/). Chrome and Edge are
+  built on this engine. A run without `--browser` uses Chromium too.
+- `firefox` uses [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko).
+  [Firefox](https://www.firefox.com/) is built on this engine.
+- `webkit` uses [WebKit](https://webkit.org/). Safari is built on this engine.
+
+[Playwright](https://playwright.dev/) installs all three. On Linux, Playwright
+needs Debian or Ubuntu.
+
+Firefox and WebKit cannot run `alfa`, `color-blind`, `layout-shift`,
+`lighthouse`, `slow`, or `swipe-scroll`, because those checks use tools or
+measurements that only Chromium has. WebKit cannot run `forced-colors` either,
+because Safari has no forced colors mode. To print the checks that an engine can
+run, use `--list-checks` with `--browser`.
+
+Each engine draws text a little differently. If you save pictures with
+`--baseline`, give `--compare` the same `--browser`.
+
+To try a page in an engine yourself, open the page at any window size:
 
 ```sh
-python -m playwright install firefox webkit
 python -m playwright open -b webkit --viewport-size "390, 844" path/to/page.html
 ```
 
-Every screen must work in all three browser engines and use only web features
-that are widely available (ACC-12).
+The web features that the page may use are checked too:
 
-- TODO: open every page in Gecko and WebKit as well as Chromium.
 - `too-new` refuses CSS, elements, and attributes that
   [Baseline](https://web.dev/baseline) does not list as widely available.
 - The automatic checks refuse a page that needs a newer WebAssembly feature.

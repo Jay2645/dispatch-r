@@ -45,7 +45,8 @@ def strips_without_text(page, full_page):
         strips = []
         for top in range(0, max(height - 1, 1), max(window - 1, 1)):
             page.evaluate(f"window.scrollTo(0, {top})")
-            actual = page.evaluate("window.scrollY")
+            # Firefox (https://www.firefox.com/) can scroll to a fraction of a pixel, but a picture has only whole pixels.
+            actual = page.evaluate("Math.round(window.scrollY)")
             strips.append((page.screenshot(timeout=10000, animations="disabled", scale="css"), actual))
         page.evaluate("window.scrollTo(0, 0)")
         return strips

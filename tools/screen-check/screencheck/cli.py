@@ -12,7 +12,7 @@ from playwright.sync_api import Error as PlaywrightError
 from . import compare
 from .alfa import alfa_installed
 from .axe import axe_installed
-from .checklist import CHECKS
+from .checklist import CANNOT_RUN, CHECKS
 from .contract import ContractError, check_contract, contract_path, load_contract, write_contract
 from .equalaccess import RUN_SIZES as EQUAL_ACCESS_SIZES
 from .equalaccess import ace_installed
@@ -50,6 +50,12 @@ def build_parser(description):
         "--themes",
         default="light,dark,contrast",
         help="themes: light, dark, contrast (high contrast: prefers-contrast more, the page's theme set to contrast, and AAA contrast limits)",
+    )
+    ap.add_argument(
+        "--browser",
+        choices=CANNOT_RUN,
+        default="chromium",
+        help="the browser that opens the pages: chromium (Chrome and Edge), firefox, or webkit (Safari)",
     )
     ap.add_argument("--looks", help="looks the page offers (default: the page's data-looks, else real,friendly)")
     ap.add_argument("--checks", default="", help="run only these checks (comma-separated names)")
@@ -215,9 +221,12 @@ def main(description):
     """Runs the tool. Returns the exit status: 0 clean, 1 problems found, 2 could not run."""
     ap = build_parser(description)
     args = ap.parse_args()
+    cannot_run = CANNOT_RUN[args.browser]
     if args.list_checks:
         for name, what in CHECKS.items():
-            say(f"{name:18} {what}")
+            if name not in cannot_run:
+                say(f"{name:18} {what}")
+
         return 0
     if args.from_output:
         summarize_saved(args)
@@ -228,6 +237,10 @@ def main(description):
     for name in only + skip:
         if name not in CHECKS:
             ap.error(f"unknown check {name!r}; known: {', '.join(CHECKS)}")
+        if name in only and name in cannot_run:
+            ap.error(f"{args.browser} cannot run the check {name!r}")
+
+    skip += sorted(cannot_run)
     args.look_keys, args.theme_keys = split_list(args.look_keys), split_list(args.theme_keys)
     args.person_look_keys, args.reading_keys = split_list(args.person_look_keys), split_list(args.reading_keys)
     args.only, args.skip = only, skip

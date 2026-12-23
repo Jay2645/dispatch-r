@@ -29,7 +29,7 @@ pre-commit run --all-files
 
 If you change a screen, also run the
 [screen check](../../tools/screen-check/README.md). It needs
-[Python](https://www.python.org/) and a [Chromium](https://www.chromium.org/)-family browser.
+[Python](https://www.python.org/) and the browsers that the README names.
 
 The automatic checks also keep the code easy to read. Each of these can be run
 on its own from the repository root:
@@ -209,6 +209,9 @@ on its own from the repository root:
   yourself, copy the commands from the `web-page` job in
   `.github/workflows/ci.yml`.
 - The screen check's tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
+  To pick the browser that the tests open, set `SCREEN_CHECK_BROWSER` to
+  `chromium`, `firefox`, or `webkit`. Without a setting, the tests open
+  `chromium`. The automatic checks run the tests in all three.
   The automatic checks run these tests on every push to the main branch. A pull
   request runs them only when it changes `tools/screen-check` or
   `.github/workflows/screen-check-tests.yml`.

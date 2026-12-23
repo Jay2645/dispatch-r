@@ -11,7 +11,7 @@ arithmetic to be slow on a fast computer too.
 
 import unittest
 
-from run_tool import of_check, run_tool
+from run_tool import needs, of_check, run_tool
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title><style>
 body {{ margin: 0; font: 18px sans-serif }} .tall {{ height: 3000px }} button {{ width: 160px; height: 48px }}
@@ -43,6 +43,7 @@ document.getElementById('a').addEventListener('click', () => {{ document.getElem
 </script></body></html>"""
 
 
+@needs("slow")
 class EmergencyStopBudget(unittest.TestCase):
     OPTIONS = ("--widths", "412", "--themes", "light", "--looks", "a", "--checks", "slow", "--jobs", "1")
 
@@ -57,6 +58,7 @@ class EmergencyStopBudget(unittest.TestCase):
         self.assertEqual(of_check(lines, "slow"), [])
 
 
+@needs("slow")
 class SlowPhone(unittest.TestCase):
     def test_a_slow_page_is_flagged_for_render_scroll_and_tap(self):
         text = "\n".join(slow_lines(PAGE.format(heavy="true")))

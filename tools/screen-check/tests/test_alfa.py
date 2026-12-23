@@ -7,7 +7,7 @@ python -m unittest discover tools/screen-check/tests
 import unittest
 from types import SimpleNamespace
 
-from run_tool import check_of, run_tool
+from run_tool import check_of, needs, run_tool
 from screencheck.alfa import alfa_input
 from screencheck.sourcelint import LINT
 
@@ -35,6 +35,7 @@ def rules(css, body):
     (LINT / "node_modules" / "@siteimprove" / "alfa-rules").exists(),
     "run npm ci --prefix tools/screen-check/lint first",
 )
+@needs("alfa")
 class Alfa(unittest.TestCase):
     def test_no_focus_style_a_small_target_and_locked_letter_spacing_each_fail_their_rule(self):
         css = ".bare:focus {outline: none} .small {display: inline-block; margin: 0; min-width: 0; min-height: 0; width: 20px; height: 20px; padding: 0}"

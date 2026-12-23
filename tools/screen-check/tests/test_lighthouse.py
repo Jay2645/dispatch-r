@@ -7,7 +7,7 @@ python -m unittest discover tools/screen-check/tests
 
 import unittest
 
-from run_tool import check_of, run_tool
+from run_tool import check_of, needs, run_tool
 from screencheck.lighthouse import AUDITS, failures
 from screencheck.sourcelint import BIN
 
@@ -58,6 +58,7 @@ class AuditsThatCouldNotRun(unittest.TestCase):
 
 
 @unittest.skipUnless((BIN / "lighthouse").exists(), "run npm ci --prefix tools/screen-check/lint first")
+@needs("lighthouse")
 class Lighthouse(unittest.TestCase):
     def test_a_page_with_no_phone_viewport_and_a_field_that_refuses_paste_fails_both_audits(self):
         self.assertEqual(audits("", NO_PASTE), {"viewport-insight", "paste-preventing-inputs"})

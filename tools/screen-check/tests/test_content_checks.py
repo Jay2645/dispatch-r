@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from run_tool import of_check, run_tool
+from run_tool import BROWSER, of_check, run_tool
 from screencheck import long_language
 from screencheck.server import Server
 from screencheck.session import js
@@ -349,7 +349,7 @@ def pseudo_localized(body, selector):
             page_file = Path(folder) / "t.html"
             page_file.write_text(PAGE % body, encoding="utf-8")
             url = server.add(page_file)
-            browser = playwright.chromium.launch()
+            browser = playwright[BROWSER].launch()
             ctx = browser.new_context()
             long_language.serve_library(ctx)
             page = ctx.new_page()

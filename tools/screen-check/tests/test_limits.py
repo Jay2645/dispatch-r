@@ -15,8 +15,9 @@ from pathlib import Path
 from unittest import mock
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
-from run_tool import check_of
+from run_tool import BROWSER, QUICK_RUN, check_of
 from screencheck import cli, explore, session, sweep
+from screencheck.checklist import CANNOT_RUN
 
 PAGE = (
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body><main><h1>T</h1>'
@@ -31,7 +32,7 @@ def lines_of(html, checks, *patches, width="412"):
     with tempfile.TemporaryDirectory() as folder, contextlib.ExitStack() as stack:
         page = Path(folder) / "t.html"
         page.write_text(html, encoding="utf-8")
-        argv = ["check.py", str(page), "--widths", width, "--themes", "light", "--looks", "a", "--jobs", "1"]
+        argv = ["check.py", str(page), *QUICK_RUN, "--widths", width, "--looks", "a"]
         stack.enter_context(mock.patch.object(sys, "argv", [*argv, "--checks", checks]))
         for patch in patches:
             stack.enter_context(patch)
@@ -131,7 +132,7 @@ def late_page(script):
 
 class DrawnAfterLoading(unittest.TestCase):
     def test_a_button_drawn_a_second_late_is_checked(self):
-        for check in ("touch-target", "alfa"):
+        for check in {"touch-target", "alfa"} - CANNOT_RUN[BROWSER]:
             with self.subTest(check):
                 self.assertTrue([line for line in lines_of(DRAWN_LATE, check) if "button" in line.lower()])
 

@@ -5,6 +5,7 @@ it. For a test to pass, the run must exit 0 (clean) or 1 (problems found) and pr
 error. Otherwise the test fails with the message the tool printed.
 """
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -13,11 +14,21 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from screencheck.checklist import CANNOT_RUN
 from screencheck.report import parse_line
 
 CHECK = Path(__file__).resolve().parent.parent / "check.py"
 CHECK_FIELD = 5  # the sixth tab-separated field of a problem line
+# The browser that the tests use.
+BROWSER = os.environ.get("SCREEN_CHECK_BROWSER", "chromium")
+# The tests pass these options to check.py to keep each run quick.
+QUICK_RUN = ("--browser", BROWSER, "--themes", "light", "--jobs", "1")
 OK_EXIT_CODES = (0, 1)
+
+
+def needs(check):
+    """Skips a test when the browser cannot run the check that the test needs."""
+    return unittest.skipIf(check in CANNOT_RUN[BROWSER], f"{BROWSER} cannot run {check}")
 
 
 def run_pages(pages, *options, files=()):
@@ -34,7 +45,7 @@ def run_pages(pages, *options, files=()):
             (Path(folder) / name).write_text(html, encoding="utf-8")
             paths.append(str(Path(folder) / name))
         run = subprocess.run(  # noqa: S603 - runs this repository's own tool
-            [sys.executable, str(CHECK), *paths, *options],
+            [sys.executable, str(CHECK), *paths, "--browser", BROWSER, *options],
             capture_output=True,
             text=True,
             check=False,

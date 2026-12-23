@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from run_tool import BROWSER
 from screencheck.colors import forced_page
 from screencheck.report import Place, Report
 from screencheck.session import Run, Target, js
@@ -31,7 +32,7 @@ class MediaFeaturesHold(unittest.TestCase):
         self.playwright = sync_playwright().start()
         self.addCleanup(self.playwright.stop)
         args = SimpleNamespace(look_keys=[], theme_keys=[], simulated=True)
-        self.run_ = Run(self.playwright.chromium.launch(), args, Report(["forced-colors"], []))
+        self.run_ = Run(self.playwright[BROWSER].launch(), args, Report(["forced-colors"], []))
 
     def opened(self, theme):
         ctx = self.run_.context("412", theme, "real")

@@ -29,7 +29,13 @@ permissions:
 jobs:
   screen-check-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      SCREEN_CHECK_BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,5 +48,5 @@ jobs:
           node-version: "^22.22.2"
       - run: npm ci --prefix tools/screen-check/lint
       - run: pip install -r tools/screen-check/requirements.txt
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m playwright install --with-deps "$SCREEN_CHECK_BROWSER"
       - run: python -m unittest discover tools/screen-check/tests
