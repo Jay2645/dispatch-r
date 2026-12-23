@@ -35,5 +35,6 @@ exceptions:
   - Vale
   - axe-core
   - dispatchrr-equipment-server
+  - dispatchrr-jmri-storage
   - jmri-records
   - web-vitals

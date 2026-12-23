@@ -1100,9 +1100,18 @@ name = "dispatchrr-equipment-server"
 version = "0.0.1"
 dependencies = [
  "dispatchrr-equipment",
+ "dispatchrr-jmri-storage",
  "jmri-records",
  "serde",
  "toml",
+]
+
+[[package]]
+name = "dispatchrr-jmri-storage"
+version = "0.0.1"
+dependencies = [
+ "dispatchrr-equipment",
+ "jmri-records",
 ]
 
 [[package]]
