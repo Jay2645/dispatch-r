@@ -95,13 +95,13 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| A track diagram, signals that follow occupancy, the dispatcher's desk, and the radio between crews, the dispatcher, and automated trains (HW-13) | later |
+| A track diagram, signals that follow occupancy, the dispatcher's desk, the radio between crews, the dispatcher, and automated trains (HW-13), the reason a train is held (UI-30), a check that a train fits its track (HW-22), sending a train to a yard (HW-23), and track with overhead wire (HW-24) | later |
 
 ## Automation
 
 | Piece | Status |
 |---|---|
-| Built-in recipes, [Node-RED](https://nodered.org/) nodes, [Python](https://www.python.org/) scripts | later |
+| Built-in recipes, [Node-RED](https://nodered.org/) nodes, [Python](https://www.python.org/) scripts, a top speed set by the slowest car (AUTO-9), and departure routines (AUTO-10) | later |
 
 ## Share the hobby
 

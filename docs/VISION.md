@@ -408,6 +408,12 @@ as at a show.
 - **Common jobs are built in,** with ready-made recipes (shuttle, loop, station
   stops) and trains the dispatcher runs automatically. Anything that keeps
   trains from colliding lives here.
+- **Sending a train is simple.** Pick a yard, and Dispatch-R picks a free track
+  that the train fits on. If a train cannot leave, the dispatcher sees why, with
+  the fix beside the reason.
+- **Trains can run more like real ones, if you want.** A train can keep to the
+  top speed of its slowest car. Electric locomotives can stay on track with
+  overhead wire. A departure can start with an announcement and the horn.
 - **Visual flows are Node-RED itself,** with a set of Dispatch-R nodes. Use the
   Node-RED you already have, Home Assistant's, or let Dispatch-R set one up.
 - **Flows built for LocoNet should keep working.** Dispatch-R speaks LocoNet
