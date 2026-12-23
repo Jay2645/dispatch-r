@@ -203,6 +203,11 @@ Whoever approved the flow accepted what it does.
   the crew, or the program that made the route, and has to be sent from the
   local network. If the program loses its lease first, only the dispatcher or
   the crew can report the train clear.
+- **A train that is lifted off a route on track with detection leaves the route
+  locked,** because a stalled locomotive looks the same. Once the route's blocks
+  read clear, the dispatcher or the crew can report the train clear from the
+  local network, and the route ends. The same report frees a block that reads
+  clear but is kept for a train ([0009](0009-track-model.md), section 5).
 - **Someone with the permission to release a lock can free track that a false
   reading holds.** The request has to come from the local network. The track is
   free for one change or two minutes, whichever ends first. The history keeps

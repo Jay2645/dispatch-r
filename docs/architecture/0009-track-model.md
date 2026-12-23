@@ -37,7 +37,7 @@ Each step works without the ones below it:
 |---|---|
 | Nothing | Drive trains |
 | Sensors | Show each sensor, and use it in an automation |
-| Blocks, with the sensors that watch them | Show which blocks are occupied. Both screens and [Home Assistant](https://www.home-assistant.io/) can show them. |
+| Blocks, with the sensors that watch them | Show which blocks are occupied, also in [Home Assistant](https://www.home-assistant.io/) |
 | Pieces and joins | Draw a track diagram, line a route from one end to the other, and follow trains |
 
 A loop with one train needs no track recorded. The largest layouts need every
@@ -159,7 +159,8 @@ these marks:
 
 - **Confirmed:** a reader or a person identified the train there.
 - **Followed:** Dispatch-R worked out the place from the last confirmed one.
-- **Last known:** Dispatch-R lost track of the train, or has restarted.
+- **Last known:** the place was saved before Dispatch-R restarted, or comes from
+  JMRI (section 7).
 
 Screens show the last two as less certain, and a person can correct a name with
 one tap.
@@ -194,38 +195,32 @@ one tap.
 
 **A clear reading is trusted.** As a train moves on, it gives up each block that
 reads clear. Many detectors sense current, and detect a plain car only if its
-wheels have resistors. Dispatch-R cannot tell which wheels a car has, so no
-screen warns that a detector might miss a car.
+wheels have resistors. No screen warns that a detector might miss a car.
 
-**A train does not vanish.** A locomotive that stalls on dirty rail can make its
-block read clear. If the last block of a train reads clear and the train has
-turned up nowhere else, the train keeps that block, marked "last known", until
-it is found or someone reports the block clear.
-
-- If the train was heading onto track with no detection, Dispatch-R follows it
-  there, and the train gives up the block.
-- A block that lists several trains accounts for only one of them. If more than
-  one of those trains is missing, each keeps its last block until a reader or a
-  person settles which train moved.
-- If no train ever fitted the block, as when a hand touches the rails, nothing
-  keeps it.
+**A train that is lifted off the track is gone from it.** If the last block of a
+train reads clear and the train has turned up nowhere else, the train gives up
+that block as well. The block is free, and no screen warns about it. A route
+that was locked for the train ends when someone reports the train clear (0010,
+section 5). If the train was heading onto track with no detection, Dispatch-R
+follows it there.
 
 **A layout can record that its detectors miss some cars.** It records whether
 they detect the two ends of each train or only the locomotives, and a train can
 have its own answer. Nobody is asked to record this. Once it is recorded, a
-train also keeps a block that reads clear in these cases:
+train also keeps a block that reads clear in these cases, even after its
+locomotive is lifted off:
 
-- The detectors detect both ends of the train, and the block is between those
-  ends.
+- The detectors detect both ends of the train, such as a locomotive at the front
+  and a helper at the rear, and the block is between those ends.
 - The detectors detect only locomotives, and the recorded lengths of the train
   and the blocks show that its cars reach the block. If a length is missing, the
   clear reading is trusted.
 - The block holds cars that were reported as set out. Those cars are a train of
   their own, with no locomotive to detect.
 
-Someone can still report the block clear. If a tap or a route needs a block that
-reads clear but is kept for a train, the person sees which train it is and can
-report the block clear beside that reason (UI-30).
+Someone can still report the block clear (0010, section 5). If a tap or a route
+needs a block that reads clear but is kept for a train, the person sees which
+train it is and can report the block clear beside that reason (UI-30).
 
 **Track with no detection stays with the train until someone reports it clear.**
 A tap or a route counts as that report from anyone who may give it (0010,
