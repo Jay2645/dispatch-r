@@ -110,17 +110,26 @@ fn confirmed() -> LayoutSettings {
     settings(LabelCodes::AfterRoadNumber(four_digits), &roles)
 }
 
-fn named(id: &str, name: &str) -> NamedPlace {
+fn named(key: &str, name: &str) -> NamedPlace {
     NamedPlace {
-        id: id.to_owned(),
+        key: key.to_owned(),
         name: name.to_owned(),
     }
 }
 
 fn place(location: (&str, &str), track: Option<(&str, &str)>) -> ItemPlace {
-    ItemPlace {
-        location: named(location.0, location.1),
-        track: track.map(|(id, name)| named(id, name)),
+    let location = named(location.0, location.1);
+    let track = track.map(|(key, name)| named(key, name));
+
+    match track {
+        Some(place) => ItemPlace {
+            place,
+            inside: vec![location],
+        },
+        None => ItemPlace {
+            place: location,
+            inside: vec![],
+        },
     }
 }
 
@@ -210,6 +219,8 @@ fn a_fault_needs_a_track_to_name_it() {
     let settings = settings(LabelCodes::Unused, &[("3", Role::Fault)]);
     let items = read(MADE_UP, Some(&settings)).unwrap();
     let workshop = place(("3", "Workshop"), None);
+    let bench = place(("3", "Workshop"), Some(("3s3", "Bench")));
+    assert_eq!(items[4].shop, Some(ShopState::Other(bench)));
     assert_eq!(items[5].shop, Some(ShopState::Other(workshop)));
 }
 

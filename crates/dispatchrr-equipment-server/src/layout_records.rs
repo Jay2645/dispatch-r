@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use dispatchrr_equipment::{
     EquipmentType, ItemEntry, Place, PlaceLookup, SuggestedCodes, suggest_codes,
 };
-use jmri_records::{Car, Location, Locomotive, RollingStock, RosterEntry, Track};
+use jmri_records::{Car, Location, Locomotive, RollingStock, RosterEntry};
 
 use crate::to_records;
 
@@ -73,29 +73,28 @@ fn place_item<'a>(
     let mut tracks = location.into_iter().flat_map(|location| &location.tracks);
     let track = tracks.find(|track| Some(&track.id) == record.track_id.as_ref());
 
+    let track_id = track.map(|track| track.id.as_str());
+    let location_id = location.map(|location| location.id.as_str());
+
     PlacedItem {
         record,
         equipment,
-        location,
-        track,
+        place: track_id.or(location_id),
     }
 }
 
-// A car or locomotive with its location and track.
+// A car or locomotive with the key of its place. We use the track as the place.
+// If the item is not on a track, we use the location.
 pub(crate) struct PlacedItem<'a> {
     pub(crate) record: &'a RollingStock,
     pub(crate) equipment: EquipmentType,
-    pub(crate) location: Option<&'a Location>,
-    pub(crate) track: Option<&'a Track>,
+    pub(crate) place: Option<&'a str>,
 }
 
 impl<'a> PlacedItem<'a> {
     pub(crate) fn entry(&self) -> ItemEntry<'a> {
-        let track = self.track.map(|track| track.id.as_str());
-        let location = self.location.map(|location| location.id.as_str());
-
         ItemEntry {
-            place: track.or(location),
+            place: self.place,
             road_number: &self.record.road_number,
             comment: &self.record.comment,
         }

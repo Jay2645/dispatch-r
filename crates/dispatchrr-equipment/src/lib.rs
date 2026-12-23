@@ -5,6 +5,7 @@
 //! - find the places around and inside a place
 //! - split a road number into its parts
 //! - apply a layout's settings to its equipment
+//! - find out why an item is in the shop
 //! - suggest settings for label codes, and find items that still need a code
 //! - suggest a role for a place, using the word lists in the crate's text files
 //! - link the engines in Operations to their roster entries
@@ -21,6 +22,7 @@ mod place_settings;
 mod places;
 mod road_number;
 mod roster_link;
+mod shop_state;
 mod still_to_label;
 mod suggested_codes;
 mod suggested_roles;

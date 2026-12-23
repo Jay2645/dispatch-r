@@ -5,8 +5,7 @@ use std::collections::HashSet;
 
 use dispatchrr_equipment::{
     EquipmentType, InventoryItem, ItemEntry, ItemPlace, ItemReading, LabelCodes, LayoutSettings,
-    ListedIn, LocomotiveEntry, NamedPlace, PlaceLookup, RoadNumber, Role, ShopState,
-    link_engines_to_roster,
+    ListedIn, LocomotiveEntry, PlaceLookup, RoadNumber, link_engines_to_roster,
 };
 use jmri_records::RosterEntry;
 
@@ -18,19 +17,23 @@ impl LayoutRecords<'_> {
     /// are only in the roster. Pass `None` if nobody has confirmed the settings
     /// yet. The roles, label codes, and shop states are then left out.
     pub fn inventory_items(&self, settings: Option<&LayoutSettings>) -> Vec<InventoryItem> {
-        let placed = self.placed_items();
-        let operations = placed.iter().map(PlacedItem::entry);
+        let places = self.places();
+        let places = PlaceLookup::new(&places);
+        let records = self.placed_items();
+        let operations = records.iter().map(PlacedItem::entry);
         let entries: Vec<_> = operations
             .chain(self.roster.iter().map(entry_without_place))
             .collect();
 
         let mut readings = match settings {
-            Some(settings) => settings.read_items(&entries, &PlaceLookup::new(&self.places())),
+            Some(settings) => settings.read_items(&entries, &places),
             None => entries.iter().map(read_without_settings).collect(),
         };
 
-        let roster_readings = readings.split_off(placed.len());
-        let mut cars: Vec<_> = placed.iter().zip(readings).map(inventory_item).collect();
+        let roster_readings = readings.split_off(records.len());
+        let items = records.iter().zip(readings);
+        let items = items.map(|(item, reading)| inventory_item(item, reading, &places, settings));
+        let mut cars: Vec<_> = items.collect();
         let mut engines = cars.split_off(self.cars.len());
         let roster = self.roster.iter().zip(roster_readings).map(roster_item);
         let only_in_roster = link_to_roster(&mut engines, roster.collect());
@@ -104,9 +107,15 @@ fn read_without_settings(item: &ItemEntry<'_>) -> ItemReading {
     }
 }
 
-fn inventory_item((item, reading): (&PlacedItem<'_>, ItemReading)) -> InventoryItem {
+fn inventory_item(
+    item: &PlacedItem<'_>,
+    reading: ItemReading,
+    places: &PlaceLookup<'_>,
+    settings: Option<&LayoutSettings>,
+) -> InventoryItem {
     let record = item.record;
-    let (place, shop) = place_and_shop(item, reading.role);
+    let place = item.place.and_then(|key| ItemPlace::find(key, places));
+    let shop = item.place.and_then(|key| settings?.shop_state(key, places));
 
     InventoryItem {
         equipment: item.equipment,
@@ -117,7 +126,7 @@ fn inventory_item((item, reading): (&PlacedItem<'_>, ItemReading)) -> InventoryI
         needs_label_code: reading.needs_label_code(),
         road_number: reading.road_number,
         label_code: reading.label_code,
-        place,
+        place: place.filter(|_| shop.is_none()),
         location_unknown: record.location_unknown,
         role: reading.role,
         shop,
@@ -146,37 +155,5 @@ fn roster_item((entry, reading): (&RosterEntry, ItemReading)) -> InventoryItem {
         owner: entry.owner.clone(),
         color: String::new(),
         comment: entry.comment.clone(),
-    }
-}
-
-fn place_and_shop(
-    item: &PlacedItem<'_>,
-    role: Option<Role>,
-) -> (Option<ItemPlace>, Option<ShopState>) {
-    let place = item_place(item);
-    let track = place.as_ref().and_then(|place| place.track.clone());
-
-    match (role, track) {
-        (None | Some(Role::Layout | Role::Storage), _) => (place, None),
-        (Some(Role::Fault), Some(track)) => (None, Some(ShopState::Fault(track))),
-        (Some(Role::Stage), Some(track)) => (None, Some(ShopState::Stage(track))),
-        (Some(Role::Shop | Role::Fault | Role::Stage), _) => (None, place.map(ShopState::Other)),
-    }
-}
-
-fn item_place(item: &PlacedItem<'_>) -> Option<ItemPlace> {
-    let location = item.location?;
-    let track = item.track.map(|track| named_place(&track.id, &track.name));
-
-    Some(ItemPlace {
-        location: named_place(&location.id, &location.name),
-        track,
-    })
-}
-
-fn named_place(id: &str, name: &str) -> NamedPlace {
-    NamedPlace {
-        id: id.to_owned(),
-        name: name.to_owned(),
     }
 }
