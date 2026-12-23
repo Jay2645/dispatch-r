@@ -214,6 +214,9 @@ the leases programs hold and leaves a person's throttle alone (section 11).
 - **Each manufacturer's connection stands alone** (0001, section 6). Nothing
   else is built on the assumption that it is present.
 
+See [0008](0008-hardware-connections.md) for the commands each connection sends
+and the work of a helper machine.
+
 ## 11. Safety
 
 - **Emergency stop is one button that sets the speed of every train to zero.**
@@ -295,7 +298,9 @@ the leases programs hold and leaves a person's throttle alone (section 11).
   to the layout while it is driving a train, every screen shows at once what
   was lost. The emergency stop is made at once through every connection still
   reached. The lost one gets the stop the moment it is back, before it accepts
-  anything else, as after a crash (0001, section 4; HW-17).
+  anything else, as after a crash (0001, section 4; HW-17). A helper
+  machine that loses the server stops its trains without waiting
+  ([0008](0008-hardware-connections.md), section 8).
 - **A command that was waiting when a link came up is never acted on.** A
   broker can hold a message and hand it over the moment Dispatch-R connects.
   Such a message has no time on it. An adapter acts on a movement or power
