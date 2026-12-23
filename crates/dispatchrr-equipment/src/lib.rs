@@ -12,8 +12,10 @@ mod locomotive_count;
 mod place_settings;
 mod road_number;
 mod roster_link;
+mod suggested_codes;
 
 pub use locomotive_count::count_locomotives;
 pub use place_settings::{ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
 pub use roster_link::{LocomotiveEntry, RosterLink, link_engines_to_roster};
+pub use suggested_codes::{SuggestedCodes, suggest_codes};
