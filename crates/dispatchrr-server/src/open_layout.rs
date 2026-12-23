@@ -179,10 +179,7 @@ impl OpenLayout {
             cars: self.cars.contents()?.clone(),
             locomotives: self.locomotives.contents()?.clone(),
             dcc: self.dcc.contents().cloned().unwrap_or_default(),
-            // We can always pass `true` here. This value only matters if a car
-            // or locomotive names its DCC record. The records in Operations
-            // never name one.
-            dcc_was_read: true,
+            dcc_was_read: self.dcc.error().is_none(),
         };
         Some(records.items(settings))
     }

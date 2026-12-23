@@ -78,9 +78,9 @@ pub struct EquipmentFolders {
     pub dcc: Option<PathBuf>,
 }
 
-/// The records of a layout. A type is `Ok(None)` if the layout has no file for
-/// it. Every list must be complete. If only part of a type can be read, give
-/// the reason instead of the list.
+/// If the program never stores a type of record, give an empty list. If the
+/// file for a type is missing, give `Ok(None)`. If some records cannot be read,
+/// give the reason instead of a list.
 #[derive(Debug, Clone)]
 pub struct EquipmentAnswers {
     /// Every place where cars and locomotives can be.
