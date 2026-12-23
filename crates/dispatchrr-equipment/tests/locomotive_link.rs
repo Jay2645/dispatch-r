@@ -1,11 +1,10 @@
-//! These tests link and count short lists of engines and roster entries. Each
-//! entry is written as a road name, a space, and a road number.
+//! These tests link and count short lists of equipment entries and DCC entries.
+//! Each entry is written as a road name, a space, and a road number.
 
 use std::num::NonZeroU8;
 
 use dispatchrr_equipment::{
-    CopyForm, LocomotiveEntry, RoadNumber, RoadNumberSettings, count_locomotives,
-    link_engines_to_roster,
+    CopyForm, LocomotiveEntry, RoadNumber, RoadNumberSettings, count_locomotives, link_locomotives,
 };
 
 const SETTINGS: RoadNumberSettings = RoadNumberSettings {
@@ -39,36 +38,36 @@ fn entry<'a>((road, number, parts): &'a Split<'_>) -> LocomotiveEntry<'a> {
 }
 
 // Gives the linked entries as text, in alphabetical order.
-fn links<'a>(engines: &[&'a str], roster: &[&'a str]) -> Vec<(&'a str, &'a str)> {
-    let split_engines: Vec<_> = engines.iter().copied().map(split).collect();
-    let split_roster: Vec<_> = roster.iter().copied().map(split).collect();
-    let engine_entries: Vec<_> = split_engines.iter().map(entry).collect();
-    let roster_entries: Vec<_> = split_roster.iter().map(entry).collect();
+fn links<'a>(equipment: &[&'a str], dcc: &[&'a str]) -> Vec<(&'a str, &'a str)> {
+    let split_equipment: Vec<_> = equipment.iter().copied().map(split).collect();
+    let split_dcc: Vec<_> = dcc.iter().copied().map(split).collect();
+    let equipment_entries: Vec<_> = split_equipment.iter().map(entry).collect();
+    let dcc_entries: Vec<_> = split_dcc.iter().map(entry).collect();
 
-    let mut linked: Vec<_> = link_engines_to_roster(&engine_entries, &roster_entries)
+    let mut linked: Vec<_> = link_locomotives(&equipment_entries, &dcc_entries)
         .into_iter()
-        .filter_map(|link| Some((*engines.get(link.engine)?, *roster.get(link.roster_entry)?)))
+        .filter_map(|link| Some((*equipment.get(link.equipment)?, *dcc.get(link.dcc)?)))
         .collect();
     linked.sort_unstable();
     linked
 }
 
-fn count(engines: &[&str], roster: &[&str]) -> usize {
-    let engines: Vec<_> = engines.iter().copied().map(split).collect();
-    let roster: Vec<_> = roster.iter().copied().map(split).collect();
-    count_split(&engines, &roster)
+fn count(equipment: &[&str], dcc: &[&str]) -> usize {
+    let equipment: Vec<_> = equipment.iter().copied().map(split).collect();
+    let dcc: Vec<_> = dcc.iter().copied().map(split).collect();
+    count_split(&equipment, &dcc)
 }
 
-// Counts the locomotives, then counts them again with the roster reversed and
+// Counts the locomotives, then counts them again with one list reversed and
 // with the two lists swapped. The number must stay the same.
-fn count_split(engines: &[Split<'_>], roster: &[Split<'_>]) -> usize {
-    let engine_entries: Vec<_> = engines.iter().map(entry).collect();
-    let mut roster_entries: Vec<_> = roster.iter().map(entry).collect();
-    let counted = count_locomotives(&engine_entries, &roster_entries);
+fn count_split(equipment: &[Split<'_>], dcc: &[Split<'_>]) -> usize {
+    let equipment_entries: Vec<_> = equipment.iter().map(entry).collect();
+    let mut dcc_entries: Vec<_> = dcc.iter().map(entry).collect();
+    let counted = count_locomotives(&equipment_entries, &dcc_entries);
 
-    roster_entries.reverse();
-    assert_eq!(count_locomotives(&engine_entries, &roster_entries), counted);
-    assert_eq!(count_locomotives(&roster_entries, &engine_entries), counted);
+    dcc_entries.reverse();
+    assert_eq!(count_locomotives(&equipment_entries, &dcc_entries), counted);
+    assert_eq!(count_locomotives(&dcc_entries, &equipment_entries), counted);
     counted
 }
 
@@ -127,8 +126,8 @@ fn entries_that_do_not_fit_stay_unpaired() {
         ("ATSF ", "ATSF -0042"),
     ];
 
-    for (engine, roster_entry) in cases {
-        assert_eq!(links(&[engine], &[roster_entry]), []);
+    for (equipment, dcc) in cases {
+        assert_eq!(links(&[equipment], &[dcc]), []);
     }
 }
 
@@ -167,15 +166,15 @@ fn an_entry_that_does_not_fit_does_not_block_a_link() {
 
 #[test]
 fn the_order_of_the_lists_does_not_matter() {
-    let mut engines = ["N 1", "N 2", "N 2-0042", "N 3-0001", "N 4", "N 4"];
-    let mut roster = ["N 1-1", "N 2-0042", "N 2-0043", "N 3", "N 3-0002", "N 4"];
-    let expected = links(&engines, &roster);
+    let mut equipment = ["N 1", "N 2", "N 2-0042", "N 3-0001", "N 4", "N 4"];
+    let mut dcc = ["N 1-1", "N 2-0042", "N 2-0043", "N 3", "N 3-0002", "N 4"];
+    let expected = links(&equipment, &dcc);
     assert_eq!(expected.len(), 4);
 
-    engines.reverse();
-    assert_eq!(links(&engines, &roster), expected);
-    roster.reverse();
-    assert_eq!(links(&engines, &roster), expected);
+    equipment.reverse();
+    assert_eq!(links(&equipment, &dcc), expected);
+    dcc.reverse();
+    assert_eq!(links(&equipment, &dcc), expected);
 }
 
 #[test]
@@ -193,29 +192,29 @@ fn a_linked_pair_counts_once() {
 
 #[test]
 fn only_the_entries_left_after_linking_are_paired_for_the_count() {
-    let engines = ["ATSF 2650", " 2650-0042"];
-    let roster = ["ATSF 2650-0042", " 2650-0043"];
+    let equipment = ["ATSF 2650", " 2650-0042"];
+    let dcc = ["ATSF 2650-0042", " 2650-0043"];
 
-    assert_eq!(count(&engines, &roster), 3);
+    assert_eq!(count(&equipment, &dcc), 3);
 }
 
 #[test]
 fn the_same_full_number_fits_when_the_lists_are_split_by_different_settings() {
-    let engines = [split("ATSF 2650-0042")];
+    let equipment = [split("ATSF 2650-0042")];
 
     for number in ["ATSF 2650-0042", " 2650-0042"] {
-        let roster_entry = split_with(NO_CODES, number);
-        assert_eq!(count_split(&engines, &[roster_entry]), 1);
+        let dcc = split_with(NO_CODES, number);
+        assert_eq!(count_split(&equipment, &[dcc]), 1);
     }
 }
 
 #[test]
 fn the_same_number_split_two_ways_in_one_list_is_compared_both_ways() {
     let number = "ATSF 2650-0042";
-    let engines = [split(number), split_with(NO_CODES, number)];
-    let roster = [split("ATSF 2650"), split("ATSF 2650")];
+    let equipment = [split(number), split_with(NO_CODES, number)];
+    let dcc = [split("ATSF 2650"), split("ATSF 2650")];
 
-    assert_eq!(count_split(&engines, &roster), 3);
+    assert_eq!(count_split(&equipment, &dcc), 3);
 }
 
 #[test]
@@ -242,10 +241,10 @@ fn an_empty_road_name_fits_any_road_name() {
 
 #[test]
 fn an_entry_that_fits_two_leaves_the_right_one_for_the_other() {
-    let engines = [" 2650", "ATSF 2650-0042"];
-    let roster = ["SP 2650", " 2650-0042"];
+    let equipment = [" 2650", "ATSF 2650-0042"];
+    let dcc = ["SP 2650", " 2650-0042"];
 
-    assert_eq!(count(&engines, &roster), 2);
+    assert_eq!(count(&equipment, &dcc), 2);
 }
 
 #[test]
@@ -260,7 +259,7 @@ fn entries_that_do_not_fit_count_one_each() {
         ("ATSF -0042", "ATSF -0042"),
     ];
 
-    for (engine, roster_entry) in cases {
-        assert_eq!(count(&[engine], &[roster_entry]), 2);
+    for (equipment, dcc) in cases {
+        assert_eq!(count(&[equipment], &[dcc]), 2);
     }
 }
