@@ -5,7 +5,7 @@ from typing import NamedTuple
 
 from .checklist import AXE_TAGS
 from .output import complain
-from .session import js
+from .session import js, painted_background
 from .sourcelint import LINT
 
 # What axe returns: violations as [rule, target, help], and the selectors of elements whose contrast it
@@ -56,7 +56,8 @@ def analyze(run, page, place):
         return AxeResult(set(), [])
     settle(page)
     page.evaluate(axe_source(run))
-    found = page.evaluate(_RUN % json.dumps(tags_for(place)))
+    with painted_background(page):
+        found = page.evaluate(_RUN % json.dumps(tags_for(place)))
     violations = {
         ("axe:" + rule, f"{target} {help_text}")
         for rule, target, help_text in found["violations"]

@@ -242,6 +242,19 @@ class NewTab(unittest.TestCase):
         self.assertEqual(problems("new-tab", "", '<a href="#cars">Cars</a>'), [])
 
 
+class ButtonOnADarkPage(unittest.TestCase):
+    """This page uses the browser's dark default background."""
+
+    BODY = '<button data-control="a">Go</button>'
+    CSS = ":root {color-scheme: dark} button {background: none; border: 1px solid %s; cursor: pointer}"
+
+    def test_a_button_with_a_light_border_passes(self):
+        self.assertEqual(problems("affordance", self.CSS % "#eee", self.BODY), [])
+
+    def test_a_button_with_a_border_as_dark_as_the_page_is_flagged(self):
+        self.assertTrue(problems("affordance", self.CSS % "#333", self.BODY))
+
+
 class TextOutsideBox(unittest.TestCase):
     CSS = "button {width: 70px; white-space: nowrap; font: 16px sans-serif}"
 
