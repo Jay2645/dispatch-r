@@ -1,11 +1,14 @@
-//! These tests make small profiles in a temporary folder and look for the
-//! layout's files.
+//! These tests look for the files of small [JMRI](https://www.jmri.org/)
+//! profiles. Some profiles are in memory. The others are in a temporary folder.
+
+mod common;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::{fs, io};
 
-use dispatchrr_equipment::{Answer, LayoutFiles, Reason};
+use common::{LAYOUT, MemoryFiles};
+use dispatchrr_equipment::{Answer, EquipmentFolders, LayoutFiles, Reason};
 use dispatchrr_jmri_storage::{JmriStorage, JmriStorageError, ProfileFiles};
 use tempfile::TempDir;
 
@@ -14,6 +17,59 @@ const COMPUTER: &str = "profile/computer-1/profile.properties";
 const OLDER: &str = "profile.properties";
 const INVALID: &str = "key=\\u12";
 const NO_SETTINGS: &str = "# A comment\n";
+
+fn storage() -> JmriStorage {
+    JmriStorage {
+        computer: Some("computer-1".to_owned()),
+        settings: Some(in_layout("settings")),
+        home: Some(in_layout("home")),
+        program: Some(in_layout("program")),
+    }
+}
+
+fn in_layout(path: &str) -> PathBuf {
+    Path::new(LAYOUT).join(path)
+}
+
+fn found(storage: &JmriStorage, files: &MemoryFiles) -> Result<[PathBuf; 4], Reason> {
+    let files = storage.find_files(files)?;
+    Ok([
+        files.locations,
+        files.cars,
+        files.locomotives,
+        files.roster?,
+    ])
+}
+
+fn files_in(user_files: &str, roster_folder: &str) -> [PathBuf; 4] {
+    [
+        in_layout(user_files).join("operations/OperationsLocationRoster.xml"),
+        in_layout(user_files).join("operations/OperationsCarRoster.xml"),
+        in_layout(user_files).join("operations/OperationsEngineRoster.xml"),
+        in_layout(roster_folder).join("roster.xml"),
+    ]
+}
+
+fn folders(user_files: &str, roster: &str) -> EquipmentFolders {
+    let user_files = Some(in_layout(user_files));
+    EquipmentFolders {
+        places: user_files.clone(),
+        cars: user_files.clone(),
+        locomotives: user_files,
+        dcc: Some(in_layout(roster)),
+    }
+}
+
+fn problem(files: &MemoryFiles) -> Option<Reason> {
+    storage().find_files(files).err()
+}
+
+// Each error message starts with a path, so the user can tell where to look.
+fn starts_with(error: &Reason, path: &str) -> bool {
+    let path = in_layout(path);
+    let path: PathBuf = path.components().collect();
+    error.to_string().starts_with(&path.display().to_string())
+}
 
 fn layout(files: &[(&str, &str)]) -> io::Result<TempDir> {
     let folder = tempfile::tempdir()?;
@@ -80,7 +136,7 @@ fn find(look: &JmriStorage, folder: &Path) -> Result<[PathBuf; 4], Reason> {
     ])
 }
 
-fn files_in(user_files: &Path, roster_folder: &Path) -> [PathBuf; 4] {
+fn disk_files_in(user_files: &Path, roster_folder: &Path) -> [PathBuf; 4] {
     [
         user_files.join("operations/OperationsLocationRoster.xml"),
         user_files.join("operations/OperationsCarRoster.xml"),
@@ -89,134 +145,110 @@ fn files_in(user_files: &Path, roster_folder: &Path) -> [PathBuf; 4] {
     ]
 }
 
-// Each error message starts with a path, so the user can tell where to look.
-fn starts_with(error: &Reason, path: &Path) -> bool {
+fn disk_starts_with(error: &Reason, path: &Path) -> bool {
     error.to_string().starts_with(&path.display().to_string())
+}
+
+// The message names the path once.
+fn assert_names_unreadable(error: &Reason, path: &Path) {
+    assert!(error.is::<io::Error>());
+    assert!(disk_starts_with(error, path));
+    let shown = path.display().to_string();
+    assert_eq!(error.to_string().matches(&shown).count(), 1);
 }
 
 // This test never makes an operations folder. We still expect to get the paths.
 #[test]
 fn the_shared_settings_say_where_the_files_are() {
-    let home_files = Path::new("home").join("files");
     let cases = [
-        ("program:trains", Path::new("program").join("trains")),
-        ("preference:trains", home_files.join("trains")),
-        ("", home_files.clone()),
+        ("program:my-trains", "program/my-trains"),
+        ("preference:trains", "home/my-files/trains"),
+        ("", "home/my-files"),
     ];
 
     for (roster, roster_folder) in cases {
         let settings = format!(
-            "jmri-implementation.user-files=home:files\njmri-jmrit-roster.directory={roster}"
+            "jmri-implementation.user-files=home:my-files\njmri-jmrit-roster.directory={roster}"
         );
-        let folder = layout(&[(SHARED, &settings)]).unwrap();
-        let user_files = folder.path().join(&home_files);
-        let roster_folder = folder.path().join(roster_folder);
-        fs::create_dir_all(&user_files).unwrap();
-        fs::create_dir_all(&roster_folder).unwrap();
+        let files = MemoryFiles::new(&[(SHARED, &settings)])
+            .with_folder("home/my-files")
+            .with_folder(roster_folder);
 
-        let expected = files_in(&user_files, &roster_folder);
+        let expected = files_in("home/my-files", roster_folder);
+        assert_eq!(found(&storage(), &files).unwrap(), expected);
         assert_eq!(
-            find(&look_in(folder.path()), folder.path()).unwrap(),
-            expected
-        );
-
-        let named = look_in(folder.path()).folders(&OnDisk(folder.path()));
-        assert_eq!(
-            [named.places, named.dcc],
-            [Some(user_files), Some(roster_folder)]
+            storage().folders(&files),
+            folders("home/my-files", roster_folder)
         );
     }
 }
 
 #[test]
 fn the_named_computers_settings_are_used() {
-    let shared = "jmri-implementation.user-files=settings:shared";
-    let computer = "jmri-implementation.user-files=settings:own";
-    let folder = layout(&[(SHARED, shared), (COMPUTER, computer)]).unwrap();
+    let shared = "jmri-implementation.user-files=settings:all-computers";
+    let computer = "jmri-implementation.user-files=settings:this-computer";
+    let files = MemoryFiles::new(&[(SHARED, shared), (COMPUTER, computer)])
+        .with_folder("settings/this-computer")
+        .with_folder("settings/all-computers");
     let cases = [
-        (Some("computer-1"), "own"),
-        (Some("computer-2"), "shared"),
-        (None, "shared"),
+        (Some("computer-1"), "settings/this-computer"),
+        (Some("computer-2"), "settings/all-computers"),
+        (None, "settings/all-computers"),
     ];
 
-    for (id, folder_name) in cases {
-        let mut look = look_in(folder.path());
-        look.computer = id.map(str::to_owned);
-        let files = folder.path().join("settings").join(folder_name);
-        fs::create_dir_all(&files).unwrap();
-
-        assert_eq!(
-            find(&look, folder.path()).unwrap(),
-            files_in(&files, &files)
-        );
+    for (id, folder) in cases {
+        let storage = JmriStorage {
+            computer: id.map(str::to_owned),
+            ..storage()
+        };
+        assert_eq!(found(&storage, &files).unwrap(), files_in(folder, folder));
     }
 }
 
 #[test]
 fn an_older_profile_keeps_its_files_in_the_profile_folder() {
-    let folder = layout(&[(OLDER, "jmri-implementation.user-files=profile:files")]).unwrap();
-
-    let expected = files_in(folder.path(), folder.path());
-    assert_eq!(
-        find(&look_in(folder.path()), folder.path()).unwrap(),
-        expected
-    );
+    let files = MemoryFiles::new(&[(OLDER, "jmri-implementation.user-files=profile:files")]);
+    assert_eq!(found(&storage(), &files).unwrap(), files_in("", ""));
 }
 
 #[test]
 fn a_folder_with_neither_form_of_settings_is_not_a_profile() {
-    let empty = layout(&[]).unwrap();
-    let missing_shared = layout(&[(OLDER, ""), (COMPUTER, "")]).unwrap();
+    let empty = MemoryFiles::new(&[]).with_folder("");
+    let missing_shared = MemoryFiles::new(&[(OLDER, ""), (COMPUTER, "")]);
 
-    for folder in [empty, missing_shared] {
-        let error = find_files(folder.path()).unwrap_err();
-
+    for files in [empty, missing_shared] {
+        let error = problem(&files).unwrap();
         let not_a_profile = error.downcast_ref();
         assert!(
-            matches!(not_a_profile, Some(JmriStorageError::NotAProfile(path)) if path == folder.path())
+            matches!(not_a_profile, Some(JmriStorageError::NotAProfile(path))
+            if path == Path::new(LAYOUT))
         );
-        assert!(starts_with(&error, folder.path()));
+        assert!(starts_with(&error, ""));
         assert!(error.source().is_none());
+        assert_eq!(storage().folders(&files), EquipmentFolders::default());
     }
 }
 
-// The message names the path once.
-fn assert_names_unreadable(error: &Reason, path: &Path) {
-    assert!(error.is::<io::Error>());
-    assert!(starts_with(error, path));
-    let shown = path.display().to_string();
-    assert_eq!(error.to_string().matches(&shown).count(), 1);
-}
-
 #[test]
-fn a_profile_folder_that_is_not_there_cannot_be_read() {
-    let missing = Path::new("missing.jmri");
-
-    let error = find_files(missing).unwrap_err();
-
-    assert!(starts_with(&error, missing));
-    let missing_folder = error.downcast_ref();
-    assert!(
-        matches!(missing_folder, Some(JmriStorageError::MissingFolder(path)) if path == missing)
-    );
+fn a_missing_profile_folder_is_an_error() {
+    let error = problem(&MemoryFiles::new(&[])).unwrap();
+    let error = error.downcast_ref::<JmriStorageError>();
+    assert!(matches!(error, Some(JmriStorageError::MissingFolder(path))
+        if path == Path::new(LAYOUT)));
 }
 
-// Reading a folder as a file fails on every system, so each case makes a folder
-// where the settings file should be.
 #[test]
 fn a_settings_file_that_cannot_be_read_is_an_error() {
     let cases = [(SHARED, OLDER), (COMPUTER, SHARED), (OLDER, "notes.txt")];
 
     for (unreadable, other_file) in cases {
-        let folder = layout(&[(other_file, NO_SETTINGS)]).unwrap();
-        // The error shows the path with this computer's separators, so the path
-        // here needs them too.
-        let path: PathBuf = folder.path().join(unreadable).components().collect();
-        fs::create_dir_all(&path).unwrap();
-
-        let error = find_files(folder.path()).unwrap_err();
-
-        assert_names_unreadable(&error, &path);
+        let files = MemoryFiles::new(&[(other_file, NO_SETTINGS)]).with_unreadable(unreadable);
+        let error = problem(&files).unwrap();
+        assert!(starts_with(&error, unreadable));
+        let path: PathBuf = in_layout(unreadable).components().collect();
+        let shown = path.display().to_string();
+        assert_eq!(error.to_string().matches(&shown).count(), 1);
+        assert!(error.is::<io::Error>());
     }
 }
 
@@ -235,7 +267,7 @@ fn an_empty_settings_file_is_an_error() {
 
         let empty_file = error.downcast_ref();
         assert!(matches!(empty_file, Some(JmriStorageError::EmptyFile(found)) if *found == path));
-        assert!(starts_with(&error, &path));
+        assert!(disk_starts_with(&error, &path));
         assert!(error.source().is_none());
     }
 }
@@ -256,7 +288,7 @@ fn settings_that_cannot_be_used_are_an_error() {
         let error = find_files(folder.path()).unwrap_err();
         let cause = error.source().unwrap().to_string();
 
-        assert!(starts_with(&error, folder.path()));
+        assert!(disk_starts_with(&error, folder.path()));
         assert!(error.to_string().contains(problem));
         assert!(error.to_string().ends_with(&cause));
     }
@@ -271,7 +303,7 @@ fn a_user_files_folder_that_is_missing_or_cannot_be_read_is_an_error() {
 
     let error = find_files(missing.path()).unwrap_err();
     let drive = missing.path().join("drive");
-    assert!(starts_with(&error, &drive));
+    assert!(disk_starts_with(&error, &drive));
     let missing_folder = error.downcast_ref();
     assert!(
         matches!(missing_folder, Some(JmriStorageError::MissingFolder(path)) if *path == drive)
@@ -295,12 +327,12 @@ fn the_operations_files_are_found_without_a_roster_folder() {
         let error = files.roster.unwrap_err();
         let cause = error.source().map(ToString::to_string);
 
-        let expected = files_in(folder.path(), folder.path());
+        let expected = disk_files_in(folder.path(), folder.path());
         assert_eq!(
             [files.locations, files.cars, files.locomotives],
             expected[..3]
         );
-        assert!(starts_with(&error, folder.path()));
+        assert!(disk_starts_with(&error, folder.path()));
         assert!(error.to_string().contains(problem));
         assert!(cause.is_none_or(|cause| error.to_string().ends_with(&cause)));
     }
