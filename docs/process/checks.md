@@ -299,7 +299,8 @@ on its own from the repository root:
   have it.
 - Advisory only: the automatic checks also run the [aislop](https://github.com/scanaislop/aislop)
   detector and put what it finds in the job summary. The detector never
-  fails a run.
+  fails a run. `.aislop/config.yml` switches off the rules whose reports are
+  false, and gives the reasons.
 - On a pull request, the automatic checks add a note listing test assertions
   that were changed or removed next to a code change.
 

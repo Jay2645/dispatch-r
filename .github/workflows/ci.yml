@@ -387,13 +387,13 @@ jobs:
       - name: No passage copied from JMRI
         run: python3 scripts/check-copied-text.py "$RUNNER_TEMP/JMRI"
 
-  # Advisory only: aislop looks for signs of careless or generated code. Its
-  # findings are judgment calls, so it writes to the job summary and never
-  # fails the run (continue-on-error); a deterministic check blocks, this only
-  # advises. Its job still goes red when aislop finds problems, or when its
-  # report has no score, which means the scan itself went wrong. It runs
-  # with npx rather than from the lint packages, because it is not part of
-  # the screen check.
+  # aislop looks for signs of careless or generated code. Some of its rules
+  # complain about code that is fine, and .aislop/config.yml turns those rules
+  # off. The job summary lists every problem that aislop finds. aislop gives the
+  # code a score from 0 to 100. The job fails if the score is under 70 or if
+  # aislop finds an error. It also fails if aislop prints no score. The
+  # continue-on-error setting lets people merge when this job fails. This job
+  # downloads aislop with npx.
   advisory:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
