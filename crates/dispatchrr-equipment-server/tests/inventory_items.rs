@@ -352,6 +352,14 @@ fn a_linked_locomotive_gets_the_code_from_the_roster_if_it_has_none() {
 }
 
 #[test]
+fn a_display_model_only_in_the_roster_needs_a_label_code() {
+    let items = read(PAIRS, Some(&confirmed())).unwrap();
+    let display_model = items.last().unwrap();
+    assert_eq!(display_model.roster_id(), Some("Display model"));
+    assert!(display_model.needs_label_code);
+}
+
+#[test]
 fn without_settings_only_the_same_full_road_number_is_linked() {
     let items = read(PAIRS, None).unwrap();
     let expected = [
