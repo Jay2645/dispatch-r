@@ -54,14 +54,18 @@ fn copy_layout(name: &str) -> io::Result<(TempDir, OpenLayout)> {
         fs::copy(original.join(name), profile.join("drive").join(name))?;
     }
 
-    let layout = OpenLayout::new(JmriStorage {
+    let layout = open(profile);
+    Ok((folder, layout))
+}
+
+fn open(profile: &Path) -> OpenLayout {
+    OpenLayout::new(JmriStorage {
         profile: profile.to_owned(),
         computer: None,
         settings: None,
         home: None,
         program: None,
-    });
-    Ok((folder, layout))
+    })
 }
 
 fn entries<T: Default>(
@@ -90,6 +94,39 @@ fn codes_after_road_number() -> LayoutSettings {
 
 fn count_items(layout: &OpenLayout) -> Option<usize> {
     layout.inventory_items(None).map(|items| items.len())
+}
+
+// The user files and the roster are in two folders outside the profile. The
+// settings name both folders with absolute paths.
+#[test]
+fn folders_outside_the_profile_are_read() {
+    let others = tempfile::tempdir().unwrap();
+    let (files, roster) = (others.path().join("files"), others.path().join("roster"));
+    fs::create_dir_all(files.join("operations")).unwrap();
+    fs::create_dir(&roster).unwrap();
+    let original = Path::new(LAYOUTS).join("sample.jmri");
+
+    for name in &FILES[..3] {
+        fs::copy(original.join(name), files.join(name)).unwrap();
+    }
+
+    fs::copy(original.join(FILES[3]), roster.join(FILES[3])).unwrap();
+    let profile = tempfile::tempdir().unwrap();
+    fs::create_dir(profile.path().join("profile")).unwrap();
+    let written = |folder: &Path| folder.to_str().unwrap().replace('\\', "/");
+    let settings = format!(
+        "jmri-implementation.user-files={}\njmri-jmrit-roster.directory={}",
+        written(&files),
+        written(&roster)
+    );
+    fs::write(profile.path().join(SETTINGS), settings).unwrap();
+    let mut layout = open(profile.path());
+
+    layout.refresh();
+
+    assert_eq!(seen(&layout), ALL_GOOD);
+    assert!(layout.error().is_none());
+    assert!(layout.roster_error().is_none());
 }
 
 #[test]
