@@ -258,7 +258,7 @@ criterion the check covers.
 | `whole-card` | clicking a card's corner does not do what its one control does | 2.5.8 (project rule) |
 | `opens-in-view` | something a control opens appears off screen | 2.4.3, 3.2.2 |
 | `popup-near` | a menu opens more than 24px from its control (a pinned emergency stop strip between them is not counted), or a phone sheet is see-through | 1.4.13, 2.4.3 |
-| `topbar` | the phone top bar is over 64px tall | (project rule) |
+| `topbar` | the phone top bar is over 64px tall. The limit grows with the text size | (project rule) |
 | `home` | no Home control on screen without scrolling, or it does not reach home | 2.4.5, 3.2.3 |
 | `units` | the wrong unit system showing | (project rule) |
 | `module-off` | a switched-off module leaves something behind | (project rule) |

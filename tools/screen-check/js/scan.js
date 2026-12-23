@@ -250,12 +250,15 @@
     return out;
   },
 
-  // [topbar]
+  // [topbar]: the top bar may be taller when a person chooses larger text.
   topbarProblems(phone) {
     const bar = document.querySelector('[data-topbar]');
     if (!bar || !phone || !this.visible(bar)) return [];
-    const h = bar.getBoundingClientRect().height;
-    return h > 64.5 ? [['topbar', 'top bar is ' + Math.round(h) + 'px tall on a phone (limit 64)']] : [];
+    const h = bar.getBoundingClientRect().height,
+      textSize = parseFloat(getComputedStyle(document.documentElement).fontSize),
+      limit = 64 * Math.max(1, textSize / 16); // 16px is the default text size of a browser
+    if (h <= limit + 0.5) return [];
+    return [['topbar', 'top bar is ' + Math.round(h) + 'px tall on a phone (limit ' + Math.round(limit) + ')']];
   },
 
   // [long-list]
