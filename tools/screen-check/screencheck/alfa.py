@@ -4,9 +4,9 @@ Alfa is pinned in lint/package.json. It tests a page against the W3C ACT rules. 
 to find out how each control will look when it has the focus. Alfa can check the focus style of every control
 at once. In a browser, we would have to move the focus to each control in turn.
 
-lint/alfa.mjs runs Alfa in Node. It starts a second copy of the Chromium that the other checks use. A page can
-have more than one look. In each look, Alfa checks every view at two widths: 412 and 1280 pixels. Each finding
-prints as `alfa:sia-r<n>`.
+lint/alfa.mjs runs Alfa in Node (https://nodejs.org/). It starts a second copy of the Chromium
+(https://www.chromium.org/) that the other checks use. A page can have more than one look. In each look, Alfa
+checks every view at two widths: 412 and 1280 pixels. Each finding prints as `alfa:sia-r<n>`.
 
 We also have our own checks for focus, target size, and text spacing. Our checks find problems that Alfa misses:
 
@@ -68,7 +68,7 @@ def alfa_input(run, target, views, look):
         "askedMeansFail": list(ASKED_MEANS_FAIL),
         "chromeExempt": CHROME_EXEMPT,
         "call": CALL,
-        "chromium": run.browser.browser_type.executable_path,  # the same build as every other check, whatever Node's Playwright expects
+        "chromium": run.browser.browser_type.executable_path,  # the build that the other checks use
     }
 
 

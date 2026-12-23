@@ -13,10 +13,10 @@ MAX_REPORTED = 6  # blocked start points named per view, so one big dead panel i
 
 
 def swipe(page, client, x, y, dx, dy):
-    """A touch drag from (x, y) by (dx, dy) sent through the browser's input pipeline (negative moves the content up or left).
+    """Drags a finger from (x, y) by (dx, dy). A negative dx moves the content left, and a negative dy moves it up.
 
-    Input.synthesizeScrollGesture was tried first; in headless Chromium its touch gesture fires a touch start
-    and end but never scrolls anything, so the drag is sent as touch start, a series of moves, and touch end.
+    A touch gesture from Input.synthesizeScrollGesture does not scroll in headless Chromium
+    (https://www.chromium.org/). This function sends each touch event itself: a start, some moves, then an end.
     """
     client.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
     for step in range(1, SWIPE_STEPS + 1):

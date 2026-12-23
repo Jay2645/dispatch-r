@@ -87,7 +87,11 @@ class Alfa(unittest.TestCase):
 
 class SameBrowser(unittest.TestCase):
     def test_alfa_is_given_the_chromium_every_other_check_uses(self):
-        """Python's and Node's Playwright are pinned apart; Alfa must not depend on Node's build being there."""
+        """Alfa must use the same Chromium (https://www.chromium.org/) as the other checks.
+
+        Playwright (https://playwright.dev/) has a package for Python (https://www.python.org/) and one for Node
+        (https://nodejs.org/). If the packages have different versions, each one needs its own build of Chromium.
+        """
         browser = SimpleNamespace(browser_type=SimpleNamespace(executable_path="/the/chromium"))
         run = SimpleNamespace(browser=browser, storage=lambda theme, look: {})
         payload = alfa_input(run, SimpleNamespace(url="http://x/"), {""}, "a")

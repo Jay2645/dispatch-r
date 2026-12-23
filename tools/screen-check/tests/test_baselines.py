@@ -1,5 +1,8 @@
-"""Fixture tests for --baseline, --compare, and --sheet: [visual-diff] (odiff), [aria-snapshot] (Playwright's ARIA
-snapshot), and the contact sheet (reg-cli). Needs `npm ci --prefix tools/screen-check/lint`.
+"""Fixture tests for --baseline, --compare, and --sheet. Needs `npm ci --prefix tools/screen-check/lint`.
+
+- [visual-diff] compares pictures with odiff (https://github.com/dmtrKovalenko/odiff).
+- [aria-snapshot] compares ARIA snapshots from Playwright (https://playwright.dev/).
+- The contact sheet comes from reg-cli (https://github.com/reg-viz/reg-cli).
 
 python -m unittest discover tools/screen-check/tests
 """

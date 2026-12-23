@@ -1,5 +1,6 @@
-"""Fixture tests for the [lighthouse] check (Google Lighthouse's mobile audits). Needs
-`npm ci --prefix tools/screen-check/lint`.
+"""Fixture tests for the [lighthouse] check. Needs `npm ci --prefix tools/screen-check/lint`.
+
+The check runs the mobile audits of Lighthouse (https://github.com/GoogleChrome/lighthouse).
 
 python -m unittest discover tools/screen-check/tests
 """

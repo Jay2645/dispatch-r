@@ -1,4 +1,4 @@
-"""axe-core: the WCAG 2.0, 2.1, and 2.2 A and AA rules, run in the page."""
+"""Uses axe-core (https://github.com/dequelabs/axe-core) to check the page against levels A and AA of WCAG 2.2."""
 
 import json
 from typing import NamedTuple
