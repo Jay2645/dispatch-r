@@ -1,21 +1,16 @@
 //! These tests use three of our sample layouts. We read the files of each
 //! layout and worked out the right answers by hand.
 
-use std::error::Error;
-use std::{fs, io};
+mod common;
 
+use std::error::Error;
+
+use common::sample_file;
 use dispatchrr_equipment::{LabelCodes, SuggestedCodes};
 use dispatchrr_equipment_server::LayoutRecords;
 use model_railroad_records::{read_cars, read_locations, read_locomotives};
 
 const NO_LOCOMOTIVES: &[u8] = b"<operations-config><engines/></operations-config>";
-
-fn sample_file(layout: &str, list: &str) -> io::Result<Vec<u8>> {
-    let layouts = "../model-railroad-records/tests/layouts";
-    fs::read(format!(
-        "{layouts}/{layout}.jmri/operations/Operations{list}Roster.xml"
-    ))
-}
 
 fn suggest(layout: &str, locomotives: &[u8]) -> Result<SuggestedCodes, Box<dyn Error>> {
     let records = LayoutRecords {

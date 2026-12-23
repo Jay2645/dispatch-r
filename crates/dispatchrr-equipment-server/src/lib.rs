@@ -6,6 +6,7 @@
 // Cargo.toml stops using the workspace lints.
 #![forbid(unsafe_code)]
 
+mod inventory_items;
 mod layout_records;
 
 pub use layout_records::LayoutRecords;

@@ -47,7 +47,8 @@ impl RoadNumber {
             .unwrap_or_else(|| RoadNumber::with_base(text))
     }
 
-    fn with_base(base: &str) -> RoadNumber {
+    /// Returns a road number that has only a base number.
+    pub fn with_base(base: &str) -> RoadNumber {
         RoadNumber {
             base: base.to_owned(),
             code: None,
