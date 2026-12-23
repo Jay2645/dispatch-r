@@ -64,9 +64,11 @@ on its own from the repository root:
   this one yourself. `sh scripts/check-plain-text.sh` catches the common slips
   without a list, such as a link to a chat with an LLM. The commit hooks run
   both on the commit message too. The review looks for what both miss.
-- Commit messages: the commit hooks refuse a message that has no body below a
-  blank line, a summary that ends in a period, and one that opens with a word
-  such as "Added" or "Fixes" in place of "Add" or "Fix".
+- Commit messages: the commit hooks check every message that an LLM agent writes.
+  The summary must open with a word such as "Add" or "Fix", and it must end
+  without a period. The reason for the change goes below a blank line. To check a
+  message yourself, save the message in a file and run
+  `python3 scripts/check-commit-form.py FILE`.
 - Personal details: `python3 scripts/check-personal-details.py` refuses an e-mail
   address, an IPv4 address, a home folder, and a web address or login on a home
   network. Those reserved for examples pass, and so does `/home/someone`.
