@@ -374,10 +374,10 @@ The rules themselves (who may do what, speed caps, time limits) belong to the
 safety record, which is written before the first code that
 moves a train.
 
-## 12. Storage, as the frame for the storage record
+## 12. The rules for storage
 
-The storage record, which is written before the first code that writes to a
-layout's folder someone uses, works inside these:
+Record [0007](0007-saving-changes-to-a-layout.md) works out these rules in
+detail:
 
 - For anything the layout's home program can represent, the home program's data
   is the record, written the way that makes the most sense to that program
@@ -392,8 +392,8 @@ layout's folder someone uses, works inside these:
   warrant is never held, and is refused (0001, section 5). Dispatch-R keeps a
   held request in the extras. The sender also keeps a copy of every held request
   until Dispatch-R reports that the request is saved. If the extras cannot be
-  written, the sender has the only copy. The storage record will settle which
-  requests are held and how a person sees what is waiting.
+  written, the sender has the only copy. Record 0007, section 7 lists the
+  requests that are held.
 - **When a file changes outside Dispatch-R, what happens depends on what
   Dispatch-R was doing with it:**
   - A file Dispatch-R only reads is reloaded, and the file wins.
@@ -412,13 +412,11 @@ layout's folder someone uses, works inside these:
   can only happen while two programs are writing the same file, which sharing a
   folder by area exists to prevent. Making the backup from the file as it
   is at the moment of writing keeps the overwritten copy in nearly
-  every case. The method, and the window that is left, are for the storage
-  record.
+  every case. The method is in 0007, section 2.
 - **JMRI lets a profile keep its user files or roster somewhere else,**
   and its user files in a different place on each computer. Dispatch-R reads
-  where they are from the profile and never assumes. The storage record will
-  settle what Dispatch-R does with a layout whose parts lie outside its folder.
-  It will cover checking out such a layout and finding a place for its extras.
+  where they are from the profile and never assumes. Record 0007, sections 7
+  to 9 cover a layout whose parts lie outside its folder.
 - **A save that fails is never hidden.** The layout goes read-only, the
   person is told, and the change is listed as not saved. No screen shows a
   layout change as done until the change is on disk.
@@ -447,11 +445,10 @@ layout's folder someone uses, works inside these:
 - **The storage service divides the folder into areas** (operations, the roster,
   the layout tables, the panels), and each area can be set read-only. Dispatch-R
   divides a layout into these areas itself, and they do not follow from how JMRI
-  lays out its files. The storage record settles how each area falls onto those
-  files, as part of saving. It also settles what is done where JMRI keeps two
-  areas in one file. The extras are read-only only when the whole folder is. To
-  share a folder with a JMRI that is still running, Dispatch-R writes only the
-  areas it has been given.
+  lays out its files. A file is written only when every area in it can be
+  written. Record 0007, section 9 lists the files of each area in JMRI. The
+  extras are read-only only when the whole folder is. To share a folder with a
+  JMRI that is still running, Dispatch-R writes only the areas it has been given.
 - The whole layout is small enough to hold in memory: tens of thousands of
   items at the largest (ARCH-8). No database is needed, and a database file,
   which needs locking, never appears in the folder.

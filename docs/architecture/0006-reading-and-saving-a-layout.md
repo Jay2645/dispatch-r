@@ -7,8 +7,8 @@
 1. **Dispatch-R works with its own records of a layout:** cars, locomotives,
    places, faults, and so on.
 2. **A storage module connects Dispatch-R to one other model railroad program.**
-   It reads that program's data into Dispatch-R's records, and it saves changes
-   in the way that makes the most sense to that program.
+   It turns that program's data into Dispatch-R's records, and turns changes into
+   files in the way that makes the most sense to that program.
 3. **Dispatch-R comes with a storage module for [JMRI](https://www.jmri.org/).**
    A new layout is kept in a JMRI folder unless someone picks another program.
    Anyone can write a storage module for another program without changing the
@@ -71,8 +71,8 @@ another program follows the files and behavior of that program instead.
 
 - **A change is saved whole, or the person is told what was not saved.** One
   change can touch records from several modules, such as a new locomotive's
-  equipment and roster records. If the home program has changed one of those
-  things since Dispatch-R last read it, nothing is written.
+  equipment and roster records. If the home program has changed one of the
+  files to be written, nothing is written (0007, section 3).
 - **The home program may act on a change.** For example, moving a car can change
   what JMRI's trains do with it. The person is told about such an effect and
   agrees before anything is saved.
@@ -96,7 +96,7 @@ would leave that data behind.
 | Crate | Contents | Used by |
 |---|---|---|
 | `jmri-records` | Reads JMRI's files. Stands alone, with nothing about Dispatch-R in it. | the storage module for JMRI |
-| `dispatchrr-jmri-storage` | The storage module for JMRI. It finds the files of a JMRI profile and turns what they hold into Dispatch-R's records. | the program's list of modules |
+| `dispatchrr-jmri-storage` | The storage module for JMRI. It names the files of a JMRI profile that Dispatch-R has to read, and turns what they hold into Dispatch-R's records. | the program's list of modules |
 | `dispatchrr-equipment` | The equipment records, and the interface that a storage module for them fulfills | the server, the browser, and every storage module |
 
 - **JMRI has two crates so that the reader can be used alone.** Any
@@ -128,8 +128,5 @@ TODO: run the server's tests with a second storage module as well. The module
 reads a made-up program with one level of places and one entry for each
 locomotive. If the interface fits only JMRI, those tests fail.
 
-## Left to later records
-
-The first version of the interface only reads. The storage record adds saving. It
-settles the answers that a storage module can give. It also covers a save that
-stops partway.
+The first version of the interface only reads. Record
+[0007](0007-saving-changes-to-a-layout.md) covers saving.
