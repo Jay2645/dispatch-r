@@ -50,29 +50,28 @@ fn cars_come_before_locomotives() {
         roster: &[],
     };
 
-    let entry = |location, track, road_number, comment| ItemEntry {
-        location: Some(location),
-        track: Some(track),
+    let entry = |place, road_number, comment| ItemEntry {
+        place: Some(place),
         road_number,
         comment,
     };
     let expected = [
-        entry("1", "1s2", "300", ""),
-        entry("2", "2s1", "200", "Label 0042"),
-        entry("1", "1s1", "10", "Runs well"),
+        entry("1s2", "300", ""),
+        entry("2s1", "200", "Label 0042"),
+        entry("1s1", "10", "Runs well"),
     ];
     assert_eq!(records.item_entries(), expected);
 }
 
 #[test]
-fn an_item_keeps_only_a_location_and_track_that_exist_together() {
+fn an_item_is_on_its_track_only_if_its_location_has_the_track() {
     let cases = [
-        ("no location or track", "", "", (None, None)),
-        ("no track", "1", "", (Some("1"), None)),
-        ("track at another location", "1", "2s1", (Some("1"), None)),
-        ("unknown track", "1", "1s9", (Some("1"), None)),
-        ("unknown location", "9", "1s1", (None, None)),
-        ("track without a location", "", "1s1", (None, None)),
+        ("no location or track", "", "", None),
+        ("no track", "1", "", Some("1")),
+        ("track at another location", "1", "2s1", Some("1")),
+        ("unknown track", "1", "1s9", Some("1")),
+        ("unknown location", "9", "1s1", None),
+        ("track without a location", "", "1s1", None),
     ];
     let locations = locations().unwrap();
 
@@ -85,7 +84,7 @@ fn an_item_keeps_only_a_location_and_track_that_exist_together() {
             roster: &[],
         };
         let items = records.item_entries();
-        assert_eq!((items[0].location, items[0].track), expected, "{name}");
+        assert_eq!(items[0].place, expected, "{name}");
     }
 }
 

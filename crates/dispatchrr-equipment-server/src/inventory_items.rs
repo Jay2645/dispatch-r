@@ -5,7 +5,8 @@ use std::collections::HashSet;
 
 use dispatchrr_equipment::{
     EquipmentType, InventoryItem, ItemEntry, ItemPlace, ItemReading, LabelCodes, LayoutSettings,
-    ListedIn, LocomotiveEntry, NamedPlace, RoadNumber, Role, ShopState, link_engines_to_roster,
+    ListedIn, LocomotiveEntry, NamedPlace, PlaceLookup, RoadNumber, Role, ShopState,
+    link_engines_to_roster,
 };
 use jmri_records::RosterEntry;
 
@@ -24,7 +25,7 @@ impl LayoutRecords<'_> {
             .collect();
 
         let mut readings = match settings {
-            Some(settings) => settings.read_items(&entries),
+            Some(settings) => settings.read_items(&entries, &PlaceLookup::new(&self.places())),
             None => entries.iter().map(read_without_settings).collect(),
         };
 
@@ -42,8 +43,7 @@ impl LayoutRecords<'_> {
 
 fn entry_without_place(entry: &RosterEntry) -> ItemEntry<'_> {
     ItemEntry {
-        location: None,
-        track: None,
+        place: None,
         road_number: &entry.road_number,
         comment: &entry.comment,
     }
