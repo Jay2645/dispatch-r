@@ -2,10 +2,9 @@
 
 A developer tool that opens a page in a real browser and checks that every
 screen holds up at phone, tablet, and desktop sizes, in both looks, and in
-light and dark. It also checks every screen against WCAG 2.2 level AA. It runs
-on design mockups kept beside the repository today and is meant to run on the
-real web interface later. The automatic checks will run its own tests and sweep
-screens once there are real screens in the repository.
+light and dark. It also checks every screen against WCAG 2.2 level AA. On every
+change, the automatic checks test this tool, and then use it to check Dispatch-R's
+web page. You can also check a design mockup.
 
 ## Coverage
 
@@ -63,6 +62,16 @@ python tools/screen-check/check.py http://localhost:8080/ --simulated --widths 3
 python tools/screen-check/check.py path/to/page.html --quick --sheet /tmp/sheet   # also a contact sheet
 python tools/screen-check/check.py --list-checks
 ```
+
+To check Dispatch-R's web page, first build the page as
+[its README](../../crates/dispatchrr-web/README.md) describes. Then run these commands in two terminals:
+
+```sh
+python -m http.server 8080 --bind 127.0.0.1 --directory target/dx/dispatchrr-web/release/web/public
+python tools/screen-check/check.py http://127.0.0.1:8080/ --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings
+```
+
+When you add a control to the page, add its `data-control` id to `crates/dispatchrr-web/screens.json`.
 
 `--jobs N` splits the work (one item per size, theme, and look, then one per
 look for the once-per-page steps) across N browsers working at once; the

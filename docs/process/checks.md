@@ -198,6 +198,9 @@ on its own from the repository root:
 - Workflow files: `zizmor --offline .github/workflows` ([zizmor](https://docs.zizmor.sh/)) and
   `actionlint` ([actionlint](https://github.com/rhysd/actionlint)) check them for
   mistakes and security weaknesses. Every action is pinned by commit.
+- The web page: the automatic checks build the page and run the screen check on
+  it. The [screen check's README](../../tools/screen-check/README.md) lists the
+  commands.
 - The screen check's tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
   The commit hooks run the one that checks the README's table of checks, which
   needs no browser.

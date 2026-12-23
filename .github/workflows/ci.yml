@@ -553,23 +553,70 @@ jobs:
       - run: cargo llvm-cov report --summary-only
       - run: cargo crap --workspace --lcov lcov.info --fail-above --threshold 30
 
-  # TODO: switch these tests on when the project has screens to check. They test
-  # the screen checker by opening small pages in the browser.
-  #screen-check-tests:
-  #  if: github.event_name != 'schedule'
-  #  runs-on: ubuntu-latest
-  #  timeout-minutes: 60
-  #  steps:
-  #    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  #      with:
-  #        persist-credentials: false
-  #    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-  #      with:
-  #        python-version: ${{ env.PYTHON_VERSION }}
-  #    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-  #      with:
-  #        node-version: ${{ env.NODE_VERSION }}
-  #    - run: npm ci --prefix tools/screen-check/lint
-  #    - run: pip install -r tools/screen-check/requirements.txt
-  #    - run: python -m playwright install --with-deps chromium
-  #    - run: python -m unittest discover tools/screen-check/tests
+  # Tests the screen checker by opening small pages in the browser.
+  screen-check-tests:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --prefix tools/screen-check/lint
+      - run: pip install -r tools/screen-check/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover tools/screen-check/tests
+
+  # Builds the same web page that a phone would download. Then this job opens
+  # every screen in the browser and looks for problems.
+  web-page:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --prefix tools/screen-check/lint
+      - run: pip install -r tools/screen-check/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      # Dioxus (https://dioxuslabs.com/) publishes this checksum with the release
+      # (dx-x86_64-unknown-linux-gnu.sha256). Use the version of dx that matches
+      # the version of dioxus in Cargo.lock.
+      - name: Install dx
+        run: >-
+          sh scripts/fetch-tool.sh "$RUNNER_TEMP"
+          https://github.com/DioxusLabs/dioxus/releases/download/v0.7.10/dx-x86_64-unknown-linux-gnu.tar.gz
+          4363e4ed2a3f1eb7f4d38d2d59aed59ce43271c44c16b425e92c89a64761fbe7
+          dx
+      - name: Build the page
+        run: '"$RUNNER_TEMP/dx" bundle --package dispatchrr-web --profile web-page --debug-symbols false --locked'
+        env:
+          TELEMETRY: "false"
+      # The checker refuses a web address unless --simulated is given, because
+      # pressing the buttons on a real server could move trains. The server below
+      # only hands out files.
+      # TODO: leave out "--skip reading-settings" when the page lets a person
+      # choose the text size, font, and spacing.
+      - name: Check every screen
+        run: |
+          python -m http.server 8080 --bind 127.0.0.1 --directory target/dx/dispatchrr-web/release/web/public &
+          curl --silent --show-error --retry 10 --retry-connrefused --output /dev/null http://127.0.0.1:8080/
+          python tools/screen-check/check.py http://127.0.0.1:8080/ --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings
