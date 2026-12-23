@@ -5,12 +5,12 @@
 use std::collections::HashMap;
 use std::iter;
 
-use dispatchrr_equipment::{DccRecord, EquipmentRecord, Place, TrackType};
-use jmri_records::{Location, RollingStock, RosterEntry, Track};
+use dispatchrr_equipment::{DccRecord, EquipmentRecord, LocomotiveRecord, Place, TrackType};
+use jmri_records::{Car, Location, Locomotive, RollingStock, RosterEntry, Track};
 
-// JMRI has two levels of places. A location is at the top, and its tracks are
-// inside it.
-pub(crate) fn places(locations: &[Location]) -> Vec<Place> {
+/// Turns each location into a place. The tracks at that location become places
+/// inside it.
+pub fn places(locations: &[Location]) -> Vec<Place> {
     let places = locations.iter().flat_map(|location| {
         let tracks = location.tracks.iter();
         let tracks = tracks.map(|track| track_place(track, &location.id));
@@ -46,7 +46,30 @@ fn track_type(written: jmri_records::TrackType) -> TrackType {
     }
 }
 
-pub(crate) fn equipment<'a>(
+/// Turns each car into a record. `locations` holds the places where the cars
+/// can be.
+pub fn car_records(cars: &[Car], locations: &[Location]) -> Vec<EquipmentRecord> {
+    equipment(cars.iter().map(|car| &car.common), locations)
+}
+
+/// Turns each locomotive in Operations into a record. JMRI does not record
+/// which roster entry a locomotive in Operations uses, so the DCC key is always
+/// `None`.
+pub fn locomotive_records(
+    locomotives: &[Locomotive],
+    locations: &[Location],
+) -> Vec<LocomotiveRecord> {
+    let locomotives = locomotives.iter().map(|locomotive| &locomotive.common);
+    let records = equipment(locomotives, locations).into_iter();
+    records
+        .map(|equipment| LocomotiveRecord {
+            equipment,
+            dcc_key: None,
+        })
+        .collect()
+}
+
+fn equipment<'a>(
     items: impl Iterator<Item = &'a RollingStock>,
     locations: &[Location],
 ) -> Vec<EquipmentRecord> {
@@ -73,8 +96,9 @@ fn equipment_record(item: &RollingStock, locations: &HashMap<&str, &Location>) -
     }
 }
 
-// JMRI ignores the ID of a deleted location. JMRI also ignores a track ID if
-// the car's location has no such track.
+// JMRI saves a location ID and a track ID for each car and locomotive. JMRI
+// ignores an ID if someone deleted that location or track. JMRI also ignores
+// the track ID if that track is at a different location.
 fn place_key(item: &RollingStock, locations: &HashMap<&str, &Location>) -> Option<String> {
     let location = locations.get(item.location_id.as_deref()?)?;
     let mut tracks = location.tracks.iter();
@@ -82,7 +106,8 @@ fn place_key(item: &RollingStock, locations: &HashMap<&str, &Location>) -> Optio
     Some(track.map_or(&location.id, |track| &track.id).clone())
 }
 
-pub(crate) fn dcc(roster: &[RosterEntry]) -> Vec<DccRecord> {
+/// Turns each locomotive in the roster into a record.
+pub fn dcc_records(roster: &[RosterEntry]) -> Vec<DccRecord> {
     let records = roster.iter().map(|entry| DccRecord {
         key: entry.id.clone(),
         road_name: entry.road_name.clone(),
