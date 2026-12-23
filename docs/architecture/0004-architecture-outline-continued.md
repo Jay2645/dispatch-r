@@ -161,11 +161,13 @@ be able to use the throttle apps they know. These rules cover those apps:
 
 A requester is: who (a person, or a named program, automation, or integration),
 what they are allowed (a role, or a token's permissions), the device, and the
-entry point or adapter they came through. A script, a flow, and an assistant
-are each a requester in their own right, so that the history shows which of
-them did what. For permission, the check never asks whether a requester is a
-person. The one place the difference counts is a lease: an emergency stop ends
-the leases programs hold and leaves a person's throttle alone (section 11).
+entry point or adapter they came through. A script, a flow, and an assistant are
+each a requester in their own right, so that the history shows which of them did
+what. For permission, the check never asks whether a requester is a person. The
+difference counts when a train is stopped. An emergency stop ends the leases
+programs hold and leaves a person's throttle alone (section 11). After a person
+stops one train, programs wait until the train is given back
+([0010](0010-train-safety.md), section 3).
 
 ## 10. Hardware
 
