@@ -10,64 +10,124 @@ use std::{fmt, fs, io};
 
 /// The contents of a file from the last time it was read without an error.
 /// Before the first read, there are no contents and no error.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct LastGoodCopy<T> {
-    contents: Option<T>,
+    path: PathBuf,
+    contents: Contents<T>,
     error: Option<ReadError>,
+}
+
+#[derive(Debug, Default)]
+enum Contents<T> {
+    #[default]
+    NotRead,
+    /// The layout does not have this file. We keep an empty list for it.
+    NoFile(T),
+    Read(T),
 }
 
 /// The reason a file could not be read.
 #[derive(Debug)]
 pub enum ReadError {
-    /// This file could not be opened or read. You also get this error when the
-    /// file does not exist.
+    /// This file could not be opened or read. The file may be missing for a
+    /// moment because JMRI is saving it.
     Unreadable(PathBuf, io::Error),
     /// This file was read, but its contents are not valid.
     Invalid(PathBuf, Box<dyn Error + Send + Sync>),
 }
 
-impl<T> LastGoodCopy<T> {
-    /// Reads the file once and uses `parse` to turn its bytes into contents. If
-    /// that fails, the earlier contents stay and [`error`](Self::error) gives
-    /// the reason. To retry, call this again later.
+impl<T: Default> LastGoodCopy<T> {
+    /// Reads the file once and uses `parse` to get its contents. If that fails,
+    /// the earlier contents stay and [`error`](Self::error) gives the reason.
+    /// If you pass a different `path`, we drop the old contents first.
     pub fn read<E>(&mut self, path: &Path, parse: impl FnOnce(&[u8]) -> Result<T, E>)
     where
         E: Into<Box<dyn Error + Send + Sync>>,
     {
-        let result = fs::read(path)
-            .map_err(|error| ReadError::Unreadable(path.to_owned(), error))
-            .and_then(|bytes| {
-                parse(&bytes).map_err(|error| ReadError::Invalid(path.to_owned(), error.into()))
-            });
+        if self.path != path {
+            *self = LastGoodCopy {
+                path: path.to_owned(),
+                ..LastGoodCopy::default()
+            };
+        }
 
-        match result {
-            Err(error) => self.error = Some(error),
+        match self.read_file(parse) {
+            Err(error) => self.fail(error),
             Ok(contents) => {
-                self.contents = Some(contents);
+                self.contents = contents;
                 self.error = None;
             }
         }
     }
 
+    fn read_file<E>(
+        &self,
+        parse: impl FnOnce(&[u8]) -> Result<T, E>,
+    ) -> Result<Contents<T>, ReadError>
+    where
+        E: Into<Box<dyn Error + Send + Sync>>,
+    {
+        let unreadable = |error| ReadError::Unreadable(self.path.clone(), error);
+
+        let bytes = match fs::read(&self.path) {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                if self.was_read() || file_or_backup_exists(&self.path).map_err(unreadable)? {
+                    return Err(unreadable(error));
+                }
+
+                return Ok(Contents::NoFile(T::default()));
+            }
+        };
+
+        parse(&bytes)
+            .map(Contents::Read)
+            .map_err(|error| ReadError::Invalid(self.path.clone(), error.into()))
+    }
+
     /// The contents from the last good read, or `None` if no read has worked
-    /// yet.
+    /// yet. If the layout does not have this file, you get an empty list. If
+    /// the next read then fails, you get `None` again.
     pub fn contents(&self) -> Option<&T> {
-        self.contents.as_ref()
+        match &self.contents {
+            Contents::NotRead => None,
+            Contents::NoFile(contents) | Contents::Read(contents) => Some(contents),
+        }
+    }
+
+    /// True if the layout does not have this file. While JMRI is saving the
+    /// file, this is false and you may get an [`error`](Self::error).
+    pub fn has_no_file(&self) -> bool {
+        matches!(self.contents, Contents::NoFile(_))
     }
 
     /// The reason the last read failed, or `None` if it worked.
     pub fn error(&self) -> Option<&ReadError> {
         self.error.as_ref()
     }
+
+    // If the file was missing last time, we kept an empty list. The file may be
+    // there now, so we clear that list.
+    fn fail(&mut self, error: ReadError) {
+        if !self.was_read() {
+            self.contents = Contents::NotRead;
+        }
+
+        self.error = Some(error);
+    }
+
+    fn was_read(&self) -> bool {
+        matches!(self.contents, Contents::Read(_))
+    }
 }
 
-impl<T> Default for LastGoodCopy<T> {
-    fn default() -> Self {
-        LastGoodCopy {
-            contents: None,
-            error: None,
-        }
-    }
+// Call this only after a read has failed. During a save, JMRI renames the old
+// file to .bak and then writes a new file. We check for the file itself too,
+// because JMRI may have written it since the read failed.
+fn file_or_backup_exists(path: &Path) -> io::Result<bool> {
+    let mut backup = path.as_os_str().to_owned();
+    backup.push(".bak");
+    Ok(Path::new(&backup).try_exists()? || path.try_exists()?)
 }
 
 impl fmt::Display for ReadError {
