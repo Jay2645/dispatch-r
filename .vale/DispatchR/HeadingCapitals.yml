@@ -36,4 +36,5 @@ exceptions:
   - axe-core
   - dispatchrr-equipment-server
   - jmri-records
+  - omrif
   - web-vitals

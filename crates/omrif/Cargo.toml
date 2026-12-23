@@ -1,0 +1,17 @@
+[package]
+name = "omrif"
+description = "Reads model railroad track plans in the Open Model Railroad Interchange Format (OMRIF)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints]
+workspace = true
