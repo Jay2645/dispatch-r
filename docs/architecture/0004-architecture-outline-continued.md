@@ -402,10 +402,11 @@ detail:
   - A file that is caught in the middle of someone else's save, missing, or not
     readable is not a change at all. Dispatch-R tries the file again and keeps
     the last good copy. The file is never shown as an empty layout.
-  - A file Dispatch-R writes, changed by another program, trips the write
-    guard. Dispatch-R stops writing, goes read-only, and warns. It lists which
-    of its own changes were undone so they can be applied again. It does not
-    quietly accept the loss and it does not knowingly overwrite.
+  - A file Dispatch-R writes, changed by another program, trips the write guard.
+    Dispatch-R stops writing, goes read-only, and warns. Once the other program
+    has stopped using the files, a person confirms which version is accurate
+    (0007, section 3). Dispatch-R does not quietly accept the loss and it does
+    not knowingly overwrite.
 - **The guard has a limit, stated plainly.** JMRI takes no locks on the files
   it writes, so a lock cannot keep the two programs apart. Dispatch-R can
   only look. It looks again immediately before every save, and it keeps a
