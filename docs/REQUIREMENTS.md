@@ -406,21 +406,23 @@ The inventory and shop requirements, INV-1 onward, are in
   (INV-22) and the space their couplers take, and the train's card shows the
   length. Before Dispatch-R sends a train that runs itself to the track where it
   will stop, it checks that the whole train fits there. A train that is too long
-  is not sent. If the length of a locomotive, a car, or the track is not known,
-  the train waits, and the dispatcher is told which length is missing. The
-  dispatcher can enter the length or confirm that the train fits. The
-  confirmation holds for that train on that track until a locomotive or car is
-  added to the train. If a person is driving the train, Dispatch-R warns the
-  dispatcher and does not hold the train.
+  is not sent. Recording lengths is optional, and a missing length never holds a
+  train or asks anyone to confirm. If the track's length is missing, the train
+  runs without the check. If a locomotive's or car's length is missing, the
+  train is too long only when the other lengths already add up to more than the
+  track. The train's card lists the tracks on its run where the fit was not
+  checked in full, with the lengths that are missing. If a person is driving the
+  train, Dispatch-R warns the dispatcher and does not hold the train.
 - **HW-23.** A train can be sent to a yard, or to any other place with several
   tracks, without naming a track. Each such place lists its tracks in order of
   preference, and a person can change the order. Dispatch-R picks the first
-  track that is free, long enough for the train (HW-22), and suitable for its
-  locomotives (HW-24). A track with cars recorded on it is not free. The route
-  to the track is then lined and locked like any other (HW-18). If the track has
-  no detection, the dispatcher first sees which track was picked and confirms
-  that it is clear, as HW-18 asks. If no track will do, the train waits where it
-  is, and the dispatcher sees why (UI-30) and can name a track.
+  track that is free, suitable for the train's locomotives (HW-24), and not too
+  short for the train (HW-22). A track with no recorded length can be picked. A
+  track with cars recorded on it is not free. The route to the track is then
+  lined and locked like any other (HW-18). If the track has no detection, the
+  dispatcher first sees which track was picked and confirms that it is clear, as
+  HW-18 asks. If no track will do, the train waits where it is, and the
+  dispatcher sees why (UI-30) and can name a track.
 - **HW-24.** A layout that models overhead wire or a third rail can record which
   tracks have it and which locomotives need it. This option is off until someone
   turns it on. When it is on, Dispatch-R never sends a train that runs itself
