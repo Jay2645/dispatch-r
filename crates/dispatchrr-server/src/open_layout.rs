@@ -4,9 +4,10 @@
 
 use dispatchrr_equipment::{InventoryItem, LayoutSettings};
 use dispatchrr_equipment_server::InventoryRecords;
-use dispatchrr_jmri_storage::{car_records, dcc_records, locomotive_records, places};
+use dispatchrr_jmri_storage::{
+    JmriStorage, JmriStorageError, car_records, dcc_records, locomotive_records, places,
+};
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
-use dispatchrr_server_shell::layout_folder::{LayoutFolder, LayoutFolderError};
 use jmri_records::{
     Car, Location, Locomotive, RollingStockList, RosterEntry, read_cars, read_locations,
     read_locomotives, read_roster,
@@ -16,9 +17,9 @@ use jmri_records::{
 /// be read, we keep what we read from it before.
 #[derive(Debug)]
 pub struct OpenLayout {
-    folder: LayoutFolder,
-    error: Option<LayoutFolderError>,
-    roster_error: Option<LayoutFolderError>,
+    folder: JmriStorage,
+    error: Option<JmriStorageError>,
+    roster_error: Option<JmriStorageError>,
     locations: LastGoodCopy<Vec<Location>>,
     cars: LastGoodCopy<RollingStockList<Car>>,
     locomotives: LastGoodCopy<RollingStockList<Locomotive>>,
@@ -28,7 +29,7 @@ pub struct OpenLayout {
 impl OpenLayout {
     /// Sets up a layout without reading it. Call [`refresh`](Self::refresh) to
     /// read its files.
-    pub fn new(folder: LayoutFolder) -> Self {
+    pub fn new(folder: JmriStorage) -> Self {
         OpenLayout {
             folder,
             error: None,
@@ -89,13 +90,13 @@ impl OpenLayout {
 
     /// The reason the last refresh could not find the layout's files, or `None`
     /// if it found them.
-    pub fn error(&self) -> Option<&LayoutFolderError> {
+    pub fn error(&self) -> Option<&JmriStorageError> {
         self.error.as_ref()
     }
 
     /// The reason the roster's folder could not be found or read. The earlier
     /// roster stays until the folder can be read again.
-    pub fn roster_error(&self) -> Option<&LayoutFolderError> {
+    pub fn roster_error(&self) -> Option<&JmriStorageError> {
         self.roster_error.as_ref()
     }
 

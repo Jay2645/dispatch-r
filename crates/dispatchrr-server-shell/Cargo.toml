@@ -1,6 +1,6 @@
 [package]
 name = "dispatchrr-server-shell"
-description = "The Dispatch-R server uses this crate to open a JMRI profile and to send web pages to browsers."
+description = "The Dispatch-R server uses this crate to open a layout and to send web pages to browsers."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,10 +14,10 @@ axum = { version = "0.8.9", default-features = false, features = ["tokio"] }
 axum-server = "0.9.2"
 http = "1"
 ipnet = "2"
-jmri-records = { path = "../jmri-records" }
 tracing = "0.1"
 
 [dev-dependencies]
+jmri-records = { path = "../jmri-records" }
 tempfile = "3"
 tokio = { version = "1", features = ["io-util", "macros", "rt", "test-util"] }
 tower = { version = "0.5", features = ["util"] }
