@@ -85,6 +85,25 @@ impl TextLookup {
         format_first(closest.into_iter().chain(&self.gibberish), key, args)
     }
 
+    /// Returns a list of words in the layout's language. Dispatch-R looks for
+    /// these words in the names of places. For example, a place with `shelf` or
+    /// `drawer` in its name is probably storage.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`MessageError`] if nobody has written this list in the
+    /// layout's language.
+    pub fn matching_words(
+        &self,
+        layout_language: &LanguageIdentifier,
+        key: &str,
+    ) -> Result<Vec<String>, MessageError> {
+        let closest = self.closest_to(std::slice::from_ref(layout_language));
+        let list = format_first(closest.into_iter(), key, &FluentArgs::new())?;
+        let words = list.lines().map(str::trim).filter(|word| !word.is_empty());
+        Ok(words.map(str::to_owned).collect())
+    }
+
     // A phone set to `de-AT` can use the text files for `de`. TODO: Choose
     // Traditional Chinese for a phone set to `zh-TW`.
     fn closest_to(&self, languages: &[LanguageIdentifier]) -> Option<&Messages> {

@@ -16,6 +16,9 @@ shop-count = { NUMBER($count) ->
     [one] car
    *[other] cars
 }
+shop-words =
+    shop
+    bad order
 ",
 };
 
@@ -35,7 +38,13 @@ shop-count = { $count ->
 const GERMAN: TextFile = TextFile {
     language: "de",
     path: "de/shop.ftl",
-    text: "shop-title = Werkstatt",
+    text: "
+shop-title = Werkstatt
+shop-words =
+    werkstatt\u{20}
+
+    lackiererei
+",
 };
 
 type TestResult<T = ()> = Result<T, Box<dyn Error>>;
@@ -110,6 +119,18 @@ fn a_missing_message_and_an_empty_gap_are_errors() {
         "{incomplete}"
     );
     assert!(incomplete.contains("$car"), "{incomplete}");
+}
+
+#[test]
+fn matching_words_are_only_in_the_layouts_language() -> TestResult {
+    let texts = TextLookup::new(&[ENGLISH, GERMAN, POLISH])?;
+    let words = |tag: LanguageIdentifier| texts.matching_words(&tag, "shop-words");
+
+    assert_eq!(words("en-US".parse()?)?, ["shop", "bad order"]);
+    assert_eq!(words("de-AT".parse()?)?, ["werkstatt", "lackiererei"]);
+    let missing = words("pl".parse()?).unwrap_err().to_string();
+    assert_eq!(missing, "no message has the key shop-words");
+    Ok(())
 }
 
 #[test]
