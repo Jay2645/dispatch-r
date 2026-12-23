@@ -15,7 +15,9 @@
    crates that this project publishes.
 4. **Each layout has one home program.** The layout's data is kept in the form
    that this program uses. The home program has the last word on everything it
-   has a place for. What it has no place for goes in Dispatch-R's extras.
+   has a place for. What it has no place for goes in Dispatch-R's extras. If the
+   write guard was tripped, a person confirms which version is accurate
+   ([0007](0007-saving-changes-to-a-layout.md), section 3).
 5. **Everything about JMRI stays in the crates made for it,** along with the
    libraries that read XML and Java properties. The rest of Dispatch-R builds
    without them.
