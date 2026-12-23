@@ -1,5 +1,5 @@
-# "What kind of work it is: code" is "Kind of work: code", and "Why our own:
-# rustfmt skips it" is "Similar tools: rustfmt skips it".
+# This rule catches a label that asks a question. Write "Type of work", not "What
+# type of work it is". Write "Similar tools", not "Why our own".
 extends: existence
 message: "'%s': this label is a question about 'it'. Use a plain name for the thing."
 level: error

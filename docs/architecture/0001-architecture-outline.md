@@ -69,7 +69,7 @@ Words used here:
    the code of Dispatch-R reaches the hardware or the files any other way,
    except stopping trains, which goes straight to the hardware.
    Section 1 covers scripts and the paths that lie outside Dispatch-R.
-3. **Different kinds of state are kept apart:** the layout (the folder), the
+3. **Different types of state are kept apart:** the layout (the folder), the
    install (secrets and this computer's settings), and the live state of the
    layout (in memory only, apart from the list of trains being driven and the
    route locks in force, which section 4 describes).
@@ -148,7 +148,7 @@ These decisions follow the standing rules below:
 - **The permission check** asks one question of one set of rules: may this
   requester do this, now? The answer is not only yes or no. The rules must
   also be able to say "yes, within limits", as for a guest's throttle with a
-  speed cap and a time limit. A later record can add a kind of answer without
+  speed cap and a time limit. A later record can add a type of answer without
   changing how the check works.
 - **A program can do whatever a person with the same permissions can do,** such
   as setting Dispatch-R up, installing a plugin, and confirming a decoder write.
@@ -204,7 +204,7 @@ These decisions follow the standing rules below:
   that changed outside Dispatch-R is an observation too, with the safeguards
   in 0004, section 12.)
 
-### Kinds of request
+### Types of request
 
 **Layout changes** alter what is saved: move a car, raise a bad order, add a
 locomotive. They must never be lost and are safe to send twice.
@@ -224,7 +224,7 @@ locomotive. They must never be lost and are safe to send twice.
   such as logging a new bad order, have nothing to collide with and, if the
   sender is allowed to make them, go through whenever the area
   they belong to can be written. If the area cannot be written,
-  the kind of request decides whether it is held or refused
+  the type of request decides whether it is held or refused
   (0004, section 12). Issuing or releasing a track warrant is
   the exception (section 5): it is done at once or refused, never queued or
   held. A held request is answered as held, never as saved, and the sender keeps
@@ -267,11 +267,12 @@ locomotive. They must never be lost and are safe to send twice.
   does either runs as an automation, with someone's permissions behind it. A
   plugin is a module in this as in everything else. A plugin runs for the whole
   install. Once switched on, it is part of the program until someone switches it
-  off. The office lists every module and plugin that is on, who switched it on
-  and what it has declared it may do, so that nothing of the kind is hidden.
-  The actions a module takes by itself are interlocked like any other
-  change, so none throws a switch under a train (0004, section 11); which of
-  them may touch the track at all is for the safety and dispatching records.
+  off. The office always lists every module and plugin that is on. The list
+  shows who switched on each module or plugin, and every action the module or
+  plugin has declared. The actions a module takes by itself are interlocked like
+  any other change, so none throws a switch under a train (0004, section 11);
+  which of them may touch the track at all is for the safety and dispatching
+  records.
 - **An automation's or a script's permissions are kept with the install, not in
   the layout's folder,** beside a fingerprint of what it contained when they
   were given. For a script the fingerprint covers its whole folder, so that
@@ -407,7 +408,7 @@ other way it is the opposite.
   its own. The time and any new ID are handed in from outside, so the same
   code runs in the server, in the browser, and in tests.
 
-## 4. Kinds of state
+## 4. Types of state
 
 | | Contents | Location | Survives a restart? |
 |---|---|---|---|
@@ -501,13 +502,14 @@ other way it is the opposite.
   7, and the first comes from a shorter list (2 to 7 and a to j). This format
   is chosen because TIDs are lowercase and short, and so are also safe in a web
   address, an MQTT topic, a Home Assistant identifier, and a file name on a
-  disk that ignores capitals. Any AT Protocol record type that carries a thing
-  is declared to take this kind of key. The profile record of a layout is keyed
-  by the layout's ID, and every published record carries that ID too. Before
-  it writes a record, Dispatch-R checks whether a record is already there.
-  If one is there and does not belong to the same layout, nothing is written
-  and the person is told. That check is what keeps two layouts published by one
-  person from writing over each other.
+  disk that ignores capitals. Every AT Protocol record has a key, and the type
+  of the record sets the format of that key. Dispatch-R's record types for cars,
+  locomotives, and other things all use a TID. The profile record of a layout
+  is keyed by the layout's ID, and every published record carries that ID too.
+  Before it writes a record, Dispatch-R checks whether a record is already
+  there. If one is there and does not belong to the same layout, nothing is
+  written and the person is told. That check is what keeps two layouts published
+  by one person from writing over each other.
 - **In Home Assistant, the hidden unique ID** that Home Assistant keeps for
   each entity is the layout's ID and the thing's ID together, joined by a
   hyphen, since one Home Assistant may be fed by more than one layout. The
@@ -537,7 +539,7 @@ other way it is the opposite.
   thing comes second. Every hidden ID in Home Assistant has this form. A layout
   never publishes an AT Protocol record for a visiting thing. Only the person
   who owns the thing can publish that record from their own layout.
-- One consequence to know: this kind of ID shows when a thing was first
+- One consequence to know: this type of ID shows when a thing was first
   recorded. Publishing the record publicly shows everyone that date too.
 - **The code on a label is something else.** The short code on a label ("0042")
   is a unique code that the user gives an item or a set. The code is kept in
@@ -631,9 +633,9 @@ other way it is the opposite.
 - **The track.** How track is joined together, the blocks it is divided into,
   and what occupies them.
 - **Operations.** Industries, routes, trains, schedules, and timetables. They
-  are built on places and equipment. Every train has a kind, such as passenger,
+  are built on places and equipment. Every train has a type, such as passenger,
   freight, local, or mixed (UI-34), and a scheduled train has the days of the
-  week it runs (AUTO-7). If JMRI has fields for the kind and the days,
+  week it runs (AUTO-7). If JMRI has fields for the type and the days,
   Dispatch-R saves them there. If not, Dispatch-R saves them in the extras. A
   track warrant (UI-31) is the dispatcher's paperwork, kept with the layout; it
   is a different thing from JMRI's warrants for running a train automatically,
@@ -888,9 +890,9 @@ Rules for saving a module's data and for what the module may touch:
   someone can add a piece without building their own Dispatch-R. It fulfills
   the same contract: it declares requests, questions, and events, it acts only
   through requests, and it can be switched off.
-- The first kind of plugin runs in a sandbox, so it shares no memory with the
-  program, though it can be built from the same shared crates. It speaks the
-  contract through the public interface instead. How much of the contract a
+- The first plugins run in a sandbox. A plugin in a sandbox can be built from
+  the same shared crates, but it shares no memory with the program. It speaks
+  the contract through the public interface instead. How much of the contract a
   sandbox can offer, screens above all, is for the plugin record.
 - A plugin can never be installed or changed through the internet entry point.
 - A module and a plugin are the same idea under the same contract, arriving
@@ -1051,5 +1053,5 @@ depends on it.
 | **The plugin record.** Loading plugins, and the limits on a sandboxed plugin's use of the module contract | Any work on plugins |
 | **The scripting record.** The script engine, how a script is allowed to run, whether the setting that lets every script run counts as the approval that HW-18 asks for before a script may make a route on track with no detection, how what runs is kept to what was approved, and whether the scripting interface may use the same names and calls as JMRI's | Any work on scripting |
 | **The AT Protocol record.** Record types and audiences | Any record is published |
-| **The Home Assistant record.** Which kinds of thing appear there, each with a switch of its own; how an entity is identified, including a visiting thing whose home layout feeds the same Home Assistant; taking over entities that already exist | Any work on Home Assistant |
+| **The Home Assistant record.** Which types of thing appear there, each with a switch of its own; how an entity is identified, including a visiting thing whose home layout feeds the same Home Assistant; taking over entities that already exist | Any work on Home Assistant |
 | **The show record.** Equipment that belongs to someone else: checking it in for the day, how it is addressed and shown while it visits, and how a bad-order slip gets back to its owner | The first build meant for a show |

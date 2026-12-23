@@ -30,8 +30,8 @@
    entered in JMRI's Operations list only when it is given a place or put on
    a shop track.** If possible, the Operations entry carries the road and
    number that JMRI's pairing will match to the locomotive's roster entry.
-6. **A kind of equipment is JMRI's car or locomotive type.** A layout can
-   group types into wider kinds of its own (cabooses, maintenance of way).
+6. **The type of a car or a locomotive is its JMRI type.** A layout
+   can also put types into wider groups (cabooses, maintenance of way).
    Types are never renamed.
 7. **A load is an item whose place may be a car.** It moves with that car.
    The load field that JMRI keeps on the car belongs to operations, and
@@ -211,15 +211,16 @@ proposal already filled in, costs the person a minute.
   B unit) are shown as the model's, and a change to one is offered as a
   change to the model.
 
-## 6. Kinds
+## 6. Types
 
-- An item's kind is its JMRI type (Boxcar, Hopper, Diesel), so JMRI's
-  train builder and Dispatch-R's pick lists agree.
-- For pick lists and summaries, a layout can group types into kinds of its
-  own, such as cabooses or maintenance-of-way equipment. The groups live
-  in the extras, and the types themselves are left as JMRI has them.
-- A thing that is not rolling stock (INV-24) has a kind that only Dispatch-R
-  uses, and is not entered in JMRI's Operations lists.
+- The type of a car or a locomotive is its JMRI type (Boxcar, Hopper, Diesel).
+  JMRI's train builder and Dispatch-R's pick lists then use the same types.
+- For pick lists and summaries, a layout can put types into groups, such as
+  cabooses or maintenance-of-way equipment. The groups live in the extras, and
+  the types themselves are left as JMRI has them.
+- Dispatch-R has its own types for structures, signals, loads, and other
+  accessories (INV-24). Dispatch-R does not enter these things in JMRI's
+  Operations lists.
 
 ## 7. Loads
 

@@ -56,7 +56,7 @@ and the decisions they rest on, are in 0001.
   proxy, that listener follows the rules for the internet.
 - **The local HTTPS entry point starts switched off,** and is switched on only
   once the proxy is known to send it local visitors and nobody else. A proxy
-  that cannot tell the two kinds of visitor apart sends everything to the
+  that cannot tell the two types of visitor apart sends everything to the
   internet entry point. The check made from outside before Dispatch-R is
   opened to the internet tries the local HTTPS entry point as well.
 - **The link between a proxy and Dispatch-R carries everything:** passwords
@@ -98,7 +98,7 @@ which entry points will accept it.**
 
 [Home Assistant](https://www.home-assistant.io/), Node-RED, an assistant,
 and any script a person writes use the same interface as the web page, and
-none of them can type a password. They use API tokens of the ordinary kind.
+none of them can type a password. They use ordinary API tokens.
 
 - **A token has a name and its own set of permissions,** chosen when it is
   made: read the inventory, drive trains, change settings, manage connections,
@@ -144,8 +144,8 @@ server can be set to start by itself whenever Dispatch-R starts, the way
 find the server without anyone opening a screen.
 
 **The open throttle protocols are the stated exception to sign-in.**
-WiThrottle and its kind have no sign-in to give. Club members must be able to
-use the throttle apps they know without one. These rules cover those apps:
+WiThrottle and similar protocols have no way to sign in. Club members must still
+be able to use the throttle apps they know. These rules cover those apps:
 
 - a device on an open protocol is a requester with a *device role*: owner,
   member, or guest, and an unknown device is a guest. A device role covers
@@ -377,10 +377,12 @@ layout's folder someone uses, works inside these:
 - The folder is a JMRI folder. For anything JMRI can represent, JMRI's file is
   the record, written the way that makes the most sense to JMRI (0001, section
   5).
-- **An area set read-only is never written, whatever is asked.** A request that
-  would write there is refused with that reason, or, for the kinds of request
-  that only add something (a new locomotive while another program still owns the
-  roster, a new bad order), is held and written when the area opens. A track
+- **An area set read-only is never written, whatever is asked.** Dispatch-R
+  refuses requests that would write in a read-only area, and explains that
+  the area is read-only. The exception is a request that only adds something,
+  such as a new bad order. Dispatch-R holds that request until the area is
+  no longer read-only, and then saves it. While another program still owns
+  the roster, Dispatch-R also holds requests to add a locomotive. A track
   warrant is never held, and is refused (0001, section 5). Dispatch-R keeps a
   held request in the extras. The sender also keeps a copy of every held request
   until Dispatch-R reports that the request is saved. If the extras cannot be
@@ -507,8 +509,8 @@ layout's folder someone uses, works inside these:
   there by JMRI's identifiers until permanent IDs arrive. Its words are already
   in translation files.
 - **The first version that writes to a layout** builds the permission check, the
-  event stream, the kinds of state for the layout and the install, and the entry
-  points and sign-in for real.
+  event stream, the entry points, and sign-in for real. It also stores the state
+  of the layout and of the install.
 - **The first version that runs a train** adds the first hardware connection,
   live state, and leases, and opens the public interface to other programs, with
   API tokens. The module-contract record is written straight after it.

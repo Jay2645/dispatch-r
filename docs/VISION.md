@@ -49,7 +49,7 @@ requirements are kept current: when the direction changes, they change with it.
    disability; some may no longer travel to shows or visit friends' layouts. Every
    screen, in every look, works with a screen reader, a keyboard alone, assistive
    devices such as controllers, large text, high contrast, reduced motion, and
-   any kind of color vision, to the
+   any type of color vision, to the
    [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) 2.2 AA standard,
    enforced with automated project-level checks. It goes further than the
    standard where people need it: each person can choose a font and spacing
@@ -161,7 +161,7 @@ In the order it is being built:
 | 3 | **Control the layout and share it** | Switches, sensors, lights, simple routes, and a code you can hand a friend so that they can drive. |
 | 4 | **Real railroading** | Industries, routes, trains, car forwarding, manifests, switch lists, timetables, a fast clock, and, if you want it, locomotives that need water, coal, or fuel along the way. |
 | 5 | **Program a locomotive** | Read and write decoder settings on the programming track or on the main, with the handful people change first up front; identify a locomotive set on the programming track; and an easy way to speed match two locomotives. |
-| 6 | **Tie into the smart home** | Home Assistant and [MQTT](https://mqtt.org/) in both directions; lights that follow the fast clock; accessories of every kind. |
+| 6 | **Tie into the smart home** | Home Assistant and [MQTT](https://mqtt.org/) in both directions; lights that follow the fast clock; accessories of every type. |
 | 7 | **Signals and dispatching** | A track diagram, signals that follow occupancy, routes lined by tapping where they start and end, the dispatcher's desk, and a radio between crews, the dispatcher, and automated trains. |
 | 8 | **Automation** | Trains that run themselves, visual flows, scripts. |
 | 9 | **Share the hobby** | Optional [AT Protocol](https://atproto.com/) records, and friends operating from afar. |
@@ -395,7 +395,7 @@ as at a show.
 - **Home Assistant can run the layout too.** Under the same permissions and
   safety rules as a person, its automations can manage trains, timetables,
   schedules, and dispatching.
-- **Everything is switchable.** Each kind of thing Dispatch-R puts into Home
+- **Everything is switchable.** Each type of thing that Dispatch-R adds to Home
   Assistant has its own toggle, and the ones that could clutter your day
   (to-do lists, calendar entries, notifications) start off.
 
@@ -435,11 +435,12 @@ for you.
 
 ## AT Protocol, if you want it
 
-AT Protocol support is optional, switched on per kind of record, and never
-needed to use Dispatch-R. If it is on, you can sign in with it, and
-Dispatch-R writes records to your own PDS.
+AT Protocol support is optional, and everything else in Dispatch-R works without
+it. You switch on each type of record that you want to publish. If AT Protocol
+support is on, you can sign in with it, and Dispatch-R writes records to your
+own PDS.
 
-- **Each kind of record has an audience:** everyone, a group, or only you.
+- **Each type of record has an audience:** everyone, a group, or only you.
   Records for a group or for yourself need a server that supports AT
   Protocol's permissioned data. If a server lacks it, those records are
   simply not published; they are never made public as a fallback.
