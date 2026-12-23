@@ -19,13 +19,11 @@ fn settings() -> LayoutSettings {
     let place = |(id, role, label_codes): (&str, _, _)| {
         (id.to_owned(), PlaceSettings { role, label_codes })
     };
-    let locations = [
+    let places = [
         ("2", Some(Role::Shop), None),
         ("3", Some(Role::Storage), Some(LabelCodes::Unused)),
         ("4", Some(Role::Storage), Some(LabelCodes::InComment(THREE))),
         ("5", None, Some(LabelCodes::InComment(FOUR))),
-    ];
-    let tracks = [
         ("2s1", Some(Role::Fault), None),
         ("2s2", Some(Role::Stage), Some(LabelCodes::Unused)),
         ("3s1", None, Some(AFTER_NUMBER)),
@@ -35,8 +33,7 @@ fn settings() -> LayoutSettings {
     LayoutSettings {
         label_codes: AFTER_NUMBER,
         copy_form: CopyForm::Plain,
-        locations: locations.map(place).into(),
-        tracks: tracks.map(place).into(),
+        places: places.map(place).into(),
     }
 }
 
@@ -133,11 +130,13 @@ fn a_code_after_the_road_number_counts_when_the_item_shows_another_code() {
     let next = settings().next_label_code(&items, AFTER_NUMBER);
     assert_eq!(next.as_deref(), Some("0051"));
 
-    let only_comments = LayoutSettings {
+    let mut only_comments = LayoutSettings {
         label_codes: LabelCodes::InComment(FOUR),
-        tracks: [].into(),
         ..settings()
     };
+    only_comments
+        .places
+        .retain(|_, place| !matches!(place.label_codes, Some(LabelCodes::AfterRoadNumber(_))));
     let next = only_comments.next_label_code(&items, AFTER_NUMBER);
     assert_eq!(next.as_deref(), Some("0001"));
 }
@@ -160,10 +159,10 @@ fn a_number_in_a_comment_does_not_count_if_the_item_shows_another_code() {
 
 #[test]
 fn a_year_in_a_comment_is_not_a_code_if_no_comment_has_codes() {
-    let layout = LayoutSettings {
-        locations: [].into(),
-        ..settings()
-    };
+    let mut layout = settings();
+    layout
+        .places
+        .retain(|_, place| !matches!(place.label_codes, Some(LabelCodes::InComment(_))));
     let repainted = item(None, "3150", "1978 repaint");
 
     assert!(layout.read_item(&repainted).needs_label_code());

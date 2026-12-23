@@ -92,13 +92,11 @@ fn settings(label_codes: LabelCodes, roles: &[(&str, Role)]) -> LayoutSettings {
         let (role, label_codes) = (Some(role), None);
         (id.to_owned(), PlaceSettings { role, label_codes })
     });
-    let (tracks, locations) = places.partition(|(id, _)| id.contains('s'));
 
     LayoutSettings {
         label_codes,
         copy_form: CopyForm::Plain,
-        locations,
-        tracks,
+        places: places.collect(),
     }
 }
 
@@ -334,7 +332,7 @@ fn a_linked_locomotive_gets_the_code_from_the_roster_if_it_has_none() {
         role: None,
         label_codes: Some(LabelCodes::InComment(NonZeroU8::MIN.saturating_add(3))),
     };
-    settings.locations.insert("9".to_owned(), in_comment);
+    settings.places.insert("9".to_owned(), in_comment);
     let items = read(PAIRS, Some(&settings)).unwrap();
 
     let codes = items[1..5].iter();

@@ -21,13 +21,11 @@ fn settings(copy_form: CopyForm) -> LayoutSettings {
     let place = |(id, role, label_codes): (&str, _, _)| {
         (id.to_owned(), PlaceSettings { role, label_codes })
     };
-    let locations = [
+    let places = [
         ("1", Some(Role::Layout), None),
         ("2", Some(Role::Storage), Some(IN_COMMENT)),
         ("3", Some(Role::Shop), None),
         ("4", None, Some(LabelCodes::Unused)),
-    ];
-    let tracks = [
         ("1s1", Some(Role::Fault), None),
         ("2s1", Some(Role::Layout), Some(LabelCodes::Unused)),
         ("2s2", None, Some(AFTER_NUMBER)),
@@ -39,8 +37,7 @@ fn settings(copy_form: CopyForm) -> LayoutSettings {
     LayoutSettings {
         label_codes: AFTER_NUMBER,
         copy_form,
-        locations: locations.map(place).into(),
-        tracks: tracks.map(place).into(),
+        places: places.map(place).into(),
     }
 }
 

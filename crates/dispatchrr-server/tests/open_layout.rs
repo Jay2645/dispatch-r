@@ -195,8 +195,7 @@ fn the_inventory_list_uses_the_settings() {
     let settings = LayoutSettings {
         label_codes: LabelCodes::AfterRoadNumber(NonZeroU8::MIN.saturating_add(3)),
         copy_form: CopyForm::Plain,
-        locations: [].into(),
-        tracks: [].into(),
+        places: [].into(),
     };
 
     let items = layout.inventory_items(Some(&settings)).unwrap();
