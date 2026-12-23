@@ -31,13 +31,12 @@ impl LayoutSettings {
     /// is `None` if the place is not in the shop or does not exist.
     pub fn shop_state(&self, key: &str, places: &PlaceLookup<'_>) -> Option<ShopState> {
         let item_place = ItemPlace::find(key, places)?;
-        let role_of = |place: &Place| self.places.get(&place.key)?.role;
-        let role = places.path(key).into_iter().find_map(role_of)?;
+        let role = self.innermost_role(&places.path(key))?;
 
         // People name a shop track after a fault, such as "Broken coupler". If
         // someone marks a whole town as `Fault`, the name of the town does not
         // explain what is wrong with an item there.
-        let is_marked = places.get(key).and_then(role_of).is_some();
+        let is_marked = self.places.get(key).and_then(|place| place.role).is_some();
         let names_reason = is_marked && places.contents(key).is_empty();
 
         match role {
