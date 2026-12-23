@@ -2,39 +2,21 @@
 //! record. The rules are in
 //! `docs/architecture/0006-reading-and-saving-a-layout.md`, section 1.
 
+mod common;
+
 use std::num::NonZeroU8;
 
+use common::{dcc, equipment};
 use dispatchrr_equipment::{
-    CopyForm, DccRecord, EquipmentRecord, InventoryItem, ItemKeys, LabelCodes, LayoutSettings,
-    LocomotiveRecord, Sides,
+    CopyForm, DccRecord, InventoryItem, ItemKeys, LabelCodes, LayoutSettings, LocomotiveRecord,
+    Sides,
 };
 use dispatchrr_equipment_server::InventoryRecords;
 
 fn locomotive(key: &str, road: &str, number: &str, dcc_key: Option<&str>) -> LocomotiveRecord {
     LocomotiveRecord {
-        equipment: EquipmentRecord {
-            key: key.to_owned(),
-            road_name: road.to_owned(),
-            road_number: number.to_owned(),
-            type_name: "Diesel".to_owned(),
-            place: None,
-            location_unknown: false,
-            out_of_service: false,
-            owner: String::new(),
-            color: String::new(),
-            comment: String::new(),
-        },
+        equipment: equipment(key, road, number),
         dcc_key: dcc_key.map(str::to_owned),
-    }
-}
-
-fn dcc(key: &str, road: &str, number: &str) -> DccRecord {
-    DccRecord {
-        key: key.to_owned(),
-        road_name: road.to_owned(),
-        road_number: number.to_owned(),
-        owner: String::new(),
-        comment: String::new(),
     }
 }
 
