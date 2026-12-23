@@ -472,6 +472,9 @@ layout's folder someone uses, works inside these:
   from outside, so the container can be replaced without losing either. The
   data folder holds the install's secrets, so it is not put on a network share
   that other computers can read.
+- **A settings file that a person edits by hand is a [TOML](https://toml.io/)
+  file.** TOML is easy to read, and people can write comments in the file. JSON
+  has no comments.
 - **What starts with the program is a setting.** Any module can be set to
   start by itself, which is how the WiThrottle server and the hardware
   connections come up without anyone opening a screen. Dispatch-R itself can

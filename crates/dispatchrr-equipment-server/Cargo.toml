@@ -12,6 +12,8 @@ categories.workspace = true
 [dependencies]
 dispatchrr-equipment = { path = "../dispatchrr-equipment" }
 model-railroad-records = { path = "../model-railroad-records" }
+serde = { version = "1", default-features = false, features = ["alloc", "derive"] }
+toml = { version = "1.2.3", default-features = false, features = ["parse", "serde"] }
 
 [lints]
 workspace = true
