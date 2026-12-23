@@ -13,7 +13,8 @@ type Reason = Arc<dyn Error + Send + Sync>;
 /// read, there are no records and no error.
 #[derive(Debug, Default)]
 pub struct LastGoodCopy<T> {
-    folder: PathBuf,
+    folder: Option<PathBuf>,
+    had_records: bool,
     contents: Contents<T>,
     error: Option<Reason>,
 }
@@ -39,27 +40,47 @@ pub struct NoLongerThere(pub PathBuf);
 pub struct UnknownFolder;
 
 impl<T: Default> LastGoodCopy<T> {
+    /// Starts with no records. If the layout had this type of record before
+    /// Dispatch-R was last closed, pass `true`.
+    pub fn new(had_records: bool) -> Self {
+        Self {
+            had_records,
+            ..Self::default()
+        }
+    }
+
     /// Keeps the records from a storage module. `Ok(None)` means the module
     /// found none. `folder` is `None` if the module cannot find the folder for
     /// the records. When `folder` changes, we drop the old records.
     pub fn update(&mut self, folder: Option<&Path>, result: Result<Option<T>, Reason>) {
-        if let Some(folder) = folder.filter(|folder| self.folder != *folder) {
-            *self = LastGoodCopy {
-                folder: folder.to_owned(),
-                ..LastGoodCopy::default()
-            };
+        if let Some(folder) = folder {
+            let known = self.folder.as_deref();
+
+            if known.is_some_and(|known| known != folder) {
+                *self = Self::default();
+            }
+
+            self.folder = Some(folder.to_owned());
         }
 
         self.contents = match result {
             Err(reason) => return self.fail(reason),
             Ok(None) if folder.is_none() => return self.fail(Arc::new(UnknownFolder)),
-            Ok(None) if self.was_read() => {
-                return self.fail(Arc::new(NoLongerThere(self.folder.clone())));
+            Ok(None) if self.had_records => {
+                let folder = self.folder.clone().unwrap_or_default();
+                return self.fail(Arc::new(NoLongerThere(folder)));
             }
             Ok(None) => Contents::NotThere(T::default()),
             Ok(Some(records)) => Contents::Read(records),
         };
+        self.had_records |= self.was_read();
         self.error = None;
+    }
+
+    /// True if the layout has this type of record now or had it before. When
+    /// the folder changes, the value goes back to false.
+    pub fn had_records(&self) -> bool {
+        self.had_records
     }
 
     /// Returns the records from the last good read, or `None` before any good

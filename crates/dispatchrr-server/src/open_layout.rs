@@ -111,6 +111,19 @@ fn named_folders(folders: &EquipmentFolders) -> BTreeSet<PathBuf> {
     named.into_iter().flatten().cloned().collect()
 }
 
+/// The types of record in a layout. Each type is read separately.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum RecordType {
+    /// The places on the layout.
+    Places,
+    /// Every car, including cabooses and passenger cars.
+    Cars,
+    /// The equipment records of the locomotives.
+    Locomotives,
+    /// The DCC records of the cars and locomotives.
+    Dcc,
+}
+
 /// The places, cars, locomotives, and DCC records of a layout. If one type of
 /// record cannot be read, the layout keeps the copy from the last successful
 /// read.
@@ -126,24 +139,29 @@ pub struct OpenLayout {
 
 impl OpenLayout {
     /// Sets up a layout without reading it. `storage` is the storage module for
-    /// the layout's program. Call [`refresh`](Self::refresh) to read the
-    /// layout.
-    pub fn new(storage: Box<dyn EquipmentStorage>, access: LayoutAccess) -> Self {
+    /// the layout's program. For `had_types`, pass the set that
+    /// [`had_types`](Self::had_types) gave before Dispatch-R was last closed.
+    // TODO: have the server program save this set and load it at the next
+    // start. The set belongs with the files of the install. If the set were in
+    // the layout's folder, a missing drive would hide the set too.
+    pub fn new(
+        storage: Box<dyn EquipmentStorage>,
+        access: LayoutAccess,
+        had_types: &BTreeSet<RecordType>,
+    ) -> Self {
         OpenLayout {
             storage,
             access,
-            places: LastGoodCopy::default(),
-            cars: LastGoodCopy::default(),
-            locomotives: LastGoodCopy::default(),
-            dcc: LastGoodCopy::default(),
+            places: LastGoodCopy::new(had_types.contains(&RecordType::Places)),
+            cars: LastGoodCopy::new(had_types.contains(&RecordType::Cars)),
+            locomotives: LastGoodCopy::new(had_types.contains(&RecordType::Locomotives)),
+            dcc: LastGoodCopy::new(had_types.contains(&RecordType::Dcc)),
         }
     }
 
     /// Reads the records once. If one type of record cannot be read, that type
     /// gets an error. If the layout's folder cannot be read, every type gets an
     /// error.
-    // TODO: Save that the layout had cars or locomotives. After a restart, a
-    // drive that is not connected can look like a layout without any files.
     pub fn refresh(&mut self) {
         // At first, the storage module can open only the folder that the person
         // opened. It reads the settings there and names the layout's other
@@ -180,6 +198,20 @@ impl OpenLayout {
             dcc_was_read: self.dcc.error().is_none(),
         };
         Some(records.items(settings))
+    }
+
+    /// The types of record that this layout has now or had before. Save the set
+    /// after each [`refresh`](Self::refresh). Without the set, a missing drive
+    /// can look like a layout with no records after a restart.
+    pub fn had_types(&self) -> BTreeSet<RecordType> {
+        let types = [
+            (RecordType::Places, self.places.had_records()),
+            (RecordType::Cars, self.cars.had_records()),
+            (RecordType::Locomotives, self.locomotives.had_records()),
+            (RecordType::Dcc, self.dcc.had_records()),
+        ];
+        let had = types.into_iter().filter(|(_, had_records)| *had_records);
+        had.map(|(record_type, _)| record_type).collect()
     }
 
     /// The places on the layout.

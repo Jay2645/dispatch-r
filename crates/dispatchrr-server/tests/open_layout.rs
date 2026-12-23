@@ -2,6 +2,7 @@
 //! the copy. Each copy keeps its files in a folder named `drive`. We treat that
 //! folder as a drive that someone can unplug.
 
+use std::collections::BTreeSet;
 use std::error::Error;
 use std::num::NonZeroU8;
 use std::path::Path;
@@ -13,7 +14,7 @@ use dispatchrr_equipment::{
     LabelCodes, LayoutFiles, LayoutSettings, NamedPlace, PlaceSettings, Role,
 };
 use dispatchrr_jmri_storage::{JmriStorage, JmriStorageError};
-use dispatchrr_server::open_layout::{MissingFolder, OpenLayout};
+use dispatchrr_server::open_layout::{MissingFolder, OpenLayout, RecordType};
 use dispatchrr_server_shell::last_good_copy::{LastGoodCopy, UnknownFolder};
 use dispatchrr_server_shell::layout_access::{AccessError, LayoutAccess};
 use tempfile::TempDir;
@@ -63,8 +64,12 @@ fn copy_layout(name: &str) -> io::Result<(TempDir, OpenLayout)> {
 }
 
 fn open(profile: &Path) -> OpenLayout {
+    open_again(profile, &BTreeSet::new())
+}
+
+fn open_again(profile: &Path, had_types: &BTreeSet<RecordType>) -> OpenLayout {
     let access = LayoutAccess::new(profile.to_owned(), vec![]);
-    OpenLayout::new(Box::new(JmriStorage::default()), access)
+    OpenLayout::new(Box::new(JmriStorage::default()), access, had_types)
 }
 
 fn entries<T>(copy: &LastGoodCopy<Vec<T>>) -> (Option<usize>, bool) {
@@ -214,7 +219,11 @@ fn a_type_with_no_known_folder_is_an_error_and_not_an_empty_list() {
     let (folder, _) = copy_sample().unwrap();
     fs::remove_dir_all(folder.path().join("drive")).unwrap();
     let access = LayoutAccess::new(folder.path().to_owned(), vec![]);
-    let mut layout = OpenLayout::new(Box::new(EmptyAtFirst(JmriStorage::default())), access);
+    let mut layout = OpenLayout::new(
+        Box::new(EmptyAtFirst(JmriStorage::default())),
+        access,
+        &BTreeSet::new(),
+    );
 
     layout.refresh();
 
@@ -297,6 +306,37 @@ fn a_drive_that_goes_away_keeps_everything_until_it_comes_back() {
                 .to_string()
                 .ends_with("Its drive may not be connected")
         );
+    }
+}
+
+#[test]
+fn a_file_that_goes_away_before_a_restart_is_not_an_empty_list() {
+    let types = [
+        RecordType::Places,
+        RecordType::Cars,
+        RecordType::Locomotives,
+        RecordType::Dcc,
+    ];
+
+    for (file, name) in FILES.iter().enumerate() {
+        let (folder, mut layout) = copy_sample().unwrap();
+        fs::remove_file(folder.path().join("drive").join(name)).unwrap();
+        let mut expected = ALL_GOOD;
+
+        // This layout never had the file.
+        layout.refresh();
+        expected[file] = (Some(0), false);
+        assert_eq!(seen(&layout), expected);
+        let mut had_types: BTreeSet<_> = types.into();
+        had_types.remove(&types[file]);
+        assert_eq!(layout.had_types(), had_types);
+
+        // This layout had only that file before the restart.
+        let mut layout = open_again(folder.path(), &[types[file]].into());
+        layout.refresh();
+        expected[file] = (None, true);
+        assert_eq!(seen(&layout), expected);
+        assert_eq!(layout.had_types(), types.into());
     }
 }
 

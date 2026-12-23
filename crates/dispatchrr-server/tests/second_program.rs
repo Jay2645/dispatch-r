@@ -184,7 +184,7 @@ fn open(folder: &Path, names_the_folder: bool) -> OpenLayout {
         names_the_folder,
     };
     let access = LayoutAccess::new(folder.join("layout"), vec![]);
-    let mut layout = OpenLayout::new(Box::new(storage), access);
+    let mut layout = OpenLayout::new(Box::new(storage), access, &[].into());
     layout.refresh();
     layout
 }
@@ -436,7 +436,7 @@ fn the_folders_that_an_earlier_refresh_named_are_closed_again() {
         worked: Arc::clone(&worked),
     };
     let access = LayoutAccess::new(folder.path().join("layout"), vec![]);
-    let mut layout = OpenLayout::new(Box::new(storage), access);
+    let mut layout = OpenLayout::new(Box::new(storage), access, &[].into());
 
     layout.refresh();
     layout.refresh();

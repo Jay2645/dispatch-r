@@ -98,6 +98,37 @@ fn no_folder_and_no_records_is_an_error() {
 }
 
 #[test]
+fn records_from_before_a_restart_are_not_an_empty_list() {
+    let mut copy = KeptRecords::new(true);
+    assert!(copy.had_records());
+
+    for _ in 0..2 {
+        copy.update(Some(Path::new(SHELF)), Ok(None));
+        assert_eq!(copy.contents(), None);
+        assert!(copy.error().unwrap().is::<NoLongerThere>());
+        assert!(copy.had_records());
+    }
+
+    // When the folder changes, Dispatch-R forgets that the old folder had
+    // records.
+    copy.update(Some(Path::new("train-room/cabinet")), Ok(None));
+    assert_eq!(copy.contents(), Some(&vec![]));
+    assert!(!copy.had_records());
+}
+
+#[test]
+fn only_a_good_read_shows_that_the_layout_has_the_records() {
+    let mut copy = KeptRecords::default();
+    copy.update(Some(Path::new(SHELF)), Ok(None));
+    cannot_read(&mut copy, Some(SHELF));
+    assert!(!copy.had_records());
+
+    let mut copy = good_copy();
+    cannot_read(&mut copy, Some(SHELF));
+    assert!(copy.had_records());
+}
+
+#[test]
 fn records_without_a_folder_replace_the_old_records() {
     let mut records = good_copy();
     cannot_read(&mut records, None);

@@ -79,7 +79,8 @@ another program follows the files and behavior of that program instead.
 - **Dispatch-R keeps the last good copy of each type.** The storage module keeps
   no copy. Dispatch-R also saves a list of the types that the layout has had
   records of. If a drive is not connected after a restart, that list keeps the
-  layout from looking empty.
+  layout from looking empty. The list is saved with the install. If the list
+  were in the layout's folder, a missing drive would hide the list too.
 - **A folder on another computer needs a person's approval.** The files of a
   layout can name any folder, and a layout can come from a stranger. Opening a
   network folder can send the person's sign-in to the computer that holds the
@@ -97,6 +98,9 @@ another program follows the files and behavior of that program instead.
   records. Dispatch-R works out what changed (0005, section 8).
 
 TODO: have the server program ask for the approval and save it.
+
+TODO: have the server program save the list of types. Also let a person confirm
+that the records of a type are gone for good.
 
 ## 3. Saving
 
