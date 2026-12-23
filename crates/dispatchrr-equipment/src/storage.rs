@@ -39,9 +39,9 @@ pub trait EquipmentStorage: Debug + Send + Sync {
     fn read(&self, files: &dyn LayoutFiles) -> EquipmentAnswers;
 }
 
-/// Opens the files of a layout for a storage module. Dispatch-R refuses to open
-/// a file outside the layout's folders. Pass every error on unchanged, because
-/// Dispatch-R may have to ask a person to approve a network folder.
+/// Opens a layout's files for a storage module. Every error message has the
+/// path in it. The storage module must return each error unchanged. Dispatch-R
+/// checks the error to find out if a person must approve a network share.
 pub trait LayoutFiles {
     /// The folder that the person opened.
     fn layout_folder(&self) -> &Path;

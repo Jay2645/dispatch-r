@@ -12,6 +12,7 @@ use dispatchrr_equipment::{
 use dispatchrr_jmri_storage::{JmriStorage, JmriStorageError};
 use dispatchrr_server::open_layout::OpenLayout;
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
+use dispatchrr_server_shell::layout_access::LayoutAccess;
 use tempfile::TempDir;
 
 const LAYOUTS: &str = "../jmri-records/tests/layouts";
@@ -59,13 +60,8 @@ fn copy_layout(name: &str) -> io::Result<(TempDir, OpenLayout)> {
 }
 
 fn open(profile: &Path) -> OpenLayout {
-    OpenLayout::new(JmriStorage {
-        profile: profile.to_owned(),
-        computer: None,
-        settings: None,
-        home: None,
-        program: None,
-    })
+    let access = LayoutAccess::new(profile.to_owned(), vec![]);
+    OpenLayout::new(JmriStorage::default(), access)
 }
 
 fn entries<T: Default>(
@@ -176,10 +172,8 @@ fn a_drive_that_goes_away_keeps_everything_until_it_comes_back() {
         layout.refresh();
         assert_eq!(seen(&layout), ALL_GOOD);
         assert_eq!(count_items(&layout), Some(ALL_ITEMS));
-        assert!(
-            matches!(layout.error(), Some(JmriStorageError::Unreadable(path, _))
-            if *path == drive)
-        );
+        let error = layout.error();
+        assert!(matches!(error, Some(JmriStorageError::MissingFolder(path)) if *path == drive));
     }
 }
 
@@ -215,10 +209,8 @@ fn a_roster_folder_that_goes_away_affects_only_the_roster() {
     expected = ALL_GOOD;
     expected[1].0 = Some(0);
     assert_eq!(seen(&layout), expected);
-    assert!(
-        matches!(layout.roster_error(), Some(JmriStorageError::Unreadable(path, _))
-        if *path == shelf)
-    );
+    let error = layout.roster_error();
+    assert!(matches!(error, Some(JmriStorageError::MissingFolder(path)) if *path == shelf));
 }
 
 #[test]
