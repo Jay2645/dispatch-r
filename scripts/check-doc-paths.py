@@ -7,7 +7,7 @@ The script checks:
   docs/process/checks.md that looks like a repository path;
 - every repository path named in .github/workflows/*.yml;
 - every heading cited together with the name of its Markdown file. The citation can be in prose, a
-  Rust comment, a workflow, or a shell or Python script. These are the forms a citation can take:
+  workflow, a script, or a comment in the code. These are the forms a citation can take:
 
       CONTRIBUTING.md ("Getting set up")
       CONTRIBUTING.md, "Getting set up"
@@ -18,11 +18,11 @@ The script checks:
 The script looks for a cited file in the folder of the document that cites it, just as a Markdown
 link would. If it finds nothing, it tries again from the root of the repository.
 
-These pointers are plain text, and a link checker reads only links. lychee checks the
-`[text](target)` links in Markdown on every change, anchors included. `cargo doc` checks the links
-between doc comments. This script checks the paths in backticks, the paths in the commands of a
-workflow, and the headings cited in comments. Those are the pointers this project writes most, and
-they break silently when a file or heading is renamed.
+These pointers are plain text, and a link checker reads only links. On every change, lychee
+(https://lychee.cli.rs/) checks the `[text](target)` links in Markdown and the headings those links
+point to. `cargo doc` checks the links between doc comments. This script checks the paths in
+backticks, the paths in the commands of a workflow, and the headings cited in comments. Those are
+the pointers this project writes most, and they break silently when a file or heading is renamed.
 
 A path counts only if git tracks it, so a file that exists on one machine but was never
 added is caught. Files staged with `git add` count as tracked. Files are read as they are on
@@ -48,7 +48,8 @@ TEXT_FILES = ("*.md", "*.sh", "*.py", "*.rs", "*.toml", "*.yml", "*.yaml")
 PATH_LIKE = re.compile(r"^\.?[\w.-]+(/[\w.-]+)*/?$")
 GLOB_LIKE = re.compile(r"^[\w.*-]+(/[\w.*-]+)*$")
 FILE_ENDINGS = (".md", ".toml", ".sh", ".py", ".rs", ".yml", ".yaml", ".json", ".js", ".lock", ".txt", ".html")
-# Paths inside a clone of another project (JMRI), not this repository.
+# Our documents also name folders in the source of JMRI (https://www.jmri.org/). Those paths start
+# with one of these.
 OTHER_PROJECTS = ("java/", "xml/")
 # Named on purpose but never committed: each person's private notes.
 NOT_COMMITTED = ("*.local.md",)

@@ -1,11 +1,10 @@
 # Dependabot proposes updates for these pinned versions:
 #
 # - the actions in the workflows
-# - the Rust crates in Cargo.lock
+# - the crates in Cargo.lock
 # - the hooks in .pre-commit-config.yaml
-# - the Python packages in the requirements files under tools/
-# - the Node packages in tools/screen-check/lint/package.json, which include
-#   prettier, jscpd, licensee, and ESLint
+# - the packages in the requirements files under tools/
+# - the packages in tools/screen-check/lint/package.json
 #
 # Dependabot waits until a release is a week old. Some bad releases are
 # withdrawn in their first week, and the wait keeps them out.

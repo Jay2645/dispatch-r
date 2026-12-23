@@ -1,8 +1,9 @@
 #!/bin/sh
 # The tests of model-railroad-records read made-up railroads that were saved by
-# JMRI. This script builds the railroads again in JMRI, without opening a
-# window, and replaces the saved files in the repository. With --dry-run, the
-# script runs JMRI and only lists the files that would be replaced. Usage:
+# JMRI (https://www.jmri.org/). This script builds the railroads again in JMRI,
+# without opening a window, and replaces the saved files in the repository. With
+# --dry-run, the script runs JMRI and only lists the files that would be
+# replaced. Usage:
 #
 #     sh scripts/save-sample-railroad.sh [--dry-run] <JMRI folder>
 #

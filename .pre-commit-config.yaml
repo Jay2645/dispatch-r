@@ -1,5 +1,5 @@
-# The fast checks, run by the pre-commit framework (https://pre-commit.com) on
-# what is staged. To run them all by hand:
+# The pre-commit framework (https://pre-commit.com) runs these fast checks on
+# the staged files. To run them all by hand:
 #
 #     pre-commit run --all-files
 #
@@ -8,9 +8,12 @@
 #
 #     pre-commit install
 #
-# Outside hooks are pinned by commit, with the release beside it;
-# `pre-commit autoupdate --freeze` moves them on. The slower checks (tests,
-# clippy, the screen check) run in the automatic checks only.
+# Each hook from another project is pinned to one commit, and a note next to
+# the commit gives the release number. To update them all, run
+# `pre-commit autoupdate --freeze`. The Rust (https://www.rust-lang.org/) tests,
+# clippy (https://github.com/rust-lang/rust-clippy), and the screen check are
+# too slow to run on every commit. To run those yourself, use the commands in
+# docs/process/checks.md.
 
 minimum_pre_commit_version: "4.4.0"
 default_install_hook_types: [pre-commit, commit-msg, pre-push, post-commit]
@@ -26,8 +29,8 @@ repos:
         # --enforce-all checks every file it is given, not only newly added
         # ones, so `pre-commit run --all-files` checks the whole tree.
         args: [--maxkb=100, --enforce-all]
-        # npm writes the lockfile, and JMRI saved the techline and mega layouts.
-        # These files may be over 100 KB.
+        # npm writes the lockfile, and JMRI (https://www.jmri.org/) saved the
+        # techline and mega layouts. These files may be over 100 KB.
         exclude: ^(tools/screen-check/lint/package-lock\.json|crates/model-railroad-records/tests/layouts/(techline\.jmri/operations/OperationsLocationRoster|mega\.jmri/(roster|operations/\w+))\.xml)$
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
@@ -36,8 +39,10 @@ repos:
       - id: shellcheck
         files: ^scripts/.*\.sh$
 
-  # The wording of Markdown, Rust comments, Rust strings, and the comments in
-  # Python, shell, YAML, and TOML files (settings in .vale.ini).
+  # Checks the wording of our documents and code comments. In Rust files, the
+  # hook checks the strings too. TODO: check the comments and strings in
+  # JavaScript files. The text that our scripts print needs the same check. The
+  # settings are in .vale.ini.
   - repo: https://github.com/vale-cli/vale
     rev: 25540b75b3156918ac8b83da064c1db8ce318141 # frozen: v3.32.0
     hooks:
@@ -109,10 +114,11 @@ repos:
         pass_filenames: false
         always_run: true
 
-      # The names JMRI and DecoderPro belong to JMRI, so no file of ours is
-      # named after them. The hook allows the descriptions of JMRI in
-      # docs/reference/. It also allows the layout folders that JMRI saved,
-      # which end in `.jmri`.
+      # The names JMRI and DecoderPro
+      # (https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml) belong
+      # to JMRI, so no file of ours is named after them. The hook allows the
+      # descriptions of JMRI in docs/reference/. It also allows the layout
+      # folders that JMRI saved, which end in `.jmri`.
       - id: jmri-names
         name: no file or folder named after JMRI
         entry: Name it for what it does, not after JMRI or DecoderPro (CONTRIBUTING.md, "Crates").
@@ -330,8 +336,8 @@ repos:
 
       # Refuses a commit or a push that no reviewer has passed
       # (docs/process/review.md). The first two hooks check only commits and
-      # pushes that Claude Code makes, so they let through everything from a
-      # person or from CI.
+      # pushes that Claude Code (https://claude.com/product/claude-code) makes,
+      # so they let through everything from a person or from CI.
       - id: review-gate-commit
         name: review gate (staged change reviewed)
         entry: sh -c 'w=$(git -C "$0" show HEAD:scripts/run-review-gate.sh 2>/dev/null || git -C "$0" show :scripts/run-review-gate.sh) && exec sh -c "$w" "$0/scripts/run-review-gate.sh" "$@"' . check-commit

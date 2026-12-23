@@ -12,13 +12,14 @@ as it stands" also passes. <tree> is the hash that `git write-tree` prints for
 the staged files. <base> is the full hash of the commit, or of the tree, that
 the reviewed diff starts from.
 
-When the reviewer stops, a Claude Code hook (.claude/settings.json) reads that
-line from the transcript of the reviewer and records a fingerprint of that diff.
-The hooks set up in .pre-commit-config.yaml look for that record before each
-commit and each push. They compare a commit with its parent, and refuse the
-commit or the push if that diff has no record. The commit check measures from
-HEAD, so `git commit --amend` is judged against the commit it replaces; to
-change the last commit, `git reset --soft HEAD~1` and commit again.
+Claude Code (https://claude.com/product/claude-code) runs a hook when the
+reviewer stops. The hook finds the verdict in the transcript of the reviewer,
+and records a fingerprint of the reviewed diff. The settings of the hook are in
+.claude/settings.json. The hooks set up in .pre-commit-config.yaml look for that
+record before each commit and each push. They compare a commit with its parent,
+and refuse the commit or the push if that diff has no record. The commit check
+measures from HEAD, so `git commit --amend` is judged against the commit it
+replaces; to change the last commit, `git reset --soft HEAD~1` and commit again.
 
 The gate records the change that was reviewed. Changes are stacked, and each is
 committed when it passes, so the later ones are rebuilt on the new main. A
@@ -84,11 +85,11 @@ which passes this script to `python3 -c`. The git hooks are installed with
 kept in git's common folder, under review-records/. All worktrees of the
 repository share that folder, and git never commits what is in it.
 
-Similar tools: GitHub's branch protection, Gerrit's review labels, and
-git-appraise all record a review on a server or in git notes, after the change
-has been committed and sent. None of them can stop an agent from committing an
-unreviewed tree on its own machine, which is the one thing this gate is for. A
-change sent in from outside is reviewed as a pull request instead.
+Similar tools: GitHub (https://github.com/), Gerrit, and git-appraise can all
+record a review, but only after the change is committed. None of them can stop
+an agent from committing an unreviewed tree on its own machine, which is the one
+thing this gate is for. A change sent in from outside is reviewed as a pull
+request instead.
 
 A `permissions.deny` rule in Claude Code matches the text of a command. Someone
 can write that command another way, and the rule no longer matches it. For

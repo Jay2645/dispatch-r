@@ -86,8 +86,9 @@ all in review.
   `docs/process/checks.md`.
 - No panics in library code: no `unwrap()`, `expect()`, `panic!`,
   `unreachable!`, `todo!`, `unimplemented!`, or unchecked indexing outside
-  tests. Return an error. Clippy warns about each of these; an `assert!` or
-  an arithmetic overflow in library code is for the reviewer to catch.
+  tests. Return an error. [Clippy](https://github.com/rust-lang/rust-clippy)
+  warns about each of these; an `assert!` or an arithmetic overflow in library
+  code is for the reviewer to catch.
 
 ### Licenses
 

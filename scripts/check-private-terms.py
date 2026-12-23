@@ -27,9 +27,11 @@ How a term matches, ignoring case:
 A term may appear in a license file's copyright line and in the repository address
 (`repository` in Cargo.toml). The rest of the line that holds the address is still checked.
 
-Similar tools: gitleaks and git-secrets take regular expressions, so the plain list would have to be
-turned into patterns on every run, and neither splits identifiers into words, which is where names
-hide in code. This script reads the list as written.
+Similar tools: gitleaks (https://github.com/gitleaks/gitleaks) and git-secrets
+(https://github.com/awslabs/git-secrets) read regular expressions. To use one of them, we would have
+to turn our list of words into patterns before every run. A pattern for a short name like "Al" would
+also find it inside "signal". A pattern for the whole word "Al" would miss "alLayout". This script
+splits "alLayout" into "al" and "Layout", then looks for each word in our list.
 """
 
 import argparse

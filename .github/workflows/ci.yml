@@ -5,10 +5,11 @@ on:
     branches: [main]
   pull_request:
   # The nightly run does only the slow jobs. It runs mutation testing, measures
-  # coverage, looks for known security problems in dependencies, and checks links
-  # to other sites. Its tests read a railroad saved by the newest JMRI and the
-  # railroads that modelers have shared online. It also compares the mirror with
-  # the main branch, and looks for text copied from JMRI.
+  # coverage, looks for known security problems in dependencies, and checks
+  # links to other sites. Its tests read a railroad saved by the newest JMRI
+  # (https://www.jmri.org/) and the railroads that modelers have shared online.
+  # It also compares the mirror with the main branch, and looks for text copied
+  # from JMRI.
   schedule:
     - cron: "17 3 * * *"
   # A manual run starts the checks a change gets and the nightly ones, except
@@ -31,15 +32,18 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
-  # One Node for every job: the newest 22 from 22.22.2 on, the oldest the
-  # screen check's packages accept (stylelint's engines in
-  # tools/screen-check/lint/package-lock.json).
+  # Every job uses the newest Node (https://nodejs.org/) 22. stylelint
+  # (https://stylelint.io/) needs 22.22.2 or later. The limit is under `engines`
+  # in tools/screen-check/lint/package-lock.json.
   NODE_VERSION: "^22.22.2"
   # Versions used by more than one job, kept here so each has one place.
   PYTHON_VERSION: "3.12"
   CARGO_MUTANTS: cargo-mutants@27.1.0
-  # lychee is not carried by install-action. The checksum is the one
-  # published with the release (lychee-x86_64-unknown-linux-gnu.tar.gz.sha256).
+  # lychee (https://lychee.cli.rs/) looks for broken links in the Markdown
+  # files. The jobs that run lychee download it from the address below, because
+  # install-action (https://github.com/taiki-e/install-action) does not support
+  # it. The checksum is the one published with the release
+  # (lychee-x86_64-unknown-linux-gnu.tar.gz.sha256).
   LYCHEE_URL: https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz
   LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
   # rustloc counts comment lines for the comment-density check. install-action
@@ -57,8 +61,9 @@ jobs:
       # changed test assertions. Everything else needs only the last commit. A
       # depth of 0 fetches the whole history. The line below sets a depth of 0
       # for a pull request and a depth of 1 for every other run. The 1 has to
-      # come before the 0 in that line. GitHub treats 0 as false, so a 0 in
-      # first place would be skipped and every run would get a depth of 1.
+      # come before the 0 in that line, because GitHub (https://github.com/)
+      # treats 0 as false. If the 0 came first, every run would get a depth of
+      # 1.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -76,9 +81,9 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: pip install -r tools/requirements-dev.txt
       # The hooks in .pre-commit-config.yaml run here as they do before a
-      # commit. They check formatting, spelling, Python (ruff), shell scripts
-      # (shellcheck), and large files. The checks written for this project run
-      # too, with their tests. Nothing is skipped.
+      # commit. They check formatting and spelling, lint the scripts, and refuse
+      # large files. The checks written for this project run too, with their
+      # tests. Nothing is skipped.
       - name: Pre-commit hooks on every file
         run: pre-commit run --all-files --show-diff-on-failure
       - run: cargo clippy --workspace --all-targets --locked
@@ -107,11 +112,13 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: sh scripts/changed-assertions.sh "origin/$BASE_REF" >> "$GITHUB_STEP_SUMMARY"
-      # A second guard for the no-unsafe rule, which holds even if the lint
-      # settings are edited. A crate that CONTRIBUTING.md ("Safe Rust") allows
-      # to use unsafe is left out with --exclude-dir=<its folder name>. A
-      # comment that has `unsafe` right before a bracket fails this check too,
-      # and has to be reworded.
+      # The lints already forbid unsafe code in Rust
+      # (https://www.rust-lang.org/). This step still finds it if someone edits
+      # the lint settings. Only the two exceptions in CONTRIBUTING.md ("Safe
+      # Rust") may use unsafe code. If you add a crate for one of them, skip its
+      # folder here with --exclude-dir=<its folder name>. A comment that has
+      # `unsafe` right before a bracket fails this check too, and has to be
+      # reworded.
       - name: No unsafe in our crates
         run: "! grep -rnE --include='*.rs' '\\bunsafe[[:space:]]*(\\{|\\(|fn|impl|trait|extern)|#\\[(no_mangle|export_name)' crates/"
       # Every dependency's license has to be on the list in deny.toml; duplicate
@@ -154,10 +161,11 @@ jobs:
           MSRV: ${{ steps.msrv.outputs.version }}
         run: cargo "+$MSRV" test --workspace --locked
 
-  # Python must be free of unused code. The screen checker's JavaScript and
-  # settings files must be formatted and linted. No code may be copied and
-  # pasted, including in the Rust crates. Ruff runs with the pre-commit hooks in
-  # the check job. Each tool is pinned to one version.
+  # This job looks for unused Python (https://www.python.org/) code. The screen
+  # checker's JavaScript and settings files must be formatted and linted. No
+  # code may be copied and pasted, including in the Rust crates. Ruff
+  # (https://docs.astral.sh/ruff/) runs with the pre-commit hooks in the check
+  # job. Each tool is pinned to one version.
   tools-lint:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -173,9 +181,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: pip install -r tools/requirements-dev.txt
       - run: vulture tools/ scripts/ --min-confidence 80 --exclude node_modules
-      # prettier, jscpd, licensee, and ESLint are pinned in
-      # tools/screen-check/lint/package.json, where Dependabot keeps them
-      # current.
+      # The next steps run Node tools. Their versions are pinned in
+      # tools/screen-check/lint/package.json, and Dependabot updates them.
       - run: npm ci --prefix tools/screen-check/lint
       - run: >-
           npx --prefix tools/screen-check/lint prettier --check "tools/screen-check/js/*.js"

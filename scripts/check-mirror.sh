@@ -5,8 +5,8 @@
 #
 #     sh scripts/check-mirror.sh https://example.com/our-mirror
 #
-# Similar tools: the mirroring actions on GitHub's marketplace push to a mirror
-# and need a key to it. This script only reads, so no key is stored on GitHub.
+# Similar tools: some actions on GitHub (https://github.com/) push to a mirror,
+# but each action needs a key. This script only reads, and needs no key.
 
 set -u
 

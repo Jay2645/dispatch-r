@@ -1,7 +1,8 @@
 #!/bin/sh
-# Runs scripts/review-gate.py for git's hooks and Claude Code's hooks. The copy
-# that runs comes from the last commit, never from the working copy. Arguments
-# go to the gate unchanged, and its opening comment lists them.
+# The git hooks and the Claude Code (https://claude.com/product/claude-code)
+# hooks call this script to run scripts/review-gate.py. The copy that runs comes
+# from the last commit, never from the working copy. Arguments go to the gate
+# unchanged, and its opening comment lists them.
 #
 # The gate decides what may be committed, so the copy that runs is one that was
 # itself reviewed. A half-edited working copy would otherwise refuse every
