@@ -289,7 +289,8 @@ cargo +1.85 test --workspace --locked
 ```
 
 If a change needs a newer Rust than that, raise `rust-version` in the same
-change and say why in the commit message.
+change and say why in the commit message. A fix for a security problem is always
+a good enough reason.
 
 (`cargo fmt --all`, without `--check`, fixes the formatting for you. The
 `cargo deny` check needs [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), which
