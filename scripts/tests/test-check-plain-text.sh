@@ -34,13 +34,13 @@ IFS='
 for line in $refused; do
     printf 'Read the roster\n\n%s\n' "$line" >"$message"
     said=$(sh "$check" --message "$message" 2>&1)
-    [ $? -eq 1 ] || fail "does not exit 1 for a message with: $line"
+    [ $? -eq 1 ] || fail "the script returned the wrong exit status for a message with this line: $line"
     case $said in *"$line"*) ;; *) fail "does not print: $line" ;; esac
 
     echo "$line" >notes.md
     said=$(sh "$check" 2>&1)
-    [ $? -eq 1 ] || fail "does not exit 1 for a file with: $line"
-    case $said in *"notes.md:1:$line"*) ;; *) fail "does not give the file and line of: $line" ;; esac
+    [ $? -eq 1 ] || fail "the script returned the wrong exit status for a file with this line: $line"
+    case $said in *"notes.md:1:$line"*) ;; *) fail "the output must show the file name and line number before this text: $line" ;; esac
 done
 IFS=$old_ifs
 

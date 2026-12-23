@@ -1,0 +1,16 @@
+# Vale (https://vale.sh/) checks the comments and the quoted text in a shell
+# script. Comment lines that follow each other are checked as one piece of text.
+# Vale reads the text as Markdown, so Vale ignores any code in backticks. Vale
+# also skips any string that contains `[[:`, `(?`, or `A-Z`. Those strings are
+# regular expressions or awk programs. TODO: read the comments inside the awk
+# programs.
+#
+# The `comments-only` hook prints whole comments for a reviewer, including any
+# code in backticks. That hook uses Shell.yml instead of this file.
+engine: tree-sitter
+scopes:
+  - expr: (comment)+ @comment
+    type: md
+  - name: string
+    expr: '([(string) (raw_string)] @string (#not-match? @string "\\[\\[:|\\(\\?|A-Z"))'
+    type: md

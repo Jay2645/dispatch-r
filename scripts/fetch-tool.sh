@@ -55,6 +55,6 @@ fi
 tar -xzf "$archive" -O "$member" >"$program"
 chmod +x "$program"
 if [ ! -s "$program" ]; then
-    echo "fetch-tool: $program is empty after unpacking" >&2
+    echo "fetch-tool: unpacked $member from the archive to $program, but the file is empty" >&2
     exit 1
 fi

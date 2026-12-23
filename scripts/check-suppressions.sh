@@ -40,7 +40,7 @@ fi
 # The awk program uses only POSIX features, so it runs the same under gawk and
 # mawk (the default awk on Ubuntu, where the automatic checks run).
 scan() {
-    awk -v file="$1" '
+    awk -v file="$1" -v reason="say why this warning is switched off" '
         # The number of words in a piece of text: runs of characters that hold
         # at least one letter.
         function words(text,    count, i, parts) {
@@ -65,7 +65,7 @@ scan() {
         }
 
         bare_noqa($0) && !reason_line(previous) {
-            printf "%s:%d: %s   <- say why this warning is switched off\n", file, FNR, $0
+            printf "%s:%d: %s   <- %s\n", file, FNR, $0, reason
         }
         { previous = $0 }
     ' "$1"

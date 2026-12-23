@@ -180,7 +180,7 @@ def do_item(item):
         run.report.add(
             Place(target.name, "all", "any", "any", "#all"),
             "tool-error",
-            f"{task} work failed after {ATTEMPTS} tries: {note}",
+            f"{task} work failed {ATTEMPTS} times: {note}",
         )
     _worker["done"] += 1
     result["state"] = run.export_state()

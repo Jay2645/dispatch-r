@@ -35,7 +35,10 @@ def build_parser(description):
     ap = argparse.ArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pages", nargs="*", help="page files or http(s) URLs")
     ap.add_argument(
-        "--widths", help="comma-separated window sizes, WIDTH or WIDTHxHEIGHT in px (default: " + DEFAULT_SIZES + ")"
+        "--widths",
+        help="window sizes in px; write each size as WIDTH or WIDTHxHEIGHT, and put commas between them (default: "
+        + DEFAULT_SIZES
+        + ")",
     )
     ap.add_argument("--quick", action="store_true", help="only a phone (412) and a desktop (1280) size")
     ap.add_argument(
@@ -104,7 +107,7 @@ def add_storage_options(ap):
     ap.add_argument(
         "--person-look-keys",
         default="dr-look,dr-shell-look",
-        help="the look keys that are the person's own and must not change",
+        help="the look keys that hold a person's choices; loading a page must not change these keys",
     )
     ap.add_argument(
         "--theme-keys",

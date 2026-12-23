@@ -1,8 +1,9 @@
 # Vale (https://vale.sh/) checks the comments and the quoted text in a Python
 # (https://www.python.org/) file. Comment lines that follow each other are
-# checked as one piece of text.
+# checked as one piece of text. We write regular expressions as raw strings, such
+# as `r"\d+"`. Vale skips all raw strings.
 engine: tree-sitter
 scopes:
   - expr: (comment)+ @comment
   - name: string
-    expr: (string) @string
+    expr: '((string) @string (#not-match? @string "^[a-zA-Z]*[rR]"))'

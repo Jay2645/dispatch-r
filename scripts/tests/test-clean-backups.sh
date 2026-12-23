@@ -120,7 +120,7 @@ case $said in *"loose files left alone: 1"*) ;; *) fail "the hook did not mentio
 [ -f "$backups/loose.txt" ] || fail "the loose file was removed"
 
 said=$(run)
-case $said in *"nothing to remove"*) ;; *) fail "a dry run with nothing to remove did not say so: $said" ;; esac
+case $said in *"nothing to remove"*) ;; *) fail "a dry run with nothing to remove printed the wrong message: $said" ;; esac
 
 # On macOS, find has no -printf. The script must stop there and print an error.
 mkdir "$work/bsd"
@@ -134,7 +134,7 @@ SH
 chmod +x "$work/bsd/find"
 said=$(PATH="$work/bsd:$PATH" sh "$script" --delete 2>&1)
 status=$?
-case $said in *"GNU find"*) ;; *) fail "without GNU find it did not say so: $said" ;; esac
+case $said in *"GNU find"*) ;; *) fail "without GNU find, the script printed the wrong message: $said" ;; esac
 [ "$status" -eq 2 ] || fail "without GNU find it exited $status, not 2"
 
 [ "$failures" -eq 0 ] || exit 1

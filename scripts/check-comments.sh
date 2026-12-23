@@ -116,13 +116,13 @@ found=$(
     scan "running commentary" \
         '^[[:space:]]*//[/!]?[[:space:]]*([Ss]tep [0-9]+[:.)]|(First|Now|Next|Then|Finally),? (we|let.?s) )'
 
-    scan "says how the code changed; that belongs in the commit message" \
+    scan "history of the code; move this comment to the commit message" \
         '^[[:space:]]*//.*(^|[^A-Za-z])([Pp]reviously (this|it|we|the code|the function)|(was|were) (previously|formerly)|[Ww]as (refactored|rewritten)|[Rr]efactor(ed|ing)|[Ww]e now|[Oo]ld (implementation|code)|[Nn]ew implementation|[Rr]eviewers?|(in|In|during|During|per|Per|after|After|from|From) (the |a |code )?review)([^A-Za-z]|$)'
 
     scan "commented-out code; delete it" \
         '^[[:space:]]*//[[:space:]]*(let[[:space:]]+(mut[[:space:]]+)?[A-Za-z_(][^=]*=.*;|fn[[:space:]]+[a-z_][A-Za-z0-9_]*[(<].*|pub(\([a-z]+\))?[[:space:]]+(fn|struct|enum|mod|use|const|static|trait|type)[[:space:]].*[;{]|use[[:space:]]+[a-z_][A-Za-z0-9_]*(::.*)?;|impl([[:space:]]|<).*\{|(struct|enum)[[:space:]]+[A-Z][A-Za-z0-9_]*.*[;{]|return([[:space:]]+[^[:space:]]+)?;|(if|for|while|match)[[:space:]].*[)a-z_0-9][[:space:]]\{|\}?[[:space:]]*else[[:space:]]*\{|[A-Za-z_][A-Za-z0-9_:.]*!?\(.*\)\??;|[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*[-+*/]?=[[:space:]][^=].*;|\})[[:space:]]*$'
 
-    scan "a to-do must say what is missing and why it matters" \
+    scan "a to-do with no reason; write what is missing and why it matters" \
         '//.*(TODO|FIXME|XXX|HACK)(\([^)]*\))?[[:space:]]*:?[[:space:]]*$'
 
     for file in $all_files; do
@@ -140,7 +140,8 @@ found=$(
     # between ``` fences in doc comments are code, and are passed over.
     for file in $files; do
         [ -f "$file" ] || continue
-        awk -v file="$file" '
+        reason="write ID in prose; put backticks around a name from the code"
+        awk -v file="$file" -v reason="$reason" '
             /^[[:space:]]*\/\/[\/!][[:space:]]*```/ { fenced = !fenced; next }
             !/^[[:space:]]*\/\// { fenced = 0; next }
             fenced { next }
@@ -149,7 +150,7 @@ found=$(
                 sub(/^[[:space:]]*\/\/[\/!]?/, "", prose)
                 gsub(/`[^`]*`/, "", prose)
                 if (prose ~ /(^|[^A-Za-z0-9_])(id|ids|Id|Ids)([^A-Za-z0-9_]|$)/)
-                    printf "%s:%d:%s   <- write ID in prose, or the name in the code in backticks\n", file, NR, $0
+                    printf "%s:%d:%s   <- %s\n", file, NR, $0, reason
             }
         ' "$file"
     done
@@ -158,7 +159,8 @@ found=$(
     # the words of the name below it ("/// The name." over `pub name`).
     for file in $files; do
         [ -f "$file" ] || continue
-        awk -v file="$file" '
+        reason="only repeats the name below it; describe what the item does"
+        awk -v file="$file" -v reason="$reason" '
             function words_of(text, list,    n, i, out) {
                 n = split(tolower(text), list, /[^a-z0-9]+/)
                 out = ""
@@ -182,7 +184,7 @@ found=$(
                     n = split(said, list, " ")
                     restated = n > 0
                     for (i = 1; i <= n; i++) if (index(named, " " list[i] " ") == 0) restated = 0
-                    if (restated) printf "%s:%d:%s   <- only repeats the name below it; say what the name does not\n", file, doc_line, doc
+                    if (restated) printf "%s:%d:%s   <- %s\n", file, doc_line, doc, reason
                 }
                 doc_lines = 0
             }
@@ -197,10 +199,11 @@ found=$(
     # room to say what is missing and why it matters.
     for file in $files; do
         [ -f "$file" ] || continue
-        awk -v max="$MAX_DOC_LINES" -v file="$file" '
+        reason="longer than $MAX_DOC_LINES lines; describe what the item does in one sentence"
+        awk -v max="$MAX_DOC_LINES" -v file="$file" -v reason="$reason" '
             function report() {
                 if (text > max) {
-                    printf "%s:%d: a doc comment of %d lines   <- longer than %d lines; describe what the item does in one sentence\n", file, start, text, max
+                    printf "%s:%d: a doc comment of %d lines   <- %s\n", file, start, text, reason
                 }
                 text = 0; skipped = 0; todo = 0; fenced = 0; open = 0
             }
@@ -226,10 +229,11 @@ found=$(
 
     for file in $files; do
         [ -f "$file" ] || continue
-        awk -v max="$MAX_LINES" -v file="$file" '
+        reason="longer than $MAX_LINES lines; move it to a README or a decision record"
+        awk -v max="$MAX_LINES" -v file="$file" -v reason="$reason" '
             function report() {
                 if (run > max) {
-                    printf "%s:%d: an ordinary comment of %d lines   <- longer than %d lines; move it to a README or a decision record\n", file, start, run, max
+                    printf "%s:%d: an ordinary comment of %d lines   <- %s\n", file, start, run, reason
                 }
             }
             /^[[:space:]]*\/\/([^\/!]|$)/ { if (run == 0) start = NR; run++; next }

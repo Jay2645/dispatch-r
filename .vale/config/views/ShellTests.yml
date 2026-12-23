@@ -1,0 +1,16 @@
+# Vale (https://vale.sh/) checks the comments in our shell tests, and the
+# messages that the tests print when they fail. Some tests print a message with
+# `fail`. Others use `echo`, and those messages start with "FAIL" or the name of
+# the test. Functions such as `expect` print the name of the case that failed.
+# Vale treats the comments and messages as Markdown. The other strings are test
+# data, and Vale skips them.
+engine: tree-sitter
+scopes:
+  - expr: (comment)+ @comment
+    type: md
+  - name: string
+    expr: '(command name: (command_name) @name (#match? @name "^(fail|expect|hook_keeps)$") argument: (string) @string)'
+    type: md
+  - name: string
+    expr: '(command name: (command_name) @name (#eq? @name "echo") argument: (string) @string (#match? @string "^\"(FAIL|test-)"))'
+    type: md
