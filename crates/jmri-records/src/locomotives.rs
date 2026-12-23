@@ -36,7 +36,7 @@ pub struct Locomotive {
     /// The horsepower of the model, or `None` if the file does not give one.
     pub horsepower: Option<String>,
     /// How many tons a real locomotive of this model weighs, or `None` if the
-    /// file has none for the model.
+    /// file does not give a weight.
     pub weight_tons: Option<String>,
     /// Whether the model is a B unit, which has no cab.
     pub b_unit: bool,

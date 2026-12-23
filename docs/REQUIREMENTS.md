@@ -340,8 +340,9 @@ The inventory and shop requirements, INV-1 onward, are in
   connection to the layout while it is driving a train, every screen shows what
   was lost. The emergency stop is then made at once through every connection
   still reached, and through the lost one the moment it is back. The office
-  lists every computer on the layout, including the one that runs Dispatch-R,
-  with what each runs, its state, and when it was last heard from.
+  lists every computer on the layout, including the computer that runs
+  Dispatch-R. For each computer, the list shows what the computer runs, its
+  state, and when Dispatch-R last heard from it.
 - **HW-18.** Dispatch-R interlocks the switches and signals it controls the way
   real railways do: a switch does not move under a train, in a locked route, or
   inside a track warrant in force (other than for the crew holding it); a signal
@@ -393,8 +394,9 @@ The inventory and shop requirements, INV-1 onward, are in
   person chooses one. If no record has the address, or the address is a
   decoder's factory default, the person either picks the locomotive from
   the roster or starts a new record. Dispatch-R fills in the new record with
-  what it read, and lists the decoder models that match. The roster offered
-  there lists first the locomotives that have no address or need programming.
+  the values it read, and lists the decoder models that match those values. The
+  roster offered there lists first the locomotives that have no address or need
+  programming.
 - **HW-21.** Someone with the permission to manage connections can watch the
   messages passing on each connection. Each message is described in plain
   words, with its raw bytes beside it. The person can choose which types
@@ -506,7 +508,7 @@ The inventory and shop requirements, INV-1 onward, are in
   anything else it could reach before, such as another flow in the same
   Node-RED or a separate connection to the layout (section 17). If one flow is
   off while another flow in the same Node-RED is still on, the list shows a
-  message like "Another flow is still on" next to the one that is off.
+  message like "Another flow is still on" next to the flow that is off.
 - **AUTO-9.** A train that runs itself can be kept to the top speed of its
   slowest locomotive or car. A person can record a top speed for any locomotive
   or car, and one with no top speed recorded sets no limit. This option is off
@@ -617,12 +619,13 @@ The inventory and shop requirements, INV-1 onward, are in
   unreviewed. The project's owner decides for the project, and the owner of
   a fork decides for the fork.
   - Work done by an AI agent gets three rounds. Each round has a fresh
-    reviewer who is not given the author's account of what changed or why,
-    and each round is on the work as the one before left it. The rounds
-    end early only when a reviewer says nothing needs changing, and they
-    start again from zero whenever the person the work is for overrules a
-    decision the author made on a finding, or volunteers guidance that
-    changes the work under review. Their agreement with what the author
+    reviewer who is not given the author's account of what changed or why.
+    After each round, the author decides what to do about each finding and
+    updates the work. The next reviewer reads the updated work. The rounds end
+    early only when a reviewer says nothing needs changing, and they start again
+    from zero whenever the person the work is for overrules a decision the
+    author made on a finding, or volunteers guidance that changes
+    the work under review. Their agreement with what the author
     did restarts nothing. After the third round the lead agent (the agent
     that did the work and runs the rounds) judges whether the findings
     still open need fixing, and gets more rounds or commits the change as

@@ -213,10 +213,10 @@ confirm it (HW-19). The decoder record covers the rest of programming.
   that is good only for being that helper, on the local network (ACC-6).
 - The server decides everything. The helper passes commands to its command
   stations and passes back what they report.
-- **The helper and the server send each other a message every second.** The one
-  from the server includes whether Dispatch-R is driving any train on the
-  layout. A command to move a train or switch track power on also counts as
-  driving, until the next message. If no message reaches the helper for five
+- **The helper and the server send each other a message every second.** In each of
+  its messages, the server reports whether Dispatch-R is driving any train on the
+  layout. A command to move a train or switch track power on also counts
+  as driving, until the next message. If no message reaches the helper for five
   seconds and Dispatch-R was driving, the helper makes the emergency stop on its
   command stations. The trains there stop even when the server has crashed or
   lost its power.

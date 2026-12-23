@@ -1,0 +1,13 @@
+# "The role of an item comes from the smallest place around it that has a role."
+# The sentence squeezes a whole search into one phrase. To fix the example, tell
+# the reader where the program looks first, and where the program looks next: "An
+# item has the same role as the place that holds it. If that place has no role,
+# Dispatch-R looks at the next place out."
+extends: existence
+message: "'%s' squeezes a search into one phrase. Write where the program looks first, and then where it looks next."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:came|come|comes|taken)\sfrom\s(?:[^.,;:]{1,40}\s)?the\s(?:first|last|next)\s[^.,;:]{1,60}?\s(?:that|which|whose|with)\b'
+  - '\b(?:(?:are|came|come|comes|is)\sfrom|(?:gets?|got|inherits?|takes?|taken|took)\s(?:[^.,;:]{1,40}\s)?(?:from|of))\s(?:[^.,;:]{1,40}\s)?the\s(?!(?:digest|forest|guest|harvest|interest|manifest|midwest|request|rest|test|west)\b)\w+est\s[^.,;:]{1,60}?\s(?:that|which|whose|with)\b'

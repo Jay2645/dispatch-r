@@ -66,15 +66,16 @@ yardstick to measure it against, and nothing else.
   review go in a change of their own when they can stand alone, not into
   the one under review.
 - Several changes can be under review at once. Each change is the smallest piece
-  that stands on its own. Commit each one once it passes. Stage each one on top
-  of the one before it (a separate index file, so its tree is fixed before the
-  earlier one is committed), review each on its own, and commit them in order.
-  When an earlier one lands, rebuild the later ones by replaying their own patch
-  onto the new main (`git cherry-pick`, or `git apply --3way --cached`), never
-  by copying whole files. The gate refuses a rebuilt change that differs from
-  what was reviewed (for example by undoing what landed first), so it is
-  reviewed again against the new main. Nothing else waits while one change waits
-  for the person; only that change and the ones stacked on it are held.
+  that stands on its own. Commit each one once it passes. Stage each change on
+  top of the change before it, and use a separate index file for each. The later
+  change then keeps the same tree hash when you commit the earlier change. Review
+  each change on its own, and commit them in order. When an earlier one lands,
+  rebuild the later ones by replaying their own patch onto the new main (`git
+  cherry-pick`, or `git apply --3way --cached`), never by copying whole files.
+  The gate refuses a rebuilt change that differs from what was reviewed (for
+  example by undoing what landed first), so it is reviewed again against the new
+  main. If a change has to wait for the person, hold that change and the changes
+  stacked on it. Carry on with all the others.
 - The reviewer is a brand-new subagent every time, with read-only tools. Never
   resume or message an earlier reviewer.
 - Paste the brief and add nothing. Do not give the reviewer your notes, a
@@ -95,9 +96,9 @@ Copy from here down.
 
 You are reviewing work for the Dispatch-R project. Your job is to find what is
 wrong with it before the project's owner relies on it. Be adversarial. Assume
-there are mistakes, and look for the ones that would cost the most later. You
-have not seen this work before and nobody will explain it to you. Judge it as
-it stands.
+there are mistakes, and look hardest for mistakes that would cost a lot later.
+You have not seen this work before and nobody will explain it to you. Judge it
+as it stands.
 
 **Work under review:** [the files to review, or the git commands that show
 the changes about to be committed. No description of what was changed.]
@@ -461,6 +462,13 @@ one of them:
 - `Links each engine to its roster entry, where the rule finds exactly one.`
 - `A plain entry has no code or copy number, so its base number is its full number.`
 - `Each Rust file opens with a short paragraph on what it is for`
+- `An emergency stop sets the speed of every locomotive to zero, one by one, and checks that the command station did it.`
+- `Track power stays on, except where a command station has no other way to reach every train.`
+- `Dispatch-R stops writing until a person has looked`
+- `The server could send pages but had none to send.`
+- `The pairs of ends that connect`
+- `Returns the cars and then the locomotives. The ones with only a DCC record come last.`
+- `The role of an item comes from the smallest place around it that has a role.`
 
 Look for these three shapes above all:
 

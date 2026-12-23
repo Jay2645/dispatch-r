@@ -199,15 +199,15 @@ delivers it. When the train is reset, JMRI gives the original the clone's place
 and load, and deletes the clone.
 
 An item can have several clones, one for each time a built train will set it out
-on a quick-service track. The numbers count up as JMRI makes clones, so the
-clone with the lowest number is the one that stands where the item is now. The
+on a quick-service track. JMRI numbers the clones in the order it makes
+them. The clone with the lowest number stands where the item is now. The
 rule fails when a person resets an earlier train while a later one is still
 built. Reset the last train built first, as JMRI's help recommends.
 
 A reader never lists a clone as an item. The reader finds the clone's original
 by its road name and the number before `-(Clone)`. It then shows the original
-where the clone is. If there are several clones, it uses the one with the lowest
-clone number. The train, the destination, and a car's load come from that clone
+where the clone is. If there are several clones, it uses the clone with the
+lowest number. The train, the destination, and a car's load come from that clone
 too. JMRI does not copy `locUnknown` to a clone, so the location is unknown if
 either the original or that clone has `locUnknown="true"`. A clone whose
 original is not in the file is left out.

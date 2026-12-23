@@ -112,7 +112,9 @@
     return !e.closest('[data-estop], [data-check-skip]');
   },
 
-  // Where to tap the first showing control that matches; the emergency stop is left alone unless estop is true.
+  // Returns the point to tap on a control. The selector picks the control. If the selector matches several controls,
+  // the function uses the first match that a person can see and press. The function never uses a control marked
+  // `data-check-skip`. The function skips the emergency stop unless `estop` is true.
   tapTarget(selector, estop = false) {
     const allowed = (x) => (estop ? !x.closest('[data-check-skip]') : this.mayPress(x));
     const e = this.showing(selector).find((x) => !x.disabled && allowed(x));

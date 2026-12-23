@@ -51,7 +51,7 @@ What follows from the difference:
    [docs/architecture/](docs/architecture/README.md).
 2. If this machine has local working files (plans, notes handed over from
    earlier sessions, that person's private notes), find them through the local
-   notes file and read the ones it names. They are never committed, and nothing
+   notes file and read each file it names. They are never committed, and nothing
    you commit may mention them.
 3. If you were started as a reviewer, follow the brief you were given and
    ignore steps 1 and 2.
@@ -115,12 +115,12 @@ What follows from the difference:
   [GitHub](https://github.com/) repeats the check.
   A change over the size limit in CONTRIBUTING.md is split, never waived:
   an agent does not skip `check-change-size` or add the "large change"
-  label. Pull requests may be stacked, each on the branch of the one before. Never
-  push to the main branch on GitHub, never merge a pull request, and never
-  force a push. If the automatic checks fail on your pull request, fix it
-  with a new commit on its branch. Push only to a repository whose owner has said you
-  may; otherwise leave the branch ready for the person you are working for
-  to publish.
+  label. Pull requests may be stacked, each on the branch of the pull request
+  before it. Never push to the main branch on GitHub, never merge a pull
+  request, and never force a push. If the automatic checks fail on your pull
+  request, fix it with a new commit on its branch. Push only to a repository
+  whose owner has said you may; otherwise leave the branch ready for the person
+  you are working for to publish.
 - **The [Tangled](https://tangled.org/) mirror is yours to keep up,** when you work for the
   project's owner, in place of whoever merged. When GitHub's main branch is ahead of the
   mirror's, push it there: fetch it from GitHub first, then push it unchanged, as a fast-forward

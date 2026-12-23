@@ -186,7 +186,7 @@ def add_roster():
 
     display = add_roster_entry("Display model", "", "", "", False, [])
 
-    # The files hold no decoder settings, so there are none to pass.
+    # Each file is written without decoder settings.
     for entry in [lead, visitor, display]:
         entry.writeFile(None, None)
     Roster.getDefault().writeRoster()

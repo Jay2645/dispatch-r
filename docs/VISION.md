@@ -146,7 +146,7 @@ later.
 
 | Job | Work | The Realistic look |
 |---|---|---|
-| **The cab** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is a handheld throttle like the ones railroaders already use. The cab is a throttle, with no 3D train simulation. |
+| **The cab** | Drive a train | A locomotive's controls, matched to the locomotive (a steam engine's backhead, a diesel's control stand), looking out through the cab's windshield where the locomotive has a camera, so someone hidden away or in another city can drive from one screen. The Friendly look is the type of handheld throttle that railroaders already use. The cab is a throttle, with no 3D train simulation. |
 | **Conductor** | Work the train: its paperwork, its switch list, reporting in | A conductor's switch list on a clipboard, and reports called in to the dispatcher |
 | **Dispatcher** | Run the railroad: line routes, clear signals, issue track warrants, keep the train sheet, answer crews | A real dispatcher's desk: a CTC machine or a modern dispatch display, where automated trains are simply more trains to dispatch. The dispatcher's desk is the model case for the realistic screens. A dispatcher can also hand someone a local panel for one place, as an interlocking tower would have. |
 | **Yardmaster** | Sort cars and make up trains | Yard lists and track boards |
@@ -350,9 +350,10 @@ can also come earlier if wanted.
   going through it. A handheld throttle that talks straight to the command
   station, a network port built into the command station, the servers that an
   IoTT Stick runs, and anyone who can publish LocoNet messages to an MQTT broker
-  are all outside its rules. Dispatch-R warns you about the ones it finds, such
-  as a command station or a Stick that accepts connections from the network. The
-  warning explains how to turn those connections off.
+  are all outside its rules. Dispatch-R warns you when it finds a way
+  around its rules, such as a command station or a Stick that accepts
+  connections from the network. The warning explains how to turn those
+  connections off.
 - If Dispatch-R itself crashes, trains keep their last speed. A helper computer
   that loses the server stops the trains on its own part of the layout. Every
   layout needs a stop within reach that does not depend on Dispatch-R: a button
@@ -406,8 +407,9 @@ as at a show.
   safety rules as a person, its automations can manage trains, timetables,
   schedules, and dispatching.
 - **Everything is switchable.** Each type of thing that Dispatch-R adds to Home
-  Assistant has its own toggle, and the ones that could clutter your day
-  (to-do lists, calendar entries, notifications) start off.
+  Assistant has its own toggle. To-do lists, calendar entries, and
+  notifications stay off until you turn them on, because they could clutter your
+  day.
 
 ## Automation
 

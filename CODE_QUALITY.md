@@ -70,7 +70,7 @@ documentation, and even our source code. The checklist is in
   such as `no published crate does this`.
 - **One way to do a thing.** Errors, logging, configuration, and naming are
   handled the way the rest of the project handles them. Before writing a
-  helper, look for the one that exists. Don't write a new way to search if
+  helper, check whether we already have one. Don't write a new way to search if
   we already have a search helper; don't add a new way of making a button
   if we already have a button library. Mockups and the final result always have
   one way of doing things.

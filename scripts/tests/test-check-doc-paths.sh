@@ -14,11 +14,11 @@
 #
 # One path names a file that exists but was never added to git. The test also
 # writes a README.md in the root and another in a subfolder. When a file in the
-# subfolder names README.md, the script must pick the one beside it. The tests
-# of the check scripts hold broken examples on purpose, and the script must skip
-# them. The script reads the files on disk. You can check a fix before you stage
-# it. The script also reports a guide that was never added to git. Run this test
-# from the repository root:
+# subfolder names README.md, the script must pick the README.md beside it. The
+# tests of the check scripts hold broken examples on purpose, and the script
+# must skip them. The script reads the files on disk. You can check a fix before
+# you stage it. The script also reports a guide that was never added to git. Run
+# this test from the repository root:
 #
 #     sh scripts/tests/test-check-doc-paths.sh
 

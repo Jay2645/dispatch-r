@@ -251,8 +251,9 @@ STEP_ONLY = {
     "field-edge",
     "states",
 }
-# Checks made on every screen state, and the ones that need clicking and tabbing.
+# The tool runs these checks on every screen state.
 SCAN_CHECKS = [c for c in CHECKS if c not in STEP_ONLY]
+# To run these checks, the tool has to click and press Tab.
 DEEP_CHECKS = [
     "dead-control",
     "opens-in-view",

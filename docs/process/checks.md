@@ -119,9 +119,10 @@ on its own from the repository root:
   `Cargo.toml` goes in the `exempt` list in `scripts/check-crate-lints.sh`, and
   the search leaves it out with `--exclude-dir=<the crate's folder name>`.
 - Crate licenses: `cargo deny check licenses` checks every crate in
-  `Cargo.lock`, including the ones a dependency pulls in, against the list in
-  `deny.toml`. Whoever reviews a change looks at any change to `deny.toml`.
-  `cargo deny` also checks known security advisories and where crates come from.
+  `Cargo.lock`, including the crates that a dependency pulls in, against the
+  list in `deny.toml`. Whoever reviews a change looks at any change to
+  `deny.toml`. `cargo deny` also checks known security advisories and where
+  crates come from.
 - Copied work: the commit hooks refuse a file with the license header of a GPL
   project, such as [JMRI](https://www.jmri.org/) or [DCC-EX](https://dcc-ex.com/),
   or with the package line of a JMRI Java file. They also refuse a crate, module,
@@ -207,8 +208,9 @@ on its own from the repository root:
   yourself, copy the commands from the `web-page` job in
   `.github/workflows/ci.yml`.
 - The screen check's tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
-  The commit hooks run the one that checks the README's table of checks, which
-  needs no browser.
+  One of these tests compares the table in the README with the checks in the
+  code. That test runs
+  without a browser, so the commit hooks run it too.
 - The check scripts' own tests, each on a throwaway repository: every
   `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-private-terms.py`,
   `python3 scripts/tests/test-check-personal-details.py`,
