@@ -102,14 +102,21 @@ What follows from the difference:
   once the review rounds are finished, every check in
   `docs/process/checks.md` has passed, and the commits about to go out,
   messages included, are clear of personal details and private references.
-  Then open a pull request. Under "How you tested" in its form, also give the
-  evidence that a new test failed before the change, and add one line for each
-  problem a check caught (`Caught by: check-comments`), so that catches can be
-  counted.
+  Then open a pull request. Run each new test before you write the fix or the
+  feature, and make sure that the test fails. Paste the output of the failed
+  test under "How you tested" in the pull request form. If one of our checks
+  found a problem, add a line that names the check. We count those lines to see
+  which checks are useful. Put backticks around the whole line, like this:
+  `Caught by: check-comments`.
+  Before you open a pull request or edit its description, check the wording of
+  the description. Save the description in a file outside the repository, then
+  run `pre-commit run vale --files <the file>.md`. Fix each sentence the command
+  refuses. If Claude Code wrote the description, a job on
+  [GitHub](https://github.com/) repeats the check.
   A change over the size limit in CONTRIBUTING.md is split, never waived:
   an agent does not skip `check-change-size` or add the "large change"
   label. Pull requests may be stacked, each on the branch of the one before. Never
-  push to the main branch on [GitHub](https://github.com/), never merge a pull request, and never
+  push to the main branch on GitHub, never merge a pull request, and never
   force a push. If the automatic checks fail on your pull request, fix it
   with a new commit on its branch. Push only to a repository whose owner has said you
   may; otherwise leave the branch ready for the person you are working for
