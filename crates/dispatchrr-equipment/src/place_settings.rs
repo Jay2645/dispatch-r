@@ -15,25 +15,25 @@ use crate::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LayoutSettings {
     /// Where most cars and locomotives on this layout have their label codes. A
-    /// location or track can have a different setting.
+    /// place can have a different setting.
     pub label_codes: LabelCodes,
     /// How copies of the same car are numbered, such as `3150-1`.
     pub copy_form: CopyForm,
-    /// The settings of each location. The key is JMRI's location ID.
-    pub locations: BTreeMap<String, PlaceSettings>,
-    /// The settings of each track. The key is JMRI's track ID.
-    pub tracks: BTreeMap<String, PlaceSettings>,
+    /// The settings of each place. The keys are place IDs. For a JMRI layout,
+    /// these are JMRI's location and track IDs.
+    pub places: BTreeMap<String, PlaceSettings>,
 }
 
-/// The settings of a location or track. If a track's setting is `None`, the
-/// location's setting applies.
+/// The settings of a place. A place can contain other places. For example, a
+/// location in JMRI contains its tracks. If a setting is `None`, the setting of
+/// the outer place applies.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct PlaceSettings {
-    /// The role of the location or track. For a location, `None` means that
-    /// nobody has confirmed the role yet.
+    /// The role of the place. If this is `None` here and in all the outer
+    /// places, nobody has confirmed the role yet.
     pub role: Option<Role>,
-    /// Where cars and locomotives here have their label codes. A location set
-    /// to `None` uses the layout's setting.
+    /// Where cars and locomotives here have their label codes. If this is
+    /// `None` here and in all the outer places, the layout's setting applies.
     pub label_codes: Option<LabelCodes>,
 }
 
@@ -110,15 +110,15 @@ impl LayoutSettings {
             .collect()
     }
 
-    // Tries the setting for the item's current location first, then the
-    // layout's default, and then the settings of other locations and tracks. A
-    // car that moved can still have a code from its old location.
+    // Tries the setting for the item's current place first, then the layout's
+    // default, and then the settings of other places. A car that moved can
+    // still have a code from its old place.
     fn read_with(&self, item: &ItemEntry<'_>, settings: &[LabelCodes]) -> ItemReading {
-        let track = find_settings(&self.tracks, item.track);
-        let location = find_settings(&self.locations, item.location);
-        let label_codes = track
-            .label_codes
-            .or(location.label_codes)
+        let innermost_first = [item.track, item.location].into_iter().flatten();
+        let mut places = innermost_first.filter_map(|id| self.places.get(id));
+        let role = places.clone().find_map(|place| place.role);
+        let label_codes = places
+            .find_map(|place| place.label_codes)
             .unwrap_or(self.label_codes);
 
         let (road_number, label_code) = match self.read_code(item, label_codes) {
@@ -130,7 +130,7 @@ impl LayoutSettings {
         };
 
         ItemReading {
-            role: track.role.or(location.role),
+            role,
             label_codes,
             label_code,
             road_number,
@@ -179,17 +179,10 @@ impl LayoutSettings {
         (road_number, code)
     }
 
-    // Lists the layout's default setting, and then the settings of its
-    // locations and tracks.
+    // Lists the layout's default setting, and then the settings of its places.
     pub(crate) fn settings_in_use(&self) -> Vec<LabelCodes> {
-        let places = self.locations.values().chain(self.tracks.values());
+        let places = self.places.values();
         let others: BTreeSet<_> = places.filter_map(|place| place.label_codes).collect();
         iter::once(self.label_codes).chain(others).collect()
     }
-}
-
-fn find_settings(places: &BTreeMap<String, PlaceSettings>, id: Option<&str>) -> PlaceSettings {
-    id.and_then(|id| places.get(id))
-        .copied()
-        .unwrap_or_default()
 }

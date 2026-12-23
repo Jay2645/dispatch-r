@@ -189,7 +189,6 @@ fn settings_to_try(label_codes: LabelCodes, copy_form: CopyForm) -> LayoutSettin
     LayoutSettings {
         label_codes,
         copy_form,
-        locations: BTreeMap::new(),
-        tracks: BTreeMap::new(),
+        places: BTreeMap::new(),
     }
 }
