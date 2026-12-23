@@ -2,9 +2,10 @@
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
-  // Everything checked on one screen state. phone: a phone-sized window.
-  // Returns {problems: [[check, text], ...]}. Contrast, names, landmarks, language
-  // and image text are left to axe-core (see the README).
+  // Runs every check on one screen state. `phone` is true for a phone-sized
+  // window. Returns {problems: [[check, text], ...]}. A second tool, axe-core
+  // (https://github.com/dequelabs/axe-core), checks contrast, names, landmarks,
+  // language, and image text.
   scan(phone, first = true) {
     const text = this.textProblems(phone);
     const found = [].concat(

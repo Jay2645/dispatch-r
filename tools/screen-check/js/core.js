@@ -54,8 +54,11 @@
     );
   },
 
-  // True if a person can see the element: it has a box, and neither it nor any ancestor is invisible
-  // (see boxHidden). `memo` (a Map, kept by the caller across many calls) remembers each ancestor's answer.
+  // True if a person can see the element. The result is false for an element
+  // that is 2px wide or less. The result is also false if CSS hides the element
+  // or anything around it (see `visible` and `boxHidden`). The function saves
+  // each answer from `boxHidden` in the Map `memo`. A caller that makes many
+  // calls passes the same Map each time.
   shown(e, memo = new Map()) {
     if (!this.visible(e) || e.getBoundingClientRect().width <= 2) return false;
     for (let a = e; a && a !== document.documentElement; a = a.parentElement) {

@@ -1,8 +1,8 @@
 # Finds a project that is named before it is linked, as in "Prettier formats the
 # scripts." The rule skips code and headings. The first mention in ordinary text
-# needs the link. In the comments of Python (https://www.python.org/), shell,
-# YAML, and TOML files, put the address in parentheses after the name: "Prettier
-# (https://prettier.io/) formats the scripts."
+# needs the link. In the comments of Python (https://www.python.org/),
+# JavaScript, shell, YAML, and TOML files, put the address in parentheses after
+# the name: "Prettier (https://prettier.io/) formats the scripts."
 #
 # The rule cannot see the name of the file. The first lines show if the file is
 # code. In a code file, the rule checks only the comments. To cover another
@@ -110,7 +110,9 @@ script: |
       }
 
       after := text.substr(prose, place.end, len(prose))
-      linked := inside(place, links) || text.re_match("^\\s+\\(https?://", after)
+      // In a file with `//` comments, this rule has replaced the slashes of a web
+      // address with spaces.
+      linked := inside(place, links) || text.re_match("^\\s+\\(https?:(?://|  )", after)
       if !linked {
         matches = append(matches, {begin: place.begin, end: place.end})
       }

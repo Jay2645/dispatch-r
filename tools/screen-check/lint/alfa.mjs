@@ -1,6 +1,12 @@
-// Runs Siteimprove Alfa's ACT rules on the views of one page and prints what fails, as one JSON array of
-// [size, view, rule, element, message]. Called by screencheck/alfa.py. Alfa reads a page
-// through Node Playwright, so this opens its own Chromium (the same build the Python side installs).
+// Runs the ACT rules of Siteimprove Alfa (https://github.com/Siteimprove/alfa)
+// on the views of one page. Prints what fails as one JSON array of [size, view,
+// rule, element, message]. The script screencheck/alfa.py runs this file.
+//
+// Alfa reads a page through Playwright (https://playwright.dev/) for Node
+// (https://nodejs.org/). Alfa cannot use the browser that the Python
+// (https://www.python.org/) scripts opened. This file starts another copy of
+// the same Chromium (https://www.chromium.org/) build.
+//
 // Standard input is JSON: {url, views, sizes: [[label, width, height, phone]], storage, rules, askedMeansFail,
 // chromeExempt: {rule: size}, call}: `call` is the screen check's page-side code (session.CALL), used to tell a
 // target big enough on its own that is only partly under pinned chrome (the same exemption axe's target-size gets).
@@ -28,7 +34,7 @@ function label(target) {
 
 function message(outcome) {
   const failed = Object.values(Object.fromEntries(outcome.expectations || [])).find((e) => e.type === 'err');
-  return failed ? failed.error.message : 'Alfa found no visible focus indicator';
+  return failed ? failed.error.message : 'no visible focus indicator';
 }
 
 function alfaId(target) {

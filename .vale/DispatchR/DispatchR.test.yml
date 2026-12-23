@@ -1381,6 +1381,18 @@
     /// ```
     pub struct Node;
   want: ""
+- name: a project named in a JavaScript comment without a link
+  format: js
+  input: |
+    // Opens the page in Chromium.
+    open();
+  contains: DispatchR.UnlinkedProject
+- name: a project named in a JavaScript comment with the address after the name
+  format: js
+  input: |
+    // Opens the page in Chromium (https://www.chromium.org/).
+    open();
+  want: ""
 - name: a project in small letters that starts a sentence
   format: md
   input: |

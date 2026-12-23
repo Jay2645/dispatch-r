@@ -2,9 +2,13 @@
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
-  // [tap-spacing]: neighboring controls need 8px between them. Not compared:
-  // items of one menu or one list (large ones need no gap, small ones are
-  // caught by [touch-target]), groups marked as such, and items in different bars.
+  // [tap-spacing]: neighboring controls need 8px between them. The check skips
+  // items of one menu or one list. Large items need no gap, and [touch-target]
+  // finds the small ones.
+  //
+  // Controls can be close together when they are in different bars or in the
+  // same group. A group is an element with data-tap-ok or a role such as
+  // "toolbar".
   tapSpacingProblems() {
     const out = [];
     const menuItem = '.mi, [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox]';
@@ -110,8 +114,8 @@
     return inList || manyAlike || !!e.closest('nav, [role=tablist], [role=toolbar], [data-chrome], [data-topbar]');
   },
 
-  // [affordance]: a control must not look like plain text on its surface
-  // ("nothing flat is clickable"), and shows a pointer cursor on pointer devices.
+  // [affordance]: a control must not look like plain text on its surface. If
+  // the device has a mouse, the control also shows a pointer cursor.
   affordanceProblems(phone) {
     const out = [],
       plainStyles = this.plainTextStyles();

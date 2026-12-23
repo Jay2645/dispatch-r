@@ -27,7 +27,7 @@
       .filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity)
       .map((a) => [
         'motion',
-        'endless animation with reduced motion on: ' +
+        'endless animation with reduced motion requested: ' +
           (a.effect.target ? this.name(a.effect.target) : '?') +
           ' ' +
           (a.animationName || a.id || ''),
@@ -134,8 +134,10 @@
     return over ? [['skip-link', 'the skip link is under ' + over + ' when it has focus: ' + this.label(link)]] : [];
   },
 
-  // The name of whatever lies over the middle of an element's visible part, or '' if nothing does. An element
-  // that is scrolled out of sight has no visible part, so the result is ''.
+  // Finds what covers the middle of an element and returns its name. If only
+  // part of the element is in view, the check uses the middle of that part.
+  // Returns '' if nothing covers that point or if the element is scrolled out
+  // of sight.
   coveredBy(e) {
     const part = this.visiblePart(e);
     if (!part) return '';

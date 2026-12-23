@@ -1,6 +1,7 @@
-// The ESLint settings for the screen check's page-side checks. Run from the repository root (patterns are
-// read from there when the settings are named with --config), after `npm ci --prefix tools/screen-check/lint`:
+// The ESLint (https://eslint.org/) settings for the checks that run inside a
+// page. Run these commands from the repository root:
 //
+//   npm ci --prefix tools/screen-check/lint
 //   npx --prefix tools/screen-check/lint eslint --config tools/screen-check/lint/eslint.config.mjs --suppressions-location tools/screen-check/lint/eslint-suppressions.json tools/screen-check/js
 //
 // eslint-suppressions.json counts the older functions that are over a limit. After splitting one, run the
@@ -22,7 +23,7 @@ export default [
       'no-console': 'error',
       // The bad case leaves early, so nothing follows a return in an else.
       'no-else-return': ['error', { allowElseIf: false }],
-      // The same limits as ruff.toml and clippy.toml set.
+      // The `ruff.toml` and `clippy.toml` files set the same limits.
       'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
       complexity: ['error', 10],
       'max-depth': ['error', 3],

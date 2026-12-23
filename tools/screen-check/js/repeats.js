@@ -2,7 +2,8 @@
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
-  // [repeat]: the same text twice in a row or card, and repeated log entries.
+  // [repeat]: finds text that shows twice in one row or card. It also finds
+  // repeated log entries.
   repeatProblems() {
     const out = [];
     for (const row of this.showing('tr, li, [data-card]')) {
@@ -29,7 +30,7 @@
       const items = [...log.children].filter((x) => this.visible(x)).map((x) => this.text(x, 200));
       for (let i = 1; i < items.length; i++)
         if (items[i] && items[i] === items[i - 1])
-          out.push(['repeat', 'identical consecutive log entries: "' + items[i].slice(0, 40) + '"']);
+          out.push(['repeat', 'the same log entry twice in a row: "' + items[i].slice(0, 40) + '"']);
     }
     return out;
   },

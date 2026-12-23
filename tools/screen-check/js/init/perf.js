@@ -1,5 +1,7 @@
-// Runs before the page's own scripts, after the web-vitals script (which provides `webVitals`): keeps the page's
-// layout shift (CLS) and its slowest interaction (INP) as the web-vitals library measures them.
+// Saves two numbers while a page runs. The first is the layout shift (CLS). The
+// second is the slowest interaction (INP). The web-vitals library
+// (https://github.com/GoogleChrome/web-vitals) measures both. This script runs
+// after that library and before the scripts of the page.
 /* global webVitals -- set by the web-vitals script, which runs first */
 window.__scCls = 0;
 window.__scInp = 0;

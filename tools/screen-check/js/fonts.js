@@ -1,7 +1,8 @@
 // Changing the fonts and text size of a page, for the phone-font check. This file is one JavaScript object literal.
 ({
-  // Marks every element drawn in a system or generic sans-serif font, so only those change; then waits for
-  // the font named by the argument to load.
+  // Marks every element drawn in a system font or a generic sans serif font.
+  // The phone-font check then changes the font of the marked elements. This
+  // function also waits for the font called `name` to load.
   markGenericFonts(name) {
     const generic =
       /^(system-ui|-apple-system|blinkmacsystemfont|ui-sans-serif|sans-serif|segoe ui|roboto|helvetica neue|arial)$/i;
@@ -18,8 +19,10 @@
       .then(() => undefined);
   },
 
-  // Makes all text bigger by a factor, from each element's own starting size (so nested sizes do not compound).
-  // Text in drawings is left alone: a phone's text size setting does not change it.
+  // Makes all text bigger by a factor. The sizes are read before any of them
+  // changes, because the size of one element can depend on the element around
+  // it. Text in drawings stays as it is, because a phone's text size setting
+  // does not change it.
   scaleText(factor) {
     const sizes = [...document.querySelectorAll('body *')]
       .filter((e) => !e.closest('svg'))

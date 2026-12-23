@@ -30,9 +30,10 @@
     ];
   },
 
-  // A short fingerprint of the screen state: the address, which controls and headings are showing, and
-  // which of them are chosen.
-  // Two clicks that lead to the same state have the same fingerprint, so it is checked once.
+  // A short text that identifies the state of the screen. The text has the
+  // address, the IDs of the showing controls, and the showing headings. A `*`
+  // follows the ID of each chosen control. Clicks that lead to the same state
+  // give the same text, and that state is checked once.
   signature() {
     const ids = [...document.querySelectorAll('[data-control]')]
       .filter((e) => this.visible(e))
@@ -105,7 +106,8 @@
       .some((a) => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity);
   },
 
-  // False for what the tool must never press: the emergency stop, and anything inside data-check-skip.
+  // Returns false for the emergency stop and for anything inside
+  // data-check-skip. The tool must never press them.
   mayPress(e) {
     return !e.closest('[data-estop], [data-check-skip]');
   },
@@ -121,7 +123,8 @@
   },
 
   center(id) {
-    // Several elements can share an id; prefer one that is not the current page's own link.
+    // Several elements can share an ID. Prefer one that a person can still
+    // choose.
     const shown = [...document.querySelectorAll('[data-control="' + id + '"]')].filter((x) => this.visible(x));
     const notCurrent = shown.find((x) => !this.isChosen(x) && !x.disabled);
     const e = notCurrent || shown[0];
@@ -297,7 +300,8 @@
     return [];
   },
 
-  // Cards with exactly one control: a point near the top left corner, and the control's id.
+  // The cards that have exactly one control. Each result has the ID of the
+  // control and a point near a corner of the card.
   cards() {
     const out = [];
     for (const c of document.querySelectorAll('[data-card]')) {
@@ -321,7 +325,7 @@
     return [...document.querySelectorAll(this.POPUP)].filter((x) => this.visible(x)).map((x) => this.name(x));
   },
 
-  // [announce]: controls that announce, and the live region's text.
+  // [announce]: finds the controls that announce something to a screen reader.
   announceControls() {
     return [...document.querySelectorAll('[data-announces]')]
       .filter((e) => this.visible(e) && this.mayPress(e))

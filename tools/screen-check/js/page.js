@@ -12,7 +12,8 @@
     return [...new Set([...document.querySelectorAll('[data-module]')].map((e) => e.getAttribute('data-module')))];
   },
 
-  // Visible controls: stable ids, and the ones with none.
+  // Finds the visible controls. The result has their IDs and a list of the
+  // controls with no ID.
   controls() {
     const ids = new Set(),
       missing = [];
@@ -175,13 +176,16 @@
     return out;
   },
 
-  // [module-off]: showing elements of the module, and empty boxes.
+  // [module-off]: finds the parts of a module that still show after a person
+  // turns the module off.
   moduleLeft(name) {
     return [...document.querySelectorAll('[data-module="' + name + '"]')]
       .filter((e) => this.visible(e))
       .map((e) => ['module-off', 'module ' + name + ' still showing: ' + this.name(e)]);
   },
 
+  // [module-off]: finds the empty boxes on the page. The check compares them
+  // before and after a module is turned off.
   emptyBoxes() {
     const path = (e) => {
       const p = [];

@@ -2,7 +2,8 @@
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
-  // Below this many characters on an average line, a block of several lines reads as a stack of words.
+  // A block of several lines is hard to read if its lines have fewer characters
+  // than this on average.
   NARROW_MIN_AVERAGE: 8,
   // A box that holds this many average characters or more is wide enough: short lines there come from long words.
   NARROW_WIDE_ENOUGH: 12,
@@ -53,7 +54,8 @@
     return words;
   },
 
-  // How many lines the words are drawn on: rectangles whose vertical middle lies inside a line belong to it.
+  // Counts the lines that the words are drawn on. Words share a line if the
+  // middle of one is between the top and the bottom of the other.
   lineCount(words) {
     const lines = [];
     for (const r of words.map((w) => w.rects[0])) {
@@ -83,7 +85,7 @@
       const charWidth = words.reduce((sum, w) => sum + w.width, 0) / characters;
       const holds = room / charWidth;
       const bar = Math.min(this.NARROW_WIDE_ENOUGH, this.NARROW_PAGE_SHARE * (pageWidth / charWidth));
-      // Two words on two lines are a short heading in a small box, not a squeezed paragraph.
+      // A heading of one or two words can take two lines in a small box.
       const heading = words.length <= 2 && holds >= Math.min(this.NARROW_MIN_AVERAGE, bar);
       if (lines < 2 || average >= this.NARROW_MIN_AVERAGE || holds >= bar || heading) continue;
       out.push([
