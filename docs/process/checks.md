@@ -208,6 +208,9 @@ on its own from the repository root:
   yourself, copy the commands from the `web-page` job in
   `.github/workflows/ci.yml`.
 - The screen check's tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
+  The automatic checks run these tests on every push to the main branch. A pull
+  request runs them only when it changes `tools/screen-check` or
+  `.github/workflows/screen-check-tests.yml`.
   One of these tests compares the table in the README with the checks in the
   code. That test runs
   without a browser, so the commit hooks run it too.
@@ -296,7 +299,7 @@ on its own from the repository root:
 - On a pull request, the automatic checks add a note listing test assertions
   that were changed or removed next to a code change.
 
-The checks that run on every change finish in about 20 minutes. A check that has
+The checks that run on every change finish in about 5 minutes. A check that has
 caught nothing in about 50 changes is reviewed and dropped unless it guards
 safety. LLM agents note each catch in their pull requests, so that catches can
 be counted. If an established, maintained checker already does a job

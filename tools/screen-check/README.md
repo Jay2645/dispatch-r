@@ -3,8 +3,8 @@
 A developer tool that opens a page in a real browser and checks that every
 screen holds up at phone, tablet, and desktop sizes, in both looks, and in
 light and dark. It also checks every screen against WCAG 2.2 level AA. On every
-change, the automatic checks test this tool, and then use it to check Dispatch-R's
-web page. You can also check a design mockup.
+change, the automatic checks use this tool to check Dispatch-R's web page. You
+can also check a design mockup.
 
 ## Coverage
 
