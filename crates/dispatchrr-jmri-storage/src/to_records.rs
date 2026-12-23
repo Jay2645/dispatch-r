@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::iter;
 
-use dispatchrr_equipment::{DccRecord, EquipmentRecord, LocomotiveRecord, Place, TrackType};
+use dispatchrr_equipment::{DccRecord, EquipmentRecord, Place, TrackType};
 use jmri_records::{Car, Location, Locomotive, RollingStock, RosterEntry, Track};
 
 /// Turns each location into a place. The tracks at that location become places
@@ -52,21 +52,14 @@ pub fn car_records(cars: &[Car], locations: &[Location]) -> Vec<EquipmentRecord>
     equipment(cars.iter().map(|car| &car.common), locations)
 }
 
-/// Turns each locomotive in Operations into a record. JMRI does not record
-/// which roster entry a locomotive in Operations uses, so the DCC key is always
-/// `None`.
+/// Turns each locomotive in Operations into a record. `locations` holds the
+/// places where the locomotives can be.
 pub fn locomotive_records(
     locomotives: &[Locomotive],
     locations: &[Location],
-) -> Vec<LocomotiveRecord> {
+) -> Vec<EquipmentRecord> {
     let locomotives = locomotives.iter().map(|locomotive| &locomotive.common);
-    let records = equipment(locomotives, locations).into_iter();
-    records
-        .map(|equipment| LocomotiveRecord {
-            equipment,
-            dcc_key: None,
-        })
-        .collect()
+    equipment(locomotives, locations)
 }
 
 fn equipment<'a>(
@@ -87,6 +80,8 @@ fn equipment_record(item: &RollingStock, locations: &HashMap<&str, &Location>) -
         road_name: item.road_name.clone(),
         road_number: item.road_number.clone(),
         type_name: item.type_name.clone(),
+        // JMRI does not record which roster entry a car or locomotive uses.
+        dcc_key: None,
         place: place_key(item, locations),
         location_unknown: item.location_unknown,
         out_of_service: item.out_of_service,
@@ -106,7 +101,7 @@ fn place_key(item: &RollingStock, locations: &HashMap<&str, &Location>) -> Optio
     Some(track.map_or(&location.id, |track| &track.id).clone())
 }
 
-/// Turns each locomotive in the roster into a record.
+/// Turns each roster entry into a record.
 pub fn dcc_records(roster: &[RosterEntry]) -> Vec<DccRecord> {
     let records = roster.iter().map(|entry| DccRecord {
         key: entry.id.clone(),

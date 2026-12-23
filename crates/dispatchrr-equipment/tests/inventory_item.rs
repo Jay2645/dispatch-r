@@ -24,7 +24,7 @@ fn item(keys: ItemKeys) -> InventoryItem {
 }
 
 #[test]
-fn a_locomotive_with_only_one_side_is_unpaired() {
+fn only_a_locomotive_with_one_record_is_unpaired() {
     let key = |text: &str| text.to_owned();
     let both = Sides::Both {
         equipment: key("PHW10"),
@@ -35,7 +35,9 @@ fn a_locomotive_with_only_one_side_is_unpaired() {
         dcc: key("Old 11"),
     };
     let cases = [
-        (ItemKeys::Car(key("PHW300")), None, false),
+        (ItemKeys::Car(Sides::Equipment(key("PHW300"))), None, false),
+        (ItemKeys::Car(both.clone()), Some("Old 10"), false),
+        (ItemKeys::Car(not_read.clone()), Some("Old 11"), false),
         (
             ItemKeys::Locomotive(Sides::Equipment(key("PHW10"))),
             None,

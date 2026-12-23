@@ -8,6 +8,7 @@ pub fn equipment(key: &str, road: &str, number: &str) -> EquipmentRecord {
         road_name: road.to_owned(),
         road_number: number.to_owned(),
         type_name: String::new(),
+        dcc_key: None,
         place: None,
         location_unknown: false,
         out_of_service: false,

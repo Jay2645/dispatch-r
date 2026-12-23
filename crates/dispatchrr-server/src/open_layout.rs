@@ -79,9 +79,9 @@ impl OpenLayout {
             cars: car_records(&self.cars.contents()?.entries, locations),
             locomotives: locomotive_records(&self.locomotives.contents()?.entries, locations),
             dcc: roster.map(|roster| dcc_records(roster)).unwrap_or_default(),
-            // We can always pass `true` here. This value only matters if a
-            // locomotive has a DCC key. Locomotives in Operations never have
-            // one.
+            // We can always pass `true` here. This value only matters if a car
+            // or locomotive names its DCC record. The records in Operations
+            // never name one.
             dcc_was_read: true,
         };
         Some(records.items(settings))
