@@ -14,7 +14,7 @@ java-properties = "2.0.0"
 roxmltree = "0.21.2"
 
 [dev-dependencies]
-gungraun = "0.19.4"
+gungraun = "0.20.1"
 libtest-mimic = "0.8.2"
 walkdir = "3.1.1"
 
