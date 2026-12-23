@@ -1,11 +1,15 @@
 # omrif
 
 Reads model railroad track plans in the [Open Model Railroad Interchange
-Format](https://www.omrif.com/) (OMRIF), version 1. An OMRIF file is a JSON
-file. Every piece of track in a plan has endpoints. The plan gives the position
-of each endpoint and lists the pairs that connect. It also divides the track
-into electrical sections. [AnyRail](https://www.anyrail.com/) 7.24 and later can
-export one.
+Format](https://www.omrif.com/) (OMRIF). An OMRIF file is a JSON file.
+[AnyRail](https://www.anyrail.com/) 7.24 and later can export OMRIF files.
+
+The file lists the pieces of track in a plan. Each end of a piece has a number
+and a position. If two pieces connect, the file gives the numbers of the ends
+that touch. The file also divides the track into electrical sections.
+
+The crate is written for OMRIF 1.0. The crate can also read a file from
+another version if the file has every field that the crate needs.
 
 Open the file in your program, then pass the contents to `read_plan`. This crate
 opens no files.

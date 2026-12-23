@@ -18,11 +18,11 @@ pub struct Plan {
     pub width: f64,
     /// The ends of every piece of track.
     pub endpoints: Vec<Endpoint>,
-    /// The pairs of ends that join.
+    /// Which end of one piece of track connects to which end of another.
     pub connections: Vec<[EndpointId; 2]>,
     /// The pieces of track.
     pub parts: Vec<Part>,
-    /// The sections that the track is divided into.
+    /// The electrical sections of the track.
     pub sections: Vec<Section>,
 }
 
@@ -108,16 +108,25 @@ pub struct Section {
 pub enum PlanError {
     /// The file is not JSON, or something in the plan is missing or wrong.
     NotOmrif(serde_json::Error),
-    /// The file uses a version of OMRIF other than 1.
-    UnsupportedVersion(String),
+    /// The crate tried to read a file from another version of OMRIF and failed.
+    /// The crate is written for OMRIF 1.0.
+    UnknownVersion {
+        /// The OMRIF version written in the file.
+        version: String,
+        /// What went wrong.
+        error: serde_json::Error,
+    },
 }
 
 impl fmt::Display for PlanError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             PlanError::NotOmrif(error) => write!(f, "the file is not an OMRIF plan: {error}"),
-            PlanError::UnsupportedVersion(version) => {
-                write!(f, "OMRIF version {version} is not supported")
+            PlanError::UnknownVersion { version, error } => {
+                write!(
+                    f,
+                    "cannot read a plan from OMRIF version {version}: {error}"
+                )
             }
         }
     }
@@ -126,15 +135,14 @@ impl fmt::Display for PlanError {
 impl Error for PlanError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            PlanError::NotOmrif(error) => Some(error),
-            PlanError::UnsupportedVersion(_) => None,
+            PlanError::NotOmrif(error) | PlanError::UnknownVersion { error, .. } => Some(error),
         }
     }
 }
 
 #[derive(Deserialize)]
 struct VersionOnly {
-    version: Option<String>,
+    version: String,
 }
 
 #[derive(Deserialize)]
@@ -163,19 +171,12 @@ struct WorkArea {
 ///
 /// # Errors
 ///
-/// Returns a [`PlanError`] if the contents are not an OMRIF plan, or if the
-/// plan uses a version of OMRIF other than 1.
+/// Returns a [`PlanError`] if the contents are not an OMRIF plan or if part of
+/// the plan is missing or wrong. The crate is written for OMRIF 1.0, but it
+/// also tries to read files from other versions.
 pub fn read_plan(contents: &[u8]) -> Result<Plan, PlanError> {
-    // A file from another version of OMRIF may be missing a field that we need.
-    // We check the version first so that the error message is about the
-    // version.
-    let VersionOnly { version } = serde_json::from_slice(contents).map_err(PlanError::NotOmrif)?;
-
-    if let Some(version) = version.filter(|version| !is_version_1(version)) {
-        return Err(PlanError::UnsupportedVersion(version));
-    }
-
-    let Document { layout } = serde_json::from_slice(contents).map_err(PlanError::NotOmrif)?;
+    let Document { layout } =
+        serde_json::from_slice(contents).map_err(|error| explain(error, contents))?;
     Ok(Plan {
         unit: layout.attributes.unit,
         length: layout.attributes.length,
@@ -187,6 +188,11 @@ pub fn read_plan(contents: &[u8]) -> Result<Plan, PlanError> {
     })
 }
 
-fn is_version_1(version: &str) -> bool {
-    version.split('.').next() == Some("1")
+fn explain(error: serde_json::Error, contents: &[u8]) -> PlanError {
+    match serde_json::from_slice(contents) {
+        Ok(VersionOnly { version }) if version != "1.0" => {
+            PlanError::UnknownVersion { version, error }
+        }
+        _ => PlanError::NotOmrif(error),
+    }
 }

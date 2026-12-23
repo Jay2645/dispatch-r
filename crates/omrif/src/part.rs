@@ -31,7 +31,7 @@ pub struct Part {
     pub routes: Vec<Route>,
     /// The ways that a train can go through the switches in the piece.
     pub switchpoints: Vec<Switchpoint>,
-    /// The pairs of routes that cross.
+    /// The places where one route crosses another at the same level.
     pub crossingpoints: Vec<Crossingpoint>,
 }
 
@@ -115,7 +115,7 @@ pub struct Switchpoint {
     pub leg: Leg,
 }
 
-/// A pair of routes that cross.
+/// A place where one route crosses another at the same level.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Crossingpoint {
     /// The end where the first route starts.
