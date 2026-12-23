@@ -19,9 +19,6 @@ Schema on the OMRIF site, but this repository would need a copy of the schema.
 The site gives no license for copying the schema, so the types are written by
 hand.
 
-TODO: read the pieces of track and the routes through them. A program needs the
-routes to follow a train through a switch.
-
 TODO: read the shapes that a program needs to draw the plan. They are the lines,
 arcs, and curves of each piece and each route.
 

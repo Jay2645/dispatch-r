@@ -5,6 +5,8 @@ use std::fmt;
 
 use serde::Deserialize;
 
+use crate::part::Part;
+
 /// A track plan.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Plan {
@@ -18,6 +20,8 @@ pub struct Plan {
     pub endpoints: Vec<Endpoint>,
     /// The pairs of ends that join.
     pub connections: Vec<[EndpointId; 2]>,
+    /// The pieces of track.
+    pub parts: Vec<Part>,
     /// The sections that the track is divided into.
     pub sections: Vec<Section>,
 }
@@ -143,6 +147,7 @@ struct Layout {
     attributes: WorkArea,
     endpoints: Vec<Endpoint>,
     connections: Vec<[EndpointId; 2]>,
+    parts: Vec<Part>,
     sections: Vec<Section>,
 }
 
@@ -177,6 +182,7 @@ pub fn read_plan(contents: &[u8]) -> Result<Plan, PlanError> {
         width: layout.attributes.width,
         endpoints: layout.endpoints,
         connections: layout.connections,
+        parts: layout.parts,
         sections: layout.sections,
     })
 }
