@@ -121,6 +121,31 @@ class SettingsPersist(unittest.TestCase):
     def test_a_look_that_is_not_stored_is_flagged(self):
         self.assertTrue(self.lines("document.title = 'friendly'"))
 
+    def theme_menu(self, on_pick):
+        """Checks a menu with two themes. The page saves nothing until a person picks another theme.
+
+        After each pick, the menu hides itself.
+        """
+        body = (
+            '<a href="#two">Two</a><button data-control="themes" aria-haspopup="menu" onclick="menu.hidden = false">Theme</button>'
+            '<div id="menu" class="menu" hidden>'
+            '<label><input type="radio" name="t" data-setting="dr-theme=auto">Auto</label>'
+            '<label><input type="radio" name="t" data-setting="dr-theme=dark">Dark</label></div>'
+            "<script>const saved = localStorage.getItem('dr-theme') || 'auto';"
+            "for (const e of document.querySelectorAll('input')) {"
+            "const value = e.dataset.setting.split('=')[1]; e.checked = value === saved;"
+            f"e.onchange = () => {{ menu.hidden = true; {on_pick} }} }}</script>"
+        )
+        return problems("settings-persist", "", body)
+
+    def test_a_choice_that_was_already_picked_passes(self):
+        self.assertEqual(self.theme_menu("localStorage.setItem('dr-theme', value)"), [])
+
+    def test_a_page_that_never_saves_the_first_choice_again_is_flagged(self):
+        found = self.theme_menu("if (value !== 'auto') localStorage.setItem('dr-theme', value)")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("dr-theme chosen as 'auto' is 'dark'", found[0])
+
 
 class EstopAboveTheJobBar(unittest.TestCase):
     def test_stop_directly_above_the_bar_is_fine(self):
