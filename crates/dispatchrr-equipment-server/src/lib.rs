@@ -11,5 +11,6 @@ mod layout_records;
 mod settings_file;
 mod to_records;
 
+pub use inventory_items::InventoryRecords;
 pub use layout_records::LayoutRecords;
 pub use settings_file::{SettingsError, read_settings};

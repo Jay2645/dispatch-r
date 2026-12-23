@@ -19,7 +19,8 @@ pub struct InventoryItem {
     pub road_number: RoadNumber,
     /// The label code from the road number or the comment.
     pub label_code: Option<String>,
-    /// True if the item should have a label code and does not have one.
+    /// True if the item should have a label code and does not have one. The
+    /// value is always false for [`Sides::DccNotRead`].
     pub needs_label_code: bool,
     /// Where the item is. The value is `None` if the item is in the shop or if
     /// the layout's program did not record a place.
@@ -49,7 +50,9 @@ impl InventoryItem {
     /// locomotive without a DCC record also has `None`.
     pub fn dcc_key(&self) -> Option<&str> {
         match &self.keys {
-            ItemKeys::Locomotive(Sides::Dcc(dcc) | Sides::Both { dcc, .. }) => Some(dcc),
+            ItemKeys::Locomotive(
+                Sides::Dcc(dcc) | Sides::Both { dcc, .. } | Sides::DccNotRead { dcc, .. },
+            ) => Some(dcc),
             ItemKeys::Locomotive(Sides::Equipment(_)) | ItemKeys::Car(_) => None,
         }
     }
@@ -86,6 +89,14 @@ pub enum Sides {
     /// record. If the equipment record has no label code, we use the code from
     /// the DCC record.
     Both {
+        /// The key of the equipment record.
+        equipment: String,
+        /// The key of the DCC record.
+        dcc: String,
+    },
+    /// The equipment record names a DCC record that could not be read.
+    /// Dispatch-R also has no earlier copy of that record.
+    DccNotRead {
         /// The key of the equipment record.
         equipment: String,
         /// The key of the DCC record.
