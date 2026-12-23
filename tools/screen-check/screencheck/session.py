@@ -1,11 +1,15 @@
 """The browser session: contexts, pages, and calls into the page-side checks."""
 
 import json
+import re
 import urllib.parse
 from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+
+from playwright.sync_api import Error as PlaywrightError
+from playwright.sync_api import expect
 
 from .output import complain
 from .sizes import dims, is_phone
@@ -15,6 +19,7 @@ HERE = Path(__file__).resolve().parent.parent
 SETTLE_MS = 150
 # A busy machine needs longer than the 30 seconds that Playwright (https://playwright.dev/) allows.
 DEFAULT_TIMEOUT_MS = 60000
+BLANK_TIMEOUT_MS = 15000  # how long a page may stay blank after it loads
 MAX_LAYOUT_SHIFT = 0.1  # the "good" limit for cumulative layout shift
 LOCAL_HOSTS = ("127.0.0.1", "localhost")
 
@@ -58,12 +63,23 @@ def bool_js(value):
     return "true" if value else "false"
 
 
-def emulate_media(page, **features):
-    """Asks the browser to report media features such as prefers-contrast or forced-colors."""
-    page.context.new_cdp_session(page).send(
-        "Emulation.setEmulatedMedia",
-        {"features": [{"name": k.replace("_", "-"), "value": v} for k, v in features.items()]},
-    )
+class BlankPage(PlaywrightError):
+    """The page stayed blank after it loaded."""
+
+
+def wait_for_text(page):
+    """Waits until the page shows some text. Some pages stay blank until a script fills them in."""
+    any_text = re.compile(r"\S")
+    try:
+        expect(page.locator("body")).to_have_text(any_text, use_inner_text=True, timeout=BLANK_TIMEOUT_MS)
+    except AssertionError as error:
+        raise BlankPage("the page showed no text") from error
+
+
+def go_to(page, address):
+    """Opens an address and waits until the page shows some text."""
+    page.goto(address)
+    wait_for_text(page)
 
 
 @dataclass(frozen=True)
@@ -99,6 +115,7 @@ class Run:
         ctx = self.browser.new_context(
             viewport={"width": width, "height": height},
             color_scheme="light" if theme == "contrast" else theme,
+            contrast="more" if theme == "contrast" else "no-preference",
             reduced_motion="reduce",
             has_touch=is_phone(size),
             service_workers="allow" if self.args.simulated else "block",  # a worker's requests would pass the guard
@@ -147,10 +164,8 @@ class Run:
     def open(self, ctx, target, place, perf=False):
         """Opens one view on a fresh page and records console errors and requests to other hosts."""
         page = ctx.new_page()
-        if place.theme == "contrast":
-            emulate_media(page, prefers_contrast="more")
         self._watch(page, target, place)
-        page.goto(target.url + place.view)
+        go_to(page, target.url + place.view)
         page.wait_for_timeout(SETTLE_MS)
         if perf and self.report.wants("layout-shift"):
             self._report_performance(page, place)

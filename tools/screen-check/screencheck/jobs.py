@@ -80,14 +80,18 @@ def new_run():
 
 
 def find_looks(run, target):
-    """The looks come from --looks, else from the page's data-looks. Without either, they are real and friendly."""
+    """Finds the names of the looks to check.
+
+    Uses the names given with --looks. Without that option, the function reads the names from the page's data-looks
+    attribute. If the page does not name any looks, the function uses "real" and "friendly". This function always opens
+    the page to make sure that it loads.
+    """
+    with run.browsing("412", "light", "real") as ctx:
+        page = run.open(ctx, target, Place(target.name, "412", "light", "real"))
+        declared = js(page, "looksDeclared()")
     if run.args.looks:
         return [look for look in run.args.looks.split(",") if look]
-    with run.browsing("412", "light", "real") as ctx:
-        page = ctx.new_page()
-        page.goto(target.url)
-        page.wait_for_timeout(150)
-        return js(page, "looksDeclared()") or ["real", "friendly"]
+    return declared or ["real", "friendly"]
 
 
 def _on_look(check):
@@ -150,7 +154,7 @@ HANDLERS = {"looks": do_looks, "sweep": do_sweep, "steps": do_steps, "reading": 
 
 
 FALLBACK = {
-    "looks": {"looks": ["real", "friendly"]},
+    "looks": {"looks": []},
     "sweep": {"views": set(), "data": {}},
     "steps": {},
     "reading": {},

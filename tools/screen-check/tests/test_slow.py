@@ -1,10 +1,12 @@
-"""Fixture tests for the [slow] check: one slow page and one fast page.
+"""Tests the [slow] check on small pages.
+
+One page is slow, one is fast, and some stay blank until a script fills them in.
 
     python -m unittest discover tools/screen-check/tests
 
-The slow page does a lot of arithmetic on load, on every scroll, and on every tap, which the
-4 times slower CPU stretches past the budgets. The numbers are generous so the test does not
-depend on how fast the machine is.
+The slow page does a lot of arithmetic when it loads, scrolls, or gets a tap. The check runs the CPU at a quarter
+of its normal speed. At that speed, the arithmetic takes longer than the budgets allow. The page does enough
+arithmetic to be slow on a fast computer too.
 """
 
 import unittest
@@ -25,9 +27,8 @@ if (heavy) {{
 </script></body></html>"""
 
 
-def slow_lines(heavy):
+def slow_lines(page):
     """The [slow] problem lines for the page."""
-    page = PAGE.format(heavy="true" if heavy else "false")
     lines = run_tool(page, "--widths", "412", "--themes", "light", "--looks", "a", "--checks", "slow", "--jobs", "1")
     return of_check(lines, "slow")
 
@@ -58,13 +59,38 @@ class EmergencyStopBudget(unittest.TestCase):
 
 class SlowPhone(unittest.TestCase):
     def test_a_slow_page_is_flagged_for_render_scroll_and_tap(self):
-        text = "\n".join(slow_lines(heavy=True))
+        text = "\n".join(slow_lines(PAGE.format(heavy="true")))
         self.assertIn("to settle", text)
         self.assertIn("frames over", text)
-        self.assertIn("tap on a button", text)
+        self.assertIn("tapping the button", text)
 
     def test_a_fast_page_passes(self):
-        self.assertEqual(slow_lines(heavy=False), [])
+        self.assertEqual(slow_lines(PAGE.format(heavy="false")), [])
+
+    def test_a_page_still_changing_after_its_first_text_appears_is_flagged(self):
+        """This page shows its heading after 300ms and keeps adding text until 1200ms. A page has 300ms to settle."""
+        page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title></head><body><script>
+        const add = (tag) => document.body.append(Object.assign(document.createElement(tag), {textContent: 'S'}));
+        setTimeout(() => add('h1'), 300);
+        for (let ms = 350; ms <= 1200; ms += 50) setTimeout(() => add('p'), ms);
+        </script></body></html>"""
+        self.assertIn("to settle", "\n".join(slow_lines(page)))
+
+    def test_a_page_blank_for_a_second_is_flagged(self):
+        page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title></head><body><script>
+        setTimeout(() => { document.body.innerHTML = '<main><h1>S</h1></main>'; }, 1000);
+        </script></body></html>"""
+        self.assertIn("to settle", "\n".join(slow_lines(page)))
+
+    def test_a_slow_emergency_stop_drawn_a_second_late_is_flagged(self):
+        page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title></head><body><script>
+        const busy = () => { const end = performance.now() + 400; while (performance.now() < end); };
+        setTimeout(() => {
+          document.body.innerHTML = '<main><h1>S</h1><button data-estop>Stop</button></main>';
+          document.querySelector('button').onclick = busy;
+        }, 1000);
+        </script></body></html>"""
+        self.assertIn("tapping the emergency stop", "\n".join(slow_lines(page)))
 
 
 if __name__ == "__main__":

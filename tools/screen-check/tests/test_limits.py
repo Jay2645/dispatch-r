@@ -1,5 +1,7 @@
 """Tests for [cut-short] and [tool-error], which appear when a run stops early because of a limit or a failure.
 
+`DrawnAfterLoading` checks pages that stay blank until a script draws them.
+
 python -m unittest discover tools/screen-check/tests
 """
 
@@ -8,11 +10,13 @@ import io
 import sys
 import tempfile
 import unittest
+from itertools import chain, repeat
 from pathlib import Path
 from unittest import mock
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from run_tool import check_of
-from screencheck import cli, explore, sweep
+from screencheck import cli, explore, session, sweep
 
 PAGE = (
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body><main><h1>T</h1>'
@@ -72,6 +76,82 @@ class ToolErrors(unittest.TestCase):
         broken = PAGE.replace("<main>", "<script>Object.assign = null</script><main>")
         lines = lines_of(broken, "clipped")
         self.assertTrue(any(check_of(line) == "tool-error" for line in lines), lines)
+
+    def test_a_page_that_stays_blank_is_reported_once_with_its_console_error(self):
+        blank = PAGE.replace("<main>", "<script>console.error('no program')</script><main hidden>")
+        lines = lines_of(
+            blank, "clipped,console", mock.patch.object(session, "BLANK_TIMEOUT_MS", 500), width="320,412,1280"
+        )
+        self.assertEqual([check_of(line) for line in lines], ["console", "tool-error", None], lines)
+
+    def test_a_view_that_stays_blank_is_reported_by_name_and_the_other_views_are_checked(self):
+        blank_view = PAGE.replace(
+            "<main>",
+            """<main><a href="#blank">Blank</a><a href="#zoo">Zoo</a>
+            <button id="small" hidden style="width: 20px; height: 20px; padding: 0">A</button>
+            <script>
+            document.querySelector('main').hidden = location.hash === '#blank';
+            document.getElementById('small').hidden = location.hash !== '#zoo';
+            </script>""",
+        )
+        lines = lines_of(blank_view, "touch-target", mock.patch.object(session, "BLANK_TIMEOUT_MS", 500))
+        found = [(check_of(line), "#blank" in line, "#zoo" in line) for line in lines]
+        self.assertIn(("cut-short", True, False), found, lines)
+        self.assertIn(("touch-target", False, True), found, lines)
+        self.assertNotIn("tool-error", [check_of(line) for line in lines], lines)
+
+    def test_a_view_that_loads_too_slowly_once_is_tried_again(self):
+        slow = PlaywrightTimeout("Page.goto: Timeout 60000ms exceeded.")
+        # The tool opens the page once to find its looks. Then it opens the page again to run the checks.
+        loads = mock.Mock(wraps=session.go_to, side_effect=chain([mock.DEFAULT, slow], repeat(mock.DEFAULT)))
+        lines = lines_of(DRAWN_LATE, "touch-target", mock.patch.object(session, "go_to", loads))
+        self.assertEqual([check_of(line) for line in lines], ["touch-target", None], lines)
+
+
+# This page starts out blank, and a script fills it in a second later. A page
+# built with WebAssembly starts out blank too.
+DRAWN_LATE = (
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body><script>'
+    "setTimeout(() => { document.body.innerHTML = '<main><h1>T</h1>"
+    '<button style="width: 20px; height: 20px; padding: 0; outline: none">A</button></main>\' }, 1000)'
+    "</script></body></html>"
+)
+
+
+def late_page(script):
+    """Adds a script to DRAWN_LATE. The script runs just before the page appears.
+
+    `start` is 1 the first time the browser loads the page, 2 the second time, and so on.
+    """
+    count = "const start = 1 + Number(sessionStorage.start || 0); sessionStorage.start = start;"
+    return DRAWN_LATE.replace("setTimeout(() => {", f"setTimeout(() => {{ {count} {script}")
+
+
+class DrawnAfterLoading(unittest.TestCase):
+    def test_a_button_drawn_a_second_late_is_checked(self):
+        for check in ("touch-target", "alfa"):
+            with self.subTest(check):
+                self.assertTrue([line for line in lines_of(DRAWN_LATE, check) if "button" in line.lower()])
+
+    def test_a_look_lost_by_a_page_that_starts_late_is_reported(self):
+        for start in (1, 2):
+            with self.subTest(start=start):
+                lost = late_page(f"if (start === {start}) localStorage.setItem('dr-look', 'b');")
+                self.assertIn("look-persists", [check_of(line) for line in lines_of(lost, "look-persists")])
+
+    def test_a_setting_lost_by_a_page_that_starts_late_is_reported(self):
+        """The tool loads this page three times. The third time is the reload that checks whether the setting was kept."""
+        lost = late_page("if (start === 3) localStorage.removeItem('dr-units');").replace(
+            "<button",
+            """<button data-setting="dr-units=cm" onclick="localStorage.setItem(\\'dr-units\\', \\'cm\\')\"""",
+        )
+        self.assertIn("settings-persist", [check_of(line) for line in lines_of(lost, "settings-persist")])
+
+    def test_a_page_that_forbids_eval_is_checked(self):
+        """Some servers forbid the browser to run a string as JavaScript."""
+        policy = """<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'">"""
+        lines = lines_of(DRAWN_LATE.replace("<title>", policy + "<title>"), "touch-target")
+        self.assertEqual([check_of(line) for line in lines], ["touch-target", None], lines)
 
 
 NESTED = (

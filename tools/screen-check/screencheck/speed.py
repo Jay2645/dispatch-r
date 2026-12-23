@@ -8,7 +8,7 @@ machine would slow the page and make every number worse.
 import json
 
 from .report import Place
-from .session import bool_js, js, js_with
+from .session import bool_js, js, js_with, wait_for_text
 
 THROTTLE = 4
 # The budgets, in milliseconds, with the CPU throttled.
@@ -69,13 +69,18 @@ def check_tap(ctx, target, place, report, tap):
     """Opens the page with a slow CPU and taps one control. If the screen takes too long to change, reports the tap."""
     control, selector, budget = tap
     page = slow_page(ctx, target, place)
+    wait_for_text(page)
     pos = js(page, f"tapTarget({json.dumps(selector)}, {bool_js(control == ESTOP)})")
     if pos:
         page.mouse.click(*pos)
         js(page, "afterTap()")
         took = page.evaluate("window.__scInp || 0")  # the interaction time web-vitals measured
         if took > budget:
-            report.add(place, "slow", f"a tap on a {control} took {took:.0f}ms to show (budget {budget})")
+            report.add(
+                place,
+                "slow",
+                f"after tapping the {control}, the screen took {took:.0f}ms to change (budget {budget}ms)",
+            )
     page.close()
 
 

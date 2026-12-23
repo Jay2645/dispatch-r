@@ -7,7 +7,7 @@ from itertools import combinations
 from playwright.sync_api import Error as PlaywrightError
 
 from .report import Place
-from .session import emulate_media, js, js_with
+from .session import js, js_with
 
 DEFICIENCIES = ["protanopia", "deuteranopia", "tritanopia", "achromatopsia"]
 LUMA_MIN_DIFF = 12  # of 255: closer than this, two states are not told apart by lightness
@@ -21,7 +21,7 @@ def shot(target):
 def forced_page(run, ctx, target, place):
     """A fresh page of the view with forced colors on."""
     page = run.open(ctx, target, place)
-    emulate_media(page, forced_colors="active")
+    page.emulate_media(forced_colors="active")
     page.wait_for_timeout(100)
     return page
 
@@ -55,7 +55,7 @@ def check_forced_colors(run, ctx, target, place):
             run.report.add(place, "forced-colors", f"{control} looks the same in both states")
         if same is not None:
             page = run.fresh(page, ctx, target, place)
-            emulate_media(page, forced_colors="active")
+            page.emulate_media(forced_colors="active")
     for pair in js(page, "choicePairs()"):
         if js(page, f"choiceLooksSame({json.dumps(pair)})"):
             run.report.add(
