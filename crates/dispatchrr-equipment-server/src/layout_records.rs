@@ -1,11 +1,14 @@
-//! Turns the cars and locomotives of a [JMRI](https://www.jmri.org/) profile
-//! into the entries that `dispatchrr-equipment` works with.
-//! `docs/reference/jmri-inventory-files.md` describes JMRI's files.
+//! Turns the cars, locomotives, and locations of a
+//! [JMRI](https://www.jmri.org/) profile into records for
+//! `dispatchrr-equipment`. `docs/reference/jmri-inventory-files.md` describes
+//! JMRI's files.
 
 use std::collections::HashMap;
 
-use dispatchrr_equipment::{EquipmentType, ItemEntry, SuggestedCodes, suggest_codes};
+use dispatchrr_equipment::{EquipmentType, ItemEntry, Place, SuggestedCodes, suggest_codes};
 use jmri_records::{Car, Location, Locomotive, RollingStock, RosterEntry, Track};
+
+use crate::to_records;
 
 /// What JMRI has on record for a layout.
 #[derive(Debug, Clone, Copy)]
@@ -26,6 +29,12 @@ impl<'a> LayoutRecords<'a> {
     /// we use them.
     pub fn suggest_codes(&self) -> SuggestedCodes {
         suggest_codes(&self.item_entries())
+    }
+
+    /// Turns each location into a place. The tracks at that location become
+    /// places inside it.
+    pub fn places(&self) -> Vec<Place> {
+        to_records::places(self.locations)
     }
 
     /// Returns all the cars and then all the locomotives in Operations. A

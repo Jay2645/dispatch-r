@@ -1,9 +1,8 @@
-//! These tests turn made-up cars and locomotives into entries for
-//! `dispatchrr-equipment`.
+//! These tests turn a made-up layout into records for `dispatchrr-equipment`.
 
 use std::num::NonZeroU8;
 
-use dispatchrr_equipment::{ItemEntry, LabelCodes};
+use dispatchrr_equipment::{ItemEntry, LabelCodes, Place, TrackType};
 use dispatchrr_equipment_server::LayoutRecords;
 use jmri_records::{
     Car, Location, Locomotive, RecordFileError, read_cars, read_locations, read_locomotives,
@@ -88,6 +87,43 @@ fn an_item_keeps_only_a_location_and_track_that_exist_together() {
         let items = records.item_entries();
         assert_eq!((items[0].location, items[0].track), expected, "{name}");
     }
+}
+
+#[test]
+fn a_track_becomes_a_place_inside_its_location() {
+    let file = br#"<operations-config><locations>
+        <location id="1" name="Pine Hollow">
+            <track id="1s1" name="Mill" trackType="Spur"/>
+            <track id="1s2" name="Main yard" trackType="Yard"/>
+            <track id="1s3" name="Junction" trackType="Interchange"/>
+            <track id="1s4" name="Tunnel" trackType="Staging"/>
+            <track id="1s5" name="Shelf"/>
+        </location>
+        <location id="2" name="Cabinet"/>
+    </locations></operations-config>"#;
+    let records = LayoutRecords {
+        locations: &read_locations(file).unwrap(),
+        cars: &[],
+        locomotives: &[],
+        roster: &[],
+    };
+
+    let place = |key: &str, name: &str, inside: Option<&str>, track_type| Place {
+        key: key.to_owned(),
+        name: name.to_owned(),
+        inside: inside.map(str::to_owned),
+        track_type,
+    };
+    let expected = [
+        place("1", "Pine Hollow", None, None),
+        place("1s1", "Mill", Some("1"), Some(TrackType::Spur)),
+        place("1s2", "Main yard", Some("1"), Some(TrackType::Yard)),
+        place("1s3", "Junction", Some("1"), Some(TrackType::Interchange)),
+        place("1s4", "Tunnel", Some("1"), Some(TrackType::Staging)),
+        place("1s5", "Shelf", Some("1"), None),
+        place("2", "Cabinet", None, None),
+    ];
+    assert_eq!(records.places(), expected);
 }
 
 // We need at least ten cars and locomotives to suggest where the label codes
