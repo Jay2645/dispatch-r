@@ -701,7 +701,8 @@ change any of them, but nobody reopens one without asking.
   kept for JMRI unless someone picks another program. A layout kept for another
   program follows that program instead (ARCH-9). The extras that only Dispatch-R
   keeps sit in a subfolder that JMRI ignores.
-- Dispatch-R keeps rolling backups of every file it writes.
+- Dispatch-R keeps rolling backups of every file it writes. A person can undo a
+  saved change.
 - A folder stays in the JMRI file-format version it was found in. Dispatch-R
   never upgrades it silently.
 - JMRI's decoder and signal definitions are converted into formats made for

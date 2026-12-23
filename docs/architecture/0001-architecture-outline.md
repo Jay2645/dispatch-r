@@ -53,12 +53,13 @@ Words used here:
   someone else or to a program.
 - **Shell:** the part of the program that runs modules. One shell runs in the
   server and one in the browser. Modules handle everything about the layout
-  itself, such as its cars and track. A storage module reads and saves the
-  layout. The server shell can also stop trains. Every hardware connection must
-  have a way to stop trains. The hardware abilities module sets that rule. When
-  someone signs in, the server shell asks the people module who they are.
-- **Storage module:** the module that reads and saves a layout for one home
-  program ([0006](0006-reading-and-saving-a-layout.md)).
+  itself, such as its cars and track. A storage module turns the home
+  program's files into records and changes into files. The server shell can also
+  stop trains. Every hardware connection must have a way to stop trains. The
+  hardware abilities module sets that rule. When someone signs in, the server
+  shell asks the people module who they are.
+- **Storage module:** the module that turns one home program's files into
+  records and changes into files ([0006](0006-reading-and-saving-a-layout.md)).
 - **The office:** the screens where Dispatch-R is set up.
 - **Extras:** a subfolder that Dispatch-R adds to the layout's folder, to
   hold what the home program has no place for. JMRI ignores it.
@@ -173,7 +174,7 @@ These decisions follow the standing rules below:
   screen can hide a control the person may not use.
 - **The permission check is the only way in.** Only a hardware connection talks
   to hardware, and only to carry out what the permission check has passed. Only
-  the storage service and the storage module it runs touch the layout's folder.
+  the storage service touches the layout's folder.
   These two limits make "one set of permissions for every way of moving a train"
   true in the code and not just on paper. The exception is stopping. A request
   whose only effect is to stop a train or bring its speed to zero is never
@@ -306,7 +307,8 @@ locomotive. They must never be lost and are safe to send twice.
   guard in 0004, section 12, and the user is shown what was left unapplied. If
   neither can be done, the user is shown exactly which parts were saved and
   which were not, never a blanket "not saved". Any change that had been worked
-  out on top of the failed one fails with it. The storage record designs this.
+  out on top of the failed one fails with it. Record
+  [0007](0007-saving-changes-to-a-layout.md) designs this.
 - The IDs of requests already carried out are **kept with the layout**, in
   the extras, and are written only after the change itself is on disk. They
   survive a restart and travel with a check-out, for at least as long as a
@@ -429,7 +431,7 @@ other way it is the opposite.
   to JMRI, and none of Dispatch-R's secrets travel with it. The connection
   settings that JMRI saves can hold a password, such as one for an MQTT broker;
   those are JMRI's, they stay where JMRI put them, and what a check-out does
-  with them is for the storage record.
+  with them is in 0007, section 9.
 - A person's name on a car or a crew list is layout data. That person's
   password or paired phone is install data. A sign-in is linked to the person
   it is for by that person's ID in the layout, which is also what the record
@@ -446,7 +448,7 @@ other way it is the opposite.
   Dispatch-R keeps its own choice of connections with the install. JMRI keeps
   its connection settings inside the folder too. Some are shared, and some are
   in a subfolder for each computer. What Dispatch-R reads from those and what it
-  writes to them is for the storage record.
+  writes to them is in 0007, section 9.
 - Live state is rebuilt by asking the hardware after a restart. Dispatch-R
   never restores a speed or turns track power back on from memory of what it
   was doing before.
@@ -488,7 +490,7 @@ other way it is the opposite.
   them never rewrites a large file. An observed entry that cannot be written
   because the folder is read-only is kept in the install's data folder, which
   can always be written, and moved into the layout when the folder can be. The
-  office shows what is waiting. The details are for the storage record.
+  office shows what is waiting. The details are in 0007, section 7.
 
 ## 5. The model in outline
 
@@ -597,7 +599,7 @@ other way it is the opposite.
 - A check-out is a deliberate, marked copy that shares the layout's ID. Any
   other copy of a folder, such as one made to try something out, must not be
   mistaken for the original by a phone's queue or a check-in; how the two are
-  told apart is for the storage record. Until a copy has been told apart from
+  told apart is in 0007, section 8. Until a copy has been told apart from
   the original, it sends nothing to Home Assistant, MQTT, or AT Protocol,
   where it would overwrite the original's entries under the same IDs. A copy
   that is kept as a layout of its own gets a new ID for the layout and for
@@ -650,8 +652,7 @@ other way it is the opposite.
   is a different thing from JMRI's warrants for running a train automatically,
   which belong to automation. Its track is held from the moment the line takes
   it, and issuing or releasing one is never queued, held, or carried out late
-  (sections 1 and 8; 0004, section 12). The details are for the storage and
-  safety records.
+  (sections 1 and 8; 0004, section 12). The details are for the safety record.
 - **Model time.** The fast clock.
 
 Each of these parts of the model is a module of its own, which other modules
@@ -753,9 +754,9 @@ Like the core, the shells leave trains, cars, and track to the modules.
 
 - **the server shell:** the storage service, the permission check, the event
   stream, sign-in, tokens, and the web server with its entry points. The storage
-  service hands each change to the layout's storage module and keeps the extras.
-  Only the storage module deals with the home program's files
-  ([0006](0006-reading-and-saving-a-layout.md)). The server shell also holds the
+  service reads and writes the layout's files and keeps the extras. The layout's
+  storage module works out what the home program's files should hold
+  ([0007](0007-saving-changes-to-a-layout.md)). The server shell also holds the
   safety spine: emergency stop and leases (0004, section 11). For that it needs
   two things from every connection, and the module that defines the hardware
   abilities (0004, section 10), which the server shell lists as a dependency,
@@ -784,9 +785,9 @@ Like the core, the shells leave trains, cars, and track to the modules.
   These are the "helper" pieces: not core, but used by several others.
   Operations lists equipment as a dependency. Dispatching lists track and
   operations.
-- **A storage module** reads and saves a layout for one home program
-  ([0006](0006-reading-and-saving-a-layout.md)). A server runs one of them, and
-  the one that its layout uses cannot be switched off.
+- **A storage module** turns one home program's files into records and changes
+  into files ([0006](0006-reading-and-saving-a-layout.md)). A server runs one of
+  them, and the one that its layout uses cannot be switched off.
 - **A feature module** is something a person does: inventory, programming a
   decoder, dispatching. **A connection module** reaches hardware. **An
   integration module** connects to something outside.
@@ -840,10 +841,11 @@ What a module declares to the shells:
 
 Rules for saving a module's data and for what the module may touch:
 
-- **Only the storage module opens the home program's files, and only the storage
-  service opens the extras.** Every other module defines its records, and is
-  given only its own. Its data is saved in the home program's files if they have
-  a place for the data, and otherwise in the module's part of the extras.
+- **Only the storage service opens the home program's files and the extras.**
+  Only the storage module is given the contents of the home program's files.
+  Every other module defines its records, and is given only its own. Its data is
+  saved in the home program's files if they have a place for the data, and
+  otherwise in the module's part of the extras.
 - A module may read files that are its own business and live outside the
   layout's folder: the decoder definitions (the set shipped with the program
   and any newer set fetched or imported), a plugin. Only the module that owns
@@ -1050,7 +1052,6 @@ depends on it.
 
 | Decision | Needed before |
 |---|---|
-| **The storage record.** Handing the folder to JMRI and taking it back; where JMRI's user-files and roster folders lie, and what is done when a profile keeps them outside its folder; file handling, the extras layout, the write guard, catching up after JMRI, backups, passwords JMRI keeps in its own connection settings, check-out, check-in, taking a check-out back when the laptop is lost, telling a copy from the original and giving a kept copy new IDs, recovering from a save that stopped partway, profiles, connection settings, and JMRI's startup list | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes. That experiment works on a copy and comes first, because its result shapes this record. |
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The interface record.** The public interface offered to other programs: how requests, answers, and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream (including catching up after a gap), and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
