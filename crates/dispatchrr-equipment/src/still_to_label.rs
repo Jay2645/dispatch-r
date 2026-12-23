@@ -5,12 +5,11 @@
 
 use std::collections::HashSet;
 
-use crate::{ItemEntry, ItemReading, LabelCodes, LayoutSettings, code_in_comment};
+use crate::{ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceLookup, code_in_comment};
 
 impl ItemReading {
-    /// Returns true if the item should have a label code but has none. The
-    /// settings of the track, the location, and the layout decide which items
-    /// should have one.
+    /// Returns true if label codes are in use at the item's place, but the item
+    /// has none.
     pub fn needs_label_code(&self) -> bool {
         self.label_codes != LabelCodes::Unused && self.label_code.is_none()
     }
@@ -23,6 +22,7 @@ impl LayoutSettings {
     pub fn next_label_code(
         &self,
         items: &[ItemEntry<'_>],
+        places: &PlaceLookup<'_>,
         label_codes: LabelCodes,
     ) -> Option<String> {
         let (LabelCodes::AfterRoadNumber(digits) | LabelCodes::InComment(digits)) = label_codes
@@ -30,7 +30,7 @@ impl LayoutSettings {
             return None;
         };
 
-        let readings = self.read_items(items).into_iter();
+        let readings = self.read_items(items, places).into_iter();
         let mut codes: Vec<_> = readings.filter_map(|item| item.label_code).collect();
 
         // Some cars have a code in the comment and a different code after the

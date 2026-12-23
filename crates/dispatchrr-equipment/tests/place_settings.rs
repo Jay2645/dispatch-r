@@ -1,10 +1,13 @@
 //! These tests read items from a layout with a yard, storage shelves, and a
 //! shop. The track `3s1` is the first track of location `3`.
 
+mod common;
+
 use std::num::NonZeroU8;
 
+use common::place;
 use dispatchrr_equipment::{
-    CopyForm, ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role,
+    CopyForm, ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceLookup, PlaceSettings, Role,
 };
 
 const FOUR: NonZeroU8 = NonZeroU8::MIN.saturating_add(3);
@@ -44,12 +47,16 @@ fn settings(copy_form: CopyForm) -> LayoutSettings {
 fn read(location: Option<&str>, track: Option<&str>, road_number: &str) -> ItemReading {
     let comment = "0077 needs a coupler";
     let item = ItemEntry {
-        location,
-        track,
+        place: track.or(location),
         road_number,
         comment,
     };
-    settings(CopyForm::Plain).read_item(&item)
+    let places = [
+        location.map(|key| place(key, None)),
+        track.map(|key| place(key, location)),
+    ];
+    let places: Vec<_> = places.into_iter().flatten().collect();
+    settings(CopyForm::Plain).read_item(&item, &PlaceLookup::new(&places))
 }
 
 #[test]
@@ -101,6 +108,34 @@ fn a_track_or_location_can_have_its_label_codes_in_another_place() {
 }
 
 #[test]
+fn settings_come_from_the_innermost_place_that_has_them() {
+    let places = [
+        place("2", None),
+        place("shelf", SHELVES),
+        place("box", Some("shelf")),
+        place("2s1", SHELVES),
+        place("tote", Some("2s1")),
+    ];
+    let cases = [
+        ("box", Some(Role::Storage), IN_COMMENT),
+        ("tote", Some(Role::Layout), LabelCodes::Unused),
+        // The settings mention `4s1`, but no place has that key.
+        ("4s1", None, AFTER_NUMBER),
+    ];
+
+    for (key, role, label_codes) in cases {
+        let item = ItemEntry {
+            place: Some(key),
+            road_number: "",
+            comment: "",
+        };
+        let reading = settings(CopyForm::Plain).read_item(&item, &PlaceLookup::new(&places));
+        let found = (reading.role, reading.label_codes);
+        assert_eq!(found, (role, label_codes), "{key}");
+    }
+}
+
+#[test]
 fn a_code_after_the_road_number_is_split_off() {
     let reading = read(YARD, None, "12345-0042");
 
@@ -128,12 +163,11 @@ fn an_item_keeps_a_code_from_elsewhere_where_codes_are_unused() {
 #[test]
 fn a_copy_number_is_read_in_the_layouts_form() {
     let item = ItemEntry {
-        location: None,
-        track: None,
+        place: None,
         road_number: "3150-(1)",
         comment: "",
     };
 
-    let reading = settings(CopyForm::Parentheses).read_item(&item);
+    let reading = settings(CopyForm::Parentheses).read_item(&item, &PlaceLookup::default());
     assert_eq!(reading.road_number.copy_number.as_deref(), Some("1"));
 }

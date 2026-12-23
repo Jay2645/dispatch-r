@@ -1,32 +1,36 @@
 //! These tests check the settings suggested for short lists of cars. Sections 1
 //! and 4 of `docs/architecture/0005-inventory.md` have the rules.
 
+mod common;
+
 use std::num::NonZeroU8;
 
-use dispatchrr_equipment::{CopyForm, ItemEntry, LabelCodes, SuggestedCodes, suggest_codes};
+use common::place;
+use dispatchrr_equipment::{
+    CopyForm, ItemEntry, LabelCodes, PlaceLookup, SuggestedCodes, suggest_codes,
+};
 
 const FOUR: NonZeroU8 = NonZeroU8::MIN.saturating_add(3);
 const AFTER_NUMBER: Option<LabelCodes> = Some(LabelCodes::AfterRoadNumber(FOUR));
 const IN_COMMENT: Option<LabelCodes> = Some(LabelCodes::InComment(FOUR));
 const UNUSED: Option<LabelCodes> = Some(LabelCodes::Unused);
 
-// A location ID, a road number, and a comment.
+// Each entry has the key of a place, a road number, and a comment.
 type Car = (&'static str, String, String);
 
 // Makes cars from a road number and a comment. Each `#` becomes a different
 // two-digit number.
-fn cars(count: usize, location: &'static str, number: &str, comment: &str) -> Vec<Car> {
+fn cars(count: usize, place: &'static str, number: &str, comment: &str) -> Vec<Car> {
     let car = |digits: usize| {
         let fill = |text: &str| text.replace('#', &digits.to_string());
-        (location, fill(number), fill(comment))
+        (place, fill(number), fill(comment))
     };
     (10..10 + count).map(car).collect()
 }
 
-fn item((location, road_number, comment): &Car) -> ItemEntry<'_> {
+fn item((place, road_number, comment): &Car) -> ItemEntry<'_> {
     ItemEntry {
-        location: Some(location),
-        track: None,
+        place: Some(place),
         road_number,
         comment,
     }
@@ -34,7 +38,9 @@ fn item((location, road_number, comment): &Car) -> ItemEntry<'_> {
 
 fn suggest(cars: &[Car]) -> SuggestedCodes {
     let items: Vec<_> = cars.iter().map(item).collect();
-    suggest_codes(&items)
+    let places = ["1", "2", "3", "4"].map(|key| place(key, None));
+    let tracks = ["1s1", "1s2"].map(|key| place(key, Some("1")));
+    suggest_codes(&items, &PlaceLookup::new(&[&places[..], &tracks].concat()))
 }
 
 fn label_codes(number: &str, comment: &str) -> Option<LabelCodes> {
@@ -174,6 +180,25 @@ fn locations_are_listed_when_the_layout_has_no_clear_setting() {
     assert_eq!(suggested.label_codes, None);
     assert_eq!(suggested.locations.get("1").copied(), AFTER_NUMBER);
     assert_eq!(suggested.locations.get("2").copied(), UNUSED);
+}
+
+#[test]
+fn cars_on_all_the_tracks_of_a_location_count_together() {
+    let coded = [cars(5, "1s1", "31#-00#", ""), cars(5, "1s2", "32#-01#", "")];
+    let list = [coded.concat(), cars(10, "2", "33#", "")].concat();
+    let locations = suggest(&list).locations;
+
+    assert_eq!(locations.get("1").copied(), AFTER_NUMBER);
+    assert_eq!(locations.len(), 2);
+}
+
+#[test]
+fn cars_in_a_place_that_does_not_exist_count_only_for_the_layout() {
+    let list = [cars(10, "1", "31#-00#", ""), cars(10, "attic", "32#", "")].concat();
+    let suggested = suggest(&list);
+
+    assert_eq!(suggested.label_codes, None);
+    assert_eq!(suggested.locations.into_keys().collect::<Vec<_>>(), ["1"]);
 }
 
 #[test]

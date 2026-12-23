@@ -5,7 +5,9 @@
 
 use std::collections::HashMap;
 
-use dispatchrr_equipment::{EquipmentType, ItemEntry, Place, SuggestedCodes, suggest_codes};
+use dispatchrr_equipment::{
+    EquipmentType, ItemEntry, Place, PlaceLookup, SuggestedCodes, suggest_codes,
+};
 use jmri_records::{Car, Location, Locomotive, RollingStock, RosterEntry, Track};
 
 use crate::to_records;
@@ -28,7 +30,7 @@ impl<'a> LayoutRecords<'a> {
     /// copies of the same car. A person has to confirm both suggestions before
     /// we use them.
     pub fn suggest_codes(&self) -> SuggestedCodes {
-        suggest_codes(&self.item_entries())
+        suggest_codes(&self.item_entries(), &PlaceLookup::new(&self.places()))
     }
 
     /// Turns each location into a place. The tracks at that location become
@@ -89,9 +91,11 @@ pub(crate) struct PlacedItem<'a> {
 
 impl<'a> PlacedItem<'a> {
     pub(crate) fn entry(&self) -> ItemEntry<'a> {
+        let track = self.track.map(|track| track.id.as_str());
+        let location = self.location.map(|location| location.id.as_str());
+
         ItemEntry {
-            location: self.location.map(|location| location.id.as_str()),
-            track: self.track.map(|track| track.id.as_str()),
+            place: track.or(location),
             road_number: &self.record.road_number,
             comment: &self.record.comment,
         }

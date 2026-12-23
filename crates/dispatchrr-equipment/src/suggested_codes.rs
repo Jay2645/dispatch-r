@@ -1,14 +1,15 @@
 //! Some layouts put label codes after the road number, and others put them in
 //! the comment. This module suggests where a layout keeps its label codes and
 //! how it numbers copies of the same car. A person then confirms or changes
-//! each suggestion. The suggestions come from the road numbers and comments in
-//! [JMRI](https://www.jmri.org/). Sections 1 and 4 of
-//! `docs/architecture/0005-inventory.md` have the rules.
+//! each suggestion. Sections 1 and 4 of `docs/architecture/0005-inventory.md`
+//! have the rules.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::num::NonZeroU8;
 
-use crate::{CopyForm, ItemEntry, ItemReading, LabelCodes, LayoutSettings, RoadNumber};
+use crate::{
+    CopyForm, ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceLookup, RoadNumber,
+};
 
 // A layout or location with fewer cars and locomotives than this gets no
 // suggestion for its label codes.
@@ -35,8 +36,8 @@ pub struct SuggestedCodes {
     /// and locomotives also gets `None`.
     pub label_codes: Option<LabelCodes>,
     /// Some locations keep label codes in a different place than the rest of
-    /// the layout. The key is JMRI's location ID. A location with no clear
-    /// answer is left out.
+    /// the layout. The map key is the key of the location. A location with no
+    /// clear answer is left out.
     pub locations: BTreeMap<String, LabelCodes>,
     /// How copies are numbered. The value is `None` if there are no copies or
     /// both forms are used.
@@ -44,19 +45,24 @@ pub struct SuggestedCodes {
 }
 
 /// Suggests settings from the cars and locomotives on a layout.
-pub fn suggest_codes(items: &[ItemEntry<'_>]) -> SuggestedCodes {
+pub fn suggest_codes(items: &[ItemEntry<'_>], places: &PlaceLookup<'_>) -> SuggestedCodes {
     let label_codes = suggest_label_codes(items);
     let mut items_by_location: BTreeMap<&str, Vec<ItemEntry<'_>>> = BTreeMap::new();
 
     for item in items {
-        if let Some(location) = item.location {
-            items_by_location.entry(location).or_default().push(*item);
+        let path = item.place.map(|key| places.path(key)).unwrap_or_default();
+
+        if let Some(location) = path.last() {
+            items_by_location
+                .entry(&location.key)
+                .or_default()
+                .push(*item);
         }
     }
 
     let locations = items_by_location
         .into_iter()
-        .filter_map(|(id, items)| Some((id.to_owned(), suggest_label_codes(&items)?)))
+        .filter_map(|(key, items)| Some((key.to_owned(), suggest_label_codes(&items)?)))
         .filter(|(_, suggested)| Some(*suggested) != label_codes)
         .collect();
 
@@ -100,7 +106,9 @@ fn suggest_label_codes(items: &[ItemEntry<'_>]) -> Option<LabelCodes> {
 
 fn read_items_with_codes(items: &[ItemEntry<'_>], label_codes: LabelCodes) -> Vec<ItemReading> {
     let settings = settings_to_try(label_codes, CopyForm::Plain);
-    let readings = items.iter().map(|item| settings.read_item(item));
+    let readings = settings
+        .read_items(items, &PlaceLookup::default())
+        .into_iter();
     readings
         .filter(|reading| reading.label_code.is_some())
         .collect()
@@ -161,7 +169,11 @@ fn has_copies(items: &[ItemEntry<'_>], copy_form: CopyForm) -> bool {
     let settings = settings_to_try(LabelCodes::Unused, copy_form);
     let numbers: Vec<_> = items
         .iter()
-        .map(|item| settings.read_item(item).road_number)
+        .map(|item| {
+            settings
+                .read_item(item, &PlaceLookup::default())
+                .road_number
+        })
         .collect();
     let mut base_counts: HashMap<&str, usize> = HashMap::new();
 
