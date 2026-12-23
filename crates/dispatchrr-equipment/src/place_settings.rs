@@ -9,7 +9,7 @@ use std::iter;
 use std::num::NonZeroU8;
 
 use crate::suggested_codes::could_be_base_number;
-use crate::{CopyForm, PlaceLookup, RoadNumber, RoadNumberSettings, code_in_comment};
+use crate::{CopyForm, NamedPlace, PlaceLookup, RoadNumber, RoadNumberSettings, code_in_comment};
 
 /// The confirmed settings for a layout.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,6 +35,20 @@ pub struct PlaceSettings {
     /// Where cars and locomotives here have their label codes. If this is
     /// `None` here and in all the outer places, the layout's setting applies.
     pub label_codes: Option<LabelCodes>,
+}
+
+/// A mistake found by comparing a layout's settings with its places.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SettingsMistake {
+    /// The settings name a place that the layout does not have.
+    MissingPlace {
+        /// The key of the place in the settings.
+        key: String,
+    },
+    /// A place with the role `Fault` contains other places.
+    FaultHasPlaces(NamedPlace),
+    /// A place with the role `Stage` contains other places.
+    StageHasPlaces(NamedPlace),
 }
 
 /// What a location or track is used for.
@@ -94,6 +108,33 @@ pub struct ItemReading {
 }
 
 impl LayoutSettings {
+    /// Compares the settings with the places of the layout and lists every
+    /// mistake. Missing places come first.
+    pub fn check_places(&self, places: &PlaceLookup<'_>) -> Vec<SettingsMistake> {
+        let missing = self
+            .places
+            .keys()
+            .filter(|key| places.get(key).is_none())
+            .map(|key| SettingsMistake::MissingPlace { key: key.clone() });
+
+        // A place marked `Fault` or `Stage` cannot contain other places.
+        let with_places_inside = self.places.iter().filter_map(|(key, settings)| {
+            let place = NamedPlace::from(places.get(key)?);
+
+            if places.contents(key).is_empty() {
+                return None;
+            }
+
+            match settings.role? {
+                Role::Fault => Some(SettingsMistake::FaultHasPlaces(place)),
+                Role::Stage => Some(SettingsMistake::StageHasPlaces(place)),
+                Role::Layout | Role::Storage | Role::Shop => None,
+            }
+        });
+
+        missing.chain(with_places_inside).collect()
+    }
+
     /// Finds the role and label code of a car or locomotive. It also splits the
     /// road number into its parts. For a long list, `read_items` is faster.
     pub fn read_item(&self, item: &ItemEntry<'_>, places: &PlaceLookup<'_>) -> ItemReading {
