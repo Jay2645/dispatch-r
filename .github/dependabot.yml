@@ -1,17 +1,23 @@
-# Dependabot proposes updates for the actions in the workflows, the Rust crates
-# (Cargo.lock), the hook revisions in .pre-commit-config.yaml, the Python
-# requirements files in tools/, and the screen check's Node packages. A release
-# is proposed only once it is a week old, so a version that is withdrawn in its
-# first week is never picked up.
+# Dependabot proposes updates for these pinned versions:
 #
-# The Node packages include the checks' own tools (prettier, jscpd,
-# licensee, ESLint), pinned in tools/screen-check/lint/package.json.
+# - the actions in the workflows
+# - the Rust crates in Cargo.lock
+# - the hooks in .pre-commit-config.yaml
+# - the Python packages in the requirements files under tools/
+# - the Node packages in tools/screen-check/lint/package.json, which include
+#   prettier, jscpd, licensee, and ESLint
 #
-# Dependabot cannot see the other pins, so they are bumped by hand. In
-# .github/workflows/ci.yml, they are the install-action `tool:` versions,
-# aislop's npx version, and the fetch-tool.sh URLs with their checksums (most of
-# them in the workflow's env). In .vale.ini, they are the package URLs. In
-# .pre-commit-config.yaml, they are the packages under additional_dependencies.
+# Dependabot waits until a release is a week old. Some bad releases are
+# withdrawn in their first week, and the wait keeps them out.
+#
+# Dependabot cannot see the pins below, so a person updates them by hand:
+#
+# - the version in each `tool:` line in .github/workflows/ci.yml
+# - the version of aislop that npx runs in .github/workflows/ci.yml
+# - the URL and checksum for each use of fetch-tool.sh in
+#   .github/workflows/ci.yml
+# - the package URLs in .vale.ini
+# - the packages under `additional_dependencies` in .pre-commit-config.yaml
 version: 2
 updates:
   - package-ecosystem: github-actions

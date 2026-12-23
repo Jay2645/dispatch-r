@@ -1,9 +1,9 @@
 #!/bin/sh
 # Tests scripts/fetch-tool.sh with a stand-in "curl" that serves a local
-# archive: the right checksum unpacks the program, executable; a wrong
-# checksum or a program missing from the archive writes nothing; and
-# --dry-run checks everything but writes nothing. Run it from the repository
-# root:
+# archive. With the right checksum, the program is unpacked and can be run. The
+# script must write nothing if the checksum is wrong or the archive lacks the
+# program. With --dry-run, the script checks everything and writes nothing. Run
+# the test from the repository root:
 #
 #     sh scripts/tests/test-fetch-tool.sh
 

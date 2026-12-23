@@ -1,14 +1,14 @@
-# The rules for our dependencies. Every crate we depend on needs an allowed
-# license and a source we trust. cargo-deny refuses a crate with a known security
-# problem, and warns when we depend on two versions of one crate. The license
-# rule is under "Licenses" in CONTRIBUTING.md. To check our dependencies
-# against these rules, run these commands:
+# The rules for our dependencies. Every crate we use needs an allowed license
+# and a source we trust. cargo-deny refuses a crate with a known security
+# problem. It warns when we use two versions of one crate. The license rule is
+# under "Licenses" in CONTRIBUTING.md. To check our dependencies against these
+# rules, run these commands:
 #
 #     cargo deny check bans sources licenses
 #     cargo deny check advisories    (security advisories, also run nightly)
 #
-# A crate under any other license fails the check. Ask the owner before
-# adding to the list.
+# A crate under any other license fails the check. Ask the owner before adding
+# to the list.
 
 # Check every optional feature too, so that a dependency reached only through
 # one cannot slip past.
@@ -33,9 +33,10 @@ allow = [
 unused-allowed-license = "allow"
 
 [advisories]
-# Known security problems (the RustSec database) always fail the check. A
-# crate its maintainers have abandoned fails it only when we depend on it
-# directly; a yanked release only warns.
+# cargo-deny looks up each crate in the RustSec database. A crate with a known
+# security problem always fails the check. An abandoned crate fails the check
+# only when we depend on it directly. For a yanked release, cargo-deny prints a
+# warning.
 unmaintained = "workspace"
 yanked = "warn"
 

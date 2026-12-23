@@ -1,8 +1,8 @@
 #!/bin/sh
-# Tests check-ignored-files.sh on a throwaway repository with this project's
-# .gitignore. Private notes, working files, and backup copies must be refused
-# even when `git add -f` staged them, and a source folder that happens to be
-# named backups must pass. Run it from the repository root:
+# Tests check-ignored-files.sh on a throwaway repository with the .gitignore of
+# this project. Private notes, working files, and backup copies must be refused,
+# even when `git add -f` staged them. A source folder with the name "backups"
+# must pass. Run the test from the repository root:
 #
 #     sh scripts/tests/test-check-ignored-files.sh
 

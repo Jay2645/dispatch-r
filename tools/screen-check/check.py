@@ -11,9 +11,10 @@ page links to and prints one line per problem, followed by a count. If anything
 is wrong, the tool exits with status 1. If the tool cannot run, it exits with
 status 2.
 
-The checks are listed in screencheck/checklist.py (`--list-checks` prints
-them) and in README.md, which also holds the page contract the checks rely on.
-Each problem line has seven tab-separated fields; the sixth is the name of the check.
+`--list-checks` prints the checks. They are also listed in
+screencheck/checklist.py and in README.md. A page has to meet the page contract
+in README.md, because the checks rely on it. Each problem line has seven fields
+with tabs between them. The sixth is the name of the check.
 """
 
 import sys

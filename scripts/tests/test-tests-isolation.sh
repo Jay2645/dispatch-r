@@ -1,10 +1,11 @@
 #!/bin/sh
-# Tests that the other scripts/tests/test-*.sh leave the repository they run
-# from alone. git gives a hook an absolute GIT_INDEX_FILE for `git commit -a`
-# and `git commit <paths>`, and a test that inherited it would write its
-# throwaway repository's files into the real index. The script points
-# GIT_INDEX_FILE at a copy of an index, runs every other test, and checks that
-# the copy still lists the same files. Run it from the repository root:
+# Tests that the other scripts/tests/test-*.sh do not change the repository they
+# run from. For `git commit -a` and `git commit <paths>`, git gives each hook
+# the full path of the index in GIT_INDEX_FILE. A test that kept this setting
+# would write the files of its throwaway repository into the real index. This
+# script makes a small repository and copies its index. GIT_INDEX_FILE points at
+# the copy while the other tests run. No test may change the list of files in
+# the copy. Run the test from the repository root:
 #
 #     sh scripts/tests/test-tests-isolation.sh
 

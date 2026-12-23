@@ -1,12 +1,17 @@
 #!/bin/sh
-# Tests scripts/changed-assertions.sh on a throwaway repository: an assertion
-# removed from a unit test inside a Rust source file, a test file deleted
-# outright, a "|| fail" and an "expect" removed from a shell test beside its
-# script, and a removed line that starts with "--" must all be handled.
-# Only code files count, so an "assert" removed from SQL is not listed. A
-# change to tests and documents alone gives no note. A base that does not
-# exist, or shares no history with the change, must fail rather than report
-# nothing. Run it from the repository root:
+# Tests scripts/changed-assertions.sh on a throwaway repository. The script must
+# list each of these lost assertions:
+#
+# - an assertion in a unit test inside a Rust source file
+# - every assertion in a test file that was deleted
+# - a "|| fail" and an "expect" in a shell test beside its script
+# - an assertion on a line that starts with "--"
+#
+# Only code files count, so an "assert" removed from SQL is not listed. A change
+# to tests and documents alone gives no note. The script compares the change
+# with a base commit. The script must fail if that commit is missing, or if the
+# commit and the change have no history in common. Run the test from the
+# repository root:
 #
 #     sh scripts/tests/test-changed-assertions.sh
 

@@ -18,25 +18,23 @@
 # scripts/tests/test-review-gate-callers.py checks that every known hook uses
 # exactly this form.
 #
-# The standard path: pre-commit runs a pinned, reviewed hook from a hook
-# repository with a `rev:`, which would put the gate in a separate repository
-# and need a rev bump for every change to it. A plain
-# `git show HEAD:... | python3 -` cannot tell a missing gate from one that
-# passed, since python3 runs an empty script happily; the `&&` above and the
-# check below make a missing copy a failure.
+# pre-commit can also run a pinned hook from a hook repository. The gate would
+# then live in a repository of its own, and every change to the gate would need
+# a new `rev:` here. A plain `git show HEAD:... | python3 -` is not enough
+# either. When the gate is missing, python3 runs an empty script and reports
+# success. The `&&` above and the check below make a missing copy a failure.
 #
-# Before the gate is first committed, the staged copy runs: it is part of the
-# tree under review, so the commit that adds the gate is judged by the copy
-# its reviewer read. With no gate in either, the record command fails, and so
-# do check-commit and check-push for Claude Code. The guard refuses only
-# commits and pushes, as below.
+# Before the gate is first committed, the staged copy runs. That copy is part of
+# the change under review, and the reviewer has read it. If git has no copy of
+# the gate, Claude Code cannot commit or push, and the `record` command fails.
 #
-# The guard (a Claude Code PreToolUse hook) must not lock a session out when it
-# breaks, nor let an unreviewed commit through. If the gate cannot run or
-# crashes during `guard`, any tool call whose input has the word "commit" or
-# "push" is refused with the same decision the gate prints, and everything else
-# goes through. The match is broad on purpose: while the guard is broken,
-# refusing too much is the safe side.
+# The guard is a Claude Code PreToolUse hook. When the guard breaks, it must not
+# lock a session out, and it must not let an unreviewed commit through. When the
+# gate cannot run or crashes during `guard`, this script looks for the word
+# "commit" or "push" in the input of the tool call. The script refuses a call
+# that has either word, and lets every other call through. Some harmless calls
+# are refused too. While the guard is broken, refusing too much is safer than
+# refusing too little. The refusal has the same format as one from the gate.
 #
 # This script only reads; the gate's `record --dry-run` shows what it would
 # write.

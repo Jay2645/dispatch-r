@@ -1,1 +1,1 @@
-"""Screen check: layout, readability, and behavior checks on a page, run in a real browser."""
+"""Opens a page in a real browser and checks how it looks, reads, and works."""

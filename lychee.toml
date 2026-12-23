@@ -1,10 +1,12 @@
-# Link check settings (lychee). On changes only links inside the repository
-# are checked (--offline); the nightly run also checks links to other sites.
+# The settings for lychee, which checks links. When a change comes in, lychee
+# checks only the links inside the repository (--offline). The nightly run also
+# checks links to other sites.
 
 # A link to a heading ("#section") must name a heading that exists.
 include_fragments = "anchor-only"
 # Slow or rate-limited sites answer 429 now and then; that is not a broken link.
 accept = ["200..=299", "429"]
-# raspberrypi.com refuses automated visitors (403 Forbidden) though the page is
-# there; lychee cannot accept a status for one host only, so it is skipped.
+# The pages on raspberrypi.com exist, but the site refuses automated visitors
+# (403 Forbidden). lychee cannot accept a status for one site only, so the site
+# is skipped.
 exclude = ['^https://www\.raspberrypi\.com/']
