@@ -122,7 +122,8 @@ too.
 
 - `docs/REQUIREMENTS.md` and the files it links to under `docs/requirements/`,
   which list what the project must do. Requirements have IDs; cite them.
-- `docs/VISION.md`: where the project is going.
+- `docs/VISION.md`: where the project is going. Its guiding principles come first
+  in every decision.
 - The accepted records in `docs/architecture/`. The work must fit inside them
   or say plainly that it would change one.
 - `CONTRIBUTING.md`: the project's rules.
@@ -171,6 +172,8 @@ outside it:
   section 5, "The model in outline"). Report any requirement that would
   stop JMRI from reading the folder as it does today, or that conflicts
   with how identity, places, and the folder are kept there.
+- A decision that goes against a guiding principle in `docs/VISION.md`. Name the
+  principle.
 - Something the requirements ask for that is missing, weakened, or
   contradicted.
 - A claim that the owner asked for something, when the owner asked for less or

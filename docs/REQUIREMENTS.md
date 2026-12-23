@@ -86,6 +86,9 @@ design and every change is measured against this file.
   security, and an unpatched security flaw found in one is mitigated without
   delay, even if that means replacing it with our own code for a while or for
   good.
+- **GOAL-5. The guiding principles come first.** The
+  [guiding principles](VISION.md#guiding-principles) are the core of the
+  project. They are considered first in every decision.
 
 ## 2. Order of work
 

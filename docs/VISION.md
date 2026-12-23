@@ -28,6 +28,9 @@ requirements are kept current: when the direction changes, they change with it.
 
 ## Guiding principles
 
+These principles are the core of the project. Consider them first in every
+decision.
+
 1. **Railroader first.** The app is organized around what someone wants to do
    ("run a train", "find that boxcar"), not around subsystems.
 2. **Screens match real railroad jobs.** Each job has a Realistic look,

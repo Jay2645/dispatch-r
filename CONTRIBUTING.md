@@ -19,6 +19,9 @@ here. Nothing depends on a tool or a note you do not have.
 | [docs/reference/](docs/reference/README.md) | Descriptions of what [JMRI](https://www.jmri.org/) and the protocols do, which matching code is written from |
 | `crates/` | The code. One folder per crate. |
 
+Consider the [guiding principles](docs/VISION.md#guiding-principles) first in
+every decision.
+
 Read the vision and the requirements before designing anything a user will
 see, and the decision records before changing how the pieces fit together.
 
