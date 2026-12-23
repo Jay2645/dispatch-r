@@ -1,7 +1,7 @@
-//! These tests link and count made-up locomotives. In some tests, an equipment
-//! entry names a DCC record.
+//! These tests link and count made-up cars and locomotives. In some tests, an
+//! equipment entry names a DCC record.
 
-use dispatchrr_equipment::{LocomotiveEntry, RoadNumber, count_locomotives, link_locomotives};
+use dispatchrr_equipment::{LinkEntry, RoadNumber, count_locomotives, link_records};
 
 // A road name, a road number, and the key of the DCC record.
 type Entry<'a> = (&'a str, &'a str, Option<&'a str>);
@@ -13,15 +13,27 @@ struct Found {
     count: usize,
 }
 
-fn link(equipment: &[Entry<'_>], dcc: &[Entry<'_>], dcc_was_read: bool) -> Found {
+fn link(locomotives: &[Entry<'_>], dcc: &[Entry<'_>], dcc_was_read: bool) -> Found {
+    link_with_cars(&[], locomotives, dcc, dcc_was_read)
+}
+
+// The indexes of the locomotives come after those of the cars.
+fn link_with_cars(
+    cars: &[Entry<'_>],
+    locomotives: &[Entry<'_>],
+    dcc: &[Entry<'_>],
+    dcc_was_read: bool,
+) -> Found {
     let numbers = |entries: &[Entry<'_>]| -> Vec<_> {
         let numbers = entries.iter().map(|(_, number, _)| *number);
         numbers.map(RoadNumber::with_base).collect()
     };
-    let (equipment_numbers, dcc_numbers) = (numbers(equipment), numbers(dcc));
-    let equipment = entries(equipment, &equipment_numbers);
-    let dcc = entries(dcc, &dcc_numbers);
-    let mut links = link_locomotives(&equipment, &dcc, dcc_was_read);
+    let (car_numbers, locomotive_numbers) = (numbers(cars), numbers(locomotives));
+    let dcc_numbers = numbers(dcc);
+    let mut equipment = entries(cars, &car_numbers, true);
+    equipment.extend(entries(locomotives, &locomotive_numbers, false));
+    let dcc = entries(dcc, &dcc_numbers, false);
+    let mut links = link_records(&equipment, &dcc, dcc_was_read);
     links.unread.sort_unstable();
     let pairs = links.pairs.iter().map(|link| (link.equipment, link.dcc));
     let mut pairs: Vec<_> = pairs.collect();
@@ -34,14 +46,19 @@ fn link(equipment: &[Entry<'_>], dcc: &[Entry<'_>], dcc_was_read: bool) -> Found
     }
 }
 
-fn entries<'a>(entries: &[Entry<'a>], numbers: &'a [RoadNumber]) -> Vec<LocomotiveEntry<'a>> {
+fn entries<'a>(
+    entries: &[Entry<'a>],
+    numbers: &'a [RoadNumber],
+    is_car: bool,
+) -> Vec<LinkEntry<'a>> {
     let entries = entries.iter().zip(numbers);
     entries
-        .map(|(&(road, number, dcc_key), parts)| LocomotiveEntry {
+        .map(|(&(road, number, dcc_key), parts)| LinkEntry {
             road,
             number,
             parts,
             dcc_key,
+            is_car,
         })
         .collect()
 }
@@ -159,4 +176,100 @@ fn a_dcc_entry_named_by_several_entries_is_not_linked_by_road_number() {
     let found = link(&equipment, &dcc, true);
     assert_eq!(found.pairs, []);
     assert_eq!(found.count, 3);
+}
+
+#[test]
+fn a_car_is_linked_by_key() {
+    let cars = [("PHW", "300", Some("Caboose")), ("PHW", "301", Some("New"))];
+    let dcc = [("", "", Some("Caboose")), ("PHW", "10", Some("Old 10"))];
+    let found = link_with_cars(&cars, &[("PHW", "10", None)], &dcc, true);
+    assert_eq!(found.pairs, [(0, 0), (2, 1)]);
+    assert_eq!(found.unread, [0; 0]);
+
+    let found = link_with_cars(&cars, &[], &dcc, false);
+    assert_eq!(found.pairs, [(0, 0)]);
+    assert_eq!(found.unread, [1]);
+}
+
+#[test]
+fn the_road_number_of_a_car_does_not_matter() {
+    let dcc = [("PHW", "10", Some("Old 10")), ("PHW", "11", Some("Old 11"))];
+    let cars = [("PHW", "10", None), ("PHW", "11", Some("Gone"))];
+    let found = link_with_cars(&cars, &[], &dcc, true);
+    assert_eq!(found.pairs, []);
+    assert_eq!(found.count, 2);
+
+    let locomotives = [("PHW", "10", None), ("", "11", None)];
+    let found = link_with_cars(&cars, &locomotives, &dcc, true);
+    assert_eq!(found.pairs, [(2, 0)]);
+    assert_eq!(found.count, 2);
+}
+
+#[test]
+fn cars_and_locomotives_with_the_same_key_are_not_linked() {
+    let car = ("PHW", "300", Some("Old 10"));
+    let locomotive = ("PHW", "10", Some("Old 10"));
+    let dcc = [("PHW", "10", Some("Old 10"))];
+    let cases = [
+        (vec![car, car], vec![]),
+        (vec![car], vec![locomotive]),
+        (vec![car], vec![locomotive, locomotive]),
+    ];
+
+    for (cars, locomotives) in cases {
+        let found = link_with_cars(&cars, &locomotives, &dcc, true);
+        assert_eq!(found.pairs, []);
+        assert_eq!(found.unread, [0; 0]);
+
+        let found = link_with_cars(&cars, &locomotives, &[], false);
+        assert_eq!(found.pairs, []);
+        assert_eq!(
+            found.unread,
+            (0..cars.len() + locomotives.len()).collect::<Vec<_>>()
+        );
+    }
+}
+
+#[test]
+fn a_dcc_entry_that_a_car_names_does_not_count_as_a_locomotive() {
+    let dcc = [
+        ("PHW", "10", Some("Caboose")),
+        ("PHW", "11", Some("Old 11")),
+    ];
+    let cars = [("PHW", "300", Some("Caboose"))];
+    let found = link_with_cars(&cars, &[], &dcc, true);
+    assert_eq!(found.count, 1);
+
+    let found = link_with_cars(&cars, &[("PHW", "10", None)], &dcc, true);
+    assert_eq!(found.pairs, [(0, 0)]);
+    assert_eq!(found.count, 2);
+}
+
+#[test]
+fn a_locomotive_counts_when_it_names_the_dcc_entry_of_a_car() {
+    let car = ("PHW", "300", Some("Old 10"));
+    let locomotive = ("PHW", "10", Some("Old 10"));
+    let dcc = [("PHW", "10", Some("Old 10"))];
+    let cases = [
+        (vec![car, car], vec![], 0),
+        (vec![car], vec![locomotive], 1),
+        (vec![car], vec![locomotive, locomotive], 2),
+    ];
+
+    for (cars, locomotives, count) in cases {
+        for (dcc, dcc_was_read) in [(dcc.as_slice(), true), (&[], false)] {
+            let found = link_with_cars(&cars, &locomotives, dcc, dcc_was_read);
+            assert_eq!(found.count, count);
+        }
+    }
+}
+
+#[test]
+fn a_locomotive_that_names_the_dcc_entry_of_a_car_can_match_another_entry() {
+    let cars = [("PHW", "300", Some("Old 10"))];
+    let locomotives = [("PHW", "11", Some("Old 10"))];
+    let dcc = [("PHW", "10", Some("Old 10")), ("PHW", "11", Some("Old 11"))];
+    let found = link_with_cars(&cars, &locomotives, &dcc, true);
+    assert_eq!(found.pairs, []);
+    assert_eq!(found.count, 1);
 }

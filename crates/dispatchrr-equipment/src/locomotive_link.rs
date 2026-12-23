@@ -2,29 +2,34 @@
 //! equipment records, and the other has the DCC records. This module links an
 //! entry in each list if both entries are for the same locomotive. The full
 //! rules are in `docs/architecture/0005-inventory.md`, section 5.
+//!
+//! A car can also have a DCC record. We link a car only by its DCC key and
+//! never by its road number.
 
 use std::collections::{HashMap, HashSet};
 
 use crate::dcc_key_link::link_by_dcc_key;
-use crate::{LocomotiveLinks, RoadNumber};
+use crate::{RecordLinks, RoadNumber};
 
 /// The road name and number from an equipment record or a DCC record.
 #[derive(Debug, Clone, Copy)]
-pub struct LocomotiveEntry<'a> {
+pub struct LinkEntry<'a> {
     /// The road name, such as `ATSF`.
     pub road: &'a str,
     /// The full road number, such as `2650-0042`.
     pub number: &'a str,
     /// The parts of `number`, from [`RoadNumber::read`].
     pub parts: &'a RoadNumber,
-    /// The key of the locomotive's DCC record. An equipment entry has `None` if
-    /// its record does not name a DCC record.
+    /// The key of the DCC record. An equipment entry has `None` if its record
+    /// does not name a DCC record.
     pub dcc_key: Option<&'a str>,
+    /// True for the equipment record of a car.
+    pub is_car: bool,
 }
 
-/// An equipment entry and a DCC entry for the same locomotive.
+/// An equipment entry and a DCC entry for the same car or locomotive.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct LocomotiveLink {
+pub struct RecordLink {
     /// The index in the list of equipment entries.
     pub equipment: usize,
     /// The index in the list of DCC entries.
@@ -32,7 +37,7 @@ pub struct LocomotiveLink {
 }
 
 // An entry with its index in the caller's list.
-type Indexed<'a> = (usize, LocomotiveEntry<'a>);
+type Indexed<'a> = (usize, LinkEntry<'a>);
 
 // A road name with a full road number or a base number.
 type Key<'a> = (&'a str, &'a str);
@@ -41,14 +46,14 @@ type Key<'a> = (&'a str, &'a str);
 // key.
 type ByKey<'a> = HashMap<Key<'a>, Option<usize>>;
 
-/// Links entries by DCC key first, and then by road name and road number. Set
-/// `dcc_was_read` to `false` if the DCC records could not be read this time.
-/// `dcc` can then hold the records from an earlier read.
-pub fn link_locomotives(
-    equipment: &[LocomotiveEntry<'_>],
-    dcc: &[LocomotiveEntry<'_>],
+/// Links entries by DCC key. Then links the other locomotives by road name and
+/// number. Set `dcc_was_read` to `false` if the DCC records could not be read
+/// this time. `dcc` can then hold the records from an earlier read.
+pub fn link_records(
+    equipment: &[LinkEntry<'_>],
+    dcc: &[LinkEntry<'_>],
     dcc_was_read: bool,
-) -> LocomotiveLinks {
+) -> RecordLinks {
     let mut links = link_by_dcc_key(equipment, dcc, dcc_was_read);
     // We check the DCC keys first. If an entry is linked by its key, or if its
     // key has a problem, we skip the road number check for that entry.
@@ -70,10 +75,10 @@ pub fn link_locomotives(
 }
 
 // Returns the entries that have a road name, a road number, and a base number.
-// Leaves out entries that are already linked by DCC key, and entries whose DCC
-// key has a problem.
+// Leaves out cars, entries that are already linked by DCC key, and entries
+// whose DCC key has a problem.
 fn entries_that_can_link<'a>(
-    entries: &[LocomotiveEntry<'a>],
+    entries: &[LinkEntry<'a>],
     settled: &HashSet<usize>,
 ) -> Vec<Indexed<'a>> {
     entries
@@ -81,12 +86,13 @@ fn entries_that_can_link<'a>(
         .copied()
         .enumerate()
         .filter(|(index, _)| !settled.contains(index))
+        .filter(|(_, entry)| !entry.is_car)
         .filter(|(_, entry)| !entry.road.is_empty() && !entry.parts.base.is_empty())
         .collect()
 }
 
 // Links `2650` to `2650-0042`. Either one can be the equipment entry.
-fn link_by_base_number(equipment: Vec<Indexed<'_>>, dcc: Vec<Indexed<'_>>) -> Vec<LocomotiveLink> {
+fn link_by_base_number(equipment: Vec<Indexed<'_>>, dcc: Vec<Indexed<'_>>) -> Vec<RecordLink> {
     let (equipment_with_code_or_copy, equipment_without_code_or_copy) =
         split_by_code_or_copy_number(equipment);
     let (dcc_with_code_or_copy, dcc_without_code_or_copy) = split_by_code_or_copy_number(dcc);
@@ -106,15 +112,15 @@ fn split_by_code_or_copy_number(entries: Vec<Indexed<'_>>) -> (ByKey<'_>, ByKey<
     (by_key(&with, base_number), by_key(&without, base_number))
 }
 
-pub(crate) fn has_code_or_copy_number(entry: &LocomotiveEntry<'_>) -> bool {
+pub(crate) fn has_code_or_copy_number(entry: &LinkEntry<'_>) -> bool {
     entry.parts.code.is_some() || entry.parts.copy_number.is_some()
 }
 
-fn link_single_matches(equipment: &ByKey<'_>, dcc: &ByKey<'_>) -> Vec<LocomotiveLink> {
+fn link_single_matches(equipment: &ByKey<'_>, dcc: &ByKey<'_>) -> Vec<RecordLink> {
     equipment
         .iter()
         .filter_map(|(key, entry)| {
-            Some(LocomotiveLink {
+            Some(RecordLink {
                 equipment: (*entry)?,
                 dcc: (*dcc.get(key)?)?,
             })
@@ -122,7 +128,7 @@ fn link_single_matches(equipment: &ByKey<'_>, dcc: &ByKey<'_>) -> Vec<Locomotive
         .collect()
 }
 
-fn by_key<'a>(entries: &[Indexed<'a>], key: fn(&LocomotiveEntry<'a>) -> Key<'a>) -> ByKey<'a> {
+fn by_key<'a>(entries: &[Indexed<'a>], key: fn(&LinkEntry<'a>) -> Key<'a>) -> ByKey<'a> {
     let mut found = HashMap::new();
 
     for (index, entry) in entries {
@@ -135,10 +141,10 @@ fn by_key<'a>(entries: &[Indexed<'a>], key: fn(&LocomotiveEntry<'a>) -> Key<'a>)
     found
 }
 
-fn full_number<'a>(entry: &LocomotiveEntry<'a>) -> Key<'a> {
+fn full_number<'a>(entry: &LinkEntry<'a>) -> Key<'a> {
     (entry.road, entry.number)
 }
 
-fn base_number<'a>(entry: &LocomotiveEntry<'a>) -> Key<'a> {
+fn base_number<'a>(entry: &LinkEntry<'a>) -> Key<'a> {
     (entry.road, &entry.parts.base)
 }

@@ -9,7 +9,7 @@
 //! - check a layout's settings against its places
 //! - suggest settings for label codes, and find items that still need a code
 //! - suggest a role for a place, using the word lists in the crate's text files
-//! - link the equipment record of a locomotive to its DCC record
+//! - link the equipment record of a car or locomotive to its DCC record
 //! - count the locomotives
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
@@ -30,10 +30,10 @@ mod still_to_label;
 mod suggested_codes;
 mod suggested_roles;
 
-pub use dcc_key_link::LocomotiveLinks;
+pub use dcc_key_link::RecordLinks;
 pub use inventory_item::{InventoryItem, ItemKeys, ItemPlace, NamedPlace, ShopState, Sides};
 pub use locomotive_count::count_locomotives;
-pub use locomotive_link::{LocomotiveEntry, LocomotiveLink, link_locomotives};
+pub use locomotive_link::{LinkEntry, RecordLink, link_records};
 pub use matching_words::{MatchingWords, TEXT_FILES};
 pub use place_settings::{
     ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role, SettingsMistake,
