@@ -2,10 +2,11 @@
 
 use std::num::NonZeroU8;
 
-use dispatchrr_equipment::{ItemEntry, LabelCodes, Place, TrackType};
+use dispatchrr_equipment::{DccRecord, EquipmentRecord, LabelCodes, Place, TrackType};
 use dispatchrr_equipment_server::LayoutRecords;
 use jmri_records::{
     Car, Location, Locomotive, RecordFileError, read_cars, read_locations, read_locomotives,
+    read_roster,
 };
 
 const LOCATIONS: &[u8] = br#"<operations-config><locations>
@@ -33,34 +34,58 @@ fn locations() -> Result<Vec<Location>, RecordFileError> {
 }
 
 #[test]
-fn cars_come_before_locomotives() {
+fn every_car_and_locomotive_becomes_a_record() {
+    let roster = br#"<roster-config><roster>
+        <locomotive id="Old 10" roadName="PHW" roadNumber="10" owner="Club" comment="Runs warm"/>
+    </roster></roster-config>"#;
     let records = LayoutRecords {
         locations: &locations().unwrap(),
         cars: &cars(
-            r#"<car roadName="PHW" roadNumber="300" locationId="1" secLocationId="1s2"/>
-            <car roadName="PHW" roadNumber="200" locationId="2" secLocationId="2s1"
-                comment="Label 0042"/>"#,
+            r#"<car roadName="PHW" roadNumber="300-0042" type="Boxcar" color="Red" owner="Sam"
+                comment="Runs well" locationId="1" secLocationId="1s2" outOfService="true"/>"#,
         )
         .unwrap(),
         locomotives: &locomotives(
-            r#"<engine roadName="PHW" roadNumber="10" locationId="1" secLocationId="1s1"
-                comment="Runs well"/>"#,
+            r#"<engine roadName="PHW" roadNumber="10" locationId="2" locUnknown="true"/>"#,
         )
         .unwrap(),
-        roster: &[],
+        roster: &read_roster(roster).unwrap(),
     };
 
-    let entry = |place, road_number, comment| ItemEntry {
-        place: Some(place),
-        road_number,
-        comment,
+    let car = EquipmentRecord {
+        key: "PHW300-0042".to_owned(),
+        road_name: "PHW".to_owned(),
+        road_number: "300-0042".to_owned(),
+        type_name: "Boxcar".to_owned(),
+        place: Some("1s2".to_owned()),
+        location_unknown: false,
+        out_of_service: true,
+        owner: "Sam".to_owned(),
+        color: "Red".to_owned(),
+        comment: "Runs well".to_owned(),
     };
-    let expected = [
-        entry("1s2", "300", ""),
-        entry("2s1", "200", "Label 0042"),
-        entry("1s1", "10", "Runs well"),
-    ];
-    assert_eq!(records.item_entries(), expected);
+    let locomotive = EquipmentRecord {
+        key: "PHW10".to_owned(),
+        road_name: "PHW".to_owned(),
+        road_number: "10".to_owned(),
+        type_name: String::new(),
+        place: Some("2".to_owned()),
+        location_unknown: true,
+        out_of_service: false,
+        owner: String::new(),
+        color: String::new(),
+        comment: String::new(),
+    };
+    let dcc = DccRecord {
+        key: "Old 10".to_owned(),
+        road_name: "PHW".to_owned(),
+        road_number: "10".to_owned(),
+        owner: "Club".to_owned(),
+        comment: "Runs warm".to_owned(),
+    };
+    assert_eq!(records.car_records(), [car]);
+    assert_eq!(records.locomotive_records(), [locomotive]);
+    assert_eq!(records.dcc_records(), [dcc]);
 }
 
 #[test]
@@ -83,8 +108,8 @@ fn an_item_is_on_its_track_only_if_its_location_has_the_track() {
             locomotives: &[],
             roster: &[],
         };
-        let items = records.item_entries();
-        assert_eq!(items[0].place, expected, "{name}");
+        let car = &records.car_records()[0];
+        assert_eq!(car.place.as_deref(), expected, "{name}");
     }
 }
 

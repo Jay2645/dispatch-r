@@ -1,10 +1,12 @@
-//! Turns the locations and tracks of a [JMRI](https://www.jmri.org/) layout
-//! into places for `dispatchrr-equipment`.
+//! Turns the locations, tracks, cars, and locomotives of a
+//! [JMRI](https://www.jmri.org/) layout into records for
+//! `dispatchrr-equipment`.
 
+use std::collections::HashMap;
 use std::iter;
 
-use dispatchrr_equipment::{Place, TrackType};
-use jmri_records::{Location, Track};
+use dispatchrr_equipment::{DccRecord, EquipmentRecord, Place, TrackType};
+use jmri_records::{Location, RollingStock, RosterEntry, Track};
 
 // JMRI has two levels of places. A location is at the top, and its tracks are
 // inside it.
@@ -42,4 +44,51 @@ fn track_type(written: jmri_records::TrackType) -> TrackType {
         jmri_records::TrackType::Interchange => TrackType::Interchange,
         jmri_records::TrackType::Staging => TrackType::Staging,
     }
+}
+
+pub(crate) fn equipment<'a>(
+    items: impl Iterator<Item = &'a RollingStock>,
+    locations: &[Location],
+) -> Vec<EquipmentRecord> {
+    let locations = locations.iter();
+    let locations = locations.map(|location| (location.id.as_str(), location));
+    let locations = locations.collect();
+    items
+        .map(|item| equipment_record(item, &locations))
+        .collect()
+}
+
+fn equipment_record(item: &RollingStock, locations: &HashMap<&str, &Location>) -> EquipmentRecord {
+    EquipmentRecord {
+        key: item.key(),
+        road_name: item.road_name.clone(),
+        road_number: item.road_number.clone(),
+        type_name: item.type_name.clone(),
+        place: place_key(item, locations),
+        location_unknown: item.location_unknown,
+        out_of_service: item.out_of_service,
+        owner: item.owner.clone(),
+        color: item.color.clone(),
+        comment: item.comment.clone(),
+    }
+}
+
+// JMRI ignores the ID of a deleted location. JMRI also ignores a track ID if
+// the car's location has no such track.
+fn place_key(item: &RollingStock, locations: &HashMap<&str, &Location>) -> Option<String> {
+    let location = locations.get(item.location_id.as_deref()?)?;
+    let mut tracks = location.tracks.iter();
+    let track = tracks.find(|track| Some(&track.id) == item.track_id.as_ref());
+    Some(track.map_or(&location.id, |track| &track.id).clone())
+}
+
+pub(crate) fn dcc(roster: &[RosterEntry]) -> Vec<DccRecord> {
+    let records = roster.iter().map(|entry| DccRecord {
+        key: entry.id.clone(),
+        road_name: entry.road_name.clone(),
+        road_number: entry.road_number.clone(),
+        owner: entry.owner.clone(),
+        comment: entry.comment.clone(),
+    });
+    records.collect()
 }
