@@ -4,11 +4,12 @@
 //! JMRI's files.
 
 use dispatchrr_equipment::{
-    DccRecord, EquipmentRecord, ItemEntry, Place, PlaceLookup, SuggestedCodes, suggest_codes,
+    DccRecord, EquipmentRecord, InventoryItem, ItemEntry, LayoutSettings, LocomotiveRecord, Place,
+    PlaceLookup, SuggestedCodes, suggest_codes,
 };
 use jmri_records::{Car, Location, Locomotive, RosterEntry};
 
-use crate::to_records;
+use crate::{InventoryRecords, to_records};
 
 /// What JMRI has on record for a layout.
 #[derive(Debug, Clone, Copy)]
@@ -24,13 +25,29 @@ pub struct LayoutRecords<'a> {
 }
 
 impl LayoutRecords<'_> {
+    /// Lists the cars and locomotives. See [`InventoryRecords::items`].
+    pub fn inventory_items(&self, settings: Option<&LayoutSettings>) -> Vec<InventoryItem> {
+        let records = InventoryRecords {
+            places: self.places(),
+            cars: self.car_records(),
+            locomotives: self.locomotive_records(),
+            dcc: self.dcc_records(),
+            // We can always pass `true` here. This value only matters if a
+            // locomotive has a DCC key. Locomotives in Operations never have
+            // one.
+            dcc_was_read: true,
+        };
+        records.items(settings)
+    }
+
     /// Suggests where this layout keeps its label codes and how it numbers
     /// copies of the same car. A person has to confirm both suggestions before
     /// we use them.
     pub fn suggest_codes(&self) -> SuggestedCodes {
         let cars = self.car_records();
         let locomotives = self.locomotive_records();
-        let items = cars.iter().chain(&locomotives).map(ItemEntry::from);
+        let locomotives = locomotives.iter().map(|locomotive| &locomotive.equipment);
+        let items = cars.iter().chain(locomotives).map(ItemEntry::from);
         let items: Vec<_> = items.collect();
         suggest_codes(&items, &PlaceLookup::new(&self.places()))
     }
@@ -47,11 +64,18 @@ impl LayoutRecords<'_> {
         to_records::equipment(cars, self.locations)
     }
 
-    /// Turns each locomotive in Operations into a record.
-    pub fn locomotive_records(&self) -> Vec<EquipmentRecord> {
+    /// Turns each locomotive in Operations into a record. JMRI does not record
+    /// which roster entry a locomotive in Operations uses, so the DCC key is
+    /// always `None`.
+    pub fn locomotive_records(&self) -> Vec<LocomotiveRecord> {
         let locomotives = self.locomotives.iter();
         let locomotives = locomotives.map(|locomotive| &locomotive.common);
-        to_records::equipment(locomotives, self.locations)
+        let records = to_records::equipment(locomotives, self.locations);
+        let records = records.into_iter().map(|equipment| LocomotiveRecord {
+            equipment,
+            dcc_key: None,
+        });
+        records.collect()
     }
 
     /// Turns each locomotive in the roster into a record.

@@ -30,6 +30,10 @@ fn a_locomotive_with_only_one_side_is_unpaired() {
         equipment: key("PHW10"),
         dcc: key("Old 10"),
     };
+    let not_read = Sides::DccNotRead {
+        equipment: key("PHW11"),
+        dcc: key("Old 11"),
+    };
     let cases = [
         (ItemKeys::Car(key("PHW300")), None, false),
         (
@@ -43,6 +47,7 @@ fn a_locomotive_with_only_one_side_is_unpaired() {
             true,
         ),
         (ItemKeys::Locomotive(both), Some("Old 10"), false),
+        (ItemKeys::Locomotive(not_read), Some("Old 11"), false),
     ];
 
     for (keys, dcc_key, unpaired) in cases {
