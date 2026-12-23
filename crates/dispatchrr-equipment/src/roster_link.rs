@@ -88,7 +88,7 @@ fn split_by_code_or_copy_number(entries: Vec<Indexed<'_>>) -> (ByKey<'_>, ByKey<
     (by_key(&with, base_number), by_key(&without, base_number))
 }
 
-fn has_code_or_copy_number(entry: &LocomotiveEntry<'_>) -> bool {
+pub(crate) fn has_code_or_copy_number(entry: &LocomotiveEntry<'_>) -> bool {
     entry.parts.code.is_some() || entry.parts.copy_number.is_some()
 }
 

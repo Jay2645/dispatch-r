@@ -44,10 +44,10 @@ impl RoadNumber {
     pub fn read(text: &str, settings: RoadNumberSettings) -> RoadNumber {
         split_code(text, settings.code_digits)
             .or_else(|| split_copy_number(text, settings.copy_form))
-            .unwrap_or_else(|| RoadNumber::plain(text))
+            .unwrap_or_else(|| RoadNumber::with_base(text))
     }
 
-    fn plain(base: &str) -> RoadNumber {
+    fn with_base(base: &str) -> RoadNumber {
         RoadNumber {
             base: base.to_owned(),
             code: None,
@@ -84,7 +84,7 @@ fn split_code(text: &str, code_digits: Option<NonZeroU8>) -> Option<RoadNumber> 
     Some(RoadNumber {
         code: Some(code.to_owned()),
         item_number: after_code.map(str::to_owned),
-        ..RoadNumber::plain(base)
+        ..RoadNumber::with_base(base)
     })
 }
 
@@ -102,7 +102,7 @@ fn split_copy_number(text: &str, form: CopyForm) -> Option<RoadNumber> {
 
     Some(RoadNumber {
         copy_number: Some(copy_number.to_owned()),
-        ..RoadNumber::plain(base)
+        ..RoadNumber::with_base(base)
     })
 }
 
