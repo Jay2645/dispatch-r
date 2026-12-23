@@ -1,0 +1,19 @@
+# Some rules of aislop (https://github.com/scanaislop/aislop) report good code.
+# This file switches those rules off. Before you switch off a rule, check that
+# its reports are false. Then write the reason above the rule. If a report is
+# true, fix the code.
+rules:
+  # Each file in tools/screen-check/js is one expression. The browser runs the
+  # expression and sends the result back to the screen check.
+  eslint/no-unused-expressions: "off"
+  # This rule complains when a function has a long comment above it. Our long
+  # comments explain odd behavior in JMRI (https://www.jmri.org/) and in
+  # protocols.
+  ai-slop/narrative-comment: "off"
+  # This rule reports the word "PLACEHOLDER" in any comment. It also reports each
+  # TODO, and CONTRIBUTING.md asks for a TODO beside unfinished work.
+  ai-slop/todo-stub: "off"
+  # We use some Ruff (https://docs.astral.sh/ruff/) rules that aislop does not
+  # support, and aislop reports their names on every run. The commit hooks
+  # run Ruff with all our rules.
+  ruff/unsupported-rules: "off"
