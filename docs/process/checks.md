@@ -143,7 +143,9 @@ on its own from the repository root:
   skips the strings that are test data. Every rule reads every type of file,
   unless `.vale.ini` switches the rule off. The commit hooks install Vale. When
   an LLM agent commits, the hooks also check the commit message against the same
-  rules as our Markdown files.
+  rules as our Markdown files. When [Claude Code](https://claude.com/product/claude-code)
+  opens a pull request, a job on [GitHub](https://github.com/) checks the
+  description too (`.github/workflows/description.yml`).
   `pre-commit run vale-sync` fetches the grammars and published rules it needs,
   then `pre-commit run vale --all-files` runs it and the rules' own tests.
   `pre-commit run comments-only --hook-stage manual` refuses nothing: it prints
@@ -222,12 +224,12 @@ on its own from the repository root:
   before each push, on each commit message, and after each commit. Add `-f` to
   replace hooks installed some other way, and run it again when the types of
   hook in `default_install_hook_types` change.
-- Review gate, for LLM agents: once installed as above, git refuses a commit
-  that [Claude Code](https://claude.com/product/claude-code) makes
-  whose change no reviewer has passed, measured from the commit it goes on
-  (`docs/process/review.md`). The gate also refuses a push of any commit not
-  already on a remote that lacks such a pass, which catches commits made by
-  merge, cherry-pick, or rebase, because they skip the commit check. The commit check
+- Review gate, for LLM agents: after you run `pre-commit install`, Claude Code
+  cannot commit a change until a reviewer has passed it. The review covers every
+  change made since the last commit. The steps of a review are in
+  `docs/process/review.md`. The gate also refuses to push a new
+  commit until a reviewer has passed it. Commits made by merge, cherry-pick, or
+  rebase skip the commit check, so the push check catches them. The commit check
   measures from HEAD, so to change the last commit use
   `git reset --soft HEAD~1` and commit again, not `git commit --amend`.
   The hooks go through `scripts/run-review-gate.sh`, which runs the gate as
