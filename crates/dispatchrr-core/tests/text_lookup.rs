@@ -17,6 +17,9 @@ shop-count = { NUMBER($count) ->
     [one] car
    *[other] cars
 }
+shop-words =
+    shop
+    bad order
 ",
 };
 
@@ -40,6 +43,10 @@ const GERMAN: TextFile = TextFile {
 shop-title = Werkstatt
 yard-title = Rangierbahnhof
 yard-track = Gleis
+shop-words =
+    werkstatt\u{20}
+
+    lackiererei
 ",
 };
 
@@ -136,13 +143,25 @@ fn a_missing_message_and_an_empty_gap_are_errors() {
     let message_error = |key| message("en-US", key, &FluentArgs::new()).unwrap_err();
 
     let missing = message_error("shop-door").to_string();
-    assert_eq!(missing, "no language has a message named shop-door");
+    assert_eq!(missing, "cannot find a message named shop-door");
     let incomplete = message_error("yard-track").to_string();
     assert!(
         incomplete.starts_with("message yard-track: "),
         "{incomplete}"
     );
     assert!(incomplete.contains("$track"), "{incomplete}");
+}
+
+#[test]
+fn matching_words_are_only_in_the_layouts_language() -> TestResult {
+    let texts = TextLookup::new(&[ENGLISH, GERMAN, POLISH])?;
+    let words = |tag: LanguageIdentifier| texts.matching_words(&tag, "shop-words");
+
+    assert_eq!(words("en-US".parse()?)?, ["shop", "bad order"]);
+    assert_eq!(words("de-AT".parse()?)?, ["werkstatt", "lackiererei"]);
+    let missing = words("pl".parse()?).unwrap_err().to_string();
+    assert_eq!(missing, "cannot find a message named shop-words");
+    Ok(())
 }
 
 #[test]
