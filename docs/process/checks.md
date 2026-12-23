@@ -200,7 +200,9 @@ on its own from the repository root:
   mistakes and security weaknesses. Every action is pinned by commit.
 - The web page: the automatic checks build the page and run the screen check on
   it. The [screen check's README](../../tools/screen-check/README.md) lists the
-  commands.
+  commands. [wasm-tools](https://github.com/bytecodealliance/wasm-tools) refuses
+  WebAssembly features that some browsers do not have yet. The command is in the
+  `web-page` job in `.github/workflows/ci.yml`.
 - The screen check's tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
   The commit hooks run the one that checks the README's table of checks, which
   needs no browser.

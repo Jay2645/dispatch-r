@@ -126,9 +126,12 @@ that are widely available (ACC-12).
 - TODO: open every page in Gecko and WebKit as well as Chromium.
 - `too-new` refuses CSS, elements, and attributes that
   [Baseline](https://web.dev/baseline) does not list as widely available.
-- TODO: refuse browser calls and WebAssembly features that are not on that list
-  too. The screens are written in [Rust](https://www.rust-lang.org/), so the linters for web pages do not see
-  either of them.
+- The automatic checks refuse a page that needs a newer WebAssembly feature.
+- TODO: refuse browser calls that are not on that list. The screens are written
+  in [Rust](https://www.rust-lang.org/), so the linters for web pages do not see
+  the calls.
+- TODO: run `too-new` on menus and dialogs that a page builds only when they are
+  opened.
 
 ### Source lint (html-validate, stylelint)
 
