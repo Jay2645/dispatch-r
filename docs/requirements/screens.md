@@ -279,11 +279,14 @@ this file" there covers this file too.
 - **UI-29.** A status strip sums up the whole layout: track power,
   connections, stopped trains, and alarms.
 - **UI-30.** The dispatcher's train sheet lists the trains in that area with
-  their engine, where each is, what it is waiting for, and its status. A route
-  a train is waiting for can be set or cleared from its row. The dispatcher
-  records when each train passes each station. A long sheet scrolls inside
-  itself, not the page. Times are model time while the fast clock is on,
-  otherwise real time.
+  their engine, where each is, what it is waiting for, and its status. When
+  Dispatch-R keeps a train from leaving or going on, the train's row gives every
+  reason in plain words, such as a train too long for the track or a route
+  locked for another train. The fix is beside each reason, and HW-18 still
+  applies to it. A route a train is waiting for can be set or cleared from its
+  row. The dispatcher records when each train passes each station. A long sheet
+  scrolls inside itself, not the page. Times are model time while the fast clock
+  is on, otherwise real time.
 - **UI-31.** A track warrant is written permission for a train to occupy a
   stretch of track. On a railroad whose region and era use track warrants, the
   dispatcher issues them on that era's form. A warrant that overlaps one still

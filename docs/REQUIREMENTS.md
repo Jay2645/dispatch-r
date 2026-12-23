@@ -402,6 +402,31 @@ The inventory and shop requirements, INV-1 onward, are in
   can share the file when asking for help. The file leaves out passwords,
   keys, network addresses, people's names, device names, and the raw bytes of
   any message it cannot describe.
+- **HW-22.** Dispatch-R works out a train's length from its locomotives and cars
+  (INV-22) and the space their couplers take, and the train's card shows the
+  length. Before Dispatch-R sends a train that runs itself to the track where it
+  will stop, it checks that the whole train fits there. A train that is too long
+  is not sent. If the length of a locomotive, a car, or the track is not known,
+  the train waits, and the dispatcher is told which length is missing. The
+  dispatcher can enter the length or confirm that the train fits. The
+  confirmation holds for that train on that track until a locomotive or car is
+  added to the train. If a person is driving the train, Dispatch-R warns the
+  dispatcher and does not hold the train.
+- **HW-23.** A train can be sent to a yard, or to any other place with several
+  tracks, without naming a track. Each such place lists its tracks in order of
+  preference, and a person can change the order. Dispatch-R picks the first
+  track that is free, long enough for the train (HW-22), and suitable for its
+  locomotives (HW-24). A track with cars recorded on it is not free. The route
+  to the track is then lined and locked like any other (HW-18). If the track has
+  no detection, the dispatcher first sees which track was picked and confirms
+  that it is clear, as HW-18 asks. If no track will do, the train waits where it
+  is, and the dispatcher sees why (UI-30) and can name a track.
+- **HW-24.** A layout that models overhead wire or a third rail can record which
+  tracks have it and which locomotives need it. This option is off until someone
+  turns it on. When it is on, Dispatch-R never sends a train that runs itself
+  onto track without the wire or rail its locomotives need. If a person is
+  driving the train, Dispatch-R warns the dispatcher and does not hold the
+  train.
 
 ## 9. The friction to remove
 
@@ -475,6 +500,17 @@ The inventory and shop requirements, INV-1 onward, are in
   Node-RED or a separate connection to the layout (section 17). If one flow is
   off while another flow in the same Node-RED is still on, the list shows a
   message like "Another flow is still on" next to the one that is off.
+- **AUTO-9.** A train that runs itself can be kept to the top speed of its
+  slowest locomotive or car. A person can record a top speed for any locomotive
+  or car, and one with no top speed recorded sets no limit. This option is off
+  until someone turns it on, and is offered for trains whose locomotives have
+  had their speed measured.
+- **AUTO-10.** A train that runs itself can have a departure routine, which is
+  off until someone turns it on. The routine starts once the train's route is
+  set and its signal clears. An announcement plays and also shows as text. The
+  horn or whistle then sounds. After a short wait, the train leaves if nothing
+  has stopped it and its route and signal still allow it. Otherwise the train
+  stays where it is.
 
 ## 13. AI assistant
 
