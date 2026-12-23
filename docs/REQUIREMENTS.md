@@ -703,6 +703,9 @@ change any of them, but nobody reopens one without asking.
   keeps sit in a subfolder that JMRI ignores.
 - Dispatch-R keeps rolling backups of every file it writes. A person can undo a
   saved change.
+- If another program changes a file that Dispatch-R was about to save, Dispatch-R
+  does not write any file until that program has stopped using the files and a
+  person confirms which version is accurate.
 - A folder stays in the JMRI file-format version it was found in. Dispatch-R
   never upgrades it silently.
 - JMRI's decoder and signal definitions are converted into formats made for

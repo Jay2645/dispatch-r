@@ -17,7 +17,8 @@
    place, at whatever depth the person puts it. Places JMRI has no level for (a
    room above a location, a tote that sits between a location and its boxes, or
    a box in a tub) live in Dispatch-R's extras. If JMRI and Dispatch-R
-   disagree about where an item is, JMRI's track wins.
+   disagree about where an item is, JMRI's track wins, unless the write guard was
+   tripped and a person confirms the place (section 2).
 3. **The shop is shop state, not a place.** In a folder that keeps bad-order
    reasons and work stages as tracks of a shop location, each such track is
    read as a fault or a stage, never as where the item is, and is written
@@ -100,10 +101,12 @@ proposal already filled in, costs the person a minute.
   it in the right box or on the right shelf. With no JMRI track above it, it
   has no location or track in JMRI.
 - **A move made in JMRI wins.** If JMRI's location or track for an item differs
-  from what Dispatch-R last read or wrote for it, Dispatch-R puts the item
-  where JMRI has it and shows the change to the person. Otherwise the place
-  Dispatch-R has on record stands, including a place with no JMRI track and the
-  place of an item on a shop track.
+  from what Dispatch-R last read or wrote for it, Dispatch-R puts the item where
+  JMRI has it and shows the change to the person. Otherwise the place Dispatch-R
+  has on record stands, including a place with no JMRI track and the place of an
+  item on a shop track. If the write guard was tripped and the item's place has
+  two versions ([0007](0007-saving-changes-to-a-layout.md), section 3), a person
+  confirms which place is accurate.
 - **An item that is part of a planned move in JMRI** (on a train, with a
   destination, with a schedule, in a kernel, in a consist, or with a clone, as
   the reference description lists) is moved only after the person is told what

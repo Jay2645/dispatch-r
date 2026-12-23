@@ -52,6 +52,11 @@ profile folder but need not be:
   (`Export…Roster.csv`), and keeps train-building output under
   `operations/buildstatus/`. Only the XML files are the record; the rest are
   copies or by-products.
+- When someone opens an Operations window or the `/operations/trains` web page,
+  JMRI makes a dated folder in `operations/autoBackups/` before saving any file.
+  Starting JMRI makes no folder. Reading the cars from JMRI's web server at
+  `/json/cars` loads them and makes no folder either. JMRI 5.18 and 5.19.2 did
+  this in a test with automatic backups on, the default setting.
 - `roster.xml`, the roster's index, and `roster/`, one XML file per
   locomotive, in the roster folder.
 

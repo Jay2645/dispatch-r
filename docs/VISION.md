@@ -263,10 +263,11 @@ can also come earlier if wanted.
   it warns you at once. You can find a list of these things below, in the
   section "If you are coming from JMRI".
 - **You can lose changes in these ways:**
-  - Running both programs on the same folder at the same moment. Dispatch-R
-    watches for it, stops writing, and lists what you need to redo. It looks
-    again just before every save, but a save by the other program in the instant
-    between that look and the write can still be lost.
+  - Running both programs on the same folder at the same moment. If
+    JMRI changes a file that Dispatch-R was about to save, Dispatch-R saves
+    nothing until JMRI is closed and you confirm which version is accurate.
+    Dispatch-R checks for changes just before every save, but a save by JMRI in
+    the instant between that check and the write can still be lost.
   - After JMRI has had the folder, JMRI's files win for everything JMRI can
     represent.
   - A layout checked out to a show laptop replaces the home copy when it is

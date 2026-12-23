@@ -5,14 +5,16 @@
 ## The decision
 
 1. **One part of Dispatch-R reads and writes the layout's folder:** the storage
-   service in the server shell. A storage module only works out what the files
-   should hold. The safety rules below are built once, and every home program
-   gets them.
+   service in the server shell. A storage module only turns the contents of
+   files into records, and changes to those records into new contents. The
+   safety rules below are built once, and every home program gets them.
 2. **A save that stops partway is finished or taken back.** Before Dispatch-R
    replaces a file, every new file is on the disk. Every old file is copied
    before it is replaced.
-3. **Dispatch-R looks before each save.** If another program has changed a file
-   that Dispatch-R writes, Dispatch-R stops writing and shows a warning.
+3. **A person decides when two programs change the same file.** If another
+   program changes a file that Dispatch-R was about to save, Dispatch-R does not
+   write any file until that program has stopped using the files and a person
+   confirms which version is accurate.
 4. **One Dispatch-R at a time writes to a layout.** A second one opens the
    layout read-only.
 5. **Old versions of files are kept for 30 days.** A full copy is made before
@@ -33,8 +35,8 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 - **The module never opens a file.** The storage service reads each file the
   module asks for and hands over the contents, or answers that the file is
   missing. The module can also ask for the names in a folder. The service then
-  has a list of everything that a read rested on, with a fingerprint of each
-  file's contents.
+  has a list of every file and folder that the module used, with a fingerprint
+  of each file's contents.
 - **To save, the service hands the module a change.** The module gives one of
   three answers:
   - **The files.** The answer lists each file to create, replace, or delete, in
@@ -45,7 +47,8 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   - **A refusal, with the reason.** For example, a road and number are already
     in use.
   - **A file cannot be read now.** The service waits and asks again. If the file
-    stays unreadable, the change is not saved, and the person is told.
+    stays unreadable, the service does not save the change, and the person gets
+    a message that the change was not saved.
 - **A person agrees to exactly what is saved.** After the person agrees to the
   effects, the service asks the module again. If the effects are now different,
   the service shows the new ones and asks the person again.
@@ -58,25 +61,26 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 
 ## 2. How a save works
 
-1. The service looks again at everything the answer rests on. A file must have
-   the same contents, a missing file must still be missing, and a folder must
-   hold the same names. If a file is suddenly missing or incomplete, the service
-   waits a moment and looks again, because the other program may be saving it.
-   If something has changed, section 3 applies.
+1. The service checks every file and folder that the module used for its answer.
+   A file must have the same contents, a missing file must still be missing, and
+   a folder must hold the same names. If a file is suddenly missing or
+   incomplete, the service waits a moment and checks it again, because the other
+   program may be saving it. If something has changed, section 3 applies.
 2. The service writes a note in the extras. The note lists every file in the
    save, extras included, with the fingerprints of the old and new contents.
 3. Each new file is written in full under a temporary name, in the same folder
    as the file it replaces, and flushed to the disk.
 4. When every new file is written, the service goes through the save in order.
    It copies the old file as it is at that moment, checks the copy against the
-   old fingerprint, and puts the new file in its place with one rename. A file
-   to be deleted is copied and checked first too. A file to be created must
-   still be missing. If the old file has changed after all, it stays, and
-   section 3 applies.
+   old fingerprint, and puts the new file in its place with one rename. The
+   service also copies and checks a file before deleting it. A file to be
+   created must still be missing. If the copy does not match the old
+   fingerprint, another program has just changed the file. The service then
+   leaves that file in place, and section 3 applies.
 5. The service reads the files back and compares them with the new fingerprints.
 6. The copies become backups (section 6), and the note moves to the change log
-   (section 5). Only now are the people who asked told that their changes are
-   saved.
+   (section 5). People get the message that their changes are saved only after
+   this step.
 
 - Changes that arrive during a save go together in the next save.
 - **After a save that stopped partway,** the install that holds the in-use mark
@@ -84,43 +88,58 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   which files are old and which are new. If every new file is complete, the save
   is finished. If one is incomplete or cannot be put in place, the old files are
   put back from the copies. If a file has contents that are not in the note,
-  another program has changed it. Nothing more is finished or put back, and
-  section 3 applies. If the save can be neither finished nor put back, the
+  another program has changed it. The service then leaves every file as it is,
+  and section 3 applies. If the save can be neither finished nor put back, the
   person sees which parts were saved.
 - **A network share can refuse a rename while another program has the file
-  open.** The service repeats step 4 for that file, check included, for a few
-  seconds before it gives up.
+  open.** The service repeats step 4 for that file for a few seconds, and checks
+  the file each time. If the rename still fails, the service gives up.
 - **A layout's file is never missing during a save.** The home program could be
   the next to open the layout after a crash or a power cut, and must not find it
-  without a list of cars. The price is the instant between the copy and the
-  rename in step 4: a save by another program in that instant is lost.
+  without a list of cars. If another program saves the file in the instant
+  between the copy and the rename in step 4, that save is lost.
 
 ## 3. When another program changes the files
 
-- **The service looks at the files regularly** and again before each save. Only
-  the contents count. A file saved again with the same contents has not changed.
-- **A changed file that Dispatch-R only reads is loaded again.** If a change was
-  worked out from the old contents, the service asks the module again.
+- **The service looks at the files regularly** and again before each save. The
+  service compares only the contents, so a file saved again with the same
+  contents has not changed.
+- **A changed file that Dispatch-R only reads is loaded again.** If the module
+  used the old contents to prepare a change, the service asks the module again.
 - **A changed file that Dispatch-R writes trips the write guard.** Every area
-  becomes read-only. Changes that were waiting are not saved, and the people who
-  asked are told. The guard goes by files. The check in 0001, section 1 goes by
-  things, and still applies when nobody else has touched the files: it refuses a
-  late request to move a car that has moved since.
+  becomes read-only. Dispatch-R lists the changes that were waiting as not
+  saved, and the people who asked for those changes get a message. The write
+  guard compares files. The check in 0001, section 1 compares the thing being
+  changed, such as a car, and refuses a late request to move a car that has
+  moved since. That check still applies when every file is unchanged.
 - A storage module can also list signs that the home program has just opened
   files that Dispatch-R writes. Such a sign trips the guard too, because the
   home program may later save an old copy from its memory.
-- **A person ends the read-only state** by confirming that the other program is
-  closed. In a layout shared by area (0004, section 12), the person instead
+- **To end the read-only state, a person first confirms that the other program
+  is closed.** In a layout shared by area (0004, section 12), the person instead
   confirms that the other program is not using the areas that Dispatch-R writes.
-  Dispatch-R then catches up. A restart does not end the read-only state.
-- **Catching up means reading everything again.** The home program's values win.
-  Dispatch-R compares them with the values it last read or wrote, matches the
-  entries by the rules in [0005](0005-inventory.md), section 8, and enters each
-  difference in the history. Dispatch-R also catches up each time it starts.
-- **Changes that were undone are listed.** If the home program is back to a
-  value from before a change in the log, that change and every later change to
-  the same value were undone. The person can apply the newest value again, as an
-  ordinary new change.
+  Dispatch-R then catches up. Restarting Dispatch-R keeps the read-only state
+  and the list of changes that were not saved.
+- **Catching up means reading everything again.** Dispatch-R takes the home
+  program's values, compares them with the values it last read or wrote, matches
+  the entries by the rules in [0005](0005-inventory.md), section 8, and enters
+  each difference in the history. Dispatch-R also catches up each time it
+  starts.
+- **After the write guard trips, a person confirms which version is accurate.**
+  When Dispatch-R has caught up, it lists each value for which the home program
+  and Dispatch-R have different versions. The person picks one version for each
+  value, or accepts every value from the home program with one button. The
+  layout stays read-only until every value in the list has been settled. A
+  version picked from Dispatch-R is saved as an ordinary new change.
+- **A value has two versions in any of three cases.** In the first, the change
+  that was waiting to be saved has a different value from the home program's
+  files. In the second, the home program has changed a value that Dispatch-R
+  saved after it last caught up. In the third, the home program has gone back to
+  a value from before a change in the log, so that change and every later change
+  to the same value were undone. Dispatch-R offers the newest of its own values.
+- **When Dispatch-R catches up at an ordinary start, or when a person takes the
+  layout back,** it uses the home program's values and stays writable. Changes
+  that were undone are listed, and the person can apply them again.
 
 ## 4. One Dispatch-R at a time
 
@@ -143,7 +162,7 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 - **To undo a change, a person asks for the old values back.** The request goes
   through the permission check like any other. If the thing has changed since,
   the person is shown the conflict. If the home program will act on the undo,
-  the person has to agree first.
+  the person has to agree to that effect first.
 - **A value that was written to a decoder cannot be undone,** because the file
   and the decoder would then disagree. A person writes the old value to the
   decoder instead (0001, section 1). Emptying the trash cannot be undone either.
@@ -153,8 +172,9 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 ## 6. Backups
 
 - **Each file always has a backup of the version before.** The version replaced
-  by the first save of each hour is kept too. After a day, one version for each
-  day is left. After 30 days, that one is deleted.
+  by the first save of each hour is kept too. When these hourly versions are
+  more than a day old, Dispatch-R keeps only one for each day, and deletes that
+  one after 30 days.
 - **Before its first save to a folder that already existed, Dispatch-R copies
   the whole folder.** An outside folder (section 7) is copied before the first
   save there. If there is no room for that copy, nothing is saved. The copy
@@ -163,8 +183,9 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   and the versions being replaced are kept.
 - Backups are ordinary files in the extras, so a person can restore them without
   Dispatch-R.
-- **These backups are lost with the folder.** For that case, Dispatch-R offers
-  the copy of everything (INV-57) as one ZIP file.
+- **If the folder is lost, the backups in it are lost too.** Dispatch-R offers
+  the copy of everything (INV-57) as one ZIP file, so that a person can keep a
+  copy somewhere else.
 
 ## 7. The folder and the extras
 
@@ -176,15 +197,14 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
 | `in-use.json` | the in-use mark (section 4) |
 | `settings.toml` | the layout's settings |
 | `records/` | one file for each type of record, with the values last read from the home program or written to it |
-| `history/` and `changes/` | the history and the change log, with one file for each day |
+| `history/` and `changes/` | the history and the change log, with one file for each day, and the changes that were not saved (section 3) |
 | `saving/` | the note for the save that is under way |
 | `waiting/` | held requests |
 | `trash/`, `documents/`, and `backups/` | deleted records, documents kept with a record (INV-55), and old versions of files |
 
-- One file for each type keeps loading quick: 18,000 cars and locomotives are a
-  few files instead of 18,000. One file for each day means that a save rewrites
-  only today's history. Modules add folders of their own, such as one for
-  scripts.
+- With one file for each type of record, 18,000 cars and locomotives load
+  quickly from a few files. With one history file for each day, a save rewrites
+  only today's file. Modules add folders of their own, such as one for scripts.
 - **An older Dispatch-R opens newer extras read-only.** A value it cannot read
   is never dropped.
 - **A home program may keep files in folders outside the layout's folder.**
@@ -233,9 +253,9 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   layout, Dispatch-R asks whether the folder is a separate layout or the same
   layout after it was moved or restored. If the location is the same and the
   change log holds the save mark that the install kept, another install has
-  saved the same layout, and Dispatch-R does not ask. Until someone answers, the
-  layout is read-only and nothing about it is sent to other programs. A separate
-  layout gets new IDs throughout, in one save.
+  saved the same layout, and Dispatch-R does not ask. Until someone answers that
+  question, the layout is read-only and nothing about it is sent to other
+  programs. A separate layout gets new IDs throughout, in one save.
 - Ending the read-only state, moving a layout to another install, restoring,
   handing over, checking out, checking in, and taking a layout back each need a
   permission. The install's owner has it from the start.
@@ -250,22 +270,27 @@ What JMRI's files hold is described in
   panels in the same file, so those two areas are read-only together. The
   settings in `profile/` are in no area and follow the rules below.
 - **Adding a locomotive** writes its own file before `roster.xml`, so the list
-  never names a missing file. Removing one goes the other way round.
+  never names a missing file. To remove a locomotive, Dispatch-R saves
+  `roster.xml` first and then deletes the file for that locomotive.
 - **JMRI's `.bak` files are kept up.** When Dispatch-R replaces a file, the old
   version also becomes the `.bak` file, where JMRI users look for it.
 - **The sign that JMRI has opened Operations** is a new folder in
-  `operations/autoBackups/`. JMRI makes one each time it starts, if its
-  [automatic
+  `operations/autoBackups/`. JMRI makes one when someone opens Operations,
+  before it saves any file there, if its [automatic
   backups](https://www.jmri.org/help/en/package/jmri/jmrit/operations/Operations.shtml)
-  are on. TODO: start real JMRI without opening Operations and see whether the
-  folder appears. If it does, the folder is no sign in a layout shared by area,
-  because JMRI is open there anyway. JMRI's [help
+  are on. Starting JMRI without opening Operations makes no folder (see the
+  reference description).
+- **JMRI can hold the cars in memory without that sign.** For example, a program
+  can ask JMRI's web server for the cars, or automatic backups can be off. If
+  JMRI then saves an old copy, the changed file trips the write guard. A person
+  confirms which version is accurate (section 3), and the values that JMRI
+  replaced are still in the change log. JMRI's [help
   pages](https://www.jmri.org/help/en/html/setup/Dropbox.shtml) warn that its
   files are not made for two programs to change at once.
-- **Which user-files folder.** If a profile keeps its user files outside the
-  profile folder, each computer can have a different folder for them. Dispatch-R
-  uses the shared setting unless a person picks one of the others. The install
-  keeps that choice.
+- **A profile can keep its user files outside the profile folder.** Each
+  computer can then have a different folder for them. Dispatch-R uses the shared
+  setting unless a person picks one of the others. The install keeps that
+  choice.
 - **A check-out sets the copy's user-files and roster folders** to the ones
   placed inside it. JMRI on the other computer then [leaves the originals
   alone](https://www.jmri.org/help/en/html/doc/Technical/ProfileFileStructure.shtml).
