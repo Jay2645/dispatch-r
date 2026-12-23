@@ -160,12 +160,13 @@ this line. If so, say why it is the way it is. If not, say nothing.
   outside world is odd, say so. Name the source, such as a section of the
   specification or a file that JMRI saved. These are the comments most worth
   writing.
-- **Every public item gets a doc comment** (`///`): one sentence on what it is
-  for, in the caller's terms. Add what errors it returns, and an example where
-  the use is not obvious. A `///` doc comment runs at most three lines of
-  text. You can go past three lines for example code, a `TODO:` paragraph, or an
-  Errors, Panics, or Safety section. Every crate, and every Rust module in it,
-  opens with a short paragraph (`//!`) saying what it is for.
+- **Every public item gets a doc comment** (`///`): one sentence describing what
+  the item does, in the caller's terms. Add what errors it returns, and an
+  example where the use is not obvious. A `///` doc comment runs at most three
+  lines of text. You can go past three lines for example code, a `TODO:`
+  paragraph, or an Errors, Panics, or Safety section. Every crate, and every
+  Rust module in it, opens with a short paragraph (`//!`) describing what that
+  crate or module does.
 - **A private item gets a comment only if it passes the test above.**
 - **Keep it short.** If an explanation runs past a dozen lines, it belongs in
   the crate's README or a decision record, with a pointer to it from the code.

@@ -18,8 +18,8 @@ categories = ["science::robotics", "games"]
 # dependency needs unsafe internally that is fine; our crates may not, apart
 # from the two exceptions named under "Safe Rust" in CONTRIBUTING.md.
 unsafe_code = "forbid"
-# Every public item has a comment on what it is for. See "Comments" in
-# CODE_QUALITY.md.
+# Every public item has a comment describing what that item does. See "Comments"
+# in CODE_QUALITY.md.
 missing_docs = "warn"
 missing_debug_implementations = "warn"
 rust_2018_idioms = { level = "warn", priority = -1 }

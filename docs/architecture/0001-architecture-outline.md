@@ -49,10 +49,9 @@ Words used here:
   someone else or to a program.
 - **Shell:** the part of the program that runs modules. One shell runs in the
   server and one in the browser. The modules decide what a layout
-  is. For layouts, the server shell has only the list of files in a
-  JMRI folder, a way to have a train stopped (through the module that
-  defines hardware abilities), and a way to find who a sign-in is for
-  (through the people module).
+  is. The server shell keeps a list of the files in the layout's JMRI folder.
+  The shell can also stop trains through the hardware connections. When someone
+  signs in, the shell looks up that person in the people module.
 - **The office:** the screens where Dispatch-R is set up.
 - **Extras:** a subfolder that Dispatch-R adds to the layout's folder, to
   hold what JMRI's files have no place for. JMRI ignores it.

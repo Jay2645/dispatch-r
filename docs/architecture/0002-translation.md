@@ -67,8 +67,10 @@ equivalent of Fluent's terms, which the region setting relies on.
 - Every message has a key made of lowercase words joined by hyphens, and the
   first word is the area of the message, as in `inventory-next-code` and
   `shop-bad-order-title`.
-- A key names what the message is for, never its English wording, so that
-  rewording the English does not change the key.
+- The other words in a key describe the message. For example,
+  `shop-bad-order-title` is the title of the shop's list of bad order cars. Do
+  not build the key from the English wording. When someone rewords the English,
+  the key stays the same.
 - Arguments are named for what they hold: `{ $code }`, `{ $count }`,
   `{ $place }`.
 - A message that a translator could misread gets a comment (`#`) in the file
