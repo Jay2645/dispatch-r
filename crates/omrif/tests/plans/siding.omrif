@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "layout": {
+    "attributes": { "units": "inch", "length": 48, "width": 12 },
+    "connections": [[1, 3]],
+    "endpoints": [
+      { "id": 0, "coord": [2, 6, 1.5], "direction": 90 },
+      { "id": 1, "coord": [8, 6], "direction": 270 },
+      { "id": 2, "coord": [8, 5], "direction": 280 },
+      { "id": 3, "coord": [8, 6], "direction": 90 },
+      { "id": 4, "coord": [20, 6], "direction": 270 }
+    ],
+    "parts": [
+      {
+        "attributes": {
+          "id": 10,
+          "guid": "00000000-0000-4000-8000-000000000001",
+          "type": "turnout-left",
+          "bridge": false,
+          "hidden": false,
+          "label": "East switch"
+        },
+        "drawing": null,
+        "endpoint-ids": [0, 1, 2],
+        "routes": [
+          { "from": 0, "to": 1, "direction-of-travel": "both", "length": 6, "section": 0 },
+          { "from": 0, "to": 2, "direction-of-travel": "forth", "length": 6.25, "section": 0 }
+        ],
+        "switchpoints": [
+          { "from": 0, "to": 1, "leg": "N" },
+          { "from": 0, "to": 2, "leg": "L" }
+        ]
+      },
+      {
+        "attributes": { "id": 11, "type": "flex", "bridge": true, "hidden": true },
+        "drawing": null,
+        "endpoint-ids": [3, 4],
+        "routes": [{ "from": 3, "to": 4, "direction-of-travel": "back", "length": 12 }]
+      }
+    ],
+    "sections": [{ "id": 0, "name": "Main", "length": 12.25 }],
+    "stretches": [[3, 4]],
+    "vclearancepoints": [{ "part1": 10, "part2": 11, "pos": [8, 6], "clearance": 3 }]
+  }
+}
