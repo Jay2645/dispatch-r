@@ -20,7 +20,9 @@ requirements are kept current: when the direction changes, they change with it.
   roster, and operations planning work with no command station connected. When
   the layout powers up, Dispatch-R reconnects by itself.
 - **Your folder is a JMRI folder.** Open an existing JMRI folder and it works,
-  and you can stop Dispatch-R and carry on in JMRI with nothing to export.
+  and you can stop Dispatch-R and carry on in JMRI with nothing to export. If you
+  use a different program, someone can write a module that lets Dispatch-R work
+  with that program's data instead.
 - **It runs where you run trains:** a Linux PC, a
   [Raspberry Pi](https://www.raspberrypi.com/), a Windows laptop at a show, or
   a container on a home server. It may well build on a Mac, but it is not
@@ -104,7 +106,9 @@ decision.
     must be mitigated right away, even if it means we roll our own version
     (temporarily or permanently).
 11. **Work with JMRI.** Dispatch-R writes a JMRI folder the way that makes the
-    most sense to JMRI, so the two can share a layout's folder.
+    most sense to JMRI, so the two can share a layout's folder. JMRI is
+    the program that Dispatch-R supports. It connects through a general
+    interface, so other people can add support for more programs.
 12. **Every word can be translated.** Language and regional railroad practice
     are settings, thought about from the first screen. A module can bring a
     region or an era: a 1950s railroad's Realistic screens look like the 1950s.
