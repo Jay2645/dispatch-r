@@ -21,7 +21,7 @@ from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
-from . import alfa, colors, filters, long_language, phone_font, reading, states, steps, zoom
+from . import alfa, colors, filters, long_language, phone_font, reading, states, steps, too_new, zoom
 from .contract import contract_path, load_contract
 from .pages import read_pages
 from .report import Place, Report
@@ -110,6 +110,7 @@ LOOK_STEPS = (
     (("phone-font",), _on_look(phone_font.check_phone_font)),
     (("long-language",), _on_look(long_language.check_long_language)),
     (("alfa",), alfa.check_alfa),
+    (("too-new",), too_new.check_too_new),
     (("states",), states.check_states),
     (("dead-filter-option",), filters.check_filters),
     (("units",), steps.check_units),

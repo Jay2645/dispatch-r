@@ -124,8 +124,11 @@ Every screen must work in all three browser engines and use only web features
 that are widely available (ACC-12).
 
 - TODO: open every page in Gecko and WebKit as well as Chromium.
-- TODO: allow only the web features that [Baseline](https://web.dev/baseline)
-  lists as widely available.
+- `too-new` refuses CSS, elements, and attributes that
+  [Baseline](https://web.dev/baseline) does not list as widely available.
+- TODO: refuse browser calls and WebAssembly features that are not on that list
+  too. The screens are written in [Rust](https://www.rust-lang.org/), so the linters for web pages do not see
+  either of them.
 
 ### Source lint (html-validate, stylelint)
 
@@ -262,6 +265,7 @@ criterion the check covers.
 | `layout-shift` | layout shifting after load | (project rule) |
 | `html-validate` | markup problems in the page source, found before the browser starts (shown as html-validate:<rule>): duplicate ids, misused ARIA, redundant roles, elements with a native equivalent, unlabeled form controls, tables with no caption | 1.3.1, 4.1.1, 4.1.2 (markup that assistive technology reads) |
 | `stylelint` | CSS problems in the page source (shown as stylelint:<rule>): raw colors and fonts where a token belongs, syntax errors, physical instead of logical properties, slow animation properties, outline removed, justified text, and motion without a reduced-motion query | (project rule) |
+| `too-new` | HTML or CSS that is too new to work in every common browser. The tool uses the Baseline list of widely available features, and checks each page and its stylesheets after the page's scripts have run | (project rule) |
 | `equal-access` | IBM Equal Access rule failures at 412 and 1280 (ace.js, definite failures only; shown as equal-access:<rule>), a second opinion beside axe | many: the WCAG 2.2 A and AA success criteria the IBM rules map to |
 | `axe` | every rule of axe-core's WCAG 2.0, 2.1, and 2.2 A and AA sets (shown as axe:<rule>) | many: 1.1.1, 1.3.1, 1.4.3, 2.4.x, 2.5.8, 3.1.1, 4.1.2, and the rest of the axe-core WCAG 2.0, 2.1, and 2.2 A and AA rules |
 | `announce` | a state change that is not announced in the data-announce live region | 4.1.3 |

@@ -20,15 +20,21 @@ CHECK_FIELD = 5  # the sixth tab-separated field of a problem line
 OK_EXIT_CODES = (0, 1)
 
 
-def run_pages(pages, *options):
-    """Runs check.py on several pages, given as (file name, page text), and returns the lines it printed."""
+def run_pages(pages, *options, files=()):
+    """Runs check.py on several pages and returns the lines that it printed.
+
+    `pages` lists the name and text of each page. `files` lists the name and text of each file that the pages load,
+    such as a stylesheet.
+    """
     with tempfile.TemporaryDirectory() as folder:
-        files = []
+        for name, text in files:
+            (Path(folder) / name).write_text(text, encoding="utf-8")
+        paths = []
         for name, html in pages:
             (Path(folder) / name).write_text(html, encoding="utf-8")
-            files.append(str(Path(folder) / name))
+            paths.append(str(Path(folder) / name))
         run = subprocess.run(  # noqa: S603 - runs this repository's own tool
-            [sys.executable, str(CHECK), *files, *options],
+            [sys.executable, str(CHECK), *paths, *options],
             capture_output=True,
             text=True,
             check=False,

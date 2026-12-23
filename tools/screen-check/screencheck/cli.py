@@ -297,6 +297,7 @@ TOOLS = (
     (("layout-shift", "slow"), vitals_installed),
     (("equal-access",), ace_installed),
     (("alfa",), alfa_installed),
+    (("too-new",), sourcelint_installed),
     (("long-language",), pseudo_installed),
 )
 
