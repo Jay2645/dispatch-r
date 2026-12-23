@@ -1,8 +1,7 @@
 //! The Dispatch-R server uses this crate to open a layout. [`last_good_copy`]
-//! reads one of the layout's files. If a later read fails, it keeps the
-//! contents from the last good read until the file can be read again.
-//! [`layout_access`] opens the files in a layout's folders and refuses all
-//! others. [`network_share`] finds out if a path leads to another computer.
+//! keeps the records from the last read that worked. [`layout_access`] opens
+//! the files in a layout's folders and refuses all others. [`network_share`]
+//! finds out if a path leads to another computer.
 //!
 //! [`web_server`] sends Dispatch-R's web pages to browsers. [`entry_point`]
 //! refuses requests that come from outside the local network.

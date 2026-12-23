@@ -141,10 +141,6 @@ would leave that data behind.
 - The interface is experimental until a storage module for a second real program
   has been built on it. Until then it can change in any release.
 
-TODO: move the rest of the code for JMRI's files into `dispatchrr-jmri-storage`.
-While JMRI saves a file, the file can be empty or missing for a moment. The code
-that deals with this is still in `dispatchrr-server-shell`.
-
 TODO: have [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) refuse the
 two JMRI crates, the XML library, and the properties library in any crate that
 the table above does not allow to use them. Otherwise a later change could bring

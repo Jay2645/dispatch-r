@@ -8,15 +8,15 @@ use dispatchrr_server_shell::last_good_copy::{LastGoodCopy, NoLongerThere, Unkno
 
 const SHELF: &str = "train-room/shelf";
 
-type Copy = LastGoodCopy<Vec<&'static str>>;
+type KeptRecords = LastGoodCopy<Vec<&'static str>>;
 
-fn good_copy() -> Copy {
-    let mut copy = Copy::default();
+fn good_copy() -> KeptRecords {
+    let mut copy = KeptRecords::default();
     copy.update(Some(Path::new(SHELF)), Ok(Some(vec!["PHW 10"])));
     copy
 }
 
-fn cannot_read(copy: &mut Copy, folder: Option<&str>) {
+fn cannot_read(copy: &mut KeptRecords, folder: Option<&str>) {
     let reason = Arc::new(io::Error::other("the drive is not connected"));
     copy.update(folder.map(Path::new), Err(reason));
 }
@@ -49,7 +49,7 @@ fn records_stay_while_they_cannot_be_read() {
 #[test]
 fn records_that_are_no_longer_there_stay_too() {
     for records in [vec!["PHW 10"], vec![]] {
-        let mut copy = Copy::default();
+        let mut copy = KeptRecords::default();
         copy.update(Some(Path::new(SHELF)), Ok(Some(records.clone())));
         copy.update(Some(Path::new(SHELF)), Ok(None));
 
@@ -62,7 +62,7 @@ fn records_that_are_no_longer_there_stay_too() {
 
 #[test]
 fn a_type_that_was_never_there_is_an_empty_list() {
-    let mut copy = Copy::default();
+    let mut copy = KeptRecords::default();
     assert_eq!(copy.contents(), None);
     assert!(copy.error().is_none());
 
@@ -81,7 +81,7 @@ fn a_type_that_was_never_there_is_an_empty_list() {
 
 #[test]
 fn no_folder_and_no_records_is_an_error() {
-    for mut copy in [Copy::default(), good_copy()] {
+    for mut copy in [KeptRecords::default(), good_copy()] {
         let before = copy.contents().cloned();
 
         copy.update(None, Ok(None));
@@ -95,6 +95,17 @@ fn no_folder_and_no_records_is_an_error() {
             "the storage module cannot find the folder for these records"
         );
     }
+}
+
+#[test]
+fn records_without_a_folder_replace_the_old_records() {
+    let mut records = good_copy();
+    cannot_read(&mut records, None);
+
+    records.update(None, Ok(Some(vec!["PHW 11"])));
+
+    assert_eq!(records.contents().unwrap(), &["PHW 11"]);
+    assert!(records.error().is_none());
 }
 
 #[test]
