@@ -31,7 +31,7 @@ pub use inventory_item::{
 pub use locomotive_count::count_locomotives;
 pub use matching_words::{MatchingWords, TEXT_FILES};
 pub use place_settings::{ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role};
-pub use places::{Place, Places, TrackType};
+pub use places::{Place, PlaceLookup, TrackType};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
 pub use roster_link::{LocomotiveEntry, RosterLink, link_engines_to_roster};
 pub use suggested_codes::{SuggestedCodes, suggest_codes};
