@@ -139,7 +139,7 @@ fn could_be_code(reading: &ItemReading) -> bool {
 }
 
 // In `ATSF-2650`, the number after the hyphen is the road number.
-fn could_be_base_number(base: &str) -> bool {
+pub(crate) fn could_be_base_number(base: &str) -> bool {
     base.is_empty() || base.contains(|letter: char| letter.is_ascii_digit())
 }
 
