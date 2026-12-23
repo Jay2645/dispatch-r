@@ -1,10 +1,10 @@
-//! These tests check the roles suggested for one location. The roles are in
-//! `docs/architecture/0005-inventory.md`, section 1.
+//! These tests check the roles suggested for one location and its tracks. The
+//! roles are in `docs/architecture/0005-inventory.md`, section 1.
 
 use std::collections::BTreeMap;
 use std::error::Error;
 
-use dispatchrr_core::TextLookup;
+use dispatchrr_core::{TextFile, TextLookup};
 use dispatchrr_equipment::{
     LocationEntry, MatchingWords, Role, TEXT_FILES, TrackEntry, TrackType, suggest_roles,
 };
@@ -12,6 +12,8 @@ use dispatchrr_equipment::{
 const LAYOUT: Option<Role> = Some(Role::Layout);
 const STORAGE: Option<Role> = Some(Role::Storage);
 const SHOP: Option<Role> = Some(Role::Shop);
+const FAULT: Option<Role> = Some(Role::Fault);
+const STAGE: Option<Role> = Some(Role::Stage);
 
 const SPUR: Option<TrackType> = Some(TrackType::Spur);
 const YARD: Option<TrackType> = Some(TrackType::Yard);
@@ -19,13 +21,31 @@ const INTERCHANGE: Option<TrackType> = Some(TrackType::Interchange);
 const STAGING: Option<TrackType> = Some(TrackType::Staging);
 const UNKNOWN: Option<TrackType> = None;
 
+const GERMAN: TextFile = TextFile {
+    language: "de",
+    path: "de/matching-words.ftl",
+    text: "
+equipment-storage-words =
+    regal
+    kiste
+equipment-shop-words = werkstatt
+equipment-fault-words = defekt
+equipment-stage-words = lackieren
+equipment-neutral-words = keller
+",
+};
+
 type TestResult<T = ()> = Result<T, Box<dyn Error>>;
 type Track<'a> = (&'a str, Option<TrackType>);
 
 // The location has the ID `location`. The ID of each track is its name.
-fn suggest(name: &str, tracks: &[Track<'_>]) -> TestResult<BTreeMap<String, Role>> {
-    let texts = TextLookup::new(TEXT_FILES)?;
-    let words = MatchingWords::read(&texts, &"en-US".parse()?)?;
+fn suggest_in(
+    language: &str,
+    name: &str,
+    tracks: &[Track<'_>],
+) -> TestResult<BTreeMap<String, Role>> {
+    let texts = TextLookup::new(&[TEXT_FILES, &[GERMAN]].concat())?;
+    let words = MatchingWords::read(&texts, &language.parse()?)?;
     let tracks = tracks.iter().map(|&(name, track_type)| TrackEntry {
         id: name,
         name,
@@ -40,7 +60,13 @@ fn suggest(name: &str, tracks: &[Track<'_>]) -> TestResult<BTreeMap<String, Role
 }
 
 fn location_role(name: &str, tracks: &[Track<'_>]) -> TestResult<Option<Role>> {
-    Ok(suggest(name, tracks)?.get("location").copied())
+    Ok(suggest_in("en-US", name, tracks)?.get("location").copied())
+}
+
+fn track_role(location: &str, track: Track<'_>) -> TestResult<Option<Role>> {
+    Ok(suggest_in("en-US", location, &[track])?
+        .get(track.0)
+        .copied())
 }
 
 #[test]
@@ -201,5 +227,97 @@ fn a_location_named_only_for_a_room_is_not_the_layout() -> TestResult {
 fn an_industry_with_storage_or_shop_spurs_gets_no_suggestion() -> TestResult {
     let tracks = [("Storage A", SPUR), ("Shop", SPUR), ("Broken Glass", SPUR)];
     assert_eq!(location_role("Frysinger Engine Works", &tracks)?, None);
+    Ok(())
+}
+
+#[test]
+fn the_words_are_in_the_layouts_language() -> TestResult {
+    let role = |name| -> TestResult<Option<Role>> {
+        let suggested = suggest_in("de", name, &[("Gleis 1", YARD)])?;
+        Ok(suggested.get("location").copied())
+    };
+
+    assert_eq!(role("Regal 2")?, STORAGE);
+    assert_eq!(role("Shelf 2")?, LAYOUT);
+
+    let suggested = suggest_in("de", "Bahnhof", &[("Kupplung defekt", YARD)])?;
+    assert_eq!(suggested.get("Kupplung defekt").copied(), FAULT);
+    assert!(suggest_in("pl", "Regal 2", &[]).is_err());
+    Ok(())
+}
+
+#[test]
+fn shop_tracks_are_suggested_as_faults_and_stages() -> TestResult {
+    let role = |name| track_role("Shop", (name, SPUR));
+
+    for name in ["Intake", "Needs programming", "Needs test", "Paint shop"] {
+        assert_eq!(role(name)?, STAGE, "{name}");
+    }
+
+    for name in ["Broken coupler", "Bad couplers", "Bad wheel", "Bad wheels"] {
+        assert_eq!(role(name)?, FAULT, "{name}");
+    }
+
+    for name in ["Stalling", "Too light", "Loose coupler"] {
+        assert_eq!(role(name)?, FAULT, "{name}");
+    }
+
+    assert_eq!(role("Track 7")?, None);
+    assert_eq!(role("Paint broken steps")?, None);
+    Ok(())
+}
+
+#[test]
+fn a_shelf_in_a_shop_is_storage() -> TestResult {
+    let tracks = [
+        ("Track 1", YARD),
+        ("Shelf 1", YARD),
+        ("Shelf 2", SPUR),
+        ("Loose parts drawer", YARD),
+        ("Broken shelf", YARD),
+        ("Paint shelf", YARD),
+        ("Paint broken shelf", YARD),
+    ];
+    let suggested = suggest_in("en-US", "Workshop", &tracks)?;
+    let role = |track| suggested.get(track).copied();
+
+    assert_eq!(role("location"), SHOP);
+    assert_eq!(role("Shelf 1"), STORAGE);
+    assert_eq!(role("Shelf 2"), STORAGE);
+    assert_eq!(role("Loose parts drawer"), STORAGE);
+    assert_eq!(role("Broken shelf"), FAULT);
+    assert_eq!(role("Paint shelf"), STAGE);
+    assert_eq!(role("Paint broken shelf"), None);
+    Ok(())
+}
+
+#[test]
+fn a_track_outside_a_shop_can_be_a_shop_or_a_fault() -> TestResult {
+    for location in ["Storage", "Pine Hollow", "Sam's shop"] {
+        for track_type in [YARD, UNKNOWN] {
+            let role = |name| track_role(location, (name, track_type));
+
+            assert_eq!(role("RIP track")?, SHOP, "{location}");
+            assert_eq!(role("Broken coupler")?, FAULT, "{location}");
+            assert_eq!(role("Repair broken steps")?, None, "{location}");
+            assert_eq!(role("Test track")?, None, "{location}");
+            assert_eq!(role("Engine stalls")?, None, "{location}");
+            assert_eq!(role("Loose cars")?, None, "{location}");
+            assert_eq!(role("Shelf 2")?, None, "{location}");
+        }
+    }
+
+    Ok(())
+}
+
+#[test]
+fn a_track_named_for_a_town_or_an_industry_gets_no_suggestion() -> TestResult {
+    for track_type in [SPUR, INTERCHANGE, STAGING] {
+        for name in ["Broken Bow", "Shop", "Storage A"] {
+            let role = track_role("Pine Hollow", (name, track_type))?;
+            assert_eq!(role, None, "{name}");
+        }
+    }
+
     Ok(())
 }
