@@ -397,8 +397,8 @@ The screen check enforces the rules that a program can check (`help-text`).
   only the rows on screen, for a working list scoped to one area), which each
   screen fills with its own rows and dresses in its own look. A new control is
   added only for a job no existing one does.
-- **Content first.** On a phone, what the screen is for starts in its top
-  third. A job's views fit in one row of tabs, so fold views together
+- **Content first.** On a phone, the main content starts in the top third of
+  the screen. A job's views fit in one row of tabs, so fold views together
   rather than add rows, and put no examples or repeated actions above the
   content. One action appears once per screen.
 - **Filters offer only what is there.** A filter's choices come from the

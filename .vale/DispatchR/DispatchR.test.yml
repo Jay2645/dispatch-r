@@ -1791,6 +1791,65 @@
   input: |
     /// Links each engine to its roster entry, where the rule finds exactly one.
   contains: DispatchR.WhereForIf
+- name: a sentence that ends in "what it is for"
+  format: md
+  input: |
+    Each file opens with a short paragraph on what it is for.
+  contains: DispatchR.WhatItIsFor
+- name: a clause with "what the message is for" before a comma
+  format: md
+  input: |
+    A key names what the message is for, never its English wording.
+  contains: DispatchR.WhatItIsFor
+- name: a comment that breaks a line inside "what it is for"
+  format: rs
+  input: |
+    /// Holds one sentence on what it is
+    /// for, in plain words.
+    pub struct Note;
+  contains: DispatchR.WhatItIsFor
+- name: a clause with "who" and "is for"
+  format: md
+  input: |
+    The module finds who a sign-in is for.
+  contains: DispatchR.WhatItIsFor
+- name: a sentence that ends in "what it's for"
+  format: md
+  input: |
+    A label shows what it's for.
+  contains: DispatchR.WhatItIsFor
+- name: a sentence that ends in "what buttons are for"
+  format: md
+  input: |
+    The help text explains what buttons are for.
+  contains: DispatchR.WhatItIsFor
+- name: a sentence that ends in "what they're for"
+  format: md
+  input: |
+    The labels show what they're for.
+  contains: DispatchR.WhatItIsFor
+- name: a value for each train
+  format: md
+  input: |
+    The table shows what the speed is for each train.
+  want: ""
+- name: a sentence about what a file does
+  format: md
+  input: |
+    Each [Rust](https://www.rust-lang.org/) file opens with a short paragraph
+    describing what that file does.
+  want: ""
+- name: a sentence about what sorts of things a file handles
+  format: md
+  input: |
+    Each [Rust](https://www.rust-lang.org/) file opens with a short paragraph
+    explaining what sorts of things the file handles.
+  want: ""
+- name: a list of what is for sale
+  format: md
+  input: |
+    The shop shows what is for sale.
+  want: ""
 - name: a condition in the middle of a sentence
   format: md
   input: |

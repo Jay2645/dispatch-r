@@ -460,6 +460,7 @@ one of them:
 - `Dispatch-R's server shell, the only part that opens a layout's folder.`
 - `Links each engine to its roster entry, where the rule finds exactly one.`
 - `A plain entry has no code or copy number, so its base number is its full number.`
+- `Each Rust file opens with a short paragraph on what it is for`
 
 Look for these three shapes above all:
 
@@ -470,6 +471,11 @@ Look for these three shapes above all:
 
 The owner wrote this in place of the two about the exit status: `Lists every
 found problem. If anything is wrong, the script exits with status 1.`
+
+In place of the one about the short paragraph, the owner wrote two sentences:
+
+- `Each Rust file opens with a short paragraph describing what that file does`
+- `Each Rust file opens with a short paragraph explaining what sorts of things the file handles`
 
 A clumsy sentence is a finding here even when it is correct, and it holds the
 change. Quote it, say what stopped you, and suggest a sentence built another

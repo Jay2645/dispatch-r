@@ -1,5 +1,5 @@
-# Each Rust (https://www.rust-lang.org/) file opens with a short paragraph on
-# what it is for (CODE_QUALITY.md, "Comments").
+# Each Rust (https://www.rust-lang.org/) file opens with a short paragraph
+# describing what that file does (CODE_QUALITY.md, "Comments").
 #
 # `missing_docs` in rustc covers only crates and public modules.
 # `missing_docs_in_private_items` in Clippy
@@ -7,7 +7,7 @@
 id: file-has-no-opening
 language: rust
 severity: error
-message: Open the file with a `//!` comment that says what it is for.
+message: Open the file with a `//!` comment that describes what the file does.
 rule:
   kind: source_file
   not:
