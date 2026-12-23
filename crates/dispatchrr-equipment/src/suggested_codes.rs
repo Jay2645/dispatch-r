@@ -11,7 +11,7 @@ use crate::{
     CopyForm, ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceLookup, RoadNumber,
 };
 
-// A layout or location with fewer cars and locomotives than this gets no
+// A layout or place with fewer cars and locomotives than this gets no
 // suggestion for its label codes.
 const ENOUGH_ITEMS: usize = 10;
 
@@ -35,9 +35,9 @@ pub struct SuggestedCodes {
     /// `None` if there is no clear answer. A layout with fewer than ten cars
     /// and locomotives also gets `None`.
     pub label_codes: Option<LabelCodes>,
-    /// Label code settings for the locations that need their own. Look up each
-    /// setting by the key of its location. A location with no clear answer is
-    /// left out.
+    /// Label code settings for the places that need their own. Look up each
+    /// setting by the key of its place. A place with no clear answer is left
+    /// out.
     pub places: BTreeMap<String, LabelCodes>,
     /// How copies are numbered. The value is `None` if there are no copies or
     /// both forms are used.
@@ -47,14 +47,15 @@ pub struct SuggestedCodes {
 /// Suggests settings from the cars and locomotives on a layout.
 pub fn suggest_codes(items: &[ItemEntry<'_>], places: &PlaceLookup<'_>) -> SuggestedCodes {
     let label_codes = suggest_label_codes(items);
-    let by_location = suggest_for_locations(items, places);
+    let by_place = suggest_for_places(items, places);
 
     let mut different = BTreeMap::new();
 
-    for (&key, &suggested) in &by_location {
-        // Looks outward for the nearest location with a clear answer.
+    for (&key, &suggested) in &by_place {
+        // If a shelf has no clear answer, we try the room that the shelf is in,
+        // and then the house.
         let mut around = places.path(key).into_iter().skip(1);
-        let outer = around.find_map(|place| by_location.get(place.key.as_str()));
+        let outer = around.find_map(|place| by_place.get(place.key.as_str()));
 
         if Some(suggested) != outer.copied().or(label_codes) {
             different.insert(key.to_owned(), suggested);
@@ -68,24 +69,24 @@ pub fn suggest_codes(items: &[ItemEntry<'_>], places: &PlaceLookup<'_>) -> Sugge
     }
 }
 
-// Judges each location by everything inside it. A track uses the setting of its
-// location and gets no suggestion.
-fn suggest_for_locations<'a>(
+// Suggests a setting for each place. The cars and locomotives in smaller places
+// inside it count too.
+fn suggest_for_places<'a>(
     items: &[ItemEntry<'_>],
     places: &PlaceLookup<'a>,
 ) -> BTreeMap<&'a str, LabelCodes> {
-    let mut items_by_location: BTreeMap<&str, Vec<ItemEntry<'_>>> = BTreeMap::new();
+    let mut items_by_place: BTreeMap<&str, Vec<ItemEntry<'_>>> = BTreeMap::new();
 
     for item in items {
         let path = item.place.map(|key| places.path(key)).unwrap_or_default();
 
-        for location in path.into_iter().filter(|place| !places.is_track(place)) {
-            let items = items_by_location.entry(&location.key).or_default();
+        for place in path {
+            let items = items_by_place.entry(&place.key).or_default();
             items.push(*item);
         }
     }
 
-    items_by_location
+    items_by_place
         .into_iter()
         .filter_map(|(key, items)| Some((key, suggest_label_codes(&items)?)))
         .collect()

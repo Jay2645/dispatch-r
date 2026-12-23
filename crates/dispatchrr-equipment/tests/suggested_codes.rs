@@ -245,10 +245,42 @@ fn a_location_is_compared_with_the_location_around_it() {
 }
 
 #[test]
-fn a_track_that_differs_is_not_listed() {
+fn a_track_that_differs_from_its_clear_location_is_listed() {
     let list = [cars(30, "box", "31#-00#", ""), cars(10, "tote", "32#", "")].concat();
     let suggested = suggest_in(&house(), &list);
     assert_eq!(suggested.label_codes, AFTER_NUMBER);
+    assert_eq!(
+        suggested.places.into_iter().collect::<Vec<_>>(),
+        [("tote".to_owned(), LabelCodes::Unused)]
+    );
+}
+
+#[test]
+fn a_track_is_compared_with_the_nearest_place_around_it() {
+    // The basement and the shelf hold the same cars and get the same answer.
+    // The basement is listed, but the shelf is not. The tote has a different
+    // answer and gets its own entry.
+    let list = [
+        cars(30, "drawer", "31#-00#", ""),
+        cars(20, "box", "32#", "00#"),
+        cars(10, "tote", "33#-01#", ""),
+    ]
+    .concat();
+    let suggested = suggest_in(&house(), &list);
+    assert_eq!(suggested.label_codes, AFTER_NUMBER);
+    assert_eq!(
+        suggested.places.into_iter().collect::<Vec<_>>(),
+        [
+            ("basement".to_owned(), LabelCodes::InComment(FOUR)),
+            ("tote".to_owned(), LabelCodes::AfterRoadNumber(FOUR)),
+        ]
+    );
+}
+
+#[test]
+fn a_track_with_fewer_than_ten_cars_is_not_listed() {
+    let list = [cars(30, "box", "31#-00#", ""), cars(9, "tote", "32#", "")].concat();
+    let suggested = suggest_in(&house(), &list);
     assert_eq!(suggested.places, [].into());
 }
 
