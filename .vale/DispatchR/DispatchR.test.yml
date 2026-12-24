@@ -2317,3 +2317,61 @@
     The lists are the same, with the one exception that the crew list is shorter.
     The files match, with the difference that one file has a date.
   want: ""
+- name: a side that wins
+  format: md
+  input: |
+    If a choice helps one group and costs another, the other group's side wins.
+  contains: DispatchR.WhoWins
+- name: files that win
+  format: md
+  input: |
+    After the other program had the folder, that program's files win for every car.
+  contains: DispatchR.WhoWins
+- name: '"and the server''s copy wins" at the end of a sentence'
+  format: rs
+  input: |
+    /// The program loads the file again, and the server's copy wins.
+  contains: DispatchR.WhoWins
+- name: a sentence that names what the program does
+  format: md
+  input: |
+    If the two programs disagree, the server uses the track in the file. If the
+    team trains well, the team wins the prize. If it rains, the club's team wins.
+  want: ""
+- name: a clause that ends with a verb and then "none"
+  format: md
+  input: |
+    If a choice costs a person who uses none, the project does not make it.
+  contains: DispatchR.HasNone
+- name: '"needs none" with no noun after it'
+  format: md
+  input: |
+    Moving a train needs a permission. Stopping a train needs none.
+  contains: DispatchR.HasNone
+- name: '"need none" with no noun after it'
+  format: md
+  input: |
+    Drivers need a permission. Guests need none.
+  contains: DispatchR.HasNone
+- name: '"none of the loads", "or none", and "is none"'
+  format: md
+  input: |
+    A block has one detector or none. If there is none, the list is empty. The
+    car takes none of the loads. If the car is in none, the field is empty.
+  want: ""
+- name: the value None in Python
+  format: py
+  input: |
+    # If the key is missing, the caller gets None. Text with no number also has None.
+    """Reads the file. If the file is missing, the function returns None."""
+  want: ""
+- name: a sentence with "as none" or "means none" in it
+  format: md
+  input: |
+    The program reads an empty field as none. Zero means none.
+  want: ""
+- name: a program that wins
+  format: md
+  input: |
+    If the two programs disagree, Dispatch-R wins.
+  contains: DispatchR.WhoWins

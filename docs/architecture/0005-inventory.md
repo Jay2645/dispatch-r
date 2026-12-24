@@ -16,14 +16,16 @@
    within it.** Each JMRI location and track of the storage or layout role is a
    place, at whatever depth the person puts it. Places JMRI has no level for (a
    room above a location, a tote that sits between a location and its boxes, or
-   a box in a tub) live in Dispatch-R's extras. If JMRI and Dispatch-R
-   disagree about where an item is, JMRI's track wins, unless the write guard was
-   tripped and a person confirms the place (section 2).
-3. **The shop is shop state, not a place.** In a folder that keeps bad-order
-   reasons and work stages as tracks of a shop location, each such track is
-   read as a fault or a stage, never as where the item is, and is written
-   back as that track. Out of service in JMRI is read as not in use, which
-   is separate from a bad order.
+   a box in a tub) live in Dispatch-R's extras. If JMRI and Dispatch-R disagree
+   about where an item is, Dispatch-R moves the item to the track that JMRI has
+   for it. If the write guard was tripped, a person confirms the place instead
+   (section 2).
+3. **If an item is in the shop, Dispatch-R records its fault or the stage of its
+   work.** Dispatch-R records separately where the item is. In a folder that
+   keeps bad-order reasons and work stages as tracks of a shop location, each
+   such track is read as a fault or a stage, never as where the item is, and is
+   written back as that track. Out of service in JMRI is read as not in use,
+   which is separate from a bad order.
 4. **A car or locomotive is found in JMRI by its road and number,** and
    Dispatch-R keeps that pair unique: a code or copy number goes after the
    road number in the forms INV-14 sets out.
@@ -71,12 +73,14 @@ proposal already filled in, costs the person a minute.
   and the person confirms or changes each. Nothing is read or written under
   a role until it is confirmed. On the read-only screen the answer only
   changes what is shown.
-- **Label codes:** for the layout and for any place that differs, the
-  person picks none, after the road number, or in the comment field, and the
-  form of a code (such as four digits). After the road number, the code is
-  the part after the first hyphen that has that form. An item number may
-  follow it (`12345-0042-1`). In the comment field, it is a code of that form
-  at the start of the comment.
+- **Label codes:** the person chooses whether codes go after the road number or
+  in the comment field. The person can also choose to use no codes. Dispatch-R
+  uses that choice for the whole layout. If a place needs something else, the
+  person can change the setting for that place. If codes are in use, the person
+  picks the form of a code, such as four digits. After the road number, the code
+  is the part after the first hyphen that has that form. An item number may
+  follow it (`12345-0042-1`). In the comment field, it is a code of that form at
+  the start of the comment.
 - **The still-to-label list** shows only items in places where codes are in
   use. Elsewhere an item with no code is simply an item.
 - Moving an item between places with different code settings never
@@ -100,13 +104,13 @@ proposal already filled in, costs the person a minute.
   written on the nearest JMRI track above it, so the lists in JMRI still show
   it in the right box or on the right shelf. With no JMRI track above it, it
   has no location or track in JMRI.
-- **A move made in JMRI wins.** If JMRI's location or track for an item differs
-  from what Dispatch-R last read or wrote for it, Dispatch-R puts the item where
-  JMRI has it and shows the change to the person. Otherwise the place Dispatch-R
-  has on record stands, including a place with no JMRI track and the place of an
-  item on a shop track. If the write guard was tripped and the item's place has
-  two versions ([0007](0007-saving-changes-to-a-layout.md), section 3), a person
-  confirms which place is accurate.
+- **Dispatch-R follows a move made in JMRI.** If JMRI's location or track for an
+  item differs from what Dispatch-R last read or wrote for it, Dispatch-R puts
+  the item where JMRI has it and shows the change to the person. Otherwise the
+  place Dispatch-R has on record stands, including a place with no JMRI track
+  and the place of an item on a shop track. If the write guard was tripped and
+  the item's place has two versions ([0007](0007-saving-changes-to-a-layout.md),
+  section 3), a person confirms which place is accurate.
 - **An item that is part of a planned move in JMRI** (on a train, with a
   destination, with a schedule, in a kernel, in a consist, or with a clone, as
   the reference description lists) is moved only after the person is told what
@@ -126,22 +130,24 @@ proposal already filled in, costs the person a minute.
   bad-ordered for that reason, or at that stage, and its place is wherever
   else it is recorded, or unknown. Faults and stages are separate facts from
   the place (0001 section 5).
-- An item that leaves a shop track in JMRI has that fault or stage cleared,
-  and one moved from one shop track to another has the fault or stage of the
-  new track in place of the old. The change is recorded in the item's
-  history as done in JMRI and shown to the person. Only a person marks a
-  fault repaired (INV-53), because a car can leave a repair track without
-  being fixed.
+- Each shop track stands for one fault or stage. If someone moves an item off
+  the track in JMRI, Dispatch-R clears that fault or stage from the item. If the
+  item went to another shop track, Dispatch-R gives the item the fault or stage
+  of the new track. The item's history records that the change was made in JMRI.
+  Dispatch-R also shows the change to the person. Only a person marks a fault
+  repaired (INV-53), because a car can leave a repair track without being fixed.
 - A folder with no shop location gets one only when the person first
   bad-orders something and agrees to keep bad orders the JMRI way. Otherwise
   bad orders live in the extras alone.
 - An item can have several faults. It can also have both a fault and a stage.
   JMRI's shop track shows only one of these, and the person picks which one. The
   rest are in the extras.
-- When JMRI marks a car or a locomotive out of service, the item is not in use:
-  stored where the role is storage, following the shop track where the role is
-  shop, or out of use where it stands on the layout. JMRI's mark is never read
-  as a bad order by itself.
+- If JMRI marks a car or a locomotive out of service, Dispatch-R shows that the
+  item is not in use. If the item is on a storage track, Dispatch-R shows the
+  item as stored. If the item is on a shop track, Dispatch-R shows the fault or
+  stage of that track. If the item is on a track where trains run, Dispatch-R
+  shows the item on that track and marks it as out of use. JMRI's mark is never
+  read as a bad order by itself.
 - A bad order that puts an item out of service (INV-38) also marks it out of
   service in JMRI, so the train builder leaves it alone. A "runs, but needs a
   tweak" bad order does not.
@@ -152,10 +158,10 @@ proposal already filled in, costs the person a minute.
 
 ## 4. Road numbers, codes, and copies
 
-- JMRI finds a car or a locomotive by its road and number joined, and keeps only
-  one entry for each. To keep them all, every item Dispatch-R puts in JMRI's
-  Operations lists has a road and number no other entry shares, joined form
-  included.
+- JMRI joins the road and the number of a car or a locomotive into one name.
+  JMRI uses that name to find the entry. If two entries end up with the same
+  name, JMRI keeps only one of them. When Dispatch-R puts an item in JMRI's
+  Operations lists, Dispatch-R gives the item a name that is not in use.
 - A layout can put codes after the road number, with a hyphen between, as in
   `12345-0042`. If a set needs item numbers, the item number comes last, as in
   `12345-0042-1` (INV-8).
@@ -232,9 +238,10 @@ proposal already filled in, costs the person a minute.
 - A roster entry with no road number is shown as not seen by JMRI's
   Operations until it has one, unless the person lets its name stand in
   (INV-14).
-- Values JMRI keeps per locomotive model (type, length, horsepower, weight,
-  B unit) are shown as the model's, and a change to one is offered as a
-  change to the model.
+- JMRI keeps some values once for each locomotive model: the type, length,
+  horsepower, weight, and whether it is a B unit. Dispatch-R shows that these
+  values belong to the model. If a person changes one of them, Dispatch-R offers
+  to change it for the whole model.
 
 ## 6. Types
 
@@ -268,14 +275,17 @@ proposal already filled in, costs the person a minute.
   Dispatch-R lists the old and new entries together, and the person pairs them.
   For example, someone may have changed the road number or corrected the road
   name. See section 5 of 0001.
-- **Only a thing with nothing new to pair it with goes to the trash** (INV-48),
-  with its history, extras, and last JMRI entries as read, so restoring it
-  writes them back. For a locomotive, or a car paired with a roster entry, that
-  is when both its Operations and roster entries have gone. Losing one only
-  drops that side. Its [Home Assistant](https://www.home-assistant.io/) entity
-  is marked unavailable, not deleted. If the entry comes back in JMRI under the
-  same road and number, it is the same thing and leaves the trash (0001 section
-  5). A record deleted in Dispatch-R never comes back this way.
+- **If all the entries of an item disappear and there is no new entry to pair
+  the item with, the item goes to the trash** (INV-48). The trash keeps the
+  item's history, its extras, and its last JMRI entries as Dispatch-R read them.
+  If a person restores the item, Dispatch-R writes those entries back. A
+  locomotive or a car can have both an Operations entry and a roster entry. If
+  both entries are gone, the item goes to the trash. If only one entry is gone,
+  Dispatch-R keeps the item with the entry that is left. While an item is in the
+  trash, Dispatch-R marks its [Home Assistant](https://www.home-assistant.io/)
+  entity unavailable instead of deleting it. If the entry comes back in JMRI
+  under the same road and number, it is the same thing and leaves the trash
+  (0001 section 5). A record deleted in Dispatch-R never comes back this way.
 - **Places follow the same rules.** A JMRI location or track is matched by
   the ID that JMRI gave it, so renaming it keeps it. One whose entry has gone
   is listed for pairing with any new location or track in the same load. Only
