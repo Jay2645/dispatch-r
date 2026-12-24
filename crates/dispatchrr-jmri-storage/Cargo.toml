@@ -1,6 +1,6 @@
 [package]
 name = "dispatchrr-jmri-storage"
-description = "Turns the locations, cars, locomotives, and roster of a JMRI profile into Dispatch-R's records."
+description = "Finds the files of a JMRI profile and turns the locations, cars, locomotives, and roster into Dispatch-R's records."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,6 +12,9 @@ categories.workspace = true
 [dependencies]
 dispatchrr-equipment = { path = "../dispatchrr-equipment" }
 jmri-records = { path = "../jmri-records" }
+
+[dev-dependencies]
+tempfile = "3"
 
 [lints]
 workspace = true
