@@ -2452,3 +2452,15 @@
     The clerk checks the card, if necessary by phone. The crew leaves at noon, if
     possible with the caboose.
   want: ""
+- name: a shell file may use the name `Assisted-by`
+  format: sh
+  input: |
+    # An agent ends a message with the line `Assisted-by: LLM`.
+    values=$(git log --format='%(trailers:key=Assisted-by,valueonly)' "$1")
+    echo "a commit with an Assisted-by line"
+  want: ""
+- name: '"assisted" is still refused in an ordinary sentence'
+  format: sh
+  input: |
+    echo "the second driver assisted the first"
+  contains: PlainLanguage.SimpleWords

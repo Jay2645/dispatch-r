@@ -76,6 +76,8 @@ on its own from the repository root:
   `pre-commit run vale-sync`. The copy of Vale that the commit hooks install works
   only inside the hooks. In an LLM agent's clone, the hooks run both commands on
   every message. The agent switches them on with `git config dispatchr.agent true`.
+  The hooks also refuse an agent's message that does not end with a line such as
+  `Assisted-by: LLM`.
 - Personal details: `python3 scripts/check-personal-details.py` refuses an e-mail
   address, an IPv4 address, a home folder, and a web address or login on a home
   network. Those reserved for examples pass, and so does `/home/someone`.
@@ -156,8 +158,9 @@ on its own from the repository root:
   tests, it skips the strings that are test data. Every rule reads every type of
   file. For a few files, `.vale.ini` switches some rules off. The commit hooks
   install Vale. In an LLM agent's clone, the hooks also check the commit message
-  against the same rules as our Markdown files. When [Claude
-  Code](https://claude.com/product/claude-code) opens a pull request, a job on
+  against the same rules as our Markdown files. If a commit in a pull request has
+  an `Assisted-by:` line, or if [Claude
+  Code](https://claude.com/product/claude-code) wrote the description, a job on
   [GitHub](https://github.com/) checks the description too
   (`.github/workflows/description.yml`). `pre-commit run vale-sync` fetches the
   grammars and published rules it needs, then `pre-commit run vale --all-files`
@@ -330,10 +333,12 @@ on its own from the repository root:
   `sh scripts/check-mirror.sh <mirror address>` fails when a commit has been
   on the main branch for more than a day and the project's mirror still does not
   have it.
-- Advisory only: the automatic checks also run the [aislop](https://github.com/scanaislop/aislop)
-  detector and put what it finds in the job summary. The detector never
-  fails a run. `.aislop/config.yml` switches off the rules whose reports are
-  false, and gives the reasons.
+- Advisory only: if a commit in a pull request has an `Assisted-by:` line, the
+  automatic checks also run the [aislop](https://github.com/scanaislop/aislop)
+  detector. The detector reads only the files that the pull request changes. The
+  job summary lists what the detector finds. The detector never fails a run.
+  `.aislop/config.yml` switches off the rules whose reports are false, and gives
+  the reasons.
 - On a pull request, the automatic checks add a note listing test assertions
   that were changed or removed next to a code change.
 

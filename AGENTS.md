@@ -108,8 +108,9 @@ What follows from the difference:
   Commit your work after it passes review. If findings are still open after the
   third review round, see docs/process/review.md for what to do. Until the work
   passes review, commit only when asked. In the commit message, explain the
-  change and the reason for it. Link only to things in the repository, and leave
-  out the address of your agent session.
+  change and the reason for it. End each commit message with the line
+  `Assisted-by: LLM`. Link only to things in the repository, and leave out the
+  address of your agent session.
 - **Pull requests.** Your work reaches the main branch only through a pull
   request, which a person reviews and merges. Before you push, finish the review
   rounds, and make sure that every check in `docs/process/checks.md` has passed.
@@ -124,7 +125,8 @@ What follows from the difference:
   description, check the wording of the description. Save the description in a
   file outside the repository, then run `pre-commit run vale --files <the
   file>.md`. Fix each sentence the command refuses. If Claude Code wrote the
-  description, a job on [GitHub](https://github.com/) repeats the check. If a
+  description, or if a commit in the pull request has an `Assisted-by:` line, a
+  job on [GitHub](https://github.com/) repeats the check. If a
   pull request is over the size limit in CONTRIBUTING.md, split it. Never waive
   the limit yourself. Do not skip `check-change-size`, and do not add the "large
   change" label. Pull requests may be stacked, each on the branch of the pull

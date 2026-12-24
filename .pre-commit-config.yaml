@@ -195,7 +195,7 @@ repos:
 
       - id: commit-form
         name: the summary and body of an LLM agent's commit message
-        entry: sh scripts/run-for-agents.sh python3 scripts/check-commit-form.py
+        entry: sh scripts/run-for-agents.sh python3 scripts/check-commit-form.py --agent
         language: unsupported
         stages: [commit-msg]
 

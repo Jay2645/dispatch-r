@@ -13,8 +13,9 @@ on:
   schedule:
     - cron: "17 3 * * *"
   # A manual run starts the nightly checks and most of the checks that run on a
-  # pull request. A manual run leaves out the mutation testing of changed code. It
-  # also leaves out the notes about changed test assertions and protected files.
+  # pull request. A manual run leaves out the mutation testing of changed code and
+  # the aislop report. It also leaves out the notes about changed test assertions
+  # and protected files.
   workflow_dispatch:
 
 # A newer push to the same pull request makes the older run pointless, so it
@@ -405,32 +406,43 @@ jobs:
       - name: No passage copied from JMRI
         run: python3 scripts/check-copied-text.py "$RUNNER_TEMP/JMRI"
 
-  # aislop looks for signs of careless or generated code. Some of its rules
-  # complain about code that is fine, and .aislop/config.yml turns those rules
-  # off. The job summary lists every problem that aislop finds. aislop gives the
-  # code a score from 0 to 100. The job fails if the score is under 70 or if
-  # aislop finds an error. It also fails if aislop prints no score. The
-  # continue-on-error setting lets people merge when this job fails. This job
-  # downloads aislop with npx.
+  # aislop looks for signs of careless or generated code. An LLM agent ends each
+  # commit message with the line `Assisted-by: LLM`. If no commit in the pull
+  # request has an `Assisted-by:` line, this job skips aislop. aislop scans only
+  # the files that the pull request changes. Some of its rules complain about code
+  # that is fine, and .aislop/config.yml turns those rules off. The job summary
+  # lists every problem that aislop finds. aislop also gives a score from 0 to
+  # 100. It weighs what it finds in the changed files against the size of the
+  # whole repository, so warnings in a few files rarely lower the score far. The
+  # job fails if the score is under 70 or if aislop finds an error. It also fails
+  # if aislop prints no score. The continue-on-error setting lets people merge
+  # when this job fails. This job downloads aislop with npx.
   advisory:
-    if: github.event_name != 'schedule'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      # GitHub checks out a merge of the pull request into its base branch. HEAD^1
+      # is the base branch, and HEAD^2 is the newest commit of the pull request.
+      - name: Look for an Assisted-by line in the commits
+        id: commits
+        run: sh scripts/find-agent-commits.sh HEAD^1..HEAD^2 >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.commits.outputs.agent == 'true'
         with:
           node-version: ${{ env.NODE_VERSION }}
-      # One scan of the whole repository; aislop leaves out what .gitignore
-      # does.
+      # If .gitignore lists a file, aislop does not scan that file.
       - name: aislop (advisory)
+        if: steps.commits.outputs.agent == 'true'
         run: >-
-          npx --yes aislop@0.23.0 scan . --json
+          npx --yes aislop@0.23.0 scan . --changes --base HEAD^1 --json
           > "$RUNNER_TEMP/aislop.json" 2> "$RUNNER_TEMP/aislop.err"
       - name: aislop report and score
-        if: always()
+        if: always() && steps.commits.outputs.agent == 'true'
         run: |
           report="$RUNNER_TEMP/aislop.json"
           {
