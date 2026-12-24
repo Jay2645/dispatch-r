@@ -25,8 +25,9 @@ yardstick to measure it against, and nothing else.
    exactly the changes that are about to be committed.
    - **The comments get a read of their own first.** The comments and messages
      of a change to code are read with the code left out, as "The comment read"
-     below describes. Rebuild every sentence the reader marks, then have the
-     comments read again. Put the result in the brief.
+     below describes. If an AI agent changes a document, the changed sentences
+     are read too. Rebuild every sentence the reader marks, then have the text
+     read again. Put the result in the brief.
 4. **You judge what comes back.** Act on every finding you agree with that
    meaningfully changes the work. You may overrule a finding you disagree
    with, and drop one that causes no real new work. Then briefly tell the
@@ -111,13 +112,14 @@ hash of the commit the diff under review starts from]
 **Type of work:** [one line, for example "a decision record on
 storage" or "code: the first reader for roster files"]
 
-**Comment read:** [the last line of the comment read's report, or "no code
-changed"]
+**Comment read:** [the last line of the comment read's report, or "a person
+changed only documents"]
 
-A change to code with no "every sentence passes" line above is a finding that
-matters. The line names a tree. Compare that tree with the staged one (`git diff
-OLD-TREE NEW-TREE`): a comment or message that differs is a finding that matters
-too.
+The line above must have either "every sentence passes" or "a person changed
+only documents" in it. If it has neither, that is a finding that matters. If the
+line names a tree, compare that tree with the staged one (`git diff OLD-TREE
+NEW-TREE`). If any comment, message, or document changed between the two, that
+is also a finding that matters.
 
 **Read these first. They are the yardstick:**
 
@@ -414,28 +416,40 @@ brief below to a brand-new subagent, and to another one after each round of
 fixes, until every sentence passes. After a round of fixes, the next reader
 judges only the sentences that were rebuilt.
 
+If an AI agent changes a document, the same reader also reads the changed
+sentences of the document. A person who changes a document can skip this read.
+
 Do the full review after the last reader passes the text. A rebuilt comment can
 read well and still be wrong about the code, and only the full review compares
 the two.
 
 The first command prints the text to read, from every staged file of code or
-settings. The second prints which lines the change adds or edits. Before the
-first time, run `pre-commit run vale-sync`.
+settings. The second prints which lines the change adds or edits. The third
+prints the changed passages of every staged document. Before the first time, run
+`pre-commit run vale-sync`.
 
 ```sh
 pre-commit run comments-only --hook-stage manual
 git diff --cached -U0 | grep -oE '^(\+\+\+ .*|@@ .* @@)'
+git diff --cached --word-diff -U5 -- '*.md'
 ```
 
 Copy from here down.
 
 ---
 
+Read each sentence below once, at the speed you would read a letter.
+
 These are the comments and messages of some code, with the code left out: [what
 the first command prints, or the command]. The change adds or edits these lines:
-[what the second command prints, or the command]. Do not open the code. Read
-each sentence once, at the speed you would read a letter. Judge only the
-sentences on those lines; the others are there so that you can follow.
+[what the second command prints, or the command]. Do not open the code. Judge
+only the sentences on those lines; the others are there so that you can follow.
+
+These are the changed passages of the documents: [what the third command prints,
+or the command]. New words are printed between `{+` and `+}`, and removed words
+between `[-` and `-]`. In a document, judge only the sentences that the change
+adds or edits. [If no code changed, leave out the paragraph about code. If no
+document changed, leave out the paragraph about documents.]
 
 Each comment has the number of its first line beside it. When any line of a
 comment changed, judge the whole comment. In the list of changed lines, `+56,17`
@@ -447,7 +461,14 @@ Mark every sentence that:
 - a person would not write or say;
 - leaves you asking "which one?" or "of what?", such as
   `Each comes from the last one`;
-- describes something by what it is not.
+- describes something by what it is not;
+- ends with a comma and then a condition, an exception, or a second fact.
+  Suggest a sentence that opens with "If" and gives the condition first;
+- describes an abstract relationship. If the sentence is about a program,
+  suggest a sentence that describes what the program does, step by step.
+
+Prefer one fact in each sentence. A sentence can join two facts with a word such
+as "and" or "because". You can still suggest two sentences.
 
 Then ask one more question of each sentence. Picture a programmer who runs
 model trains, explaining the code to a friend. Would that person write this
@@ -484,6 +505,10 @@ Look for these three shapes above all:
 
 The owner wrote this in place of the two about the exit status: `Lists every
 found problem. If anything is wrong, the script exits with status 1.`
+
+The owner rewrote the sentence that begins "Links each engine": `If the rule
+finds exactly one roster entry for an engine, the engine is linked to that
+entry.`
 
 In place of the one about the short paragraph, the owner wrote two sentences:
 
