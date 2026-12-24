@@ -182,10 +182,10 @@ on its own from the repository root:
   allowed ones are listed in `.pre-commit-config.yaml`).
   `sh scripts/check-ignored-files.sh` refuses a file that `.gitignore` lists,
   such as a private note (`*.local.md`), a plan, or a backup copy.
-- Old backups: after every commit, a hook removes backups older than 14 days,
-  but only while no tracked file has an uncommitted change and every commit
-  made before the backup is already on a remote. `sh scripts/clean-backups.sh`
-  lists what it would remove. Copies of files git never tracks are not kept
+- Old backups: after every commit by an LLM agent, a hook removes backups older
+  than 14 days, but only while no tracked file has an uncommitted change and every
+  commit made before the backup is already on a remote.
+  `sh scripts/clean-backups.sh` lists what it would remove. Copies of files git never tracks are not kept
   past 14 days, so those rely on the backups the computer makes. Adding to
   an old backup folder keeps it alive, and a file left loose in the backups
   folder is never removed.

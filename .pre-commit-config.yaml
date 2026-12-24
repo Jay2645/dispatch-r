@@ -3,8 +3,8 @@
 #
 #     pre-commit run --all-files
 #
-# To have git run them before every commit and push, check each commit message,
-# and clean up old backups after every commit:
+# To have git run them before every commit and push, and check each commit
+# message:
 #
 #     pre-commit install
 #
@@ -368,11 +368,11 @@ repos:
         pass_filenames: false
         files: ^scripts/
 
-      # After each commit, removes old backups from beside the repository once
-      # the work they protect is committed and pushed. It never fails.
+      # Deletes old backups after an LLM agent commits. See
+      # scripts/clean-backups.sh for the rules about which backups are deleted.
       - id: clean-backups
         name: clean up old backups
-        entry: sh scripts/clean-backups.sh --hook
+        entry: sh scripts/run-for-agents.sh sh scripts/clean-backups.sh --hook
         language: unsupported
         pass_filenames: false
         always_run: true

@@ -1,40 +1,41 @@
 #!/bin/sh
-# Removes old backups: the folders in the backups folder beside the repository
-# (for a repository in projects/dispatch-r, that is projects/dispatch-r-backups).
-# Copies are kept there, outside the repository, before a file is overwritten
-# or deleted, so they can never be committed by accident.
+# Deletes old backups. If the repository is in projects/dispatch-r, its backups
+# are in projects/dispatch-r-backups. Before you overwrite or delete a file, put
+# a copy there. Git cannot commit a copy that is outside the repository.
 #
-# Each backup is a new folder of its own whose name gives the date and what it
-# protects (2026-11-27-check-scripts, say). Anything added to an existing
-# folder keeps that folder alive, so one folder used for everything never ages
-# out. A file lying loose in the backups folder is reported, never removed.
+# Make a new folder for each backup. Put the date and the subject in its name,
+# as in 2026-11-27-check-scripts. The script lists any loose files in the
+# backups folder and leaves them alone.
 #
-# A backup folder is removed only under these conditions:
+# The script deletes a backup folder only under these conditions:
 #
 #   - nothing in it has changed for 14 days;
-#   - no tracked file has an uncommitted change (`git diff HEAD` is empty),
-#     since a backup may hold the only copy of what that file was;
-#   - a remote holds every commit made before the backup on any branch or a
-#     detached HEAD. The remote-tracking branches decide this, so a push that
-#     failed counts for nothing. A commit made after the backup does not
-#     hold it back.
+#   - `git diff HEAD` shows no changes;
+#   - every local commit older than the backup has been pushed.
 #
-# A copy of a file that git has never tracked is removed after 14 days too. Only
-# a backup of the whole computer keeps it longer. The age of a backup folder is
-# the age of the newest thing in it, by change time. `cp -a` keeps the old
-# modification time of a file, so that time would make a new copy look old. The
-# script needs GNU find.
+# If you have uncommitted changes, a backup may hold the only copy of your
+# earlier work. The script checks the commits on every branch and on a detached
+# HEAD. To see what has been pushed, the script reads the remote-tracking
+# branches. A push that fails leaves them unchanged.
 #
-#     sh scripts/clean-backups.sh            # lists what it would remove
-#     sh scripts/clean-backups.sh --delete   # removes it
-#     sh scripts/clean-backups.sh --hook     # removes it; prints one line, exits 0
+# A backup may hold a file that git has never tracked. The script deletes that
+# file with the rest of the folder. If you need the file for more than 14 days,
+# save a second copy somewhere else. Adding a file to an old backup folder
+# restarts its 14 days.
 #
-# The pre-commit framework runs --hook after every commit
-# (.pre-commit-config.yaml, stage post-commit), so a hook run never fails.
+# The script finds the newest change time (ctime) in a backup folder and counts
+# the 14 days from there. The modification time would be wrong, because `cp -a`
+# copies it from the original file. The script needs GNU find.
 #
-# Similar tools: tmpreaper, tmpwatch, and systemd-tmpfiles remove old files on a
-# timer, but none of them checks that the work a backup protects has been
-# committed and pushed, which is the whole condition here.
+#     sh scripts/clean-backups.sh            # lists the backups it would delete
+#     sh scripts/clean-backups.sh --delete   # deletes the old backups
+#     sh scripts/clean-backups.sh --hook     # deletes the old backups and prints one line
+#
+# The post-commit hook in .pre-commit-config.yaml runs this script with --hook
+# when an LLM agent commits. With --hook, the script always exits with status 0.
+#
+# tmpreaper, tmpwatch, and systemd-tmpfiles also delete old files. We wrote our
+# own script because it has to check git before it deletes a backup.
 
 set -u
 
