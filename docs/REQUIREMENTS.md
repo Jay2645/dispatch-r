@@ -643,9 +643,9 @@ The inventory and shop requirements, INV-1 onward, are in
 - **PROJ-7. Nothing committed depends on something outside the repository.** A
   committed file never points at a plan, a phase number, a work-package ID, or
   the contents of any other private working note. When a committed file mentions
-  unfinished work, it describes the goal in simple words and never gives a phase
-  number. A person who forks the project can then pick the work up. Reviewers
-  check this, and an automatic check helps.
+  unfinished work, it uses plain English to describe the goal, and it never
+  gives a phase number. A person who forks the project can then pick the work
+  up. Reviewers check this, and an automatic check helps.
 - **PROJ-8. Written for people.** Everything committed assumes that every LLM
   disappeared tomorrow and people had to carry the work on.
 - **PROJ-10. Say what is done, not what is not.** The documents describe what
