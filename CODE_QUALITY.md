@@ -5,10 +5,12 @@ they can (`docs/process/checks.md` lists them); the rest is for the author
 and the reviewer. When a check and clean code disagree, clean code wins and the
 check changes.
 
-**Every report from a check is a real problem.** A false report is a bug in the
-check. Fix the check, and add a test that fails without the fix. Never leave
-someone to judge which reports to ignore. That judgment can be wrong, and people
-and LLMs learn to overlook real problems when a check often reports false ones.
+**A false report from a check is a bug in the check.** If a check reports good
+work, fix the check. Then add a test that fails without the fix. If the check
+comes from another project, change its settings, and write the reason beside the
+setting. Never ask a person or an LLM to judge which reports to ignore. That
+judgment can be wrong. If a check often gives false reports, people and LLMs
+learn to overlook the real problems too.
 
 ## Write for people
 
@@ -124,10 +126,10 @@ documentation, and even our source code. The checklist is in
   invites tests that run code without checking it. For the module you change,
   list the behaviors that matter, see which no test checks, and test those.
 - **Mutation testing keeps tests honest.** On a pull request, every change
-  the mutation tool makes to the changed code must make some test fail. Some
-  changes make no difference to what the program does, so no test can catch
-  them. List such a change in `.cargo/mutants.toml` with the reason, and the
-  tool skips it from then on.
+  the mutation tool makes to the changed code must make some test fail. Some of
+  these changes make no difference to what the program does. No test can catch
+  them. If you find such a change, add it to `.cargo/mutants.toml`, and write
+  the reason beside it. The tool then skips that change.
 - **A test that would pass whatever the code did is removed.** A mock that
   stands in for the code under test is removed.
 - **Tests are not weakened to make a change pass.** If a test is wrong, fix
