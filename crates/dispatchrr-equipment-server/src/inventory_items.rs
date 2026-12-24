@@ -116,10 +116,8 @@ fn link_dcc_records(
 
     for &index in &links.unread {
         if let (Some(item), Some(Some(dcc_key))) = (items.get_mut(index), dcc_keys.get(index)) {
-            add_dcc_key(item, dcc_key, |equipment, dcc| RecordKeys::DccNotRead {
-                equipment,
-                dcc,
-            });
+            add_dcc_key(item, dcc_key);
+            item.dcc_unreadable = true;
             // The label code may be in the DCC record that we could not read.
             item.needs_label_code = false;
         }
@@ -137,10 +135,7 @@ fn link_dcc_records(
 // has no label code, we use the code from the DCC record.
 fn add_dcc_details(item: &mut InventoryItem, entry: &InventoryItem) {
     if let Some(dcc) = entry.dcc_key() {
-        add_dcc_key(item, dcc, |equipment, dcc| RecordKeys::EquipmentAndDcc {
-            equipment,
-            dcc,
-        });
+        add_dcc_key(item, dcc);
     }
 
     if item.label_code.is_none() {
@@ -150,11 +145,14 @@ fn add_dcc_details(item: &mut InventoryItem, entry: &InventoryItem) {
     item.needs_label_code &= item.label_code.is_none();
 }
 
-fn add_dcc_key(item: &mut InventoryItem, dcc: &str, with_dcc: fn(String, String) -> RecordKeys) {
+fn add_dcc_key(item: &mut InventoryItem, dcc: &str) {
     let (ItemKeys::Car(record_keys) | ItemKeys::Locomotive(record_keys)) = &mut item.keys;
 
     if let RecordKeys::Equipment(equipment) = record_keys {
-        *record_keys = with_dcc(mem::take(equipment), dcc.to_owned());
+        *record_keys = RecordKeys::EquipmentAndDcc {
+            equipment: mem::take(equipment),
+            dcc: dcc.to_owned(),
+        };
     }
 }
 
@@ -195,6 +193,7 @@ fn equipment_item(
 
     InventoryItem {
         keys: keys(RecordKeys::Equipment(record.key)),
+        dcc_unreadable: false,
         road_name: record.road_name,
         full_road_number: record.road_number,
         type_name: record.type_name,
@@ -215,6 +214,7 @@ fn equipment_item(
 fn dcc_item((record, reading): (DccRecord, ItemReading)) -> InventoryItem {
     InventoryItem {
         keys: ItemKeys::Locomotive(RecordKeys::Dcc(record.key)),
+        dcc_unreadable: false,
         road_name: record.road_name,
         full_road_number: record.road_number,
         type_name: String::new(),

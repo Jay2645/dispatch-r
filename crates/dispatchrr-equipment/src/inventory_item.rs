@@ -6,9 +6,16 @@ use crate::{RoadNumber, Role};
 
 /// A car or locomotive on the Find screen.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "an item can be out of service and also have an unknown location"
+)]
 pub struct InventoryItem {
     /// The type of the item and the keys of its records.
     pub keys: ItemKeys,
+    /// True if Dispatch-R could not read the item's DCC record and has no
+    /// earlier copy of it.
+    pub dcc_unreadable: bool,
     /// The road name, such as `ATSF`.
     pub road_name: String,
     /// The road number as the layout's program has it, such as `12345-0042`.
@@ -19,8 +26,8 @@ pub struct InventoryItem {
     pub road_number: RoadNumber,
     /// The label code from the road number or the comment.
     pub label_code: Option<String>,
-    /// True if the item should have a label code and does not have one. The
-    /// value is always false for [`RecordKeys::DccNotRead`].
+    /// True if the item should have a label code and does not have one. If
+    /// `dcc_unreadable` is true, the value is always false.
     pub needs_label_code: bool,
     /// Where the item is. The value is `None` if the item is in the shop or if
     /// the layout's program did not record a place.
@@ -52,9 +59,7 @@ impl InventoryItem {
         let (ItemKeys::Car(record_keys) | ItemKeys::Locomotive(record_keys)) = &self.keys;
 
         match record_keys {
-            RecordKeys::Dcc(dcc)
-            | RecordKeys::EquipmentAndDcc { dcc, .. }
-            | RecordKeys::DccNotRead { dcc, .. } => Some(dcc),
+            RecordKeys::Dcc(dcc) | RecordKeys::EquipmentAndDcc { dcc, .. } => Some(dcc),
             RecordKeys::Equipment(_) => None,
         }
     }
@@ -91,17 +96,8 @@ pub enum RecordKeys {
     /// not know its place, type, or color.
     Dcc(String),
     /// The item has both records. Its details are from the equipment record. If
-    /// the equipment record has no label code, we use the code from the DCC
-    /// record.
+    /// only the DCC record has a label code, we use that code.
     EquipmentAndDcc {
-        /// The key of the equipment record.
-        equipment: String,
-        /// The key of the DCC record.
-        dcc: String,
-    },
-    /// The equipment record names a DCC record that could not be read.
-    /// Dispatch-R also has no earlier copy of that record.
-    DccNotRead {
         /// The key of the equipment record.
         equipment: String,
         /// The key of the DCC record.
