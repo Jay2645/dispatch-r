@@ -149,6 +149,7 @@ class Explorer:
         """Clicks and checks what opened. Returns whether the click changed anything a person could see, and the page
         the work ended on (looking inside a state replays the path on a new page)."""
         before = js(page, "snapshot()")
+        js(page, "rememberTexts()")
         self.click_watching_animations(page, pos, control)
         if not self.changed(page, before):
             if self.full:
