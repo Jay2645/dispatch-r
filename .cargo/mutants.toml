@@ -8,3 +8,9 @@ exclude_globs = [
   "crates/dispatchrr-web/**",
   "crates/dispatchrr-web-shell/src/browser.rs",
 ]
+
+exclude_re = [
+  # Skip the change from `MOST_JOBS - 2` to `MOST_JOBS / 2`. The answer is 1
+  # either way, because `MOST_JOBS` is 3.
+  "replace - with / in jobs_on_bar",
+]
