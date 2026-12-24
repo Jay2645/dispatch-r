@@ -31,14 +31,18 @@ pub struct View {
 /// This function always returns `Ok`. If a view has an error, Dioxus hands the
 /// error to the nearest `ErrorBoundary` around the view.
 pub fn show_view(views: &[View], fragment: &str) -> Element {
-    let name = fragment.trim_start_matches('#');
-    let name = if name.is_empty() { HOME } else { name };
+    let name = view_name(fragment);
     let view = views.iter().find(|view| view.name == name);
     let draw_view = view.map_or(NoSuchView as fn() -> Element, |view| view.draw);
 
     rsx! {
-        main { tabindex: "-1", draw_view {} }
+        main { id: "view", tabindex: "-1", draw_view {} }
     }
+}
+
+pub(crate) fn view_name(fragment: &str) -> &str {
+    let name = fragment.trim_start_matches('#');
+    if name.is_empty() { HOME } else { name }
 }
 
 #[component]

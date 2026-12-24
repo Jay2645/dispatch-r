@@ -35,7 +35,10 @@ fn each_view_has_an_address() {
 #[test]
 fn keyboards_and_screen_readers_can_move_to_every_view() {
     for page in [page_at("#shop"), page_at("#shop-floor")] {
-        assert!(page.starts_with(r#"<main tabindex="-1">"#), "{page}");
+        assert!(
+            page.starts_with(r#"<main id="view" tabindex="-1">"#),
+            "{page}"
+        );
     }
 }
 

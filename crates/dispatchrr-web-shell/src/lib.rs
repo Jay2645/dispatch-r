@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 pub mod browser;
+pub mod frame;
 mod home;
 pub mod views;
 pub mod words;

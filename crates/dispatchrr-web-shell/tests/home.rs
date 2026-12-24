@@ -7,8 +7,9 @@ use dioxus::document::{Document, NoOpDocument};
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
 use dispatchrr_web_shell::Home;
-use dispatchrr_web_shell::views::show_view;
-use dispatchrr_web_shell::words::{TEXT_FILES, Words};
+use dispatchrr_web_shell::frame::{Job, JobGroup, show_frame};
+use dispatchrr_web_shell::views::View;
+use dispatchrr_web_shell::words::{TEXT_FILES, Words, message};
 
 #[component]
 fn Page(language: String) -> Element {
@@ -84,6 +85,25 @@ fn english_between_two_messages_is_not_gibberish() {
     }
 }
 
+// The frame shows the name of a group only if the group has a job.
+const JOBS: &[Job] = &[
+    job_in(JobGroup::RunTrains),
+    job_in(JobGroup::PlanAndBuild),
+    job_in(JobGroup::BehindTheScenes),
+];
+
+const fn job_in(group: JobGroup) -> Job {
+    let view = View {
+        name: "job",
+        draw: Home,
+    };
+    Job {
+        view,
+        group,
+        label: || message("web-shell-home"),
+    }
+}
+
 // These screens have been translated only into Klingon, but the reader asked
 // for English. Dispatch-R turns the words into gibberish in brackets so that
 // people notice the missing translation.
@@ -94,9 +114,10 @@ fn every_word_on_the_screens_comes_from_a_text_file() {
         ..TEXT_FILES[0]
     };
     let words = Words::new(&[klingon], &[]).unwrap();
-    let page_not_found = || show_view(&[], "#shop-floor");
+    let first_page = || show_frame(Home, JOBS, "");
+    let page_not_found = || show_frame(Home, JOBS, "#shop-floor");
 
-    for screen in [Home, page_not_found] {
+    for screen in [first_page, page_not_found] {
         let tab = Rc::new(Tab::default());
         let mut page = VirtualDom::new(screen)
             .with_root_context(words.clone())
