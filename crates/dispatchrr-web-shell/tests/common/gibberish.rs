@@ -10,19 +10,9 @@
 //! A test loads this file with `#[path = "common/gibberish.rs"]`. If your test
 //! is in another crate, write the path from your test's folder to this file.
 
-/// Lists the attributes whose words people see or hear.
-pub const ATTRIBUTES_WITH_WORDS: [&str; 10] = [
-    "abbr",
-    "alt",
-    "aria-description",
-    "aria-label",
-    "aria-placeholder",
-    "aria-roledescription",
-    "aria-valuetext",
-    "label",
-    "placeholder",
-    "title",
-];
+mod words_in_attributes;
+
+use words_in_attributes::ATTRIBUTES_WITH_WORDS;
 
 /// Searches a page for words outside the square brackets. Returns each piece of
 /// text that contains one of those words.

@@ -34,8 +34,14 @@ dioxus = { version = "0.7.10", default-features = false, features = [
   "web",
 ] }
 dioxus-html = "0.7.10"
+# Dioxus reads `rsx!` code with this parser. If Cargo.lock ever has two versions
+# of the parser, cargo-deny fails.
+dioxus-rsx = "0.7.10"
 dioxus-ssr = "0.7.10"
 dispatchrr-look-friendly = { path = "../dispatchrr-look-friendly" }
+proc-macro2 = "1"
+syn = "2"
+walkdir = "3.1.1"
 
 [lints]
 workspace = true

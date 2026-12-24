@@ -121,6 +121,15 @@ on its own from the repository root:
   overwrite files. It refuses a script that uses one of them and does not offer
   `--dry-run`.
   `pre-commit run ast-grep --all-files` runs it on its own.
+- Words in page code: `cargo test -p dispatchrr-web-shell` reads the `rsx!` code
+  in `crates/*/src`. If the text on a page is typed into the `rsx!` code, the test
+  fails. People see or hear the words in attributes such as `aria_label`. If those
+  words are typed into the `rsx!` code, the test fails too. The test cannot find
+  words that come from other Rust code, such as a variable, a component's field,
+  a `format!` call, or a `match`. The test in `crates/dispatchrr-web-shell/tests/home.rs`
+  draws some screens. If the test of the `rsx!` code misses words on one of those
+  screens, the test in home.rs finds them. A reviewer looks for missed words on
+  the rest of the screens.
 - `unsafe` code: the workspace's lints forbid it. `sh scripts/check-crate-lints.sh`
   fails if a crate does not use those lints. ast-grep refuses `unsafe` code too,
   in case someone edits the lints. A commit hook refuses `ast-grep-ignore`

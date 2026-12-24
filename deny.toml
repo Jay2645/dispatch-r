@@ -45,7 +45,11 @@ yanked = "warn"
 # check only warns, because a dependency we do not control may need the other
 # version.
 multiple-versions = "warn"
+# Our tests use dioxus-rsx directly. Without this setting, cargo-deny does not
+# check the versions of the crates that our tests use.
+multiple-versions-include-dev = true
 deny = [
+  { crate = "dioxus-rsx", deny-multiple-versions = true, reason = "tests read page code with the parser that Dioxus uses" },
   { crate = "fluent-bundle", wrappers = [
     "dispatchrr-core",
   ], reason = "use the text lookup in dispatchrr-core" },
