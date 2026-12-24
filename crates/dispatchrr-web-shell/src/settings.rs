@@ -1,4 +1,4 @@
-//! Lets a person choose the colors of the page.
+//! Draws the settings panel. A person opens the panel to change a setting.
 
 use dioxus::prelude::*;
 use dispatchrr_core::MessageError;
@@ -6,8 +6,17 @@ use dispatchrr_core::MessageError;
 use crate::popup::{Popup, close_on_escape, close_others, popup_button};
 use crate::words::message;
 
-/// The key for the saved theme in the browser's storage.
-pub(crate) const SAVED_THEME: &str = "dr-theme";
+pub(crate) const THEME_SETTING: &str = "theme";
+
+/// The settings that a person can choose for the page.
+#[derive(Debug, Clone, Copy)]
+pub struct Settings {
+    /// The theme that the person chose.
+    pub theme: Signal<Theme>,
+    /// Saves a choice for the person's next visit. The first argument is the
+    /// name of the setting. The second argument is the name of the choice.
+    pub save: fn(&str, &str),
+}
 
 /// A theme is a set of colors for the page.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -50,10 +59,10 @@ impl Theme {
     }
 }
 
-pub(crate) fn draw_settings(theme: Signal<Theme>, open: Signal<Option<Popup>>) -> Element {
+pub(crate) fn draw_settings(settings: Settings, open: Signal<Option<Popup>>) -> Element {
     let label = message("web-shell-your-settings")?;
     let button = popup_button(Popup::Settings, "top-button", &label, open)?;
-    let themes = choose_theme(theme)?;
+    let themes = choose_theme(settings)?;
 
     rsx! {
         div {
@@ -82,7 +91,9 @@ pub(crate) fn draw_settings(theme: Signal<Theme>, open: Signal<Option<Popup>>) -
     }
 }
 
-fn choose_theme(mut theme: Signal<Theme>) -> Element {
+fn choose_theme(settings: Settings) -> Element {
+    let Settings { mut theme, save } = settings;
+    let key = saved_as(THEME_SETTING);
     let heading = message("web-shell-theme")?;
     let choices = Theme::ALL.into_iter().map(|choice| {
         let label = theme_label(choice)?;
@@ -91,12 +102,15 @@ fn choose_theme(mut theme: Signal<Theme>) -> Element {
             label { key: "{name}", class: "choice",
                 input {
                     r#type: "radio",
-                    name: "theme",
+                    name: THEME_SETTING,
                     value: name,
                     checked: theme() == choice,
                     "data-control": "theme-{name}",
-                    "data-setting": "{SAVED_THEME}={name}",
-                    onchange: move |_| theme.set(choice),
+                    "data-setting": "{key}={name}",
+                    onchange: move |_| {
+                        theme.set(choice);
+                        save(THEME_SETTING, name);
+                    },
                 }
                 {label}
             }
@@ -119,4 +133,9 @@ fn theme_label(theme: Theme) -> Result<String, MessageError> {
         Theme::Dark => message("web-shell-theme-dark"),
         Theme::HighContrast => message("web-shell-theme-contrast"),
     }
+}
+
+/// Returns the key for a saved setting in the browser's storage.
+pub(crate) fn saved_as(setting: &str) -> String {
+    format!("dr-{setting}")
 }

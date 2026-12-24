@@ -1,5 +1,7 @@
 //! Checks the words on each screen. These tests run without a browser.
 
+mod common;
+
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -8,13 +10,14 @@ use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
 use dispatchrr_web_shell::Home;
 use dispatchrr_web_shell::frame::{Job, JobGroup, show_frame};
-use dispatchrr_web_shell::settings::Theme;
 use dispatchrr_web_shell::views::View;
 use dispatchrr_web_shell::words::{TEXT_FILES, Words, message};
 use gibberish::untranslated_text;
 
 #[path = "common/gibberish.rs"]
 mod gibberish;
+
+use common::use_settings;
 
 #[component]
 fn Page(language: String) -> Element {
@@ -75,8 +78,8 @@ fn every_word_on_the_screens_comes_from_a_text_file() {
         ..TEXT_FILES[0]
     };
     let words = Words::new(&[klingon], &[]).unwrap();
-    let first_page = || show_frame(Home, JOBS, "", use_signal(Theme::default));
-    let page_not_found = || show_frame(Home, JOBS, "#shop-floor", use_signal(Theme::default));
+    let first_page = || show_frame(Home, JOBS, "", use_settings());
+    let page_not_found = || show_frame(Home, JOBS, "#shop-floor", use_settings());
 
     for screen in [first_page, page_not_found] {
         let tab = Rc::new(Tab::default());

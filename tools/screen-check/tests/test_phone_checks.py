@@ -123,17 +123,18 @@ class SettingsPersist(unittest.TestCase):
     def test_a_look_that_is_not_stored_is_flagged(self):
         self.assertTrue(self.lines("document.title = 'friendly'"))
 
-    def theme_menu(self, on_pick):
-        """Checks a menu with two themes. The page saves the theme when a person switches to a different one.
+    def theme_menu(self, on_pick, on_load="localStorage.getItem('dr-theme') || 'auto'"):
+        """Checks a menu with two themes.
 
-        The menu closes after each pick.
+        When the page loads, it runs the JavaScript in `on_load` to get the name of a theme. The menu marks that theme as
+        picked. If a person then picks the other theme, the menu closes, and the page runs `on_pick` to save the choice.
         """
         body = (
             '<a href="#two">Two</a><button data-control="themes" aria-haspopup="menu" onclick="menu.hidden = false">Theme</button>'
             '<div id="menu" class="menu" hidden>'
             '<label><input type="radio" name="t" data-setting="dr-theme=auto">Auto</label>'
             '<label><input type="radio" name="t" data-setting="dr-theme=dark">Dark</label></div>'
-            "<script>const saved = localStorage.getItem('dr-theme') || 'auto';"
+            f"<script>const saved = {on_load};"
             "for (const e of document.querySelectorAll('input')) {"
             "const value = e.dataset.setting.split('=')[1]; e.checked = value === saved;"
             f"e.onchange = () => {{ menu.hidden = true; {on_pick} }} }}</script>"
@@ -147,6 +148,22 @@ class SettingsPersist(unittest.TestCase):
         found = self.theme_menu("if (value !== 'auto') localStorage.setItem('dr-theme', value)")
         self.assertEqual(len(found), 1, found)
         self.assertIn("dr-theme chosen as 'auto' is 'dark'", found[0])
+
+    def test_a_page_that_forgets_the_saved_choice_after_a_reload_is_flagged(self):
+        found = self.theme_menu("localStorage.setItem('dr-theme', value)", on_load="'auto'")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("picked dr-theme=dark and loaded the page again. The page then showed dr-theme=auto", found[0])
+
+    def test_a_page_that_saves_a_choice_nobody_picked_is_flagged(self):
+        body = '<a href="#two">Two</a><script>localStorage.setItem("dr-theme", "auto")</script>'
+        body += (
+            """<button data-setting="dr-theme=dark" onclick="localStorage.setItem('dr-theme', 'dark')">Dark</button>"""
+        )
+        found = problems("settings-persist", "", body)
+        self.assertTrue(
+            any("the page saved dr-theme as 'auto' before a person changed that setting" in line for line in found),
+            found,
+        )
 
 
 class EstopAboveTheJobBar(unittest.TestCase):

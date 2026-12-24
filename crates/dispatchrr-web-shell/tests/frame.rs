@@ -1,6 +1,9 @@
 //! Checks the frame that every screen shares.
 
+mod common;
+
 use std::any::Any;
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use dioxus::core::{AttributeValue, ElementId, Mutation, Mutations, NoOpMutations};
@@ -12,9 +15,11 @@ use dioxus_html::{
 use dispatchrr_core::MessageError;
 use dispatchrr_web_shell::Home;
 use dispatchrr_web_shell::frame::{Job, JobGroup, show_frame};
-use dispatchrr_web_shell::settings::Theme;
+use dispatchrr_web_shell::settings::Settings;
 use dispatchrr_web_shell::views::View;
 use dispatchrr_web_shell::words::{TEXT_FILES, Words};
+
+use common::use_settings;
 
 const JOBS: &[Job] = &[
     Job {
@@ -43,7 +48,7 @@ const JOBS: &[Job] = &[
 fn Page(fragment: String) -> Element {
     let words = Words::new(TEXT_FILES, &["en-GB".to_owned()])?;
     use_context_provider(|| words);
-    show_frame(Home, JOBS, &fragment, use_signal(Theme::default))
+    show_frame(Home, JOBS, &fragment, use_settings())
 }
 
 fn page_at(fragment: &str) -> String {
@@ -163,7 +168,7 @@ fn PageWithABrokenJob() -> Element {
         icon: "M3 17h18",
     };
 
-    match show_frame(Home, &[broken], "", use_signal(Theme::default)) {
+    match show_frame(Home, &[broken], "", use_settings()) {
         Ok(_) => rsx! { "A job has no name, but Dispatch-R did not return an error." },
         Err(problem) => rsx! { "{problem}" },
     }
@@ -201,7 +206,18 @@ fn PageWithManyJobs(count: usize, fragment: String) -> Element {
     let words = Words::new(TEXT_FILES, &["en-GB".to_owned()])?;
     use_context_provider(|| words);
     let jobs: Vec<_> = MANY_JOBS.iter().take(count).copied().collect();
-    show_frame(Home, &jobs, &fragment, use_signal(Theme::default))
+    let remember = |setting: &str, choice: &str| {
+        SAVED.with_borrow_mut(|saved| saved.push(format!("{setting}={choice}")));
+    };
+    let settings = Settings {
+        save: remember,
+        ..use_settings()
+    };
+    show_frame(Home, &jobs, &fragment, settings)
+}
+
+thread_local! {
+    static SAVED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
 fn bar_at(count: usize, fragment: &str) -> String {
@@ -369,10 +385,11 @@ fn only_one_popup_is_open_at_a_time() {
 }
 
 #[test]
-fn the_settings_panel_stays_open_while_a_person_picks_a_theme() {
+fn the_settings_panel_stays_open_and_saves_each_theme_that_a_person_picks() {
     let (mut page, changes) = page_with_five_jobs();
     click(&page, control("your-settings", &changes).unwrap());
     let panel = page.render_immediate_to_vec();
+    assert_eq!(SAVED.take(), [""; 0]);
     let themes = [
         ("dark", "Dark"),
         ("light", "Light"),
@@ -392,8 +409,11 @@ fn the_settings_panel_stays_open_while_a_person_picks_a_theme() {
             PlatformEventData::new(Box::new(form)),
         );
         assert_eq!(open_popups(&mut page), ["your-settings"]);
+        assert_eq!(SAVED.take(), [format!("theme={name}")]);
 
         let drawn = dioxus_ssr::render(&page);
+        let setting = format!(r#"data-setting="dr-theme={name}""#);
+        assert!(drawn.contains(&setting), "{drawn}");
         let (_, picked) = drawn.split_once("checked=true").unwrap_or_default();
         assert!(picked.contains(&format!("theme-{name}")), "{drawn}");
         assert_eq!(drawn.matches("checked=true").count(), 1, "{drawn}");

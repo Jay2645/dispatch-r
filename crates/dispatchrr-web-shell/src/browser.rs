@@ -11,7 +11,7 @@ use web_sys::wasm_bindgen::prelude::Closure;
 use web_sys::{FocusOptions, HtmlElement, MediaQueryList, Storage};
 
 use crate::frame::{Job, STYLE_SHEET, show_frame};
-use crate::settings::{SAVED_THEME, Theme};
+use crate::settings::{Settings, THEME_SETTING, Theme, saved_as};
 use crate::words::Words;
 
 /// Reads the web address and draws the matching view in the reader's language.
@@ -28,10 +28,13 @@ use crate::words::Words;
 pub fn show_page(files: &[TextFile], look: &str, home: fn() -> Element, jobs: &[Job]) -> Element {
     let words = use_hook(|| Words::new(files, &browser_languages()))?;
     set_page_language(&words);
-    let theme = use_theme();
+    let settings = Settings {
+        theme: use_theme(),
+        save,
+    };
     use_context_provider(|| words);
     let fragment = use_fragment();
-    let frame = show_frame(home, jobs, &fragment(), theme)?;
+    let frame = show_frame(home, jobs, &fragment(), settings)?;
 
     rsx! {
         document::Style { {STYLE_SHEET} }
@@ -86,23 +89,22 @@ fn use_theme() -> Signal<Theme> {
         mark_page("data-theme", theme.name());
         mark_page("data-contrast", theme.contrast(asked()));
     });
-    use_effect(move || save_theme(theme()));
 
     theme
 }
 
-fn save_theme(theme: Theme) {
+fn save(setting: &str, value: &str) {
     let Some(storage) = storage() else {
         return;
     };
 
-    if let Err(problem) = storage.set_item(SAVED_THEME, theme.name()) {
+    if let Err(problem) = storage.set_item(&saved_as(setting), value) {
         web_sys::console::warn_1(&problem);
     }
 }
 
 fn saved_theme() -> Theme {
-    let saved = storage().and_then(|storage| storage.get_item(SAVED_THEME).ok()?);
+    let saved = storage().and_then(|storage| storage.get_item(&saved_as(THEME_SETTING)).ok()?);
     let theme = saved.and_then(|name| Theme::from_name(&name));
     theme.unwrap_or_default()
 }

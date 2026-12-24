@@ -8,7 +8,7 @@ use crate::bottom_bar::draw_bar;
 use crate::browser::focus_view;
 use crate::icons::{HOME_ICON, draw_icon};
 use crate::popup::close_popup;
-use crate::settings::{Theme, draw_settings};
+use crate::settings::{Settings, draw_settings};
 use crate::views::{HOME, View, show_view, view_name};
 use crate::words::message;
 
@@ -55,7 +55,7 @@ pub fn show_frame(
     home: fn() -> Element,
     jobs: &[Job],
     fragment: &str,
-    theme: Signal<Theme>,
+    settings: Settings,
 ) -> Element {
     let open = use_signal(|| None);
     let home = View {
@@ -70,7 +70,7 @@ pub fn show_frame(
     let list = list_jobs(jobs, current)?;
     let view = show_view(&views, fragment)?;
     let bar = draw_bar(jobs, current, open)?;
-    let settings = draw_settings(theme, open)?;
+    let settings = draw_settings(settings, open)?;
 
     rsx! {
         div {

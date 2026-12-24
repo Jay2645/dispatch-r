@@ -254,7 +254,7 @@ criterion the check covers.
 | `parity` | a look's controls differ from the page's contract (<page>.screens.json) | (project rule) |
 | `blank-start` | a page that shows no text while its program loads. The check holds back the WebAssembly file, and then looks for text on the page | (project rule) |
 | `look-persists` | the chosen look changes when moving between views or reloading | 3.2.4 (project rule) |
-| `settings-persist` | a person setting (look, theme, units, language) lost on reload or view change | (project rule) |
+| `settings-persist` | a look, theme, or other setting that the page saves before anyone changes it. The check also tries every option in the settings, one at a time. It clicks the option, opens another view, and then loads the page again. The page must still have that option saved, and the settings must show it as picked | (project rule) |
 | `dead-control` | a control that changes nothing when clicked | 2.1.1, 4.1.2 |
 | `whole-card` | clicking a card's corner does not do what its one control does | 2.5.8 (project rule) |
 | `opens-in-view` | something a control opens appears off screen | 2.4.3, 3.2.2 |
@@ -488,8 +488,9 @@ attribute or a storage key, so the real interface can follow them too.
 - **Color states.** `data-state="<name>"` on lamps, signal aspects, and marks for occupied and clear track that differ by color; two with different names but the same words must still differ in lightness under protanopia, deuteranopia, tritanopia, and achromatopsia.
 - **Units.** `dr-units` (`--units-key`) holds `in` or `cm`.
 - **Settings.** `data-setting="<storage key>=<value>"` on each control in the
-  person menu that sets look, theme, units, or language; the value must survive
-  a view change and a reload.
+  person menu that sets look, theme, units, or language. When a person
+  clicks the control, the page saves the value. Until then, the page saves
+  nothing. The value must survive a view change and a reload.
 - **Reading settings.** The controls whose `data-setting` key is a reading key
   (`dr-text`, `dr-font`, and `dr-spacing`; `--reading-keys`) are the text size,
   font, and spacing a person picks. Every combination of their values is tried on
