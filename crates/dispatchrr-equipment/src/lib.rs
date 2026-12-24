@@ -27,6 +27,7 @@ mod records;
 mod road_number;
 mod shop_state;
 mod still_to_label;
+mod storage;
 mod suggested_codes;
 mod suggested_roles;
 
@@ -41,5 +42,8 @@ pub use place_settings::{
 pub use places::{Place, PlaceLookup, TrackType};
 pub use records::{DccRecord, EquipmentRecord};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
+pub use storage::{
+    EquipmentFolders, EquipmentResults, EquipmentStorage, LayoutFiles, ReadError, ReadResult,
+};
 pub use suggested_codes::{SuggestedCodes, suggest_codes};
 pub use suggested_roles::suggest_roles;
