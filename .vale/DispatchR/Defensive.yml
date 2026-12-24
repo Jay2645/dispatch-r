@@ -5,8 +5,8 @@ message: "'%s' defends a choice; state the fact or the choice in a plain sentenc
 level: error
 ignorecase: true
 tokens:
-  - 'a search (?:of|for|on)'
-  - 'found no'
+  - '(?:found|turned up) no (?:\w+ ){0,2}crates? (?:for|that|which|with)'
+  - 'a search (?:of|on) (?:[\w.,]+ ){0,4}(?:crates\.io|github|npm|pypi|the (?:internet|web))(?: for (?:[^.!?]|\.(?=\S)){1,80})? (?:found|turned up) (?:no|none|nothing)'
   - 'the only (?:result|match|crate|tool|library)'
   - 'the most (?:widely|commonly|popular)'
   - 'so this \w+ is new'
@@ -14,6 +14,7 @@ tokens:
   - 'deliberately'
   - 'by design'
   - 'just in case'
-  - 'to be safe'
+  - 'just to be safe'
+  - '(?:(?<=\A|[.!?] )|, )to be safe(?=[,.])'
   - 'for completeness'
   - 'there has to be a way'
