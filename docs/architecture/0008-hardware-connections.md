@@ -51,8 +51,8 @@ offer through their public interfaces.
   as `unavailable` or `unknown`. Dispatch-R never shows an old reading as if it
   were current.
 - **A position that Dispatch-R asked for is not a reading.** If a switch has no
-  feedback, Dispatch-R records the position it asked for, marked as not proven
-  (HW-18).
+  feedback, Dispatch-R records the position it asked for (HW-18). On a screen, a
+  switch without feedback looks the same as a switch with feedback.
 - The shared module that defines the abilities is `dispatchrr-hardware`. Each
   connection is a module that depends on it (0001, section 6). See
   [0003](0003-label-codes-layouts-and-licenses.md) for how LocoNet is licensed

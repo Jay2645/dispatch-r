@@ -386,11 +386,10 @@ The inventory and shop requirements, INV-1 onward, are in
   it act there. If Dispatch-R picks the track for the program, someone has to
   confirm that the track is clear (HW-23). All the other rules above still
   apply. A switch without feedback counts as lined once the command station
-  accepts the command, and is shown as not proven. If a false occupancy reading
-  holds a lock, someone with the permission to release locks can release that
-  lock for a limited time. Paths that reach the track without going through
-  Dispatch-R (HW-4) are outside this, and a switch moved that way is shown as it
-  is.
+  accepts the command. If a false occupancy reading holds a lock, someone with
+  the permission to release locks can release that lock for a limited time.
+  Paths that reach the track without going through Dispatch-R (HW-4) are outside
+  this, and a switch moved that way is shown as it is.
 - **HW-19.** A decoder can be programmed on the programming track, or on the
   main while its locomotive is on the layout. A write on the main reaches every
   decoder on that address. Before the write, Dispatch-R names the other
