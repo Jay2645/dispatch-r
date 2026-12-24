@@ -58,9 +58,9 @@ fn current_fragment() -> String {
     fragment.unwrap_or_default()
 }
 
-// Moves the keyboard focus to the new view. A screen reader then reads the new
+// Moves the keyboard focus to the open view. A screen reader then reads the
 // view from the top.
-fn focus_view() {
+pub(crate) fn focus_view() {
     let document = web_sys::window().and_then(|window| window.document());
     let main = document.and_then(|document| document.query_selector("main").ok()?);
 

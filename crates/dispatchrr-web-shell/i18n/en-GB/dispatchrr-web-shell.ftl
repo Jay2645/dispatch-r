@@ -4,7 +4,8 @@
 # The name of the page in the browser's tab and in bookmarks.
 web-shell-page-title = Dispatch-R
 
-# The heading of the first page.
+# The heading of the first page. The link to that page in the list of jobs has
+# the same name.
 web-shell-home = Home
 
 # People see this on the first page when no screens are installed.
@@ -15,3 +16,16 @@ web-shell-no-screens = No screens are installed.
 web-shell-no-such-view-title = Page not found - Dispatch-R
 web-shell-no-such-view = There is no page at this address.
 web-shell-go-home = Go to Home
+
+# The first link on every page. With this link, keyboard users can skip the list
+# of jobs.
+web-shell-skip = Skip to the main content
+
+# Screen readers announce this name for the list of jobs.
+web-shell-jobs = Jobs
+
+# The list of jobs has three groups. A job is something that a person does with
+# Dispatch-R, such as driving a train.
+web-shell-run-trains = Run trains
+web-shell-plan-and-build = Plan and build
+web-shell-behind-the-scenes = Behind the scenes
