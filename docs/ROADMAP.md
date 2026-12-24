@@ -86,7 +86,7 @@ it, and this file changes with it.
 | Piece | Status |
 |---|---|
 | Home Assistant and [MQTT](https://mqtt.org/) in both directions | later |
-| The assistant interface (AI-1), with a security review before it is offered | later |
+| The assistant interface (AI-1, ACC-13), with a security review before it is offered | later |
 | Lights that follow the fast clock; accessories of every type | later |
 
 ## Shows and clubs
