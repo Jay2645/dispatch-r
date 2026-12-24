@@ -5,6 +5,11 @@ they can (`docs/process/checks.md` lists them); the rest is for the author
 and the reviewer. When a check and clean code disagree, clean code wins and the
 check changes.
 
+**Every report from a check is a real problem.** A false report is a bug in the
+check. Fix the check, and add a test that fails without the fix. Never leave
+someone to judge which reports to ignore. That judgment can be wrong, and people
+and LLMs learn to overlook real problems when a check often reports false ones.
+
 ## Write for people
 
 Code is written to be read, understood, and changed by a person, with no AI
@@ -119,8 +124,10 @@ documentation, and even our source code. The checklist is in
   invites tests that run code without checking it. For the module you change,
   list the behaviors that matter, see which no test checks, and test those.
 - **Mutation testing keeps tests honest.** On a pull request, every change
-  the mutation tool makes to the changed code must make some test fail, or
-  the reviewer is told why it need not.
+  the mutation tool makes to the changed code must make some test fail. Some
+  changes make no difference to what the program does, so no test can catch
+  them. List such a change in `.cargo/mutants.toml` with the reason, and the
+  tool skips it from then on.
 - **A test that would pass whatever the code did is removed.** A mock that
   stands in for the code under test is removed.
 - **Tests are not weakened to make a change pass.** If a test is wrong, fix
