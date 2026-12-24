@@ -12,3 +12,6 @@ crates/jmri-records/tests/layouts/mega.jmri/**/*.xml linguist-generated
 # AnyRail (https://www.anyrail.com/) exported this file. The setting `-text`
 # keeps the line endings that AnyRail wrote.
 crates/omrif/tests/plans/anyrail.omrif -text linguist-generated
+
+# The script update-names.py writes this file.
+crates/railroad-names/names.txt linguist-generated

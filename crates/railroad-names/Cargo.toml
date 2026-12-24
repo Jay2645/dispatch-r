@@ -1,0 +1,16 @@
+[package]
+name = "railroad-names"
+description = "Lists the reporting marks of real railroads with their names, such as \"ATSF\" and \"Santa Fe\"."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+
+[dev-dependencies]
+alias-search = { path = "../alias-search" }
+
+[lints]
+workspace = true

@@ -247,6 +247,7 @@ on its own from the repository root:
   (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
   `python3 scripts/tests/test-check-copied-text.py`,
   `python3 scripts/tests/test-check-outside-links.py`,
+  `python3 scripts/tests/test-update-names.py`,
   `python3 scripts/tests/test-vale-in-tests.py` (needs Vale),
   `python3 scripts/tests/test-check-commit-wording.py` (needs Vale),
   `pre-commit run blank-lines-tests --all-files`,
