@@ -1,7 +1,14 @@
 //! Checks the list of jobs that every screen shares.
 
-use dioxus::core::NoOpMutations;
+use std::any::Any;
+use std::rc::Rc;
+
+use dioxus::core::{ElementId, Mutation, Mutations, NoOpMutations};
 use dioxus::prelude::*;
+use dioxus_html::{
+    PlatformEventData, SerializedFocusData, SerializedHtmlEventConverter, SerializedKeyboardData,
+    SerializedMouseData, set_event_converter,
+};
 use dispatchrr_core::MessageError;
 use dispatchrr_web_shell::Home;
 use dispatchrr_web_shell::frame::{Job, JobGroup, show_frame};
@@ -48,10 +55,15 @@ fn links_in(page: &str) -> Vec<&str> {
 fn a_person_can_open_every_job_from_every_view() {
     for fragment in ["", "#shop", "#yard", "#no-such-view"] {
         let page = page_at(fragment);
+        let (_, list) = page.split_once(r#"class="jobs""#).unwrap_or_default();
+        let (list, _) = list.split_once("</nav>").unwrap_or_default();
 
         for address in ["#home", "#shop", "#yard"] {
             let link = format!(r#"<a href="{address}""#);
-            assert!(page.contains(&link), "{link} is missing at {fragment:?}");
+            assert!(
+                list.contains(&link),
+                "The page for {fragment:?} should list {link}"
+            );
         }
     }
 }
@@ -164,24 +176,30 @@ const MANY_JOBS: &[Job] = &[
 ];
 
 #[component]
-fn PageWithManyJobs(fragment: String) -> Element {
+fn PageWithManyJobs(count: usize, fragment: String) -> Element {
     let words = Words::new(TEXT_FILES, &["en-GB".to_owned()])?;
     use_context_provider(|| words);
-    show_frame(Home, MANY_JOBS, &fragment)
+    let jobs: Vec<_> = MANY_JOBS.iter().take(count).copied().collect();
+    show_frame(Home, &jobs, &fragment)
+}
+
+fn bar_at(count: usize, fragment: &str) -> String {
+    let page = dioxus_ssr::render_element(rsx! { PageWithManyJobs { count, fragment } });
+    let (_, bar) = page.split_once("bottom-bar").unwrap_or_default();
+    bar.to_owned()
 }
 
 #[test]
 fn the_open_job_is_always_on_the_bottom_bar() {
     let cases = [
-        ("", ["#home", "#drive", "#paperwork", "#dispatch"]),
-        ("#drive", ["#home", "#drive", "#paperwork", "#dispatch"]),
-        ("#shop", ["#home", "#drive", "#paperwork", "#shop"]),
+        ("", ["#home", "#drive", "#paperwork"]),
+        ("#drive", ["#home", "#drive", "#paperwork"]),
+        ("#shop", ["#home", "#drive", "#shop"]),
     ];
 
     for (fragment, addresses) in cases {
-        let page = dioxus_ssr::render_element(rsx! { PageWithManyJobs { fragment } });
-        let (_, bar) = page.split_once("bottom-bar").unwrap_or_default();
-        let links = links_in(bar);
+        let bar = bar_at(5, fragment);
+        let links = links_in(&bar);
         assert_eq!(links.len(), addresses.len(), "{bar}");
 
         for (link, address) in links.iter().zip(addresses) {
@@ -191,4 +209,94 @@ fn the_open_job_is_always_on_the_bottom_bar() {
         assert!(bar.contains("Short"), "{bar}");
         assert!(!bar.contains("A long name"), "{bar}");
     }
+}
+
+#[test]
+fn a_bar_with_room_for_every_job_has_no_more_jobs_button() {
+    let bar = bar_at(3, "");
+    assert_eq!(links_in(&bar).len(), 4, "{bar}");
+    assert!(!bar.contains("<button"), "{bar}");
+}
+
+fn element_that_listens_for(name: &str, changes: &Mutations) -> Option<ElementId> {
+    changes.edits.iter().find_map(|change| match change {
+        Mutation::NewEventListener { name: event, id } if event == name => Some(*id),
+        _ => None,
+    })
+}
+
+fn more_jobs_button(changes: &Mutations) -> Option<ElementId> {
+    changes.edits.iter().find_map(|change| match change {
+        Mutation::SetAttribute { name, id, .. } if *name == "aria-expanded" => Some(*id),
+        _ => None,
+    })
+}
+
+fn send(page: &VirtualDom, id: ElementId, event: &str, data: PlatformEventData) {
+    let data: Rc<dyn Any> = Rc::new(data);
+    page.runtime()
+        .handle_event(event, Event::new(data, true), id);
+}
+
+fn click(page: &VirtualDom, id: ElementId) {
+    let data = PlatformEventData::new(Box::new(SerializedMouseData::default()));
+    send(page, id, "click", data);
+}
+
+fn press(page: &VirtualDom, id: ElementId, key: Key) {
+    let place = Location::Standard;
+    let none = Modifiers::empty();
+    let data = SerializedKeyboardData::new(key, Code::Unidentified, place, false, none, false);
+    send(page, id, "keydown", PlatformEventData::new(Box::new(data)));
+}
+
+fn count_links_on_bar(page: &mut VirtualDom) -> usize {
+    page.render_immediate(&mut NoOpMutations);
+    let page = dioxus_ssr::render(page);
+    let (_, bar) = page.split_once("bottom-bar").unwrap_or_default();
+    links_in(bar).len()
+}
+
+#[test]
+fn the_more_jobs_button_opens_and_closes_a_list_of_the_other_jobs() {
+    set_event_converter(Box::new(SerializedHtmlEventConverter));
+    let props = PageWithManyJobsProps {
+        count: 5,
+        fragment: String::new(),
+    };
+    let mut page = VirtualDom::new_with_props(PageWithManyJobs, props);
+    let changes = page.rebuild_to_vec();
+    let button = more_jobs_button(&changes).expect("The bar should have a More jobs button.");
+    let frame = element_that_listens_for("focusin", &changes)
+        .expect("The list should close when the keyboard focus moves to the page.");
+    let bar = element_that_listens_for("keydown", &changes)
+        .expect("The list should close when someone presses Escape.");
+    let focus_on_page = |page: &VirtualDom| {
+        let data = PlatformEventData::new(Box::new(SerializedFocusData::default()));
+        send(page, frame, "focusin", data);
+    };
+    let ways_to_close: [&dyn Fn(&VirtualDom); 4] = [
+        &|page| click(page, button),
+        &|page| click(page, frame),
+        &focus_on_page,
+        &|page| press(page, bar, Key::Escape),
+    ];
+
+    // The bar always has links to Home and two jobs. The open list has links to
+    // the other three jobs.
+    for close in ways_to_close {
+        click(&page, button);
+        assert_eq!(count_links_on_bar(&mut page), 6);
+
+        close(&page);
+        assert_eq!(count_links_on_bar(&mut page), 3);
+    }
+
+    // If a person presses a key other than Escape, the list stays open. A click
+    // on the button then closes the list.
+    click(&page, button);
+    assert_eq!(count_links_on_bar(&mut page), 6);
+    press(&page, bar, Key::Tab);
+    click(&page, button);
+    assert_eq!(count_links_on_bar(&mut page), 3);
 }

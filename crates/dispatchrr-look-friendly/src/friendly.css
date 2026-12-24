@@ -75,7 +75,10 @@ main:focus-visible {
 .job-link {
   border: 1px solid var(--border);
   border-radius: 6px;
+  background: none;
   color: var(--text);
+  cursor: pointer;
+  font: inherit;
   font-weight: 600;
   text-decoration: none;
 }
@@ -85,17 +88,24 @@ main:focus-visible {
   background: var(--surface);
 }
 
-.bottom-bar .job-link {
+.more-jobs {
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+}
+
+.bar-links .job-link {
   border-width: 3px 0 0;
   border-color: transparent;
   border-radius: 0;
 }
 
-.bottom-bar .job-link:focus-visible {
+.more-jobs:focus-visible,
+.bar-links .job-link:focus-visible {
   outline-offset: -3px;
 }
 
 .job-link:hover,
+.job-link[aria-expanded="true"],
 .job-link[aria-current="page"] {
   background: var(--raised);
 }

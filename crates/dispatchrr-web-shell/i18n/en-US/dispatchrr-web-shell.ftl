@@ -31,3 +31,7 @@ web-shell-jobs = Jobs
 web-shell-run-trains = Run trains
 web-shell-plan-and-build = Plan and build
 web-shell-behind-the-scenes = Behind the scenes
+
+# The bar along the bottom of a phone's screen has room for only a few jobs. This
+# button opens a list of the rest. The button and the list have the same name.
+web-shell-more-jobs = More jobs

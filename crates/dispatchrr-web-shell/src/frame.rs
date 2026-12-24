@@ -45,6 +45,7 @@ pub enum JobGroup {
 ///
 /// Returns a [`MessageError`] if a message is missing from the text files.
 pub fn show_frame(home: fn() -> Element, jobs: &[Job], fragment: &str) -> Element {
+    let mut list_is_open = use_signal(|| false);
     let home = View {
         name: HOME,
         draw: home,
@@ -56,10 +57,21 @@ pub fn show_frame(home: fn() -> Element, jobs: &[Job], fragment: &str) -> Elemen
     let current = view_name(fragment);
     let list = list_jobs(jobs, current)?;
     let view = show_view(&views, fragment)?;
-    let bar = draw_bar(jobs, current)?;
+    let bar = draw_bar(jobs, current, list_is_open)?;
+    let mut close_list = move || {
+        if list_is_open() {
+            list_is_open.set(false);
+        }
+    };
 
     rsx! {
-        div { class: "frame",
+        div {
+            class: "frame",
+            // The More jobs button opens a list that covers a part of the page.
+            // The list closes when a person clicks the page or moves the
+            // keyboard focus there.
+            onclick: move |_| close_list(),
+            onfocusin: move |_| close_list(),
             header { class: "top-bar", "data-topbar": "", "data-chrome": "",
                 a {
                     href: "#view",
@@ -87,6 +99,19 @@ pub fn show_frame(home: fn() -> Element, jobs: &[Job], fragment: &str) -> Elemen
 fn list_jobs(jobs: &[Job], current: &str) -> Element {
     let label = message("web-shell-jobs")?;
     let home = home_link("nav-item", current)?;
+    let groups = list_groups(jobs, current)?;
+
+    rsx! {
+        nav { class: "jobs", aria_label: label, "data-nav-level": "job", "data-chrome": "",
+            ul {
+                li { {home} }
+                {groups}
+            }
+        }
+    }
+}
+
+pub(crate) fn list_groups(jobs: &[Job], current: &str) -> Element {
     let groups = [
         (JobGroup::RunTrains, message("web-shell-run-trains")?),
         (JobGroup::PlanAndBuild, message("web-shell-plan-and-build")?),
@@ -100,15 +125,7 @@ fn list_jobs(jobs: &[Job], current: &str) -> Element {
         .filter(|(group, _)| jobs.iter().any(|job| job.group == *group))
         .map(|(group, name)| list_group(jobs, *group, name, current));
     let groups = groups.collect::<Result<Vec<_>, _>>()?;
-
-    rsx! {
-        nav { class: "jobs", aria_label: label, "data-nav-level": "job", "data-chrome": "",
-            ul {
-                li { {home} }
-                {groups.into_iter()}
-            }
-        }
-    }
+    rsx! { {groups.into_iter()} }
 }
 
 fn list_group(jobs: &[Job], group: JobGroup, name: &str, current: &str) -> Element {
