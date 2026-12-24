@@ -1,17 +1,26 @@
-# "Trains, cars and track" with no comma before "and". The token is the first
-# one in Google.OxfordComma, from the Google style for Vale
-# (https://github.com/errata-ai/Google) under the license below, with four
-# changes: the anchor is \A, so a sentence broken across lines in a comment
-# still matches; the last item need not end the sentence; a pair opening with
-# not, never, too, whatever, whichever, whether, or even is not read as a
-# list item; and a hyphenated word or a possessive counts as a list word.
+# This rule finds a list that needs a comma before the last "and" or "or". An
+# example is "Trains, cars and track".
 #
-# The guards keep clauses out of the match. The comma may not close an
-# opening clause or phrase ("When the power drops, stop the trains and
-# wait."). The item may not open with a word that starts a clause, an
-# example, or a purpose (which, such as, in order to), or with a pronoun and
-# its verb. Neither item may hold a helping verb (is, has, can), which marks
-# two verbs sharing one subject.
+# The pattern comes from the rule Google.OxfordComma in the Google style for Vale
+# (https://github.com/errata-ai/Google). The MIT license below covers the
+# original pattern. This pattern differs from the original:
+#
+# - It also matches a sentence that runs over several lines of a comment.
+# - It also matches a list in the middle of a sentence.
+# - It allows a hyphenated word or a possessive in a list item.
+# - If "and" comes before the last item, another item can have "or" in it. An
+#   example is "a signal, a plugin or an extension, and a flow".
+#
+# Some sentences use a comma for another reason. The rule skips a sentence if one
+# of these is true:
+#
+# - The sentence starts with an introduction. An example is "When the power
+#   drops, stop the trains and wait."
+# - A word such as "which", "whether", or "not" follows the comma.
+# - A pronoun and a verb follow the comma. An example is "At noon, you stop the
+#   train and wait."
+# - The words after the comma contain a helping verb such as "is", "has", or
+#   "can".
 #
 # MIT License
 #
@@ -40,4 +49,4 @@ level: error
 scope: sentence
 nonword: true
 tokens:
-  - '(?<!\A(?i:when|whenever|while|if|unless|until|although|though|because|since|after|before|once|whereas|whether|as|in|on|at|by|for|with|without|within|from|to|of|under|over|during|via|per|between|among|across|around|near|inside|outside|beyond|behind|above|below|despite|regardless|according|unlike|like|through|throughout|toward|towards|upon|against|amid|beside|besides|except|versus|onto|into|about|along)\b[^,]{0,80}),\s(?!(?:which|who|whom|whose|that|where|when|while|because|since|although|though|if|unless|so|but|and|or|however|therefore|thus|specifically|especially|namely|then|take|see|note|consider|make|use|either|neither|such as|for example|for instance|including|like|to|in order to|not|never|too|whatever|whichever|whether|even)\b)(?!(?i:i|you|we|they|he|she|it)\s+(?!(?:and|or)\b))(?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+ ){0,4}[\w''’-]+ (?:and|or) (?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+ ){0,4}[\w''’-]+'
+  - '(?<!\A(?i:when|whenever|while|if|unless|until|although|though|because|since|after|before|once|whereas|whether|as|in|on|at|by|for|with|without|within|from|to|of|under|over|during|via|per|between|among|across|around|near|inside|outside|beyond|behind|above|below|despite|regardless|according|unlike|like|through|throughout|toward|towards|upon|against|amid|beside|besides|except|versus|onto|into|about|along)\b[^,]{0,80}),\s(?!(?:which|who|whom|whose|that|where|when|while|because|since|although|though|if|unless|so|but|and|or|however|therefore|thus|specifically|especially|namely|then|take|see|note|consider|make|use|either|neither|such as|for example|for instance|including|like|to|in order to|not|never|too|whatever|whichever|whether|even)\b)(?!(?i:i|you|we|they|he|she|it)\s+(?!(?:and|or)\b))(?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+ ){0,4}[\w''’-]+ (?:and(?![^,.;:]*, or\b)|or(?![^,.;:]*, and\b)) (?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+ ){0,4}[\w''’-]+'
