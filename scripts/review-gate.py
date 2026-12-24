@@ -144,8 +144,9 @@ GATE_HOOK_IDS = ("review-gate-commit", "review-gate-push")
 # Commands that only read what they are given, so naming a protected path to
 # them is harmless. A redirection is judged on its own.
 READERS = {"cat", "less", "more", "head", "tail", "grep", "egrep", "fgrep", "rg", "ls", "stat", "file", "wc", "diff"}
-READERS |= {"echo", "printf", "realpath", "readlink", "test", "["}
-GIT_READERS = {"log", "show", "diff", "grep", "status", "blame", "ls-files", "rev-parse"}
+READERS |= {"echo", "printf", "realpath", "readlink", "test", "[", "jq", "sha256sum", "du", "cmp", "cut"}
+GIT_READERS = {"log", "show", "diff", "grep", "status", "blame", "ls-files", "ls-tree", "rev-parse"}
+SHELLS = {"sh", "bash", "dash", "zsh"}
 GIT_CONFIG_READS = {"--get", "--get-all", "--get-regexp", "-l", "--list", "get", "list"}
 # git's options before the subcommand that take the next word as their value.
 GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env"}
@@ -161,10 +162,40 @@ OPERATOR_CHARS = ";&|()<>\n"
 # CLAUDE_CODE_CHILD_SESSION the hooks take the commit for a person's.
 HOOK_OVERRIDE = re.compile(r"GIT_CONFIG(_[A-Z0-9_]+)?=|PRE_COMMIT_ALLOW_NO_CONFIG=|CLAUDE_CODE_CHILD_SESSION")
 AGENT_MARKER = "CLAUDE_CODE_CHILD_SESSION"
+# This advice goes at the end of a refusal. It helps an agent whose harmless
+# command was refused. For example, the guard refuses every `awk` command that
+# names a file in the hooks folder, because `awk` can write files.
+ADVICE = (
+    "To read a file, use `cat` or `sed -n 1,5p`. When you copy a file, write the full path of the new copy, as in `cp FILE /tmp/x`. "
+    "To pass a long text to a command, save the text in a file and give the command the name of the file"
+)
 # Matches more than a commit or push (`git log --grep push`); it is used
 # only to refuse, so a stray match costs a rewording, never a missed check.
 MENTIONS_COMMIT_OR_PUSH = re.compile(r"\bgit\s+(.*\s)?(commit|push)\b", re.DOTALL)
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*")
+# The guard allows `sed` when it prints a range of lines, as in
+# `sed -n 1,5p FILE`.
+LINE_RANGE = re.compile(r"(\d+|\$)(,(\d+|\$))?p")
+FIND_ACTIONS = ("-delete", "-exec", "-ok", "-fprint", "-fls")
+# The guard allows `cp` with these options because they do not change the file
+# that is copied. `cp -l` is refused because it makes a hard link. Someone who
+# edits the link also edits the original file.
+CP_OPTIONS = re.compile(r"-[aprRvLP]+")
+# Matches `sudo` or `env -i` at the start of a command. If an option takes a
+# value, as in `sudo -u name`, the command does not match.
+PLAIN_PREFIXES = {"sudo", "env", "-", "-i", "-E", "--ignore-environment"}
+# Matches a command that ends with a here-document. The first marker must be in
+# quotes, as in `<<'EOF'`. Without the quotes, the shell would run any `$(...)`
+# in the text.
+HERE_DOCUMENT = re.compile(
+    r"(?P<before>[^\n]*)<< *(?P<quote>['\"])(?P<end>\w+)(?P=quote)(?P<after>[^\n]*)\n"
+    r"(?:(?!(?P=end)\n)[^\n]*\n)*(?P=end)\s*"
+)
+# The guard lets these MCP tools run even when their input contains `git commit`
+# or `git push`. Agents use them to look things up and to write pull requests,
+# issues, and comments.
+MCP_READS = ("list_", "get_", "search_", "read_")
+MCP_WRITES_TEXT = re.compile(r"(^|_)(pull_request|issue|comment)s?(_|$)")
 # Commands that run the command after them (and their own options).
 PREFIX_COMMANDS = {"env", "nice", "ionice", "time", "timeout", "command", "sudo", "nohup", "exec", "stdbuf", "xargs"}
 
@@ -381,6 +412,11 @@ def segments(command):
     found, words, writes = [], [], []
     for token, previous in zip(tokens, ["", *tokens], strict=False):
         is_operator = set(token) <= set(OPERATOR_CHARS)
+        # In `2>/dev/null`, the 2 belongs to the redirection.
+        if is_operator and token[0] in "<>" and words and words[-1].isdigit():
+            words.pop()
+        if previous == "<":
+            continue
         if ">" in previous and set(previous) <= set(OPERATOR_CHARS):
             writes.append(token)
         elif not is_operator:
@@ -440,7 +476,60 @@ def only_reads(command):
         return any(word in GIT_CONFIG_READS for word in rest) or (len(rest) == 1 and not rest[0].startswith("-"))
     if subcommand:
         return subcommand in GIT_READERS
-    return Path(command[0]).name in READERS
+    name = Path(command[0]).name
+    return name in READERS or (name in FORMS_THAT_READ and FORMS_THAT_READ[name](command[1:]))
+
+
+def sed_only_prints(words):
+    if words[:1] != ["-n"] or not LINE_RANGE.fullmatch("".join(words[1:2])):
+        return False
+    return not any(word.startswith("-") for word in words[2:])
+
+
+def sort_only_prints(words):
+    return not any(word.startswith("--") or re.match(r"-\w*o", word) for word in words)
+
+
+def passes_on_hook_names(parsed):
+    """Returns true if `find` pipes its results into a command that might change them, as in `find .git/hooks | xargs rm`."""
+    commands = [command_words(words) for words, _ in parsed]
+    finds = [words for words in commands if words and Path(words[0]).name == "find"]
+    if not any(PROTECTED.search(word) for words in finds for word in words):
+        return False
+    return not all(only_reads(words) or words[0] == "cd" for words in commands)
+
+
+def find_only_lists(words):
+    return not any(word.startswith(FIND_ACTIONS) for word in words)
+
+
+def shell_only_parses(words):
+    """Returns true if the command only looks for syntax errors in a script, as `sh -n FILE` does."""
+    return words[:1] == ["-n"] and not any(word.startswith(("-", "+")) for word in words[1:])
+
+
+def copies_out_of_git(words):
+    """Checks that `cp` copies to an absolute path, and that no folder in that path is named .git."""
+    options = [word for word in words if word.startswith("-")]
+    paths = [word for word in words if not word.startswith("-")]
+    if not paths[1:] or not all(CP_OPTIONS.fullmatch(option) for option in options):
+        return False
+    target = paths[-1].lower()
+    # The guard refuses a relative path because the current folder might be
+    # inside .git. It refuses variables and wildcards because it cannot tell
+    # which path the shell will fill in.
+    if not target.startswith(("/", "~/")) or re.search(r"[$`*?\[{]", target):
+        return False
+    return not PROTECTED.search(target) and ".git" not in Path(target).parts
+
+
+FORMS_THAT_READ = {
+    "sed": sed_only_prints,
+    "sort": sort_only_prints,
+    "find": find_only_lists,
+    "cp": copies_out_of_git,
+    **dict.fromkeys(SHELLS, shell_only_parses),
+}
 
 
 def skips_hooks(subcommand, rest):
@@ -472,7 +561,7 @@ def shell_argument(command):
     """The command string handed to `sh -c`, `bash -c`, or `eval`, if any."""
     if command[:1] == ["eval"]:
         return " ".join(command[1:])
-    if command[1:2] != ["-c"] or Path(command[0]).name not in ("sh", "bash", "dash", "zsh"):
+    if command[1:2] != ["-c"] or Path(command[0]).name not in SHELLS:
         return None
     return command[2] if command[2:] else None
 
@@ -491,15 +580,18 @@ def refusal(words, writes):
     if command[:2] == ["pre-commit", "uninstall"]:
         return "removes git's hooks"
     if any(PROTECTED.search(word) for word in without_messages(command)) and not only_reads(command):
-        return "changes git's hooks, the review records, or core.hooksPath"
-    if skips_hooks(*git_subcommand(command)):
-        return "skips git's hooks"
+        return f"might change git's hooks, the review records, or core.hooksPath. {ADVICE}"
+    subcommand, rest = git_subcommand(command)
+    if skips_hooks(subcommand, rest):
+        advice = ". To see which commits you still have to push, run `git log HEAD --not --remotes`"
+        return "skips git's hooks" + (advice if "--dry-run" in rest else "")
     nested = shell_argument(command)
     return guard_command(nested) if nested else None
 
 
 def guard_command(command):
     """Why a shell command must not run, or None."""
+    command = without_here_document(command)
     parsed = segments(command)
     if parsed is None:
         # The shell may still read what shlex cannot, such as a here-document
@@ -508,12 +600,40 @@ def guard_command(command):
         mentions = any(PROTECTED.search(word) for word in words) or "--no-v" in command or "SKIP=" in command
         mentions = mentions or "GIT_CONFIG" in command or "PRE_COMMIT_ALLOW_NO_CONFIG" in command
         mentions = mentions or "CLAUDE_CODE_CHILD_SESSION" in command or "file-verdict" in command
-        return "cannot be read, and names a part of the review gate" if mentions else None
+        return f"mentions the review gate in a command that the guard could not read. {ADVICE}" if mentions else None
     if commits_or_pushes(parsed) and any(overrides_hooks(words) for words, _ in parsed):
         return "changes git's or the hook framework's settings for a commit or push"
-    if MENTIONS_COMMIT_OR_PUSH.search(command) and any(drops_environment(words) for words, _ in parsed):
+    if MENTIONS_COMMIT_OR_PUSH.search(command) and any(
+        drops_environment(words) and not plainly_reads_git(words) for words, _ in parsed
+    ):
         return "runs git through sudo or env -i, which drop CLAUDE_CODE_CHILD_SESSION and so its hooks' checks"
+    if passes_on_hook_names(parsed):
+        return f"might change git's hooks or the review records. {ADVICE}"
     return next((why for words, writes in parsed if (why := refusal(words, writes))), None)
+
+
+def without_here_document(command):
+    """Removes the text of a here-document from a command that saves the text or uses it as a commit message.
+
+    Returns any other command unchanged.
+    """
+    found = HERE_DOCUMENT.fullmatch(command.strip())
+    # The shell reads `<<'EOF'` as plain text if it is inside double quotes.
+    if not found or segments(found["before"]) is None:
+        return command
+    opening = f"{found['before']} {found['after']}"
+    if re.search(r"[;&|()<$`]", opening):
+        return command
+    parsed = segments(opening)
+    words = command_words(parsed[0][0]) if parsed else []
+    commits_text = git_subcommand(words)[0] == "commit" and words[-2:] == ["-F", "-"]
+    return opening if words == ["cat"] or commits_text else command
+
+
+def plainly_reads_git(words):
+    """Returns true if the command uses `sudo` or `env -i` to run a read-only git command such as `sudo git log`."""
+    command = list(itertools.dropwhile(lambda word: word in PLAIN_PREFIXES, words))
+    return command[:1] == ["git"] and "".join(command[1:2]) in GIT_READERS
 
 
 def overrides_hooks(words):
@@ -567,16 +687,19 @@ def guard(event, only_mentioning=None):
 
 
 def commits_through_mcp(tool, tool_input):
-    """Whether an MCP tool's name or input commits or pushes, other than a read such as `list_commits`.
+    """Returns true if an MCP tool might commit or push.
 
-    An MCP server's commands run without CLAUDE_CODE_CHILD_SESSION, so git's
-    hooks would take its commit for a person's.
+    Git's hooks check a commit only when CLAUDE_CODE_CHILD_SESSION is set. MCP
+    servers do not set it.
     """
     if not tool.startswith("mcp__"):
         return False
     action = tool.rsplit("__", 1)[-1].lower()
-    named = re.search("commit|push", action) and not action.startswith(("list_", "get_", "search_", "read_"))
-    return bool(named) or bool(MENTIONS_COMMIT_OR_PUSH.search(json.dumps(tool_input)))
+    if action.startswith(MCP_READS):
+        return False
+    if re.search("commit|push", action):
+        return True
+    return not MCP_WRITES_TEXT.search(action) and bool(MENTIONS_COMMIT_OR_PUSH.search(json.dumps(tool_input)))
 
 
 def drops_gate_hooks(tool_input):
