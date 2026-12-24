@@ -186,8 +186,10 @@ These decisions follow the standing rules below:
   A token that was taken away or has run out is not one, so a stop sent with
   that token is refused (ACC-6). An emergency stop, the stop when a controller
   drops off and the stop after a crash are never held up by anything (0004,
-  section 11). The way Dispatch-R is put together helps hold the line (section
-  6).
+  section 11). If a program loses its train, Dispatch-R stops that train right
+  away. Dispatch-R also stops every other train that could reach it
+  ([0010](0010-train-safety.md), section 3). The way Dispatch-R is put together
+  helps hold the line (section 6).
 - **Some paths to the track do not pass through Dispatch-R at all,** and it
   cannot police them: a handheld throttle that talks by cable or by radio
   straight to the command station, a network port built into the command
@@ -480,10 +482,12 @@ other way it is the opposite.
   stopping is done as each hardware connection comes up, before that connection
   accepts any request. A mark that an emergency stop is standing is kept beside
   the list. The mark does not count as a train being driven, and it keeps
-  programs from driving after a restart until someone clears the stop. The
-  trains that programs have to wait for, because a person stopped them, are kept
-  there too and do not count as being driven ([0010](0010-train-safety.md),
-  section 3).
+  programs from driving after a restart until someone clears the stop. If a
+  program loses its train, Dispatch-R stops that train and the trains that could
+  reach it ([0010](0010-train-safety.md), section 3). A mark for that stop is
+  kept beside the list too. The trains that programs have to wait for, because a
+  person stopped them, are kept there too and do not count as being driven
+  ([0010](0010-train-safety.md), section 3).
 - **A second scrap is written down: the route locks in force,** in the install's
   data folder, so that a restart never releases a route a train has been given.
   A lock is on disk before its route is given. See [0010](0010-train-safety.md),
@@ -788,8 +792,10 @@ Like the core, the shells leave trains, cars, and track to the modules.
   person's train. Some command stations can stop every train only with a message
   that also changes track power. See [0008](0008-hardware-connections.md) for
   what each connection sends. What the shell holds for each train is a handle it
-  never looks inside. The shell relies on one fact about a layout and no more:
-  what is on it can be stopped;
+  never looks inside. The shell can stop the train behind each handle. If a
+  program loses its train, the shell stops that train and every train that could
+  reach it. The track module sends the shell the handle of each of those trains
+  ([0010](0010-train-safety.md), section 3);
 - **the web shell:** navigation by job, the office, the look switch, language,
   and the emergency stop control, which every screen that can move a train
   places, and, as a compact key beside the power switch while track power is

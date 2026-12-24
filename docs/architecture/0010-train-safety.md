@@ -15,6 +15,8 @@
    no track warrant covers it. Every request goes through the same check.
 5. **Route locks are on disk before a train gets its route.** A restart keeps
    them.
+6. **If a program loses a train that it was driving, Dispatch-R stops that train
+   and every train that could reach it.** The other trains keep running.
 
 The requirements this answers are HW-10, HW-14, HW-15, HW-17 to HW-19, HW-23,
 UI-20, UI-26, UI-27, UI-31, ACC-6, ACC-10, AUTO-8, and the safety part of
@@ -30,7 +32,7 @@ section 17. It fills in section 11 of
 | Work every area | The same in an area that someone else holds |
 | Manage areas | Set up and change the areas |
 | Stop the clock | Stop the fast clock |
-| Clear a stop | Clear an emergency stop |
+| Clear a stop | Clear an emergency stop. Clear the stop that Dispatch-R makes when a program loses its train (section 3) |
 | Give a train back | Let programs take a train again after a person stopped it (section 3) |
 | Release a lock | Free track that a false reading holds (section 5). Confirm the layout when the locks cannot be read (section 6) |
 | Program decoders | Write to a decoder |
@@ -148,6 +150,66 @@ task or for a disk.
   the holder's, and programs do not wait.
 - If another program stops the train, the first program can ask for the
   locomotive again right away.
+
+### When a program loses its train
+
+A program can lose its hold on a train that it is driving (0004, section 11).
+The program's train may then stop where nobody can see it. Dispatch-R stops the
+program's train. Dispatch-R also stops every other train that could reach the
+program's train.
+
+- **A piece of track is connected to another piece if a train could get from one
+  to the other.** The way the switches are set makes no difference. If two lines
+  cross at grade, Dispatch-R treats the two lines as connected. Trains on those
+  lines can hit each other at the crossing. A turntable connects every track
+  that its bridge can reach. See [0009](0009-track-model.md), section 2, for how
+  pieces of track join. Dispatch-R starts at the program's train and follows the
+  track in every direction. The rest of this section calls that track "the
+  connected track".
+- **Dispatch-R stops every train on the connected track.** If Dispatch-R can
+  tell that a train is somewhere else on the layout, that train keeps running.
+  Dispatch-R marks a train "confirmed" or "followed" when Dispatch-R can tell
+  where the train is. See [0009](0009-track-model.md), section 5, for what those
+  two words mean. If Dispatch-R cannot tell where a train is, Dispatch-R stops
+  that train too.
+- **Dispatch-R makes the emergency stop in each of these cases:**
+  - Dispatch-R cannot tell where the program's train is.
+  - Someone has recorded only part of the connected track
+    ([0009](0009-track-model.md), section 2). Nobody can tell what lies beyond
+    the recorded part.
+  - A block on the connected track has no detector.
+  - A detector on the connected track has stopped reporting.
+  - Part of the connected track does not belong to any block.
+  - Dispatch-R cannot tell what is in an occupied block on the connected track.
+    Dispatch-R needs an address to stop a train. If a block holds only cars that
+    someone reported as set out, Dispatch-R can tell what is in that block
+    ([0009](0009-track-model.md), section 5).
+- **Dispatch-R sends a separate stop to each train on the connected track.** See
+  "A stop for one train" above for how that stop works. If a person was driving
+  the train, the person keeps the lease and the speed goes to zero. The throttle
+  shows why the train stopped. If a program holds the train, the program loses
+  its lease. Track power stays as it was.
+- **This stop stays in force until someone clears it.** A person or a program
+  clears this stop by sending a request that names the stop. Anyone who may
+  clear an emergency stop may clear this stop too. Until someone clears the
+  stop, Dispatch-R refuses a program that asks for a locomotive on the connected
+  track. If a program asks for a locomotive and Dispatch-R cannot tell where
+  that locomotive is, Dispatch-R refuses the program too.
+- **The server shell keeps a mark for this stop beside the list of trains being
+  driven** (0001, section 4). The mark stays there until someone clears the
+  stop. A restart does not clear the stop.
+- **The stop is announced to every screen, automation, and integration.** The
+  announcement names the program's train and every other train that was stopped.
+- **The server shell sends this stop without waiting for the layout's task or
+  for a disk.** To choose which trains to stop, the server shell needs two facts
+  about each train:
+  - which other trains could reach that train;
+  - whether Dispatch-R has to make the emergency stop if a program loses that
+    train.
+
+  The track module sends both facts to the server shell ahead of time. The track
+  module sends a fact again whenever the fact changes. When a program loses its
+  train, the server shell already has both facts.
 
 ## 4. Starting trains and switching power
 
