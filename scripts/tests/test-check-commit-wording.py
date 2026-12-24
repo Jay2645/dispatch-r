@@ -7,7 +7,6 @@ The commit hooks run these tests for you. To run them yourself, install Vale
     python3 scripts/tests/test-check-commit-wording.py
 """
 
-import os
 import subprocess
 import tempfile
 import unittest
@@ -19,16 +18,15 @@ SCISSORS = "# ------------------------ >8 ------------------------"
 
 
 class CommitWording(unittest.TestCase):
-    def run_script(self, *arguments, agent=""):
+    def run_script(self, *arguments):
         command = ["sh", "scripts/check-commit-wording.sh", *arguments]
-        env = {**os.environ, "CLAUDE_CODE_CHILD_SESSION": agent}
-        return subprocess.run(command, capture_output=True, text=True, check=False, env=env)
+        return subprocess.run(command, capture_output=True, text=True, check=False)
 
-    def check(self, message, *options, agent=""):
+    def check(self, message):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "message.txt"
             path.write_text(message, encoding="utf-8")
-            return self.run_script(*options, str(path), agent=agent)
+            return self.run_script(str(path))
 
     def assert_passes(self, message):
         result = self.check(message)
@@ -51,11 +49,6 @@ class CommitWording(unittest.TestCase):
         self.assertEqual(self.run_script("no-such-file").returncode, 2)
         self.assertEqual(self.run_script("scripts").returncode, 2)
         self.assertEqual(self.run_script().returncode, 2)
-
-    def test_the_hook_skips_a_message_that_a_person_wrote(self):
-        message = f"Add the roster\n\n{BAD}\n"
-        self.assertEqual(self.check(message, "--agents-only").returncode, 0)
-        self.assertEqual(self.check(message, "--agents-only", agent="1").returncode, 1)
 
     def test_a_good_message(self):
         self.assert_passes(f"Add the roster\n\n{GOOD}\n\nCo-Authored-By: Sam <sam@example.com>\n")

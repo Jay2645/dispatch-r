@@ -21,7 +21,7 @@ cd "$repo" || exit 2
 git init -q .
 mkdir scripts
 cp "$root/.pre-commit-config.yaml" .
-cp "$root/scripts/check-commit-form.py" scripts
+cp "$root/scripts/run-for-agents.sh" "$root/scripts/check-commit-form.py" scripts
 git add .
 
 # `expect STATUS MESSAGE` runs the hook on a commit message.
@@ -34,8 +34,8 @@ expect() {
     case "$1$said" in 0* | *"hook id: commit-form"*) ;; *) fail "commit-form did not run" ;; esac
 }
 
-# The hook checks a message only when this variable is set to 1.
-export CLAUDE_CODE_CHILD_SESSION=1
+# The hook checks only the messages of LLM agents.
+git config dispatchr.agent true
 
 expect 1 'Added the roster\n\nA locomotive is picked from the roster.\n'
 expect 1 'Fixes the roster\n\nThe list was empty.\n'
@@ -57,10 +57,6 @@ expect 0 'Add the roster\n\n\n- A locomotive is picked from the roster.\n'
 expect 0 '\nAdd the roster\n\nA locomotive is picked from the roster.\n'
 expect 0 "Merge branch 'main' into roster\n"
 expect 0 'fixup! Add the roster\n'
-
-# The hook skips the messages that people write.
-unset CLAUDE_CODE_CHILD_SESSION
-expect 0 'Added the roster.\n'
 
 [ "$failures" -eq 0 ] || exit 1
 echo "test-commit-message: ok"

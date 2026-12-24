@@ -13,18 +13,10 @@
 # the body. If the body starts with the last words of the summary, the hook
 # reports a repeated phrase by mistake.
 #
-# Our commit hook runs this script with --agents-only. With that option, the
-# script only checks messages from LLM agents. To tell whether an agent is
-# committing, the script looks for CLAUDE_CODE_CHILD_SESSION=1. Claude Code
-# (https://claude.com/product/claude-code) sets that variable for every command
-# it runs.
+# Our commit hook checks only the messages of LLM agents. See
+# scripts/run-for-agents.sh for how the hook recognizes an agent.
 
 set -u
-if [ "${1:-}" = --agents-only ]; then
-    [ "${CLAUDE_CODE_CHILD_SESSION:-}" = 1 ] || exit 0
-    shift
-fi
-
 if [ ! -f "${1:-}" ] || [ ! -r "$1" ]; then
     echo "check-commit-wording: cannot read the commit message: ${1:-no file given}" >&2
     exit 2

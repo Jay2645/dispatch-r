@@ -71,7 +71,7 @@ repos:
       - id: vale
         alias: commit-wording
         name: the wording of an LLM agent's commit message
-        entry: sh scripts/check-commit-wording.sh --agents-only
+        entry: sh scripts/run-for-agents.sh sh scripts/check-commit-wording.sh
         stages: [commit-msg]
       - id: vale
         alias: commit-wording-tests
@@ -185,7 +185,7 @@ repos:
 
       - id: commit-form
         name: the summary and body of an LLM agent's commit message
-        entry: python3 scripts/check-commit-form.py --agents-only
+        entry: sh scripts/run-for-agents.sh python3 scripts/check-commit-form.py
         language: unsupported
         stages: [commit-msg]
 

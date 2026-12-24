@@ -7,11 +7,8 @@ To check a message, use this command from the repository root:
 
     python3 scripts/check-commit-form.py message.txt
 
-Our commit hook runs this script with --agents-only. With that option, the
-script only checks messages from LLM agents. To tell whether an agent is
-committing, the script looks for CLAUDE_CODE_CHILD_SESSION=1. Claude Code
-(https://claude.com/product/claude-code) sets that variable for every command
-it runs.
+Our commit hook checks only the messages of LLM agents. See
+scripts/run-for-agents.sh for how the hook recognizes an agent.
 
 Other tools do a similar job. The tool named committed (version 1.1.12) catches
 "added" but misses "Added". The tool named git-sumi has no rule for a missing
@@ -20,7 +17,6 @@ still have to write our own list of words to catch "Added".
 """
 
 import argparse
-import os
 import re
 import sys
 from pathlib import Path
@@ -56,12 +52,8 @@ def problems(message):
 
 def main():
     parser = argparse.ArgumentParser(description="Checks the form of a commit message.")
-    parser.add_argument("--agents-only", action="store_true", help="skip messages that people write")
     parser.add_argument("message", type=Path, help="the file with the commit message")
     arguments = parser.parse_args()
-    if arguments.agents_only and os.environ.get("CLAUDE_CODE_CHILD_SESSION") != "1":
-        return 0
-
     found = list(problems(arguments.message.read_text(encoding="utf-8")))
     for problem in found:
         print(problem)

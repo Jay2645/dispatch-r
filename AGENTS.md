@@ -78,7 +78,9 @@ What follows from the difference:
   to show that an agent works there. Do all your work in your clone, and never
   touch the copy that belongs to the person who started you. Follow the steps
   under "Getting set up" in CONTRIBUTING.md. Then install the git hooks with
-  `pip install -r tools/requirements-dev.txt` and `pre-commit install`.
+  `pip install -r tools/requirements-dev.txt` and `pre-commit install`. Run
+  `git config dispatchr.agent true` in your clone too, whichever LLM tool you run
+  on. That setting switches on the hooks that are only for agents.
   `docs/process/checks.md` lists the checks they run. Copy the local notes file
   into your clone, because git does not track that file. One of the hooks
   deletes old backups, even when they hold files that git never tracked. The
@@ -96,9 +98,7 @@ What follows from the difference:
   it, including the lead agent's judgment call after the third round. Otherwise
   commit only when asked. In the commit message, explain the change and the
   reason for it. Link only to things in the repository, and leave out the
-  address of your agent session. If Claude Code commits, the hooks check the form
-  and the wording of the message. If you run on another tool, check both yourself.
-  The "Commit messages" entry in `docs/process/checks.md` gives the commands.
+  address of your agent session.
 - **Pull requests.** Your work reaches the main branch only through a pull
   request, which a person reviews and merges. Push your own branch, and only
   once the review rounds are finished, every check in
