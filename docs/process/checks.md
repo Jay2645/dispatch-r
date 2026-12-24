@@ -114,9 +114,11 @@ on its own from the repository root:
   `if`, `match`, or loop with no blank line before or after it.
 - Code structure: ast-grep refuses a Rust test whose
   only assertions are `is_ok()`, `is_some()`, or `!is_empty()`, and a Rust file
-  that does not open with a `//!` comment. ast-grep also looks in
-  `scripts/` for the common commands that delete, move, or overwrite files. It
-  refuses a script that uses one of them and does not offer `--dry-run`.
+  that does not open with a `//!` comment. ast-grep refuses an `assert!` in library
+  code. A failed assertion would crash the program.
+  ast-grep also looks in `scripts/` for the common commands that delete, move, or
+  overwrite files. It refuses a script that uses one of them and does not offer
+  `--dry-run`.
   `pre-commit run ast-grep --all-files` runs it on its own.
 - `unsafe` code: the workspace's lints forbid it. `sh scripts/check-crate-lints.sh`
   fails if a crate does not use those lints. ast-grep refuses `unsafe` code too,

@@ -1,0 +1,64 @@
+# In Rust (https://www.rust-lang.org/), a failed assertion stops the program
+# with a panic. In library code, return an error instead (CONTRIBUTING.md, "Safe
+# Rust"). If an assertion is in a `const` or a `static`, the compiler checks the
+# assertion during the build. The rule allows those assertions. If a function or a
+# closure inside a `static` has an assertion, the rule refuses that assertion.
+#
+# Clippy (https://github.com/rust-lang/rust-clippy) has a lint named
+# disallowed_macros. We do not use the lint here because it also reports the
+# assertions in tests and in `const` items.
+id: assertion-can-crash
+language: rust
+severity: error
+message: A failed assertion crashes the program. Return an error instead.
+files: ['crates/*/src/**']
+ignores:
+  # A file named `tests.rs` holds only tests.
+  - 'crates/*/src/**/tests.rs'
+rule:
+  any:
+    - kind: macro_invocation
+      has:
+        field: macro
+        regex: '^(::)?(\w+::)*(debug_)?assert(_eq|_ne)?$'
+    # These lines find an assertion that is written inside another macro. One
+    # example is an assertion inside `tokio::select!`.
+    - kind: identifier
+      regex: '^(debug_)?assert(_eq|_ne)?$'
+      inside:
+        kind: token_tree
+      precedes:
+        regex: '^!$'
+  not:
+    any:
+      - matches: test-code
+      - matches: checked-by-the-compiler
+utils:
+  checked-by-the-compiler:
+    any:
+      - inside:
+          stopBy:
+            any:
+              - kind: function_item
+              - kind: closure_expression
+          any:
+            - kind: const_item
+            - kind: static_item
+            - kind: const_block
+      # An assertion inside a macro can also be part of a `const`. To find that
+      # case, these lines look for the word `const` right before the assertion. If
+      # the assertion is inside braces, the lines also look for `const` right
+      # before the braces.
+      - matches: after-const
+      - inside:
+          stopBy: end
+          kind: token_tree
+          matches: after-const
+  after-const:
+    follows:
+      regex: '^(const|static)$'
+      stopBy:
+        any:
+          - regex: '^(;|fn)$'
+          - kind: token_tree
+            regex: '^\{'

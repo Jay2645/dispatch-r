@@ -1,5 +1,6 @@
 # The rules for ast-grep (https://ast-grep.github.io/), which finds code by its
 # structure. .pre-commit-config.yaml runs the rules and their tests.
 ruleDirs: [rules]
+utilDirs: [utils]
 testConfigs:
   - testDir: tests
