@@ -489,8 +489,10 @@ jobs:
       - run: cargo mutants --workspace --cargo-arg=--locked --cap-lints=true
 
   # This job reads the saved files of a railroad as large as Miniatur
-  # Wunderland, and fails if that takes too many processor instructions. The
-  # limits are in crates/jmri-records/benches/mega.rs.
+  # Wunderland. Then it makes a list of 18,000 entries and searches the list.
+  # The job fails if one of these steps takes too many processor instructions.
+  # The limits are in crates/jmri-records/benches/mega.rs and
+  # crates/alias-search/benches/search.rs.
   speed:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -508,6 +510,8 @@ jobs:
           valgrind-strategy: system
       - name: Read a very large railroad within the limits
         run: cargo bench -p jmri-records --bench mega --locked
+      - name: Make and search a list of 18,000 entries within the limits
+        run: cargo bench -p alias-search --bench search --locked
 
   # On a pull request, only the changed code is mutated, so every change is
   # checked by tests that fail when it breaks.
