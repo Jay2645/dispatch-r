@@ -354,20 +354,20 @@ The inventory and shop requirements, INV-1 onward, are in
   whether asked for (a tap on a diagram, a lever, a route from the train sheet,
   a radio grant, a local panel, an automation, or another program) or made by a
   module or plugin on its own; the safety record sets the rules out in full.
-  Model layouts get these allowances. On track with no detection, a tap or
-  route that a person makes from the local network counts as their word
-  that the track is clear, and a route there ends when the dispatcher or the
-  crew reports the train clear of it; one from farther away waits for someone on
-  the local network to confirm. A route that a program makes there counts as
-  its word that the track is clear, as its author set it to, since a simple
-  loop needs no detection: a flow or script once approved (AUTO-8), any
-  other program once the layout's setup lets it act there. All the other
-  rules above still apply. A switch without feedback counts as lined once
-  the command station accepts the command, and is shown as not proven.
-  Someone with the permission can, from the local network, release a lock
-  held by a false occupancy reading for a limited time. Paths that reach the
-  track without going through Dispatch-R (HW-4) are outside this, and a
-  switch moved that way is shown as it is.
+  Model layouts get these allowances. On track with no detection, a tap or route
+  that a person makes counts as their word that the track is clear. A route
+  there ends when the dispatcher or the crew reports the train clear of it. A
+  route that a program makes there counts as its word that the track is clear,
+  as its author set it to, since a simple loop needs no detection: a flow or
+  script once approved (AUTO-8), any other program once the layout's setup lets
+  it act there. If Dispatch-R picks the track for the program, someone has to
+  confirm that the track is clear (HW-23). All the other rules above still
+  apply. A switch without feedback counts as lined once the command station
+  accepts the command, and is shown as not proven. If a false occupancy reading
+  holds a lock, someone with the permission to release locks can release that
+  lock for a limited time. Paths that reach the track without going through
+  Dispatch-R (HW-4) are outside this, and a switch moved that way is shown as it
+  is.
 - **HW-19.** A decoder can be programmed on the programming track, or on the
   main while its locomotive is on the layout. A write on the main reaches every
   decoder on that address, so Dispatch-R first names the other locomotives and
@@ -422,10 +422,12 @@ The inventory and shop requirements, INV-1 onward, are in
   track that is free, suitable for the train's locomotives (HW-24), and not too
   short for the train (HW-22). A track with no recorded length can be picked. A
   track with cars recorded on it is not free. The route to the track is then
-  lined and locked like any other (HW-18). If the track has no detection, the
-  dispatcher first sees which track was picked and confirms that it is clear, as
-  HW-18 asks. If no track will do, the train waits where it is, and the
-  dispatcher sees why (UI-30) and can name a track.
+  lined and locked like any other (HW-18). If the track has no detection,
+  someone allowed to dispatch first sees which track was picked and confirms
+  that it is clear. This also applies if a program sent the train, because the
+  program's author did not choose the track. If a program names the track
+  itself, HW-18 applies. If no track will do, the train waits where it is, and
+  the dispatcher sees why (UI-30) and can name a track.
 - **HW-24.** A layout that models overhead wire or a third rail can record which
   tracks have it and which locomotives need it. This option is off until someone
   turns it on. When it is on, Dispatch-R never sends a train that runs itself
@@ -497,19 +499,20 @@ The inventory and shop requirements, INV-1 onward, are in
   of an automation has described the parts of the layout it works on, the list
   shows that description too. A new flow is started in Node-RED. Turning on
   a flow or a script approves it. An approved flow or script can act through
-  Dispatch-R. See section 17 for the rules that scripts follow. Nobody can
-  turn on a flow or a script over the internet. Turning off a flow or a script
-  withdraws its approval. A flow that is turned off may keep running in
-  Node-RED. Turning off a flow or a script while it drives a train sets off the
-  emergency stop. The same happens when any other program loses its hold on a
-  train it is driving (section 17). Dispatch-R gives a separate token to each
-  approved flow or script, and revokes that token when someone turns the flow
-  or script off. After that, Dispatch-R refuses everything that the flow or
-  script sends, even a stop (ACC-6). The flow or script can still reach
-  anything else it could reach before, such as another flow in the same
-  Node-RED or a separate connection to the layout (section 17). If one flow is
-  off while another flow in the same Node-RED is still on, the list shows a
-  message like "Another flow is still on" next to the flow that is off.
+  Dispatch-R. See section 17 for the rules that scripts follow. If the install's
+  owner allows it (section 17), a person can also turn on a flow or a script
+  over the internet. Turning off a flow or a script withdraws its approval. A
+  flow that is turned off may keep running in Node-RED. Turning off a flow or a
+  script while it drives a train sets off the emergency stop. The same happens
+  when any other program loses its hold on a train it is driving (section 17).
+  Dispatch-R gives a separate token to each approved flow or script, and revokes
+  that token when someone turns the flow or script off. After that, Dispatch-R
+  refuses everything that the flow or script sends, even a stop (ACC-6). The
+  flow or script can still reach anything else it could reach before, such as
+  another flow in the same Node-RED or a separate connection to the layout
+  (section 17). If one flow is off while another flow in the same Node-RED is
+  still on, the list shows a message like "Another flow is still on" next to the
+  flow that is off.
 - **AUTO-9.** A train that runs itself can be kept to the top speed of its
   slowest locomotive or car. A person can record a top speed for any locomotive
   or car, and one with no top speed recorded sets no limit. This option is off
@@ -577,15 +580,15 @@ The inventory and shop requirements, INV-1 onward, are in
   has the permission to install installs a chosen release. The person sees the
   release's tag, and the exact commit behind it is recorded, so an installed
   extension never changes unless someone chooses to update it. The download
-  comes from the author's repository over the internet, but the request to
-  install can only be made by someone on the local network, never through the
-  internet entry point, as for plugins (section 17). Nothing in the catalog is
-  checked by the project, and the person installing takes on all the risk. They
-  see one plain warning when they install. An update never installs by itself.
-  Extensions that are only files come first (Python scripts, Node-RED flows,
-  translation packs); compiled plugins come last, once plugins can be loaded at
-  all. The rules for plugins and scripts still hold: a script still needs
-  someone's agreement before it runs.
+  comes from the author's repository over the internet. If the install's owner
+  allows it (section 17), a person can also add an extension over the internet.
+  Plugins follow the same rule. Nothing in the catalog is checked by the
+  project, and the person installing takes on all the risk. They see one plain
+  warning when they install. An update never installs by itself. Extensions that
+  are only files come first (Python scripts, Node-RED flows, translation packs);
+  compiled plugins come last, once plugins can be loaded at all. The rules for
+  plugins and scripts still hold: a script still needs someone's agreement
+  before it runs.
 - **ARCH-8.** Every design is tried against the largest layouts as well as
   against a shelf of cars. The largest is taken to be
   [Miniatur Wunderland](https://www.miniatur-wunderland.com/)'s size: 13,000
@@ -797,25 +800,20 @@ change any of them, but nobody reopens one without asking.
   and, until sign-in is built, the read-only inventory screen. That screen is
   offered on the local network only and never through a reverse proxy or a
   tunnel. The exception ends with the first version that has sign-in.
-- The open throttle protocols (WiThrottle and the like) have no sign-in of
-  their own. They are offered on the local network only, never through a
-  proxy.
-  The role a throttle app is given is for convenience, and cannot keep
-  anyone out, because any app can copy another's name. For the public, a
-  limited throttle is offered as a web page only.
-- Never offered over the internet, whatever sign-in is used:
-  - the Node-RED editor;
-  - editing a script;
-  - saying that a script may run;
-  - the setting that lets every script run;
-  - approving a flow or a script (AUTO-8);
-  - releasing an interlocking lock;
-  - confirming a block clear;
-  - letting a program other than an approved flow or script act on track with
-    no detection (HW-18);
-  - installing plugins;
-  - installing or updating extensions from the catalog;
-  - the open throttle protocols.
+- The open throttle protocols have no sign-in, so they stay on the local
+  network. WiThrottle is an example. Dispatch-R never offers these protocols
+  through a proxy. The role a throttle app is given is for convenience, and
+  cannot keep anyone out, because any app can copy another's name. For the
+  public, a limited throttle is offered as a web page only.
+- A person or a program that has a permission can use it from anywhere, the
+  internet included. This rule covers running trains, confirming that a track is
+  clear, and releasing a lock. If a camera shows the track, Dispatch-R shows the
+  live picture beside the button.
+- Some actions can run code on the Dispatch-R computer or send its sign-in to
+  another computer. These are editing or approving a flow or a script,
+  installing a plugin or an extension, and approving a network share. They work
+  over the internet once the install's owner turns on one setting. The setting
+  is off at first, and it can be turned on only from the local network.
 - A script runs once someone who may allow it has said that it may, and one
   that has changed or arrived from elsewhere needs that word again. An install
   can instead be set to let every script run without asking. A script can do

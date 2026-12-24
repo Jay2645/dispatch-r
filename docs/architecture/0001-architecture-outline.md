@@ -922,7 +922,8 @@ Rules for saving a module's data and for what the module may touch:
   the same shared crates, but it shares no memory with the program. It speaks
   the contract through the public interface instead. How much of the contract a
   sandbox can offer, screens above all, is for the plugin record.
-- A plugin can never be installed or changed through the internet entry point.
+- If the install's owner allows it, a plugin can also be installed or changed
+  through the internet entry point (0004, section 9).
 - A module and a plugin are the same idea under the same contract, arriving
   two ways. Plugins are an opt-in the install's owner switches on.
 
