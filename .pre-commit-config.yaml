@@ -243,7 +243,7 @@ repos:
 
       - id: check-change-size
         name: a change small enough to review in one sitting
-        entry: sh scripts/check-change-size.sh
+        entry: python3 scripts/check-change-size.py
         language: unsupported
         pass_filenames: false
         always_run: true
@@ -298,6 +298,13 @@ repos:
         additional_dependencies: [ast-grep-py==0.51.4]
         pass_filenames: false
         files: ^scripts/(changed-assertions\.py|tests/test-changed-assertions\.py)$
+
+      - id: change-size-tests
+        name: the change-size script's tests
+        entry: python3 scripts/tests/test-check-change-size.py
+        language: unsupported
+        pass_filenames: false
+        files: ^scripts/(check-change-size\.py|tests/test-check-change-size\.py)$
 
       - id: check-translations
         name: the text files have every message
