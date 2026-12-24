@@ -62,9 +62,10 @@ What follows from the difference:
   working for sees it. Any change goes through review before it is committed.
   For an agent, "a reviewer who has not seen the work" means a brand-new
   subagent each time, given the brief in
-  [docs/process/review.md](docs/process/review.md) and nothing else. Do three rounds, as that file
-  explains. Start again at round one whenever the person you are
-  working for overrules a decision of yours or volunteers guidance that
+  [docs/process/review.md](docs/process/review.md) and nothing else.
+  `scripts/write-review-brief.py` writes that brief and prints the message to
+  send. Do three rounds, as that file explains. Start again at round one
+  whenever the person you are working for overrules a decision of yours or volunteers guidance that
   changes the work under review.
 - **Matching JMRI.** CONTRIBUTING.md splits the work into writing down what JMRI
   does, and then writing the code from that. A different agent does each step.

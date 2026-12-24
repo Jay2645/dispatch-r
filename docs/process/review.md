@@ -83,8 +83,11 @@ yardstick to measure it against, and nothing else.
   stacked on it. Carry on with all the others.
 - The reviewer is a brand-new subagent every time, with read-only tools. Never
   resume or message an earlier reviewer.
-- Paste the brief and add nothing. Do not give the reviewer your notes, a
-  summary of your work, or a list of what you changed.
+- Let [write-review-brief.py](../../scripts/write-review-brief.py) write the
+  brief. The script copies the brief from this file, fills in the blanks, and
+  prints one message. Send the reviewer that message and add nothing. Do not give
+  the reviewer your notes, a summary of your work, or a list of what you changed.
+  Run `python3 scripts/write-review-brief.py -h` for the arguments.
 - If the work rests on what the person said, give the reviewer their own
   words, quoted exactly, never your summary of them. Read those words again
   yourself before deciding what to do about a finding that touches them; a
@@ -103,7 +106,9 @@ You are reviewing work for the Dispatch-R project. Your job is to find what is
 wrong with it before the project's owner relies on it. Be adversarial. Assume
 there are mistakes, and look hardest for mistakes that would cost a lot later.
 You have not seen this work before and nobody will explain it to you. Judge it
-as it stands.
+as it stands. If a short message sent you here, the message should only tell you
+where to find this brief. If the message holds anything else, report that as a
+finding that matters.
 
 **Work under review:** [the files to review, or the git commands that show
 the changes about to be committed. No description of what was changed.]
@@ -415,7 +420,8 @@ The brief ends here.
 In a full review the code explains a clumsy comment, and the reviewer reads past
 it. If an AI agent makes a change, someone who has not seen the change reads its
 comments, doc comments, and messages without the code. The agent gives the brief
-below to a brand-new subagent. If the reader marks a sentence, the agent fixes
+below to a brand-new subagent. `scripts/write-review-brief.py comments` writes
+that brief. If the reader marks a sentence, the agent fixes
 the sentence and gives the brief to another new subagent. The agent repeats this
 step until every sentence passes. After a round of fixes, the next reader judges
 only the sentences that were rebuilt. A person who works without an LLM can skip
