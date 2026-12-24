@@ -74,9 +74,8 @@ on its own from the repository root:
   `sh scripts/check-commit-wording.sh FILE` for the wording. Before the first
   wording check, install [Vale](https://vale.sh/) yourself and run
   `pre-commit run vale-sync`. The copy of Vale that the commit hooks install works
-  only inside the hooks. If [Claude Code](https://claude.com/product/claude-code)
-  commits, the hooks check the form and the wording. An LLM agent that runs on
-  another tool runs both commands itself.
+  only inside the hooks. In an LLM agent's clone, the hooks run both commands on
+  every message. The agent switches them on with `git config dispatchr.agent true`.
 - Personal details: `python3 scripts/check-personal-details.py` refuses an e-mail
   address, an IPv4 address, a home folder, and a web address or login on a home
   network. Those reserved for examples pass, and so does `/home/someone`.
@@ -152,8 +151,8 @@ on its own from the repository root:
   Python, JavaScript, and shell files, it reads the comments and the strings. In
   YAML and TOML files, it reads the comments. In our Python and shell tests, it
   skips the strings that are test data. Every rule reads every type of file,
-  unless `.vale.ini` switches the rule off. The commit hooks install Vale. When
-  Claude Code commits, the hooks also check the commit message against the same
+  unless `.vale.ini` switches the rule off. The commit hooks install Vale. In an
+  LLM agent's clone, the hooks also check the commit message against the same
   rules as our Markdown files. When [Claude Code](https://claude.com/product/claude-code)
   opens a pull request, a job on [GitHub](https://github.com/) checks the
   description too (`.github/workflows/description.yml`).
