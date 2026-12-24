@@ -190,16 +190,18 @@ proposal already filled in, costs the person a minute.
   record, the rules in 0006, section 1 come first. Those rules can also keep a
   locomotive out of the steps here. Dispatch-R links all other Operations
   engines to roster entries in two steps. First it links those with the same
-  road name and the same full road number. Then, among the entries that fit
-  nothing in the first step, it links those with the same road name and base
-  number (the road number without its code or copy number), as long as at least
-  one of the two has no code or copy number. In each step, it links an engine
-  and a roster entry only when neither fits any other. An entry with an empty
-  road name, road number, or base number fits nothing. Everything that these two
-  steps leave unpaired is listed for the person to pair or to confirm as
-  separate. Likely matches are suggested, such as a road number that equals a
-  DCC address (INV-44). Until the person answers, the read-only screen marks
-  these entries as unpaired.
+  road name and the same full road number. The second step covers only the
+  engines and roster entries that had no match in the first step. In this step,
+  Dispatch-R compares base numbers. A base number is the road number without its
+  code or copy number. Dispatch-R looks for an engine and a roster entry with
+  the same road name and the same base number. If the engine and the roster
+  entry both have a code or copy number, Dispatch-R does not link them. In each
+  step, it links an engine and a roster entry only when neither fits any other.
+  An entry with an empty road name, road number, or base number fits nothing.
+  Everything that these two steps leave unpaired is listed for the person to
+  pair or to confirm as separate. Likely matches are suggested, such as a road
+  number that equals a DCC address (INV-44). Until the person answers, the
+  read-only screen marks these entries as unpaired.
 - **A car can have a decoder** that runs its lights or sound (INV-21). If the
   car's equipment record names its DCC record, the rules in 0006, section 1 pair
   the two. JMRI gives no such name, and nothing in the roster shows if an entry
@@ -235,9 +237,10 @@ proposal already filled in, costs the person a minute.
   what JMRI will do with the change (0001 section 5). If the person declines,
   Dispatch-R still writes the code in the Operations entry. JMRI leaves the
   locomotive unpaired, and Dispatch-R keeps a link between the two entries.
-- A roster entry with no road number is shown as not seen by JMRI's
-  Operations until it has one, unless the person lets its name stand in
-  (INV-14).
+- If a roster entry has no road number, JMRI leaves the entry out of its
+  Operations lists. Dispatch-R shows a note about that on the entry. The note
+  goes away when the entry gets a number or when the person lets the entry's
+  name stand in for the number (INV-14).
 - JMRI keeps some values once for each locomotive model: the type, length,
   horsepower, weight, and whether it is a B unit. Dispatch-R shows that these
   values belong to the model. If a person changes one of them, Dispatch-R offers

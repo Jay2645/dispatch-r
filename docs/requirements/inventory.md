@@ -111,13 +111,14 @@ this file" there covers this file too.
   off printed paperwork. No number already in JMRI changes unless the person
   accepts the change, the data JMRI holds for an item is never lost short of
   emptying the trash (INV-48), and a locomotive's roster entry stays in JMRI's
-  roster (apart from a record in the trash, INV-48). An item with no road number
-  yet is shown as not seen by JMRI's operations until it has one, unless the
-  person lets its name stand in. Before Dispatch-R reads what follows a hyphen
-  as a copy number or a label code, the person confirms how the folder's numbers
-  are read, place by place where they differ. On the read-only screen that
-  answer only changes what is shown. How all this is written is settled in the
-  inventory record.
+  roster (apart from a record in the trash, INV-48). If an item has no road
+  number, JMRI leaves the item out of its operations lists. Dispatch-R shows a
+  note about that on the item. The note goes away when the item gets a number or
+  when the person lets the item's name stand in for the number. Before
+  Dispatch-R reads what follows a hyphen as a copy number or a label code, the
+  person confirms how the folder's numbers are read, place by place where they
+  differ. On the read-only screen that answer only changes what is shown. How
+  all this is written is settled in the inventory record.
 - **INV-15.** Equipment kept in storage can be marked out of service in JMRI,
   locomotives as well as cars.
 - **INV-16.** "Show me all photos of this locomotive" should work. Dispatch-R
@@ -387,14 +388,15 @@ this file" there covers this file too.
   themselves count as marked, while copies Dispatch-R numbered stay pointed
   out until the person marks them. Items with no road number are never pointed
   out as repeats. Those not recorded as undecorated or named can be listed as
-  still needing one. No notice stops a save, with one exception: a label code
-  typed or offered for a new or edited record is refused if it is already
-  taken (INV-10), unless the record joins the set that holds that code
-  (INV-8). Repeated codes that come in from a spreadsheet or a JMRI folder are
-  kept and pointed out, and are settled by giving one of them a new code or by
-  making them one set (INV-8). A record keeping a code it already had is never
-  refused for it. Any other notice leads to renumbering or to marking the pair
-  as intended.
+  still needing one. Dispatch-R still saves a record that has a notice.
+  Dispatch-R checks each label code that is typed or offered for a new or edited
+  record. If the code is free (INV-10), Dispatch-R accepts the code. If the code
+  is already taken, the record can join the set that holds the code (INV-8). If
+  the record does not join that set, Dispatch-R refuses the code. Repeated codes
+  that come in from a spreadsheet or a JMRI folder are kept and pointed out, and
+  are settled by giving one of them a new code or by making them one set
+  (INV-8). A record keeping a code it already had is never refused for it. Any
+  other notice leads to renumbering or to marking the pair as intended.
 - **INV-45.** A layout or a club can choose to set standards its equipment
   must meet, such as a coupler type, metal wheels, a resistor axle so detection
   picks up the car, or a recommended weight for the car's length. Where a
@@ -421,14 +423,15 @@ this file" there covers this file too.
 - **INV-48.** A deleted record is kept where it can be restored from, until
   the person empties it. While it waits there, its JMRI entries, roster file
   included, are kept as they were but left out of JMRI's files. Restoring it
-  writes them back unchanged, unless that would repeat a road and number,
-  which is handled as in INV-14. Because Dispatch-R deleted the record and
-  JMRI did not, it is never paired with a new JMRI entry by any rule (a road
-  and number made again, as [0001](../architecture/0001-architecture-outline.md)
-  section 5 allows for an entry deleted in JMRI, or a relabel): any possible
-  match is shown to the person, who chooses whether to restore the record onto
-  it or treat it as a new item. Emptying the trash, after asking, removes
-  those JMRI entries for good and keeps the record's history.
+  writes them back unchanged. If another car or locomotive has taken the same
+  road and number, Dispatch-R follows the rules for repeated numbers in INV-14.
+  Because Dispatch-R deleted the record and JMRI did not, it is never paired
+  with a new JMRI entry by any rule (a road and number made again, as
+  [0001](../architecture/0001-architecture-outline.md) section 5 allows for an
+  entry deleted in JMRI, or a relabel): any possible match is shown to the
+  person, who chooses whether to restore the record onto it or treat it as a new
+  item. Emptying the trash, after asking, removes those JMRI entries for good
+  and keeps the record's history.
 - **INV-49.** A phone at a show with no connection can still record what
   happens: log what was bought and mark something as bad-ordered, placed on the
   layout, or moved. The changes wait on the phone and are sent when it is back

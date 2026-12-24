@@ -1,0 +1,23 @@
+# This rule catches a sentence that ends with a comma and then a condition. An
+# example is "The page saves the setting, unless the file is locked." To fix the
+# example, open with the condition: "If the file is not locked, the page saves the
+# setting."
+#
+# The rule allows a condition that follows an opening phrase, as in "For
+# example, if the file is locked the page waits". The rule also allows short
+# phrases such as "if any", "if needed", and "if possible".
+#
+# The rule does not check the word "when", because "when" often gives a time. An
+# example is "The train left at noon, when the crew arrived." The rule misses an
+# "if" condition that has a comma inside it. An example is "The page waits, if
+# the file is locked, open, or missing." A reviewer has to look
+# for conditions that start with "when" and for "if" conditions that contain a
+# comma.
+extends: existence
+message: "'%s' adds a condition to the end of a sentence. Open the sentence with the condition, such as 'If a car has no road number, ...'."
+level: error
+ignorecase: true
+nonword: true
+scope: sentence
+tokens:
+  - '(?<=(?:^|[,;:]\s)(?!(?:after|also|and|as|at|before|but|by|during|for|from|however|if|in|nevertheless|on|or|otherwise|then|to|under|until|when|while|with|without)\b)(?:[^,;:()]|\([^()]*\)){15,}),\s(?:if\s(?!(?:any|at|ever|necessary|needed|not|only|possible|required)\b)(?:[^\s,()]+\s){1,40}[^\s,()]+(?:\s\([^)]*\))?|(?:unless|as\slong\sas)\s(?:\S+\s){3,60}\S+|unless\s\S+(?:\s\S+){1,2})[.!?]$'

@@ -54,7 +54,7 @@ step, and can take each step one area at a time.
   switch, and a crossing.
 - **The bridge of a turntable or a transfer table is a piece whose ends join one
   track at a time.** The device's position gives the track. The bridge can move
-  with a train on it, as long as the whole train is on the bridge.
+  while it carries a train. The whole train must be on the bridge.
 - **A piece with more than one way through it holds one train at a time,** such
   as a crossing or a switch. A bridge over another track is a separate piece
   that never joins the track below.
