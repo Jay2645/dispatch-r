@@ -6,8 +6,8 @@ use std::collections::HashSet;
 
 use dispatchrr_equipment::{
     DccRecord, EquipmentRecord, InventoryItem, ItemEntry, ItemKeys, ItemPlace, ItemReading,
-    LabelCodes, LayoutSettings, LocomotiveEntry, LocomotiveRecord, Place, PlaceLookup, RoadNumber,
-    Sides, SuggestedCodes, link_locomotives, suggest_codes,
+    LabelCodes, LayoutSettings, LinkEntry, LocomotiveRecord, Place, PlaceLookup, RoadNumber, Sides,
+    SuggestedCodes, link_records, suggest_codes,
 };
 
 /// The records that the list of cars and locomotives is built from.
@@ -108,7 +108,7 @@ fn link_sides(
 ) -> Vec<InventoryItem> {
     let equipment_entries = locomotive_entries(locomotives, dcc_keys.iter().map(Option::as_deref));
     let dcc_entries = locomotive_entries(&dcc, dcc.iter().map(InventoryItem::dcc_key));
-    let links = link_locomotives(&equipment_entries, &dcc_entries, dcc_was_read);
+    let links = link_records(&equipment_entries, &dcc_entries, dcc_was_read);
 
     for link in &links.pairs {
         let locomotive = locomotives.get_mut(link.equipment);
@@ -166,16 +166,14 @@ fn add_dcc_key(locomotive: &mut InventoryItem, dcc: &str, sides: fn(String, Stri
 fn locomotive_entries<'a>(
     items: &'a [InventoryItem],
     dcc_keys: impl Iterator<Item = Option<&'a str>>,
-) -> Vec<LocomotiveEntry<'a>> {
-    let entries = items
-        .iter()
-        .zip(dcc_keys)
-        .map(|(item, dcc_key)| LocomotiveEntry {
-            road: &item.road_name,
-            number: &item.full_road_number,
-            parts: &item.road_number,
-            dcc_key,
-        });
+) -> Vec<LinkEntry<'a>> {
+    let entries = items.iter().zip(dcc_keys).map(|(item, dcc_key)| LinkEntry {
+        road: &item.road_name,
+        number: &item.full_road_number,
+        parts: &item.road_number,
+        dcc_key,
+        is_car: false,
+    });
     entries.collect()
 }
 

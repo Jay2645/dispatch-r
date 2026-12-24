@@ -4,7 +4,7 @@
 use std::num::NonZeroU8;
 
 use dispatchrr_equipment::{
-    CopyForm, LocomotiveEntry, RoadNumber, RoadNumberSettings, count_locomotives, link_locomotives,
+    CopyForm, LinkEntry, RoadNumber, RoadNumberSettings, count_locomotives, link_records,
 };
 
 const SETTINGS: RoadNumberSettings = RoadNumberSettings {
@@ -29,12 +29,13 @@ fn split_with(settings: RoadNumberSettings, entry: &str) -> Split<'_> {
     (road, number, RoadNumber::read(number, settings))
 }
 
-fn entry<'a>((road, number, parts): &'a Split<'_>) -> LocomotiveEntry<'a> {
-    LocomotiveEntry {
+fn entry<'a>((road, number, parts): &'a Split<'_>) -> LinkEntry<'a> {
+    LinkEntry {
         road,
         number,
         parts,
         dcc_key: None,
+        is_car: false,
     }
 }
 
@@ -45,7 +46,7 @@ fn links<'a>(equipment: &[&'a str], dcc: &[&'a str]) -> Vec<(&'a str, &'a str)> 
     let equipment_entries: Vec<_> = split_equipment.iter().map(entry).collect();
     let dcc_entries: Vec<_> = split_dcc.iter().map(entry).collect();
 
-    let mut linked: Vec<_> = link_locomotives(&equipment_entries, &dcc_entries, true)
+    let mut linked: Vec<_> = link_records(&equipment_entries, &dcc_entries, true)
         .pairs
         .into_iter()
         .filter_map(|link| Some((*equipment.get(link.equipment)?, *dcc.get(link.dcc)?)))
