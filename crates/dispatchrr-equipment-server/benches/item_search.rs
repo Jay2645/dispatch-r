@@ -1,0 +1,110 @@
+//! Measures the work it takes to search 13,000 made-up cars and 5,000 made-up
+//! locomotives. One benchmark measures `ItemSearch::new`, and the other
+//! measures one search. ARCH-8 in `docs/REQUIREMENTS.md` gives the numbers of
+//! cars and locomotives. [Gungraun](https://github.com/gungraun/gungraun)
+//! counts the instructions that the processor runs.
+#![expect(
+    missing_docs,
+    reason = "Gungraun's macros make public items without doc comments"
+)]
+
+use dispatchrr_equipment::{EquipmentRecord, InventoryItem, Place};
+use dispatchrr_equipment_server::{InventoryRecords, ItemSearch};
+use gungraun::prelude::*;
+use gungraun::{Callgrind, EventKind};
+
+const CARS: usize = 13_000;
+const LOCOMOTIVES: usize = 5_000;
+const TRACKS: usize = 300;
+const ROADS: [&str; 6] = ["ATSF", "UP", "SP", "BN", "CNW", "PHW"];
+const TYPES: [&str; 4] = ["Boxcar", "Flatcar", "Covered Hopper", "Tank Car"];
+const COLORS: [&str; 3] = ["Red", "Black", "Green"];
+// We misspelled one word of this query on purpose. If a word is misspelled, the
+// search does more work. It compares that word with every word in the records
+// of the cars and locomotives.
+const QUERY: &str = "atsf boxcar weathred";
+
+/// Fails a benchmark that runs more instructions than its limit. The limit is
+/// in millions. A new compiler can change the number of instructions a little.
+/// The limits below leave about 25% to spare.
+fn at_most(million_instructions: u64) -> LibraryBenchmarkConfig {
+    let mut callgrind = Callgrind::default();
+    callgrind.hard_limits([(EventKind::Ir, million_instructions * 1_000_000)]);
+    let mut config = LibraryBenchmarkConfig::default();
+    config.tool(callgrind);
+    config
+}
+
+fn pick<const N: usize>(words: [&str; N], number: usize) -> String {
+    words
+        .get(number % N)
+        .copied()
+        .unwrap_or_default()
+        .to_owned()
+}
+
+fn made_up_record(number: usize) -> EquipmentRecord {
+    EquipmentRecord {
+        key: number.to_string(),
+        road_name: pick(ROADS, number),
+        road_number: format!("{}-{:04}", 1000 + number, number % 10_000),
+        type_name: pick(TYPES, number),
+        dcc_key: None,
+        place: Some((number % TRACKS).to_string()),
+        location_unknown: false,
+        out_of_service: false,
+        owner: "Sam".to_owned(),
+        color: pick(COLORS, number),
+        comment: format!(
+            "Weathered, bought at show {} with metal wheels",
+            number % 500
+        ),
+    }
+}
+
+fn made_up_track(number: usize) -> Place {
+    Place {
+        key: number.to_string(),
+        name: format!("Track {number}"),
+        inside: None,
+        track_type: None,
+    }
+}
+
+fn made_up_items() -> Vec<InventoryItem> {
+    let records = InventoryRecords {
+        places: (0..TRACKS).map(made_up_track).collect(),
+        cars: (0..CARS).map(made_up_record).collect(),
+        locomotives: (CARS..CARS + LOCOMOTIVES).map(made_up_record).collect(),
+        dcc: Vec::new(),
+        dcc_was_read: true,
+    };
+    records.items(None)
+}
+
+fn made_up_search() -> ItemSearch {
+    let search = ItemSearch::new(made_up_items());
+    assert_ne!(search.find(QUERY, false, 1).total, 0);
+    search
+}
+
+#[library_benchmark(config = at_most(1_950))]
+#[bench::largest_layout(made_up_items())]
+fn make_the_search(items: Vec<InventoryItem>) -> ItemSearch {
+    ItemSearch::new(items)
+}
+
+#[library_benchmark(config = at_most(84))]
+#[bench::three_words_with_a_mistake(made_up_search())]
+fn find_three_words_with_a_mistake(search: ItemSearch) -> (ItemSearch, usize) {
+    let found = search.find(QUERY, false, 1).total;
+    // If this function freed the `ItemSearch`, the benchmark would count that
+    // work too. We return the `ItemSearch` to keep that work out of the count.
+    (search, found)
+}
+
+library_benchmark_group!(
+    name = items;
+    benchmarks = make_the_search, find_three_words_with_a_mistake
+);
+main!(library_benchmark_groups = items);

@@ -1203,7 +1203,9 @@ dependencies = [
 name = "dispatchrr-equipment-server"
 version = "0.0.1"
 dependencies = [
+ "alias-search",
  "dispatchrr-equipment",
+ "gungraun",
  "serde",
  "toml",
 ]
