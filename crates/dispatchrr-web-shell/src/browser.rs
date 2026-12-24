@@ -8,23 +8,32 @@ use web_sys::HtmlElement;
 use web_sys::wasm_bindgen::JsCast;
 use web_sys::wasm_bindgen::prelude::Closure;
 
-use crate::views::{View, show_view};
+use crate::frame::{Job, STYLE_SHEET, show_frame};
 use crate::words::Words;
 
 /// Reads the web address and draws the matching view in the reader's language.
-/// Call this function once, in the page's root component.
+/// Call this function once, in the page's root component. The CSS in `look`
+/// gives the page its colors, font, and borders.
 ///
 /// # Errors
 ///
 /// The text comes from translation files. If one of the files has a mistake in
 /// it, this function returns a
-/// [`TextFileError`](dispatchrr_core::TextFileError).
-pub fn show_page(files: &[TextFile], views: &[View]) -> Element {
+/// [`TextFileError`](dispatchrr_core::TextFileError). If a message is missing
+/// from the files, this function returns a
+/// [`MessageError`](dispatchrr_core::MessageError).
+pub fn show_page(files: &[TextFile], look: &str, home: fn() -> Element, jobs: &[Job]) -> Element {
     let words = use_hook(|| Words::new(files, &browser_languages()))?;
     set_page_language(&words);
     use_context_provider(|| words);
     let fragment = use_fragment();
-    show_view(views, &fragment())
+    let frame = show_frame(home, jobs, &fragment())?;
+
+    rsx! {
+        document::Style { {STYLE_SHEET} }
+        document::Style { {look} }
+        {frame}
+    }
 }
 
 // Stores the end of the web address, such as `#home`. The page uses it to

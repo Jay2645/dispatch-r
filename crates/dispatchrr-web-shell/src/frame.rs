@@ -1,8 +1,5 @@
 //! Draws the frame around every screen. The frame lists the jobs that a person
 //! can do, such as driving a train or fixing a car.
-//!
-//! TODO: show this frame when someone opens Dispatch-R in a browser. The links
-//! in the list of jobs are too small to tap, so they need a style first.
 
 use dioxus::prelude::*;
 use dispatchrr_core::MessageError;
@@ -10,6 +7,10 @@ use dispatchrr_core::MessageError;
 use crate::browser::focus_view;
 use crate::views::{HOME, View, show_view, view_name};
 use crate::words::message;
+
+/// Puts the parts of the frame in their places. Each look then adds its own
+/// colors, font, and borders.
+pub(crate) const STYLE_SHEET: &str = include_str!("frame.css");
 
 /// A job that a person can do in Dispatch-R.
 #[derive(Debug, Clone, Copy)]
@@ -47,27 +48,32 @@ pub fn show_frame(home: fn() -> Element, jobs: &[Job], fragment: &str) -> Elemen
     let job_views = jobs.iter().map(|job| job.view);
     let views: Vec<_> = [home].into_iter().chain(job_views).collect();
     let skip = message("web-shell-skip")?;
+    let program = message("web-shell-page-title")?;
     let list = list_jobs(jobs, view_name(fragment))?;
     let view = show_view(&views, fragment)?;
 
     rsx! {
-        header {
-            a {
-                href: "#view",
-                "data-control": "skip",
-                // The browser normally adds `#view` to the web address when
-                // someone clicks this link. Dispatch-R would then try to open a
-                // view named `view`. This link leaves the address alone and
-                // moves the keyboard focus to the open view.
-                onclick: |click| {
-                    click.prevent_default();
-                    focus_view();
-                },
-                {skip}
+        div { class: "frame",
+            header { class: "top-bar", "data-topbar": "", "data-chrome": "",
+                a {
+                    href: "#view",
+                    class: "skip-link",
+                    "data-control": "skip",
+                    // The browser normally adds `#view` to the web address when
+                    // someone clicks this link. Dispatch-R would then try to
+                    // open a view named `view`. This link leaves the address
+                    // alone and moves the keyboard focus to the open view.
+                    onclick: |click| {
+                        click.prevent_default();
+                        focus_view();
+                    },
+                    {skip}
+                }
+                {program}
             }
+            {list}
+            {view}
         }
-        {list}
-        {view}
     }
 }
 
@@ -89,11 +95,13 @@ fn list_jobs(jobs: &[Job], current: &str) -> Element {
     let groups = groups.collect::<Result<Vec<_>, _>>()?;
 
     rsx! {
-        nav { aria_label: label, "data-nav-level": "job",
+        nav { class: "jobs", aria_label: label, "data-nav-level": "job", "data-chrome": "",
             ul {
                 li {
                     a {
                         href: "#{HOME}",
+                        class: "job-link",
+                        "data-component": "nav-item",
                         aria_current: (current == HOME).then_some("page"),
                         "data-control": "home",
                         "data-home": "",
@@ -115,7 +123,7 @@ fn list_group(jobs: &[Job], group: JobGroup, name: &str, current: &str) -> Eleme
 
     rsx! {
         li { key: "{name}",
-            {name}
+            span { class: "job-group", "data-component": "nav-group-heading", {name} }
             ul { {links.into_iter()} }
         }
     }
@@ -129,6 +137,8 @@ fn link_to(job: &Job, current: &str) -> Element {
         li { key: "{name}",
             a {
                 href: "#{name}",
+                class: "job-link",
+                "data-component": "nav-item",
                 aria_current: (current == name).then_some("page"),
                 "data-control": "job-{name}",
                 {label}

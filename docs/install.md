@@ -1,7 +1,9 @@
 # Install Dispatch-R
 
 This guide builds the Dispatch-R server and opens its web page from a phone or a
-computer on the same network. The page has only a heading and one line so far.
+computer on the same network. The page shows a heading and a line of
+text. The page also shows a list of jobs. The only link in the list is named
+Home.
 
 ## What you need
 

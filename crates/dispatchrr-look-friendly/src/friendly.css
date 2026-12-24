@@ -1,0 +1,92 @@
+/* Sets the colors, the font, and the borders of the Friendly look. */
+
+/* TODO: Add colors with high contrast. Some people can't read the page without
+   them. */
+
+:root {
+  --page: #f1f4f7;
+  --surface: #ffffff;
+  --raised: #e7ecf1;
+  --text: #17212c;
+  --quiet-text: #4b5967;
+  --border: #c9d2db;
+  --link: #1d5a93;
+  --focus: #0b63ce;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #12171d;
+    --surface: #1b222a;
+    --raised: #26303a;
+    --text: #e6ebf0;
+    --quiet-text: #a5b2bf;
+    --border: #36424e;
+    --link: #7db4ec;
+    --focus: #8cc4ff;
+
+    color-scheme: dark;
+  }
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The open view reaches the bottom of the page. If the focus outline were drawn
+   around the view, the bottom of the outline would be cut off. This rule draws
+   the outline inside the view. */
+main:focus-visible {
+  outline-offset: -3px;
+}
+
+.top-bar {
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.skip-link {
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.job-group {
+  color: var(--quiet-text);
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.job-link {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.job-link:hover,
+.job-link[aria-current="page"] {
+  background: var(--raised);
+}
+
+.job-link[aria-current="page"] {
+  border-color: var(--text);
+  font-weight: 800;
+}
