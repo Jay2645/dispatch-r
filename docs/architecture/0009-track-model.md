@@ -6,8 +6,8 @@
 
 1. **Track is made of pieces joined end to end.** A piece is a length of plain
    track, a switch, a crossing, or the bridge of a turntable. Each piece lists
-   the ways a train can go through it, with the switch positions that each way
-   needs.
+   the ways a train can go through it. For each way, the piece also lists
+   the switch positions that the way needs.
 2. **A block is a group of pieces that is watched as one.** Layouts have one
    type of block, whatever the home program has.
 3. **A block is occupied, clear, or not known, or it has no detection.** A block

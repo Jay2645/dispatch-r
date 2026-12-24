@@ -2168,3 +2168,77 @@
   input: |
     The list holds the pairs of ends that meet.
   contains: DispatchR.MissingPartner
+- name: a place tacked on after a comma
+  format: md
+  input: |
+    The check then reported the setting as lost, on a page that works.
+  contains: DispatchR.TackedOnPlace
+- name: a detail tacked on after a comma
+  format: md
+  input: |
+    The report lists each check, with the command that runs it.
+  contains: DispatchR.TackedOnPlace
+- name: an instruction that follows the wrong verb
+  format: md
+  input: |
+    Test a setting that was already chosen by leaving it first.
+  contains: DispatchR.MisplacedMethod
+- name: a click that is the subject of a sentence
+  format: md
+  input: |
+    A click on a choice that is already picked changes nothing.
+  contains: DispatchR.ActionAsSubject
+- name: a page with no reason to act
+  format: md
+  input: |
+    The page has no reason to save anything.
+  contains: DispatchR.Personified
+- name: an example after a comma is allowed
+  format: md
+  input: |
+    Pick a short name, for example a word that fits on a label. Pick a short name,
+    for instance a word that fits on a label.
+  want: ""
+- name: a list of places is allowed
+  format: md
+  input: |
+    The button is on the page, in a menu, or in a dialog that opens. The car goes
+    from the shop, through the yard, to the track that is closest.
+  want: ""
+- name: a sentence that opens with 'A change to' or 'Clicking' is allowed
+  format: md
+  input: |
+    A change to a file that two programs read takes longer. Clicking the link that
+    appears opens the yard.
+  want: ""
+- name: a method that belongs to the verb before it is allowed
+  format: md
+  input: |
+    Delete the files that were created by running the tests. The change fixes a crash
+    that was caused by reading the old file instead of the new file. A message that
+    is recognized by checking the first byte needs no length.
+  want: ""
+- name: a person with no reason to act is allowed
+  format: md
+  input: |
+    The owner has no reason to save the page. The file has no reason to exist.
+  want: ""
+- name: a cause after a comma is allowed
+  format: md
+  input: |
+    The new version is faster, in part because of that change.
+  want: ""
+- name: "'in a way that' and 'to the extent that' are allowed after a comma"
+  format: md
+  input: |
+    The new yard is easy to switch, in a way that the old yard never was. The sign
+    was faded, to the extent that nobody could read the words. The crew reads the
+    list, in the order in which the train picks up the cars. If the server stops, at
+    least one program that needs the server fails.
+  want: ""
+- name: an exception after a comma is allowed
+  format: md
+  input: |
+    The lists are the same, with the one exception that the crew list is shorter.
+    The files match, with the difference that one file has a date.
+  want: ""

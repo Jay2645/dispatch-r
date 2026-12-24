@@ -412,9 +412,10 @@ The inventory and shop requirements, INV-1 onward, are in
   train or asks anyone to confirm. If the track's length is missing, the train
   runs without the check. If a locomotive's or car's length is missing, the
   train is too long only when the other lengths already add up to more than the
-  track. The train's card lists the tracks on its run where the fit was not
-  checked in full, with the lengths that are missing. If a person is driving the
-  train, Dispatch-R warns the dispatcher and does not hold the train.
+  track. If Dispatch-R cannot tell whether the train fits on a track, the train's
+  card lists that track. The card also names every car, locomotive, or track
+  whose length is missing. If a person is driving the train, Dispatch-R warns the
+  dispatcher and does not hold the train.
 - **HW-23.** A train can be sent to a yard, or to any other place with several
   tracks, without naming a track. Each such place lists its tracks in order of
   preference, and a person can change the order. Dispatch-R picks the first

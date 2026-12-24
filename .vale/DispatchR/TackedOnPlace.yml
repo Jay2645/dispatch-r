@@ -1,0 +1,11 @@
+# This rule catches a sentence that adds a place or a detail after its last comma.
+# An example is "The check reported the setting as lost, on a page that works."
+# To fix the example, write a second sentence: "The check reported the setting as
+# lost. The page had saved the setting correctly."
+extends: existence
+message: "'%s' is added to the end of the sentence. Write the detail as a sentence of its own."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '(?<!\b(?:example|instance))(?<!,\s(?:and\s|or\s)?(?:at|for|from|in|inside|on|over|past|through|to|under|with)\s[^.!?;:]{1,80}),\s(?!for\s(?:example|instance)\b)(?:(?:for|from|in|inside|on|under|with)|to\s(?:an?|any|each|every|the))\s(?:[\w''’-]+\s){1,4}(?<!\b(?:aim|all|assumption|basis|because\sof|belief|cases?|caveat|chance|condition|degree|difference|effect|event|exception|expectation|extent|fact|goal|grounds|hope|idea|limit|limitation|manner|order|point|reason|result|risk|sense|such|theory|time|understanding|ways?)\s(?:in\s|on\s)?)(?:that|where|which|whose)\s[^.,;:()]{1,70}(?=[.!?](?:\s|\z))'

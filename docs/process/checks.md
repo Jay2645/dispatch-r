@@ -1,7 +1,8 @@
 # Checks
 
-The checks Dispatch-R runs on a change, nightly, or by hand, with the command
-that runs each on your own machine. Most of the rules they enforce are in
+This page lists Dispatch-R's checks and the commands that run them on your own
+machine. Some checks run on every change, and some run every night. People start
+the rest by hand. Most of the rules that the checks enforce are in
 [CONTRIBUTING.md](../../CONTRIBUTING.md) and [CODE_QUALITY.md](../../CODE_QUALITY.md).
 The rest are stated below.
 
