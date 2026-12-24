@@ -395,7 +395,8 @@ Large ones need no gap, and `touch-target` catches small ones.
 The `affordance` check enforces "Nothing flat is clickable, and nothing
 clickable is flat" from `docs/design/ux-foundation.md`: in its idle state a
 control needs a visible border, a fill, a raised shadow, or an underline, and
-must not look like plain text on its surface.
+must not look like plain text on its surface. The check accepts
+radio buttons, checkboxes, and sliders that have the browser's built-in look.
 
 ## The page contract
 

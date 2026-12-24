@@ -42,10 +42,9 @@
   // [forced-colors]: controls with no border or outline of their own.
   boundaries() {
     const out = [];
-    for (const e of document.querySelectorAll(this.CONTROL_SELECTOR)) {
-      if (!this.visible(e) || e.closest('svg, [aria-hidden="true"]') || e.parentElement.closest(this.CONTROL_SELECTOR))
-        continue;
-      if (e.tagName === 'A' && getComputedStyle(e).display === 'inline') continue;
+    for (const e of this.showing(this.CONTROL_SELECTOR)) {
+      if (e.closest('svg, [aria-hidden="true"]') || e.parentElement.closest(this.CONTROL_SELECTOR)) continue;
+      if (this.hasBuiltInLook(e) || (e.tagName === 'A' && getComputedStyle(e).display === 'inline')) continue;
       const c = getComputedStyle(e);
       const b = ['Top', 'Right', 'Bottom', 'Left'].some(
         (s) => parseFloat(c['border' + s + 'Width']) >= 1 && c['border' + s + 'Style'] !== 'none',
