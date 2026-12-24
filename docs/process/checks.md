@@ -182,6 +182,12 @@ on its own from the repository root:
   allowed ones are listed in `.pre-commit-config.yaml`).
   `sh scripts/check-ignored-files.sh` refuses a file that `.gitignore` lists,
   such as a private note (`*.local.md`), a plan, or a backup copy.
+- Protected files: `sh scripts/check-protected-files.sh` lists the staged files
+  that are in [protected-files.txt](protected-files.txt). A hook refuses an LLM
+  agent's commit that touches one of them. Git does not run this hook during a
+  rebase. If a merge, a cherry-pick, or a revert has no conflicts, git does not
+  run the hook either. On a pull request, each protected file that changed gets a
+  note. The pull request can still be merged.
 - Old backups: after every commit by an LLM agent, a hook removes backups older
   than 14 days, but only while no tracked file has an uncommitted change and every
   commit made before the backup is already on a remote.

@@ -65,11 +65,12 @@ licenses, and the contents of a commit.
 
 Protected code is the emergency stop's path from button to command
 station, the code allowed to use `unsafe` (see below), and the checks that
-decide who may do what. A change to protected code is made only for a task
-that names it. The tests cover the case that must be refused as well as the case
-that must work. The emergency stop, the sign-in checks, the permission checks,
-and either exception to the no-unsafe rule get the closest reading of all in
-review.
+decide who may do what. The files are listed in
+[docs/process/protected-files.txt](docs/process/protected-files.txt). A change
+to protected code is made only for a task that names it. The tests cover the
+case that must be refused as well as the case that must work. The emergency
+stop, the sign-in checks, the permission checks, and either exception to the
+no-unsafe rule get the closest reading of all in review.
 
 ### Safe Rust
 

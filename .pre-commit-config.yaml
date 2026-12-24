@@ -134,6 +134,16 @@ repos:
         pass_filenames: false
         always_run: true
 
+      # Refuses an LLM agent's commit that touches a protected file
+      # (docs/process/protected-files.txt).
+      - id: check-protected-files
+        name: no protected file in an LLM agent's commit
+        entry: sh scripts/run-for-agents.sh sh scripts/check-protected-files.sh
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
       # Refuses a file or folder named after JMRI or DecoderPro
       # (https://www.jmri.org/help/en/html/apps/DecoderPro/index.shtml). Those
       # names are trademarks of the JMRI project. The crates jmri-records and
