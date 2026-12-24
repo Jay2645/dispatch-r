@@ -171,7 +171,7 @@ on its own from the repository root:
 - Paths: `python3 scripts/check-doc-paths.py` fails if a path named in
   `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_QUALITY.md`, this file, or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.
-- Source lint: `npm ci --prefix tools/screen-check/lint` once. The screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
+- Source lint: `npm ci --prefix tools/screen-check/lint` once. The screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds). A GitHub job also runs stylelint on every style sheet in `crates/`. To run that lint yourself, run `npx --prefix tools/screen-check/lint stylelint --config tools/screen-check/lint/stylelint.config.mjs "crates/**/*.css"`.
 - The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli), and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up). Alfa runs `node` from the path.
 - Change size: if you staged changes to more than 400 lines of the program,
   `python3 scripts/check-change-size.py` fails. To see which files count, read

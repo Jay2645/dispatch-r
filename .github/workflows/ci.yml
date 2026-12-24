@@ -201,6 +201,13 @@ jobs:
           --config tools/screen-check/lint/eslint.config.mjs
           --suppressions-location tools/screen-check/lint/eslint-suppressions.json
           tools/screen-check/js
+      # The rules for stylelint (https://stylelint.io/) are in the screen
+      # checker's folder, because the screen checker lints pages with those rules.
+      - name: Lint the style sheets of the program
+        run: >-
+          npx --prefix tools/screen-check/lint stylelint
+          --config tools/screen-check/lint/stylelint.config.mjs
+          "crates/**/*.css"
 
   # The workflow files themselves: mistakes (actionlint) and security
   # weaknesses such as unpinned actions or injectable expressions (zizmor).
