@@ -15,7 +15,7 @@ BRITISH = {"en-GB/yard.ftl": "yard-title = Yard\nyard-turnout = Points\n"}
 
 
 class Translations(unittest.TestCase):
-    def check(self, files, code=""):
+    def check(self, files, code="", code_file="src/lib.rs"):
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(ROOT / "l10n.toml", folder)
 
@@ -24,7 +24,7 @@ class Translations(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
 
-            source = Path(folder) / "crates" / "yard" / "src" / "lib.rs"
+            source = Path(folder) / "crates" / "yard" / code_file
             source.parent.mkdir()
             source.write_text(code, encoding="utf-8")
 
@@ -65,6 +65,12 @@ class Translations(unittest.TestCase):
     def test_a_key_in_the_code_that_no_file_has_is_reported(self):
         code = 'let title = message(\n    "yard-tilte",\n);'
         self.assert_reported(AMERICAN | BRITISH, "yard-tilte", code)
+
+    def test_the_code_of_an_example_page_is_checked(self):
+        code = 'message("yard-tilte")'
+        status, output = self.check(AMERICAN | BRITISH, code, "examples/yard.rs")
+        self.assertEqual(status, 1, output)
+        self.assertIn("yard-tilte", output)
 
     def test_a_key_without_quotes_is_reported(self):
         for key in ("KEY", 'format!("yard-{name}")'):

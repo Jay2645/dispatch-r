@@ -287,7 +287,7 @@ repos:
         language: python
         additional_dependencies: &compare-locales [compare-locales==9.0.5]
         pass_filenames: false
-        files: ^(crates/.*/i18n/|crates/.*/src/.*\.rs$|l10n\.toml$|scripts/check-translations\.py$)
+        files: ^(crates/.*/i18n/|crates/.*/(src|examples)/.*\.rs$|l10n\.toml$|scripts/check-translations\.py$)
 
       - id: translations-tests
         name: the translation check's tests
