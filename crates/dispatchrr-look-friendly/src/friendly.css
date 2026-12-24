@@ -48,9 +48,8 @@ a {
   outline-offset: 2px;
 }
 
-/* The open view reaches the bottom of the page. If the focus outline were drawn
-   around the view, the bottom of the outline would be cut off. This rule draws
-   the outline inside the view. */
+/* If the open view ends at the bottom of the page, the page cuts off the bottom
+   of the view's focus outline. This rule draws the outline inside the view. */
 main:focus-visible {
   outline-offset: -3px;
 }
