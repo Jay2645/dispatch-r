@@ -1,6 +1,6 @@
 //! These tests turn a made-up layout into records for `dispatchrr-equipment`.
 
-use dispatchrr_equipment::{DccRecord, EquipmentRecord, LocomotiveRecord, Place, TrackType};
+use dispatchrr_equipment::{DccRecord, EquipmentRecord, Place, TrackType};
 use dispatchrr_jmri_storage::{car_records, dcc_records, locomotive_records, places};
 use jmri_records::{
     Car, Location, Locomotive, RecordFileError, read_cars, read_locations, read_locomotives,
@@ -52,6 +52,7 @@ fn every_car_and_locomotive_becomes_a_record() {
         road_name: "PHW".to_owned(),
         road_number: "300-0042".to_owned(),
         type_name: "Boxcar".to_owned(),
+        dcc_key: None,
         place: Some("1s2".to_owned()),
         location_unknown: false,
         out_of_service: true,
@@ -64,16 +65,13 @@ fn every_car_and_locomotive_becomes_a_record() {
         road_name: "PHW".to_owned(),
         road_number: "10".to_owned(),
         type_name: String::new(),
+        dcc_key: None,
         place: Some("2".to_owned()),
         location_unknown: true,
         out_of_service: false,
         owner: String::new(),
         color: String::new(),
         comment: String::new(),
-    };
-    let locomotive = LocomotiveRecord {
-        equipment: locomotive,
-        dcc_key: None,
     };
     let dcc = DccRecord {
         key: "Old 10".to_owned(),

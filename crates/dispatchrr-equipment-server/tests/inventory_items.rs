@@ -8,8 +8,7 @@ use std::num::NonZeroU8;
 use common::{dcc, equipment};
 use dispatchrr_equipment::{
     CopyForm, DccRecord, EquipmentRecord, InventoryItem, ItemKeys, ItemPlace, LabelCodes,
-    LayoutSettings, LocomotiveRecord, NamedPlace, Place, PlaceSettings, RoadNumber, Role,
-    ShopState, Sides,
+    LayoutSettings, NamedPlace, Place, PlaceSettings, RoadNumber, Role, ShopState, Sides,
 };
 use dispatchrr_equipment_server::InventoryRecords;
 
@@ -38,15 +37,10 @@ fn records(
     locomotives: Vec<EquipmentRecord>,
     dcc: Vec<DccRecord>,
 ) -> InventoryRecords {
-    let locomotives = locomotives.into_iter().map(|equipment| LocomotiveRecord {
-        equipment,
-        dcc_key: None,
-    });
-
     InventoryRecords {
         places: places(),
         cars,
-        locomotives: locomotives.collect(),
+        locomotives,
         dcc,
         dcc_was_read: true,
     }
@@ -173,7 +167,7 @@ fn place(location: (&str, &str), track: Option<(&str, &str)>) -> ItemPlace {
 
 fn boxcar() -> InventoryItem {
     InventoryItem {
-        keys: ItemKeys::Car("PHW100-0042-1".to_owned()),
+        keys: ItemKeys::Car(Sides::Equipment("PHW100-0042-1".to_owned())),
         road_name: "PHW".to_owned(),
         full_road_number: "100-0042-1".to_owned(),
         type_name: "Boxcar".to_owned(),
