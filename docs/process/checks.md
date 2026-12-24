@@ -20,7 +20,7 @@ cargo test --workspace
 cargo build -p dispatchrr-web -p dispatchrr-equipment --target wasm32-unknown-unknown
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 sh scripts/check-comments.sh
-sh scripts/check-change-size.sh origin/main
+python3 scripts/check-change-size.py origin/main
 sh scripts/check-plain-text.sh
 python3 scripts/check-private-terms.py
 sh scripts/check-crate-lints.sh
@@ -173,9 +173,9 @@ on its own from the repository root:
   or if a heading named beside a Markdown file's name does not exist.
 - Source lint: `npm ci --prefix tools/screen-check/lint` once. The screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds).
 - The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli), and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up). Alfa runs `node` from the path.
-- Change size: `sh scripts/check-change-size.sh` fails when what is staged
-  is over 400 changed lines, tests included (lock files are not counted).
-  `sh scripts/check-change-size.sh origin/main` measures a branch the way
+- Change size: if you staged changes to more than 400 lines of the program,
+  `python3 scripts/check-change-size.py` fails. To see which files count, read
+  CONTRIBUTING.md. `python3 scripts/check-change-size.py origin/main` measures a branch the way
   its pull request is measured. For a stacked one, name the branch below it
   instead. Only the owner can let a bigger change through. To do that,
   commit it with `check-change-size` added to `SKIP` (for example
@@ -251,6 +251,7 @@ on its own from the repository root:
   `python3 scripts/tests/test-check-commit-wording.py` (needs Vale),
   `pre-commit run blank-lines-tests --all-files`,
   `pre-commit run changed-assertions-tests --all-files`,
+  `python3 scripts/tests/test-check-change-size.py`,
   `pre-commit run ast-grep-tests --all-files`,
   `python3 scripts/tests/test-review-gate.py`,
   and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any

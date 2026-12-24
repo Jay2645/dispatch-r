@@ -236,10 +236,10 @@ outside it:
   checking what it should do. Code that touches the emergency stop, the sign-in
   checks, the permission checks, and either exception to the no-unsafe rule gets
   the closest reading of all.
-- A change over 400 changed lines, tests included, as
-  `scripts/check-change-size.sh` counts them (with `--cached` and the base
-  given above, for a change staged on another), or a commit about more than
-  one thing: it is split. Several small fixes may share a pull request, each in
+- If a change edits more than 400 lines of the program, it is split. To count the lines,
+  run `scripts/check-change-size.py`. If the change is staged on top of another,
+  add `--cached` and the base given above. A commit about more than one thing is
+  split too. Several small fixes may share a pull request, each in
   a commit of its own, and the limit covers the whole pull request. Only the
   owner can waive this. If the request for review allows a larger change, report
   the change anyway.
