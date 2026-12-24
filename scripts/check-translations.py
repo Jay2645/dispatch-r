@@ -8,9 +8,9 @@ lacks a message or has a mistake in one. The script also fails if a language sti
 that someone deleted from the American English files. Every language with text files has to be listed
 in l10n.toml, because compare-locales skips the others.
 
-The script also looks for `message("some-key")` in the code of each crate. The script fails if the
-American English files do not have that key. A key has to be in quotes so that the script can find
-it.
+The script also looks for `message("some-key")` and `message_with("some-key", ...)` in the code of
+each crate. The script fails if the American English files do not have that key. A key has to be in
+quotes so that the script can find it.
 
 The macro in i18n-embed-fl (https://github.com/kellpossible/cargo-i18n) checks keys too, but that
 macro works only with the i18n-embed loader. If a text file has a mistake, i18n-embed writes a line
@@ -31,8 +31,11 @@ import sys
 from pathlib import Path
 
 PROBLEMS = ("missing", "errors", "warnings", "obsolete")
-KEY_IN_CODE = re.compile(r'\bmessage\(\s*"([^"]+)"')
-KEY_WITHOUT_QUOTES = re.compile(r'(?<![.\w])(?<!fn )message\((?!\s*")\s*([^()]*)')
+KEY_IN_CODE = re.compile(r'\bmessage(?:_with)?\(\s*"([^"]+)"')
+KEY_WITHOUT_QUOTES = re.compile(r'(?<![.\w])(?<!fn )(message(?:_with)?\((?!\s*")\s*[^()]*)')
+# The script skips `words.rs`. The function `message` in that file calls `message_with` with a key
+# that is not in quotes.
+LOOKUP_FILE = Path("crates/dispatchrr-web-shell/src/words.rs")
 KEY_IN_FILE = re.compile(r"^([a-z][a-z0-9-]*) *=", re.MULTILINE)
 
 
@@ -59,10 +62,11 @@ def main():
 
     folders = ("src", "examples")
     code = [file for name in folders for file in Path("crates").glob(f"*/{name}/**/*.rs")]
-    without_quotes = [(file, key) for file in code for key in find_all(KEY_WITHOUT_QUOTES, [file])]
+    screens = [file for file in code if file != LOOKUP_FILE]
+    without_quotes = [(file, call) for file in screens for call in find_all(KEY_WITHOUT_QUOTES, [file])]
 
-    for file, key in without_quotes:
-        print(f'{file} calls message({key}). Write the key in quotes, as in message("yard-title").')
+    for file, call in without_quotes:
+        print(f'{file} calls {call}). Write the key in quotes, such as "yard-title".')
 
     american_keys = find_all(KEY_IN_FILE, Path("crates").glob("*/i18n/en-US/*.ftl"))
     unknown = [key for key in find_all(KEY_IN_CODE, code) if key not in american_keys]

@@ -15,7 +15,7 @@ BRITISH = {"en-GB/yard.ftl": "yard-title = Yard\nyard-turnout = Points\n"}
 
 
 class Translations(unittest.TestCase):
-    def check(self, files, code="", code_file="src/lib.rs"):
+    def check(self, files, code="", code_file="yard/src/lib.rs"):
         with tempfile.TemporaryDirectory() as folder:
             shutil.copy(ROOT / "l10n.toml", folder)
 
@@ -24,8 +24,8 @@ class Translations(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
 
-            source = Path(folder) / "crates" / "yard" / code_file
-            source.parent.mkdir()
+            source = Path(folder) / "crates" / code_file
+            source.parent.mkdir(parents=True)
             source.write_text(code, encoding="utf-8")
 
             command = [sys.executable, str(SCRIPT)]
@@ -66,15 +66,26 @@ class Translations(unittest.TestCase):
         code = 'let title = message(\n    "yard-tilte",\n);'
         self.assert_reported(AMERICAN | BRITISH, "yard-tilte", code)
 
+    def test_the_key_of_a_message_with_a_gap_is_checked(self):
+        code = 'message_with("yard-tilte", &args)'
+        self.assert_reported(AMERICAN | BRITISH, "uses the message yard-tilte", code)
+        code = "message_with(KEY, &args)"
+        self.assert_reported(AMERICAN | BRITISH, "calls message_with(KEY, &args).", code)
+
     def test_the_code_of_an_example_page_is_checked(self):
         code = 'message("yard-tilte")'
-        status, output = self.check(AMERICAN | BRITISH, code, "examples/yard.rs")
+        status, output = self.check(AMERICAN | BRITISH, code, "yard/examples/yard.rs")
         self.assertEqual(status, 1, output)
         self.assertIn("yard-tilte", output)
 
     def test_a_key_without_quotes_is_reported(self):
         for key in ("KEY", 'format!("yard-{name}")'):
             self.assert_reported(AMERICAN | BRITISH, "crates/yard/src/lib.rs calls", f"message({key})")
+
+    def test_the_function_that_looks_up_a_message_can_take_any_key(self):
+        code = "message_with(key, &FluentArgs::new())"
+        status, output = self.check(AMERICAN | BRITISH, code, "dispatchrr-web-shell/src/words.rs")
+        self.assertEqual((status, output), (0, ""))
 
     def test_other_functions_can_take_any_key(self):
         code = "pub fn message(key: &str) {\n    texts.message(key)\n}\n"
