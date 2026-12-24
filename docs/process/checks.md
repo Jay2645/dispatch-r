@@ -65,11 +65,16 @@ on its own from the repository root:
   this one yourself. `sh scripts/check-plain-text.sh` catches the common slips
   without a list, such as a link to a chat with an LLM. The commit hooks run
   both on the commit message too. The review looks for what both miss.
-- Commit messages: the commit hooks check every message that an LLM agent writes.
-  The summary must open with a word such as "Add" or "Fix", and it must end
-  without a period. The reason for the change goes below a blank line. To check a
-  message yourself, save the message in a file and run
-  `python3 scripts/check-commit-form.py FILE`.
+- Commit messages: the summary must open with a word such as "Add" or "Fix". The
+  summary must end without a period. The reason for the change goes below a blank
+  line. To check a message, save the message in a file. Then run
+  `python3 scripts/check-commit-form.py FILE` for the form and
+  `sh scripts/check-commit-wording.sh FILE` for the wording. Before the first
+  wording check, install [Vale](https://vale.sh/) yourself and run
+  `pre-commit run vale-sync`. The copy of Vale that the commit hooks install works
+  only inside the hooks. If [Claude Code](https://claude.com/product/claude-code)
+  commits, the hooks check the form and the wording. An LLM agent that runs on
+  another tool runs both commands itself.
 - Personal details: `python3 scripts/check-personal-details.py` refuses an e-mail
   address, an IPv4 address, a home folder, and a web address or login on a home
   network. Those reserved for examples pass, and so does `/home/someone`.
@@ -146,7 +151,7 @@ on its own from the repository root:
   YAML and TOML files, it reads the comments. In our Python and shell tests, it
   skips the strings that are test data. Every rule reads every type of file,
   unless `.vale.ini` switches the rule off. The commit hooks install Vale. When
-  an LLM agent commits, the hooks also check the commit message against the same
+  Claude Code commits, the hooks also check the commit message against the same
   rules as our Markdown files. When [Claude Code](https://claude.com/product/claude-code)
   opens a pull request, a job on [GitHub](https://github.com/) checks the
   description too (`.github/workflows/description.yml`).
