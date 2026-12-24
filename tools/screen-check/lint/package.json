@@ -17,7 +17,7 @@
     "globals": "17.15.0",
     "html-validate": "11.29.0",
     "jscpd": "5.4.4",
-    "licensee": "12.0.2",
+    "licensee": "13.0.0",
     "lighthouse": "13.9.0",
     "odiff-bin": "4.5.1",
     "playwright": "1.66.0",
