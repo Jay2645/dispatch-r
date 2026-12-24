@@ -15,6 +15,9 @@
 # a change touched. This script lists the assertion lines that a diff removed,
 # for a reviewer to judge.
 
+# TODO: run scripts/changed-assertions.py in the automatic checks, and delete
+# this script and its test. This script lists an assertion even if a change only
+# moves the assertion to another file.
 set -u
 
 base=${1:-origin/main}

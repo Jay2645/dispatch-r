@@ -241,6 +241,7 @@ on its own from the repository root:
   `python3 scripts/tests/test-vale-in-tests.py` (needs Vale),
   `python3 scripts/tests/test-check-commit-wording.py` (needs Vale),
   `pre-commit run blank-lines-tests --all-files`,
+  `pre-commit run changed-assertions-tests --all-files`,
   `pre-commit run ast-grep-tests --all-files`,
   `python3 scripts/tests/test-review-gate.py`,
   and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
