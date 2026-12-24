@@ -281,6 +281,14 @@ repos:
         pass_filenames: false
         files: ^scripts/(check-blank-lines\.py|tests/test-check-blank-lines\.py)$
 
+      - id: changed-assertions-tests
+        name: the changed-assertions script's tests
+        entry: python scripts/tests/test-changed-assertions.py
+        language: python
+        additional_dependencies: [ast-grep-py==0.51.4]
+        pass_filenames: false
+        files: ^scripts/(changed-assertions\.py|tests/test-changed-assertions\.py)$
+
       - id: check-translations
         name: the text files have every message
         entry: python scripts/check-translations.py
