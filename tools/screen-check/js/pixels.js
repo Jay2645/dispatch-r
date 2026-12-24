@@ -48,6 +48,7 @@
       unmeasurable = [],
       outOfSight = [],
       covered = [];
+    const known = window.__scKnown || new Set();
     const add = (e) => chosen.add(e);
     for (const e of this.textElements()) if (!e.closest('[data-bg]') && !this.background(e)) add(e);
     for (const selector of unjudged) {
@@ -67,12 +68,21 @@
       // Only text in the window can be checked for something drawn over it; the rest is
       // taken as it lies (nothing here scrolls the page or any scroll area).
       if (this.inWindow(e.getBoundingClientRect()) && this.coveredByOther(e)) {
-        covered.push(this.label(e)); // something is drawn over it: the tool cannot see its background
+        if (!known.has(e)) covered.push(this.label(e)); // the tool cannot see the background of covered text
         continue;
       }
       candidates.push(this.pixelCandidate(e));
     }
     return { candidates, unmeasurable, outOfSight, covered };
+  },
+
+  // Saves a list of the text on the page before the tool clicks something. The click can open a menu on top of that
+  // text. pixelCandidates checks the list after the click. If the menu now covers some of that text, pixelCandidates
+  // skips the covered text. Nobody can read text under a menu.
+  rememberTexts() {
+    const texts = [...this.textElements(), ...document.querySelectorAll('svg text, svg tspan, svg textPath')];
+    const memo = new Map();
+    window.__scKnown = new Set(texts.filter((e) => this.shown(e, memo)));
   },
 
   // What is measured for one text: its paint color (read now, before any hiding style is

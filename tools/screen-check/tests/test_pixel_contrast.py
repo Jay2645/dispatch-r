@@ -131,6 +131,46 @@ class TextUnderAnOverlay(unittest.TestCase):
         self.assertTrue([line for line in found if "Faint words" in line], lines)
 
 
+class TextUnderAnOpenPanel(unittest.TestCase):
+    """The Size button opens a panel that covers the heading and a label in a drawing."""
+
+    HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>
+body {{margin: 0; font: 16px sans-serif}} h1 {{margin: 0; width: 200px; color: #000}} button {{position: absolute; top: 200px}}
+.panel {{position: absolute; top: 0; left: 0; width: 300px; height: 180px; color: #fff;
+background: linear-gradient(#203040, #283850)}} .panel button {{position: static}} .cover {{position: absolute; inset: 40px 0 0; background: #203040}}
+</style></head><body><main><h1>Arrivals</h1><svg width="200" height="40"><path d="M0 0h200v40H0z" fill="#203040"/>
+<text x="10" y="25" fill="#fff">Main line</text></svg><div class="panel" id="size" role="group" hidden>
+<p>Size <button data-control="larger">Larger</button></p>{inside}</div>
+<button data-control="open-size" aria-expanded="false" onclick="size.hidden = false">Size</button></main></body></html>"""
+
+    def lines_for(self, inside, html=None):
+        # The tool opens panels only if it runs a layout check. `clipped` is a layout check.
+        options = ("--widths", "1280", "--themes", "light", "--looks", "a", "--checks", "pixel-contrast,clipped")
+        lines = run_tool((html or self.HTML).format(inside=inside), *options, "--simulated")
+        return of_check(lines, "pixel-contrast") + of_check(lines, "cut-short")
+
+    def test_text_that_was_on_the_page_before_the_panel_covered_it_passes(self):
+        self.assertEqual(self.lines_for(""), [])
+
+    def test_text_that_the_panel_shows_already_covered_is_reported(self):
+        found = self.lines_for('<p>Departures</p><div class="cover"></div>')
+        self.assertEqual(len(found), 1, found)
+        self.assertIn('"Departures"', found[0])
+
+    def test_text_in_a_see_through_panel_is_reported_after_the_panel_opens(self):
+        html = self.HTML.replace(' role="group" hidden>', ' role="group">').replace(
+            ".cover {{", "#size {{opacity: 0; pointer-events: none}} .cover {{"
+        )
+        html = html.replace(
+            "size.hidden = false", "size.style.cssText = 'opacity: 1; pointer-events: auto'; more.hidden = false"
+        )
+        inside = '<p>Departures</p><div class="cover"></div><button id="more" data-control="more" hidden>More</button>'
+        lines = self.lines_for(inside, html)
+        found = [line for line in lines if "after open-size" in line]
+        self.assertEqual(len(found), 1, lines)
+        self.assertIn('"Departures"', found[0])
+
+
 class SameWordsOnTwoBackgrounds(unittest.TestCase):
     def test_each_copy_of_the_same_words_is_measured(self):
         html = (
