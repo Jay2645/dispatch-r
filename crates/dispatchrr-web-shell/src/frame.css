@@ -9,6 +9,7 @@ html {
   --bottom-bar: 3.75rem;
 
   scroll-padding-block: calc(var(--top-bar) + 1rem) calc(3 * var(--bottom-bar) + 1rem);
+  color-scheme: light dark;
 }
 
 body {

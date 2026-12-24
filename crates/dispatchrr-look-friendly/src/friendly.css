@@ -4,32 +4,15 @@
    them. */
 
 :root {
-  --page: #f1f4f7;
-  --surface: #ffffff;
-  --raised: #e7ecf1;
-  --text: #17212c;
-  --quiet-text: #4b5967;
-  --border: #c9d2db;
-  --link: #1d5a93;
-  --focus: #0b63ce;
+  --page: light-dark(#f1f4f7, #12171d);
+  --surface: light-dark(#ffffff, #1b222a);
+  --raised: light-dark(#e7ecf1, #26303a);
+  --text: light-dark(#17212c, #e6ebf0);
+  --quiet-text: light-dark(#4b5967, #a5b2bf);
+  --border: light-dark(#c9d2db, #36424e);
+  --link: light-dark(#1d5a93, #7db4ec);
+  --focus: light-dark(#0b63ce, #8cc4ff);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #12171d;
-    --surface: #1b222a;
-    --raised: #26303a;
-    --text: #e6ebf0;
-    --quiet-text: #a5b2bf;
-    --border: #36424e;
-    --link: #7db4ec;
-    --focus: #8cc4ff;
-
-    color-scheme: dark;
-  }
 }
 
 body {
@@ -43,9 +26,15 @@ a {
   color: var(--link);
 }
 
+/* `tools/screen-check` runs Alfa (https://github.com/Siteimprove/alfa). Alfa
+   can't read the `light-dark()` color in `--focus`, and ignores an `outline`
+   property with that color. To help Alfa find the outline, this rule sets the
+   width, style, and color separately. */
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline-color: var(--focus);
   outline-offset: 2px;
+  outline-style: solid;
+  outline-width: 3px;
 }
 
 /* If the open view ends at the bottom of the page, the page cuts off the bottom
