@@ -4,6 +4,7 @@
 use dioxus::prelude::*;
 use dispatchrr_core::MessageError;
 
+use crate::bottom_bar::draw_bar;
 use crate::browser::focus_view;
 use crate::views::{HOME, View, show_view, view_name};
 use crate::words::message;
@@ -21,6 +22,9 @@ pub struct Job {
     pub group: JobGroup,
     /// Looks up the job's name in the reader's language.
     pub label: fn() -> Result<String, MessageError>,
+    /// Looks up the job's short name in the reader's language. The name has to
+    /// be one short word to fit in the bottom bar on a phone.
+    pub short_label: fn() -> Result<String, MessageError>,
 }
 
 /// A group in the list of jobs.
@@ -49,8 +53,10 @@ pub fn show_frame(home: fn() -> Element, jobs: &[Job], fragment: &str) -> Elemen
     let views: Vec<_> = [home].into_iter().chain(job_views).collect();
     let skip = message("web-shell-skip")?;
     let program = message("web-shell-page-title")?;
-    let list = list_jobs(jobs, view_name(fragment))?;
+    let current = view_name(fragment);
+    let list = list_jobs(jobs, current)?;
     let view = show_view(&views, fragment)?;
+    let bar = draw_bar(jobs, current)?;
 
     rsx! {
         div { class: "frame",
@@ -74,12 +80,13 @@ pub fn show_frame(home: fn() -> Element, jobs: &[Job], fragment: &str) -> Elemen
             {list}
             {view}
         }
+        {bar}
     }
 }
 
 fn list_jobs(jobs: &[Job], current: &str) -> Element {
     let label = message("web-shell-jobs")?;
-    let home = message("web-shell-home")?;
+    let home = home_link("nav-item", current)?;
     let groups = [
         (JobGroup::RunTrains, message("web-shell-run-trains")?),
         (JobGroup::PlanAndBuild, message("web-shell-plan-and-build")?),
@@ -97,17 +104,7 @@ fn list_jobs(jobs: &[Job], current: &str) -> Element {
     rsx! {
         nav { class: "jobs", aria_label: label, "data-nav-level": "job", "data-chrome": "",
             ul {
-                li {
-                    a {
-                        href: "#{HOME}",
-                        class: "job-link",
-                        "data-component": "nav-item",
-                        aria_current: (current == HOME).then_some("page"),
-                        "data-control": "home",
-                        "data-home": "",
-                        {home}
-                    }
-                }
+                li { {home} }
                 {groups.into_iter()}
             }
         }
@@ -115,10 +112,13 @@ fn list_jobs(jobs: &[Job], current: &str) -> Element {
 }
 
 fn list_group(jobs: &[Job], group: JobGroup, name: &str, current: &str) -> Element {
-    let links = jobs
-        .iter()
-        .filter(|job| job.group == group)
-        .map(|job| link_to(job, current));
+    let jobs = jobs.iter().filter(|job| job.group == group);
+    let links = jobs.map(|job| {
+        let link = job_link("nav-item", job, (job.label)()?, current)?;
+        rsx! {
+            li { key: "{job.view.name}", {link} }
+        }
+    });
     let links = links.collect::<Result<Vec<_>, _>>()?;
 
     rsx! {
@@ -129,20 +129,33 @@ fn list_group(jobs: &[Job], group: JobGroup, name: &str, current: &str) -> Eleme
     }
 }
 
-fn link_to(job: &Job, current: &str) -> Element {
-    let name = job.view.name;
-    let label = (job.label)()?;
+pub(crate) fn home_link(component: &str, current: &str) -> Element {
+    let label = message("web-shell-home")?;
 
     rsx! {
-        li { key: "{name}",
-            a {
-                href: "#{name}",
-                class: "job-link",
-                "data-component": "nav-item",
-                aria_current: (current == name).then_some("page"),
-                "data-control": "job-{name}",
-                {label}
-            }
+        a {
+            href: "#{HOME}",
+            class: "job-link",
+            "data-component": component,
+            aria_current: (current == HOME).then_some("page"),
+            "data-control": "home",
+            "data-home": "",
+            {label}
+        }
+    }
+}
+
+pub(crate) fn job_link(component: &str, job: &Job, label: String, current: &str) -> Element {
+    let name = job.view.name;
+
+    rsx! {
+        a {
+            href: "#{name}",
+            class: "job-link",
+            "data-component": component,
+            aria_current: (current == name).then_some("page"),
+            "data-control": "job-{name}",
+            {label}
         }
     }
 }

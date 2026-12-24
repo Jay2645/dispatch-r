@@ -22,7 +22,8 @@ web-shell-go-home = Go to Home
 # of jobs.
 web-shell-skip = Skip to the main content
 
-# Screen readers announce this name for the list of jobs.
+# Screen readers announce this name for the list of jobs. On a phone, screen
+# readers announce the same name for the bar along the bottom of the screen.
 web-shell-jobs = Jobs
 
 # The list of jobs has three groups. A job is something that a person does with

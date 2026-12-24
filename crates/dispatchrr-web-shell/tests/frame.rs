@@ -16,6 +16,7 @@ const JOBS: &[Job] = &[
         },
         group: JobGroup::BehindTheScenes,
         label: || Ok("Shop".to_owned()),
+        short_label: || Ok("Shop".to_owned()),
     },
     Job {
         view: View {
@@ -24,6 +25,7 @@ const JOBS: &[Job] = &[
         },
         group: JobGroup::RunTrains,
         label: || Ok("Yard".to_owned()),
+        short_label: || Ok("Yard".to_owned()),
     },
 ];
 
@@ -90,13 +92,17 @@ fn a_group_without_jobs_is_left_out() {
 fn only_the_link_to_the_open_view_is_marked() {
     for (fragment, open) in [("", "home"), ("#home", "home"), ("#yard", "job-yard")] {
         let page = page_at(fragment);
-        let links = links_in(&page).into_iter();
-        let marked: Vec<_> = links
-            .filter(|link| link.contains(r#"aria-current="page""#))
-            .collect();
-        assert_eq!(marked.len(), 1, "{page}");
         let control = format!(r#"data-control="{open}""#);
-        assert!(marked[0].contains(&control), "{page}");
+
+        let links = links_in(&page).into_iter();
+        let marked = links.filter(|link| link.contains(r#"aria-current="page""#));
+        let marked: Vec<_> = marked.collect();
+        assert_eq!(
+            marked.len(),
+            2,
+            "The list and the bar should each mark the open page: {page}"
+        );
+        assert!(marked.iter().all(|link| link.contains(&control)), "{page}");
     }
 
     let not_found = page_at("#no-such-view");
@@ -122,6 +128,7 @@ fn PageWithABrokenJob() -> Element {
         },
         group: JobGroup::BehindTheScenes,
         label: || Err(MessageError::Missing("no-such-job".to_owned())),
+        short_label: || Ok("Shop".to_owned()),
     };
 
     match show_frame(Home, &[broken], "") {
@@ -134,4 +141,54 @@ fn PageWithABrokenJob() -> Element {
 fn a_job_without_a_name_is_reported() {
     let page = dioxus_ssr::render_element(rsx! { PageWithABrokenJob {} });
     assert!(page.contains("no-such-job"), "{page}");
+}
+
+const fn plain_job(name: &'static str) -> Job {
+    Job {
+        view: View {
+            name,
+            draw: || rsx! { "A screen" },
+        },
+        group: JobGroup::RunTrains,
+        label: || Ok("A long name".to_owned()),
+        short_label: || Ok("Short".to_owned()),
+    }
+}
+
+const MANY_JOBS: &[Job] = &[
+    plain_job("drive"),
+    plain_job("paperwork"),
+    plain_job("dispatch"),
+    plain_job("yard"),
+    plain_job("shop"),
+];
+
+#[component]
+fn PageWithManyJobs(fragment: String) -> Element {
+    let words = Words::new(TEXT_FILES, &["en-GB".to_owned()])?;
+    use_context_provider(|| words);
+    show_frame(Home, MANY_JOBS, &fragment)
+}
+
+#[test]
+fn the_open_job_is_always_on_the_bottom_bar() {
+    let cases = [
+        ("", ["#home", "#drive", "#paperwork", "#dispatch"]),
+        ("#drive", ["#home", "#drive", "#paperwork", "#dispatch"]),
+        ("#shop", ["#home", "#drive", "#paperwork", "#shop"]),
+    ];
+
+    for (fragment, addresses) in cases {
+        let page = dioxus_ssr::render_element(rsx! { PageWithManyJobs { fragment } });
+        let (_, bar) = page.split_once("bottom-bar").unwrap_or_default();
+        let links = links_in(bar);
+        assert_eq!(links.len(), addresses.len(), "{bar}");
+
+        for (link, address) in links.iter().zip(addresses) {
+            assert!(link.starts_with(&format!(r#"href="{address}""#)), "{bar}");
+        }
+
+        assert!(bar.contains("Short"), "{bar}");
+        assert!(!bar.contains("A long name"), "{bar}");
+    }
 }
