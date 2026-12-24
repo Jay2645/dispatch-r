@@ -1,6 +1,7 @@
 //! This crate has the parts of the Dispatch-R server that open files and send
 //! web pages. [`last_good_copy`] keeps a copy of a file that the server reads.
-//! If a later read fails, the server uses that copy.
+//! If a later read fails, the server uses that copy. [`network_share`] finds
+//! out if a path leads to another computer.
 //!
 //! [`web_page`] finds the file that a browser asks for. [`web_server`] sends
 //! Dispatch-R's web pages to browsers. [`entry_point`] refuses requests that
@@ -14,5 +15,6 @@
 pub mod entry_point;
 pub mod install_settings;
 pub mod last_good_copy;
+pub mod network_share;
 pub mod web_page;
 pub mod web_server;
