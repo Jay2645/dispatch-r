@@ -6,6 +6,7 @@ use dispatchrr_core::MessageError;
 
 use crate::bottom_bar::draw_bar;
 use crate::browser::focus_view;
+use crate::icons::{HOME_ICON, draw_icon};
 use crate::views::{HOME, View, show_view, view_name};
 use crate::words::message;
 
@@ -25,6 +26,10 @@ pub struct Job {
     /// Looks up the job's short name in the reader's language. The name has to
     /// be one short word to fit in the bottom bar on a phone.
     pub short_label: fn() -> Result<String, MessageError>,
+    /// Describes the shape of the job's icon. This text goes in the `d`
+    /// attribute of an SVG `path`. Draw the icon in a square that is 24 units
+    /// wide. The page makes each line 2 units thick.
+    pub icon: &'static str,
 }
 
 /// A group in the list of jobs.
@@ -157,6 +162,7 @@ pub(crate) fn home_link(component: &str, current: &str) -> Element {
             aria_current: (current == HOME).then_some("page"),
             "data-control": "home",
             "data-home": "",
+            {draw_icon(HOME_ICON)}
             {label}
         }
     }
@@ -172,6 +178,7 @@ pub(crate) fn job_link(component: &str, job: &Job, label: String, current: &str)
             "data-component": component,
             aria_current: (current == name).then_some("page"),
             "data-control": "job-{name}",
+            {draw_icon(job.icon)}
             {label}
         }
     }

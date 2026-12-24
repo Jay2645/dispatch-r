@@ -35,6 +35,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::RunTrains,
         label: || message("example-drive"),
         short_label: || message("example-drive"),
+        icon: "M3 15V6h6v3h12v6zM2 6h8M16 9V5h2v4M4.75 17.75a2.25 2.25 0 104.5 0 2.25 2.25 0 10-4.5 0M14.25 17.75a2.25 2.25 0 104.5 0 2.25 2.25 0 10-4.5 0",
     },
     Job {
         view: View {
@@ -44,6 +45,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::RunTrains,
         label: || message("example-paperwork"),
         short_label: || message("example-short-paperwork"),
+        icon: "M3 8h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z",
     },
     Job {
         view: View {
@@ -53,6 +55,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::RunTrains,
         label: || message("example-dispatch"),
         short_label: || message("example-dispatch"),
+        icon: "M9 6a3 3 0 016 0v6a3 3 0 01-6 0zM12 15v6M8 21h8",
     },
     Job {
         view: View {
@@ -62,6 +65,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::RunTrains,
         label: || message("example-yard"),
         short_label: || message("example-yard"),
+        icon: "M3 17h18M3 7h8l6 10",
     },
     Job {
         view: View {
@@ -71,6 +75,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::PlanAndBuild,
         label: || message("example-schedules"),
         short_label: || message("example-short-schedules"),
+        icon: "M8 4h8a2 2 0 012 2v13a2 2 0 01-2 2H8a2 2 0 01-2-2V6a2 2 0 012-2zM9 4h6v3H9zM9 12h6M9 16h6",
     },
     Job {
         view: View {
@@ -80,6 +85,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::PlanAndBuild,
         label: || message("example-setup"),
         short_label: || message("example-short-setup"),
+        icon: "M3 20L20 3v17zM9 17l-1-2M13 17l-1-2M17 17l-1-2",
     },
     Job {
         view: View {
@@ -89,6 +95,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::BehindTheScenes,
         label: || message("example-shop"),
         short_label: || message("example-shop"),
+        icon: "M4 5h16v6H4zM4 13h16v6H4zM10 8h4M10 16h4",
     },
     Job {
         view: View {
@@ -98,6 +105,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::BehindTheScenes,
         label: || message("example-settings"),
         short_label: || message("example-settings"),
+        icon: "M5 21V5h9v16M14 9h5v12M8 9h3M8 13h3M8 17h3",
     },
 ];
 
