@@ -13,17 +13,15 @@
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-@media (prefers-contrast: more) {
-  :root {
-    --page: light-dark(#ffffff, #000000);
-    --surface: light-dark(#ffffff, #000000);
-    --raised: light-dark(#e8e8e8, #1c1c1c);
-    --text: light-dark(#000000, #ffffff);
-    --quiet-text: light-dark(#000000, #ffffff);
-    --border: light-dark(#000000, #ffffff);
-    --link: light-dark(#0030c0, #ffd400);
-    --focus: light-dark(#0030c0, #ffd400);
-  }
+:root[data-contrast="more"] {
+  --page: light-dark(#ffffff, #000000);
+  --surface: light-dark(#ffffff, #000000);
+  --raised: light-dark(#e8e8e8, #1c1c1c);
+  --text: light-dark(#000000, #ffffff);
+  --quiet-text: light-dark(#000000, #ffffff);
+  --border: light-dark(#000000, #ffffff);
+  --link: light-dark(#0030c0, #ffd400);
+  --focus: light-dark(#0030c0, #ffd400);
 }
 
 body {
@@ -115,10 +113,8 @@ main:focus-visible {
   font-weight: 800;
 }
 
-@media (prefers-contrast: more), (forced-colors: active) {
-  .job-link[aria-current="page"] {
-    text-decoration: underline;
-  }
+[data-contrast="more"] .job-link[aria-current="page"] {
+  text-decoration: underline;
 }
 
 /* Some people choose a few colors for everything on their screen. The browser
@@ -132,5 +128,9 @@ main:focus-visible {
   .job-link:hover,
   .job-link[aria-expanded="true"] {
     border-color: var(--mark);
+  }
+
+  .job-link[aria-current="page"] {
+    text-decoration: underline;
   }
 }
