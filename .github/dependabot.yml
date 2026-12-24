@@ -37,6 +37,15 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # Dispatch-R gives the same language codes to fluent-bundle and
+      # fluent-langneg. fluent-langneg 0.14 changed its type for language codes,
+      # and fluent-bundle still uses the old type. If Dependabot updates only
+      # fluent-langneg, Dispatch-R does not compile.
+      # TODO: Delete this entry when fluent-bundle uses fluent-langneg 0.14 or
+      # later. Then both crates can be updated together.
+      - dependency-name: fluent-langneg
+        update-types: ["version-update:semver-minor"]
 
   - package-ecosystem: pre-commit
     directory: /
