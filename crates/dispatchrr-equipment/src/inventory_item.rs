@@ -14,7 +14,8 @@ pub struct InventoryItem {
     /// The type of the item and the keys of its records.
     pub keys: ItemKeys,
     /// True if Dispatch-R could not read the item's DCC record and has no
-    /// earlier copy of it.
+    /// earlier copy of it. Until Dispatch-R has read the DCC records once, the
+    /// value is true for each locomotive.
     pub dcc_unreadable: bool,
     /// The road name, such as `ATSF`.
     pub road_name: String,
@@ -65,8 +66,13 @@ impl InventoryItem {
     }
 
     /// Returns true for a locomotive with only an equipment record or only a
-    /// DCC record. The answer for a car is always false.
+    /// DCC record. If `dcc_unreadable` is true, the answer is false. The answer
+    /// for a car is always false.
     pub fn is_unpaired(&self) -> bool {
+        if self.dcc_unreadable {
+            return false;
+        }
+
         matches!(
             self.keys,
             ItemKeys::Locomotive(RecordKeys::Equipment(_) | RecordKeys::Dcc(_))

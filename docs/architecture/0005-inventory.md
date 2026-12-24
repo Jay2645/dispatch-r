@@ -201,7 +201,12 @@ proposal already filled in, costs the person a minute.
   Everything that these two steps leave unpaired is listed for the person to
   pair or to confirm as separate. Likely matches are suggested, such as a road
   number that equals a DCC address (INV-44). Until the person answers, the
-  read-only screen marks these entries as unpaired.
+  read-only screen marks these entries as unpaired. If the roster cannot be read
+  and Dispatch-R has no earlier copy of it, the screen shows "DCC record cannot
+  be read" beside each locomotive. Dispatch-R marks a locomotive as unpaired
+  only after it has read the roster. Some label codes are only in the roster.
+  Dispatch-R reads the roster before it adds any locomotive to the
+  still-to-label list.
 - **A car can have a decoder** that runs its lights or sound (INV-21). If the
   car's equipment record names its DCC record, the rules in 0006, section 1 pair
   the two. JMRI gives no such name, and nothing in the roster shows if an entry

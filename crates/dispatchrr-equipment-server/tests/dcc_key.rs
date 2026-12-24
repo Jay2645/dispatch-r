@@ -25,15 +25,19 @@ fn read(locomotives: Vec<EquipmentRecord>, dcc: Vec<DccRecord>) -> InventoryReco
         places: vec![],
         cars: vec![],
         locomotives,
-        dcc,
+        dcc: Some(dcc),
         dcc_was_read: true,
     }
 }
 
-fn not_read(locomotives: Vec<EquipmentRecord>, old_copy: Vec<DccRecord>) -> InventoryRecords {
+fn not_read(
+    locomotives: Vec<EquipmentRecord>,
+    old_copy: Option<Vec<DccRecord>>,
+) -> InventoryRecords {
     InventoryRecords {
+        dcc: old_copy,
         dcc_was_read: false,
-        ..read(locomotives, old_copy)
+        ..read(locomotives, vec![])
     }
 }
 
@@ -55,6 +59,11 @@ fn codes_after_road_number() -> LayoutSettings {
 fn keys_and_unreadable(records: InventoryRecords) -> Vec<(ItemKeys, bool)> {
     let items = records.items(None).into_iter();
     items.map(|item| (item.keys, item.dcc_unreadable)).collect()
+}
+
+fn unpaired(records: InventoryRecords) -> Vec<bool> {
+    let items = records.items(None).into_iter();
+    items.map(|item| item.is_unpaired()).collect()
 }
 
 fn label_codes(items: &[InventoryItem]) -> Vec<(Option<&str>, bool)> {
@@ -139,22 +148,50 @@ fn a_locomotive_is_not_unpaired_while_its_dcc_record_cannot_be_read() {
         record("B", "PHW", "11", Some("New 11")),
         record("C", "PHW", "12", None),
     ];
-    let records = not_read(locomotives.clone(), vec![]);
-    let unpaired: Vec<_> = records
-        .items(None)
-        .iter()
-        .map(InventoryItem::is_unpaired)
-        .collect();
-    assert_eq!(unpaired, [false, false, true]);
-
+    let copy = vec![dcc("Old 10", "SP", "1"), dcc("Old 11", "PHW", "11")];
+    let records = not_read(locomotives, Some(copy));
     let expected = [
         equipment_and_dcc("A", "Old 10"),
         unreadable_dcc("B", "New 11"),
         only_equipment("C"),
         only_dcc("Old 11"),
     ];
-    let copy = vec![dcc("Old 10", "SP", "1"), dcc("Old 11", "PHW", "11")];
-    assert_eq!(keys_and_unreadable(not_read(locomotives, copy)), expected);
+    assert_eq!(unpaired(records.clone()), [false, false, true, true]);
+    assert_eq!(keys_and_unreadable(records), expected);
+}
+
+#[test]
+fn no_locomotive_is_unpaired_if_there_is_no_copy_of_the_dcc_records() {
+    let cars = vec![record("A", "PHW", "300", None)];
+    let locomotives = vec![
+        record("B", "PHW", "10", Some("Old 10")),
+        record("C", "PHW", "11", None),
+    ];
+    let only_equipment = ItemKeys::Locomotive(RecordKeys::Equipment("C".to_owned()));
+    let expected = [
+        only_equipment_car("A"),
+        unreadable_dcc("B", "Old 10"),
+        (only_equipment, true),
+    ];
+
+    for dcc_was_read in [true, false] {
+        let records = InventoryRecords {
+            dcc_was_read,
+            ..with_cars(cars.clone(), not_read(locomotives.clone(), None))
+        };
+        assert_eq!(unpaired(records.clone()), [false; 3]);
+        assert_eq!(keys_and_unreadable(records), expected);
+    }
+}
+
+#[test]
+fn a_locomotive_is_unpaired_if_the_layout_has_no_dcc_records() {
+    let locomotives = vec![record("A", "PHW", "10", None)];
+    let records = read(locomotives.clone(), vec![]);
+    assert_eq!(keys_and_unreadable(records), [only_equipment("A")]);
+
+    let records = not_read(locomotives, Some(vec![]));
+    assert_eq!(keys_and_unreadable(records), [only_equipment("A")]);
 }
 
 #[test]
@@ -164,8 +201,8 @@ fn nobody_has_to_label_a_locomotive_while_its_dcc_record_cannot_be_read() {
         record("B", "PHW", "11-0042", Some("Old 11")),
         record("C", "PHW", "12", None),
     ];
-    let items = not_read(locomotives, vec![]).items(Some(&codes_after_road_number()));
-    let expected = [(None, false), (Some("0042"), false), (None, true)];
+    let items = not_read(locomotives, None).items(Some(&codes_after_road_number()));
+    let expected = [(None, false), (Some("0042"), false), (None, false)];
     assert_eq!(label_codes(&items), expected);
 }
 
@@ -174,10 +211,12 @@ fn an_earlier_copy_of_the_dcc_records_shows_which_locomotives_need_a_label_code(
     let locomotives = vec![
         record("A", "PHW", "10", Some("Old 10")),
         record("B", "PHW", "11", Some("Old 11")),
+        record("C", "PHW", "12", None),
     ];
     let copy = vec![dcc("Old 10", "PHW", "10-0042"), dcc("Old 11", "PHW", "11")];
-    let items = not_read(locomotives, copy).items(Some(&codes_after_road_number()));
-    assert_eq!(label_codes(&items), [(Some("0042"), false), (None, true)]);
+    let items = not_read(locomotives, Some(copy)).items(Some(&codes_after_road_number()));
+    let expected = [(Some("0042"), false), (None, true), (None, true)];
+    assert_eq!(label_codes(&items), expected);
 }
 
 #[test]
@@ -203,7 +242,7 @@ fn two_locomotives_with_the_same_key_are_not_paired() {
     let expected = [only_equipment("A"), only_equipment("B"), only_dcc("Old 10")];
     assert_eq!(keys_and_unreadable(records), expected);
 
-    let records = not_read(locomotives, vec![]);
+    let records = not_read(locomotives, None);
     let expected = [unreadable_dcc("A", "Old 10"), unreadable_dcc("B", "Old 10")];
     assert_eq!(keys_and_unreadable(records), expected);
 }
@@ -249,7 +288,7 @@ fn a_car_and_a_locomotive_with_the_same_key_are_not_paired() {
         expected
     );
 
-    let records = not_read(locomotives, vec![]);
+    let records = not_read(locomotives, None);
     let expected = [
         unreadable_dcc_car("A", "Old 10"),
         unreadable_dcc("B", "Old 10"),
@@ -276,7 +315,7 @@ fn two_cars_with_the_same_key_are_not_paired() {
         unreadable_dcc_car("B", "Old 10"),
     ];
     assert_eq!(
-        keys_and_unreadable(with_cars(cars, not_read(vec![], vec![]))),
+        keys_and_unreadable(with_cars(cars, not_read(vec![], None))),
         expected
     );
 }
@@ -295,7 +334,7 @@ fn a_car_gets_the_label_code_of_its_dcc_record() {
     let expected = [(Some("0042"), false), (Some("0043"), false), (None, true)];
     assert_eq!(label_codes(&items), expected);
 
-    let records = with_cars(cars, not_read(vec![], vec![]));
+    let records = with_cars(cars, not_read(vec![], None));
     let items = records.items(Some(&codes_after_road_number()));
     let expected = [(None, false), (Some("0043"), false), (None, true)];
     assert_eq!(label_codes(&items), expected);
