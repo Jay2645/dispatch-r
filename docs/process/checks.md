@@ -6,10 +6,12 @@ the rest by hand. Most of the rules that the checks enforce are in
 [CONTRIBUTING.md](../../CONTRIBUTING.md) and [CODE_QUALITY.md](../../CODE_QUALITY.md).
 The rest are stated below.
 
-Before you call a change finished, all these commands must pass. The same
-commands run automatically on every change. The automatic run fails if the
-compiler gives any warning while it builds the code or the tests. Fix every
-warning before you call the change finished.
+[GitHub](https://github.com/) runs these commands on every pull request. The run
+on GitHub also fails if the compiler gives any warning while it builds the code
+or the tests. You can run any of the commands earlier on your own machine, but
+you do not have to. If you keep a private word list, do run
+`python3 scripts/check-private-terms.py` yourself, because GitHub does not have
+the list.
 
 ```sh
 cargo fmt --all --check

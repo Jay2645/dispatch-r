@@ -21,8 +21,8 @@ yardstick to measure it against, and nothing else.
    nothing about what changed, what an earlier reviewer found, or the reasons
    for your choices. If the work cannot stand without your explanation, the
    explanation belongs in the work.
-3. **For code, the checks must already pass,** and the reviewer is shown
-   exactly the changes that are about to be committed.
+3. **For code, show the reviewer exactly the changes** that are about to be
+   committed.
    - **The comments get a read of their own first.** The comments and messages
      of a change to code are read with the code left out, as "The comment read"
      below describes. Rebuild every sentence the reader marks, then have the
@@ -43,6 +43,8 @@ yardstick to measure it against, and nothing else.
 
 ### If you are an AI agent
 
+- **Every command at the top of [checks.md](checks.md) must pass before the
+  review.**
 - **Three rounds, each on the work as the last round left it.** After every
   round, make the changes, then start the next round. The only way to stop early
   is a round in which the reviewer gives the verdict "nothing needs changing".
