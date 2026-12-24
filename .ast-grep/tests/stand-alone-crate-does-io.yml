@@ -1,0 +1,55 @@
+id: stand-alone-crate-does-io
+invalid:
+  - |
+    use std::fs;
+  - |
+    use std::fs::File;
+  - |
+    use std::{collections::HashMap, net::TcpStream};
+  - |
+    fn read(path: &Path) -> io::Result<String> { ::std::fs::read_to_string(path) }
+  - |
+    fn read() { io::stdin().read_line(&mut line); }
+  - |
+    use std::process::Command;
+  - |
+    fn start() { process::Command::new("java"); }
+  - |
+    struct Reader { file: std::fs::File }
+  - |
+    use std::net::{IpAddr, TcpListener};
+  - |
+    use std::os::unix::net::UnixStream;
+  - |
+    use std::process::{Command, Stdio};
+  - |
+    use std::{fmt, process::{self, Command}};
+  - |
+    use std::io::{self, stdin};
+valid:
+  - |
+    use std::io::{self, BufRead, Read};
+  - |
+    use std::{collections::HashMap, error::Error, fmt};
+  - |
+    use crate::fs::Folder;
+  - |
+    fn read(file: impl std::io::Read) -> Result<Plan, PlanError> { parse(file) }
+  - |
+    use std::path::Path;
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn example() -> String { std::fs::read_to_string("tests/plan.json").unwrap() }
+    }
+  - |
+    use std::net::{IpAddr, SocketAddr};
+  - |
+    use std::{collections::HashMap, net::Ipv4Addr};
+  - |
+    struct Station { address: std::net::IpAddr }
+  - |
+    use crate::message::{Command, Reply};
+  - |
+    #[cfg(test)]
+    use std::fs;
