@@ -370,9 +370,12 @@ can also come earlier if wanted.
 - Everything essential works over plain Wi-Fi with no internet and no
   certificates, because that is what a show is like.
 - If you want to reach your layout over the internet, you can put it behind your
-  own HTTPS address. Every address asks for sign-in or an invite, apart from a
-  short, stated list (the sign-in page itself, for one), and nobody needs an
-  account anywhere else.
+  own HTTPS address. Then you can run your layout from anywhere. Almost
+  everything works the way it does at home. A few actions are riskier, such as
+  installing a plugin or editing a script. To use those over the internet, first
+  turn on a setting while you are at home. Every address asks for sign-in or an
+  invite, apart from a short, stated list (the sign-in page itself, for one),
+  and nobody needs an account anywhere else.
 
 ## Clubs and shows
 

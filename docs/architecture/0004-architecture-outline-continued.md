@@ -65,11 +65,25 @@ and the decisions they rest on, are in 0001.
   network between them. The install guide has to say how to encrypt it.
 - A computer with no screen of its own, such as a container, has the
   same-computer entry point switched off.
-- **Some things are never offered over the internet,** whatever sign-in is
-  used. These are the [Node-RED](https://nodered.org/) editor, editing a
-  script, saying that a script may run, the setting that lets every script
-  run, the open throttle protocols, and installing a plugin or changing one. A
-  token cannot carry the permission for any of them over the internet either.
+- **The install's owner decides whether risky actions work over the internet.**
+  These are the risky actions:
+  - editing or approving a flow or a script;
+  - opening the [Node-RED](https://nodered.org/) editor;
+  - letting every script run without asking;
+  - installing or changing a plugin or an extension;
+  - approving a network share.
+
+  The first four can run code on the computer that runs Dispatch-R. Approving a
+  network share is risky for another reason. Dispatch-R runs under a user
+  account on the computer. Dispatch-R uses that account to sign in to the share.
+  If the share belongs to an attacker, the attacker can collect that sign-in.
+
+  One setting allows every action in this list. The setting is off at first. The
+  owner can turn it on only from the local network. While the setting is off,
+  nobody can do these things over the internet. Dispatch-R refuses these
+  requests even from a person who is signed in. It also refuses them from a
+  program that has a valid token.
+- **The open throttle protocols are never offered over the internet.**
 
 ### Sessions
 
@@ -85,8 +99,8 @@ which entry points will accept it.**
   plain-http entry point only.
 - A session made by a full sign-in at **either HTTPS entry point** is good at
   both. The web page on a phone, signed in on the local network, keeps working
-  when the phone leaves. The page is still limited over the internet, where some
-  things are never offered.
+  when the phone leaves. If the owner has not allowed risky actions over the
+  internet, the page does not offer them there.
 - **The person who makes an invite can choose the entry points where it works,**
   as with a token. If the person leaves that open, the invite works only at
   the entry point where it is first used. A guest invited on the local network
