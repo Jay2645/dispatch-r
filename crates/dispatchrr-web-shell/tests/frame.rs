@@ -260,15 +260,7 @@ fn press(page: &VirtualDom, id: ElementId, key: Key) {
     send(page, id, "keydown", PlatformEventData::new(Box::new(data)));
 }
 
-fn count_links_on_bar(page: &mut VirtualDom) -> usize {
-    page.render_immediate(&mut NoOpMutations);
-    let page = dioxus_ssr::render(page);
-    let (_, bar) = page.split_once("bottom-bar").unwrap_or_default();
-    links_in(bar).len()
-}
-
-#[test]
-fn the_more_jobs_button_opens_and_closes_a_list_of_the_other_jobs() {
+fn page_with_five_jobs() -> (VirtualDom, Mutations) {
     set_event_converter(Box::new(SerializedHtmlEventConverter));
     let props = PageWithManyJobsProps {
         count: 5,
@@ -276,6 +268,23 @@ fn the_more_jobs_button_opens_and_closes_a_list_of_the_other_jobs() {
     };
     let mut page = VirtualDom::new_with_props(PageWithManyJobs, props);
     let changes = page.rebuild_to_vec();
+    (page, changes)
+}
+
+fn draw_bar_again(page: &mut VirtualDom) -> String {
+    page.render_immediate(&mut NoOpMutations);
+    let page = dioxus_ssr::render(page);
+    let (_, bar) = page.split_once("bottom-bar").unwrap_or_default();
+    bar.to_owned()
+}
+
+fn count_links_on_bar(page: &mut VirtualDom) -> usize {
+    links_in(&draw_bar_again(page)).len()
+}
+
+#[test]
+fn the_more_jobs_button_opens_and_closes_a_list_of_the_other_jobs() {
+    let (mut page, changes) = page_with_five_jobs();
     let button = more_jobs_button(&changes).expect("The bar should have a More jobs button.");
     let frame = element_that_listens_for("focusin", &changes)
         .expect("The list should close when the keyboard focus moves to the page.");
@@ -309,6 +318,29 @@ fn the_more_jobs_button_opens_and_closes_a_list_of_the_other_jobs() {
     press(&page, bar, Key::Tab);
     click(&page, button);
     assert_eq!(count_links_on_bar(&mut page), 3);
+}
+
+#[test]
+fn a_screen_reader_can_tell_if_the_list_of_other_jobs_is_open() {
+    let (mut page, changes) = page_with_five_jobs();
+    let button = more_jobs_button(&changes).expect("The bar should have a More jobs button.");
+
+    let closed = draw_bar_again(&mut page);
+    assert!(closed.contains("aria-expanded=false"), "{closed}");
+    assert!(!closed.contains("aria-controls"), "{closed}");
+
+    click(&page, button);
+    let open = draw_bar_again(&mut page);
+    assert!(open.contains("aria-expanded=true"), "{open}");
+    assert!(open.contains(r#"aria-controls="more-jobs""#), "{open}");
+    assert!(open.contains(r#"<ul id="more-jobs""#), "{open}");
+}
+
+#[test]
+fn the_more_jobs_button_has_an_icon_of_four_squares() {
+    let bar = bar_at(5, "");
+    let (_, button) = bar.split_once("<button").unwrap();
+    assert_eq!(button.matches("h4v4").count(), 4, "{button}");
 }
 
 #[test]

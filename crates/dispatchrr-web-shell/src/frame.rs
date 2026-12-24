@@ -7,6 +7,7 @@ use dispatchrr_core::MessageError;
 use crate::bottom_bar::draw_bar;
 use crate::browser::focus_view;
 use crate::icons::{HOME_ICON, draw_icon};
+use crate::popup::close_popup;
 use crate::views::{HOME, View, show_view, view_name};
 use crate::words::message;
 
@@ -50,7 +51,7 @@ pub enum JobGroup {
 ///
 /// Returns a [`MessageError`] if a message is missing from the text files.
 pub fn show_frame(home: fn() -> Element, jobs: &[Job], fragment: &str) -> Element {
-    let mut list_is_open = use_signal(|| false);
+    let open = use_signal(|| None);
     let home = View {
         name: HOME,
         draw: home,
@@ -62,21 +63,15 @@ pub fn show_frame(home: fn() -> Element, jobs: &[Job], fragment: &str) -> Elemen
     let current = view_name(fragment);
     let list = list_jobs(jobs, current)?;
     let view = show_view(&views, fragment)?;
-    let bar = draw_bar(jobs, current, list_is_open)?;
-    let mut close_list = move || {
-        if list_is_open() {
-            list_is_open.set(false);
-        }
-    };
+    let bar = draw_bar(jobs, current, open)?;
 
     rsx! {
         div {
             class: "frame",
-            // The More jobs button opens a list that covers a part of the page.
-            // The list closes when a person clicks the page or moves the
-            // keyboard focus there.
-            onclick: move |_| close_list(),
-            onfocusin: move |_| close_list(),
+            // An open popup covers a part of the page. The popup closes when a
+            // person clicks the page or moves the keyboard focus there.
+            onclick: move |_| close_popup(open),
+            onfocusin: move |_| close_popup(open),
             header { class: "top-bar", "data-topbar": "", "data-chrome": "",
                 a {
                     href: "#view",
