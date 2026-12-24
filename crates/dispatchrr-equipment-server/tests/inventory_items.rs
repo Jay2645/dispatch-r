@@ -168,6 +168,7 @@ fn place(location: (&str, &str), track: Option<(&str, &str)>) -> ItemPlace {
 fn boxcar() -> InventoryItem {
     InventoryItem {
         keys: ItemKeys::Car(RecordKeys::Equipment("PHW100-0042-1".to_owned())),
+        dcc_unreadable: false,
         road_name: "PHW".to_owned(),
         full_road_number: "100-0042-1".to_owned(),
         type_name: "Boxcar".to_owned(),
@@ -307,6 +308,7 @@ fn locomotives_with_only_a_dcc_record_come_last() {
         dcc: "Old 10".to_owned(),
     };
     assert_eq!(linked.keys, ItemKeys::Locomotive(record_keys));
+    assert!(!linked.dcc_unreadable);
     assert_eq!(linked.type_name, "Diesel");
     assert_eq!(linked.owner, "Sam");
     assert_eq!(linked.place, Some(place(("1", "Pine Hollow"), None)));

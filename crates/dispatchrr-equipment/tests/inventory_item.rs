@@ -6,6 +6,7 @@ use dispatchrr_equipment::{InventoryItem, ItemKeys, RecordKeys, RoadNumber};
 fn item(keys: ItemKeys) -> InventoryItem {
     InventoryItem {
         keys,
+        dcc_unreadable: false,
         road_name: String::new(),
         full_road_number: String::new(),
         type_name: String::new(),
@@ -23,29 +24,23 @@ fn item(keys: ItemKeys) -> InventoryItem {
     }
 }
 
+fn equipment_and_dcc() -> RecordKeys {
+    RecordKeys::EquipmentAndDcc {
+        equipment: "PHW10".to_owned(),
+        dcc: "Old 10".to_owned(),
+    }
+}
+
 #[test]
 fn only_a_locomotive_with_one_record_is_unpaired() {
     let key = |text: &str| text.to_owned();
-    let equipment_and_dcc = RecordKeys::EquipmentAndDcc {
-        equipment: key("PHW10"),
-        dcc: key("Old 10"),
-    };
-    let not_read = RecordKeys::DccNotRead {
-        equipment: key("PHW11"),
-        dcc: key("Old 11"),
-    };
     let cases = [
         (
             ItemKeys::Car(RecordKeys::Equipment(key("PHW300"))),
             None,
             false,
         ),
-        (
-            ItemKeys::Car(equipment_and_dcc.clone()),
-            Some("Old 10"),
-            false,
-        ),
-        (ItemKeys::Car(not_read.clone()), Some("Old 11"), false),
+        (ItemKeys::Car(equipment_and_dcc()), Some("Old 10"), false),
         (
             ItemKeys::Locomotive(RecordKeys::Equipment(key("PHW10"))),
             None,
@@ -57,16 +52,27 @@ fn only_a_locomotive_with_one_record_is_unpaired() {
             true,
         ),
         (
-            ItemKeys::Locomotive(equipment_and_dcc),
+            ItemKeys::Locomotive(equipment_and_dcc()),
             Some("Old 10"),
             false,
         ),
-        (ItemKeys::Locomotive(not_read), Some("Old 11"), false),
     ];
 
     for (keys, dcc_key, unpaired) in cases {
         let item = item(keys);
         assert_eq!(item.dcc_key(), dcc_key);
         assert_eq!(item.is_unpaired(), unpaired);
+    }
+}
+
+#[test]
+fn an_item_is_not_unpaired_if_its_dcc_record_could_not_be_read() {
+    for keys in [ItemKeys::Car, ItemKeys::Locomotive] {
+        let item = InventoryItem {
+            dcc_unreadable: true,
+            ..item(keys(equipment_and_dcc()))
+        };
+        assert_eq!(item.dcc_key(), Some("Old 10"));
+        assert!(!item.is_unpaired());
     }
 }
