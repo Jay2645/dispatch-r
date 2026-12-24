@@ -1,12 +1,10 @@
 //! Draws the bar along the bottom of a phone's screen. The bar has links to
 //! Home and to a few jobs. The More jobs button opens a list of the others.
 
-use dioxus::core::queue_effect;
 use dioxus::prelude::*;
 
-use crate::browser::focus_in_frame;
 use crate::frame::{Job, home_link, job_link, list_groups};
-use crate::icons::{MORE_ICON, draw_icon};
+use crate::popup::{Popup, close_on_escape, close_popup, popup_button};
 use crate::words::message;
 
 /// The bar has room for Home and this many jobs. If there are too many jobs to
@@ -28,7 +26,7 @@ fn jobs_on_bar(jobs: &[Job], current: &str) -> Vec<Job> {
     picked.copied().collect()
 }
 
-pub(crate) fn draw_bar(jobs: &[Job], current: &str, mut list_is_open: Signal<bool>) -> Element {
+pub(crate) fn draw_bar(jobs: &[Job], current: &str, open: Signal<Option<Popup>>) -> Element {
     let label = message("web-shell-jobs")?;
     let more = message("web-shell-more-jobs")?;
     let home = home_link("bar-link", current)?;
@@ -50,14 +48,9 @@ pub(crate) fn draw_bar(jobs: &[Job], current: &str, mut list_is_open: Signal<boo
             aria_label: label,
             "data-nav-level": "job",
             "data-chrome": "",
-            onkeydown: move |press| {
-                if press.key() == Key::Escape && list_is_open() {
-                    list_is_open.set(false);
-                    queue_effect(|| focus_in_frame("[data-control=more-jobs]"));
-                }
-            },
-            if list_is_open() {
-                ul { id: "more-jobs", class: "more-jobs", tabindex: "-1", aria_label: "{more}",
+            onkeydown: move |press| close_on_escape(&press.key(), open),
+            if open() == Some(Popup::MoreJobs) {
+                ul { id: Popup::MoreJobs.id(), class: "more-jobs", tabindex: "-1", aria_label: "{more}",
                     {other_groups}
                 }
             }
@@ -66,36 +59,13 @@ pub(crate) fn draw_bar(jobs: &[Job], current: &str, mut list_is_open: Signal<boo
                 // there and the list closes. If the person clicks the link to
                 // the view that is already open, the focus stays on that link.
                 // This line closes the list in that case too.
-                onclick: move |_| list_is_open.set(false),
+                onclick: move |_| close_popup(open),
                 li { {home} }
                 {links.into_iter()}
                 if !others.is_empty() {
-                    li { {more_button(more, list_is_open)} }
+                    li { {popup_button(Popup::MoreJobs, "job-link", "bar-link", &more, open)} }
                 }
             }
-        }
-    }
-}
-
-fn more_button(label: String, mut list_is_open: Signal<bool>) -> Element {
-    rsx! {
-        button {
-            r#type: "button",
-            class: "job-link",
-            "data-component": "bar-link",
-            "data-control": "more-jobs",
-            aria_expanded: list_is_open(),
-            aria_controls: list_is_open().then_some("more-jobs"),
-            onclick: move |click| {
-                click.stop_propagation();
-                list_is_open.toggle();
-
-                if list_is_open() {
-                    queue_effect(|| focus_in_frame("#more-jobs"));
-                }
-            },
-            {draw_icon(MORE_ICON)}
-            {label}
         }
     }
 }
