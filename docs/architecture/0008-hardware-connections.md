@@ -176,7 +176,7 @@ the command. Each system shows that in its own way:
 - When a connection comes up, it asks for the state of each sensor. A sensor
   that cannot be asked is not known until it next reports.
 - Some readers report which locomotive is in a section. If the reader reports
-  nothing, the section does not count as clear.
+  nothing, that does not show that the section is clear.
 
 ## 6. Which decoder writes the hardware confirms
 
