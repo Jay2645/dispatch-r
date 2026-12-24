@@ -252,6 +252,7 @@ criterion the check covers.
 | `control-id` | a control with no data-control id | (project rule) |
 | `estop` | the emergency stop overlapping an open menu or sheet, not visible, too small, disabled, smaller than another control on a throttle view, covered, not pinned to the bottom of the window (within 24px), above the first heading of the main content, or in a desktop (1000px and up) strip over 96px tall; also when it is in only one look | 2.4.11 (project rule) |
 | `parity` | a look's controls differ from the page's contract (<page>.screens.json) | (project rule) |
+| `blank-start` | a page that shows no text while its program loads. The check holds back the WebAssembly file, and then looks for text on the page | (project rule) |
 | `look-persists` | the chosen look changes when moving between views or reloading | 3.2.4 (project rule) |
 | `settings-persist` | a person setting (look, theme, units, language) lost on reload or view change | (project rule) |
 | `dead-control` | a control that changes nothing when clicked | 2.1.1, 4.1.2 |
