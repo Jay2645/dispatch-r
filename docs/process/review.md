@@ -335,10 +335,10 @@ leave it out, and if nothing is left, say so plainly.
 
 0. **Verdict**, as the first line of your reply, in exactly one of these two
    forms:
-   - "Verdict: changes needed", if anything below ought to be changed before
-     this work is relied on;
-   - "Verdict: nothing needs changing", if you found nothing that you feel
-     strongly ought to change. You may still list minor findings under it.
+   - If anything below ought to be changed before this work is relied on, write
+     "Verdict: changes needed".
+   - If you found nothing that you feel strongly ought to change, write "Verdict:
+     nothing needs changing". You may still list minor findings under it.
 1. **Findings that matter** (at most 8, most serious first). For each:
    - a one-line title, marked either *would regret approving without this* or
      *worth fixing*;

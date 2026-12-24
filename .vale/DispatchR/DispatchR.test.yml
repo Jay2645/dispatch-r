@@ -2317,3 +2317,67 @@
     The lists are the same, with the one exception that the crew list is shorter.
     The files match, with the difference that one file has a date.
   want: ""
+- name: a condition with "if" after a comma
+  format: rs
+  input: |
+    /// Stops the browser of this process, if the process has one.
+  contains: DispatchR.TackedOnCondition
+- name: a condition with "unless" after a comma
+  format: md
+  input: |
+    The code works only on the local network, unless the owner allows the internet.
+  contains: DispatchR.TackedOnCondition
+- name: a condition with "as long as" after a comma
+  format: md
+  input: |
+    The bridge can move with a train on it, as long as the whole train is on the
+    bridge.
+  contains: DispatchR.TackedOnCondition
+- name: a condition with a requirement's number at the end
+  format: md
+  input: |
+    A guest's code works at home only, unless the owner allows more (ACC-10).
+  contains: DispatchR.TackedOnCondition
+- name: a closing parenthesis, a comma, and then a condition
+  format: md
+  input: |
+    The code is refused if it is already taken (INV-10), unless the record joins the
+    set.
+  contains: DispatchR.TackedOnCondition
+- name: a condition inside parentheses is allowed
+  format: md
+  input: |
+    The page shows a warning (and a link, if the owner added a link to the page).
+  want: ""
+- name: a condition at the start is allowed
+  format: md
+  input: |
+    If the whole train is on the bridge, the bridge can move with the train on it.
+    For example, if the reader is silent the block can still be clear. For a layout
+    with several yards, if one yard is full then the train goes to the next yard.
+  want: ""
+- name: a condition with no comma is allowed
+  format: md
+  input: |
+    You can use the crate if you do not change it. Never send a command twice unless
+    the repeated command does no harm.
+  want: ""
+- name: "'if any', 'if not', and a time with 'when' are allowed after a comma"
+  format: md
+  input: |
+    The page lists the cars on the track, if any. The tracks were old in most yards,
+    if not in every one. The record gives two dates, when the car was bought and
+    when it was sold. The switch is as long as a boxcar.
+  want: ""
+- name: a condition that has a comma in it
+  format: md
+  input: |
+    The record goes back as it was, unless that would repeat a number, which a person
+    has to settle.
+  contains: DispatchR.TackedOnCondition
+- name: "'if necessary' and 'if possible' are allowed after a comma"
+  format: md
+  input: |
+    The clerk checks the card, if necessary by phone. The crew leaves at noon, if
+    possible with the caboose.
+  want: ""

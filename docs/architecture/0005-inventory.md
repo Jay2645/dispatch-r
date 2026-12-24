@@ -16,9 +16,9 @@
    within it.** Each JMRI location and track of the storage or layout role is a
    place, at whatever depth the person puts it. Places JMRI has no level for (a
    room above a location, a tote that sits between a location and its boxes, or
-   a box in a tub) live in Dispatch-R's extras. If JMRI and Dispatch-R
-   disagree about where an item is, JMRI's track wins, unless the write guard was
-   tripped and a person confirms the place (section 2).
+   a box in a tub) live in Dispatch-R's extras. If JMRI and Dispatch-R disagree
+   about where an item is, JMRI's track wins. If the write guard was tripped, a
+   person confirms which place is accurate (section 2).
 3. **The shop is shop state, not a place.** In a folder that keeps bad-order
    reasons and work stages as tracks of a shop location, each such track is
    read as a fault or a stage, never as where the item is, and is written
@@ -184,16 +184,18 @@ proposal already filled in, costs the person a minute.
   record, the rules in 0006, section 1 come first. Those rules can also keep a
   locomotive out of the steps here. Dispatch-R links all other Operations
   engines to roster entries in two steps. First it links those with the same
-  road name and the same full road number. Then, among the entries that fit
-  nothing in the first step, it links those with the same road name and base
-  number (the road number without its code or copy number), as long as at least
-  one of the two has no code or copy number. In each step, it links an engine
-  and a roster entry only when neither fits any other. An entry with an empty
-  road name, road number, or base number fits nothing. Everything that these two
-  steps leave unpaired is listed for the person to pair or to confirm as
-  separate. Likely matches are suggested, such as a road number that equals a
-  DCC address (INV-44). Until the person answers, the read-only screen marks
-  these entries as unpaired.
+  road name and the same full road number. The second step covers only the
+  engines and roster entries that had no match in the first step. In this step,
+  Dispatch-R removes any code or copy number from each road number. What remains
+  is the base number. Dispatch-R then looks for an engine and a roster entry
+  with the same road name and the same base number. If each of the two has a
+  code or copy number, Dispatch-R does not link them. Otherwise, Dispatch-R can
+  link them. In each step, it links an engine and a roster entry only when
+  neither fits any other. An entry with an empty road name, road number, or base
+  number fits nothing. Everything that these two steps leave unpaired is listed
+  for the person to pair or to confirm as separate. Likely matches are
+  suggested, such as a road number that equals a DCC address (INV-44). Until the
+  person answers, the read-only screen marks these entries as unpaired.
 - **A car can have a decoder** that runs its lights or sound (INV-21). If the
   car's equipment record names its DCC record, the rules in 0006, section 1 pair
   the two. JMRI gives no such name, and nothing in the roster shows if an entry
@@ -229,9 +231,10 @@ proposal already filled in, costs the person a minute.
   what JMRI will do with the change (0001 section 5). If the person declines,
   Dispatch-R still writes the code in the Operations entry. JMRI leaves the
   locomotive unpaired, and Dispatch-R keeps a link between the two entries.
-- A roster entry with no road number is shown as not seen by JMRI's
-  Operations until it has one, unless the person lets its name stand in
-  (INV-14).
+- If a roster entry has no road number, JMRI's Operations does not list the
+  entry. Dispatch-R shows a note about that on the entry. The note goes away
+  when the entry gets a number or when the person lets the entry's name stand in
+  for the number (INV-14).
 - Values JMRI keeps per locomotive model (type, length, horsepower, weight,
   B unit) are shown as the model's, and a change to one is offered as a
   change to the model.

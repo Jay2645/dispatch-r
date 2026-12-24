@@ -198,9 +198,10 @@ The screens' requirements, UI-1 onward, are in
   collection, log bad orders, or use the radio unless whoever invited the
   guest gives it that permission. A guest can drive with a short code from
   anyone who has permission to invite guests. That person picks when the code
-  expires. The code works only on the local network, unless the person also lets
-  it work over the internet. The guest types the code into Dispatch-R and gets
-  one throttle, with the locomotives they are handed.
+  expires. By default, the code works only on the local network. If the person
+  also lets the code work over the internet, a guest can use the code from there
+  too. The guest types the code into Dispatch-R and gets one throttle, with the
+  locomotives they are handed.
 - **ACC-11.** The office lists the people of the layout, each with a role
   (such as dispatcher, engineer, or shop crew) and the permissions it gives,
   which can also be changed one by one, and shows whether each has joined.

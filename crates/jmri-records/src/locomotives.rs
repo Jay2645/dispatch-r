@@ -29,7 +29,7 @@ const LOCOMOTIVE_FILE: RecordFile = RecordFile {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Locomotive {
     /// The values that both cars and locomotives have, such as the road number.
-    /// The type and length come from the model, if there is one.
+    /// If the locomotive has a model, the type and length come from the model.
     pub common: RollingStock,
     /// The model name, such as `GP7`, or empty if there is none.
     pub model: String,

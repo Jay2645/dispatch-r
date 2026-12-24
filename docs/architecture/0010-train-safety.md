@@ -185,9 +185,9 @@ detection.
 
 ### When a turntable may move
 
-The bridge of a turntable or a transfer table follows the rules for a switch. It
-may also move with a train on it, if the whole train is on the bridge and is
-standing still ([0009](0009-track-model.md), section 2). If the bridge is
+The bridge of a turntable or a transfer table follows the rules for a switch. If
+the whole train is on the bridge and is standing still, the bridge may also move
+with the train on it ([0009](0009-track-model.md), section 2). If the bridge is
 occupied and Dispatch-R cannot tell whether the whole train is on it, someone on
 the local network has to confirm that first.
 

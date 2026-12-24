@@ -64,7 +64,7 @@
     return [...new Set(out)];
   },
 
-  // [home]: the Home control, if there is one showing: where it is.
+  // [home]: returns where the Home control is. If no Home control is showing, the result is null.
   home() {
     const e = [...document.querySelectorAll('[data-home]')].find((x) => this.visible(x));
     if (!e) return null;

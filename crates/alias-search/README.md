@@ -53,9 +53,9 @@ entry. The search lists entries in this order:
 
 1. Whole words. "boxcar" also finds "Box Car".
 2. The start of a word. "boxc" finds "Boxcar" and also "Box Car".
-3. The middle or end of a word, if the part is one word with at least two
-   letters or digits. One Chinese character is also enough. "car" finds
-   "Boxcar".
+3. The middle or end of a word. The search looks there only for a part that is
+   one word with at least two letters or digits. One Chinese character is also
+   enough. "car" finds "Boxcar".
 
 If no entry has a part as it is typed, the search allows small typing mistakes.
 "boxcat" finds "Boxcar", but not "Box Car". The part must be one word with at

@@ -335,15 +335,18 @@ can also come earlier if wanted.
   operator, who is not in the room to say where their train stopped, that is
   what it starts at. A remote operator is one reaching Dispatch-R over the
   internet at the time.
-- **When Dispatch-R itself has to stop a train, it stops every train,** unless
-  it is one person's whose controller dropped off or that track power went off
-  under. Not every part of a layout
-  can be seen, and a train stopped out of sight is there for one that kept
-  running to hit. The rule covers a program losing its hold on a train it was
-  driving, a module that is driving trains being switched off, Dispatch-R
-  being told from outside to stop or restart while it is driving trains (by
-  the operating system, a container, or a person), and Dispatch-R coming back
-  from a crash. If it was driving nothing, it does nothing.
+- **When Dispatch-R itself has to stop a train, it usually stops every train.**
+  Not every part of a layout can be seen, and a train stopped out of sight is
+  there for one that kept running to hit. The rule covers a program losing its
+  hold on a train it was driving, a module that is driving trains being switched
+  off, Dispatch-R being told from outside to stop or restart while it is driving
+  trains (by the operating system, a container, or a person), and Dispatch-R
+  coming back from a crash. If it was driving nothing, it does nothing. If one
+  person's controller drops off, Dispatch-R stops either that person's trains or
+  every train. The setting above makes that choice. If track power goes off
+  under a train that a person is driving, Dispatch-R sets the speed of that
+  train to zero. Dispatch-R does not stop the rest of the layout. If a program
+  was driving the train, Dispatch-R stops every train.
 - After a restart Dispatch-R never turns track power back on or resumes a
   train by itself.
 - **What Dispatch-R cannot police:** anything that reaches the track without
@@ -420,7 +423,7 @@ as at a show.
   If you record the lengths of your tracks, it also checks that the train fits.
   If a train cannot leave, the dispatcher sees why, with the fix beside the
   reason.
-- **Trains can run more like real ones, if you want.** A train can keep to the
+- **If you want, trains can run more like real ones.** A train can keep to the
   top speed of its slowest car. Electric locomotives can stay on track with
   overhead wire. A departure can start with an announcement and the horn.
 - **Visual flows are Node-RED itself,** with a set of Dispatch-R nodes. Use the

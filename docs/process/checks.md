@@ -144,10 +144,11 @@ on its own from the repository root:
   published rules that `.vale.ini` turns on. It reads Markdown files. In Rust,
   Python, JavaScript, and shell files, it reads the comments and the strings. In
   YAML and TOML files, it reads the comments. In our Python and shell tests, it
-  skips the strings that are test data. Every rule reads every type of file,
-  unless `.vale.ini` switches the rule off. The commit hooks install Vale. When
-  an LLM agent commits, the hooks also check the commit message against the same
-  rules as our Markdown files. When [Claude Code](https://claude.com/product/claude-code)
+  skips the strings that are test data. Each rule reads every type of file. The
+  settings in `.vale.ini` can switch a rule off. The commit hooks install Vale.
+  When an LLM agent commits, the hooks also check the commit message against the
+  same rules as our Markdown files. When
+  [Claude Code](https://claude.com/product/claude-code)
   opens a pull request, a job on [GitHub](https://github.com/) checks the
   description too (`.github/workflows/description.yml`).
   `pre-commit run vale-sync` fetches the grammars and published rules it needs,

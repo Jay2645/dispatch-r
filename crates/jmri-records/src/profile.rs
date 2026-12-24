@@ -78,7 +78,7 @@ impl JmriFolders {
 /// path.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PathSetting {
-    /// The prefix the setting starts with, if it has one.
+    /// The prefix at the start of the setting. A plain path has no prefix.
     pub prefix: Option<Prefix>,
     /// The path after the prefix, or the whole setting if it has no prefix.
     pub path: String,
@@ -100,8 +100,9 @@ impl PathSetting {
         PathSetting { prefix: None, path }
     }
 
-    /// Returns the setting as a path on this computer. A path that follows a
-    /// prefix starts from the prefix's folder, unless the path is absolute.
+    /// Returns the setting as a path on this computer. If a relative path
+    /// follows a prefix, the path starts from the prefix's folder. An absolute
+    /// path stays as it is.
     ///
     /// # Errors
     ///

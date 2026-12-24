@@ -599,17 +599,17 @@ other way it is the opposite.
   renumbering, a relabel, or a thing deleted and added again), Dispatch-R does
   not guess, because quietly making a new ID would leave Home Assistant, and
   anything already published, pointing at an ID that no longer stands for
-  anything. It lists the pair and the user decides, unless a rule settles
-  the match; a match that follows from a rule is not a guess. If a layout
-  carries its label codes in the road number, a car relabeled in JMRI comes
-  back with a different label code and everything else the same. Under such
-  a scheme, road numbers often repeat, so the rule pairs entries one for
-  one: it settles a relabel when one entry has gone missing and one has
-  appeared that agree on road, type, and base number. If several entries
-  fit at once, Dispatch-R compares the item number and the other things
-  JMRI holds for a car (its color, length, owner, date built, and the like).
-  Only when two entries are alike in everything JMRI records is the user asked
-  (INV-18). The inventory record sets the rules out.
+  anything. It lists the pair and the user decides. If a rule settles the match,
+  Dispatch-R links the ID to the new entry without asking the user. If a layout
+  carries its label codes in the road number, a car relabeled in JMRI comes back
+  with a different label code and everything else the same. Under such a scheme,
+  road numbers often repeat, so the rule pairs entries one for one: it settles a
+  relabel when one entry has gone missing and one has appeared that agree on
+  road, type, and base number. If several entries fit at once, Dispatch-R
+  compares the item number and the other things JMRI holds for a car (its color,
+  length, owner, date built, and the like). Only when two entries are alike in
+  everything JMRI records is the user asked (INV-18). The inventory record sets
+  the rules out.
 - A check-out is a deliberate, marked copy that shares the layout's ID. Any
   other copy of a folder, such as one made to try something out, must not be
   mistaken for the original by a phone's queue or a check-in; how the two are
@@ -779,15 +779,16 @@ Like the core, the shells leave trains, cars, and track to the modules.
   requires them: a way to bring every train on that command station to zero,
   whoever is driving it, leaving track power as it was wherever the command
   station offers a way to; and a way to stop one thing it has been handed.
-  Dispatch-R uses the first for the emergency stop button and whenever it has to
-  stop trains on its own account, unless one person's controller drops off
-  (0004, section 11). Using the first also makes the connection drop every
-  movement command it had queued. The second stops one person's train when their
-  controller drops off. Some command stations can stop every train only with a
-  message that also changes track power. See
-  [0008](0008-hardware-connections.md) for what each connection sends. What the
-  shell holds for each train is a handle it never looks inside. The shell relies
-  on one fact about a layout and no more: what is on it can be stopped;
+  If someone presses the emergency stop button, Dispatch-R stops every train.
+  Section 11 of [0004](0004-architecture-outline-continued.md) lists the other
+  reasons for stopping every train. Stopping every train also makes the
+  connection drop every movement command it had queued. If one person's
+  controller drops off, Dispatch-R can stop just that person's train. Some
+  command stations can stop every train only with a message that also changes
+  track power. See [0008](0008-hardware-connections.md) for what each connection
+  sends. What the shell holds for each train is a handle it never looks inside.
+  The shell relies on one fact about a layout and no more: what is on it can be
+  stopped;
 - **the web shell:** navigation by job, the office, the look switch, language,
   and the emergency stop control, which every screen that can move a train
   places, and, as a compact key beside the power switch while track power is
@@ -1023,9 +1024,10 @@ above are the contract.
   warrants are never sent offline or late. How a group is carried is for the
   interface record. See [0010](0010-train-safety.md), section 4, for the order of
   the changes in a group and how long a group may wait.
-- A screen's list of views and controls (UI-21) may mark a control as one that
-  only some looks have, such as a CTC machine's Code button, as long as the
-  function behind it is reachable in every look.
+- If only some looks have a control, the shared list of views and controls
+  (UI-21) may mark the control as optional. An example is the Code button of a
+  CTC machine. The function behind the control must still be reachable in every
+  look.
 - The browser draws every view, and the server sends only files and data, so
   each screen is built for one place. An early experiment compared this with a
   server that draws the first view, on a simulated phone with a slow

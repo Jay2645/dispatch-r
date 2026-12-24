@@ -191,12 +191,12 @@ this file" there covers this file too.
   looks prove the arrangement, and a later one (German practice of the 1910s,
   say) works by being installed. Every look module must pass the same
   automated screen checks before it is accepted, and the checks compare each
-  look against that shared list. The list may mark a control as one that only
-  some looks have, such as a CTC machine's Code button, as long as the
-  function behind it is reachable in every look, and the checks verify that it
-  is. Light and dark are not separate modules: every look supplies both, plus
-  high contrast, and the checks run each look in each. At least one look
-  always stays switched on.
+  look against that shared list. If only some looks have a control, the shared
+  list may mark the control as optional. An example is the Code button of a CTC
+  machine. The function behind the control must still be reachable in every
+  look, and the checks verify that it is. Light and dark are not separate
+  modules: every look supplies both, plus high contrast, and the checks run each
+  look in each. At least one look always stays switched on.
 - **UI-22.** Every screen, in both looks, meets the [Web Content Accessibility
   Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (WCAG) 2.2 at
   level AA: it works with a screen reader, a keyboard alone, assistive devices

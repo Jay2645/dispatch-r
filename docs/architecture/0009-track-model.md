@@ -53,8 +53,8 @@ step, and can take each step one area at a time.
   the position. This one form covers a plain switch, a three-way switch, a slip
   switch, and a crossing.
 - **The bridge of a turntable or a transfer table is a piece whose ends join one
-  track at a time.** The device's position gives the track. The bridge can move
-  with a train on it, as long as the whole train is on the bridge.
+  track at a time.** The device's position gives the track. If the whole train
+  is on the bridge, the bridge can move with the train on it.
 - **A piece with more than one way through it holds one train at a time,** such
   as a crossing or a switch. A bridge over another track is a separate piece
   that never joins the track below.
