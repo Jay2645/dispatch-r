@@ -493,6 +493,7 @@ one of them:
 - `Links each engine to its roster entry, where the rule finds exactly one.`
 - `A plain entry has no code or copy number, so its base number is its full number.`
 - `Each Rust file opens with a short paragraph on what it is for`
+- `and costs a person who uses none, the person's side wins`
 - `An emergency stop sets the speed of every locomotive to zero, one by one, and checks that the command station did it.`
 - `Track power stays on, except where a command station has no other way to reach every train.`
 - `Dispatch-R stops writing until a person has looked`
@@ -504,11 +505,13 @@ one of them:
 - `Test a setting that was already chosen by leaving it first`
 - `A click on a choice that is already picked changes nothing, and a page has no reason to save anything.`
 
-Look for these three shapes above all:
+Look for these four shapes above all:
 
 - a condition or an aside after a comma, such as `, where ...` or
   `, whichever ...`;
 - a term that the author made up, such as `plain entry`;
+- several facts squeezed into one sentence with words left out, such as
+  `a person who uses none`;
 - a proof, such as `so its base number is ...`.
 
 The owner wrote this in place of the two about the exit status: `Lists every

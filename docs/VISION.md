@@ -60,10 +60,10 @@ decision.
    standard where people need it: each person can choose a font and spacing
    made easier to read, the program does the math, numbers can come with
    words or gauges for anyone who finds them hard, and a new account starts
-   with an optional walk-through of their settings. The program also
-   supports people running the layout remotely, whether that take the form
-   of someone remotely controlling a throttle over a webcam or acting as a
-   dispatcher with a simulated radio.
+   with an optional walk-through of their settings. People can also run the
+   layout from somewhere else. One person can drive a train while watching a
+   webcam. Another person can be the dispatcher and talk to the crews over a
+   simulated radio.
 5. **Any device, and guests install nothing.** A friend drives from their own
    phone by opening a web page or scanning a code. Throttle apps people already
    use keep working. Every screen is made for a phone as much as for a desktop
@@ -208,10 +208,11 @@ can also come earlier if wanted.
   a photo library that already does that job well,
   [Immich](https://immich.app/) first. Dispatch-R shows them with the item's
   record and links to them in the library; the photos stay there.
-- **Pick lists narrow down easily:** by type, road, and model maker, and for
-  locomotives by steam or diesel and the real locomotive's builder.
-- **Each piece of rolling stock shows the rows you choose,** and one piece
-  can have rows of its own, which can be added by default to every piece
+- **Pick lists narrow down easily.** You can narrow a list by type, road, and
+  model maker. You can also narrow a list of locomotives by steam or diesel, and
+  by the builder of the real locomotive.
+- **Each piece of rolling stock shows the rows you choose.** One piece can have
+  rows of its own. If you want, those rows are added by default to every piece
   you record after it.
 - **A new car takes a minute to record.** Dispatch-R fills in the car's length
   from its type. You can also give the length in scale feet or measure the model
@@ -275,10 +276,10 @@ can also come earlier if wanted.
     again.
   - A layout checked out to a show laptop replaces the home copy when it is
     checked back in, and the home copy is read-only in the meantime. If the
-    laptop is lost, taking the check-out back gives up what was changed on it.
-    JMRI has no record of a check-out, so if the home copy was changed in JMRI
-    while the layout was away, Dispatch-R warns before the check-in replaces
-    it.
+    laptop is lost, you can cancel the check-out and work on the home copy
+    again. You then lose the changes that were made on the laptop. JMRI has no
+    record of a check-out, so if the home copy was changed in JMRI while the
+    layout was away, Dispatch-R warns before the check-in replaces it.
 
 ## Hardware
 
@@ -308,16 +309,17 @@ can also come earlier if wanted.
   keep devices and data safe.
 - Emergency stop is on every screen that can move a train through Dispatch-R,
   such as a throttle, the dispatcher's desk, a local panel, speed matching, or
-  sending an automated train: one button that sets the speed of every train to
-  zero. The emergency-stop button in a throttle app does the same. Any other
-  screen that can switch track power on has a compact stop key beside the
-  power switch while power is on or its state is unknown. A handheld throttle
-  that talks straight to the command station does whatever that command
-  station makes of its stop button. Everything is told that it happened, and
-  an automation that was driving a train has to ask for that locomotive again
-  before it can move it. The automation gets the locomotive back only once the
-  stop has been cleared by a person or a program you have given the permission
-  to clear it.
+  sending an automated train. Emergency stop is one button that sets the speed
+  of every train to zero. The emergency-stop button in a throttle app does the
+  same. Any other screen that can switch track power on has a compact stop key
+  beside the power switch while power is on or its state is unknown. If a
+  handheld throttle talks straight to the command station, the command station
+  decides what the stop button on that throttle does. When Dispatch-R makes an
+  emergency stop, every screen and every program connected to Dispatch-R is
+  told. If an automation was driving a train, the automation has to ask for the
+  locomotive again before it can move the train. The automation gets the
+  locomotive back only once the stop has been cleared by a person or a program
+  you have given the permission to clear it.
 - Every way of moving a train through Dispatch-R, whether a screen, a throttle
   app, Home Assistant, a flow, a script, or an assistant, goes through the same
   permission check.
@@ -448,10 +450,11 @@ Dispatch-R has no AI of its own. It offers an interface through which an
 assistant can do anything a person can: set Dispatch-R up, run it, run a
 train, help program a decoder, and act as dispatcher or crew. How much an
 assistant may do is set by the permissions you give it, and it obeys
-the same safety rules as everyone else. "Set the Super Chief to 50" sets that
-train's throttle to 50%, and "send the Super Chief to Chicago" starts an
-automated run there, just as from a screen, and neither ends when the
-conversation does.
+the same safety rules as everyone else. If you say "Set the Super Chief to 50",
+the assistant sets that train's throttle to 50%. If you say "send the Super
+Chief to Chicago", the assistant starts an automated run to Chicago. A person
+can start the same run from a screen. If an assistant starts a train and the
+conversation then ends, the train keeps running.
 
 The same interface is open to your own programs, each with its own revocable
 token and its own permissions. An assistant you trust can be allowed to issue
@@ -473,8 +476,8 @@ own PDS.
   roster with its pictures, a log of trains run. You choose which of these to
   publish.
 - **For a club or crew:** sessions, crew lists, RSVPs, show dates.
-- **Between layouts:** a car forwarded off your layout arrives on a
-  friend's.
+- **Between layouts:** a car that you forward from your layout arrives on a
+  friend's layout.
 
 ## If you are coming from JMRI
 

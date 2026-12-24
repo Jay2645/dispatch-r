@@ -15,20 +15,21 @@ this file" there covers this file too.
   one a person sees is their own setting, kept in their personal menu. Both
   versions always show the same information, offer the same functions, and allow
   the same changes. Beyond presentation, how a change is made may differ where
-  that fits the look's purpose: the Friendly look works like a model
-  railroad's panel (press a button and it happens), the Realistic look like a
-  real railroad (set things up, then send). A throttle's controls, the
-  emergency stop, a signal set to stop, any request whose only effect is to
-  stop a train or bring its speed to zero, and turning track power off act at
-  once in both. When a person makes a stop, Dispatch-R discards any change
-  they have staged that would undo it. Any other staged change that
-  would undo a stop made since it was set up, whoever made the stop, is
-  shown as a conflict when sent. A signal sent with other changes set up
-  together is never cleared until every switch in its route is lined, as
-  HW-18 counts it. Changes set up and sent together are never partly carried
-  out without the person being shown exactly which parts went through, and
-  switching looks never sends them. The details are in
-  [0001](../architecture/0001-architecture-outline.md) section 8.
+  that fits the look's purpose: the Friendly look works like a model railroad's
+  panel (press a button and it happens), the Realistic look like a real railroad
+  (set things up, then send). A throttle's controls, the emergency stop, a
+  signal set to stop, any request whose only effect is to stop a train or bring
+  its speed to zero, and turning track power off act at once in both. When a
+  person makes a stop, Dispatch-R discards any change they have staged that
+  would undo it. Sometimes a stop is made while a person's change is still
+  waiting to be sent. The stop can come from another person, a program, or
+  Dispatch-R itself. If sending the change would undo that stop, Dispatch-R
+  shows a conflict. A signal sent with other changes set up together is never
+  cleared until every switch in its route is lined, as HW-18 counts it. Changes
+  set up and sent together are never partly carried out without the person being
+  shown exactly which parts went through, and switching looks never sends them.
+  The details are in [0001](../architecture/0001-architecture-outline.md)
+  section 8.
 - **UI-3.** The dispatcher is the model case. If trains are automated and you
   are the dispatcher, you see a screen that looks like a real dispatcher's and
   you do what a real dispatcher does.
@@ -63,35 +64,37 @@ this file" there covers this file too.
   reading, which the throttle works out from the speed asked for, the estimated
   speed, the direction, which functions are on (a brake applied, the blower
   running, or the compressor running), and how hard and how long the locomotive
-  has been working. Slowing under a decoder's momentum is braking, so the brake
-  gauge shows it as the brake applied. The same state always gives the same
-  reading, and a gauge never changes what is sent to the locomotive. A person
-  can hide these worked-out gauges with a switch in their own menu. If the
-  supplies module is on (HW-12), the fuel, water, and tender gauges show its
-  levels. Some hardware sends real readings. For example, a detector can measure
-  a locomotive's speed on the track, and a decoder with RailCom can report how
-  fast the locomotive is going. A gauge with a real reading shows that reading
-  in place of the worked-out one. Dispatch-R adds no momentum of its own. For a
-  decoder with momentum, the throttle uses the momentum settings in the decoder
-  to estimate the locomotive's speed as it slows down or speeds up. The throttle
-  shows that speed as an estimate. The locomotive's moving speed is kept as
-  one signed number that is positive for forward and negative for reverse, so a
-  change of direction while it is still moving shows it easing through zero
-  before it picks up speed the other way, never jumping from forward to reverse.
+  has been working. A decoder with momentum slows a locomotive down gradually.
+  While the locomotive is slowing, the brake gauge shows the brake as applied.
+  The same state always gives the same reading, and a gauge never changes what
+  is sent to the locomotive. A person can hide these worked-out gauges with a
+  switch in their own menu. If the supplies module is on (HW-12), the fuel,
+  water, and tender gauges show its levels. Some hardware sends real readings.
+  For example, a detector can measure a locomotive's speed on the track, and a
+  decoder with RailCom can report how fast the locomotive is going. A gauge with
+  a real reading shows that reading in place of the worked-out one. Dispatch-R
+  adds no momentum of its own. For a decoder with momentum, the throttle uses
+  the momentum settings in the decoder to estimate the locomotive's speed as it
+  slows down or speeds up. The throttle shows that speed as an estimate. The
+  locomotive's moving speed is kept as one signed number that is positive for
+  forward and negative for reverse, so a change of direction while it is still
+  moving shows it easing through zero before it picks up speed the other way,
+  never jumping from forward to reverse.
 - **UI-5.** The throttle has a cab view: someone remote sees only the camera
   feed from the locomotive and their controls, whether they are in another city
   or just hidden away somewhere. The cab view is part of the throttle screen, so
   one screen is enough to drive: in the Realistic look the feed is the cab's
   windshield, in the Friendly look a picture beside the controls. A locomotive
   with no camera simply has no picture there.
-- **UI-6.** The conductor's job holds a train's switch list: each car to set
-  out or pick up and where, ticked off as the work is done, which records the
-  car's new place, with how much is left. Before the work starts, the list
-  warns the conductor if a set-out would put more cars on a track than fit
-  there. The conductor reports the train's progress to the dispatcher (on
-  duty, leaving a place, arriving at one, work done, tied up), and picks which
-  train to work from the trains running. A phone with no connection keeps the
-  ticks and reports, and sends them once it reconnects (INV-49).
+- **UI-6.** The conductor works from a train's switch list. The list shows each
+  car to set out or pick up, where to do that, and how much work is left. The
+  conductor ticks off each car as the work is done, and Dispatch-R then records
+  the car's new place. Before the work starts, the list warns the conductor if a
+  set-out would put more cars on a track than fit there. The conductor reports
+  the train's progress to the dispatcher (on duty, leaving a place, arriving at
+  one, work done, tied up), and picks which train to work from the trains
+  running. A phone with no connection keeps the ticks and reports, and sends
+  them once it reconnects (INV-49).
 - **UI-7.** Realistic screens follow North American practice first. A setting,
   or hook, lets another region (British practice, for example) be added later. A
   region can be delivered as a module, and the setting offers the regions
@@ -101,15 +104,15 @@ this file" there covers this file too.
   own, apart from any job's screens. A display shows no controls: its look is
   chosen when it is opened. A tap anywhere, or Escape, closes it. A short
   hint saying so shows as it opens, then fades away, and is also read to
-  screen readers. A display opened for onlookers can be locked, so that
-  neither closes it, until whoever opened it, or anyone with the
-  permission to manage displays, unlocks it from their own device. Among the
-  displays are an arrivals board (time, train, where it comes from, track, and
-  status, using places' short names where space is tight, one station to a
-  board, paging through more rows than fit) and, with the fast clock on, a
-  layout clock (its time and the model date). A display shows a change as it
-  happens, such as a board's flaps turning over once when a train's status
-  changes.
+  screen readers. A display opened for onlookers can be locked. While a display
+  is locked, a tap or Escape does nothing. Only the person who opened the
+  display, or someone with the permission to manage displays, can unlock it.
+  They unlock it from their own device. Among the displays are an arrivals board
+  (time, train, where it comes from, track, and status, using places' short
+  names where space is tight, one station to a board, paging through more rows
+  than fit) and, with the fast clock on, a layout clock (its time and the model
+  date). A display shows a change as it happens, such as a board's flaps turning
+  over once when a train's status changes.
 - **UI-9.** Localization is easy, and is thought about from the first moment,
   not added later. Some scales have their own words. In N scale, for example,
   a box is a "jewel case". Screens use a scale's words for the items of that
@@ -209,11 +212,11 @@ this file" there covers this file too.
   signal aspects, track occupancy, and status lamps also differ by word, letter,
   shape, or position, and the checks run every screen through simulated
   red-green and blue-yellow color blindness. An animation always plays to its
-  end before the thing it animates goes away, as a bad-order tag stays until its
-  stub has torn off, while a newer state takes over an animation still running,
-  so only the newer state is drawn. With reduced motion there is no animation to
-  wait for. An animation never holds back a command or a stop, only what is
-  drawn.
+  end before the thing it animates goes away. For example, a bad-order tag stays
+  until its stub has torn off. If the animated item changes again before the
+  animation ends, the screen stops the animation and draws the item as it is
+  now. If reduced motion is on, the screen changes at once. Dispatch-R never
+  waits for an animation before it sends a command or a stop.
 - **UI-23.** Anything that can be filtered offers only choices that match
   something in the records, and each filter narrows the others. When the
   choices narrow to one record, that record is shown. Entering a new record
@@ -240,21 +243,26 @@ this file" there covers this file too.
   throttle page or a throttle app) can be taken over by the dispatcher or stolen
   from that throttle, and whoever held it is told. The locomotive keeps the
   speed and direction it had and answers the new throttle from then on, and
-  nothing else on the old throttle changes. One held on a handheld throttle of
-  the command station stays with it. One held by a program is marked that way
-  and cannot be taken. The automation is stopped first by someone allowed to. A
-  throttle can also be handed to someone else with its locomotives. It goes only
-  to someone whose permissions let them drive those locomotives (a guest's
-  throttle takes only what ACC-10 allows), and only once they accept it on a
-  screen or throttle they have open. Until then it stays with the giver. The
-  locomotives keep their speed and direction within the new holder's limits, so
-  one above a speed cap slows to it, and both people are told. On a layout
-  with several command stations, each locomotive is driven through exactly one.
-  Either the computer's connection settings name that command station, or the
-  person picks it. A command is never sent to every station. These states belong
-  to the locomotive's address on its command station, whichever roster entry or
-  typed address reached it. A locomotive in a consist is shown as part of it and
-  is taken only with its whole consist.
+  nothing else on the old throttle changes. The command station can have
+  handheld throttles of its own. If someone is driving a locomotive with one of
+  them, nobody can take that locomotive in Dispatch-R. A locomotive held by a
+  program is marked that way and cannot be taken. Stopping the program frees the
+  locomotive. A person needs permission to stop a program from running. A
+  program needs the same permission to stop another program. A throttle can also
+  be handed to someone else with its locomotives. It goes only to someone whose
+  permissions let them drive those locomotives (a guest's throttle takes only
+  what ACC-10 allows), and only once they accept it on a screen or throttle they
+  have open. Until then it stays with the giver. The locomotives keep their
+  speed and direction within the new holder's limits. If a locomotive is running
+  faster than the new holder's speed cap, it slows to the cap. Both people are
+  told. On a layout with several command stations, each locomotive is driven
+  through exactly one. Either the computer's connection settings name that
+  command station, or the person picks it. A command is never sent to every
+  station. When someone takes a locomotive, Dispatch-R records the holder, the
+  address, and the command station. If two roster entries have the same address
+  on the same command station, both show the same holder. If a person types that
+  address by hand, the throttle shows the same holder too. A locomotive in a
+  consist is shown as part of it and is taken only with its whole consist.
 - **UI-27.** The layout can be split among any number of dispatchers, each
   with an area of any size, from most of the railroad down to one spot such
   as a yard or a junction. One person can hold several areas side by side
@@ -273,9 +281,9 @@ this file" there covers this file too.
   Picking a train on the diagram, the train sheet, or the radio log picks it
   out in all three. An overview shows every area as a
   small diagram with its occupancy and trouble shown by more than color.
-  Tapping one opens that area. It doubles as each desk's map of where it
-  is, and can open as a display across several screens. If a camera
-  integration gives feeds, the overview can show them too.
+  Tapping one opens that area. When a dispatcher opens the overview, their own
+  area is marked. The overview can open as a display across several screens. If
+  a camera integration gives feeds, the overview can show them too.
 - **UI-29.** A status strip sums up the whole layout: track power,
   connections, stopped trains, and alarms.
 - **UI-30.** The dispatcher's train sheet lists the trains in that area with
@@ -289,13 +297,16 @@ this file" there covers this file too.
   is on, otherwise real time.
 - **UI-31.** A track warrant is written permission for a train to occupy a
   stretch of track. On a railroad whose region and era use track warrants, the
-  dispatcher issues them on that era's form. A warrant that overlaps one still
-  in force, or a route set, locked, or signaled for another train, or track
-  where detection shows another train or has lost its reading, is refused, and
-  its track stays held until it is released: no route, signal, or train is sent
-  into it (HW-18). Its track is held from the moment it is issued, and issuing
-  or releasing one is never queued, held, or carried out late: it is done at
-  once or refused.
+  dispatcher issues them on that era's form. A warrant is refused if it overlaps
+  a warrant that is still in force. A warrant is also refused if it overlaps a
+  route that is set, locked, or signaled for another train. If detection shows
+  another train on the track, a warrant for that track is refused. If detection
+  has lost its reading on the track, the warrant is refused as well. When a
+  warrant is issued, Dispatch-R holds the track that the warrant covers.
+  Releasing the warrant frees the track. While the track is held, Dispatch-R
+  does not line a route, clear a signal, or send a train into it (HW-18). When
+  the dispatcher issues or releases a warrant, Dispatch-R carries out the
+  request at once or refuses it. The request is never carried out late.
 - **UI-32.** The yardmaster's job has a list for each yard track. The list shows
   everything on the track, the number of cars, and the destination of each car.
   The same job makes up and breaks down trains. Each make-up or break-down lists
@@ -319,11 +330,12 @@ this file" there covers this file too.
   hardware; for a switch its motor, feedback, and normal position; for a
   signal its heads, the way it faces, and what it protects; and for a sensor
   what it detects and where it is wired. Tapping one on the track plan in
-  layout setup opens it. Tapping a switch or signal on the dispatcher's
-  diagram sets it, sent at once in the Friendly look and, apart from setting a
-  signal to stop, with that look's send step in the Realistic one, such as a
-  CTC machine's Code button (UI-2). A list that can be searched and filtered
-  finds any of them.
+  layout setup opens it. Tapping a switch or signal on the dispatcher's diagram
+  sets it. In the Friendly look, the change is sent at once. In the Realistic
+  look, the dispatcher sets up the change and then sends it. On a CTC machine,
+  the Code button sends the change (UI-2). If the dispatcher sets a signal to
+  stop, Dispatch-R sends that change at once in both looks. A list that can be
+  searched and filtered finds any of them.
 - **UI-37.** The office sets the layout's default language. Shared screens and
   displays use that language, since they have no person or device language of
   their own. If Dispatch-R has none of a person's languages, that person's
@@ -385,8 +397,8 @@ this file" there covers this file too.
   cannot be lined, nothing moves, and the person is told what is in the way.
 - **UI-44.** Whoever holds an area, or may work every area, can in one step
   set every signal in it to stop and put every switch back to normal, as at
-  the end of a session. HW-18 still applies to each switch, and any switch or
-  signal left as it was is named.
+  the end of a session. HW-18 still applies to each switch. If a switch or
+  signal could not be changed, the screen names it.
 - **UI-45.** Every screen except a display has a help key in its top bar:
   in the Realistic look a wayside phone box labeled "Help", whose handset
   lifts off its hook when pressed, since a crew with a question calls the
