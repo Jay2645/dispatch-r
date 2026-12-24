@@ -8,7 +8,7 @@ use std::num::NonZeroU8;
 use common::{dcc, equipment};
 use dispatchrr_equipment::{
     CopyForm, DccRecord, EquipmentRecord, InventoryItem, ItemKeys, ItemPlace, LabelCodes,
-    LayoutSettings, NamedPlace, Place, PlaceSettings, RoadNumber, Role, ShopState, Sides,
+    LayoutSettings, NamedPlace, Place, PlaceSettings, RecordKeys, RoadNumber, Role, ShopState,
 };
 use dispatchrr_equipment_server::InventoryRecords;
 
@@ -167,7 +167,7 @@ fn place(location: (&str, &str), track: Option<(&str, &str)>) -> ItemPlace {
 
 fn boxcar() -> InventoryItem {
     InventoryItem {
-        keys: ItemKeys::Car(Sides::Equipment("PHW100-0042-1".to_owned())),
+        keys: ItemKeys::Car(RecordKeys::Equipment("PHW100-0042-1".to_owned())),
         road_name: "PHW".to_owned(),
         full_road_number: "100-0042-1".to_owned(),
         type_name: "Boxcar".to_owned(),
@@ -196,8 +196,8 @@ fn an_item_has_the_values_from_its_record_and_the_parts_of_its_road_number() {
     assert_eq!(items[0], boxcar());
 
     let locomotive = items.last().unwrap();
-    let sides = Sides::Equipment("C&E10-1".to_owned());
-    assert_eq!(locomotive.keys, ItemKeys::Locomotive(sides));
+    let record_keys = RecordKeys::Equipment("C&E10-1".to_owned());
+    assert_eq!(locomotive.keys, ItemKeys::Locomotive(record_keys));
     assert_eq!(locomotive.type_name, "Diesel");
     assert!(locomotive.needs_label_code);
     assert_eq!(locomotive.road_number.copy_number.as_deref(), Some("1"));
@@ -302,11 +302,11 @@ fn locomotives_with_only_a_dcc_record_come_last() {
     assert_eq!(pairs(&items), expected);
 
     let linked = &items[1];
-    let sides = Sides::Both {
+    let record_keys = RecordKeys::Both {
         equipment: "PHW10".to_owned(),
         dcc: "Old 10".to_owned(),
     };
-    assert_eq!(linked.keys, ItemKeys::Locomotive(sides));
+    assert_eq!(linked.keys, ItemKeys::Locomotive(record_keys));
     assert_eq!(linked.type_name, "Diesel");
     assert_eq!(linked.owner, "Sam");
     assert_eq!(linked.place, Some(place(("1", "Pine Hollow"), None)));
@@ -316,7 +316,7 @@ fn locomotives_with_only_a_dcc_record_come_last() {
 fn a_locomotive_with_only_a_dcc_record_has_the_values_from_that_record() {
     let items = with_dcc().items(Some(&confirmed()));
     let expected = InventoryItem {
-        keys: ItemKeys::Locomotive(Sides::Dcc("Old 13".to_owned())),
+        keys: ItemKeys::Locomotive(RecordKeys::Dcc("Old 13".to_owned())),
         full_road_number: "13-0043".to_owned(),
         type_name: String::new(),
         road_number: RoadNumber {
