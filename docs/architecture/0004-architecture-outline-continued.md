@@ -101,11 +101,11 @@ which entry points will accept it.**
   both. The web page on a phone, signed in on the local network, keeps working
   when the phone leaves. If the owner has not allowed risky actions over the
   internet, the page does not offer them there.
-- **The person who makes an invite can choose the entry points where it works,**
-  as with a token. If the person leaves that open, the invite works only at
-  the entry point where it is first used. A guest invited on the local network
-  is then not also let in from the internet. A guest's short code works on the
-  local network only, unless the person who made it chooses otherwise (ACC-10).
+- **The person who makes an invite can choose the entry points where it works.**
+  If the person leaves that open, the invite works only at the entry point where
+  it is first used. A guest invited on the local network is then not also let in
+  from the internet. A guest's short code works on the local network only,
+  unless the person who made it chooses otherwise (ACC-10).
 - A session made at **the same-computer entry point** is good there only.
 
 ### API tokens for programs
@@ -125,9 +125,12 @@ none of them can type a password. They use ordinary API tokens.
   a form that cannot be read back.
 - **Each token is a requester in its own right,** so the rules and the history
   can tell which program did what.
-- **A token works only at the entry points set for it.** The default is the
-  local network only. A token handed out over plain http can never be used over
-  the internet.
+- **A new token works from the local network and from the internet.** The page
+  for making a token has an obvious switch that limits the token to the local
+  network. The switch is off until someone turns it on. The page works the same
+  way over plain http and over HTTPS. If someone makes a token over plain http,
+  anyone who is listening on the local network can copy the token. The copy
+  stops working when someone revokes the token or when the token runs out.
 - **A token may be allowed to make other tokens.** Once the install's
   owner has allowed it, an assistant can set up another connection by
   itself. It can join Dispatch-R to Home Assistant, for one, with nobody
