@@ -4,9 +4,9 @@
 use dioxus::core::queue_effect;
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
-use web_sys::HtmlElement;
 use web_sys::wasm_bindgen::JsCast;
 use web_sys::wasm_bindgen::prelude::Closure;
+use web_sys::{FocusOptions, HtmlElement};
 
 use crate::frame::{Job, STYLE_SHEET, show_frame};
 use crate::words::Words;
@@ -67,19 +67,37 @@ fn current_fragment() -> String {
     fragment.unwrap_or_default()
 }
 
-// Moves the keyboard focus to the open view. A screen reader then reads the
-// view from the top.
+/// Moves the keyboard focus to the open view. A screen reader then reads the
+/// view from the top.
 pub(crate) fn focus_view() {
-    let document = web_sys::window().and_then(|window| window.document());
-    let main = document.and_then(|document| document.query_selector("main").ok()?);
-
-    let Some(main) = main.and_then(|main| main.dyn_into::<HtmlElement>().ok()) else {
+    let Some(view) = find("main") else {
         return;
     };
 
-    if let Err(problem) = main.focus() {
+    if let Err(problem) = view.focus() {
         web_sys::console::warn_1(&problem);
     }
+}
+
+/// Moves the keyboard focus to a part of the frame, such as a button. The page
+/// does not scroll.
+pub(crate) fn focus_in_frame(selector: &str) {
+    let Some(element) = find(selector) else {
+        return;
+    };
+
+    let options = FocusOptions::new();
+    options.set_prevent_scroll(true);
+
+    if let Err(problem) = element.focus_with_options(&options) {
+        web_sys::console::warn_1(&problem);
+    }
+}
+
+fn find(selector: &str) -> Option<HtmlElement> {
+    let document = web_sys::window()?.document()?;
+    let element = document.query_selector(selector).ok()??;
+    element.dyn_into().ok()
 }
 
 fn browser_languages() -> Vec<String> {

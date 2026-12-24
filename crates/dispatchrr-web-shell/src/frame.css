@@ -2,13 +2,13 @@
    colors, font, and borders. */
 
 /* The top bar and the bottom bar can cover a link. When the browser scrolls to a
-   link, this padding leaves room for both bars. The bottom bar has two rows when
-   the text is large. The bottom padding leaves room for the second row. */
+   link, this padding leaves room for both bars. If the text is large, the bottom
+   bar can have three rows. The bottom padding leaves room for all three. */
 html {
   --top-bar: 3.5rem;
   --bottom-bar: 3.5rem;
 
-  scroll-padding-block: calc(var(--top-bar) + 1rem) calc(2 * var(--bottom-bar) + 1rem);
+  scroll-padding-block: calc(var(--top-bar) + 1rem) calc(3 * var(--bottom-bar) + 1rem);
 }
 
 body {
@@ -56,7 +56,9 @@ body {
   padding-block: 1rem;
 }
 
-.jobs ul {
+.jobs ul,
+.more-jobs,
+.more-jobs ul {
   display: grid;
   gap: 0.75rem;
   margin: 0;
@@ -89,16 +91,19 @@ body {
 }
 
 .bottom-bar {
+  display: flex;
   position: sticky;
   z-index: 1;
   box-sizing: border-box;
+  flex-direction: column;
+  max-block-size: calc(100svh - var(--top-bar));
   min-block-size: var(--bottom-bar);
   inset-block-end: 0;
 }
 
 /* If the text is large, the links are too wide for one row on a phone. The last
-   links then move to a second row. */
-.bottom-bar ul {
+   links then move to another row. */
+.bar-links {
   display: flex;
   flex-wrap: wrap;
   margin: 0;
@@ -107,11 +112,11 @@ body {
   list-style: none;
 }
 
-.bottom-bar li {
+.bar-links li {
   flex: auto;
 }
 
-.bottom-bar .job-link {
+.bar-links .job-link {
   justify-content: center;
   padding: 0.25rem 0.125rem;
   inline-size: 100%;
@@ -119,9 +124,12 @@ body {
   text-align: center;
 }
 
-/* On a narrow screen, the bottom bar replaces the list of jobs.
-   TODO: Add a button that opens a list of the other jobs. The bar has room for
-   only three jobs, and people on a phone need to reach every job. */
+.more-jobs {
+  overflow: auto;
+  padding: 1rem;
+}
+
+/* On a narrow screen, the bottom bar replaces the list of jobs. */
 @media (max-width: 62.49em) {
   .jobs {
     display: none;
