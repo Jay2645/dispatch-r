@@ -7,7 +7,9 @@
 #![forbid(unsafe_code)]
 
 mod inventory_items;
+mod item_search;
 mod settings_file;
 
 pub use inventory_items::InventoryRecords;
+pub use item_search::{FoundItems, ITEMS_PER_PAGE, ItemSearch};
 pub use settings_file::{SettingsError, read_settings};
