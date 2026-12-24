@@ -13,10 +13,10 @@ this file" there covers this file too.
   what broke takes no effort, because the show is running and must go on.
   Anything can be bad-ordered in a couple of taps from the throttle as well
   as the shop: the locomotive being driven, or any car or other piece of
-  equipment. A quick bad order takes whatever is known in the moment, even
-  just the road and type ("Union Pacific boxcar"), chosen from what the
-  collection holds, each choice narrowing the other, and is matched
-  to the right record later in the shop.
+  equipment. A quick bad order takes whatever is known in the moment. The road
+  and type are enough, as in "Union Pacific boxcar". The person chooses the road
+  and the type from what the collection holds, and each choice narrows the
+  other. The bad order is matched to the right record later, in the shop.
 - **INV-5.** Bad-order reasons come as presets, and the user can add new ones.
   Each type of equipment has its own presets. When someone reports a bad order
   on a car or a locomotive, the screen lists only the presets for that type.
@@ -47,10 +47,12 @@ this file" there covers this file too.
   their items of any other type. The answer lists what to grab
   and where it is. The list names each thing by its label code.
   A thing with no label code is named by its road and number, name, or box
-  marking. A pick list can be narrowed by type, road, and the maker of the
-  model, and for locomotives by steam or diesel and by the builder of the real
-  locomotive, by place (a place includes everything inside it), as well as by
-  typing, which also matches place names.
+  marking. A pick list can be narrowed by type, by road, by the maker of the
+  model, and by place. If a person picks a place, the list also shows what is in
+  the boxes and shelves inside that place. For locomotives, the list can also be
+  narrowed by steam or diesel, and by the builder of the real locomotive. A
+  person can also type part of a name to narrow the list. Dispatch-R looks for
+  that text in the names of places too.
 - **INV-10.** The next label code to use is easy to see. A label code given
   out or typed is unique across everything kept in one layout's folder
   (repeats that come in from elsewhere are kept and pointed out, INV-44),
@@ -79,9 +81,9 @@ this file" there covers this file too.
   its own size where known, and is always shown as an estimate. Before putting
   something away, a person can check that it will fit in the place they
   have in mind. Dispatch-R also looks at how fast things have been arriving,
-  and estimates when the space will run out. Fit is judged by a thing's
-  longest side and not only by volume (a long set box does not fit a shorter
-  tub however empty it is).
+  and estimates when the space will run out. To decide whether a thing fits,
+  Dispatch-R checks its volume and longest side. For example, an empty tub
+  cannot hold a set box that is longer than the tub.
 - **INV-13.** The shop has stages of work as well as faults. The stages are:
   - *Intake*: received, but not yet categorized. Something just bought goes
     here (INV-17);
@@ -94,27 +96,28 @@ this file" there covers this file too.
   some places. Such a person never sees those items as waiting for a code,
   and finds them by road and number, name, or their own box marking.
   JMRI's operations keys each car and locomotive by its road and number
-  and keeps only one of any that repeat. A car or locomotive that is in
-  JMRI's operations, or that Dispatch-R puts there, carries a number
-  JMRI takes as its own, whatever numbering a layout uses, with label codes
-  everywhere, in some places, or nowhere. Whether a locomotive known only from
-  the roster is also put in JMRI's operations is settled in the inventory
-  record. By default, copies are numbered the way the JMRI guide suggests for
-  cars (3150-1, 3150-2). The numbering is a visible setting of the layout
-  (JMRI-8). Dispatch-R records whether each suffix is a copy number or a
-  label code. Some layouts have codes that could look like copy numbers.
-  On those layouts, Dispatch-R writes copy numbers in a style that nobody
-  could mistake for a label code. JMRI still leaves those copy numbers off
-  printed paperwork. No number already in JMRI changes unless the person
+  and keeps only one of any that repeat. A layout can number its equipment in
+  any way, and can use label codes everywhere, in some places, or nowhere.
+  Every car and locomotive in JMRI's operations needs a road and number of its
+  own. Before Dispatch-R adds a car or locomotive to JMRI's operations, it
+  checks that no other car or locomotive there has the same road and number.
+  Whether a locomotive known only from the roster is also put in JMRI's
+  operations is settled in the inventory record. By default, copies are numbered
+  the way the JMRI guide suggests for cars (3150-1, 3150-2). The numbering is a
+  visible setting of the layout (JMRI-8). Dispatch-R records whether each suffix
+  is a copy number or a label code. Some layouts have codes that could look like
+  copy numbers. On those layouts, Dispatch-R writes copy numbers in a style that
+  nobody could mistake for a label code. JMRI still leaves those copy numbers
+  off printed paperwork. No number already in JMRI changes unless the person
   accepts the change, the data JMRI holds for an item is never lost short of
   emptying the trash (INV-48), and a locomotive's roster entry stays in JMRI's
-  roster (apart from a record in the trash, INV-48). An item with no road
-  number yet is shown as not seen by JMRI's operations until it has one,
-  unless the person lets its name stand in. Before Dispatch-R reads what
-  follows a hyphen as a copy number or a label code, the person confirms how
-  the folder's numbers are read, place by place where they differ. On the
-  read-only screen that answer only changes what is shown. How all this is
-  written is settled in the inventory record.
+  roster (apart from a record in the trash, INV-48). An item with no road number
+  yet is shown as not seen by JMRI's operations until it has one, unless the
+  person lets its name stand in. Before Dispatch-R reads what follows a hyphen
+  as a copy number or a label code, the person confirms how the folder's numbers
+  are read, place by place where they differ. On the read-only screen that
+  answer only changes what is shown. How all this is written is settled in the
+  inventory record.
 - **INV-15.** Equipment kept in storage can be marked out of service in JMRI,
   locomotives as well as cars.
 - **INV-16.** "Show me all photos of this locomotive" should work. Dispatch-R
@@ -139,11 +142,14 @@ this file" there covers this file too.
   wherever space is tight: an arrivals board, a column of printed paperwork, a
   phone screen. The short name is optional, and is offered already filled in
   with an abbreviation of the full name, which the user can change.
-- **INV-20.** A pick list keeps what is still to grab apart from what has been
-  taken, and lists what has been taken. Everything taken can be moved to a place
-  in one step, such as the go bag for a show, and back again: a place can
-  produce the list that puts everything in it back where it lives, showing for
-  each item the box it goes into and where that box is kept.
+- **INV-20.** A pick list has two parts. One part lists the items that the
+  person still has to get, and the other part lists the items already taken.
+  Everything taken can be moved to a place in one step, such as the go bag for a
+  show. After the show, Dispatch-R helps the person put everything away. The
+  person picks the place to empty, such as the go bag. Dispatch-R then lists
+  everything there that belongs somewhere else. For each item, the list shows
+  which box the item goes into and where that box is kept. The person can then
+  move everything on the list back in one step.
 - **INV-21.** An item's record carries who made the model and its catalog
   number. A locomotive's record also shows whether the locomotive has a
   decoder. If it does, the record gives the decoder's maker, model, and address,
@@ -197,16 +203,18 @@ this file" there covers this file too.
   car's card or waybill in a pocket at its slot, so a slot can carry the car's
   paperwork too. A place can also hold things in no order at all, such as a
   carry bag whose contents get shuffled at a show: what is in it is known,
-  without positions. A place and a label code are optional. Nothing refuses to
-  save without them. Labels are gently encouraged: the app suggests a label
-  code, prints a label for whatever the person chooses to label, showing what
-  they choose (the road and number, the label code, or a list of everything a
-  container holds, such as a bin of one train's empty boxes), and shows what
-  still has no label code (leaving out wherever the person has chosen not to use
-  codes), and finding a labeled item is the reward. Using no labels at all is a
-  complete way of working, and a box that the person marks some other way (a
-  sticky note, writing on its end) can have that marking recorded, so a
-  search finds it.
+  without positions. A place and a label code are optional, and everything can
+  be saved without them. Labels are gently encouraged. The app suggests a label
+  code, and prints a label for whatever the person chooses to label. The person
+  chooses what the label shows. The label can show the road and number, the
+  label code, or a list of everything a container holds. For example, the label
+  on a bin can list one train's empty boxes. The app also lists the items that
+  still have no label code. If a person has chosen not to use codes in a place,
+  the app leaves out the items kept there. If an item has a label, a person can
+  search for what the label shows and see where the item is kept. If a person
+  never labels anything, the rest of the app still works. A person can mark a
+  box some other way, such as with a sticky note or with writing on its end.
+  That marking can be recorded, and a search then finds the box.
 - **INV-26.** A record starts small and grows. Beyond the basics, a person can
   switch on groups of fields as they need them: buying and selling (where,
   when, price, condition when bought, the condition of the model, who owns it
@@ -398,11 +406,12 @@ this file" there covers this file too.
   show. With no standards set, nothing is checked.
 - **INV-46.** Every change of where an item is kept (stored, on display, on
   the layout) is kept as history: where it has been, when, and how it was
-  moved (by a person, by scanning a label, or by a tag reader such as RFID). A
-  tag read again where the item already is only updates when it was last seen
-  there, which is current state and adds no history entry, and passes over
-  readers while a train runs are not moves: at most they are summed up in the
-  one entry its run may get
+  moved (by a person, by scanning a label, or by a tag reader such as RFID).
+  If a tag reader reads an item again and the item has not moved, Dispatch-R
+  saves the time of the new reading. A person can look up when the item was last
+  seen. The item's history stays as it was. A running train may pass many tag
+  readers. Dispatch-R does not record each reading as a move. Dispatch-R can sum
+  up the whole run in one history entry
   ([0001](../architecture/0001-architecture-outline.md), section 4). A list of
   recent moves updates as they happen.
 - **INV-47.** Parts and supplies are kept by quantity: couplers, wheelsets,
