@@ -1,5 +1,6 @@
 //! These tests load made-up text files. The Polish plural forms are from the
-//! [Unicode CLDR](https://cldr.unicode.org/) plural rules.
+//! [Unicode CLDR](https://cldr.unicode.org/) plural rules. The number formats
+//! are from the CLDR number patterns.
 
 use std::error::Error;
 
@@ -80,6 +81,38 @@ fn a_message_uses_the_plural_forms_of_its_language() -> TestResult {
     assert_eq!(count_cars("pl", 1)?, "wagon");
     assert_eq!(count_cars("pl", 3)?, "wagony");
     assert_eq!(count_cars("pl", 5)?, "wagonów");
+    Ok(())
+}
+
+#[test]
+fn a_message_writes_a_number_the_way_its_language_does() -> TestResult {
+    // In a long Hindi number, the last three digits make one group. The digits
+    // before them are in groups of two. Polish writes all the digits of a
+    // four-digit number together. In a longer Polish number, a no-break space
+    // separates the thousands.
+    let numbers = [
+        ("en-US", 1234.0, "1,234"),
+        ("en-US", 1_234_567.0, "1,234,567"),
+        ("de", 1_234_567.0, "1.234.567"),
+        ("de", -0.5, "-0,5"),
+        ("pl", 1234.0, "1234"),
+        ("pl", 12345.0, "12\u{a0}345"),
+        ("hi", 1_234_567.0, "12,34,567"),
+    ];
+
+    for (language, number, expected) in numbers {
+        let file = TextFile {
+            language,
+            path: "shop.ftl",
+            text: "shop-number = { $number }",
+        };
+        let mut args = FluentArgs::new();
+        args.set("number", number);
+        let texts = TextLookup::new(&[file])?;
+        let text = texts.message(&[language.parse()?], "shop-number", &args)?;
+        assert_eq!(text, expected, "{language}");
+    }
+
     Ok(())
 }
 
