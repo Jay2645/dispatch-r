@@ -76,7 +76,7 @@ fn made_up_items() -> Vec<InventoryItem> {
         places: (0..TRACKS).map(made_up_track).collect(),
         cars: (0..CARS).map(made_up_record).collect(),
         locomotives: (CARS..CARS + LOCOMOTIVES).map(made_up_record).collect(),
-        dcc: Vec::new(),
+        dcc: Some(Vec::new()),
         dcc_was_read: true,
     };
     records.items(None)

@@ -30,7 +30,7 @@ fn items(cars: Vec<EquipmentRecord>, locomotives: Vec<EquipmentRecord>) -> Vec<I
         ],
         cars,
         locomotives,
-        dcc: vec![dcc("Old Smoky", "D&RGW", "473")],
+        dcc: Some(vec![dcc("Old Smoky", "D&RGW", "473")]),
         dcc_was_read: true,
     };
     records.items(None)
@@ -123,7 +123,7 @@ fn a_label_code_from_the_dcc_record_is_searched() {
         places: Vec::new(),
         cars: Vec::new(),
         locomotives: vec![locomotive],
-        dcc: vec![decoder],
+        dcc: Some(vec![decoder]),
         dcc_was_read: true,
     };
     let search = ItemSearch::new(records.items(Some(&codes_in_comments())));
@@ -146,7 +146,7 @@ fn an_item_in_the_shop_is_found_by_its_shop_place() {
         ],
         cars: vec![on("3s1", "301"), on("3s2", "302"), on("3s3", "303")],
         locomotives: Vec::new(),
-        dcc: Vec::new(),
+        dcc: Some(Vec::new()),
         dcc_was_read: true,
     };
     let roles = [
@@ -246,7 +246,7 @@ fn still_to_label_lists_only_the_items_without_a_label_code() {
         places: Vec::new(),
         cars,
         locomotives: Vec::new(),
-        dcc: Vec::new(),
+        dcc: Some(Vec::new()),
         dcc_was_read: true,
     };
     let search = ItemSearch::new(records.items(Some(&codes_in_comments())));
