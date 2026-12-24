@@ -80,6 +80,21 @@ main:focus-visible {
   text-decoration: none;
 }
 
+.bottom-bar {
+  border-block-start: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.bottom-bar .job-link {
+  border-width: 3px 0 0;
+  border-color: transparent;
+  border-radius: 0;
+}
+
+.bottom-bar .job-link:focus-visible {
+  outline-offset: -3px;
+}
+
 .job-link:hover,
 .job-link[aria-current="page"] {
   background: var(--raised);

@@ -1,16 +1,19 @@
 /* Puts the parts of the frame in their places. Each look then adds its own
    colors, font, and borders. */
 
-/* The top bar stays at the top of the screen and can cover a link. When the
-   browser scrolls to a link, this padding leaves room for the bar. */
+/* The top bar and the bottom bar can cover a link. When the browser scrolls to a
+   link, this padding leaves room for both bars. The bottom bar has two rows when
+   the text is large. The bottom padding leaves room for the second row. */
 html {
   --top-bar: 3.5rem;
+  --bottom-bar: 3.5rem;
 
-  scroll-padding-block-start: calc(var(--top-bar) + 1rem);
+  scroll-padding-block: calc(var(--top-bar) + 1rem) calc(2 * var(--bottom-bar) + 1rem);
 }
 
 body {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .frame {
@@ -18,7 +21,8 @@ body {
 
   display: grid;
   grid-template-columns: var(--side) minmax(0, 80rem) var(--side);
-  overflow-wrap: anywhere;
+  align-content: start;
+  min-block-size: calc(100vh - var(--bottom-bar));
 }
 
 .top-bar {
@@ -84,9 +88,45 @@ body {
   margin-block-start: 0;
 }
 
-/* TODO: Add a bar with links to a few jobs along the bottom of a phone's screen.
-   On a phone, the list of jobs is above the open view. People have to scroll
-   past the list to reach the view. */
+.bottom-bar {
+  position: sticky;
+  z-index: 1;
+  box-sizing: border-box;
+  min-block-size: var(--bottom-bar);
+  inset-block-end: 0;
+}
+
+/* If the text is large, the links are too wide for one row on a phone. The last
+   links then move to a second row. */
+.bottom-bar ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.bottom-bar li {
+  flex: auto;
+}
+
+.bottom-bar .job-link {
+  justify-content: center;
+  padding: 0.25rem 0.125rem;
+  inline-size: 100%;
+  min-block-size: 3.25rem;
+  text-align: center;
+}
+
+/* On a narrow screen, the bottom bar replaces the list of jobs.
+   TODO: Add a button that opens a list of the other jobs. The bar has room for
+   only three jobs, and people on a phone need to reach every job. */
+@media (max-width: 62.49em) {
+  .jobs {
+    display: none;
+  }
+}
 
 /* On a wide screen, the list of jobs is beside the open view. */
 @media (min-width: 62.5em) {
@@ -107,6 +147,10 @@ body {
        padding leaves room for the outline. */
     margin-inline: -0.5rem;
     padding-inline: 0.5rem;
+  }
+
+  .bottom-bar {
+    display: none;
   }
 
   .frame > main {

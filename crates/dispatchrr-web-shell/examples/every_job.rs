@@ -34,6 +34,7 @@ const JOBS: &[Job] = &[
         },
         group: JobGroup::RunTrains,
         label: || message("example-drive"),
+        short_label: || message("example-drive"),
     },
     Job {
         view: View {
@@ -42,6 +43,7 @@ const JOBS: &[Job] = &[
         },
         group: JobGroup::RunTrains,
         label: || message("example-paperwork"),
+        short_label: || message("example-short-paperwork"),
     },
     Job {
         view: View {
@@ -50,6 +52,7 @@ const JOBS: &[Job] = &[
         },
         group: JobGroup::RunTrains,
         label: || message("example-dispatch"),
+        short_label: || message("example-dispatch"),
     },
     Job {
         view: View {
@@ -58,6 +61,7 @@ const JOBS: &[Job] = &[
         },
         group: JobGroup::RunTrains,
         label: || message("example-yard"),
+        short_label: || message("example-yard"),
     },
     Job {
         view: View {
@@ -66,6 +70,7 @@ const JOBS: &[Job] = &[
         },
         group: JobGroup::PlanAndBuild,
         label: || message("example-schedules"),
+        short_label: || message("example-short-schedules"),
     },
     Job {
         view: View {
@@ -74,6 +79,7 @@ const JOBS: &[Job] = &[
         },
         group: JobGroup::PlanAndBuild,
         label: || message("example-setup"),
+        short_label: || message("example-short-setup"),
     },
     Job {
         view: View {
@@ -82,6 +88,7 @@ const JOBS: &[Job] = &[
         },
         group: JobGroup::BehindTheScenes,
         label: || message("example-shop"),
+        short_label: || message("example-shop"),
     },
     Job {
         view: View {
@@ -90,6 +97,7 @@ const JOBS: &[Job] = &[
         },
         group: JobGroup::BehindTheScenes,
         label: || message("example-settings"),
+        short_label: || message("example-settings"),
     },
 ];
 
