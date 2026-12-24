@@ -57,7 +57,8 @@ def main():
     for language in unlisted:
         print(f"{language} has text files. Add it to `locales` in l10n.toml.")
 
-    code = list(Path("crates").glob("*/src/**/*.rs"))
+    folders = ("src", "examples")
+    code = [file for name in folders for file in Path("crates").glob(f"*/{name}/**/*.rs")]
     without_quotes = [(file, key) for file in code for key in find_all(KEY_WITHOUT_QUOTES, [file])]
 
     for file, key in without_quotes:

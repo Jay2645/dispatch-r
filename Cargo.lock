@@ -1261,6 +1261,7 @@ dependencies = [
  "dioxus",
  "dioxus-ssr",
  "dispatchrr-core",
+ "dispatchrr-look-friendly",
  "web-sys",
 ]
 
