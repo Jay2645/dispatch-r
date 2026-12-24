@@ -113,7 +113,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: sh scripts/changed-assertions.sh "origin/$BASE_REF" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/changed-assertions.py "origin/$BASE_REF" >> "$GITHUB_STEP_SUMMARY"
       # Every dependency's license has to be on the list in deny.toml; duplicate
       # versions and odd sources are checked too. Known security problems are
       # the advisories job's.
