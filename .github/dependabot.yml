@@ -46,6 +46,13 @@ updates:
       # later. Then both crates can be updated together.
       - dependency-name: fluent-langneg
         update-types: ["version-update:semver-minor"]
+      # One of our tests looks for words that are typed into the code of a page.
+      # That test uses syn and dioxus-rsx together, and dioxus-rsx uses syn 2. If
+      # Dependabot moves the test to syn 3, the test does not compile.
+      # TODO: Delete this entry when dioxus-rsx uses syn 3 or later. Then both
+      # crates can be updated together.
+      - dependency-name: syn
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: pre-commit
     directory: /
