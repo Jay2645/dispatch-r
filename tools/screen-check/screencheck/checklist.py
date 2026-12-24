@@ -23,7 +23,7 @@ CHECKS = {
     "parity": "a look's controls differ from the page's contract (<page>.screens.json)",
     "blank-start": "a page that shows no text while its program loads. The check holds back the WebAssembly file, and then looks for text on the page",
     "look-persists": "the chosen look changes when moving between views or reloading",
-    "settings-persist": "a person setting (look, theme, units, language) lost on reload or view change",
+    "settings-persist": "a look, theme, or other setting that the page saves before anyone changes it. The check also tries every option in the settings, one at a time. It clicks the option, opens another view, and then loads the page again. The page must still have that option saved, and the settings must show it as picked",
     "dead-control": "a control that changes nothing when clicked",
     "whole-card": "clicking a card's corner does not do what its one control does",
     "opens-in-view": "something a control opens appears off screen",

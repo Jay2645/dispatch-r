@@ -99,6 +99,13 @@
     return !!e && this.isChosen(e);
   },
 
+  // Lists the options that are picked for one setting. The list has the `data-setting` text of each picked option, such
+  // as `dr-theme=dark`.
+  pickedOptions(key) {
+    const options = [...document.querySelectorAll(`[data-setting^="${key}="]`)];
+    return options.filter((e) => this.isChosen(e)).map((e) => e.getAttribute('data-setting'));
+  },
+
   isCurrent(e) {
     const current = e.getAttribute('aria-current');
     return !!current && current !== 'false';

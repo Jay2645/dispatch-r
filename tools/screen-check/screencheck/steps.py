@@ -5,6 +5,7 @@ import json
 from .session import SETTLE_MS, each_view, go_to, js, wait_for_text
 
 ALL_SETTINGS = "[...document.querySelectorAll('[data-setting]')].map(e => e.getAttribute('data-setting'))"
+SAVED = "(key) => localStorage.getItem(key)"
 SETTINGS_MENUS = 6  # how many menus to open while looking for settings
 
 
@@ -64,11 +65,24 @@ def pick_another(page, key, spec):
             return
 
 
-def check_setting(run, target, ctx, place, spec_and_other_view):
-    """[settings-persist]: a setting chosen survives a view change and a reload."""
-    spec, other_view = spec_and_other_view
-    key, _, value = spec.partition("=")
+def check_first_visit(run, target, ctx, place, keys):
+    """[settings-persist]: a page saves nothing until a person changes a setting."""
     page = run.open(ctx, target, place)
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    wait_for_text(page)
+    page.wait_for_timeout(SETTLE_MS)
+    for key in keys:
+        saved = page.evaluate(SAVED, key)
+        if saved is not None:
+            message = f"On the first visit, the page saved {key} as {saved!r} before a person changed that setting."
+            run.report.add(place.on_view("#start"), "settings-persist", message)
+    page.close()
+
+
+def pick_option(page, spec):
+    """Picks one option of a setting. If the page does not show the option, the function returns False."""
+    key = spec.partition("=")[0]
     choice = f'[data-setting="{spec}"]'
     open_menus(page, until=choice)
     if js(page, f"isPicked({json.dumps(choice)})"):
@@ -76,23 +90,44 @@ def check_setting(run, target, ctx, place, spec_and_other_view):
         open_menus(page, until=choice)
     option = page.query_selector(choice)
     if not option or not option.is_visible():
-        return
+        return False
     option.click()
     page.wait_for_timeout(200)
+    return True
+
+
+def check_setting(run, target, ctx, place, spec_and_other_view):
+    """[settings-persist]: picks an option, opens another view, and then loads the page again.
+
+    The option must still be saved, and the page must show the option as picked.
+    """
+    spec, other_view = spec_and_other_view
+    key, _, value = spec.partition("=")
+    page = run.open(ctx, target, place)
+    if not pick_option(page, spec):
+        return
     go_to(page, target.url + other_view)
     page.wait_for_timeout(100)
-    after_view = page.evaluate("(k) => localStorage.getItem(k)", key)
+    after_view = page.evaluate(SAVED, key)
     page.reload()
     wait_for_text(page)
     page.wait_for_timeout(SETTLE_MS)
-    after_reload = page.evaluate("(k) => localStorage.getItem(k)", key)
+    after_reload = page.evaluate(SAVED, key)
+    open_menus(page, until=f'[data-setting="{spec}"]')
+    shown = js(page, f"pickedOptions({json.dumps(key)})")
+    page.close()
     if after_view != value or after_reload != value:
         run.report.add(
             place.on_view("#start"),
             "settings-persist",
             f"{key} chosen as {value!r} is {after_view!r} after a view change and {after_reload!r} after a reload",
         )
-    page.close()
+        return
+    if shown and spec not in shown:
+        message = (
+            f"The check picked {spec} and loaded the page again. The page then showed {shown[0]} as the picked option."
+        )
+        run.report.add(place.on_view("#start"), "settings-persist", message)
 
 
 def check_settings(run, target, views, place):
@@ -100,7 +135,10 @@ def check_settings(run, target, views, place):
     other_view = max(views, default="")
     # once: the look is set before the first load only, so a look the setting chose is not written over on reload
     with run.browsing(place.size, "light", place.look, once=True) as ctx:
-        for spec in find_settings(run, target, ctx, place):
+        settings = find_settings(run, target, ctx, place)
+        keys = sorted({spec.partition("=")[0] for spec in settings})
+        check_first_visit(run, target, ctx, place, keys)
+        for spec in settings:
             check_setting(run, target, ctx, place, (spec, other_view))
 
 
