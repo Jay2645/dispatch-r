@@ -53,7 +53,7 @@ impl InventoryItem {
 
         match record_keys {
             RecordKeys::Dcc(dcc)
-            | RecordKeys::Both { dcc, .. }
+            | RecordKeys::EquipmentAndDcc { dcc, .. }
             | RecordKeys::DccNotRead { dcc, .. } => Some(dcc),
             RecordKeys::Equipment(_) => None,
         }
@@ -93,7 +93,7 @@ pub enum RecordKeys {
     /// The item has both records. Its details are from the equipment record. If
     /// the equipment record has no label code, we use the code from the DCC
     /// record.
-    Both {
+    EquipmentAndDcc {
         /// The key of the equipment record.
         equipment: String,
         /// The key of the DCC record.

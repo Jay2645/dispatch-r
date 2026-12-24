@@ -74,13 +74,13 @@ fn only_equipment_car(key: &str) -> ItemKeys {
     ItemKeys::Car(RecordKeys::Equipment(key.to_owned()))
 }
 
-fn both_keys(equipment: &str, dcc: &str) -> RecordKeys {
+fn equipment_and_dcc_keys(equipment: &str, dcc: &str) -> RecordKeys {
     let (equipment, dcc) = (equipment.to_owned(), dcc.to_owned());
-    RecordKeys::Both { equipment, dcc }
+    RecordKeys::EquipmentAndDcc { equipment, dcc }
 }
 
-fn both(equipment: &str, dcc: &str) -> ItemKeys {
-    ItemKeys::Locomotive(both_keys(equipment, dcc))
+fn equipment_and_dcc(equipment: &str, dcc: &str) -> ItemKeys {
+    ItemKeys::Locomotive(equipment_and_dcc_keys(equipment, dcc))
 }
 
 fn not_read_keys(equipment: &str, dcc: &str) -> RecordKeys {
@@ -99,7 +99,7 @@ fn a_locomotive_with_no_road_name_is_paired_by_key() {
     let items = records.items(Some(&codes_after_road_number()));
 
     assert_eq!(items.len(), 1);
-    assert_eq!(items[0].keys, both("A", "Old 10"));
+    assert_eq!(items[0].keys, equipment_and_dcc("A", "Old 10"));
     assert_eq!(items[0].full_road_number, "10");
     assert_eq!(items[0].label_code.as_deref(), Some("0042"));
     assert!(!items[0].needs_label_code);
@@ -115,7 +115,11 @@ fn the_key_is_tried_before_the_road_number() {
         locomotives,
         vec![dcc("Old 10", "PHW", "10"), dcc("Old 11", "PHW", "11")],
     );
-    let expected = [only_equipment("A"), both("B", "Old 10"), only_dcc("Old 11")];
+    let expected = [
+        only_equipment("A"),
+        equipment_and_dcc("B", "Old 10"),
+        only_dcc("Old 11"),
+    ];
     assert_eq!(item_keys(records), expected);
 }
 
@@ -135,7 +139,7 @@ fn a_locomotive_is_not_unpaired_while_its_dcc_record_cannot_be_read() {
     assert_eq!(unpaired, [false, false, true]);
 
     let expected = [
-        both("A", "Old 10"),
+        equipment_and_dcc("A", "Old 10"),
         dcc_not_read("B", "New 11"),
         only_equipment("C"),
         only_dcc("Old 11"),
@@ -176,7 +180,7 @@ fn locomotives_are_paired_by_road_number_if_no_dcc_record_has_the_key() {
     let records = read(locomotives, vec![dcc("Old 10", "PHW", "10")]);
     assert_eq!(
         item_keys(records),
-        [both("A", "Old 10"), only_equipment("B")]
+        [equipment_and_dcc("A", "Old 10"), only_equipment("B")]
     );
 }
 
@@ -209,10 +213,10 @@ fn a_car_is_paired_by_key_only() {
         dcc("Caboose", "", ""),
     ];
     let expected = [
-        ItemKeys::Car(both_keys("A", "Caboose")),
+        ItemKeys::Car(equipment_and_dcc_keys("A", "Caboose")),
         only_equipment_car("B"),
         only_equipment_car("C"),
-        both("D", "Old 10"),
+        equipment_and_dcc("D", "Old 10"),
         only_dcc("Old 11"),
     ];
     assert_eq!(item_keys(with_cars(cars, read(locomotives, dcc))), expected);
