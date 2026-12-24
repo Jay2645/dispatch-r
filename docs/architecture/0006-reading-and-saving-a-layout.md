@@ -93,8 +93,23 @@ another program follows the files and behavior of that program instead.
   no copy. Dispatch-R also saves a list of the types that the layout has had
   records of. If a drive is not connected after a restart, that list keeps the
   layout from looking empty.
+- **A folder on another computer needs a person's approval.** The files of a
+  layout can name any folder, and a layout can come from a stranger. Opening a
+  network folder can send the person's sign-in to the computer that holds the
+  folder. Dispatch-R does not open a network folder before someone approves it.
+  Until then, Dispatch-R treats the folder like a drive that is not connected.
+  The share that holds the layout itself needs no approval. Dispatch-R checks a
+  path and every link in the path before opening anything. The rule is the same
+  on every operating system. A mapped drive or a mounted share counts as a
+  folder on this computer, because a person set it up.
+- **An approval covers one share on one server.** At first, only the install's
+  owner can approve a share. The owner can let other people approve shares.
+  Dispatch-R saves approvals with the install. A layout from a stranger cannot
+  bring an approval with it.
 - When the home program changes something, the storage module gives the new
   records. Dispatch-R works out what changed (0005, section 8).
+
+TODO: have the server program ask for the approval and save it.
 
 ## 3. Saving
 
