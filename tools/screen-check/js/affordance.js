@@ -74,6 +74,14 @@
     return byPlace;
   },
 
+  // True if a radio button, checkbox, or slider has the browser's built-in look.
+  hasBuiltInLook(e) {
+    return (
+      e.matches('input[type=radio], input[type=checkbox], input[type=range]') &&
+      getComputedStyle(e).appearance !== 'none'
+    );
+  },
+
   // What makes a control stand out from the surface it is on.
   standOut(e, c, surface) {
     const sides = ['Top', 'Right', 'Bottom', 'Left'].filter(
@@ -122,6 +130,7 @@
     for (const e of document.querySelectorAll(this.CONTROL_SELECTOR)) {
       if (
         !this.visible(e) ||
+        this.hasBuiltInLook(e) ||
         e.closest('svg, [data-affordance-ok], [aria-hidden="true"]') ||
         e.parentElement.closest(this.CONTROL_SELECTOR)
       )
