@@ -9,12 +9,13 @@ use dioxus::core::queue_effect;
 use dioxus::prelude::*;
 
 use crate::browser::focus_in_frame;
-use crate::icons::{MORE_ICON, draw_icon};
+use crate::icons::{MORE_ICON, PERSON_ICON, draw_icon};
 
-/// A list that opens on top of the page.
+/// A list or a panel that opens on top of the page.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Popup {
     MoreJobs,
+    Settings,
 }
 
 impl Popup {
@@ -23,12 +24,14 @@ impl Popup {
     pub(crate) const fn id(self) -> &'static str {
         match self {
             Self::MoreJobs => "more-jobs",
+            Self::Settings => "your-settings",
         }
     }
 
     const fn icon(self) -> &'static str {
         match self {
             Self::MoreJobs => MORE_ICON,
+            Self::Settings => PERSON_ICON,
         }
     }
 }
@@ -36,6 +39,13 @@ impl Popup {
 pub(crate) fn close_popup(mut open: Signal<Option<Popup>>) {
     if open().is_some() {
         open.set(None);
+    }
+}
+
+/// Closes any open popup other than `kept`.
+pub(crate) fn close_others(kept: Popup, open: Signal<Option<Popup>>) {
+    if open() != Some(kept) {
+        close_popup(open);
     }
 }
 
@@ -55,7 +65,6 @@ pub(crate) fn close_on_escape(key: &Key, mut open: Signal<Option<Popup>>) {
 /// Draws the button that opens and closes a popup.
 pub(crate) fn popup_button(
     popup: Popup,
-    class: &str,
     component: &str,
     label: &str,
     mut open: Signal<Option<Popup>>,
@@ -65,7 +74,7 @@ pub(crate) fn popup_button(
     rsx! {
         button {
             r#type: "button",
-            class,
+            class: "job-link",
             "data-component": component,
             "data-control": popup.id(),
             aria_expanded: is_open,

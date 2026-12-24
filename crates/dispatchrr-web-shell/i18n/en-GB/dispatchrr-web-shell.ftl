@@ -35,3 +35,18 @@ web-shell-behind-the-scenes = Behind the scenes
 # The bar along the bottom of a phone's screen has room for only a few jobs. This
 # button opens a list of the rest. The button and the list have the same name.
 web-shell-more-jobs = More jobs
+
+# This button is in the top bar of every page. People click the button to change
+# their own settings. The button and the panel that it opens have the same name.
+web-shell-your-settings = Your settings
+
+# This heading is in the settings panel, above the list of themes. A theme is a
+# set of colours for the page.
+web-shell-theme = Theme
+
+# With this theme, the page uses the colours that the person's phone or computer
+# asks for.
+web-shell-theme-auto = Auto
+web-shell-theme-light = Light
+web-shell-theme-dark = Dark
+web-shell-theme-contrast = High contrast

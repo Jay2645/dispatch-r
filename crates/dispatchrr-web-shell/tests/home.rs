@@ -8,6 +8,7 @@ use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
 use dispatchrr_web_shell::Home;
 use dispatchrr_web_shell::frame::{Job, JobGroup, show_frame};
+use dispatchrr_web_shell::settings::Theme;
 use dispatchrr_web_shell::views::View;
 use dispatchrr_web_shell::words::{TEXT_FILES, Words, message};
 
@@ -116,8 +117,8 @@ fn every_word_on_the_screens_comes_from_a_text_file() {
         ..TEXT_FILES[0]
     };
     let words = Words::new(&[klingon], &[]).unwrap();
-    let first_page = || show_frame(Home, JOBS, "");
-    let page_not_found = || show_frame(Home, JOBS, "#shop-floor");
+    let first_page = || show_frame(Home, JOBS, "", use_signal(Theme::default));
+    let page_not_found = || show_frame(Home, JOBS, "#shop-floor", use_signal(Theme::default));
 
     for screen in [first_page, page_not_found] {
         let tab = Rc::new(Tab::default());

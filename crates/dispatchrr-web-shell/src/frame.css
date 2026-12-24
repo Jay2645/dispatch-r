@@ -2,13 +2,14 @@
    colors, font, and borders. */
 
 /* The top bar and the bottom bar can cover a link. When the browser scrolls to a
-   link, this padding leaves room for both bars. If the text is large, the bottom
-   bar can have three rows. The bottom padding leaves room for all three. */
+   link, this padding leaves room for both bars. If the text is large, the top
+   bar can have two rows and the bottom bar can have three. The padding leaves
+   room for all of them. */
 html {
   --top-bar: 3.5rem;
   --bottom-bar: 3.75rem;
 
-  scroll-padding-block: calc(var(--top-bar) + 1rem) calc(3 * var(--bottom-bar) + 1rem);
+  scroll-padding-block: calc(2 * var(--top-bar) + 1rem) calc(3 * var(--bottom-bar) + 1rem);
   color-scheme: light dark;
 }
 
@@ -39,11 +40,42 @@ body {
   position: sticky;
   z-index: 1;
   box-sizing: border-box;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
   align-items: center;
   min-block-size: var(--top-bar);
   inset-block-start: 0;
   padding-inline: max(1rem, (100% - 80rem) / 2);
+}
+
+.settings {
+  margin-inline-start: auto;
+}
+
+/* Large text can make the top bar two rows tall on a phone. That leaves less
+   room for the panel. A person can scroll the panel to see the rest of it. */
+.settings-panel {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: auto;
+  max-block-size: calc(100svh - 2 * var(--top-bar));
+  padding: 1rem;
+  inset-block-start: 100%;
+  inset-inline: 0;
+}
+
+.settings-panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice input {
+  flex: none;
+  box-sizing: border-box;
+  margin: 0;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
 }
 
 /* This link is invisible until it has the keyboard focus. */
@@ -80,7 +112,8 @@ body {
   margin-block: 0.5rem;
 }
 
-.job-link {
+.job-link,
+.choice {
   display: flex;
   box-sizing: border-box;
   align-items: center;
@@ -120,6 +153,12 @@ body {
   max-block-size: calc(100svh - var(--top-bar));
   min-block-size: var(--bottom-bar);
   inset-block-end: 0;
+}
+
+/* If the text is large, the open settings panel can reach the bottom bar on a
+   phone. This rule draws the panel on top of the bar. */
+.frame:has(.settings-panel) + .bottom-bar {
+  z-index: auto;
 }
 
 /* If the text is large, the links are too wide for one row on a phone. The last
@@ -178,6 +217,11 @@ body {
        padding leaves room for the outline. */
     margin-inline: -0.5rem;
     padding-inline: 0.5rem;
+  }
+
+  .settings-panel {
+    inline-size: 20rem;
+    inset-inline: auto max(1rem, (100% - 80rem) / 2);
   }
 
   .bottom-bar {
