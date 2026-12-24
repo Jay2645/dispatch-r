@@ -41,7 +41,7 @@ fn records(
         places: places(),
         cars,
         locomotives,
-        dcc,
+        dcc: Some(dcc),
         dcc_was_read: true,
     }
 }

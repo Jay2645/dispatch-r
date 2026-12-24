@@ -67,12 +67,19 @@ fn only_a_locomotive_with_one_record_is_unpaired() {
 
 #[test]
 fn an_item_is_not_unpaired_if_its_dcc_record_could_not_be_read() {
-    for keys in [ItemKeys::Car, ItemKeys::Locomotive] {
+    let only_equipment = RecordKeys::Equipment("PHW10".to_owned());
+    let cases = [
+        (ItemKeys::Car(equipment_and_dcc()), Some("Old 10")),
+        (ItemKeys::Locomotive(equipment_and_dcc()), Some("Old 10")),
+        (ItemKeys::Locomotive(only_equipment), None),
+    ];
+
+    for (keys, dcc_key) in cases {
         let item = InventoryItem {
             dcc_unreadable: true,
-            ..item(keys(equipment_and_dcc()))
+            ..item(keys)
         };
-        assert_eq!(item.dcc_key(), Some("Old 10"));
+        assert_eq!(item.dcc_key(), dcc_key);
         assert!(!item.is_unpaired());
     }
 }

@@ -79,7 +79,7 @@ impl OpenLayout {
             places: places(locations),
             cars: car_records(&self.cars.contents()?.entries, locations),
             locomotives: locomotive_records(&self.locomotives.contents()?.entries, locations),
-            dcc: roster.map(|roster| dcc_records(roster)).unwrap_or_default(),
+            dcc: roster.map(|roster| dcc_records(roster)),
             // Some programs save a key with a car or locomotive to link it to
             // its DCC record. The Operations files in JMRI do not have these
             // keys. If there is no key, `dcc_was_read` has no effect.

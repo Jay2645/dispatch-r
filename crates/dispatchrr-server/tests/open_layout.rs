@@ -92,6 +92,11 @@ fn count_items(layout: &OpenLayout) -> Option<usize> {
     layout.inventory_items(None).map(|items| items.len())
 }
 
+fn count_unpaired(layout: &OpenLayout) -> Option<usize> {
+    let items = layout.inventory_items(None)?;
+    Some(items.iter().filter(|item| item.is_unpaired()).count())
+}
+
 #[test]
 fn a_file_missing_or_cut_short_on_a_refresh_keeps_its_contents() {
     for (file, name) in FILES.iter().enumerate() {
@@ -258,6 +263,35 @@ fn the_sample_layout_has_six_unpaired_locomotives() {
         .map(|item| item.full_road_number.as_str())
         .collect();
     assert_eq!(road_numbers, ["5", "6", "10B", "11", "1701", ""]);
+}
+
+#[test]
+fn no_locomotive_is_unpaired_until_the_roster_can_be_read() {
+    let (_folder, mut good_layout) = copy_sample().unwrap();
+    good_layout.refresh();
+    let (folder, mut layout) = copy_sample().unwrap();
+    let roster = folder.path().join("drive").join(FILES[3]);
+    let whole = fs::read(&roster).unwrap();
+
+    fs::write(&roster, &whole[..whole.len() / 2]).unwrap();
+    layout.refresh();
+    assert_eq!(count_items(&layout), Some(11));
+    assert_eq!(count_unpaired(&layout), Some(0));
+
+    fs::write(&roster, &whole).unwrap();
+    layout.refresh();
+    let items = layout.inventory_items(None);
+    assert_eq!(items, good_layout.inventory_items(None));
+}
+
+#[test]
+fn without_a_roster_file_all_five_locomotives_are_unpaired() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    fs::remove_file(folder.path().join("drive").join(FILES[3])).unwrap();
+    layout.refresh();
+    assert!(layout.roster().has_no_file());
+    assert_eq!(count_items(&layout), Some(11));
+    assert_eq!(count_unpaired(&layout), Some(5));
 }
 
 #[test]

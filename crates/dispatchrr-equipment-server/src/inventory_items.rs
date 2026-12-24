@@ -21,10 +21,12 @@ pub struct InventoryRecords {
     pub cars: Vec<EquipmentRecord>,
     /// The equipment records of the locomotives.
     pub locomotives: Vec<EquipmentRecord>,
-    /// The DCC records of the cars and locomotives.
-    pub dcc: Vec<DccRecord>,
+    /// The DCC records of the cars and locomotives. The value is `None` if they
+    /// could not be read and there is no earlier copy.
+    pub dcc: Option<Vec<DccRecord>>,
     /// False if the DCC records could not be read this time. `dcc` can then
-    /// hold the records from an earlier read.
+    /// hold the records from an earlier read. If `dcc` is `None`, this value
+    /// has no effect.
     pub dcc_was_read: bool,
 }
 
@@ -38,11 +40,17 @@ impl InventoryRecords {
         let dcc_keys: Vec<_> = equipment.map(|record| record.dcc_key.clone()).collect();
         let mut items = equipment_items(self.cars, ItemKeys::Car, &places, settings);
         let locomotives = self.locomotives;
-        let locomotives = equipment_items(locomotives, ItemKeys::Locomotive, &places, settings);
-        items.extend(locomotives);
+        let mut locomotives = equipment_items(locomotives, ItemKeys::Locomotive, &places, settings);
 
-        let dcc = dcc_items(self.dcc, &places, settings);
-        let only_dcc = link_dcc_records(&mut items, &dcc_keys, dcc, self.dcc_was_read);
+        if self.dcc.is_none() {
+            // Any locomotive may have a DCC record that we could not read.
+            locomotives.iter_mut().for_each(mark_dcc_unreadable);
+        }
+
+        items.extend(locomotives);
+        let dcc_was_read = self.dcc_was_read && self.dcc.is_some();
+        let dcc = dcc_items(self.dcc.unwrap_or_default(), &places, settings);
+        let only_dcc = link_dcc_records(&mut items, &dcc_keys, dcc, dcc_was_read);
         items.extend(only_dcc);
         items
     }
@@ -117,9 +125,7 @@ fn link_dcc_records(
     for &index in &links.unread {
         if let (Some(item), Some(Some(dcc_key))) = (items.get_mut(index), dcc_keys.get(index)) {
             add_dcc_key(item, dcc_key);
-            item.dcc_unreadable = true;
-            // The label code may be in the DCC record that we could not read.
-            item.needs_label_code = false;
+            mark_dcc_unreadable(item);
         }
     }
 
@@ -129,6 +135,12 @@ fn link_dcc_records(
         .filter(|(index, _)| !linked.contains(index))
         .map(|(_, item)| item)
         .collect()
+}
+
+fn mark_dcc_unreadable(item: &mut InventoryItem) {
+    item.dcc_unreadable = true;
+    // The label code may be in the DCC record that we could not read.
+    item.needs_label_code = false;
 }
 
 // Some items have a label code only in the DCC record. If the equipment record
