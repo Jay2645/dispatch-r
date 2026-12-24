@@ -12,6 +12,7 @@ arithmetic to be slow on a fast computer too.
 import unittest
 
 from run_tool import needs, of_check, run_tool
+from screencheck.speed import RENDER_BUDGET_MS, settling_time
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title><style>
 body {{ margin: 0; font: 18px sans-serif }} .tall {{ height: 3000px }} button {{ width: 160px; height: 48px }}
@@ -59,6 +60,21 @@ class EmergencyStopBudget(unittest.TestCase):
 
 
 @needs("slow")
+class SlowLoads(unittest.TestCase):
+    """If another program is busy, one load can take too long."""
+
+    def settled_after(self, *times):
+        loads = iter(times)
+        return settling_time(lambda: next(loads))
+
+    def test_one_slow_load_of_three_passes(self):
+        self.assertLessEqual(self.settled_after(1000, 100, 100), RENDER_BUDGET_MS)
+
+    def test_two_slow_loads_of_three_are_reported(self):
+        self.assertGreater(self.settled_after(1000, 100, 900), RENDER_BUDGET_MS)
+
+
+@needs("slow")
 class SlowPhone(unittest.TestCase):
     def test_a_slow_page_is_flagged_for_render_scroll_and_tap(self):
         text = "\n".join(slow_lines(PAGE.format(heavy="true")))
@@ -75,6 +91,14 @@ class SlowPhone(unittest.TestCase):
         const add = (tag) => document.body.append(Object.assign(document.createElement(tag), {textContent: 'S'}));
         setTimeout(() => add('h1'), 300);
         for (let ms = 350; ms <= 1200; ms += 50) setTimeout(() => add('p'), ms);
+        </script></body></html>"""
+        self.assertIn("to settle", "\n".join(slow_lines(page)))
+
+    def test_a_page_that_is_slow_on_every_first_visit_is_flagged(self):
+        page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title></head><body><script>
+        const show = () => { document.body.innerHTML = '<main><h1>S</h1></main>'; };
+        setTimeout(show, document.cookie ? 0 : 1000);
+        document.cookie = 'seen=yes';
         </script></body></html>"""
         self.assertIn("to settle", "\n".join(slow_lines(page)))
 
