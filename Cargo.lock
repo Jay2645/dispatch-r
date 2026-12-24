@@ -1200,8 +1200,6 @@ name = "dispatchrr-equipment-server"
 version = "0.0.1"
 dependencies = [
  "dispatchrr-equipment",
- "dispatchrr-jmri-storage",
- "jmri-records",
  "serde",
  "toml",
 ]
@@ -1224,6 +1222,7 @@ version = "0.0.1"
 dependencies = [
  "dispatchrr-equipment",
  "dispatchrr-equipment-server",
+ "dispatchrr-jmri-storage",
  "dispatchrr-server-shell",
  "jmri-records",
  "rust-embed",
