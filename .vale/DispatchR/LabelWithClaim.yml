@@ -4,15 +4,20 @@
 # full sentence: "A person edits this file to change the program's settings."
 #
 # The first pattern finds a claim that starts with words such as "the only" or
-# "the one". The second pattern finds a sentence that has one comma, with "the",
-# "a", or "an" after the comma. When a sentence opens with a word such as "when",
-# its main verb often comes after the first comma, so both patterns skip that
-# comma. Both patterns have the same list of opening words.
+# "the one". When a sentence opens with a word such as "when", its main verb often
+# comes after the first comma, so the pattern skips that comma.
+#
+# The second pattern finds a sentence with a single comma and no verb before it.
+# The sentence must start with a word such as "the" or "our". The words after
+# the comma must name a thing and describe it. Two examples are "a file that a
+# person edits" and "the file a person edits". To find verbs, the pattern uses a
+# list of common ones. It also counts most words that end in "s" or "ed" as
+# verbs.
 extends: existence
 message: "Put '%s' in a sentence of its own. Write 'A person edits this file.' instead of 'the only file that a person edits'."
 level: error
 ignorecase: true
 nonword: true
 tokens:
-  - '(?<!(?:^|[.!?:]\s+|[#/"]\s*)(?:(?:and|but|so|then),?\s)?(?:after|although|among|as|at|based|because|before|between|by|despite|during|(?:each|every|the\s(?:first|last|next))\s(?:day|night|time)|either|even|except|for|from|given|had|if|in|instead|like|no\smatter|on|once|otherwise|outside|over|rather|should|since|through|to|under|unless|unlike|until|when|whenever|where|wherever|whether|whichever|while|with|within|without|\w+ing|\w+\s\w+\s(?:earlier|later))\b(?:[^.!?,]|[.!?](?=\S))*)(?:,\s(?:and\s)?|\s\(|:\s)(?:(?:its|our|the|their)\s(?:only|sole)\s(?!(?:(?!(?:a|an|it|that|the|we|where|which|who|you)\b)[\w`-]+\s){0,4}(?:are|can|has|is|must|was)\b)[^.,;:()]{1,60}|the\s(?:one|single)\s[\w`-]+\s(?:a|an|it|that|the|we|where|which|who|you)\b[^.,;:()]{0,60})'
-  - '(?<=(?:\A\W*|[.!?][")]?\s)(?!(?:after|although|among|as|at|based|because|before|between|by|despite|during|(?:each|every|the\s(?:first|last|next))\s(?:day|night|time)|either|even|except|for|from|given|had|if|in|instead|like|no\smatter|on|once|otherwise|outside|over|rather|should|since|through|to|under|unless|unlike|until|when|whenever|where|wherever|whether|whichever|while|with|within|without|\w+ing|\w+\s\w+\s(?:earlier|later))\b)[\w"`(][^\s,;:.!?]*\s[^,;:.!?]{1,160}),\s(?:an?|the)\s[^,.;:!?]{1,160}[.!?](?=\W*\z|\s)'
+  - '(?<!(?:^|[.!?:]\s+|[#/"]\s*)(?:(?:and|but|so|then),?\s)?(?:after|although|among|as|at|based|because|before|between|by|despite|during|(?:each|every|the\s(?:first|last|next))\s(?:day|night|time)|either|even|except|for|from|given|had|if|in|instead|like|no\smatter|on|once|otherwise|outside|over|rather|should|since|through|to|under|unless|unlike|until|when|whenever|where|wherever|whether|whichever|while|with|within|without|\w+ing|\w+\s\w+\s(?:earlier|later))\b(?:[^.!?,]|[.!?](?=\S))*)(?:,\s(?:and\s)?|\s\(|:\s)(?:(?:its|our|the|their)\s(?:only|sole)\s(?!(?:(?!(?:a|an|it|that|the|we|where|which|who|you)\b)[\w`*-]+\s){0,15}(?:are|can|has|is|must|was)\b)[^.,;:()]{1,60}|the\s(?:one|single)\s[\w`-]+\s(?:a|an|it|that|the|we|where|which|who|you)\b[^.,;:()]{0,60})'
+  - '(?<=(?:\A\W*|[.!?][\")]?\s)(?:an?|our|the(?!\s(?:first|following|last|next|other|same|second|third|rest\sof\sthe|whole|entire)\s(?:day|evening|hour|minute|moment|month|morning|night|time|week|year)\b)|[\w-]+''s)(?:\s(?!(?:agreed|am|are|be|been|became|began|blew|bought|broke|brought|built|came|can|cannot|caught|chose|could|cut|did|do|drew|drove|fell|felt|found|gave|go|got|grew|had|has|have|heard|held|hid|hit|hung|is|kept|knew|laid|led|left|let|lit|lost|made|may|meant|met|might|must|need|paid|put|ran|rang|read|rode|rose|run|said|sat|saw|sent|set|shall|shook|should|shut|slept|slid|sold|spent|split|spoke|spread|stood|stuck|swung|taught|thought|threw|told|took|understood|was|went|were|will|woke|won|wore|would|wrote|\w+n''t|\w+[^\W_su]s|\w+(?:ied|[^e\W_]ed)|after|ago|before|down|earlier|into|later|past)\b)[\w`][^\s,;:.!?]*){1,8}),\s(?:an?|the)\s(?!\w+er\b|less\b|more\b)[\w`-]+\s(?:an?|each|every|it|our|that|the|we|where|which|who|you)\s[^,.;:!?]{1,160}[.!?](?=\W*\z|\s)'

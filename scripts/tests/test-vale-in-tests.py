@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Checks that Vale (https://vale.sh/) reads the right strings in our tests.
+"""Checks how Vale (https://vale.sh/) reads the strings in our code.
 
 When a test fails, it prints a message. Vale must check the wording of that
-message, and must skip the strings that are only test data. The commit hooks
-run this script with Vale on the path. Run it from the repository root:
+message, and must skip the strings that are only test data. In every file, Vale
+must read a string and the comment below the string as two separate texts. The
+commit hooks run this script with Vale on the path. Run it from the repository
+root:
 
     python3 scripts/tests/test-vale-in-tests.py
 """
@@ -42,6 +44,17 @@ SHELL_MESSAGES = [
 ]
 SHELL_DATA = [f'echo "{BAD}" >notes.md', f"echo '{BAD}' >notes.md"]
 
+# The rule LabelWithClaim refuses this string and comment if Vale reads both as
+# one sentence.
+STRING = '"The label"'
+COMMENT = "On this page, the server adds a line."
+COMMENT_BELOW_STRING = {
+    "notes.js": f"show(\n  {STRING},\n  // {COMMENT}\n);",
+    "notes.py": f"show(\n    {STRING},\n    # {COMMENT}\n)",
+    "notes.rs": f"fn a() {{\n    show(\n        {STRING},\n        // {COMMENT}\n    );\n}}",
+    "scripts/tests/test-notes.py": f"fail(\n    {STRING}\n    # {COMMENT}\n)",
+}
+
 
 class ValeInTests(unittest.TestCase):
     def setUp(self):
@@ -52,11 +65,15 @@ class ValeInTests(unittest.TestCase):
         (self.folder / ".vale").symlink_to(ROOT / ".vale")
         (self.folder / "scripts/tests").mkdir(parents=True)
 
-    def refused(self, name, line):
+    def reports(self, name, line):
         (self.folder / name).write_text(line + "\n", encoding="utf-8")
         command = ["vale", "--output=line", name]
         result = subprocess.run(command, cwd=self.folder, capture_output=True, text=True, check=False)
-        return "DispatchR.SerialComma" in result.stdout
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        return result.stdout
+
+    def refused(self, name, line):
+        return "DispatchR.SerialComma" in self.reports(name, line)
 
     def check(self, name, messages, data):
         for line in messages:
@@ -72,6 +89,11 @@ class ValeInTests(unittest.TestCase):
 
     def test_shell(self):
         self.check("scripts/tests/test-notes.sh", SHELL_MESSAGES, SHELL_DATA)
+
+    def test_comment_below_a_string(self):
+        for name, lines in COMMENT_BELOW_STRING.items():
+            with self.subTest(name):
+                self.assertEqual(self.reports(name, lines), "", "Vale joined the comment to the string")
 
 
 if __name__ == "__main__":

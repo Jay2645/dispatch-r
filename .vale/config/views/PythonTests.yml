@@ -1,19 +1,25 @@
 # Vale (https://vale.sh/) checks the comments, docstrings, and messages in our
-# Python (https://www.python.org/) tests. Some tests pass a message to `fail`, to
-# an `AssertionError`, or to an assertion such as `assertEqual`. Others pass a
-# reason to `skipTest`, `skipIf`, or `skipUnless`. The scripts that build our test
-# layouts pass a message to a `ValueError`. The other strings are test data, and
-# Vale skips them.
+# Python (https://www.python.org/) tests. Some tests pass a message to `fail`,
+# to an `AssertionError`, or to an assertion such as `assertEqual`. Others pass
+# a reason to `skipTest`, `skipIf`, or `skipUnless`. The scripts that build our
+# test layouts pass a message to a `ValueError`. The other strings are test
+# data, and Vale skips them. Vale joins a string to the comment below it if both
+# have the same `type`. We give the strings the type `md` to keep the two apart.
 engine: tree-sitter
 scopes:
   - expr: (comment)+ @comment
   - name: string
     expr: (expression_statement (string) @string)
+    type: md
   - name: string
     expr: '(call function: [(identifier) @name (attribute attribute: (identifier) @name)] (#match? @name "^(fail|skipTest|AssertionError|ValueError)$") arguments: (argument_list . [(string) (concatenated_string) (binary_operator)] @string))'
+    type: md
   - name: string
     expr: '(call function: (attribute attribute: (identifier) @name) (#match? @name "^(skipIf|skipUnless|assert(True|False|IsNone|IsNotNone))$") arguments: (argument_list . (_) . [(string) (concatenated_string) (binary_operator)] @string .))'
+    type: md
   - name: string
     expr: '(call function: (attribute attribute: (identifier) @name) (#match? @name "^assert") arguments: (argument_list . (_) . (_) . [(string) (concatenated_string) (binary_operator)] @string .))'
+    type: md
   - name: string
     expr: '(keyword_argument name: (identifier) @name (#eq? @name "msg") value: [(string) (concatenated_string) (binary_operator)] @string)'
+    type: md

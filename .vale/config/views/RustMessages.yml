@@ -1,0 +1,14 @@
+# Vale (https://vale.sh/) checks the comments and the quoted text in a Rust
+# (https://www.rust-lang.org/) file. Comment lines that follow each other are
+# checked as one piece of text. Vale joins a string to the comment below it if
+# both have the same `type`. We give the strings the type `md` to keep the two
+# apart.
+#
+# The `comments-only` hook prints whole comments for a reviewer, including any
+# code in backticks. That hook uses Rust.yml instead of this file.
+engine: tree-sitter
+scopes:
+  - expr: (line_comment)+ @comment
+  - name: string
+    expr: (string_literal) @string
+    type: md

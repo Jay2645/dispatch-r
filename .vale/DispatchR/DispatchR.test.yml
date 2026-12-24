@@ -237,6 +237,44 @@
   input: |
     A search of crates.io found no crate that reads JMRI profiles.
   contains: DispatchR.Defensive
+- name: a search that found nothing
+  format: md
+  input: |
+    A search of crates.io for "jmri" found nothing.
+  contains: DispatchR.Defensive
+- name: a sentence with "we searched" and "found no crate"
+  format: md
+  input: |
+    We searched crates.io and found no crate that reads JMRI profiles.
+  contains: DispatchR.Defensive
+- name: a sentence that ends with "found no crate"
+  format: md
+  input: |
+    A search of crates.io found no crate.
+  contains: DispatchR.Defensive
+- name: a search that "turned up" no tool
+  format: md
+  input: |
+    A search of the web turned up no tool that reads profiles.
+  contains: DispatchR.Defensive
+- name: a step taken "to be safe"
+  format: md
+  input: |
+    To be safe, the server copies the folder.
+  contains: DispatchR.Defensive
+- name: a sentence that describes a search
+  format: md
+  input: |
+    A search for "flatcra" finds "Flatcar" if no entry has "flatcra". The reader
+    found no roster. A search for "caboose" found no cars. The operator
+    found no tool to open the car.
+  want: ""
+- name: a sentence about a safe track or a safe command
+  format: md
+  input: |
+    The crew waits until the track is known to be safe. The command was found to be
+    safe. A crew on a live track is unlikely to be safe.
+  want: ""
 - name: a possessive said twice
   format: rs
   input: |
@@ -1775,11 +1813,6 @@
   input: |
     # The browser on the path, the program every other check starts.
   contains: DispatchR.LabelWithClaim
-- name: a sentence that ends in a claim about its last noun
-  format: md
-  input: |
-    Each worker starts Chromium, the same browser the other checks start.
-  contains: DispatchR.LabelWithClaim
 - name: a clause that opens a sentence
   format: rs
   input: |
@@ -1836,7 +1869,49 @@
     /// While a file is saved, the only copy is the backup. When a save fails, the
     /// only safe choice is to stop. While `cars.xml` is saved, the only program
     /// that may write is the server. On a phone, the only copy stays on the
-    /// server. The save failed, and the only copy is the backup.
+    /// server. The save failed, and the only copy is the backup. For now, the
+    /// only track that a train can use is the main track.
+  want: ""
+- name: a sentence that opens with a short phrase
+  format: md
+  input: |
+    And in general, the server starts first. At this point, the train stops. That
+    way, the crew sees the signal. Most often, the train waits. The next day, the
+    train leaves. A minute later, the train stops. Regardless of the weather, the
+    train leaves on time. The same day, the train leaves. The rest of the time,
+    the train waits. The day before the show, the crew cleans the track. An hour
+    after the session, the server makes a backup. The second time, the server
+    asks for a name. The following day, the train leaves. The whole time, the crew
+    waits. A mile down the line, the train stops. The day of the show, the crew
+    cleans the track. An hour into the session, the server makes a backup.
+  want: ""
+- name: a sentence with an irregular verb or a contraction
+  format: md
+  input: |
+    A person cannot use the throttle, a control for one train. The page doesn't
+    show the roster, the list of engines. The reader found the roster, the list of
+    engines. The crew chose the caboose, a car for the crew. The dispatcher left
+    the yard, the place where trains start.
+  want: ""
+- name: a sentence with two halves that start with "the"
+  format: md
+  input: |
+    The longer the train, the more time the train needs to stop. The heavier the
+    train, the longer it takes to stop. The steeper the grade, the slower the
+    train.
+  want: ""
+- name: a noun with a short explanation after it
+  format: md
+  input: |
+    The yard keeps the caboose, a car for the crew. The switch moves the points,
+    the two rails that guide the wheels.
+  want: ""
+- name: a comparison with "the same"
+  format: md
+  input: |
+    The label shows the road number (the same as the number on the car). On a
+    phone, the same button that starts a train also stops the train. Today, the
+    same crew that ran the coal train is running the local.
   want: ""
 - name: 'a condition added at the end with "where"'
   format: rs

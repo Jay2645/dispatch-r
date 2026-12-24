@@ -1,0 +1,13 @@
+# Vale (https://vale.sh/) checks the comments and the quoted text in a
+# JavaScript file. Comment lines that follow each other are checked as one piece
+# of text. Vale joins a string to the comment below it if both have the same
+# `type`. We give the comments the type `md` to keep the two apart.
+#
+# The `comments-only` hook prints whole comments for a reviewer, including any
+# code in backticks. That hook uses JavaScript.yml instead of this file.
+engine: tree-sitter
+scopes:
+  - expr: (comment)+ @comment
+    type: md
+  - name: string
+    expr: '[(string) (template_string)] @string'
