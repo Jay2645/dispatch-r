@@ -21,7 +21,7 @@ from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
-from . import alfa, colors, filters, long_language, phone_font, reading, states, steps, too_new, zoom
+from . import alfa, blank_start, colors, filters, long_language, phone_font, reading, states, steps, too_new, zoom
 from .contract import contract_path, load_contract
 from .pages import read_pages
 from .report import Place, Report
@@ -102,6 +102,7 @@ def _on_look(check):
 # The steps made once per look, each with the checks it finds. Each step is a separate item, so they spread
 # over the workers instead of running one after another.
 LOOK_STEPS = (
+    (("blank-start",), blank_start.check_blank_start),
     (("look-persists",), steps.check_look_persists),
     (("settings-persist",), steps.check_settings),
     (("reflow",), _on_look(zoom.check_reflow)),
