@@ -1,0 +1,23 @@
+# Matches code that is built only for tests, such as a function inside
+# `#[cfg(test)] mod tests`. Other rules use this one to skip that code.
+id: test-code
+language: rust
+rule:
+  any:
+    - matches: test-item
+    - inside:
+        stopBy: end
+        matches: test-item
+utils:
+  test-item:
+    follows:
+      kind: attribute_item
+      # In `#[cfg(all(unix, not(windows), test))]`, two conditions stand in front
+      # of `test`. The pattern reads past those conditions to find `test`.
+      regex: '^#\[((\w+::)*\w*test(_case)?\b|cfg\(\s*(all\(\s*([^(),]+(\(([^()]|\([^()]*\))*\))?\s*,\s*)*)?test\s*[,)])'
+      stopBy:
+        not:
+          any:
+            - kind: attribute_item
+            - kind: line_comment
+            - kind: block_comment

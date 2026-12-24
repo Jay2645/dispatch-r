@@ -1,0 +1,76 @@
+id: assertion-can-crash
+invalid:
+  - |
+    fn short(number: u16) { assert!(number > 0); }
+  - |
+    impl Address { fn new(number: u16) -> Self { assert_eq!(number, 3, "not {number}"); Self(number) } }
+  - |
+    fn long(number: u16) { debug_assert_ne!(number, 0); }
+  - |
+    #[cfg(not(test))]
+    fn long(number: u16) { assert!(number > 0); }
+  - |
+    #[cfg(test)]
+    mod tests {}
+    fn long(number: u16) { assert!(number > 0); }
+  - |
+    #[cfg(all(unix, not(test)))]
+    fn long(number: u16) { assert!(number > 0); }
+  - |
+    #[cfg(any(test, feature = "example"))]
+    fn long(number: u16) { assert!(number > 0); }
+  - |
+    fn long(number: u16) { std::assert!(number > 0); }
+  - |
+    async fn wait() { tokio::select! { _ = stop() => { assert!(is_stopped()); } } }
+  - |
+    macro_rules! limits { ($limit:expr) => { const LIMIT: u16 = $limit; fn check() { assert!(LIMIT > 3); } } }
+  - |
+    static TABLE: LazyLock<Table> = LazyLock::new(|| { assert!(is_ready()); Table::new() });
+  - |
+    const _: () = { fn check(number: u16) { assert!(number > 0); } };
+  - |
+    macro_rules! limit { ($limit:expr) => { const fn check() { assert!($limit > 3); } } }
+valid:
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn check(number: u16) { assert!(number > 0); }
+        #[test]
+        fn reads_a_number() { assert_eq!(read("3"), 3); }
+    }
+  - |
+    #[cfg(all(test, unix))]
+    // These tests need a file system with permissions.
+    #[expect(clippy::unwrap_used, reason = "a failed unwrap is a failed test")]
+    mod unix_tests { fn check() { assert!(is_private()); } }
+  - |
+    #[test]
+    fn reads_a_number() { assert_eq!(read("3"), 3); }
+  - |
+    #[tokio::test]
+    async fn connects() { assert!(connect().await); }
+  - |
+    const _: () = assert!(LIMIT > 3);
+  - |
+    fn long(number: u16) -> bool { matches!(number, 1..) }
+  - |
+    static CHECK: () = assert!(LIMIT > 3);
+  - |
+    fn long<const LIMIT: usize>() { const { assert!(LIMIT > 3) }; }
+  - |
+    macro_rules! limit { ($limit:expr) => { const _: () = assert!($limit > 3); } }
+  - |
+    macro_rules! limit { ($limit:expr) => { const { assert!($limit > 3) } } }
+  - |
+    #[cfg(all(unix, not(windows), test))]
+    mod tests { fn check(number: u16) { assert!(number > 0); } }
+  - |
+    #[cfg(test)]
+    macro_rules! check { ($number:expr) => { assert!($number > 0); } }
+  - |
+    #[rstest]
+    fn reads_a_number() { assert_eq!(read("3"), 3); }
+  - |
+    #[test_case("3")]
+    fn reads_a_number(text: &str) { assert_eq!(read(text), 3); }
