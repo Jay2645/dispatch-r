@@ -31,16 +31,26 @@ pub async fn serve(listener: TcpListener, entry_point: PlainHttp, pages: Router)
     let pages = guard(entry_point, pages);
     let service = pages.into_make_service_with_connect_info::<SocketAddr>();
 
-    // `axum::serve` has no time limit for idle connections. This code closes
-    // any connection that sits idle for too long. The limit does not work on
-    // HTTP/2 connections, and that is why HTTP/2 is turned off.
+    // `axum::serve` would keep an idle connection open forever. The time limits
+    // below close idle connections. WebSockets stay open.
+    //
+    // TODO: Close a phone's WebSocket after the phone leaves the network. Each
+    // phone that leaves adds another dead WebSocket, and they pile up until the
+    // server restarts.
     let mut server = axum_server::from_tcp(listener)?
-        .http1_only()
+        .first_request_timeout(LONGEST_WAIT_FOR_A_REQUEST)
         .accept_error_handler(|_, error| tracing::warn!("could not open a connection: {error}"));
-    server
-        .http_builder()
+    let limits = server.http_builder();
+    limits
         .http1()
         .header_read_timeout(LONGEST_WAIT_FOR_A_REQUEST);
+    // The `http1_only` setting of axum-server turns off HTTP/2, but it also
+    // turns off WebSockets. Screens need WebSockets for live updates, so HTTP/2
+    // stays on and gets a time limit too.
+    limits
+        .http2()
+        .keep_alive_interval(LONGEST_WAIT_FOR_A_REQUEST)
+        .keep_alive_timeout(LONGEST_WAIT_FOR_A_REQUEST);
     server.serve(service).await
 }
 

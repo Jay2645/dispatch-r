@@ -1234,6 +1234,8 @@ dependencies = [
  "axum",
  "axum-server",
  "http",
+ "hyper",
+ "hyper-util",
  "ipnet",
  "jmri-records",
  "rust-embed",

@@ -135,11 +135,13 @@ fn host(request: &Parts) -> Option<Authority> {
 }
 
 // The browser sets `Origin` and `Sec-Fetch-Site` itself, and a page cannot
-// change them. A page on another website can include a picture from this
-// server. Over plain http, the browser asks for that picture without sending
-// either header. The server sends the picture because it cannot tell that a
-// page on another website asked for it. If the address of the picture starts
-// with `http://localhost`, the browser does send `Sec-Fetch-Site`.
+// change them. A page on another website can ask for a picture, a script, or a
+// frame from this server. Over plain http, the browser sends neither header
+// with that request. To the server, the request looks like one from its own
+// pages, and the server answers it. `keep_to_own_pages` adds headers to that
+// answer, and the browser then blocks the picture, script, or frame. If the
+// address of the server starts with `http://localhost`, browsers do send
+// `Sec-Fetch-Site`.
 fn is_from_another_site(headers: &HeaderMap, host: &Authority) -> bool {
     let own_origin = format!("http://{host}");
     let is_other_origin = |origin: &HeaderValue| {
