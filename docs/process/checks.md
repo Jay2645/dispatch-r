@@ -149,11 +149,11 @@ on its own from the repository root:
 - Wording: Vale refuses the sentence shapes in `.vale/DispatchR` and the
   published rules that `.vale.ini` turns on. It reads Markdown files. In Rust,
   Python, JavaScript, and shell files, it reads the comments and the strings. In
-  YAML and TOML files, it reads the comments. In our Python and shell tests, it
-  skips the strings that are test data. Every rule reads every type of file. For
-  a few files, `.vale.ini` switches some rules off. The commit hooks install
-  Vale. In an LLM agent's clone, the hooks also check the commit message against
-  the same rules as our Markdown files. When [Claude
+  YAML and TOML files, it reads the comments. In our Rust, Python, and shell
+  tests, it skips the strings that are test data. Every rule reads every type of
+  file. For a few files, `.vale.ini` switches some rules off. The commit hooks
+  install Vale. In an LLM agent's clone, the hooks also check the commit message
+  against the same rules as our Markdown files. When [Claude
   Code](https://claude.com/product/claude-code) opens a pull request, a job on
   [GitHub](https://github.com/) checks the description too
   (`.github/workflows/description.yml`). `pre-commit run vale-sync` fetches the

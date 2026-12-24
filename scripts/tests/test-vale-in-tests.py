@@ -43,15 +43,35 @@ SHELL_MESSAGES = [
     f'echo "test-notes: {BAD}"',
 ]
 SHELL_DATA = [f'echo "{BAD}" >notes.md', f"echo '{BAD}' >notes.md"]
+RUST_MESSAGES = [
+    f'found.expect("{BAD}");',
+    f'found.expect_err("{BAD}");',
+    f'found.ok_or("{BAD}")?;',
+    f'Err("{BAD}".into())',
+    f'Err(format!("{BAD} {{count}}").into())',
+    f'panic!("{BAD}");',
+    f'assert!(found, "{BAD}");',
+    f'assert_eq!(found, wanted, "{BAD}");',
+    f'assert_eq!(\n    count(found, 2),\n    "wanted",\n    "{BAD} {{name}}",\n    name\n);',
+    f'assert_ne!(found, wanted, "{BAD}");',
+]
+RUST_DATA = [
+    f'let folder = root.join("{BAD}");',
+    f'assert!(found == "{BAD}");',
+    f'assert!(names.contains(&"{BAD}"));',
+    f'assert_eq!(found, "{BAD}");',
+    f'assert_eq!(count(found, 2), "{BAD}");',
+]
 
 # The rule LabelWithClaim refuses this string and comment if Vale reads both as
 # one sentence.
 STRING = '"The label"'
-COMMENT = "On this page, the server adds a line."
+COMMENT = "On this page, the file that a person edits is open."
 COMMENT_BELOW_STRING = {
     "notes.js": f"show(\n  {STRING},\n  // {COMMENT}\n);",
     "notes.py": f"show(\n    {STRING},\n    # {COMMENT}\n)",
     "notes.rs": f"fn a() {{\n    show(\n        {STRING},\n        // {COMMENT}\n    );\n}}",
+    "crates/notes/tests/notes.rs": f"fn a() {{\n    found.expect(\n        {STRING}\n        // {COMMENT}\n    );\n}}",
     "scripts/tests/test-notes.py": f"fail(\n    {STRING}\n    # {COMMENT}\n)",
 }
 
@@ -64,6 +84,7 @@ class ValeInTests(unittest.TestCase):
         shutil.copy(ROOT / ".vale.ini", self.folder)
         (self.folder / ".vale").symlink_to(ROOT / ".vale")
         (self.folder / "scripts/tests").mkdir(parents=True)
+        (self.folder / "crates/notes/tests/common").mkdir(parents=True)
 
     def reports(self, name, line):
         (self.folder / name).write_text(line + "\n", encoding="utf-8")
@@ -89,6 +110,19 @@ class ValeInTests(unittest.TestCase):
 
     def test_shell(self):
         self.check("scripts/tests/test-notes.sh", SHELL_MESSAGES, SHELL_DATA)
+
+    def test_rust(self):
+        messages = [f"fn notes() {{ {line} }}" for line in RUST_MESSAGES]
+        data = [f"fn notes() {{ {line} }}" for line in RUST_DATA]
+        self.check("crates/notes/tests/notes.rs", messages, data)
+
+    def test_file_path_in_a_rust_test(self):
+        line = 'fn notes() { root.join("club/link /cars."); }'
+        self.assertEqual(self.reports("crates/notes/tests/common/mod.rs", line), "")
+
+    def test_the_name_of_an_assertion(self):
+        line = 'fn notes() { assert_ne!(found, wanted, "The cars match."); }'
+        self.assertEqual(self.reports("crates/notes/tests/notes.rs", line), "")
 
     def test_comment_below_a_string(self):
         for name, lines in COMMENT_BELOW_STRING.items():

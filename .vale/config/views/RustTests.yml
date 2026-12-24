@@ -1,0 +1,36 @@
+# Vale (https://vale.sh/) checks the wording in our Rust
+# (https://www.rust-lang.org/) tests. Vale reads every comment. When a test
+# fails, it prints a message, and Vale reads that message too. The other strings
+# are test data, and Vale skips them.
+#
+# Some tests pass a message to `expect`, `expect_err`, `ok_or`, or `panic!`. In
+# `assert!`, the message comes after the condition being tested. In `assert_eq!`
+# and `assert_ne!`, the message comes after the two values being compared. A
+# helper function can return a message inside `Err`.
+#
+# The first entry below finds the comments. The other entries find the messages.
+# If a message and the comment below it have the same `type`, Vale joins them
+# into one text. The entries for messages set `type` to `md`. Vale then reads
+# the message and the comment as two separate texts.
+#
+# If the name of a capture starts with an underscore, Vale skips the text of
+# that capture. The capture `_name` holds the name of a function or a macro. If
+# Vale read that text, it would refuse the "ne" in `assert_ne`.
+engine: tree-sitter
+scopes:
+  - expr: (line_comment)+ @comment
+  - name: string
+    expr: '(call_expression function: (field_expression field: (field_identifier) @_name) (#match? @_name "^(expect|expect_err|ok_or)$") arguments: (arguments . (string_literal) @string))'
+    type: md
+  - name: string
+    expr: '(call_expression function: (identifier) @_name (#eq? @_name "Err") arguments: (arguments . (call_expression function: (field_expression value: [(string_literal) @string (macro_invocation (token_tree . (string_literal) @string))]))))'
+    type: md
+  - name: string
+    expr: '(macro_invocation macro: (identifier) @_name (#eq? @_name "panic") (token_tree . (string_literal) @string))'
+    type: md
+  - name: string
+    expr: '(macro_invocation macro: (identifier) @_name (#eq? @_name "assert") (token_tree "," . (string_literal) @string))'
+    type: md
+  - name: string
+    expr: '(macro_invocation macro: (identifier) @_name (#match? @_name "^assert_(eq|ne)$") (token_tree "," "," . (string_literal) @string))'
+    type: md
