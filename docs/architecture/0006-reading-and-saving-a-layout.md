@@ -126,9 +126,11 @@ would leave that data behind.
 - The interface is experimental until a storage module for a second real program
   has been built on it. Until then it can change in any release.
 
-TODO: move the code that reads JMRI's files out of `dispatchrr-server-shell` and
-`dispatchrr-server` and into `dispatchrr-jmri-storage`. Then other people can
-use the rest of Dispatch-R without an XML library.
+TODO: have `dispatchrr-jmri-storage` ask the server shell for the contents of
+each file and turn the contents into records. The crate still opens the files of
+a JMRI profile, but only the server shell should open files. `dispatchrr-server`
+still reads the records, and `dispatchrr-server-shell` checks if JMRI is saving
+a file.
 
 TODO: have [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) refuse the
 two JMRI crates, the XML library, and the properties library in any crate that
