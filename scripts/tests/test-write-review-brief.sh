@@ -97,6 +97,12 @@ has "$opening" brief.md
 has "never committed" brief.md
 lacks "Comment read" brief.md
 lacks "The line above must have" brief.md
+has '"Escalate: REASON"' brief.md
+has "Do not write a gate line (item 5)." brief.md
+lacks "An AI agent wrote this file." brief.md
+
+brief file notes.md --type "a plan" --agent
+has "the file \`notes.md\`. An AI agent wrote this file." brief.md
 
 brief comments
 no_blank

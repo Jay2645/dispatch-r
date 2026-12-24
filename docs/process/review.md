@@ -87,7 +87,11 @@ yardstick to measure it against, and nothing else.
   brief. The script copies the brief from this file, fills in the blanks, and
   prints one message. Send the reviewer that message and add nothing. Do not give
   the reviewer your notes, a summary of your work, or a list of what you changed.
-  Run `python3 scripts/write-review-brief.py -h` for the arguments.
+  Run `python3 scripts/write-review-brief.py -h` for the arguments. If an AI
+  agent wrote a file that is never committed, add `--agent` to the `file` command.
+- If a reviewer's reply has a line that starts with "Escalate:", pass the line on
+  to the person the work is for. The reviewer is asking for a stronger model to
+  take over. Do not turn the request down yourself.
 - If the work rests on what the person said, give the reviewer their own
   words, quoted exactly, never your summary of them. Read those words again
   yourself before deciding what to do about a finding that touches them; a
@@ -125,10 +129,11 @@ storage" or "code: the first reader for roster files"]
 this change without an LLM"]
 
 The line above must have either "every sentence passes" or "a person made this
-change without an LLM" in it. If it has neither, that is a finding that matters.
-If the line names a tree, compare that tree with the staged one (`git diff
-OLD-TREE NEW-TREE`). If any comment, message, or document changed between the
-two, that is also a finding that matters.
+change without an LLM" in it. If it has neither, that is a finding that
+matters. If the line names a tree, compare that tree with the staged one (`git
+diff OLD-TREE NEW-TREE`). If any comment, message, or document changed between
+the two, that is also a finding that matters. If the line above has "every
+sentence passes" in it, treat the work as an AI agent's.
 
 **Read these first. They are the yardstick:**
 
@@ -370,6 +375,16 @@ leave it out, and if nothing is left, say so plainly.
    and how you searched.
 4. **Claims checked:** what you verified, how you verified it, and what you
    could not check.
+4a. **Escalate line** (optional, one line): "Escalate: REASON". The line asks
+   for a stronger model to take over.
+   - If a person did the work without an LLM, leave the line out.
+   - If this brief does not show who did the work, leave the line out.
+   - If an AI agent did the work, and the work seems to be beyond that agent,
+     add the line.
+   - If an AI agent did the work, and the review is beyond you, add the line.
+   - If the review is beyond you, you must not let the change through. This rule
+     applies no matter who did the work. Do not write a gate line (item 5). Do
+     not give the verdict "nothing needs changing".
 5. **Gate line**, as the last line of your reply, only when the work is a
    staged change you were given the tree of, and you checked at the start
    and at the end that the command given above still prints that same tree:

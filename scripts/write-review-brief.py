@@ -64,6 +64,7 @@ def review_brief(args):
     brief = copied_briefs()[0]
     if args.review == "file":
         work = f"the file `{args.path}`."
+        work += " An AI agent wrote this file." if args.agent else ""
         tree = "none. The work is a file that is never committed."
         comment_read = ""
     else:
@@ -145,6 +146,7 @@ def arguments():
     file = reviews.add_parser("file", help="a full review of a file that is never committed")
     comments = reviews.add_parser("comments", help="a review of only the wording in comments and documents")
     file.add_argument("path")
+    file.add_argument("--agent", action="store_true", help="tell the reviewer that an AI agent wrote the file")
     change.add_argument(
         "--comment-read",
         required=True,
