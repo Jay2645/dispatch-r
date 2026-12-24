@@ -10,6 +10,10 @@ the repository root:
     python3 scripts/write-review-brief.py file PATH --type "..." --out FILE
     python3 scripts/write-review-brief.py comments --out FILE
 
+If an LLM agent works in this clone, the script adds "An AI agent did this work."
+to the brief for a full review. See scripts/run-for-agents.sh for how the script
+recognizes an agent.
+
 GitHub (https://github.com/) and Gerrit (https://www.gerritcodereview.com/) have
 review tools that show a change to a reviewer. This project also needs a brief
 for each review, and this script writes the brief.
@@ -30,6 +34,16 @@ def git(*args, index=None):
     command = ["git", *args]
     env = {**os.environ, "GIT_INDEX_FILE": index} if index else None
     return subprocess.run(command, env=env, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def who_did_it():
+    """If an LLM agent works in this clone, returns the sentence "An AI agent did this work."
+
+    If a person works in this clone, returns an empty string.
+    """
+    script = Path(__file__).with_name("run-for-agents.sh")
+    command = ["sh", script, "echo", " An AI agent did this work."]
+    return subprocess.run(command, capture_output=True, text=True, check=True).stdout.rstrip()
 
 
 def copied_briefs():
@@ -64,7 +78,6 @@ def review_brief(args):
     brief = copied_briefs()[0]
     if args.review == "file":
         work = f"the file `{args.path}`."
-        work += " An AI agent wrote this file." if args.agent else ""
         tree = "none. The work is a file that is never committed."
         comment_read = ""
     else:
@@ -75,6 +88,7 @@ def review_brief(args):
         tree = f"{staged}. To print this hash, run `{command(args.index, 'write-tree')}`. The change is compared with {base}."
         comment_read = args.comment_read
 
+    work += who_did_it()
     texts = [Path(source).read_text(encoding="utf-8").strip() for source in args.source]
     sources = "".join(f"{text}\n" if text.startswith("- ") else f"- {text}\n" for text in texts)
     notes = "".join(f"- `{note}`\n" for note in args.note)
@@ -146,7 +160,6 @@ def arguments():
     file = reviews.add_parser("file", help="a full review of a file that is never committed")
     comments = reviews.add_parser("comments", help="a review of only the wording in comments and documents")
     file.add_argument("path")
-    file.add_argument("--agent", action="store_true", help="tell the reviewer that an AI agent wrote the file")
     change.add_argument(
         "--comment-read",
         required=True,

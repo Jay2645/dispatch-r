@@ -87,8 +87,7 @@ yardstick to measure it against, and nothing else.
   brief. The script copies the brief from this file, fills in the blanks, and
   prints one message. Send the reviewer that message and add nothing. Do not give
   the reviewer your notes, a summary of your work, or a list of what you changed.
-  Run `python3 scripts/write-review-brief.py -h` for the arguments. If an AI
-  agent wrote a file that is never committed, add `--agent` to the `file` command.
+  Run `python3 scripts/write-review-brief.py -h` for the arguments.
 - If a reviewer's reply has a line that starts with "Escalate:", pass the line on
   to the person the work is for. The reviewer is asking for a stronger model to
   take over. Do not turn the request down yourself.
@@ -132,8 +131,7 @@ The line above must have either "every sentence passes" or "a person made this
 change without an LLM" in it. If it has neither, that is a finding that
 matters. If the line names a tree, compare that tree with the staged one (`git
 diff OLD-TREE NEW-TREE`). If any comment, message, or document changed between
-the two, that is also a finding that matters. If the line above has "every
-sentence passes" in it, treat the work as an AI agent's.
+the two, that is also a finding that matters.
 
 **Read these first. They are the yardstick:**
 
@@ -377,11 +375,12 @@ leave it out, and if nothing is left, say so plainly.
    could not check.
 4a. **Escalate line** (optional, one line): "Escalate: REASON". The line asks
    for a stronger model to take over.
-   - If a person did the work without an LLM, leave the line out.
-   - If this brief does not show who did the work, leave the line out.
-   - If an AI agent did the work, and the work seems to be beyond that agent,
-     add the line.
-   - If an AI agent did the work, and the review is beyond you, add the line.
+   - Look under "Work under review" above for the sentence "An AI agent did this
+     work." If you do not find that sentence, leave the Escalate line out.
+   - If you find that sentence, decide whether the work looks too hard for that
+     agent. If it does, add the Escalate line.
+   - If you find that sentence, and the review is too hard for you, add the
+     Escalate line.
    - If the review is beyond you, you must not let the change through. This rule
      applies no matter who did the work. Do not write a gate line (item 5). Do
      not give the verdict "nothing needs changing".
