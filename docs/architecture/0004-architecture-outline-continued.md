@@ -24,6 +24,8 @@ and the decisions they rest on, are in 0001.
   - the calendar link: long, unguessable, replaceable, and offered on the
     local network only unless the user opens it up;
   - roster pictures for throttle apps, on the local network only;
+  - the web addresses that Dispatch-R offers for signing in an assistant. These
+    addresses work only over HTTPS. See "Signing in an assistant" below;
   - the files the web page is made of (its code, loader, styles, and
     translations), which carry nothing about any layout;
   - once [AT Protocol](https://atproto.com/) sign-in exists, the few files and the return address it
@@ -112,7 +114,9 @@ which entry points will accept it.**
 
 [Home Assistant](https://www.home-assistant.io/), Node-RED, an assistant,
 and any script a person writes use the same interface as the web page, and
-none of them can type a password. They use ordinary API tokens.
+none of them can type a password. Most of them use ordinary API tokens. Some
+assistants cannot use a token. See "Signing in an assistant" below for how those
+assistants connect.
 
 - **A token has a name and its own set of permissions,** chosen when it is
   made: read the inventory, drive trains, change settings, manage connections,
@@ -145,6 +149,31 @@ none of them can type a password. They use ordinary API tokens.
     are stopped (section 11). The office shows which tokens hang on which;
   - whether a token may make tokens at all is a permission the install's owner
     grants, and it starts off.
+
+### Signing in an assistant
+
+Some assistants cannot use an API token. They use the
+[sign-in from the MCP standard](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+instead (ACC-13).
+
+- **A person approves each assistant.** The assistant sends the person to a
+  Dispatch-R page. The person signs in there and sees the name and the web
+  address of the assistant. The person then picks the assistant's permissions. A
+  person can give an assistant only the permissions that the person has.
+- **Dispatch-R treats the approval as an API token.** The approval appears in the
+  list of tokens and follows every rule in "API tokens for programs". A person
+  can revoke the approval at any time. A person can also give the approval an end
+  date.
+- **The assistant holds a temporary key.** The assistant renews the key as it
+  works. The approval is still valid after the key runs out. If the assistant is
+  driving a train at that moment, the train keeps running.
+- **Dispatch-R slows down repeated failed sign-ins.** An assistant that is
+  already approved keeps working at full speed.
+- **An approved assistant can connect from any network address.** Some assistants
+  run on the servers of the company that makes them. The company can change the
+  addresses of those servers at any time. The page for approving an assistant has
+  a switch that limits the assistant to the local network. The page for making a
+  token has the same switch.
 
 ### Adapters
 

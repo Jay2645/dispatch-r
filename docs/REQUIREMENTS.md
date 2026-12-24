@@ -220,6 +220,17 @@ The screens' requirements, UI-1 onward, are in
   ([Safari](https://www.apple.com/safari/)), and so in every browser built on
   them, such as Chrome and Edge. Screens use only web features that are
   [Baseline](https://web.dev/baseline) "widely available".
+- **ACC-13. Any assistant can connect.** Some assistants cannot use an API
+  token. A person can connect one of these assistants by approving it on a
+  Dispatch-R page. That page uses the sign-in from the
+  [MCP](https://modelcontextprotocol.io/) standard, and it works only over
+  HTTPS. Dispatch-R treats the approval as an API token, so every rule in ACC-6
+  applies to it. The approval stays valid after a conversation ends. It also
+  stays valid if the assistant stops renewing the temporary key that it got when
+  it signed in. Some assistants run on the servers of the company that makes them.
+  Those assistants connect over the internet. Dispatch-R accepts an approved
+  assistant from any network address. The person who approves an assistant can
+  limit it to the local network.
 
 ## 7. Inventory and the shop
 
@@ -818,15 +829,20 @@ change any of them, but nobody reopens one without asking.
   could make the screen try to change a file. If that happens, the computer or
   the file share blocks the change.
 - The server may face the internet. Every web address asks for sign-in or an
-  invite. The exceptions are a short fixed list (the sign-in and invite pages,
-  the files the web page is made of, which carry nothing about any layout, the
-  page where a one-time setup code creates the first sign-in, which is never
-  offered over the internet, an unguessable calendar link that is served on
-  the local network only unless the user opens it up, roster pictures for
-  throttle apps on the local network, and the files AT Protocol sign-in needs)
-  and, until sign-in is built, the read-only inventory screen. That screen is
-  offered on the local network only and never through a reverse proxy or a
-  tunnel. The exception ends with the first version that has sign-in.
+  invite. The exceptions are a short fixed list:
+  - the sign-in and invite pages;
+  - the files the web page is made of, which carry nothing about any layout;
+  - the page where a one-time setup code creates the first sign-in, which is
+    never offered over the internet;
+  - an unguessable calendar link that is served on the local network only unless
+    the user opens it up;
+  - roster pictures for throttle apps on the local network;
+  - the web addresses that Dispatch-R offers for signing in an assistant
+    (ACC-13). These addresses work only over HTTPS;
+  - the files AT Protocol sign-in needs;
+  - until sign-in is built, the read-only inventory screen. That screen is
+    offered on the local network only and never through a reverse proxy or a
+    tunnel. The exception ends with the first version that has sign-in.
 - The open throttle protocols have no sign-in, so they stay on the local
   network. WiThrottle is an example. Dispatch-R never offers these protocols
   through a proxy. The role a throttle app is given is for convenience, and
