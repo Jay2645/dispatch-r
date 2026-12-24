@@ -183,9 +183,10 @@ The screens' requirements, UI-1 onward, are in
   that limits the token to the local network. The switch is off until someone
   turns it on. The list of tokens shows what each may do, who or which token
   made it, and when it was last used. Revoking a token also revokes every token
-  it made. When a token is revoked or runs out while a program is driving a
-  train with it, Dispatch-R makes the emergency stop (HW-10) at that moment. A
-  token that is not driving a train ends without stopping any. Dispatch-R
+  it made. If a token is revoked or runs out while a program is driving a train
+  with it, the program loses that train. Dispatch-R immediately stops that
+  train. Dispatch-R also stops every other train that could reach it (section
+  17). A token that is not driving a train ends without stopping any. Dispatch-R
   refuses everything sent with a token that was revoked or has run out, even a
   stop (section 17).
 - **ACC-7.** Worth having, if it works out: a way for the assistant interface
@@ -534,8 +535,9 @@ The inventory and shop requirements, INV-1 onward, are in
   Dispatch-R. See section 17 for the rules that scripts follow. If the install's
   owner allows it (section 17), a person can also turn on a flow or a script
   over the internet. Turning off a flow or a script withdraws its approval. A
-  flow that is turned off may keep running in Node-RED. Turning off a flow or a
-  script while it drives a train sets off the emergency stop. The same happens
+  flow that is turned off may keep running in Node-RED. If someone turns off a
+  flow or a script while it is driving a train, Dispatch-R stops that train.
+  Dispatch-R also stops every other train that could reach it. The same happens
   when any other program loses its hold on a train it is driving (section 17).
   Dispatch-R gives a separate token to each approved flow or script, and revokes
   that token when someone turns the flow or script off. After that, Dispatch-R
@@ -924,22 +926,28 @@ change any of them, but nobody reopens one without asking.
   waits for that train too. If Dispatch-R itself has to stop a train, it makes
   an emergency stop. The emergency stop sets the speed of every train on the
   layout to zero. A train can stop where nobody can see it. If the other trains
-  kept running, one of them could hit it. In two cases, Dispatch-R can stop only
-  some trains. If a person's controller drops off, Dispatch-R stops either that
-  person's trains or every train. A setting controls which. If a track loses
-  power, Dispatch-R stops the locomotives it was driving on that track. If a
-  program was driving one of them, Dispatch-R makes the emergency stop (HW-15).
-  Dispatch-R makes the emergency stop if a program loses its hold on a train it
-  was driving. An emergency stop also takes trains away from programs. Every
-  train has been stopped by then, and Dispatch-R does not repeat the emergency
-  stop. Dispatch-R also makes the emergency stop if a module that is driving
-  trains is switched off. The operating system, a container, or a person can
-  tell Dispatch-R to stop or restart. If Dispatch-R is driving any train at that
-  moment, it makes the emergency stop. If Dispatch-R comes back from a crash and
-  finds that it had been driving trains, it makes the emergency stop too. If
-  Dispatch-R is driving nothing, it stops nothing. After any restart it never
-  turns track power on or resumes a train by itself, and the fast clock comes
-  back stopped (HW-6, UI-20).
+  kept running, one of them could hit it. In three cases, Dispatch-R can stop
+  only some trains. If a person's controller drops off, Dispatch-R stops either
+  that person's trains or every train. A setting controls which. If a track
+  loses power, Dispatch-R stops the locomotives it was driving on that track. If
+  a program was driving one of them, Dispatch-R makes the emergency stop
+  (HW-15). If a program loses its hold on a train it was driving, Dispatch-R
+  stops that train. Dispatch-R also stops each train that could reach the
+  program's train. Dispatch-R finds those trains by following the track out from
+  the program's train in every direction. The way the switches are set makes no
+  difference. All the other trains keep running. If Dispatch-R cannot tell where
+  a train is, it stops that train too. If Dispatch-R cannot tell which trains
+  could reach the program's train, Dispatch-R makes the emergency stop. An
+  emergency stop also takes trains away from programs. Every train has been
+  stopped by then, and Dispatch-R does not repeat the emergency stop. Dispatch-R
+  also makes the emergency stop if a module that is driving trains is switched
+  off. The operating system, a container, or a person can tell Dispatch-R to
+  stop or restart. If Dispatch-R is driving any train at that moment, it makes
+  the emergency stop. If Dispatch-R comes back from a crash and finds that it
+  had been driving trains, it makes the emergency stop too. If Dispatch-R is
+  driving nothing, it stops nothing. After any restart it never turns track
+  power on or resumes a train by itself, and the fast clock comes back stopped
+  (HW-6, UI-20).
 
 ### Where Dispatch-R parts ways with JMRI
 

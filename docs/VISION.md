@@ -342,17 +342,24 @@ can also come earlier if wanted.
   internet at the time.
 - **When Dispatch-R itself has to stop a train, it usually stops every train.**
   Not every part of a layout can be seen, and a train stopped out of sight is
-  there for one that kept running to hit. The rule covers a program losing its
-  hold on a train it was driving, a module that is driving trains being switched
-  off, Dispatch-R being told from outside to stop or restart while it is driving
-  trains (by the operating system, a container, or a person), and Dispatch-R
-  coming back from a crash. If it was driving nothing, it does nothing. One
-  setting makes Dispatch-R stop every train when a person's controller drops
-  off. If that setting is off, Dispatch-R stops only that person's trains. If
-  track power goes off under a train that a person is driving, Dispatch-R sets
-  the speed of that train to zero. Dispatch-R leaves the other trains alone. If
-  track power goes off under a train that a program is driving, Dispatch-R stops
-  every train.
+  there for one that kept running to hit. Dispatch-R stops every train in these
+  cases:
+  - Someone switches off a module that is driving trains.
+  - The operating system, a container, or a person tells Dispatch-R to stop or
+    restart while it is driving trains.
+  - Dispatch-R comes back from a crash and finds that it had been driving
+    trains.
+
+  If it was driving nothing, it does nothing. If a program loses its hold on a
+  train it was driving, Dispatch-R stops that train. Dispatch-R also stops each
+  train that could run into the program's train. All the other trains keep
+  running. If Dispatch-R cannot tell which trains could run into the program's
+  train, Dispatch-R stops every train. One setting makes Dispatch-R stop every
+  train when a person's controller drops off. If that setting is off, Dispatch-R
+  stops only that person's trains. If track power goes off under a train that a
+  person is driving, Dispatch-R sets the speed of that train to zero. Dispatch-R
+  leaves the other trains alone. If track power goes off under a train that a
+  program is driving, Dispatch-R stops every train.
 - After a restart Dispatch-R never turns track power back on or resumes a
   train by itself.
 - **What Dispatch-R cannot police:** anything that reaches the track without
