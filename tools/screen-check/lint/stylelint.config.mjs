@@ -1,5 +1,6 @@
 // Settings for stylelint (https://stylelint.io/). The script sourcelint.py runs
-// it on a page file.
+// stylelint on a page file. A GitHub (https://github.com/) job runs stylelint on
+// the style sheets in crates/.
 export default {
   extends: ['stylelint-config-recommended'],
   plugins: [
