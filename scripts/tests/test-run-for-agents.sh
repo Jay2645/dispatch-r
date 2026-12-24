@@ -23,7 +23,7 @@ cd "$repo" || exit 2
 git init -q .
 mkdir scripts
 cp "$root/.pre-commit-config.yaml" .
-cp "$root/scripts/run-for-agents.sh" "$root/scripts/check-commit-form.py" "$root/scripts/check-commit-wording.sh" scripts
+cp "$root/scripts/run-for-agents.sh" "$root/scripts/check-commit-form.py" "$root/scripts/check-commit-wording.sh" "$root/scripts/clean-backups.sh" scripts
 git add .
 
 # `expect STATUS CASE` gives the script the command `exit 3`, then checks the
@@ -46,7 +46,15 @@ expect_hook() {
     [ "$status" -eq "$1" ] || fail "the hook $2 exited with status $status instead of $1. It printed: $said"
 }
 
+# `expect_cleanup COUNT` runs the hook that deletes old backups. The test fails
+# unless clean-backups.sh prints COUNT lines.
+expect_cleanup() {
+    count=$(pre-commit run clean-backups --hook-stage post-commit 2>&1 | grep -c '^clean-backups: ')
+    [ "$count" -eq "$1" ] || fail "the hook printed $count lines from clean-backups, not $1"
+}
+
 expect 0 "a person's clone"
+expect_cleanup 0
 expect_hook 0 commit-form
 expect_hook 0 commit-wording
 
@@ -55,6 +63,7 @@ CLAUDE_CODE_CHILD_SESSION=0 expect 0 "CLAUDE_CODE_CHILD_SESSION=0"
 
 git config dispatchr.agent true
 expect 3 "dispatchr.agent is true"
+expect_cleanup 1
 expect_hook 1 commit-form
 expect_hook 1 commit-wording
 

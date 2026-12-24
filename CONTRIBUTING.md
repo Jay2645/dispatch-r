@@ -160,10 +160,10 @@ used to check files we write in JMRI's formats.
   did what it should before calling it done.
 - Backups go outside the repository, in the folder beside it named after it
   with "-backups" on the end, so they can never be committed. Each backup is a
-  new folder of its own whose name gives the date and what it protects. If you
-  installed the commit hooks, one of them deletes backups that are more than 14
-  days old. A backup may hold a file that git has never tracked. Keep another
-  copy of that file somewhere else.
+  new folder of its own whose name gives the date and what it protects. If an LLM
+  agent commits in your copy of the repository, a commit hook deletes backups that
+  are more than 14 days old. A backup may hold a file that git has never tracked.
+  Keep another copy of that file somewhere else.
 
 ### Lean on what already exists
 
