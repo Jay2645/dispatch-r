@@ -20,7 +20,7 @@ pub struct InventoryItem {
     /// The label code from the road number or the comment.
     pub label_code: Option<String>,
     /// True if the item should have a label code and does not have one. The
-    /// value is always false for [`Sides::DccNotRead`].
+    /// value is always false for [`RecordKeys::DccNotRead`].
     pub needs_label_code: bool,
     /// Where the item is. The value is `None` if the item is in the shop or if
     /// the layout's program did not record a place.
@@ -47,13 +47,15 @@ pub struct InventoryItem {
 
 impl InventoryItem {
     /// The key of the item's DCC record. The value is `None` for
-    /// [`Sides::Equipment`].
+    /// [`RecordKeys::Equipment`].
     pub fn dcc_key(&self) -> Option<&str> {
-        let (ItemKeys::Car(sides) | ItemKeys::Locomotive(sides)) = &self.keys;
+        let (ItemKeys::Car(record_keys) | ItemKeys::Locomotive(record_keys)) = &self.keys;
 
-        match sides {
-            Sides::Dcc(dcc) | Sides::Both { dcc, .. } | Sides::DccNotRead { dcc, .. } => Some(dcc),
-            Sides::Equipment(_) => None,
+        match record_keys {
+            RecordKeys::Dcc(dcc)
+            | RecordKeys::Both { dcc, .. }
+            | RecordKeys::DccNotRead { dcc, .. } => Some(dcc),
+            RecordKeys::Equipment(_) => None,
         }
     }
 
@@ -62,7 +64,7 @@ impl InventoryItem {
     pub fn is_unpaired(&self) -> bool {
         matches!(
             self.keys,
-            ItemKeys::Locomotive(Sides::Equipment(_) | Sides::Dcc(_))
+            ItemKeys::Locomotive(RecordKeys::Equipment(_) | RecordKeys::Dcc(_))
         )
     }
 }
@@ -71,16 +73,17 @@ impl InventoryItem {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ItemKeys {
     /// Any car, including a caboose or passenger car.
-    Car(Sides),
+    Car(RecordKeys),
     /// Any locomotive, including a B unit. If a DCC record is not paired with
     /// an equipment record, we list it as a locomotive.
-    Locomotive(Sides),
+    Locomotive(RecordKeys),
 }
 
-/// The records of a car or locomotive. The equipment record holds the details
-/// of the model and its place. The DCC record is for the decoder.
+/// The keys of the records that a car or locomotive has. The equipment record
+/// lists facts about the model, such as its type, color, and location. The DCC
+/// record lists facts about the decoder, such as its address.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Sides {
+pub enum RecordKeys {
     /// The key of the equipment record. The item is not paired with a DCC
     /// record.
     Equipment(String),

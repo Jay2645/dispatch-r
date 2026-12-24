@@ -1,7 +1,7 @@
 //! Some locomotives have only an equipment record. Others have only a DCC
 //! record. These tests check that we can find both types of locomotive.
 
-use dispatchrr_equipment::{InventoryItem, ItemKeys, RoadNumber, Sides};
+use dispatchrr_equipment::{InventoryItem, ItemKeys, RecordKeys, RoadNumber};
 
 fn item(keys: ItemKeys) -> InventoryItem {
     InventoryItem {
@@ -26,25 +26,29 @@ fn item(keys: ItemKeys) -> InventoryItem {
 #[test]
 fn only_a_locomotive_with_one_record_is_unpaired() {
     let key = |text: &str| text.to_owned();
-    let both = Sides::Both {
+    let both = RecordKeys::Both {
         equipment: key("PHW10"),
         dcc: key("Old 10"),
     };
-    let not_read = Sides::DccNotRead {
+    let not_read = RecordKeys::DccNotRead {
         equipment: key("PHW11"),
         dcc: key("Old 11"),
     };
     let cases = [
-        (ItemKeys::Car(Sides::Equipment(key("PHW300"))), None, false),
+        (
+            ItemKeys::Car(RecordKeys::Equipment(key("PHW300"))),
+            None,
+            false,
+        ),
         (ItemKeys::Car(both.clone()), Some("Old 10"), false),
         (ItemKeys::Car(not_read.clone()), Some("Old 11"), false),
         (
-            ItemKeys::Locomotive(Sides::Equipment(key("PHW10"))),
+            ItemKeys::Locomotive(RecordKeys::Equipment(key("PHW10"))),
             None,
             true,
         ),
         (
-            ItemKeys::Locomotive(Sides::Dcc(key("Old 10"))),
+            ItemKeys::Locomotive(RecordKeys::Dcc(key("Old 10"))),
             Some("Old 10"),
             true,
         ),

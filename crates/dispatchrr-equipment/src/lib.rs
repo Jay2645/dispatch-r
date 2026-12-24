@@ -31,7 +31,7 @@ mod suggested_codes;
 mod suggested_roles;
 
 pub use dcc_key_link::RecordLinks;
-pub use inventory_item::{InventoryItem, ItemKeys, ItemPlace, NamedPlace, ShopState, Sides};
+pub use inventory_item::{InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, ShopState};
 pub use locomotive_count::count_locomotives;
 pub use locomotive_link::{LinkEntry, RecordLink, link_records};
 pub use matching_words::{MatchingWords, TEXT_FILES};

@@ -9,7 +9,7 @@ use std::num::NonZeroU8;
 use common::{dcc, equipment};
 use dispatchrr_equipment::{
     CopyForm, DccRecord, EquipmentRecord, InventoryItem, ItemKeys, LabelCodes, LayoutSettings,
-    Sides,
+    RecordKeys,
 };
 use dispatchrr_equipment_server::InventoryRecords;
 
@@ -50,7 +50,7 @@ fn codes_after_road_number() -> LayoutSettings {
     }
 }
 
-fn sides(records: InventoryRecords) -> Vec<ItemKeys> {
+fn item_keys(records: InventoryRecords) -> Vec<ItemKeys> {
     let items = records.items(None).into_iter();
     items.map(|item| item.keys).collect()
 }
@@ -63,33 +63,33 @@ fn label_codes(items: &[InventoryItem]) -> Vec<(Option<&str>, bool)> {
 }
 
 fn only_equipment(key: &str) -> ItemKeys {
-    ItemKeys::Locomotive(Sides::Equipment(key.to_owned()))
+    ItemKeys::Locomotive(RecordKeys::Equipment(key.to_owned()))
 }
 
 fn only_dcc(key: &str) -> ItemKeys {
-    ItemKeys::Locomotive(Sides::Dcc(key.to_owned()))
+    ItemKeys::Locomotive(RecordKeys::Dcc(key.to_owned()))
 }
 
 fn only_equipment_car(key: &str) -> ItemKeys {
-    ItemKeys::Car(Sides::Equipment(key.to_owned()))
+    ItemKeys::Car(RecordKeys::Equipment(key.to_owned()))
 }
 
-fn both_sides(equipment: &str, dcc: &str) -> Sides {
+fn both_keys(equipment: &str, dcc: &str) -> RecordKeys {
     let (equipment, dcc) = (equipment.to_owned(), dcc.to_owned());
-    Sides::Both { equipment, dcc }
+    RecordKeys::Both { equipment, dcc }
 }
 
 fn both(equipment: &str, dcc: &str) -> ItemKeys {
-    ItemKeys::Locomotive(both_sides(equipment, dcc))
+    ItemKeys::Locomotive(both_keys(equipment, dcc))
 }
 
-fn not_read_sides(equipment: &str, dcc: &str) -> Sides {
+fn not_read_keys(equipment: &str, dcc: &str) -> RecordKeys {
     let (equipment, dcc) = (equipment.to_owned(), dcc.to_owned());
-    Sides::DccNotRead { equipment, dcc }
+    RecordKeys::DccNotRead { equipment, dcc }
 }
 
 fn dcc_not_read(equipment: &str, dcc: &str) -> ItemKeys {
-    ItemKeys::Locomotive(not_read_sides(equipment, dcc))
+    ItemKeys::Locomotive(not_read_keys(equipment, dcc))
 }
 
 #[test]
@@ -116,7 +116,7 @@ fn the_key_is_tried_before_the_road_number() {
         vec![dcc("Old 10", "PHW", "10"), dcc("Old 11", "PHW", "11")],
     );
     let expected = [only_equipment("A"), both("B", "Old 10"), only_dcc("Old 11")];
-    assert_eq!(sides(records), expected);
+    assert_eq!(item_keys(records), expected);
 }
 
 #[test]
@@ -141,7 +141,7 @@ fn a_locomotive_is_not_unpaired_while_its_dcc_record_cannot_be_read() {
         only_dcc("Old 11"),
     ];
     let copy = vec![dcc("Old 10", "SP", "1"), dcc("Old 11", "PHW", "11")];
-    assert_eq!(sides(not_read(locomotives, copy)), expected);
+    assert_eq!(item_keys(not_read(locomotives, copy)), expected);
 }
 
 #[test]
@@ -174,7 +174,10 @@ fn locomotives_are_paired_by_road_number_if_no_dcc_record_has_the_key() {
         record("B", "PHW", "11", Some("Gone too")),
     ];
     let records = read(locomotives, vec![dcc("Old 10", "PHW", "10")]);
-    assert_eq!(sides(records), [both("A", "Old 10"), only_equipment("B")]);
+    assert_eq!(
+        item_keys(records),
+        [both("A", "Old 10"), only_equipment("B")]
+    );
 }
 
 #[test]
@@ -185,11 +188,11 @@ fn two_locomotives_with_the_same_key_are_not_paired() {
     ];
     let records = read(locomotives.clone(), vec![dcc("Old 10", "PHW", "10")]);
     let expected = [only_equipment("A"), only_equipment("B"), only_dcc("Old 10")];
-    assert_eq!(sides(records), expected);
+    assert_eq!(item_keys(records), expected);
 
     let records = not_read(locomotives, vec![]);
     let expected = [dcc_not_read("A", "Old 10"), dcc_not_read("B", "Old 10")];
-    assert_eq!(sides(records), expected);
+    assert_eq!(item_keys(records), expected);
 }
 
 #[test]
@@ -206,13 +209,13 @@ fn a_car_is_paired_by_key_only() {
         dcc("Caboose", "", ""),
     ];
     let expected = [
-        ItemKeys::Car(both_sides("A", "Caboose")),
+        ItemKeys::Car(both_keys("A", "Caboose")),
         only_equipment_car("B"),
         only_equipment_car("C"),
         both("D", "Old 10"),
         only_dcc("Old 11"),
     ];
-    assert_eq!(sides(with_cars(cars, read(locomotives, dcc))), expected);
+    assert_eq!(item_keys(with_cars(cars, read(locomotives, dcc))), expected);
 }
 
 #[test]
@@ -225,14 +228,14 @@ fn a_car_and_a_locomotive_with_the_same_key_are_not_paired() {
         only_equipment("B"),
         only_dcc("Old 10"),
     ];
-    assert_eq!(sides(with_cars(cars.clone(), records)), expected);
+    assert_eq!(item_keys(with_cars(cars.clone(), records)), expected);
 
     let records = not_read(locomotives, vec![]);
     let expected = [
-        ItemKeys::Car(not_read_sides("A", "Old 10")),
+        ItemKeys::Car(not_read_keys("A", "Old 10")),
         dcc_not_read("B", "Old 10"),
     ];
-    assert_eq!(sides(with_cars(cars, records)), expected);
+    assert_eq!(item_keys(with_cars(cars, records)), expected);
 }
 
 #[test]
@@ -247,13 +250,16 @@ fn two_cars_with_the_same_key_are_not_paired() {
         only_equipment_car("B"),
         only_dcc("Old 10"),
     ];
-    assert_eq!(sides(records), expected);
+    assert_eq!(item_keys(records), expected);
 
     let expected = [
-        ItemKeys::Car(not_read_sides("A", "Old 10")),
-        ItemKeys::Car(not_read_sides("B", "Old 10")),
+        ItemKeys::Car(not_read_keys("A", "Old 10")),
+        ItemKeys::Car(not_read_keys("B", "Old 10")),
     ];
-    assert_eq!(sides(with_cars(cars, not_read(vec![], vec![]))), expected);
+    assert_eq!(
+        item_keys(with_cars(cars, not_read(vec![], vec![]))),
+        expected
+    );
 }
 
 #[test]
