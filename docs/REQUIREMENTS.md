@@ -658,6 +658,13 @@ The inventory and shop requirements, INV-1 onward, are in
   fail it when it has far more comments than comparable crates of its type.
   That count never fails a crate for having too few comments, and only the
   owner adds an exception to it.
+- **PROJ-12. People who use no LLM come first.** Contributors can use any LLM
+  tool, and nobody has to use one. If a change would help people who use an LLM
+  but make the project harder for people who don't, the project does not make
+  that change. The project trusts people. People are never told that their work
+  looks like an LLM wrote it. The project never requires an LLM tool from one
+  company. If an open standard exists and the project can enforce it, the
+  project uses that standard.
 
 ## 17. Design decisions already made
 
