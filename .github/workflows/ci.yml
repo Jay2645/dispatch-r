@@ -32,13 +32,14 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
-  # Every job uses the newest Node (https://nodejs.org/) 22. stylelint
-  # (https://stylelint.io/) needs 22.22.2 or later. The limit is under `engines`
-  # in tools/screen-check/lint/package-lock.json.
+  # The jobs in this file use Node (https://nodejs.org/). The number below picks
+  # the newest release of version 22. stylelint (https://stylelint.io/) works only
+  # with the versions of Node listed under `engines` in
+  # tools/screen-check/lint/package-lock.json. When you change the version of
+  # Node, change it in screen-check-tests.yml too.
   NODE_VERSION: "^22.22.2"
-  # Several jobs in this file use the versions below. When you change the version
-  # of Python (https://www.python.org/) or Node, change it in
-  # screen-check-tests.yml too.
+  # Several jobs in this file use this version of Python
+  # (https://www.python.org/).
   PYTHON_VERSION: "3.12"
   CARGO_MUTANTS: cargo-mutants@27.1.0
   # lychee (https://lychee.cli.rs/) looks for broken links in the Markdown
@@ -563,9 +564,8 @@ jobs:
       - run: cargo llvm-cov report --summary-only
       - run: cargo crap --workspace --lcov lcov.info --fail-above --threshold 30
 
-  # This job builds the web page that a phone would download. The job opens every
-  # screen of that page in three browsers and looks for problems.
-  web-page:
+  # This job builds the web page that a phone would download.
+  web-page-build:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -578,15 +578,6 @@ jobs:
           toolchain: stable
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - run: npm ci --prefix tools/screen-check/lint
-      - run: pip install -r tools/screen-check/requirements.txt
-      - run: python -m playwright install --with-deps chromium firefox webkit
       # Dioxus (https://dioxuslabs.com/) publishes this checksum with the release
       # (dx-x86_64-unknown-linux-gnu.sha256). Use the version of dx that matches
       # the version of dioxus in Cargo.lock.
@@ -627,6 +618,45 @@ jobs:
             echo "::error::The web page is $size bytes compressed. The limit is 1,000,000 bytes. A larger page would load slowly on a phone."
             exit 1
           fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-page
+          path: target/dx/dispatchrr-web/release/web/public
+          if-no-files-found: error
+          retention-days: 1
+
+  # This job opens every screen of the web page in three browsers and looks for
+  # problems. The job runs in a container image from Playwright
+  # (https://playwright.dev/), and the image already holds the browsers. When you
+  # change the version of Playwright in tools/screen-check/requirements.txt,
+  # change the version and the digest of the image here and in
+  # screen-check-tests.yml.
+  #
+  # If the page does not build, GitHub (https://github.com/) would normally skip
+  # this job and still let someone merge the pull request. The line with
+  # `cancelled` makes the job run anyway. The job then fails, and the failure
+  # blocks the merge.
+  web-page:
+    needs: web-page-build
+    if: ${{ !cancelled() && github.event_name != 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.66.0-noble@sha256:3bf4f79ee1a783259b966e0b6f5ec2275c50090afdcb08b12bb4cc03d53396d0
+      options: --user 1001 --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --prefix tools/screen-check/lint
+      - run: pip install -r tools/screen-check/requirements.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-page
+          path: web-page
       # The checker refuses a web address unless --simulated is given, because
       # pressing the buttons on a real server could move trains. The server below
       # only hands out files.
@@ -634,7 +664,7 @@ jobs:
       # choose the text size, font, and spacing.
       - name: Check every screen
         run: |
-          python -m http.server 8080 --bind 127.0.0.1 --directory target/dx/dispatchrr-web/release/web/public &
+          python -m http.server 8080 --bind 127.0.0.1 --directory web-page &
           curl --silent --show-error --retry 10 --retry-connrefused --output /dev/null http://127.0.0.1:8080/
           failed=0
           for browser in chromium firefox webkit; do
