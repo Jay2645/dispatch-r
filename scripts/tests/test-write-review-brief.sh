@@ -7,6 +7,7 @@
 
 set -u
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
+unset CLAUDE_CODE_CHILD_SESSION
 
 root=$(pwd)
 # If PYTHONUNBUFFERED is set, this test cannot find messages that print in the
@@ -44,6 +45,7 @@ cd "$repo" || exit 2
 git init -q -b main .
 git config user.name test
 git config user.email test@example.invalid
+git config dispatchr.agent false
 mkdir -p docs/process
 cp "$root/docs/process/review.md" docs/process
 echo one >notes.md
@@ -53,12 +55,15 @@ echo two >>notes.md
 git add notes.md
 tree=$(git write-tree)
 opening="You are reviewing work for the Dispatch-R project."
+by_agent="An AI agent did this work."
 echo "The owner's words: a stop is never refused." >"$out/words"
 echo "Add a line" >"$out/commit"
 
 brief change --type "a note" --comment-read "Comment read: every sentence passes (tree $tree)" \
     --message "$out/commit" --source "$out/words" --note /tmp/plan.md --private-terms /tmp/terms.md
 no_blank
+lacks "$by_agent" brief.md
+lacks "treat the work as an AI agent's" brief.md
 has "$opening" brief.md
 has "git diff $base $tree" brief.md
 has "$out/commit" brief.md
@@ -99,10 +104,7 @@ lacks "Comment read" brief.md
 lacks "The line above must have" brief.md
 has '"Escalate: REASON"' brief.md
 has "Do not write a gate line (item 5)." brief.md
-lacks "An AI agent wrote this file." brief.md
-
-brief file notes.md --type "a plan" --agent
-has "the file \`notes.md\`. An AI agent wrote this file." brief.md
+lacks "$by_agent" brief.md
 
 brief comments
 no_blank
@@ -122,6 +124,25 @@ rm "$out/brief.md"
 brief comments --since "$tree" --dry-run
 has "These are the comments and messages of some code" message
 [ ! -e "$out/brief.md" ] || fail "--dry-run writes the brief"
+
+git config dispatchr.agent true
+brief change --type "a note" --comment-read "none" --message "$out/commit"
+has "the commit message in \`$out/commit\`. $by_agent" brief.md
+brief file notes.md --type "a plan"
+has "the file \`notes.md\`. $by_agent" brief.md
+
+git config dispatchr.agent maybe
+said=$(python3 "$root/scripts/write-review-brief.py" file notes.md --type "a plan" --out "$out/unwritten.md" 2>&1) &&
+    fail "Git cannot read dispatchr.agent as true or false, and the script did not report it: $said"
+echo "$said" >"$out/message"
+has "dispatchr.agent" message
+[ ! -e "$out/unwritten.md" ] || fail "The script wrote a brief without knowing who did the work"
+
+git config dispatchr.agent false
+CLAUDE_CODE_CHILD_SESSION=1 brief file notes.md --type "a plan"
+has "the file \`notes.md\`. $by_agent" brief.md
+CLAUDE_CODE_CHILD_SESSION=0 brief file notes.md --type "a plan"
+lacks "$by_agent" brief.md
 
 said=$(python3 "$root/scripts/write-review-brief.py" change --type x --comment-read none --after-third "$out/report" "$base" --out "$out/brief.md" 2>&1) &&
     fail "--after-third needs three values. The test gave it only two, and the script did not report an error: $said"
