@@ -74,10 +74,10 @@ What follows from the difference:
 - **Protected code.** Never edit a protected file (CONTRIBUTING.md, "Protected
   code") unless your task names it. When protected code is first added, add
   its paths as deny rules to `.claude/settings.json`.
-- **Your own folder.** Make your own clone, in a folder whose name shows that an
-  agent works there. Do all your work in your clone, and never touch the copy
-  that belongs to the person who started you. Follow the steps under "Getting
-  set up" in CONTRIBUTING.md. Then install the git hooks with
+- **Your own folder.** Make your own clone. The name of the clone's folder has
+  to show that an agent works there. Do all your work in your clone, and never
+  touch the copy that belongs to the person who started you. Follow the steps
+  under "Getting set up" in CONTRIBUTING.md. Then install the git hooks with
   `pip install -r tools/requirements-dev.txt` and `pre-commit install`.
   `docs/process/checks.md` lists the checks they run. Copy the local notes file
   into your clone, because git does not track that file. One of the hooks

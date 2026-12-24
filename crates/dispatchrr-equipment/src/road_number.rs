@@ -58,8 +58,8 @@ impl RoadNumber {
     }
 }
 
-/// Gives the label code at the start of a comment, for a layout that keeps its
-/// codes there. The comment has to start with exactly `code_digits` digits.
+/// Finds the label code at the start of a comment field. Some people type the
+/// code there. The field has to start with exactly `code_digits` digits.
 pub fn code_in_comment(comment: &str, code_digits: NonZeroU8) -> Option<&str> {
     let first_digits = comment
         .split(|letter: char| !letter.is_ascii_digit())

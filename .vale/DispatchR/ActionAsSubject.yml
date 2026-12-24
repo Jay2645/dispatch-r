@@ -1,0 +1,11 @@
+# This rule catches a sentence that starts with a click, a tap, or a swipe. An
+# example is "A click on a choice that is already picked changes nothing." To fix
+# the example, start with the person: "If a person clicks the choice that is
+# already picked, the setting stays the same."
+extends: existence
+message: "'%s' turns an action into a thing. Name the person or the program that acts, as in 'If a person clicks the choice that ...'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '(?:\A|[.!?:]\s|\b(?:and|because|but|if|so|when)\s)(?:an?|any|each|every|one|the)\s(?:click|press|swipe|tap)\s(?:in|on)\s[^.,;:]{1,60}?(?<!\b(?:at|by|for|from|in|of|on|to|with))\s(?:that|which)\s'

@@ -39,7 +39,7 @@ INVISIBLE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title
 <style>body {margin: 0; font: 18px sans-serif} p {margin: 0; width: 60px} div {opacity: %s}</style></head>
 <body><main><h1>T</h1><div><p>alpha bravo charlie delta</p></div></main></body></html>"""
 
-# Text squeezed at every setting, with a reading control that changes nothing.
+# Text that is squeezed at every setting. The reading control on the page changes nothing.
 ALWAYS_SQUEEZED = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title>
 <style>body {margin: 0; font: 18px sans-serif} p {margin: 0; width: 60px}</style></head>
 <body><main><h1>T</h1>%s<p>alpha bravo charlie delta</p></main></body></html>"""

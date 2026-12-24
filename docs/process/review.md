@@ -471,6 +471,9 @@ one of them:
 - `The pairs of ends that connect`
 - `Returns the cars and then the locomotives. The ones with only a DCC record come last.`
 - `The role of an item comes from the smallest place around it that has a role.`
+- `The check then reported the setting as lost, on a page that works.`
+- `Test a setting that was already chosen by leaving it first`
+- `A click on a choice that is already picked changes nothing, and a page has no reason to save anything.`
 
 Look for these three shapes above all:
 

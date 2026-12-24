@@ -35,8 +35,8 @@ this file" there covers this file too.
 - **INV-8.** The numbering scheme a layout already has is used as it is. The
   first scheme supported works like this:
   - The label code is the unique thing. A road number is not, because several
-    cars can share a road number. The label code is different for each, with
-    an item number where needed.
+    cars can share a road number. Cars share a label code only if they belong
+    to the same set.
   - In [JMRI](https://www.jmri.org/) the label code is stored after the road number. A car numbered
     12345 with label code 0042 has the JMRI road number `12345-0042`, and its
     label reads "0042" with the road and type.
@@ -72,8 +72,8 @@ this file" there covers this file too.
   inside measurements, it estimates how many things fit, from the sizes of what
   goes in (a box, or a car's length at its scale), and the person can correct
   the number. Common storage products (a hobby tote, a drawer unit, a divided
-  tray) can be picked by name with their sizes already filled in, from a list
-  that comes with Dispatch-R and that a person can add to. Because real
+  tray) can be picked by name with their sizes already filled in. The list of
+  products comes with Dispatch-R, and a person can add to the list. Because real
   contents come in many shapes (single boxes, set boxes, loose loads), how
   full a container is comes from the space its actual contents take, each by
   its own size where known, and is always shown as an estimate. Before putting
@@ -471,8 +471,9 @@ this file" there covers this file too.
   a throttle and to program its decoder, where those are switched on.
 - **INV-59.** Each person chooses which fields (INV-26), shown as rows, the
   record of every piece of rolling stock shows. One piece can have fields
-  of its own, and adding one offers a switch that adds that field, by
-  default, to every piece that same person records after it. On screen, "rolling
+  of its own. When a person adds a field to one piece, Dispatch-R offers a
+  switch that adds the field to new pieces too. While the switch is on, each
+  piece that the person adds has the field by default. On screen, "rolling
   stock" is the name for cars, locomotives, and all other equipment that runs
   on the rails. If a list or a record is only for cars, the screen uses the word
   "car". If the list or the record is also for locomotives or other equipment,
