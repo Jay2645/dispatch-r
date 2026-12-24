@@ -401,8 +401,11 @@ def pseudo_localized(body, selector):
 
 
 class LongLanguage(unittest.TestCase):
+    # Whether a label fits its box depends on the font. `sans-serif` is a different font on each computer. These tests ask
+    # for Arial. If a Linux computer has no Arial, it usually picks a font with the same letter widths.
+
     def test_a_label_that_only_overflows_when_longer_is_flagged_for_that_pass(self):
-        css = "button {width: 100px; white-space: nowrap; font: 16px sans-serif}"
+        css = "button {width: 100px; white-space: nowrap; font: 16px Arial}"
         found = problems("long-language", css, "<button>Dispatcher</button>")
         self.assertTrue(any("text-outside-box" in line and "long text, pseudo-localized" in line for line in found))
 
@@ -421,17 +424,17 @@ class LongLanguage(unittest.TestCase):
         self.assertEqual(len(pseudo_localized(f"<p>{text}</p>", "p")), round(len(text) * 1.3))
 
     def test_a_label_that_fits_once_but_not_three_times_is_flagged(self):
-        css = "button {width: 100px; white-space: nowrap; font: 16px sans-serif}"
+        css = "button {width: 100px; white-space: nowrap; font: 16px Arial}"
         found = problems("long-language", css, "<button>Save</button>")
         self.assertTrue(any("text-outside-box" in line and "long text, pseudo-localized" in line for line in found))
 
     def test_short_cjk_text_that_leaves_a_control_too_small_is_flagged_for_that_shape(self):
-        css = "button {padding: 0; border: 1px solid #000; height: 48px; font: 16px sans-serif}"
+        css = "button {padding: 0; border: 1px solid #000; height: 48px; font: 16px Arial}"
         found = problems("long-language", css, "<button>Dispatcher</button>")
         self.assertTrue(any("touch-target" in line and "short text, CJK" in line for line in found))
 
     def test_tall_marks_clipped_by_a_short_line_box_are_flagged_for_that_shape(self):
-        css = ".l {height: 14px; overflow: hidden; font: 16px/14px sans-serif}"
+        css = ".l {height: 14px; overflow: hidden; font: 16px/14px Arial}"
         found = problems("long-language", css, '<div class="l">Label</div>')
         self.assertTrue(any("ink-clipped" in line and "tall text, stacked marks" in line for line in found))
         # The accented letters of the long shape stand taller too, and are clipped by the same line box.
