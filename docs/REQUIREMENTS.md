@@ -177,13 +177,16 @@ The screens' requirements, UI-1 onward, are in
   [AT Protocol](https://atproto.com/) account or an AI assistant, are theirs
   to choose.
 - **ACC-6.** Programs connect with classic API tokens. Each token has its own
-  set of permissions and can be revoked. The list of tokens shows what each may
-  do, who or which token made it, and when it was last used. Revoking a token
-  also revokes every token it made. When a token is revoked or runs out while a
-  program is driving a train with it, Dispatch-R makes the emergency stop
-  (HW-10) at that moment. A token that is not driving a train ends without
-  stopping any. Dispatch-R refuses everything sent with a token that was revoked
-  or has run out, even a stop (section 17).
+  set of permissions and can be revoked. A new token works from the local
+  network and from the internet. Whoever makes the token sees an obvious switch
+  that limits the token to the local network. The switch is off until someone
+  turns it on. The list of tokens shows what each may do, who or which token
+  made it, and when it was last used. Revoking a token also revokes every token
+  it made. When a token is revoked or runs out while a program is driving a
+  train with it, Dispatch-R makes the emergency stop (HW-10) at that moment. A
+  token that is not driving a train ends without stopping any. Dispatch-R
+  refuses everything sent with a token that was revoked or has run out, even a
+  stop (section 17).
 - **ACC-7.** Worth having, if it works out: a way for the assistant interface
   ([MCP](https://modelcontextprotocol.io/)) to authorize API tokens, so that
   an AI agent can set up other connections by itself, such as connecting
