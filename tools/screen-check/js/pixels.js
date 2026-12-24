@@ -197,9 +197,10 @@
     };
   },
 
-  // Hides every letter on the page with inline !important styles, which beat any !important rule in
-  // a style sheet (a theme can force colors that way). Pseudo-elements and drawings are left to the
-  // style sheet the caller adds. restoreText puts the old inline styles back.
+  // Hides every letter on the page. A theme can force its colors with !important rules in a style
+  // sheet. If an element also has an inline !important style, the browser uses the inline style.
+  // For this reason, the function writes its styles inline. The caller adds a style sheet that hides
+  // pseudo-elements and drawings. restoreText puts the old inline styles back.
   hideAllText() {
     window.__scSaved = [];
     const props = ['color', '-webkit-text-fill-color', 'text-shadow', 'text-decoration', '-webkit-text-stroke'];

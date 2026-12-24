@@ -40,9 +40,10 @@ def offered_values(settings, keys):
 
 
 def reading_combinations(settings, keys, quick):
-    """Every combination of the values the page offers for the reading keys, as dicts of key -> value.
+    """Returns a list of every combination of the reading settings on the page.
 
-    A page that offers none has no combination. quick: only the first and last value of each key.
+    Each combination is a dict with one value for each key that the page offers. If `quick` is true, the list uses only
+    the first and last value of each key. If the page has no reading settings, the list is empty.
     """
     offered = offered_values(settings, keys)
     if quick:
@@ -58,8 +59,11 @@ def largest_combination(settings, keys):
 
 
 def without_defaults(combinations, stored):
-    """The combinations, without the one the page already starts in. `stored` is the value each key holds on a
-    fresh load, or None when the page stores none."""
+    """Returns the combinations that the check still has to try.
+
+    The page already starts in one combination, so this function removes that one. `stored` maps each key to its value
+    on a fresh load. If the page stores no value for a key, the value is None.
+    """
     return [c for c in combinations if any(stored.get(key) != value for key, value in c.items())]
 
 

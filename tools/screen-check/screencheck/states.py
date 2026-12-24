@@ -6,7 +6,10 @@ from .sizes import is_phone
 
 
 def declared_states(run, page_name):
-    """View -> the state names the page's contract lists for it. Empty when it lists none."""
+    """Returns a dict that holds the names of the states for each view.
+
+    The names come from the page's contract. If the contract lists no states, the dict is empty.
+    """
     return (run.contract.get(page_name) or {}).get("states", {})
 
 

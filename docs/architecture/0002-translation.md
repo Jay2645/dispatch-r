@@ -135,8 +135,9 @@ crates/dispatchrr-web-shell/
 ### Loading the files
 
 - The program, which is a list of modules, gathers the files of every crate
-  it includes. For each language that makes one set of messages (in Fluent's
-  words, a bundle) shared by every module.
+  it includes. For each language, the program puts those files together into one
+  set of messages. Every module shares that set. Fluent calls such a set a
+  bundle.
 - The Realistic look uses a second set: the same files, with the railroad's
   region files loaded over the `terms.ftl` files, and its era files loaded over
   those. The Friendly look uses the first set and so always reads in everyday
@@ -188,8 +189,9 @@ crates/dispatchrr-web-shell/
 - If a language has no file for the era, people see the region's words. If it
   has no file for the region either, they see the ordinary terms.
 - **A scale can have words of its own** (UI-9), such as N scale's "jewel case"
-  for a box. A scale's words apply in both looks, and win over the words of the
-  region and the era (above).
+  for a box. A scale's words apply in both looks. If a scale and a region have
+  different words for the same item, people see the scale's word. The scale's
+  word also replaces the era's word.
 - The first region and era are North American practice in the 1990s, in American
   English. A new region or era needs one file for each language that has
   different words for it. The code does not change for the words.
@@ -278,9 +280,9 @@ crates/dispatchrr-web-shell/
   The imitation has no files of its own, because `fluent-pseudo` is applied to
   the English set as it is shown. Development builds offer the imitation as one
   more language.
-- Any plain English on a screen shown in it was written into the code instead
-  of coming from the files. The lengthening also shows where a screen assumes
-  how long a word is.
+- If a screen in this imitation still shows plain English, someone wrote those
+  words into the code instead of the translation files. The lengthening also
+  shows where a screen assumes how long a word is.
 - Every crate with screens has a test that draws each screen in the make-believe
   language. If any plain English is left on a screen, the test fails. The test
   runs without a browser.

@@ -154,7 +154,8 @@ with no internet and no JMRI installed (JMRI-6).
   for comments, saying that the original content comes from JMRI (jmri.org).
   The documentation credits JMRI® next to the licensing information.
 - JMRI's original files are never copied into the repository.
-- A newer set can be fetched and converted on demand, an online feature that
-  is off until someone switches it on, or imported from a JMRI installation or
-  a downloaded archive. Dispatch-R shows how old its set is and keeps the
-  shipped set as the fallback (JMRI-6).
+- A person can get a newer set in two ways. Dispatch-R can download and convert
+  the set when someone asks for it. That online feature is off until someone
+  switches it on. A person can also import the set from a JMRI installation or a
+  downloaded archive. Dispatch-R shows how old its set is and keeps the shipped
+  set as the fallback (JMRI-6).
