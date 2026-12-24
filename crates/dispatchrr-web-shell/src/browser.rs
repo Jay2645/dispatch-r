@@ -11,7 +11,7 @@ use web_sys::wasm_bindgen::prelude::Closure;
 use web_sys::{FocusOptions, HtmlElement, MediaQueryList, Storage};
 
 use crate::frame::{Job, STYLE_SHEET, show_frame};
-use crate::settings::Theme;
+use crate::settings::{SAVED_THEME, Theme};
 use crate::words::Words;
 
 /// Reads the web address and draws the matching view in the reader's language.
@@ -28,10 +28,10 @@ use crate::words::Words;
 pub fn show_page(files: &[TextFile], look: &str, home: fn() -> Element, jobs: &[Job]) -> Element {
     let words = use_hook(|| Words::new(files, &browser_languages()))?;
     set_page_language(&words);
-    use_theme();
+    let theme = use_theme();
     use_context_provider(|| words);
     let fragment = use_fragment();
-    let frame = show_frame(home, jobs, &fragment())?;
+    let frame = show_frame(home, jobs, &fragment(), theme)?;
 
     rsx! {
         document::Style { {STYLE_SHEET} }
@@ -70,7 +70,7 @@ fn listen(action: impl FnMut() + 'static) -> Function {
 // Puts the theme on the `html` element, so that the style sheets can read it.
 // TODO: Save the theme with the person's account. If the person signs in on
 // another device, that device should show the same colors.
-fn use_theme() {
+fn use_theme() -> Signal<Theme> {
     let theme = use_signal(saved_theme);
     let mut asked = use_signal(device_asks_for_contrast);
     let follow = use_callback(move |()| asked.set(device_asks_for_contrast()));
@@ -86,10 +86,23 @@ fn use_theme() {
         mark_page("data-theme", theme.name());
         mark_page("data-contrast", theme.contrast(asked()));
     });
+    use_effect(move || save_theme(theme()));
+
+    theme
+}
+
+fn save_theme(theme: Theme) {
+    let Some(storage) = storage() else {
+        return;
+    };
+
+    if let Err(problem) = storage.set_item(SAVED_THEME, theme.name()) {
+        web_sys::console::warn_1(&problem);
+    }
 }
 
 fn saved_theme() -> Theme {
-    let saved = storage().and_then(|storage| storage.get_item("dr-theme").ok()?);
+    let saved = storage().and_then(|storage| storage.get_item(SAVED_THEME).ok()?);
     let theme = saved.and_then(|name| Theme::from_name(&name));
     theme.unwrap_or_default()
 }

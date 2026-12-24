@@ -1,17 +1,18 @@
-//! Checks the list of jobs that every screen shares.
+//! Checks the frame that every screen shares.
 
 use std::any::Any;
 use std::rc::Rc;
 
-use dioxus::core::{ElementId, Mutation, Mutations, NoOpMutations};
+use dioxus::core::{AttributeValue, ElementId, Mutation, Mutations, NoOpMutations};
 use dioxus::prelude::*;
 use dioxus_html::{
-    PlatformEventData, SerializedFocusData, SerializedHtmlEventConverter, SerializedKeyboardData,
-    SerializedMouseData, set_event_converter,
+    PlatformEventData, SerializedFocusData, SerializedFormData, SerializedHtmlEventConverter,
+    SerializedKeyboardData, SerializedMouseData, set_event_converter,
 };
 use dispatchrr_core::MessageError;
 use dispatchrr_web_shell::Home;
 use dispatchrr_web_shell::frame::{Job, JobGroup, show_frame};
+use dispatchrr_web_shell::settings::Theme;
 use dispatchrr_web_shell::views::View;
 use dispatchrr_web_shell::words::{TEXT_FILES, Words};
 
@@ -42,7 +43,7 @@ const JOBS: &[Job] = &[
 fn Page(fragment: String) -> Element {
     let words = Words::new(TEXT_FILES, &["en-GB".to_owned()])?;
     use_context_provider(|| words);
-    show_frame(Home, JOBS, &fragment)
+    show_frame(Home, JOBS, &fragment, use_signal(Theme::default))
 }
 
 fn page_at(fragment: &str) -> String {
@@ -130,6 +131,16 @@ fn only_the_link_to_the_open_view_is_marked() {
 }
 
 #[test]
+fn every_page_has_a_settings_button_and_a_closed_panel() {
+    for fragment in ["", "#yard", "#no-such-view"] {
+        let page = page_at(fragment);
+        let (_, button) = page.split_once(r#"data-control="your-settings""#).unwrap();
+        assert!(button.starts_with(" aria-expanded=false"), "{page}");
+        assert!(!page.contains(r#"id="your-settings""#), "{page}");
+    }
+}
+
+#[test]
 fn the_first_link_skips_to_the_main_content() {
     let page = page_at("#yard");
     let links = links_in(&page);
@@ -152,7 +163,7 @@ fn PageWithABrokenJob() -> Element {
         icon: "M3 17h18",
     };
 
-    match show_frame(Home, &[broken], "") {
+    match show_frame(Home, &[broken], "", use_signal(Theme::default)) {
         Ok(_) => rsx! { "A job has no name, but Dispatch-R did not return an error." },
         Err(problem) => rsx! { "{problem}" },
     }
@@ -190,7 +201,7 @@ fn PageWithManyJobs(count: usize, fragment: String) -> Element {
     let words = Words::new(TEXT_FILES, &["en-GB".to_owned()])?;
     use_context_provider(|| words);
     let jobs: Vec<_> = MANY_JOBS.iter().take(count).copied().collect();
-    show_frame(Home, &jobs, &fragment)
+    show_frame(Home, &jobs, &fragment, use_signal(Theme::default))
 }
 
 fn bar_at(count: usize, fragment: &str) -> String {
@@ -235,9 +246,15 @@ fn element_that_listens_for(name: &str, changes: &Mutations) -> Option<ElementId
     })
 }
 
-fn more_jobs_button(changes: &Mutations) -> Option<ElementId> {
+/// Finds the control that has this name in its `data-control` attribute.
+fn control(name: &str, changes: &Mutations) -> Option<ElementId> {
     changes.edits.iter().find_map(|change| match change {
-        Mutation::SetAttribute { name, id, .. } if *name == "aria-expanded" => Some(*id),
+        Mutation::SetAttribute {
+            name: "data-control",
+            value: AttributeValue::Text(text),
+            id,
+            ..
+        } if text == name => Some(*id),
         _ => None,
     })
 }
@@ -251,6 +268,11 @@ fn send(page: &VirtualDom, id: ElementId, event: &str, data: PlatformEventData) 
 fn click(page: &VirtualDom, id: ElementId) {
     let data = PlatformEventData::new(Box::new(SerializedMouseData::default()));
     send(page, id, "click", data);
+}
+
+fn focus(page: &VirtualDom, id: ElementId) {
+    let data = PlatformEventData::new(Box::new(SerializedFocusData::default()));
+    send(page, id, "focusin", data);
 }
 
 fn press(page: &VirtualDom, id: ElementId, key: Key) {
@@ -285,20 +307,14 @@ fn count_links_on_bar(page: &mut VirtualDom) -> usize {
 #[test]
 fn the_more_jobs_button_opens_and_closes_a_list_of_the_other_jobs() {
     let (mut page, changes) = page_with_five_jobs();
-    let button = more_jobs_button(&changes).expect("The bar should have a More jobs button.");
+    let button = control("more-jobs", &changes).unwrap();
     let frame = element_that_listens_for("focusin", &changes)
         .expect("The list should close when the keyboard focus moves to the page.");
-    let bar = element_that_listens_for("keydown", &changes)
-        .expect("The list should close when someone presses Escape.");
-    let focus_on_page = |page: &VirtualDom| {
-        let data = PlatformEventData::new(Box::new(SerializedFocusData::default()));
-        send(page, frame, "focusin", data);
-    };
     let ways_to_close: [&dyn Fn(&VirtualDom); 4] = [
         &|page| click(page, button),
         &|page| click(page, frame),
-        &focus_on_page,
-        &|page| press(page, bar, Key::Escape),
+        &|page| focus(page, frame),
+        &|page| press(page, button, Key::Escape),
     ];
 
     // The bar always has links to Home and two jobs. The open list has links to
@@ -315,15 +331,83 @@ fn the_more_jobs_button_opens_and_closes_a_list_of_the_other_jobs() {
     // on the button then closes the list.
     click(&page, button);
     assert_eq!(count_links_on_bar(&mut page), 6);
-    press(&page, bar, Key::Tab);
+    press(&page, button, Key::Tab);
     click(&page, button);
     assert_eq!(count_links_on_bar(&mut page), 3);
+}
+
+fn open_popups(page: &mut VirtualDom) -> Vec<&'static str> {
+    page.render_immediate(&mut NoOpMutations);
+    let page = dioxus_ssr::render(page);
+    let is_open = |name: &&str| page.contains(&format!(r#" id="{name}""#));
+    ["more-jobs", "your-settings"]
+        .into_iter()
+        .filter(is_open)
+        .collect()
+}
+
+#[test]
+fn only_one_popup_is_open_at_a_time() {
+    let (mut page, changes) = page_with_five_jobs();
+    let more_jobs = control("more-jobs", &changes).unwrap();
+    let settings = control("your-settings", &changes).unwrap();
+
+    for (first, name, second, other) in [
+        (more_jobs, "more-jobs", settings, "your-settings"),
+        (settings, "your-settings", more_jobs, "more-jobs"),
+    ] {
+        click(&page, first);
+        focus(&page, first);
+        assert_eq!(open_popups(&mut page), [name]);
+
+        click(&page, second);
+        assert_eq!(open_popups(&mut page), [other]);
+
+        focus(&page, first);
+        assert_eq!(open_popups(&mut page), [""; 0]);
+    }
+}
+
+#[test]
+fn the_settings_panel_stays_open_while_a_person_picks_a_theme() {
+    let (mut page, changes) = page_with_five_jobs();
+    click(&page, control("your-settings", &changes).unwrap());
+    let panel = page.render_immediate_to_vec();
+    let themes = [
+        ("dark", "Dark"),
+        ("light", "Light"),
+        ("contrast", "High contrast"),
+        ("auto", "Auto"),
+    ];
+
+    for (name, label) in themes {
+        let choice = control(&format!("theme-{name}"), &panel).unwrap();
+        let form = SerializedFormData::new(String::new(), Vec::new());
+        click(&page, choice);
+        focus(&page, choice);
+        send(
+            &page,
+            choice,
+            "change",
+            PlatformEventData::new(Box::new(form)),
+        );
+        assert_eq!(open_popups(&mut page), ["your-settings"]);
+
+        let drawn = dioxus_ssr::render(&page);
+        let (_, picked) = drawn.split_once("checked=true").unwrap_or_default();
+        assert!(picked.contains(&format!("theme-{name}")), "{drawn}");
+        assert_eq!(drawn.matches("checked=true").count(), 1, "{drawn}");
+        assert!(picked.contains(&format!(">{label}</label>")), "{drawn}");
+    }
+
+    press(&page, control("theme-auto", &panel).unwrap(), Key::Escape);
+    assert_eq!(open_popups(&mut page), [""; 0]);
 }
 
 #[test]
 fn a_screen_reader_can_tell_if_the_list_of_other_jobs_is_open() {
     let (mut page, changes) = page_with_five_jobs();
-    let button = more_jobs_button(&changes).expect("The bar should have a More jobs button.");
+    let button = control("more-jobs", &changes).unwrap();
 
     let closed = draw_bar_again(&mut page);
     assert!(closed.contains("aria-expanded=false"), "{closed}");

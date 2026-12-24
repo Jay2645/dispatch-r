@@ -4,7 +4,7 @@
 use dioxus::prelude::*;
 
 use crate::frame::{Job, home_link, job_link, list_groups};
-use crate::popup::{Popup, close_on_escape, close_popup, popup_button};
+use crate::popup::{Popup, close_on_escape, close_others, close_popup, popup_button};
 use crate::words::message;
 
 /// The bar has room for Home and this many jobs. If there are too many jobs to
@@ -48,6 +48,7 @@ pub(crate) fn draw_bar(jobs: &[Job], current: &str, open: Signal<Option<Popup>>)
             aria_label: label,
             "data-nav-level": "job",
             "data-chrome": "",
+            onfocusin: move |_| close_others(Popup::MoreJobs, open),
             onkeydown: move |press| close_on_escape(&press.key(), open),
             if open() == Some(Popup::MoreJobs) {
                 ul { id: Popup::MoreJobs.id(), class: "more-jobs", tabindex: "-1", aria_label: "{more}",
@@ -63,7 +64,7 @@ pub(crate) fn draw_bar(jobs: &[Job], current: &str, open: Signal<Option<Popup>>)
                 li { {home} }
                 {links.into_iter()}
                 if !others.is_empty() {
-                    li { {popup_button(Popup::MoreJobs, "job-link", "bar-link", &more, open)} }
+                    li { {popup_button(Popup::MoreJobs, "bar-link", &more, open)} }
                 }
             }
         }

@@ -63,6 +63,44 @@ main:focus-visible {
   background: var(--surface);
 }
 
+.choice,
+.choice input {
+  cursor: pointer;
+}
+
+.choice:hover,
+.choice:has(:checked) {
+  background: var(--raised);
+}
+
+.settings-panel {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-weight: 400;
+}
+
+.choice {
+  border-radius: 6px;
+}
+
+.choice:has(:checked) {
+  font-weight: 700;
+}
+
+/* Each choice in the settings panel has a radio button. Some browsers draw the
+   button in a light gray that is hard to see on a white page. These two rules
+   give the button the same color as the words beside it. */
+.choice input {
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  appearance: none;
+}
+
+.choice input:checked {
+  border-width: 0.375rem;
+}
+
 .job-group {
   color: var(--quiet-text);
   font-size: 0.875rem;
@@ -98,6 +136,7 @@ main:focus-visible {
 }
 
 .more-jobs:focus-visible,
+.settings-panel:focus-visible,
 .bar-links .job-link:focus-visible {
   outline-offset: -3px;
 }

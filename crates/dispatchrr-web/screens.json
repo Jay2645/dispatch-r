@@ -1,6 +1,6 @@
 {
   "views": {
-    "#start": ["home"],
-    "#home": ["home"]
+    "#start": ["home", "your-settings"],
+    "#home": ["home", "your-settings"]
   }
 }
