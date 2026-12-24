@@ -116,13 +116,14 @@ What follows from the difference:
   refuses. If Claude Code wrote the description, a job on
   [GitHub](https://github.com/) repeats the check.
   A pull request over the size limit in CONTRIBUTING.md is split, never waived:
-  an agent does not skip `check-change-size` or add the "large change"
-  label. Pull requests may be stacked, each on the branch of the pull request
-  before it. Never push to the main branch on GitHub, never merge a pull
-  request, and never force a push. If the automatic checks fail on your pull
-  request, fix it with a new commit on its branch. Push only to a repository
-  whose owner has said you may; otherwise leave the branch ready for the person
-  you are working for to publish.
+  an agent does not skip `check-change-size` or add the "large change" label.
+  Pull requests may be stacked, each on the branch of the pull request before
+  it. Never push to the main branch on GitHub, never merge a pull request, and
+  never force a push. If the automatic checks fail on your pull request, fix it
+  with a new commit on its branch. If auto-merge is on for the pull request,
+  turn it off before you push. Then tell the person in a comment on the pull
+  request. Push only to a repository whose owner has said you may; otherwise
+  leave the branch ready for the person you are working for to publish.
 - **The [Tangled](https://tangled.org/) mirror is yours to keep up,** when you work for the
   project's owner, in place of whoever merged. When GitHub's main branch is ahead of the
   mirror's, push it there: fetch it from GitHub first, then push it unchanged, as a fast-forward
