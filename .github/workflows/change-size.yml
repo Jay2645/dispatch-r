@@ -1,9 +1,9 @@
 name: Change size
 
-# A pull request is one change a person can review in one sitting. The owner
-# can let a bigger one through with the "large change" label; adding or
-# removing a label, or moving the pull request to another base branch, starts
-# a new run, so the result follows them.
+# A pull request stays small enough for a person to review in one sitting. The
+# owner can allow a bigger one by adding the "large change" label. This check
+# runs again when someone adds or removes a label, or changes the pull request's
+# base branch.
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited, labeled, unlabeled]
