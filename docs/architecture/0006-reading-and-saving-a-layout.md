@@ -125,14 +125,9 @@ would leave that data behind.
 - The interface is experimental until a storage module for a second real program
   has been built on it. Until then it can change in any release.
 
-TODO: move the code that reads JMRI's files out of `dispatchrr-server-shell`,
-`dispatchrr-equipment-server`, and `dispatchrr-server` and into
-`dispatchrr-jmri-storage`. Then other people can use the rest of Dispatch-R
-without an XML library.
-
-TODO: replace the types in `dispatchrr-equipment` that follow JMRI's two lists
-of locomotives and two levels of places with the records in section 1. Another
-program has no way to fill in those types.
+TODO: move the code that reads JMRI's files out of `dispatchrr-server-shell` and
+`dispatchrr-server` and into `dispatchrr-jmri-storage`. Then other people can
+use the rest of Dispatch-R without an XML library.
 
 TODO: have [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) refuse the
 two JMRI crates, the XML library, and the properties library in any crate that
