@@ -50,7 +50,13 @@ class PointerCursor(unittest.TestCase):
 
     def test_a_control_with_no_pointer_cursor_is_reported(self):
         link, button = '<a href="#start" data-control="cars">Cars</a>', '<button data-control="cars">Cars</button>'
-        for control, css in ((link, "cursor: default"), (button, ""), (button, "cursor: auto")):
+        cases = (
+            (link, "cursor: default"),
+            (link, "cursor: default !important"),
+            (button, ""),
+            (button, "cursor: auto"),
+        )
+        for control, css in cases:
             with self.subTest(control=control, css=css):
                 found = self.reported(control, css)
                 self.assertEqual(len(found), 1, found)
