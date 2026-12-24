@@ -9,6 +9,9 @@ set -u
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
 
 root=$(pwd)
+# If PYTHONUNBUFFERED is set, this test cannot find messages that print in the
+# wrong order.
+unset PYTHONUNBUFFERED
 repo=$(mktemp -d)
 out=$(mktemp -d)
 trap 'rm -rf "$repo" "$out"' EXIT
@@ -64,6 +67,10 @@ has "a stop is never refused" brief.md
 has "/tmp/plan.md" brief.md
 has "/tmp/terms.md" brief.md
 has "$opening Your whole brief is the file $out/brief.md." message
+has "Choose the reviewer's model yourself." message
+lacks "Choose the reviewer's model" brief.md
+head -n 1 "$out/message" >"$out/first"
+has "Your whole brief is the file" first
 
 brief change --type "a note" --comment-read "a person made this change without an LLM"
 no_blank

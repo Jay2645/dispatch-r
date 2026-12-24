@@ -202,7 +202,14 @@ def main():
         return
 
     Path(args.out).write_text(brief + "\n", encoding="utf-8")
-    print(f"{message}Your whole brief is the file {Path(args.out).resolve()}. Read it in full and follow it.")
+    print(
+        f"{message}Your whole brief is the file {Path(args.out).resolve()}. Read it in full and follow it.", flush=True
+    )
+    print(
+        "\nSend only the line above to the reviewer. Choose the reviewer's model yourself. If you don't choose one,"
+        " the reviewer may run on the same model as you.",
+        file=sys.stderr,
+    )
 
 
 if __name__ == "__main__":
