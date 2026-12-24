@@ -1,8 +1,5 @@
 /* Sets the colors, the font, and the borders of the Friendly look. */
 
-/* TODO: Add colors with high contrast. Some people can't read the page without
-   them. */
-
 :root {
   --page: light-dark(#f1f4f7, #12171d);
   --surface: light-dark(#ffffff, #1b222a);
@@ -12,7 +9,21 @@
   --border: light-dark(#c9d2db, #36424e);
   --link: light-dark(#1d5a93, #7db4ec);
   --focus: light-dark(#0b63ce, #8cc4ff);
+  --mark: var(--text);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --page: light-dark(#ffffff, #000000);
+    --surface: light-dark(#ffffff, #000000);
+    --raised: light-dark(#e8e8e8, #1c1c1c);
+    --text: light-dark(#000000, #ffffff);
+    --quiet-text: light-dark(#000000, #ffffff);
+    --border: light-dark(#000000, #ffffff);
+    --link: light-dark(#0030c0, #ffd400);
+    --focus: light-dark(#0030c0, #ffd400);
+  }
 }
 
 body {
@@ -100,6 +111,26 @@ main:focus-visible {
 }
 
 .job-link[aria-current="page"] {
-  border-color: var(--text);
+  border-color: var(--mark);
   font-weight: 800;
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .job-link[aria-current="page"] {
+    text-decoration: underline;
+  }
+}
+
+/* Some people choose a few colors for everything on their screen. The browser
+   then ignores most of the colors in this file. `Highlight` is one of the
+   colors that the person chose. */
+@media (forced-colors: active) {
+  :root {
+    --mark: Highlight;
+  }
+
+  .job-link:hover,
+  .job-link[aria-expanded="true"] {
+    border-color: var(--mark);
+  }
 }
