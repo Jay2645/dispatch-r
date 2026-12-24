@@ -928,11 +928,15 @@ Rules for saving a module's data and for what the module may touch:
 
 **The exact contract is not designed here.** The contract gets a record of its
 own once inventory and the first connection to real hardware both exist, and is
-drawn from those two. No module is started before then beyond inventory with the
-shared modules it needs, the storage module for JMRI, and the people module that
-sign-in needs. The first train adds a few more: the roster, a throttle with
-track power, the simulator, and that first real connection. Until then the rules
-above are the contract.
+drawn from those two. Until then, the rules above are the contract. Only these
+modules can be started before the contract is written:
+
+- inventory, and the shared modules that inventory needs
+- the storage module for JMRI
+- the people module that sign-in needs
+- the Friendly look and the Realistic look
+- the modules for the first train: the roster, a throttle with track power, the
+  simulator, and the first connection to real hardware
 
 ### The stand-alone crates
 
@@ -1079,7 +1083,7 @@ depends on it.
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The interface record.** The public interface offered to other programs: how requests, answers, and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream (including catching up after a gap), and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
-| **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Any module beyond inventory, the storage module for JMRI, the people module that sign-in needs, and what it takes to run the first train (the roster, a throttle with track power, the simulator, the first connection to real hardware); it is drawn from inventory and that connection |
+| **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Section 6 lists the modules that can be started early. Every other module waits for this record. The contract is drawn from inventory and the first connection to real hardware |
 | **The dispatching record.** Route reservation (within the interlocking rules in [0010](0010-train-safety.md), which govern route locks), signal logic, dispatching, the automation model, the format of a track diagram's drawing, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
 | **The operations record.** Routes, trains, and building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
 | **The decoder record.** Reading and writing decoders, and the format of decoder definitions and their conversion from JMRI's | Any work on decoder programming |

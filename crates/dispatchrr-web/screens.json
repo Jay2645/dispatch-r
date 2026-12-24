@@ -1,1 +1,6 @@
-{"views": {"#start": []}}
+{
+  "views": {
+    "#start": ["home"],
+    "#home": ["home"]
+  }
+}

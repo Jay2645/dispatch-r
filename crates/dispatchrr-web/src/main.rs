@@ -5,20 +5,15 @@
 #![forbid(unsafe_code)]
 
 use dioxus::prelude::*;
+use dispatchrr_look_friendly::STYLE_SHEET;
 use dispatchrr_web_shell::Home;
 use dispatchrr_web_shell::browser::show_page;
-use dispatchrr_web_shell::views::{HOME, View};
 use dispatchrr_web_shell::words::TEXT_FILES;
-
-const VIEWS: &[View] = &[View {
-    name: HOME,
-    draw: Home,
-}];
 
 fn main() {
     dioxus::launch(page);
 }
 
 fn page() -> Element {
-    show_page(TEXT_FILES, VIEWS)
+    show_page(TEXT_FILES, STYLE_SHEET, Home, &[])
 }

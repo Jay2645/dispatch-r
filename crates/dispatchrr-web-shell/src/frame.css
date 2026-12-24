@@ -1,0 +1,116 @@
+/* Puts the parts of the frame in their places. Each look then adds its own
+   colors, font, and borders. */
+
+/* The top bar stays at the top of the screen and can cover a link. When the
+   browser scrolls to a link, this padding leaves room for the bar. */
+html {
+  --top-bar: 3.5rem;
+
+  scroll-padding-block-start: calc(var(--top-bar) + 1rem);
+}
+
+body {
+  margin: 0;
+}
+
+.frame {
+  --side: minmax(1rem, 1fr);
+
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 80rem) var(--side);
+  overflow-wrap: anywhere;
+}
+
+.top-bar {
+  display: flex;
+  position: sticky;
+  z-index: 1;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-block-size: var(--top-bar);
+  inset-block-start: 0;
+  padding-inline: max(1rem, (100% - 80rem) / 2);
+}
+
+/* This link is invisible until it has the keyboard focus. */
+.skip-link {
+  position: absolute;
+  padding: 0.75rem;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skip-link:focus {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.jobs,
+.frame > main {
+  grid-column: 2;
+  padding-block: 1rem;
+}
+
+.jobs ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job-group {
+  display: block;
+  margin-block: 0.5rem;
+}
+
+.job-link {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  min-block-size: 2.75rem;
+}
+
+/* When the open view has the keyboard focus, the view gets an outline. This
+   padding keeps the outline away from the text. */
+.frame > main {
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+}
+
+.frame > main > h1 {
+  margin-block-start: 0;
+}
+
+/* TODO: Add a bar with links to a few jobs along the bottom of a phone's screen.
+   On a phone, the list of jobs is above the open view. People have to scroll
+   past the list to reach the view. */
+
+/* On a wide screen, the list of jobs is beside the open view. */
+@media (min-width: 62.5em) {
+  .frame {
+    grid-template-columns: var(--side) 13rem minmax(0, 67rem) var(--side);
+  }
+
+  .jobs {
+    position: sticky;
+    box-sizing: border-box;
+    align-self: start;
+    max-block-size: calc(100vh - var(--top-bar));
+    overflow: auto;
+    inset-block-start: var(--top-bar);
+
+    /* A link with the keyboard focus has an outline around it. The list
+       scrolls, and a scrolling list cuts off anything outside its edges. This
+       padding leaves room for the outline. */
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .frame > main {
+    grid-column: 3;
+    margin-inline-start: 1.5rem;
+  }
+}

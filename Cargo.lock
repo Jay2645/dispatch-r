@@ -1208,6 +1208,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "dispatchrr-look-friendly"
+version = "0.0.1"
+
+[[package]]
 name = "dispatchrr-server"
 version = "0.0.1"
 dependencies = [
@@ -1246,6 +1250,7 @@ name = "dispatchrr-web"
 version = "0.0.1"
 dependencies = [
  "dioxus",
+ "dispatchrr-look-friendly",
  "dispatchrr-web-shell",
 ]
 
