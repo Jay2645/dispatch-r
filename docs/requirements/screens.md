@@ -44,9 +44,9 @@ this file" there covers this file too.
   look shows brake keys, and calls the emergency position "Stop this train".
   The service and release positions work the decoder's brake function.
   If the decoder has no brake function, the throttle slows the locomotive
-  at the rate its momentum settings give, and braking never changes the
-  settings in the decoder. The brake acts on every locomotive that this
-  throttle drives in the train, including the locomotives in a consist. The
+  at the rate its momentum settings give. Braking never changes the settings
+  in the decoder. The brake acts on every locomotive that this throttle
+  drives in the train, including the locomotives in a consist. The
   emergency position stops them at once and sets this throttle's speed to
   zero, so moving the handle out of it starts nothing. The brake's
   emergency position stops only this train. The emergency stop (HW-10)
