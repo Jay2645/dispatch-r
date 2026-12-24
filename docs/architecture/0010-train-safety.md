@@ -15,9 +15,10 @@
 5. **Route locks are on disk before a train gets its route.** A restart keeps
    them.
 
-The requirements this answers are HW-10, HW-14, HW-15, HW-17 to HW-19, UI-20,
-UI-26, UI-27, UI-31, ACC-6, ACC-10, AUTO-8, and the safety part of section 17.
-It fills in section 11 of [0004](0004-architecture-outline-continued.md).
+The requirements this answers are HW-10, HW-14, HW-15, HW-17 to HW-19, HW-23,
+UI-20, UI-26, UI-27, UI-31, ACC-6, ACC-10, AUTO-8, and the safety part of
+section 17. It fills in section 11 of
+[0004](0004-architecture-outline-continued.md).
 
 ## 1. Permissions
 
@@ -188,20 +189,22 @@ detection.
 The bridge of a turntable or a transfer table follows the rules for a switch. It
 may also move with a train on it, if the whole train is on the bridge and is
 standing still ([0009](0009-track-model.md), section 2). If the bridge is
-occupied and Dispatch-R cannot tell whether the whole train is on it, someone on
-the local network has to confirm that first.
+occupied and Dispatch-R cannot tell whether the whole train is on it, someone
+allowed to dispatch has to confirm that first.
 
 ### Track with no detection
 
 | Who asks | What happens |
 |---|---|
-| A person on the local network | The request counts as their word that the track is clear |
-| A person farther away | It waits until someone on the local network confirms |
+| A person | The request counts as their word that the track is clear |
 | A flow or a script that is approved | It goes ahead |
 | Another program | It goes ahead if the layout's setup lets that program act there |
 
-An approved flow may also act on a request that a person made from farther away.
-Whoever approved the flow accepted what it does.
+A person or a program can send a train to a yard without naming a track.
+Dispatch-R then picks the track (HW-23). If that track has no detection, the
+train waits until someone allowed to dispatch confirms that the track is clear.
+
+If a camera shows the track, the live picture appears beside the Confirm button.
 
 ### Routes and signals
 
@@ -224,18 +227,16 @@ Whoever approved the flow accepted what it does.
   it. The layout's setup can make the 30 seconds longer or shorter.
 - **On track with no detection, a route ends when someone reports the train
   clear,** even a route that was canceled. The report comes from the dispatcher,
-  the crew, or the program that made the route, and has to be sent from the
-  local network. If the program loses its lease first, only the dispatcher or
-  the crew can report the train clear.
+  the crew, or the program that made the route. If the program loses its lease
+  first, only the dispatcher or the crew can report the train clear.
 - **A train that is lifted off a route on track with detection leaves the route
   locked,** because a stalled locomotive looks the same. Once the route's blocks
-  read clear, the dispatcher or the crew can report the train clear from the
-  local network, and the route ends. The same report frees a block that reads
-  clear but is kept for a train ([0009](0009-track-model.md), section 5).
+  read clear, the dispatcher or the crew can report the train clear. That report
+  ends the route. The same report frees a block that reads clear but is kept for
+  a train ([0009](0009-track-model.md), section 5).
 - **Someone with the permission to release a lock can free track that a false
-  reading holds.** The request has to come from the local network. The track is
-  free for one change or two minutes, whichever ends first. The history keeps
-  the name of the person.
+  reading holds.** The track is free for one change or two minutes, whichever
+  ends first. The history keeps the name of the person.
 
 ### What a module may do by itself
 
@@ -250,13 +251,12 @@ behind it.
   route, its train, its requester, and the blocks and switches that are still
   locked.
 - They are read before any connection accepts a request. A block that came free
-  while Dispatch-R was off is not released by that alone. The lock stays until
-  the dispatcher or the crew reports the train clear from the local network, or
-  the train is seen to move on.
+  while Dispatch-R was off is not released by that alone. The lock ends when the
+  dispatcher or the crew reports the train clear. If detection shows that the
+  train has moved on, the lock ends too.
 - If a lock cannot be written, the route is not given. If the locks cannot be
   read, every switch stays locked until someone with the permission to release a
-  lock confirms, from the local network, that the layout is as the diagram shows
-  it.
+  lock confirms that the layout is as the diagram shows it.
 - A track warrant is part of the layout and is saved with it. It holds its track
   from the moment it is issued, through any restart.
 
