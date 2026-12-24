@@ -8,6 +8,7 @@ mod bottom_bar;
 pub mod browser;
 pub mod frame;
 mod home;
+mod icons;
 pub mod views;
 pub mod words;
 

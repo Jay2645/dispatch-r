@@ -6,6 +6,7 @@ use dioxus::prelude::*;
 
 use crate::browser::focus_in_frame;
 use crate::frame::{Job, home_link, job_link, list_groups};
+use crate::icons::{MORE_ICON, draw_icon};
 use crate::words::message;
 
 /// The bar has room for Home and this many jobs. If there are too many jobs to
@@ -93,6 +94,7 @@ fn more_button(label: String, mut list_is_open: Signal<bool>) -> Element {
                     queue_effect(|| focus_in_frame("#more-jobs"));
                 }
             },
+            {draw_icon(MORE_ICON)}
             {label}
         }
     }

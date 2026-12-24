@@ -102,6 +102,7 @@ const fn job_in(group: JobGroup) -> Job {
         group,
         label: || message("web-shell-home"),
         short_label: || message("web-shell-home"),
+        icon: "M3 17h18",
     }
 }
 

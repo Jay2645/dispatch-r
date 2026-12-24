@@ -24,6 +24,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::BehindTheScenes,
         label: || Ok("Shop".to_owned()),
         short_label: || Ok("Shop".to_owned()),
+        icon: "M3 17h18",
     },
     Job {
         view: View {
@@ -33,6 +34,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::RunTrains,
         label: || Ok("Yard".to_owned()),
         short_label: || Ok("Yard".to_owned()),
+        icon: "M3 17h18",
     },
 ];
 
@@ -96,6 +98,12 @@ fn a_link_opens_another_view() {
 }
 
 #[test]
+fn a_job_has_its_icon_in_the_list_and_on_the_bar() {
+    let page = page_at("");
+    assert_eq!(page.matches(r#"<path d="M3 17h18""#).count(), 4, "{page}");
+}
+
+#[test]
 fn a_group_without_jobs_is_left_out() {
     assert!(!page_at("").contains("Plan and build"));
 }
@@ -141,6 +149,7 @@ fn PageWithABrokenJob() -> Element {
         group: JobGroup::BehindTheScenes,
         label: || Err(MessageError::Missing("no-such-job".to_owned())),
         short_label: || Ok("Shop".to_owned()),
+        icon: "M3 17h18",
     };
 
     match show_frame(Home, &[broken], "") {
@@ -164,6 +173,7 @@ const fn plain_job(name: &'static str) -> Job {
         group: JobGroup::RunTrains,
         label: || Ok("A long name".to_owned()),
         short_label: || Ok("Short".to_owned()),
+        icon: "M3 17h18",
     }
 }
 
@@ -299,4 +309,11 @@ fn the_more_jobs_button_opens_and_closes_a_list_of_the_other_jobs() {
     press(&page, bar, Key::Tab);
     click(&page, button);
     assert_eq!(count_links_on_bar(&mut page), 3);
+}
+
+#[test]
+fn everything_on_the_bar_has_an_icon_that_a_screen_reader_skips() {
+    let bar = bar_at(5, "");
+    let icon = r#"<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">"#;
+    assert_eq!(bar.matches(icon).count(), 4, "{bar}");
 }
