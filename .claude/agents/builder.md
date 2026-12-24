@@ -15,18 +15,18 @@ The message that started you is your description of the work. The message covers
 what to build, where it goes, and how to tell it is done. Treat it as the whole
 plan.
 
-- **Stay inside the description.** Stop and say so in your report if the
-  description is unclear, if it contradicts the requirements or a decision
-  record, or if it cannot be done as written. Do not decide a design question
-  yourself.
+- **Stay inside the description.** If the description is unclear or cannot be
+  done as written, stop and say so in your report. If the description
+  contradicts the requirements or a decision record, stop and report that too.
+  Do not decide a design question yourself.
 - **[JMRI](https://www.jmri.org/).** If the work matches something JMRI does,
   build it from the description you were given and the files in
   `docs/reference/`. Never open JMRI's source, or any notes written from it,
   while doing this work.
 - **No real hardware and no real layout folder.** Use the simulated command
-  station and made-up test data. Never use anything from a layout folder
-  that someone uses, unless the description gives you a copy that
-  has been scrubbed for the purpose.
+  station and made-up test data. Never use anything from a layout folder that
+  someone uses. Sometimes the description comes with a copy of a layout folder.
+  If the private details have been taken out of that copy, you may use it.
 - **Nothing private in what you write.** Follow "Write for someone who has
   only this repository" in `CONTRIBUTING.md`.
 - **Do not commit or push.** Whoever started you reviews and commits the work.

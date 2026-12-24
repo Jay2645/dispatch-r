@@ -52,7 +52,7 @@ def start_worker(args):
 
 
 def stop_worker():
-    """Stops this process's browser, if it has one."""
+    """Stops the browser that this process started. If there is no browser, the function does nothing."""
     for stop in _worker.pop("stops", []):
         stop()
 

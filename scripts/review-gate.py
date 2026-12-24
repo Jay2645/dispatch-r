@@ -29,9 +29,10 @@ rebuild that copies whole files can undo a change that was merged earlier. The
 hash of the tree would not show that, but the diff does. The fingerprint comes
 from `git patch-id --verbatim`: the ID git uses to spot the same change applied
 somewhere else. The ID leaves out line numbers and blob hashes. It keeps every
-added, removed, and context line, whitespace included. A patch can move to a new
-base and keep its record, if the patch and the lines around it stay the same. A
-patch needs a new review when a line, its whitespace, or a file mode changes.
+added, removed, and context line, whitespace included. If the patch and the
+lines around it stay the same, the patch can move to a new base and keep its
+record. A patch needs a new review when a line, its whitespace, or a file mode
+changes.
 
 The cloud threads of a project (https://code.claude.com/docs/en/claude-projects)
 are Claude Code sessions that do not run the hooks in this repository. There the

@@ -150,17 +150,17 @@ on its own from the repository root:
   published rules that `.vale.ini` turns on. It reads Markdown files. In Rust,
   Python, JavaScript, and shell files, it reads the comments and the strings. In
   YAML and TOML files, it reads the comments. In our Python and shell tests, it
-  skips the strings that are test data. Every rule reads every type of file,
-  unless `.vale.ini` switches the rule off. The commit hooks install Vale. In an
-  LLM agent's clone, the hooks also check the commit message against the same
-  rules as our Markdown files. When [Claude Code](https://claude.com/product/claude-code)
-  opens a pull request, a job on [GitHub](https://github.com/) checks the
-  description too (`.github/workflows/description.yml`).
-  `pre-commit run vale-sync` fetches the grammars and published rules it needs,
-  then `pre-commit run vale --all-files` runs it and the rules' own tests.
-  `pre-commit run comments-only --hook-stage manual` refuses nothing: it prints
-  the comments and messages of the staged code for the comment read in
-  [review.md](review.md).
+  skips the strings that are test data. Every rule reads every type of file. For
+  a few files, `.vale.ini` switches some rules off. The commit hooks install
+  Vale. In an LLM agent's clone, the hooks also check the commit message against
+  the same rules as our Markdown files. When [Claude
+  Code](https://claude.com/product/claude-code) opens a pull request, a job on
+  [GitHub](https://github.com/) checks the description too
+  (`.github/workflows/description.yml`). `pre-commit run vale-sync` fetches the
+  grammars and published rules it needs, then `pre-commit run vale --all-files`
+  runs it and the rules' own tests. `pre-commit run comments-only --hook-stage
+  manual` refuses nothing: it prints the comments and messages of the staged
+  code for the comment read in [review.md](review.md).
 - Accessible documents: [markdownlint](https://github.com/DavidAnson/markdownlint)
   refuses a skipped heading level, a second top heading, bold text used as a
   heading, an image with no alt text, and link text such as "click here".

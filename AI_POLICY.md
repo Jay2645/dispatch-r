@@ -1,7 +1,7 @@
 # AI/LLM policy
 
-Contributors may use LLMs for submissions, if it is done in a responsible
-way. This file defines what "responsible" means.
+Contributors may use LLMs for submissions in a responsible way. This file
+defines what "responsible" means.
 
 ## LLMs are not people
 

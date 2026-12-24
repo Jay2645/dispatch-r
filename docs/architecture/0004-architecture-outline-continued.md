@@ -106,8 +106,9 @@ which entry points will accept it.**
 - **The person who makes an invite can choose the entry points where it works.**
   If the person leaves that open, the invite works only at the entry point where
   it is first used. A guest invited on the local network is then not also let in
-  from the internet. A guest's short code works on the local network only,
-  unless the person who made it chooses otherwise (ACC-10).
+  from the internet. By default, a guest's short code works only on the local
+  network. The person who made the code can also let the code work over the
+  internet (ACC-10).
 - A session made at **the same-computer entry point** is good there only.
 
 ### API tokens for programs
@@ -317,8 +318,8 @@ and the work of a helper machine.
   is unplugged, runs flat, or switches itself off), or when the
   requester loses the permission to drive: a token is taken away or runs out,
   its parent token is taken away, or the person behind a token or an
-  automation loses that permission. A train whose lease has ended is stopped,
-  unless it was taken over.
+  automation loses that permission. If a train's lease ends and nobody has taken
+  the train over, Dispatch-R stops the train.
 - **A locomotive can be taken over.** One held on another of Dispatch-R's
   throttles (a throttle page or a throttle app) can be taken over by the
   dispatcher or stolen by another throttle. The locomotive keeps the speed and
@@ -373,23 +374,25 @@ and the work of a helper machine.
   has to keep its lease alive itself. It does so by holding the event stream
   open or by renewing on a timer. See [0010](0010-train-safety.md), section 2,
   for the times.
-- **When Dispatch-R itself has to stop a train, it stops every train,** unless
-  the train is one person's whose controller dropped off (above), or a train a
-  person is driving that track power went off under, which sets it to zero
-  (below). Not every part of a layout can be seen. A train stopped out of
-  sight is there for one that kept running to hit. In each of these cases
-  Dispatch-R makes an emergency stop, and every train on the layout is set to
-  zero, trains run from handheld throttles included: a program's lease ends; a
-  module that is driving trains is switched off; a connection is lost while
-  Dispatch-R is driving any train (above); someone disconnects a command
-  station, or switches a connection module off, while Dispatch-R is driving any
-  train, which asks first and sends the stop through every connection, that one
-  included, before letting go (HW-14); track power goes off while a program is
-  driving a train on that track (below); Dispatch-R is told to shut down or
-  restart while it is driving any train; or it comes back from a crash and finds
-  that it had been (0001, section 4). Its own trains are those last commanded
-  through it, by whatever way in. If it is driving nothing, it stops nothing,
-  and a shutdown or a crash leaves the layout as it was.
+- **When Dispatch-R itself has to stop a train, it usually stops every train.**
+  Not every part of a layout can be seen. A train stopped out of sight is there
+  for one that kept running to hit. In each of these cases Dispatch-R makes an
+  emergency stop, and every train on the layout is set to zero, trains run from
+  handheld throttles included: a program's lease ends; a module that is driving
+  trains is switched off; a connection is lost while Dispatch-R is driving any
+  train (above); someone disconnects a command station, or switches a connection
+  module off, while Dispatch-R is driving any train, which asks first and sends
+  the stop through every connection, that one included, before letting go
+  (HW-14); track power goes off while a program is driving a train on that track
+  (below); Dispatch-R is told to shut down or restart while it is driving any
+  train; or it comes back from a crash and finds that it had been (0001, section
+  4). Its own trains are those last commanded through it, by whatever way in. If
+  it is driving nothing, it stops nothing, and a shutdown or a crash leaves the
+  layout as it was. One setting makes Dispatch-R stop every train when a
+  person's controller drops off. If that setting is off, Dispatch-R stops only
+  that person's trains. If track power goes off under a train that a person is
+  driving, Dispatch-R sets the speed of that train to zero (below). Dispatch-R
+  leaves the other trains alone.
 - **Dispatch-R does not update or restart itself while a train is moving,**
   whether it moves that train itself or detects the train being run from a
   handheld throttle. When something outside it orders it to stop while it is
