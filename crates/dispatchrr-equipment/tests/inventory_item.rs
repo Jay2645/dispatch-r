@@ -1,5 +1,5 @@
-//! These tests check that we can tell which locomotives have only an equipment
-//! record or only a DCC record.
+//! Some locomotives have only an equipment record. Others have only a DCC
+//! record. These tests check that we can find both types of locomotive.
 
 use dispatchrr_equipment::{InventoryItem, ItemKeys, RoadNumber, Sides};
 
