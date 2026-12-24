@@ -137,7 +137,7 @@ fn link_dcc_records(
 // has no label code, we use the code from the DCC record.
 fn add_dcc_details(item: &mut InventoryItem, entry: &InventoryItem) {
     if let Some(dcc) = entry.dcc_key() {
-        add_dcc_key(item, dcc, |equipment, dcc| RecordKeys::Both {
+        add_dcc_key(item, dcc, |equipment, dcc| RecordKeys::EquipmentAndDcc {
             equipment,
             dcc,
         });

@@ -302,7 +302,7 @@ fn locomotives_with_only_a_dcc_record_come_last() {
     assert_eq!(pairs(&items), expected);
 
     let linked = &items[1];
-    let record_keys = RecordKeys::Both {
+    let record_keys = RecordKeys::EquipmentAndDcc {
         equipment: "PHW10".to_owned(),
         dcc: "Old 10".to_owned(),
     };
