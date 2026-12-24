@@ -19,8 +19,14 @@ use std::fmt;
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::resolver::ResolverError;
 use fluent_bundle::resolver::errors::ReferenceKind;
-use fluent_bundle::{FluentArgs, FluentError, FluentResource};
+use fluent_bundle::{FluentArgs, FluentError, FluentResource, FluentValue};
 use fluent_langneg::{NegotiationStrategy, negotiate_languages};
+use icu_decimal::DecimalFormatter;
+use icu_decimal::input::Decimal;
+use icu_decimal::options::DecimalFormatterOptions;
+use icu_locale_core::Locale;
+use intl_memoizer::Memoizable;
+use intl_memoizer::concurrent::IntlLangMemoizer;
 use unic_langid::LanguageIdentifier;
 
 type Messages = FluentBundle<FluentResource>;
@@ -171,6 +177,7 @@ fn add_file(
         Entry::Vacant(entry) => {
             let mut messages = Messages::new_concurrent(vec![entry.key().clone()]);
             messages.add_builtins().map_err(|error| error.to_string())?;
+            messages.set_formatter(Some(write_number));
             entry.insert(messages)
         }
     };
@@ -178,6 +185,32 @@ fn add_file(
     messages
         .add_resource(resource)
         .map_err(|errors| join(&errors))
+}
+
+// Writes a number the way that people write it in the language of the message.
+// An English reader sees `12,345`, and a German reader sees `12.345`.
+fn write_number(value: &FluentValue<'_>, formats: &IntlLangMemoizer) -> Option<String> {
+    let FluentValue::Number(number) = value else {
+        return None;
+    };
+    let number = Decimal::try_from_str(&number.as_string()).ok()?;
+    let write = |format: &NumberFormat| format.0.format(&number).to_string();
+    formats.with_try_get((), write).ok()
+}
+
+struct NumberFormat(DecimalFormatter);
+
+// Fluent makes one `NumberFormat` for each language and keeps it.
+impl Memoizable for NumberFormat {
+    type Args = ();
+    type Error = Box<dyn Error>;
+
+    fn construct(language: LanguageIdentifier, (): ()) -> Result<Self, Self::Error> {
+        let language: Locale = language.to_string().parse()?;
+        let format =
+            DecimalFormatter::try_new(language.into(), DecimalFormatterOptions::default())?;
+        Ok(Self(format))
+    }
 }
 
 fn line_number(text: &str, position: usize) -> usize {
