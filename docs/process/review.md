@@ -224,9 +224,11 @@ outside it:
   the closest reading of all.
 - A change over 400 changed lines, tests included, as
   `scripts/check-change-size.sh` counts them (with `--cached` and the base
-  given above, for a change staged on another), or about more than one
-  thing: it is split. Only the owner can waive this. If the request for
-  review allows a larger change, report the change anyway.
+  given above, for a change staged on another), or a commit about more than
+  one thing: it is split. Several small fixes may share a pull request, each in
+  a commit of its own, and the limit covers the whole pull request. Only the
+  owner can waive this. If the request for review allows a larger change, report
+  the change anyway.
 - A new setting, option, or environment variable where an existing one
   could have been extended; a fallback that keeps an old behavior of
   Dispatch-R around.

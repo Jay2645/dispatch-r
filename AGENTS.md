@@ -113,7 +113,7 @@ What follows from the difference:
   run `pre-commit run vale --files <the file>.md`. Fix each sentence the command
   refuses. If Claude Code wrote the description, a job on
   [GitHub](https://github.com/) repeats the check.
-  A change over the size limit in CONTRIBUTING.md is split, never waived:
+  A pull request over the size limit in CONTRIBUTING.md is split, never waived:
   an agent does not skip `check-change-size` or add the "large change"
   label. Pull requests may be stacked, each on the branch of the pull request
   before it. Never push to the main branch on GitHub, never merge a pull

@@ -318,11 +318,12 @@ used to check files we write in JMRI's formats.
      or your fork of it. If that is not you, do not commit it, and say so
      where they will see it.
 5. **Commit** with an imperative summary line and a short body saying why.
-   Keep each change small and about one thing: at most 400 changed lines,
-   tests included, and one pull request per change. Only the owner can let a
-   bigger change through. A change much larger than
-   its purpose needs is a warning sign, and is split or trimmed before it goes
-   in. Everyone who has their name
+   Keep each change small and about one thing, in a commit of its own that a
+   person can read and understand without the other commits. One pull request
+   may hold several small fixes. A pull request has at most 400 changed lines
+   in all, tests included, and only the owner can let a bigger one through. A
+   change much larger than its purpose needs is a warning sign, and is split or
+   trimmed before it goes in. Everyone who has their name
    on the commit answers for that code. Just because an LLM authored a
    commit does not mean that the human who prompted the LLM is excused from
    knowing what the commit does; the human must be able to fully explain each
