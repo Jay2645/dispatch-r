@@ -10,6 +10,10 @@ use dispatchrr_web_shell::Home;
 use dispatchrr_web_shell::frame::{Job, JobGroup, show_frame};
 use dispatchrr_web_shell::views::View;
 use dispatchrr_web_shell::words::{TEXT_FILES, Words, message};
+use gibberish::untranslated_text;
+
+#[path = "common/gibberish.rs"]
+mod gibberish;
 
 #[component]
 fn Page(language: String) -> Element {
@@ -24,37 +28,6 @@ fn the_first_page_has_a_heading_and_one_line() {
     assert_eq!(page, "<h1>Home</h1><p>No screens are installed.</p>");
 }
 
-// People see or hear the words in these attributes.
-const ATTRIBUTES_WITH_WORDS: [&str; 9] = [
-    "alt",
-    "aria-description",
-    "aria-label",
-    "aria-placeholder",
-    "aria-roledescription",
-    "aria-valuetext",
-    "label",
-    "placeholder",
-    "title",
-];
-
-fn words_in(page: &str) -> Vec<&str> {
-    let text = page.split(['<', '>']).step_by(2);
-    let mut words: Vec<_> = text.filter(|text| !text.is_empty()).collect();
-
-    for name in ATTRIBUTES_WITH_WORDS {
-        let start = format!(" {name}=\"");
-        let values = page.split(&start).skip(1);
-        words.extend(values.filter_map(|value| value.split('"').next()));
-    }
-
-    words
-}
-
-fn is_gibberish(text: &str) -> bool {
-    let mut outside_brackets = text.split(['[', ']']).step_by(2);
-    !text.is_empty() && outside_brackets.all(str::is_empty)
-}
-
 #[derive(Default)]
 struct Tab {
     title: RefCell<String>,
@@ -67,21 +40,6 @@ impl Document for Tab {
 
     fn set_title(&self, title: String) {
         *self.title.borrow_mut() = title;
-    }
-}
-
-#[test]
-fn labels_for_screen_readers_count_as_words() {
-    let page = r#"<nav class="side" aria-label="Jobs"><a title="Go home">Home</a></nav>"#;
-    assert_eq!(words_in(page), ["Home", "Jobs", "Go home"]);
-}
-
-#[test]
-fn english_between_two_messages_is_not_gibberish() {
-    assert!(is_gibberish("[Ħooḿee]"));
-
-    for text in ["", "Home", "[Ƒ] of [Ƒ]", "[Ƒ] cars"] {
-        assert!(!is_gibberish(text), "{text:?}");
     }
 }
 
@@ -128,8 +86,12 @@ fn every_word_on_the_screens_comes_from_a_text_file() {
         let page = dioxus_ssr::render(&page);
         let title = tab.title.borrow();
 
-        for text in words_in(&page).into_iter().chain([title.as_str()]) {
-            assert!(is_gibberish(text), "{text:?}");
+        for text in [&page, &*title] {
+            // If the page is blank, the search for untranslated text finds
+            // nothing and the test passes. Check first that the page shows
+            // something.
+            assert!(text.contains('['), "{text:?}");
+            assert_eq!(untranslated_text(text), [""; 0]);
         }
     }
 }

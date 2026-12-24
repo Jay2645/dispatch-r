@@ -270,8 +270,10 @@ crates/dispatchrr-web-shell/
   looks, and fails on a message that refers to a term the set does not define,
   and on a region, era, or scale file that defines a term its `terms.ftl` lacks.
 - To show a message, the code for a screen calls `message("web-shell-home")`
-  with the key of the message in quotes. An automatic check looks up each key in
-  the American English files. If a key is not there, the check fails.
+  with the key of the message in quotes. If the message has gaps, the code calls
+  `message_with` with the same key and a value for each gap. An automatic check
+  looks up each key in the American English files. If a key is not there, the
+  check fails.
 
 ### The make-believe language
 
@@ -285,7 +287,10 @@ crates/dispatchrr-web-shell/
   shows where a screen assumes how long a word is.
 - Every crate with screens has a test that draws each screen in the make-believe
   language. If any plain English is left on a screen, the test fails. The test
-  runs without a browser.
+  runs without a browser. Dispatch-R puts the make-believe text in square
+  brackets. A screen also shows data, such as the name of a car. The test puts
+  square brackets around each name that it makes up, as in `[ATSF 2650]`. If a
+  word is outside the brackets, someone wrote that word into the code.
 - Screens are also checked in three shapes of text, because a screen that
   fits English can still fail elsewhere: the longest, the shortest (Japanese
   or Chinese, where a label of two characters must still look like a

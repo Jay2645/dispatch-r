@@ -62,9 +62,19 @@ impl Words {
 /// Returns a [`MessageError`] if no language has the message, or if the page
 /// does not provide the words.
 pub fn message(key: &str) -> Result<String, MessageError> {
+    message_with(key, &FluentArgs::new())
+}
+
+/// Looks up a message with gaps in it, such as `Page { $page }`. `args` holds a
+/// value for each gap. Pass a year or a road number as a string. If you pass
+/// 1995 as a number, the person sees `1,995`.
+///
+/// # Errors
+///
+/// Returns a [`MessageError`] if no language has the message, if `args` is
+/// missing a value, or if the page does not provide the words.
+pub fn message_with(key: &str, args: &FluentArgs<'_>) -> Result<String, MessageError> {
     let words: Words =
         try_consume_context().ok_or_else(|| MessageError::Missing(key.to_owned()))?;
-    words
-        .texts
-        .message(&words.languages, key, &FluentArgs::new())
+    words.texts.message(&words.languages, key, args)
 }
