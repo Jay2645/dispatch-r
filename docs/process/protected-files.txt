@@ -1,0 +1,16 @@
+# This list names the files that are protected in this repository. Write each
+# path on a line of its own. Read "Protected code" in CONTRIBUTING.md before you
+# change any of the files. The deny rules in .claude/settings.json name the same
+# files.
+
+# The server refuses requests from the internet, from proxies, and from other
+# websites.
+crates/dispatchrr-server-shell/src/entry_point.rs
+crates/dispatchrr-server-shell/tests/entry_point.rs
+crates/dispatchrr-server-shell/src/web_server.rs
+crates/dispatchrr-server-shell/tests/web_server.rs
+
+# These two files protect the files above. Anyone who changes them can turn that
+# protection off.
+docs/process/protected-files.txt
+scripts/check-protected-files.sh

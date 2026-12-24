@@ -21,9 +21,10 @@ fail() {
 
 cd "$repo" || exit 2
 git init -q .
-mkdir scripts
+mkdir -p docs/process scripts
 cp "$root/.pre-commit-config.yaml" .
-cp "$root/scripts/run-for-agents.sh" "$root/scripts/check-commit-form.py" "$root/scripts/check-commit-wording.sh" "$root/scripts/clean-backups.sh" scripts
+cp "$root/scripts/run-for-agents.sh" "$root/scripts/check-commit-form.py" "$root/scripts/check-commit-wording.sh" "$root/scripts/clean-backups.sh" "$root/scripts/check-protected-files.sh" scripts
+echo docs/process/protected-files.txt >docs/process/protected-files.txt
 git add .
 
 # `expect STATUS CASE` gives the script the command `exit 3`, then checks the
@@ -53,7 +54,18 @@ expect_cleanup() {
     [ "$count" -eq "$1" ] || fail "the hook printed $count lines from clean-backups, not $1"
 }
 
+# `expect_protected STATUS` runs the hook that refuses a change to a protected
+# file, then checks the exit status of the hook. In the throwaway repository,
+# docs/process/protected-files.txt lists only itself. In an agent's clone, the
+# hook fails because the test has staged a protected file.
+expect_protected() {
+    said=$(pre-commit run check-protected-files --hook-stage pre-commit 2>&1)
+    status=$?
+    [ "$status" -eq "$1" ] || fail "the hook check-protected-files exited with status $status instead of $1. It printed: $said"
+}
+
 expect 0 "a person's clone"
+expect_protected 0
 expect_cleanup 0
 expect_hook 0 commit-form
 expect_hook 0 commit-wording
@@ -64,6 +76,7 @@ CLAUDE_CODE_CHILD_SESSION=0 expect 0 "CLAUDE_CODE_CHILD_SESSION=0"
 git config dispatchr.agent true
 expect 3 "dispatchr.agent is true"
 expect_cleanup 1
+expect_protected 1
 expect_hook 1 commit-form
 expect_hook 1 commit-wording
 

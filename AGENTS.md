@@ -71,9 +71,15 @@ What follows from the difference:
   Whatever you have read stays with you, so an agent that has opened JMRI's
   source for a part must not write that part. The agent that writes it is
   given the written description and nothing from JMRI's source.
-- **Protected code.** Never edit a protected file (CONTRIBUTING.md, "Protected
-  code") unless your task names it. When protected code is first added, add
-  its paths as deny rules to `.claude/settings.json`.
+- **Protected code.** Never edit a file that is listed in
+  [docs/process/protected-files.txt](docs/process/protected-files.txt) unless
+  your task names it. Do not change one with a cherry-pick or a revert either. A
+  commit hook refuses a commit that touches one of those files. If your task
+  names the file, run `SKIP=check-protected-files git commit`. If your task adds
+  new protected code, add the new paths to `docs/process/protected-files.txt`
+  and to the deny rules in `.claude/settings.json`. Commit those two files with
+  `SKIP=check-protected-files git commit` too. If your tool refuses to edit
+  them, ask the person you are working for to add the paths.
 - **Your own folder.** Make your own clone. The name of the clone's folder has
   to show that an agent works there. Do all your work in your clone, and never
   touch the copy that belongs to the person who started you. Follow the steps

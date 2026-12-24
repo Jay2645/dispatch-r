@@ -13,8 +13,8 @@ on:
   schedule:
     - cron: "17 3 * * *"
   # A manual run starts the nightly checks and most of the checks that run on a
-  # pull request. Mutation testing of the changed code and the note on changed
-  # test assertions only work on a pull request.
+  # pull request. A manual run leaves out the mutation testing of changed code. It
+  # also leaves out the notes about changed test assertions and protected files.
   workflow_dispatch:
 
 # A newer push to the same pull request makes the older run pointless, so it
@@ -59,13 +59,13 @@ jobs:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      # A pull request needs the history back to its base, for the note on
-      # changed test assertions. Everything else needs only the last commit. A
-      # depth of 0 fetches the whole history. The line below sets a depth of 0
-      # for a pull request and a depth of 1 for every other run. The 1 has to
-      # come before the 0 in that line, because GitHub (https://github.com/)
-      # treats 0 as false. If the 0 came first, every run would get a depth of
-      # 1.
+      # On a pull request, two steps below compare the branch with the commit that
+      # the branch started from. Those steps need the older commits. Every other
+      # run needs only the newest commit. A depth of 0 fetches the whole history.
+      # The line below sets a depth of 0 for a pull request and a depth of 1 for
+      # every other run. The 1 has to come before the 0 in that line, because
+      # GitHub (https://github.com/) treats 0 as false. If the 0 came first,
+      # every run would get a depth of 1.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -114,6 +114,12 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: python3 scripts/changed-assertions.py "origin/$BASE_REF" >> "$GITHUB_STEP_SUMMARY"
+      # Puts a note on each protected file that the pull request changes.
+      - name: Protected files
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: sh scripts/check-protected-files.sh "origin/$BASE_REF"
       # Every dependency's license has to be on the list in deny.toml; duplicate
       # versions and odd sources are checked too. Known security problems are
       # the advisories job's.
