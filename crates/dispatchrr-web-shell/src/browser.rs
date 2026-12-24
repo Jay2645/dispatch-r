@@ -1,14 +1,17 @@
 //! Connects Dispatch-R's page to the browser. The page asks the browser for the
-//! web address and for the languages that the person reads.
+//! web address, the languages that the person reads, and the colors that the
+//! person prefers.
 
 use dioxus::core::queue_effect;
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
+use web_sys::js_sys::Function;
 use web_sys::wasm_bindgen::JsCast;
 use web_sys::wasm_bindgen::prelude::Closure;
-use web_sys::{FocusOptions, HtmlElement};
+use web_sys::{FocusOptions, HtmlElement, MediaQueryList, Storage};
 
 use crate::frame::{Job, STYLE_SHEET, show_frame};
+use crate::settings::Theme;
 use crate::words::Words;
 
 /// Reads the web address and draws the matching view in the reader's language.
@@ -25,6 +28,7 @@ use crate::words::Words;
 pub fn show_page(files: &[TextFile], look: &str, home: fn() -> Element, jobs: &[Job]) -> Element {
     let words = use_hook(|| Words::new(files, &browser_languages()))?;
     set_page_language(&words);
+    use_theme();
     use_context_provider(|| words);
     let fragment = use_fragment();
     let frame = show_frame(home, jobs, &fragment())?;
@@ -47,18 +51,70 @@ fn use_fragment() -> Signal<String> {
     });
 
     use_hook(|| {
-        let listener = Closure::<dyn FnMut()>::new(move || follow.call(()));
-
         if let Some(window) = web_sys::window() {
-            window.set_onhashchange(Some(listener.as_ref().unchecked_ref()));
+            window.set_onhashchange(Some(&listen(move || follow.call(()))));
         }
-
-        // The page listens for a new web address until someone closes the page.
-        // `forget` stops the program from dropping the listener early.
-        listener.forget();
     });
 
     fragment
+}
+
+// Makes a function for the browser to call when something changes, such as the
+// web address. `into_js_value` keeps the function in memory until someone
+// closes the page.
+fn listen(action: impl FnMut() + 'static) -> Function {
+    let listener = Closure::<dyn FnMut()>::new(action);
+    listener.into_js_value().unchecked_into()
+}
+
+// Puts the theme on the `html` element, so that the style sheets can read it.
+// TODO: Save the theme with the person's account. If the person signs in on
+// another device, that device should show the same colors.
+fn use_theme() {
+    let theme = use_signal(saved_theme);
+    let mut asked = use_signal(device_asks_for_contrast);
+    let follow = use_callback(move |()| asked.set(device_asks_for_contrast()));
+
+    use_hook(|| {
+        if let Some(query) = contrast_query() {
+            query.set_onchange(Some(&listen(move || follow.call(()))));
+        }
+    });
+
+    use_effect(move || {
+        let theme = theme();
+        mark_page("data-theme", theme.name());
+        mark_page("data-contrast", theme.contrast(asked()));
+    });
+}
+
+fn saved_theme() -> Theme {
+    let saved = storage().and_then(|storage| storage.get_item("dr-theme").ok()?);
+    let theme = saved.and_then(|name| Theme::from_name(&name));
+    theme.unwrap_or_default()
+}
+
+fn device_asks_for_contrast() -> bool {
+    contrast_query().is_some_and(|query| query.matches())
+}
+
+fn contrast_query() -> Option<MediaQueryList> {
+    let window = web_sys::window()?;
+    window.match_media("(prefers-contrast: more)").ok()?
+}
+
+fn storage() -> Option<Storage> {
+    web_sys::window()?.local_storage().ok()?
+}
+
+fn mark_page(attribute: &str, value: &str) {
+    let Some(html) = find("html") else {
+        return;
+    };
+
+    if let Err(problem) = html.set_attribute(attribute, value) {
+        web_sys::console::warn_1(&problem);
+    }
 }
 
 fn current_fragment() -> String {
@@ -112,11 +168,7 @@ fn browser_languages() -> Vec<String> {
 // Dispatch-R sets the page's language after it finds out which languages the
 // person reads.
 fn set_page_language(words: &Words) {
-    let document = web_sys::window().and_then(|window| window.document());
-    let html = document.and_then(|document| document.document_element());
-    let html = html.and_then(|html| html.dyn_into::<HtmlElement>().ok());
-
-    if let (Some(html), Some(language)) = (html, words.language()) {
-        html.set_lang(&language.to_string());
+    if let Some(language) = words.language() {
+        mark_page("lang", &language.to_string());
     }
 }
