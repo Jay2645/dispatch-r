@@ -10,7 +10,10 @@ extend-ignore-re = ["\\[[A-Z][a-z]\\][a-z]+"]
 [files]
 # The British English files have their own spelling hook in
 # .pre-commit-config.yaml. That hook is called "typos (British English)".
-extend-exclude = ["**/i18n/en-GB/"]
+#
+# The names in names.txt come from Wikidata (https://www.wikidata.org/). If a name
+# is misspelled, correct it on Wikidata.
+extend-exclude = ["**/i18n/en-GB/", "crates/railroad-names/names.txt"]
 
 [default.extend-words]
 # axe is an accessibility checker.

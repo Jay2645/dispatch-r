@@ -39,4 +39,5 @@ exceptions:
   - dispatchrr-jmri-storage
   - jmri-records
   - omrif
+  - railroad-names
   - web-vitals

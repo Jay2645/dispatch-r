@@ -269,6 +269,13 @@ repos:
         pass_filenames: false
         files: ^scripts/(check-copied-text\.py|tests/test-check-copied-text\.py)$
 
+      - id: update-names-tests
+        name: the railroad name script's tests
+        entry: python3 scripts/tests/test-update-names.py
+        language: unsupported
+        pass_filenames: false
+        files: ^(crates/railroad-names/update-names\.py|scripts/tests/test-update-names\.py)$
+
       - id: outside-links-tests
         name: the outside link check's tests
         entry: python3 scripts/tests/test-check-outside-links.py
