@@ -96,7 +96,9 @@ What follows from the difference:
   it, including the lead agent's judgment call after the third round. Otherwise
   commit only when asked. In the commit message, explain the change and the
   reason for it. Link only to things in the repository, and leave out the
-  address of your agent session.
+  address of your agent session. If Claude Code commits, the hooks check the form
+  and the wording of the message. If you run on another tool, check both yourself.
+  The "Commit messages" entry in `docs/process/checks.md` gives the commands.
 - **Pull requests.** Your work reaches the main branch only through a pull
   request, which a person reviews and merges. Push your own branch, and only
   once the review rounds are finished, every check in
