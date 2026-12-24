@@ -14,14 +14,19 @@ another version if the file has every field that the crate needs.
 Open the file in your program, then pass the contents to `read_plan`. This crate
 opens no files.
 
-DRail Software designed the format and did not make this crate.
+DRail Software designed the format and did not make this crate. The format has an
+[MIT license](https://www.omrif.com/license/).
 
 [serde_json](https://crates.io/crates/serde_json) reads the JSON, and
 [serde](https://crates.io/crates/serde) turns the JSON into the crate's types.
-[typify](https://crates.io/crates/typify) could write those types from the JSON
-Schema on the OMRIF site, but this repository would need a copy of the schema.
-The site gives no license for copying the schema, so the types are written by
-hand.
+
+This crate's structs are written by hand. They use `EndpointId` for the ID of an
+end and `SectionId` for the ID of a section. If a program mixes up the two IDs,
+the compiler reports an error. [typify](https://crates.io/crates/typify) can
+write structs from the format's
+[JSON Schema](https://www.omrif.com/spec/schema/). The generated structs use
+`u64` for both IDs. If a program mixes up the two IDs, the program still
+compiles.
 
 TODO: read the shapes that a program needs to draw the plan. They are the lines,
 arcs, and curves of each piece and each route.
