@@ -13,8 +13,9 @@ not translate 1:1 we always choose or create the closest equivalent
 functionality. For example, we likely will not have an autocomplete that
 works in phone numbers, but we will have results that search and filter
 through rolling stock - that is something that should have autocomplete
-applied to it. Autocomplete there predicts and filters ahead of time what the user
-sees, while still allowing for a new input.
+applied to it. While the user types, autocomplete guesses the rest of the word
+and shows only the rolling stock that matches what the user typed. The user can
+still type something new.
 
 ## Content
 
