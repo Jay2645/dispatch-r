@@ -47,4 +47,11 @@ jobs:
           node-version: "^22.22.2"
       - run: npm ci --prefix tools/screen-check/lint
       - run: pip install -r tools/screen-check/requirements.txt
+      # The screen checker downloads the Roboto font from GitHub
+      # (https://github.com/), and GitHub sometimes refuses the download. This
+      # step keeps the font file from one run to the next.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/screencheck
+          key: phone-font-${{ hashFiles('tools/screen-check/screencheck/phone_font.py') }}
       - run: python -m unittest discover tools/screen-check/tests
