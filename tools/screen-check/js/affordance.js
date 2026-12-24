@@ -122,11 +122,24 @@
     return inList || manyAlike || !!e.closest('nav, [role=tablist], [role=toolbar], [data-chrome], [data-topbar]');
   },
 
+  // Returns the cursor style that the browser itself gives to a link. Most browsers report `pointer`. WebKit
+  // (https://webkit.org/) reports `auto`, but still shows a pointer over the link.
+  builtInLinkCursor() {
+    const link = document.createElement('a');
+    link.href = '#';
+    link.style.cursor = 'revert';
+    document.documentElement.append(link);
+    const { cursor } = getComputedStyle(link);
+    link.remove();
+    return cursor;
+  },
+
   // [affordance]: a control must not look like plain text on its surface. If
   // the device has a mouse, the control also shows a pointer cursor.
   affordanceProblems(phone) {
     const out = [],
-      plainStyles = this.plainTextStyles();
+      plainStyles = this.plainTextStyles(),
+      linkCursor = this.builtInLinkCursor();
     for (const e of document.querySelectorAll(this.CONTROL_SELECTOR)) {
       if (
         !this.visible(e) ||
@@ -145,7 +158,13 @@
       const looksLikeText = !field && (plainStyles.get(place) || new Set()).has(this.styleKey(c));
       if (!(s.border || s.fill || s.raised || s.underline || soft) || (looksLikeText && !soft))
         out.push(['affordance', this.label(e) + ' looks like plain text']);
-      else if (!phone && !field && c.cursor !== 'pointer' && !e.disabled)
+      else if (
+        !phone &&
+        !field &&
+        c.cursor !== 'pointer' &&
+        !(e.matches('a[href]') && c.cursor === linkCursor) &&
+        !e.disabled
+      )
         out.push(['affordance', this.label(e) + ' has no pointer cursor']);
     }
     return out;
