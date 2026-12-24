@@ -15,6 +15,8 @@
 # - the version of aislop that npx runs in .github/workflows/ci.yml
 # - the URL and checksum for each use of fetch-tool.sh in
 #   .github/workflows/ci.yml
+# - the version and digest of the Playwright (https://playwright.dev/) image in
+#   .github/workflows/ci.yml and .github/workflows/screen-check-tests.yml
 # - the package URLs in .vale.ini
 # - the packages under `additional_dependencies` in .pre-commit-config.yaml
 version: 2

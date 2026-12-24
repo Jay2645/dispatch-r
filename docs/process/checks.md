@@ -225,7 +225,7 @@ on its own from the repository root:
   WebAssembly features that some browsers do not have yet. The checks also
   measure the page after compressing it with gzip. If the compressed page is
   over 1 MB, the checks fail. To check the WebAssembly features and the page size
-  yourself, copy the commands from the `web-page` job in
+  yourself, copy the commands from the `web-page-build` job in
   `.github/workflows/ci.yml`.
 - The screen check's tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
   To pick the browser that the tests open, set `SCREEN_CHECK_BROWSER` to
