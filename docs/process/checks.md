@@ -115,7 +115,8 @@ on its own from the repository root:
 - Code structure: ast-grep refuses a Rust test whose
   only assertions are `is_ok()`, `is_some()`, or `!is_empty()`, and a Rust file
   that does not open with a `//!` comment. ast-grep refuses an `assert!` in library
-  code. A failed assertion would crash the program.
+  code. A failed assertion would crash the program. In a stand-alone crate,
+  ast-grep refuses code that opens a file or a network connection.
   ast-grep also looks in `scripts/` for the common commands that delete, move, or
   overwrite files. It refuses a script that uses one of them and does not offer
   `--dry-run`.

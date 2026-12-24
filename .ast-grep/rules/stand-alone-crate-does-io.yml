@@ -1,0 +1,59 @@
+# If the name of a crate does not start with `dispatchrr-`, the crate must not
+# open files or connections (CONTRIBUTING.md, "Crates"). A program that uses the
+# crate opens its own files and connections. Then the program hands the data to
+# the crate.
+#
+# Clippy (https://github.com/rust-lang/rust-clippy) could check this with a list
+# of refused types and functions. To use that list, each stand-alone crate would
+# need a clippy.toml file. If a crate has a clippy.toml, Clippy skips the
+# clippy.toml at the top of the repository. We would have to copy every setting
+# from that file into each crate.
+id: stand-alone-crate-does-io
+language: rust
+severity: error
+message: A stand-alone crate does no I/O. Let the caller open the file or the connection.
+files: ['crates/*/src/**']
+ignores:
+  - 'crates/dispatchrr-*/**'
+  # A file named `tests.rs` holds only tests.
+  - 'crates/*/src/**/tests.rs'
+rule:
+  any:
+    # Some types in `std::net` only store an address. The rule allows those types.
+    # It refuses the types that open a connection or look up the name of a computer.
+    - any:
+        - kind: identifier
+        - kind: type_identifier
+      regex: '^(Tcp(Stream|Listener)|UdpSocket|ToSocketAddrs|Unix(Stream|Listener|Datagram))$'
+    - kind: scoped_identifier
+      regex: '^(::)?std::fs$|^((::)?std::)?io::(stdin|stdout|stderr)$|^((::)?std::)?process::Command$'
+    - kind: scoped_type_identifier
+      regex: '^((::)?std::)?process::Command$'
+    # The next lines find `fs` in `use std::{fs, io::Read};`.
+    - kind: identifier
+      regex: '^fs$'
+      inside:
+        stopBy: end
+        kind: scoped_use_list
+        has:
+          field: path
+          regex: '^(::)?std$'
+    # The next lines find `Command` in `use std::process::{Command, Stdio};`.
+    - kind: identifier
+      regex: '^Command$'
+      inside:
+        kind: use_list
+        follows:
+          regex: '^::$'
+          follows:
+            regex: '^((::)?std::)?process$'
+    - kind: identifier
+      regex: '^(stdin|stdout|stderr)$'
+      inside:
+        kind: use_list
+        follows:
+          regex: '^::$'
+          follows:
+            regex: '^((::)?std::)?io$'
+  not:
+    matches: test-code
