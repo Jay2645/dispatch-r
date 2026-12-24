@@ -28,9 +28,10 @@ profile folder but need not be:
 - The key `jmri-implementation.user-files` sets the user-files folder. The
   shared value is read first, and a missing shared value counts as
   `profile:`. A computer uses the value in its `profile.properties` instead
-  only when the shared value does not start with `profile:`. With neither
-  set, it is the profile folder. A computer with no folder of its own there,
-  or whose folder has no `profile.properties`, uses the shared value.
+  only when the shared value does not start with `profile:`. If neither value is
+  set, the user-files folder is the profile folder. If a computer has no folder
+  of its own in `profile/`, or its folder has no `profile.properties`, the
+  computer uses the shared value.
 - The key `jmri-jmrit-roster.directory` sets the roster folder. JMRI reads
   it only from the shared settings. If the key is missing or empty, the
   roster folder is the user-files folder.
@@ -319,8 +320,8 @@ The children of a `locomotive`:
     `locoaddress`. For those, JMRI decides between short and long by looking at
     which command station is connected. The file alone does not show whether a
     plain `dcc` or a `dccAddress` is short or long.
-  - In `dcclocoaddress`, `longaddress="yes"` means long; any other value,
-    or none, means short.
+  - In `dcclocoaddress`, `longaddress="yes"` means a long address. If
+    `longaddress` has any other value or is missing, the address is short.
 - `functionlabels`: one `functionlabel` per named function, with its number,
   whether it latches (`lockable`), and its text.
 - `attributepairs`: key and value pairs (`keyvaluepair`, with `key` and

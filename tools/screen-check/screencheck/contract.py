@@ -75,7 +75,8 @@ def check_look(report, page, seen, contract, look):
 
 
 def check_contract(report, page, data, looks, contract):
-    """[parity]: each look must have exactly the contract's control ids on each view; and the e-stop in every look or none."""
+    """[parity]: the contract lists the IDs of the controls on each view. If a look is missing one of them or has an
+    extra one, this check reports it. If one look has the emergency stop, every look must have it."""
     if not contract.get("views"):
         report.add(Place(page, "all", ANY, ANY, "#all"), "parity", "no contract file (<page>.screens.json); see README")
         return

@@ -414,7 +414,7 @@ detail:
   requests that are held.
 - **When a file changes outside Dispatch-R, what happens depends on what
   Dispatch-R was doing with it:**
-  - A file Dispatch-R only reads is reloaded, and the file wins.
+  - If Dispatch-R only reads the file, Dispatch-R loads the new version.
   - A file that is caught in the middle of someone else's save, missing, or not
     readable is not a change at all. Dispatch-R tries the file again and keeps
     the last good copy. The file is never shown as an empty layout.

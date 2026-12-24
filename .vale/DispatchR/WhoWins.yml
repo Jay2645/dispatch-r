@@ -1,0 +1,15 @@
+# "If a car changed on a phone and on the server, the server's files win." The
+# sentence leaves out what the program does. To fix the example, name the action:
+# "If a car changed on a phone and on the server, the program keeps the server's
+# version and lists what changed on the phone."
+#
+# The FigurativeWins rule in the ai-tells package refuses "the last one wins". That
+# rule misses "Dispatch-R wins" and "the server's files win".
+extends: existence
+message: "'%s' leaves out what the program does. Name the action, as in 'the program loads the file again'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - ', (?:and )?(?:(?:the|this|that) (?:[\w-]+ )?)?[\w-]+(?:''s|s'') (?:[\w-]+ ){0,2}(?!teams?\b)[\w-]+ wins?\b(?=[.,;:]| (?:and|for|over|unless)\b)'
+  - ', (?:and )?(?-i:[A-Z])[\w-]+ wins\b(?=[.,;:]| (?:and|for|over|unless)\b)'

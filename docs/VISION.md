@@ -268,8 +268,11 @@ can also come earlier if wanted.
     nothing until JMRI is closed and you confirm which version is accurate.
     Dispatch-R checks for changes just before every save, but a save by JMRI in
     the instant between that check and the write can still be lost.
-  - After JMRI has had the folder, JMRI's files win for everything JMRI can
-    represent.
+  - Opening the folder in Dispatch-R again after you used it in JMRI. Dispatch-R
+    loads the values in JMRI's files. If a value in the files is different from
+    the one you set in Dispatch-R, Dispatch-R uses the value in the files.
+    Dispatch-R also lists your changes that were undone. You can apply them
+    again.
   - A layout checked out to a show laptop replaces the home copy when it is
     checked back in, and the home copy is read-only in the meantime. If the
     laptop is lost, taking the check-out back gives up what was changed on it.

@@ -43,8 +43,9 @@ another program follows the files and behavior of that program instead.
 - **The key is separate from the road number.** JMRI makes one from the other,
   but another program may not.
 - **Places have any number of levels.** The record of a place names the place
-  that contains it. A place at the top of the tree names none. If the program
-  has types of track, such as a spur or a yard track, the record gives the type.
+  that contains it. The record of a place at the top of the tree leaves that
+  name out. If the program has types of track, such as a spur or a yard track,
+  the record gives the type.
 - **A locomotive has an equipment side and a DCC side** (0001, section 5). A car
   with a decoder has both sides too. The storage module hands over whichever
   sides the program keeps. A program that keeps the two in separate lists, as

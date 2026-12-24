@@ -383,8 +383,9 @@ other way it is the opposite.
   a new marker, asks for a fresh copy of what it is showing. A web page on a
   phone that slept, or a server that restarted, is caught up cleanly.
 - **An event only announces a change.** The record is the layout's files.
-  Dispatch-R does not rebuild its state by replaying events, because
-  JMRI can change the files at any time and JMRI's files win.
+  Dispatch-R does not rebuild its state by replaying events, because JMRI can
+  change the files at any time. After such a change, Dispatch-R has to read the
+  files again.
 
 ## 3. One task holds the layout
 

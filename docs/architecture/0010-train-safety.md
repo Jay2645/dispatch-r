@@ -4,8 +4,9 @@
 
 ## The decision
 
-1. **Moving a train needs a permission.** Stopping a train needs none. The
-   permission can carry limits, such as a list of locomotives or a top speed.
+1. **Moving a train needs a permission.** Stopping a train needs no permission.
+   The permission to move trains can carry limits, such as a list of locomotives
+   or a top speed.
 2. **Whoever drives a locomotive holds a lease on it.** Every speed command
    names its lease, and a command on a lease that has ended is refused.
 3. **An emergency stop stands until someone clears it.** People can go on
@@ -40,9 +41,10 @@ section 17. It fills in section 11 of
   or a token.
 - **The permission to move trains can carry limits:** which locomotives, a top
   speed, and an end time. Whoever gives a limited permission chooses whether it
-  includes track power and the clock. Both start out left out, because either
-  one can start any train on the layout. A guest's permission always lists the
-  locomotives (ACC-10).
+  includes track power and the clock. If someone turns on track power or starts
+  the clock, any train on the layout could start to move. At first, a new
+  limited permission does not include track power or the clock. A guest's
+  permission always lists the locomotives (ACC-10).
 - **The permission to give a train back comes with a person's permission to move
   trains.** It has the same list of locomotives and the same end time. A
   program has it only if someone gives it to that program separately.

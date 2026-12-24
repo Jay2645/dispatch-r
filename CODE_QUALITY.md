@@ -2,8 +2,8 @@
 
 What good code looks like in Dispatch-R. The automatic checks enforce what
 they can (`docs/process/checks.md` lists them); the rest is for the author
-and the reviewer. When a check and clean code disagree, clean code wins and the
-check changes.
+and the reviewer. If a check refuses clean code, change the check and keep the
+code as it is.
 
 **A false report from a check is a bug in the check.** If a check reports good
 work, fix the check. Then add a test that fails without the fix. If the check
@@ -117,14 +117,15 @@ documentation, and even our source code. The checklist is in
 
 - **A test checks behavior.** A test describes what the code should do, and
   fails when the code does something else. An assertion like "the result exists"
-  proves nothing, and a test that repeats the steps of the code proves only
-  that the code is the code.
+  proves nothing. If a test repeats the steps of the code, a mistake in the code
+  is also in the test, and the test still passes.
 - **Every bug fix comes with a test that fails without the fix,** wherever a
   test can be written. A screen problem gets its check in
   `tools/screen-check`.
-- **Coverage is a map, never a target.** No percentage is set, because a number
-  invites tests that run code without checking it. For the module you change,
-  list the behaviors that matter, see which no test checks, and test those.
+- **Use coverage to find code that no test runs.** The project sets no
+  percentage to reach. A percentage would lead people to write tests that run
+  code without checking what it does. For the module you change, list the
+  behaviors that matter, see which no test checks, and test those.
 - **Mutation testing keeps tests honest.** On a pull request, every change
   the mutation tool makes to the changed code must make some test fail. Some of
   these changes make no difference to what the program does. No test can catch
@@ -143,8 +144,9 @@ documentation, and even our source code. The checklist is in
   the requirements, a specification, a captured message, or tests written
   first by someone else. Otherwise the code and its tests can share the same
   mistake.
-- **Red first, and show it.** A new test is run before the fix or feature
-  exists, and its failure is part of the evidence for the change.
+- **Run a new test before the fix or feature exists.** At that point, the test
+  has to fail. Show the failure when you send the change. The failure shows that
+  the test can catch the problem.
 - **Check what a person would notice.** An assertion checks the state that
   changed (the record saved, the train stopped, the file written), not only
   that a call returned "OK".

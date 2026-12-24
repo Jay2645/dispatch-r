@@ -553,8 +553,8 @@ The inventory and shop requirements, INV-1 onward, are in
   pieces it depends on and can be published independently with those
   dependencies. A "helper" piece that is not part of the core can be used by
   several others. The owner floated this, a small base with everything else
-  plugging in, and "everything should be a container", as ideas. If a
-  different arrangement is better Rust practice, best practice wins.
+  plugging in, and "everything should be a container", as ideas. If a different
+  arrangement is better Rust practice, the project uses that arrangement.
   ("Container" means a self-contained package with its own list of dependencies,
   which in Rust is a crate: one crate per piece.)
 - **ARCH-3.** One key per thing, kept consistent everywhere. No double keys.

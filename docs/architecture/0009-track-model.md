@@ -94,19 +94,19 @@ same as one block. A **named track** is a run of joined pieces with a name.
   track. HW-22 checks a train against this length.
 - **A place can point at named tracks, in order of preference** (HW-23). A yard
   points at its tracks. An industry's spot points at the track beside the
-  industry. Several spots can point at the same track. A place that points at
-  none is ordinary. [JMRI](https://www.jmri.org/) has no such link, so
+  industry. Several spots can point at the same track. A place does not have to
+  point at a track. [JMRI](https://www.jmri.org/) has no such link, so
   Dispatch-R never asks for one.
 - **The link belongs to operations.** The track module works with no places, and
   places work with no track.
 
 ## 4. Blocks and detection
 
-- A piece belongs to one block or to none. The exception is a piece with several
-  ways through it, such as a crossing, where each way can name its own block.
-  That piece is free only if all those blocks are free. A block can exist before
-  its pieces are recorded. A block can record its length, which is the length of
-  its rails.
+- A piece belongs to at most one block. A piece with several ways through it,
+  such as a crossing, is the exception. Each way through that piece can name its
+  own block. That piece is free only if all those blocks are free. A block can
+  exist before its pieces are recorded. A block can record its length, which is
+  the length of its rails.
 - **Dispatch-R recommends a block of its own for each switch,** or for each
   group of switches that one train covers at once. A switch that shares a block
   with a siding cannot move while a train stands in the siding. Setup explains
@@ -135,10 +135,13 @@ A block shows one of four states:
   "not known" when a connection is lost, or when a detector cannot measure. Some
   detectors cannot measure while track power is off. HW-18 treats the block as
   occupied.
-- **No detection.** Nobody has recorded a detector for the block. HW-18 lets a
-  person's word count on such track, so a detector that fails must never lead
-  here. A block with only spot sensors or readers has no detection, but an
-  active spot sensor still shows it occupied.
+- **No detection.** Nobody has recorded a detector for the block. If a block has
+  no detection, Dispatch-R takes a person's word that the track is clear
+  (HW-18). If a detector fails, its block must never change to "no detection".
+  If the block did change, Dispatch-R would accept a person's word that the
+  track is clear. Dispatch-R could then send a train onto occupied track. A
+  block with only spot sensors or readers has no detection, but an active spot
+  sensor still shows it occupied.
 
 A block turns occupied the moment a report arrives. It turns clear only after
 the reports have stayed clear for a short time, because dirty wheels make a
@@ -304,10 +307,10 @@ The storage module for JMRI reads both into one list:
   [requirements](../REQUIREMENTS.md)). Pieces recorded or changed in Dispatch-R
   are kept in the extras. JMRI's panels keep showing the track as they were
   drawn.
-- **A panel, portal, or path changed later in JMRI wins for the track it
-  changed,** and the person is shown what is different. The change waits while a
-  locked route or a track warrant uses that track. The rest of the track stays
-  as Dispatch-R has it.
+- **If someone later changes a panel, portal, or path in JMRI, Dispatch-R uses
+  JMRI's version of that track.** Dispatch-R shows the person what is different.
+  The change waits while a locked route or a track warrant uses that track. The
+  rest of the track stays as Dispatch-R has it.
 - **JMRI saves the text in each block when it closes.** Dispatch-R saves the
   names of trains there as well, when it closes or hands the layout over. If
   JMRI has changed that text since, and the text names one train or locomotive,
@@ -328,9 +331,10 @@ is written from that description.
   search is longest where few blocks have detection. On a layout with 1,321
   trains (ARCH-8), a move is no harder to work out than on a small one with the
   same detection. The tests load a track of that size with its trains running.
-- **Everything is worked out in the line** (0001, section 3), with the time
-  handed in. The same reports in the same order always give the same answer, so
-  a recording of a real session can be a test.
+- **The track module handles one request or report at a time,** in the order in
+  which they arrive (0001, section 3). Every request and report comes with the
+  current time. The same reports in the same order always give the same answer,
+  so a recording of a real session can be a test.
 - `dispatchrr-track` holds the pieces, blocks, named tracks, and the rules in
   sections 4 to 6. It depends on the module for the layout's devices, and on
   nothing about equipment, the roster, or operations. `dispatchrr-track-server`
