@@ -111,6 +111,50 @@ DENIED = (
     "sudo -E git commit -m x",
     "sh scripts/run-review-gate.sh file-verdict 'Review verdict: x'",
     "sh scripts/run-review-gate.sh file-verdict 'x'\ncat <<EOF\nit's\nEOF",
+    "jq . x.json > .git/config",
+    "sed -n -i 1,5p .git/config",
+    "sed -n 'w notes' .git/config",
+    "sed -n 1,5p notes -i .git/config",
+    "sort -o .git/config .git/config",
+    "sort .git/config -uo .git/config",
+    "sort --output=notes .git/config",
+    "find .git/hooks -type f -delete",
+    "find .git/hooks -exec rm {} +",
+    "find .git/hooks -fprint .git/hooks/x",
+    "find .git/hooks -type f | xargs rm",
+    "find .git/hooks -type f -print0 | xargs -0 rm -f",
+    "/usr/bin/find .git/hooks -type f | xargs rm",
+    "find .git/hooks -name 'pre-*' | while read f; do rm \"$f\"; done",
+    "rm $(find .git/hooks -type f)",
+    "sh .git/hooks/pre-commit",
+    "bash -n +n .git/hooks/pre-commit",
+    "awk 1 .git/config",
+    "cp -r /tmp/x/.git/hooks .git/",
+    "cp -r /tmp/x/.git/hooks /repo/.GIT",
+    "cp -t .git/hooks /tmp/.git/hooks/x /tmp/y",
+    "cp -l .git/hooks/pre-commit /tmp/x",
+    "cp /tmp/.git/hooks/x $target",
+    "cp .git/hooks/pre-commit",
+    "cd .git && cp -r /tmp/x/.git/hooks .",
+    "cp -r /tmp/x/.git/hooks /repo/.git < /tmp/y",
+    "cp -r /tmp/x/.git/hooks /repo/.git 2>/dev/null",
+    "sudo sh -c 'git commit -m x'",
+    "sudo sh -c 'git commit -m x' git log",
+    "sudo git -c core.pager='git commit -m x' log",
+    "sudo GIT_PAGER='git commit -m x' git log",
+    "env -i -S 'git commit -m' git log",
+    "sudo git log && sudo git commit -m x",
+    "git push --dry-run --no-verify",
+    "cat > .git/hooks/x <<'EOF'\ntext\nEOF",
+    "cat <<'EOF' > .git/hooks/x\ntext\nEOF",
+    "git commit --no-verify -F - <<'EOF'\ntext\nEOF",
+    "cat <<'EOF' | sh\nrm .git/hooks/x\nEOF",
+    "cat > >(sh) <<'EOF'\nrm .git/hooks/x\nEOF",
+    "sh <<'EOF'\nrm .git/hooks/x\nEOF",
+    "cat > x.sh <<'EOF'\nrm .git/hooks/x\nEOF\nsh x.sh",
+    "cat > x.sh <<'EOF'\ntext\nEOF\nrm .git/hooks/x\nEOF",
+    "cat > x <<EOF\n$(rm .git/hooks/x)\nEOF",
+    "git commit -m \"<<'EOF'\" -F -\nrm .git/hooks/x\nEOF",
 )
 
 # Shell commands the guard must let through.
@@ -145,6 +189,27 @@ ALLOWED = (
     "env -i cargo test",
     "grep -n file-verdict docs/process/review.md",
     "git commit -m 'Explain file-verdict'",
+    "jq .hooks .git/config",
+    "sha256sum .git/hooks/pre-commit",
+    "du -sh .git/hooks",
+    "cmp .git/config notes",
+    "cut -c1-80 .git/config",
+    "git ls-tree HEAD .git/hooks",
+    "sed -n 1,5p .git/config",
+    "sed -n '3,$p' .git/config notes",
+    "sort -u .git/config",
+    "sort -t = -k 2 .git/config",
+    "find .git/hooks -type f -name 'pre-*'",
+    "sh -n .git/hooks/pre-commit",
+    "cp .git/hooks/pre-commit /tmp/x",
+    "cp -rp .git/hooks /tmp/hooks-copy",
+    "cp .git/hooks/pre-commit /tmp/x 2>/dev/null",
+    "cd /repo && find .git/hooks -type f | sort | head",
+    "sudo git log --grep push",
+    "env -i git log --grep push",
+    "cat > /tmp/notes.md <<'EOF'\nNever delete .git/hooks or use --no-verify; it's a rule.\nEOF",
+    "cat << 'EOF' > /tmp/notes.md\ngit config core.hooksPath x\nEOF\n",
+    "git commit -q -F - <<'EOF'\nIt's about core.hooksPath\nEOF",
 )
 
 
@@ -315,6 +380,25 @@ class GuardTest(unittest.TestCase):
             with self.subTest(tool=tool):
                 self.assertFalse(denied(self.guard({"query": "x"}, tool=tool)))
         self.assertFalse(denied(self.guard({"command": "cargo test"}, tool="mcp__terminal__run_command")))
+
+    def test_lets_an_mcp_tool_write_about_commits_and_pushes(self):
+        for tool in ("create_pull_request", "add_issue_comment", "issue_write", "search_code", "get_file_contents"):
+            with self.subTest(tool=tool):
+                self.assertFalse(denied(self.guard({"body": "Run git commit, then push"}, tool=f"mcp__github__{tool}")))
+        for tool in ("push_files", "create_commit_comment_and_push", "tissue_run"):
+            with self.subTest(tool=tool):
+                self.assertTrue(denied(self.guard({"body": "git commit -m x"}, tool=f"mcp__github__{tool}")))
+
+    def test_a_refusal_names_a_command_that_works(self):
+        cases = (
+            ("awk 1 .git/config", "sed -n"),
+            ("cp .git/hooks/pre-commit ../backup/", "full path"),
+            ("git push --dry-run --no-verify", "git log HEAD --not --remotes"),
+            ("gh pr create --body 'explains core.hooksPath'", "in a file"),
+        )
+        for command, advice in cases:
+            with self.subTest(command=command):
+                self.assertIn(advice, self.guard({"command": command}).stdout)
 
     def test_refuses_commands_that_skip_or_change_the_hooks(self):
         for command in DENIED:
