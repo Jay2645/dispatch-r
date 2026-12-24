@@ -16,9 +16,10 @@ learn to overlook the real problems too.
 
 Code is written to be read, understood, and changed by a person, with no AI
 agent's help. Functions are small and have plain names, and the structure
-follows the problem. A shared piece replaces copy-and-paste, and clever
-tricks and generated bulk stay out. If a person would struggle to maintain
-it, it is not done, however well it works or however many checks it passes.
+follows the problem. If several places need the same code, write it once and
+share it. Leave out clever tricks and large amounts of generated code. If a
+person would struggle to maintain the code, it is not done, however well it
+works or however many checks it passes.
 
 **Tools are built for humans.** Someone who is running this project should
 have the bare minimum amount of setup to get started and get coding. Tools
@@ -27,29 +28,33 @@ themselves can handle getting set up and verifying their functionality.
 Humans must be able to work fully in this repository without the help of
 an AI agent.
 
-**Words stay plain.** Text a person reads (on a screen, in the translation
-files, or in a document) is not rewritten for precision alone or to answer a
-reviewer in advance. Text leaves out any qualifier or hedge that a
-reader does not need, and anything already implied or said in the same place.
-Change wording when it is wrong, when a typical reader would be led to believe
-something false or do the wrong thing, or when it breaks a stated rule. Wording
-that is already committed, or that the owner has called accepted, is not
-reworded to answer a review or for precision alone; it changes when it is wrong,
-misleading in that sense, or breaks a stated rule, or when the owner or the work
-in hand calls for it.
+**Words stay plain.** People read our text on screens, in the translation files,
+and in documents. If the only reason to rewrite that text is to make it more
+precise, leave the text alone. Do not guess what a reviewer might object to. If
+a reviewer does object, you can change the text then. Leave out any qualifier or
+hedge that a reader does not need. Say each thing once. If a nearby sentence
+already makes the point, do not make the point again. Change wording when it is
+wrong, when a typical reader would be led to believe something false or do the
+wrong thing, or when it breaks a stated rule. If the text is already committed,
+leave it alone. If the owner has accepted the text, leave it alone too. Do not
+change that text just because a reviewer objects to it. Do not change it just to
+make it more precise. You can still change the text if it is wrong, misleads a
+typical reader, or breaks a stated rule. You can also change it if the owner
+asks, or if the work you are doing needs the change.
 
 **The happy path runs down the left margin.** In a function, each bad
 condition is checked first and leaves early (return, `?`, `continue`); the
 work that follows stays at the outermost level, and the last statement is
 the success case. Keep nesting shallow, with no `else` after a branch that
 returns and no pyramid of conditions. A multi-line `if`, `match`, `for`,
-`while`, or `loop` has a blank line before and after, unless the block opens
-or closes the block around it or ends with a comma, as a match arm does
-(`scripts/check-blank-lines.py`).
+`while`, or `loop` has a blank line before and after it. The first statement in
+a block needs no blank line before it. The last statement in a block needs no
+blank line after it. A match arm that ends with a comma needs no blank lines
+around it. `scripts/check-blank-lines.py` checks these blank lines.
 
 **We follow the [WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/)
-2.2 AA standard where possible.** The standard applies down to our source code,
-meaning that every source file should be easy and clear to understand
+2.2 AA standard where possible.** The standard also applies to our source code.
+Every source file should be easy and clear to understand
 (this does not imply it is heavily commented), well-structured, and
 organized for human readability and navigation. Things should be
 logically grouped together and obvious navigation aids should be
@@ -71,16 +76,17 @@ documentation, and even our source code. The checklist is in
   already does the job, use it instead of building our own, and prefer the
   established project to a thin wrapper around it. When you build something
   yourself, explain in a sentence or two why this project needs it. List the
-  tools you compared, and explain why they do not work for this project. Put
-  that in the module's opening comment or the README beside the module, so a
-  later reader can check it again, and make no claim about all other projects,
-  such as `no published crate does this`.
+  tools you compared, and explain why they do not work for this project. Put the
+  explanation in the module's opening comment or in the README beside the
+  module. Months later, a reader can check whether the explanation is still
+  true. You cannot check every project, so do not write sentences such as `no
+  published crate does this`.
 - **One way to do a thing.** Errors, logging, configuration, and naming are
   handled the way the rest of the project handles them. Before writing a
   helper, check whether we already have one. Don't write a new way to search if
   we already have a search helper; don't add a new way of making a button
-  if we already have a button library. Mockups and the final result always have
-  one way of doing things.
+  if we already have a button library. Follow this rule in mockups and in the
+  finished program.
 - **Every abstraction earns its place.** Leave out a trait with one
   implementation, a layer that only passes calls along, an option nobody
   asked for, and a branch for a case that cannot happen.
@@ -90,23 +96,24 @@ documentation, and even our source code. The checklist is in
 - **Nothing is repeated automatically if repeating it could do harm.** A
   command that moves a train or writes to a decoder is never retried unless
   repeating it is known to be harmless.
-- **Shared state changes in one step,** never read, change, and write back
-  where another request could step in.
+- **Shared state changes in one step.** Do not read a value, change it, and
+  write it back in separate steps. Another request could change the value
+  before the last step.
 - **One setting per behavior.** Before adding a setting, option, or
   environment variable, look for one that already controls something
   similar, and extend it. A new one is named in the change description with
   the reason it cannot share an existing one.
 - **No fallbacks to old behavior of our own.** Until the first release,
-  nobody depends on how Dispatch-R behaved before, so when behavior changes,
-  the old path goes. Matching [JMRI](https://www.jmri.org/)'s files is a
-  requirement, so the code for that stays. Once a release is out, files
-  people saved with it stay readable.
+  nobody depends on how Dispatch-R behaved before. When you change a behavior,
+  delete the code for the old behavior. Matching
+  [JMRI](https://www.jmri.org/)'s files is a requirement, so the code for that
+  stays. Once a release is out, files people saved with it stay readable.
 - **Delete what you replace,** along with dead code, commented-out code,
   and second copies.
-- **Fix the cause where it starts,** not each place it shows up. No sleep or
-  timeout added to paper over a race, and no warning silenced instead of
-  fixed.
-- **No setting without a real second value, and no unexplained numbers.**
+- **Fix the cause where it starts,** not each place it shows up. If two tasks
+  race, fix the race. A sleep or a timeout only hides it. Fix a warning instead
+  of silencing it.
+- **No pointless settings, and no unexplained numbers.**
   If a setting would always have the same value, leave the setting out. If a
   reader would wonder where a number comes from, give the number a name that
   explains it.
@@ -126,11 +133,12 @@ documentation, and even our source code. The checklist is in
   percentage to reach. A percentage would lead people to write tests that run
   code without checking what it does. For the module you change, list the
   behaviors that matter, see which no test checks, and test those.
-- **Mutation testing keeps tests honest.** On a pull request, every change
-  the mutation tool makes to the changed code must make some test fail. Some of
-  these changes make no difference to what the program does. No test can catch
-  them. If you find such a change, add it to `.cargo/mutants.toml`, and write
-  the reason beside it. The tool then skips that change.
+- **Mutation testing shows whether the tests catch mistakes.** On a pull
+  request, the mutation tool edits the code that you changed. For every edit the
+  tool makes, at least one test must fail. Sometimes an edit makes no
+  difference to what the program does, and no test can catch it. If you find an
+  edit like that, add it to `.cargo/mutants.toml`, and write the reason beside it.
+  The tool then skips that edit.
 - **A test that would pass whatever the code did is removed.** A mock that
   stands in for the code under test is removed.
 - **Tests are not weakened to make a change pass.** If a test is wrong, fix
@@ -153,9 +161,9 @@ documentation, and even our source code. The checklist is in
 - **The running program is tested from outside too.** End-to-end tests start
   their own copy of the server, confirm it is the copy they started, and
   drive it through the same interface people and tools use, checking what
-  changed. They are written from the requirements and the interface's
-  published description, by someone who has not read the code behind it,
-  so they test what Dispatch-R promises rather than what it happens to do.
+  changed. The person who writes these tests works from the requirements and the
+  interface's published description. That person must not have read the code
+  behind the interface. The tests then check what Dispatch-R promises to do.
 
 ## Comments
 
@@ -164,8 +172,8 @@ programmer with no model railroad or JMRI background would be surprised by
 this line. If so, say why it is the way it is. If not, say nothing.
 
 - **Say why, not what.** Anyone can read the code to see what it does. A comment
-  earns its place by giving a reason, a limit, a trap, or the unit and range of a
-  number.
+  should give a reason or a limit, warn about an easy mistake, or give the unit
+  and range of a number.
 - **Explain what looks arbitrary.** Much of this code matches the behavior of
   something else: a protocol, a decoder, JMRI. If a line is odd because the
   outside world is odd, say so. Name the source, such as a section of the
@@ -207,7 +215,7 @@ this line. If so, say why it is the way it is. If not, say nothing.
 - **A comment that is wrong is worse than none.** When you change code, fix or
   delete the comments beside it in the same change.
 
-**About as many comments as comparable crates.** Doc comments are what the
-rules above require, and no more. Never add a comment only to reach a number. A
+**About as many comments as comparable crates.** Write only the doc comments
+that the rules above require. Never add a comment only to reach a number. A
 large crate with far more comments than comparable crates fails the checks. The
 figures to aim for are in `scripts/comment-density/README.md`.
