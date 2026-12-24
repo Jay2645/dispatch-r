@@ -127,7 +127,7 @@
   builtInLinkCursor() {
     const link = document.createElement('a');
     link.href = '#';
-    link.style.cursor = 'revert';
+    link.style.setProperty('cursor', 'revert', 'important');
     document.documentElement.append(link);
     const { cursor } = getComputedStyle(link);
     link.remove();
