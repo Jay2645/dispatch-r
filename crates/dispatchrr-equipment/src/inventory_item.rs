@@ -46,14 +46,14 @@ pub struct InventoryItem {
 }
 
 impl InventoryItem {
-    /// The key of the locomotive's DCC record. The value is `None` for a car. A
-    /// locomotive without a DCC record also has `None`.
+    /// The key of the item's DCC record. The value is `None` for
+    /// [`Sides::Equipment`].
     pub fn dcc_key(&self) -> Option<&str> {
-        match &self.keys {
-            ItemKeys::Locomotive(
-                Sides::Dcc(dcc) | Sides::Both { dcc, .. } | Sides::DccNotRead { dcc, .. },
-            ) => Some(dcc),
-            ItemKeys::Locomotive(Sides::Equipment(_)) | ItemKeys::Car(_) => None,
+        let (ItemKeys::Car(sides) | ItemKeys::Locomotive(sides)) = &self.keys;
+
+        match sides {
+            Sides::Dcc(dcc) | Sides::Both { dcc, .. } | Sides::DccNotRead { dcc, .. } => Some(dcc),
+            Sides::Equipment(_) => None,
         }
     }
 
@@ -71,23 +71,25 @@ impl InventoryItem {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ItemKeys {
     /// Any car, including a caboose or passenger car.
-    Car(String),
-    /// Any locomotive, including a B unit.
+    Car(Sides),
+    /// Any locomotive, including a B unit. If a DCC record is not paired with
+    /// an equipment record, we list it as a locomotive.
     Locomotive(Sides),
 }
 
-/// The records of a locomotive. The equipment record holds the details of the
-/// model and its place. The DCC record is for the decoder.
+/// The records of a car or locomotive. The equipment record holds the details
+/// of the model and its place. The DCC record is for the decoder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Sides {
-    /// The key of the equipment record. The locomotive has no DCC record.
+    /// The key of the equipment record. The item is not paired with a DCC
+    /// record.
     Equipment(String),
     /// The key of the DCC record. The locomotive has no equipment record. We do
     /// not know its place, type, or color.
     Dcc(String),
-    /// The locomotive has both records. Its details are from the equipment
-    /// record. If the equipment record has no label code, we use the code from
-    /// the DCC record.
+    /// The item has both records. Its details are from the equipment record. If
+    /// the equipment record has no label code, we use the code from the DCC
+    /// record.
     Both {
         /// The key of the equipment record.
         equipment: String,

@@ -23,8 +23,7 @@ fn suggest(layout: &str, locomotives: &[u8]) -> Result<SuggestedCodes, Box<dyn E
     let locomotives = read_locomotives(locomotives)?.entries;
     let locomotives = locomotive_records(&locomotives, &locations);
 
-    let locomotives = locomotives.iter().map(|locomotive| &locomotive.equipment);
-    let items = cars.iter().chain(locomotives).map(ItemEntry::from);
+    let items = cars.iter().chain(&locomotives).map(ItemEntry::from);
     let items: Vec<_> = items.collect();
     Ok(suggest_codes(
         &items,
