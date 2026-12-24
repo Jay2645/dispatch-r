@@ -287,10 +287,10 @@ can also come earlier if wanted.
 - Dispatch-R is a **polite guest on LocoNet.** It shows trains run from
   handheld throttles and does not take a locomotive away from one.
 - **Each manufacturer's system is a separate piece.** LocoNet support is written
-  independently. The code is based on Digitrax's published Personal Edition and
-  other public descriptions. The code is published under the project's license,
-  as other open-source LocoNet projects are, and the license question has been
-  put to Digitrax. The rest of Dispatch-R builds and runs without it, and
+  independently. The code is written from Digitrax's published Personal Edition
+  and other public descriptions. The code is published under the project's
+  license, as other open-source LocoNet projects are, and the license question
+  has been put to Digitrax. The rest of Dispatch-R builds and runs without it, and
   without any other manufacturer's protocol. If one ever had to be withdrawn,
   the rest would be untouched.
 - Other command stations follow as people ask for them.
