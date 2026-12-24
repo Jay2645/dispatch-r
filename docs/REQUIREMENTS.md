@@ -152,8 +152,9 @@ design and every change is measured against this file.
 - **JMRI-8. Work with JMRI.** As a guiding rule for a layout kept for JMRI, look
   at how JMRI will interpret the data, and always provide it in the way that
   makes the most sense to JMRI. Conventions that help JMRI, such as carrying a
-  label code in a car's road number, are fair game. What is not: renaming the
-  road names or numbers a person entered, behind their back, to steer JMRI.
+  label code in a car's road number, are fair game. A person enters the road
+  names and numbers. Dispatch-R must never secretly change them to make JMRI
+  work better.
 
 ## 5. Screens
 
@@ -240,10 +241,11 @@ The inventory and shop requirements, INV-1 onward, are in
   straight to the command station.
 - **HW-5.** Programming includes an easy way to speed match locomotives,
   including against a chosen reference locomotive that others are matched to.
-  Each locomotive's speed curve and momentum settings are kept with its
-  record, and earlier settings, the first settings Dispatch-R read among them,
-  are kept so a change can be compared with or taken back. The PurpleHat has a
-  method for this that needs a special car; it is worth investigating.
+  Each locomotive's speed curve and momentum settings are kept with its record.
+  The earlier settings are kept too, including the first settings that
+  Dispatch-R read. A person can then compare a change with the earlier settings,
+  or undo the change. The PurpleHat has a method for speed matching that needs a
+  special car. That method is worth investigating.
 - **HW-6.** Automatic updates and unattended reboots are allowed, with
   safeguards (section 17).
 - **HW-7.** Dispatch-R runs on Linux (a PC or a
@@ -256,37 +258,41 @@ The inventory and shop requirements, INV-1 onward, are in
   terms for the Personal Edition grant no open-source license. Dispatch-R does
   what other open-source LocoNet projects do, and publishes its LocoNet crates
   under the project's license like the rest. The question has been put to
-  Digitrax. If Digitrax offers terms, the LocoNet crates take them on; if
-  Digitrax asks for LocoNet to be withdrawn, only those crates are removed
-  (HW-9).
+  Digitrax. If Digitrax offers license terms, the LocoNet crates adopt those
+  terms. If Digitrax asks for LocoNet to be withdrawn, only the LocoNet crates
+  are removed (HW-9).
 - **HW-9.** Everything specific to one manufacturer is kept isolated from the
   rest of the project, whether the manufacturer is Digitrax,
   [NCE](https://www.ncedcc.com/), or anyone else. If a manufacturer ever sends a
-  cease-and-desist, it takes out that one part and the rest of the project lives
-  on.
+  cease-and-desist letter, only the part for that manufacturer is removed. The
+  rest of the project carries on.
 - **HW-10.** An emergency stop is a button that sets the speed of all trains
   to zero. Every screen that can move a train has it, such as a throttle, the
   dispatcher's desk, a local panel, speed matching, running a locomotive, and
-  sending an automated train. On a throttle it is the largest control, and so
-  it is on every other such screen except the dispatcher's desk and a local
-  panel. There it is easy to find, still at least a touch target in size,
-  while most of the space serves the job, unless a throttle is attached to
-  that screen (either can have one beside its switches until it is closed or
-  handed to someone else, and the throttle stays attached while hidden); then
-  it is the largest control there too. Any other screen whose top bar can
-  switch track power on shows a compact stop key beside the power switch
-  whenever track power is on or its state is unknown, and anyone who may
-  switch track power on can press it; on a phone the key stays in view even
-  when the top bar slides away. The stop raises an event, and it ends the hold
-  that programs have on their locomotives: an automation cannot simply carry
-  on afterwards with its next speed change, it has to ask for the locomotive
-  again. It gets one only once the stop has been cleared. Clearing is a
-  deliberate act by a person or a program that has been given the permission
-  to clear it. For example, a script that stopped everything because it detected
-  a derailment can clear the stop once the derailment is dealt with. An engineer
-  with the permission can clear the stop with a spoken command. The stop does
-  nothing else. In particular it leaves track power as it was, wherever the
-  command station allows, and a person at a throttle can still drive.
+  sending an automated train. On a throttle, the button is the largest control.
+  The dispatcher's desk and a local panel mostly show what the person there
+  needs for their job. On those two screens, the button is easy to find. The
+  button is at least the size of a touch target. On every other screen that can
+  move a train, the button is the largest control. A person can attach a
+  throttle beside the switches on the desk or on a local panel. Hiding the
+  throttle does not detach it. The throttle stays attached until someone closes
+  it or hands it to someone else. While a throttle is attached, the button is
+  the largest control on the desk or the local panel. Some screens cannot move a
+  train but can switch track power on from the top bar. Those screens show a
+  compact stop key beside the power switch. If track power is on, the key is
+  there. If Dispatch-R cannot tell whether track power is on, the key is there
+  too. Anyone who may switch track power on can press the key. On a phone, the
+  key stays in view even when the top bar slides away. The stop raises an event.
+  The stop also ends the hold that programs have on their locomotives. If an
+  automation was driving a locomotive, its next speed change is refused. The
+  automation has to ask for the locomotive again. If the stop has not been
+  cleared yet, Dispatch-R refuses. Clearing the stop is a deliberate act by a
+  person or a program that has been given the permission to clear it. For
+  example, a script that stopped everything because it detected a derailment can
+  clear the stop once the derailment is dealt with. An engineer with the
+  permission can clear the stop with a spoken command. The stop does nothing
+  else. In particular it leaves track power as it was, wherever the command
+  station allows, and a person at a throttle can still drive.
 - **HW-11.** A long address of 0 is refused in ordinary use, because a zero is
   nearly always a missing number. It can still be set on purpose, from an
   advanced setting.
@@ -310,13 +316,15 @@ The inventory and shop requirements, INV-1 onward, are in
   defect detector calling out a hot box. A railroad may answer a call like that
   by setting out the car. Setting out a car in answer to made-up traffic is
   part of the operating session (the car leaves the train), never a bad order
-  on the model. When the dispatcher of that area (UI-27), signed in to
-  Dispatch-R, grants a crew's request for clearance, the route they asked for
-  is lined as if set from the panel, and the crew hears the grant only once it
-  is lined; if it cannot be lined, both are told and nothing is granted. A
-  message read from AT Protocol never counts as a grant, a release, or a report
-  that a train is clear. The log can be narrowed to one train, and each
-  dispatcher's area can have its own channel.
+  on the model. If the dispatcher of that area (UI-27) is signed in to
+  Dispatch-R, they can grant a crew's request for clearance. Dispatch-R then
+  lines the route that the crew asked for. A route lined this way works like a
+  route that the dispatcher sets from the panel. The crew hears the grant only
+  after the route is lined. If the route cannot be lined, the dispatcher and the
+  crew are both told, and nothing is granted. A message read from AT Protocol
+  never counts as a grant, a release, or a report that a train is clear. The log
+  can be narrowed to one train, and each dispatcher's area can have its own
+  channel.
 - **HW-14.** A command station can be connected and disconnected from the
   top bar's status line by a person with the permission to manage
   connections. Connecting takes one tap and leaves track power as it was,
@@ -331,10 +339,10 @@ The inventory and shop requirements, INV-1 onward, are in
   them. If a program was driving a locomotive on that track, Dispatch-R makes
   the emergency stop (HW-10). No program carries on when power returns. A
   handheld throttle on the command station itself is outside this (HW-4).
-- **HW-16.** Bad-ordering the locomotive being driven records the bad order
-  at once but leaves the locomotive on the throttle until it has stopped;
-  then it can be released. No other locomotive is put on the throttle unless
-  the person picks one.
+- **HW-16.** If a locomotive is bad-ordered while someone is driving it,
+  Dispatch-R records the bad order at once. The locomotive stays on the throttle
+  until it has stopped, and then it can be released. No other locomotive is put
+  on the throttle unless the person driving picks one.
 - **HW-17.** One layout can use many command-station and bus connections at
   once, some reached through helper machines on the network (such as a small
   computer beside a section of the layout), while one server keeps the layout.
@@ -373,22 +381,32 @@ The inventory and shop requirements, INV-1 onward, are in
   is.
 - **HW-19.** A decoder can be programmed on the programming track, or on the
   main while its locomotive is on the layout. A write on the main reaches every
-  decoder on that address, so Dispatch-R first names the other locomotives and
-  cars on record that answer it, and refuses a write that could change a
-  locomotive someone else holds, or leave a moving one out of its throttle's
-  reach (a new address, direction, speed steps, or a reset); the full list of
-  those writes is for the safety record. A confirmed value is saved to the
-  record of the locomotive it was confirmed on, and offered, marked unconfirmed,
-  for the others. Within either, Dispatch-R picks the way of reading and writing
-  that the command station and the decoder support, so a person never has to
-  choose one. Hardware usually cannot read a value back on the main. If the
-  value cannot be read back, a person or a program has to confirm that the write
-  worked. That person or program must have permission to confirm decoder writes
+  decoder on that address. Before the write, Dispatch-R names the other
+  locomotives and cars on record that answer to the address. Dispatch-R refuses
+  a write that could change a locomotive that someone else holds. Dispatch-R
+  also refuses a write that could make a moving locomotive stop obeying its
+  throttle. While a locomotive is moving, a write cannot change its address,
+  direction, or speed steps, or reset its decoder. [Record
+  0010](architecture/0010-train-safety.md) has the full list of these writes.
+  When a value is confirmed on a locomotive, Dispatch-R saves the value to the
+  record of that locomotive. If other locomotives or cars share the address,
+  Dispatch-R offers to save the value to their records too. Those records show
+  the value as unconfirmed. On the programming track and on the main, Dispatch-R
+  picks a way of reading and writing that the command station and the decoder
+  support. A person never has to choose one. Hardware usually cannot read a
+  value back on the main. If the value cannot be read back, a person or a
+  program has to confirm that the write worked. That person or program must have
+  permission to confirm decoder writes
   ([0001](architecture/0001-architecture-outline.md) section 1). A visiting
-  locomotive's record names who it belongs to and asks whoever programs it to
-  check with them first; before any write that reaches its decoder, on either
-  track, that person confirms its owner said yes, and the record keeps who
-  confirmed it.
+  locomotive's record names the locomotive's owner. The record also shows a note
+  that asks anyone who programs the locomotive to check with the locomotive's
+  owner first. If another locomotive has the same address, a write to that other
+  locomotive can also reach the visiting locomotive's decoder. Before any write
+  can reach the visiting locomotive's decoder, Dispatch-R asks the person who is
+  programming whether the visiting locomotive's owner agreed to the change.
+  Dispatch-R sends the write only after the person answers yes. Dispatch-R also
+  saves that person's name in the visiting locomotive's record. The rule is the
+  same on the programming track and on the main.
 - **HW-20.** A locomotive placed on the programming track can be identified
   where the command station can read back: Dispatch-R reads its address and the
   decoder's maker and version, then searches for that address among the
@@ -492,9 +510,9 @@ The inventory and shop requirements, INV-1 onward, are in
   [Jython](https://www.jython.org/) would be good to have, and if possible
   existing Jython scripts can be read, so that they can be converted.
 - **AUTO-6.** Timetables are in scope as part of operations or automation.
-- **AUTO-7.** With the fast clock on, a scheduled train runs on chosen days
-  of the week, and on the model date's weekday trains that do not run that
-  day are shown as not running today.
+- **AUTO-7.** While the fast clock is on, a scheduled train runs on chosen days
+  of the week. If a train does not run on the weekday of the model date, the
+  train is shown as not running today.
 - **AUTO-8.** An automation is a Node-RED flow or a
   [Python](https://www.python.org/) script. Layout setup lists all the
   automations on the layout. Every automation has a switch to turn it on or
@@ -560,8 +578,9 @@ The inventory and shop requirements, INV-1 onward, are in
   arrangement is better Rust practice, the project uses that arrangement.
   ("Container" means a self-contained package with its own list of dependencies,
   which in Rust is a crate: one crate per piece.)
-- **ARCH-3.** One key per thing, kept consistent everywhere. No double keys.
-  Build for the most constrained use case.
+- **ARCH-3.** Each thing has one key, and the same key is used everywhere. A key
+  is used in several places, and some places limit what a key can look like.
+  Dispatch-R makes every key follow the strictest of those limits.
 - **ARCH-4.** The owner expects the project to grow to the size of a small
   community project, which is much smaller than JMRI. Designs are sized
   for that.
@@ -689,28 +708,30 @@ change any of them, but nobody reopens one without asking.
   (JavaScript); the Home Assistant integration (Python), which is a real
   project of its own and needs upkeep as Home Assistant changes; and the few
   lines of JavaScript a browser needs for the phone's offline queue.
-- A tiny core; modules, each made of a few crates (one for each of its parts),
-  that list the modules they build on; a program that is a list of modules.
-  Modules are normally built in. A plugin is the same thing delivered while
-  the program runs, as an opt-in that comes later (ARCH-2). A plugin runs for
-  the whole install and everyone who uses it. A module or a plugin that has been
-  switched on stays part of the program until someone switches it off, whoever
-  switched it on. Every optional module can be switched off in the office's
-  settings. Once it is off, everything about it disappears except its own
-  entry in the office's list of modules, where it can be switched back on.
-  No screen shows any other button, menu entry, empty space, or setting for
-  it, and the program otherwise looks and works as if it had never been
-  built in. The fast clock and the Node-RED automations are optional modules
-  like the rest. With the fast clock off, nothing that runs by it is offered.
-  The model date and time are gone, trains do not run on their timetable,
-  and nothing follows the clock. Paperwork for running trains shows the
-  real date and time. Trains can still be automated in other ways, such as
+- The core is tiny. A module has a few parts, and each part is a crate of its
+  own. Each module lists the other modules it builds on. The Dispatch-R program
+  is put together from a list of modules. Modules are normally built in. A
+  plugin is a module that is loaded while the program runs. Nobody has to use
+  plugins. The first modules are all built in, and support for plugins comes
+  later (ARCH-2). A plugin runs for the whole install and everyone who uses it.
+  A module or a plugin that has been switched on stays part of the program until
+  someone switches it off, whoever switched it on. Every optional module can be
+  switched off in the office's settings. Once it is off, everything about it
+  disappears except its own entry in the office's list of modules, where it can
+  be switched back on. No screen shows any other button, menu entry, empty
+  space, or setting for it, and the program otherwise looks and works as if it
+  had never been built in. The fast clock and the Node-RED automations are
+  optional modules like the rest. With the fast clock off, nothing that runs by
+  it is offered. The model date and time are gone, trains do not run on their
+  timetable, and nothing follows the clock. Paperwork for running trains shows
+  the real date and time. Trains can still be automated in other ways, such as
   from Home Assistant.
-- One permanent ID per thing, used everywhere a key is needed, in the
-  strictest form a key will ever have to take: the TID, which is the format AT
-  Protocol gives to record keys it generates (ARCH-3). The label code a person
-  writes on a label is never used as a key, because it is there for people.
-  The identifiers that JMRI gives things stay JMRI's.
+- Each thing has one permanent ID, and that ID is used everywhere a key is
+  needed. The ID is a TID. AT Protocol uses the same format for the record keys
+  it generates. Other programs and services that read a key can have rules about
+  how the key is written. A TID follows the strictest of those rules (ARCH-3).
+  The label code a person writes on a label is never used as a key, because it
+  is there for people. The identifiers that JMRI gives things stay JMRI's.
 - Home Assistant gets a real integration. Everything in it can be switched
   off, and to-do lists, calendar entries, and notifications start off.
 - Node-RED for visual flows, Python for scripts.
@@ -747,9 +768,10 @@ change any of them, but nobody reopens one without asking.
 - LocoNet is written from Digitrax's published LocoNet Personal Edition and
   other public descriptions of the protocol, and "LocoNet" is credited as
   Digitrax's registered trademark in the documentation and on the about and
-  licensing screen (HW-8). The code lives in its own crate (HW-9), with the
-  connection in a separate one; nothing outside the two depends on them, and
-  the program builds and runs with them left out. Its license is as HW-8 states.
+  licensing screen (HW-8). The code for the protocol lives in its own crate
+  (HW-9), and the connection lives in a second crate. Nothing outside these two
+  crates depends on them, and the program builds and runs without them. HW-8
+  covers the license of both crates.
 
 ### Inventory
 
@@ -773,15 +795,16 @@ change any of them, but nobody reopens one without asking.
 ### Order
 
 - The second hardware connection is built just before decoder programming,
-  which changes the order in ORD-4. The other work done then is the part of the
-  Home Assistant work that lets a layout already run through JMRI switch over
-  without losing what it has there (its locomotives, track power, switches,
-  sensors, and fast clock as Home Assistant entities, with the commands that go
-  with them). LocoNet is the first hardware connection, and the DCC-EX
-  native protocol is the second. LocoNet is a shared bus: the command
-  station and every program on it see the same messages, so Dispatch-R can
-  drive a train beside a JMRI that is still in use. The first AT Protocol
-  records can also come earlier if the owner wants.
+  which changes the order in ORD-4. Some layouts already use Home Assistant
+  through JMRI. Dispatch-R will be able to move those layouts over from JMRI.
+  That feature is also built just before decoder programming. After a layout has
+  moved over, Home Assistant still has its entities for the locomotives, track
+  power, switches, sensors, and fast clock. The commands for those entities
+  still work. LocoNet is the first hardware connection, and the DCC-EX native
+  protocol is the second. LocoNet is a shared bus: the command station and every
+  program on it see the same messages, so Dispatch-R can drive a train beside a
+  JMRI that is still in use. The first AT Protocol records can also come earlier
+  if the owner wants.
 
 ### Security
 
@@ -789,10 +812,11 @@ change any of them, but nobody reopens one without asking.
   code, and the keys for Home Assistant, MQTT, AT Protocol, and any mail server
   are kept outside the layout's folder. They are never copied by a check-out,
   never carried along with the folder, and never handed to JMRI with it.
-- Wherever the layout's folder is one someone uses, the read-only inventory
-  screen is given it read-only by whatever serves the folder to the program (a
-  read-only mount, file permissions, or the file share), so that "cannot change
-  anything" does not rest on the code being right.
+- If people still work in a layout's folder, the read-only inventory screen must
+  have read-only access to the folder. The person who sets up the screen can use
+  a read-only mount, file permissions, or the settings of the file share. A bug
+  could make the screen try to change a file. If that happens, the computer or
+  the file share blocks the change.
 - The server may face the internet. Every web address asks for sign-in or an
   invite. The exceptions are a short fixed list (the sign-in and invite pages,
   the files the web page is made of, which carry nothing about any layout, the
@@ -822,8 +846,10 @@ change any of them, but nobody reopens one without asking.
   can instead be set to let every script run without asking. A script can do
   things outside Dispatch-R, such as start other programs (ARCH-6). Dispatch-R
   does not control what those programs do.
-- A token that may create other tokens (ACC-7) can pass on only what it holds
-  itself.
+- If a token creates another token (ACC-7), the new token can have only
+  permissions that the old token has. If the old token is limited to the local
+  network, the new token has the same limit. If the old token has an end date,
+  the new token ends on that date or earlier.
 - A security review comes before each step that exposes more.
 
 ### Safety
@@ -852,35 +878,46 @@ change any of them, but nobody reopens one without asking.
   train stopped and can tell everyone else. For a remote operator,
   who is not in the room, every train stops by default. Remote
   means reaching Dispatch-R over the internet at the time; someone out of
-  sight but on the local network counts as in the room. A speed set over MQTT,
-  from Home Assistant, or by an assistant holds for as long as that way in to
-  Dispatch-R is up; by default it has no time limit of its own. For an
-  assistant, that does not end with the conversation: a train it set moving
-  keeps running afterwards. Dispatch-R does not detect a flow or a script behind
-  MQTT or Home Assistant that dies while that link stays up, or an assistant
-  that has gone, and its train keeps its last speed. A time limit can be set on
-  such a way in by those who want that caught.
+  sight but on the local network counts as in the room. A speed can also be set
+  over MQTT, from Home Assistant, or by an assistant. If the speed came over
+  MQTT or from Home Assistant, the train keeps that speed while the MQTT or Home
+  Assistant connection is up. If the speed came from an assistant, the train
+  keeps that speed while Dispatch-R's assistant interface is running. By
+  default, the speed has no time limit of its own. If an assistant set a train
+  moving, the train keeps running after the conversation ends. A flow or a
+  script can stop working while its MQTT or Home Assistant connection stays up.
+  An assistant can disconnect or stop working. Dispatch-R does not detect any of
+  these cases, and the train keeps its last speed. A time limit can stop the
+  train when a flow, a script, or an assistant stops working. A person can set
+  the time limit for the MQTT connection, the Home Assistant connection, or the
+  assistant interface.
 - Paths that reach the track without going through Dispatch-R are outside its
   control.
 - An assistant or a Home Assistant automation can do whatever a person with
   the same permissions can do (AI-1, HA-4). What it may do is set by the
   permissions it was given, and nobody can give anyone more permission than
   they hold themselves.
-- Dispatch-R never chooses to update or restart itself while a train is
-  moving, whether one it is driving or one it detects being driven. Whenever
-  Dispatch-R itself has to stop a train, other than one person's whose
-  controller dropped off or that track power went off under (HW-15), it makes
-  an emergency stop: every train on the layout is set to zero, not only that
-  one. A train stopped where nobody can see it is there for one that kept
-  running to hit. The rule covers a program losing its hold on a train it was
-  driving (not the hold an emergency stop has just ended, since nothing is
-  moving by then), a module that is driving trains being switched off,
-  Dispatch-R being told from outside to stop or restart while it is driving
-  any train (by the operating system, a container, or a person), and Dispatch-R
-  coming back from a crash to find it had been driving trains. If it is
-  driving nothing, it stops nothing. After any restart it never turns track
-  power on or resumes a train by itself, and the fast clock comes back stopped
-  (HW-6, UI-20).
+- Dispatch-R never chooses to update or restart itself while a train is moving.
+  If Dispatch-R detects that another program or throttle is driving a train, it
+  waits for that train too. If Dispatch-R itself has to stop a train, it makes
+  an emergency stop. The emergency stop sets the speed of every train on the
+  layout to zero. A train can stop where nobody can see it. If the other trains
+  kept running, one of them could hit it. In two cases, Dispatch-R can stop only
+  some trains. If a person's controller drops off, Dispatch-R stops either that
+  person's trains or every train. A setting controls which. If a track loses
+  power, Dispatch-R stops the locomotives it was driving on that track. If a
+  program was driving one of them, Dispatch-R makes the emergency stop (HW-15).
+  Dispatch-R makes the emergency stop if a program loses its hold on a train it
+  was driving. An emergency stop also takes trains away from programs. Every
+  train has been stopped by then, and Dispatch-R does not repeat the emergency
+  stop. Dispatch-R also makes the emergency stop if a module that is driving
+  trains is switched off. The operating system, a container, or a person can
+  tell Dispatch-R to stop or restart. If Dispatch-R is driving any train at that
+  moment, it makes the emergency stop. If Dispatch-R comes back from a crash and
+  finds that it had been driving trains, it makes the emergency stop too. If
+  Dispatch-R is driving nothing, it stops nothing. After any restart it never
+  turns track power on or resumes a train by itself, and the fast clock comes
+  back stopped (HW-6, UI-20).
 
 ### Where Dispatch-R parts ways with JMRI
 
