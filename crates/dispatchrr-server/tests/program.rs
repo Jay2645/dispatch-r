@@ -100,15 +100,28 @@ async fn the_server_answers_at_its_own_address_only() -> TestResult {
 }
 
 #[tokio::test]
-async fn the_server_stops_if_its_settings_have_a_mistake() -> TestResult {
-    let folder = tempfile::tempdir()?;
-    let settings = "port = 8080\nown_adresses = []";
-    fs::write(folder.path().join("install.toml"), settings)?;
-    let mut server = start(folder.path())?;
-    server
-        .wait_for("install.toml has a mistake in it: TOML parse error at line 2")
-        .await?;
-    assert!(!server.program.wait().await?.success());
+async fn the_server_stops_if_a_settings_file_has_a_mistake() -> TestResult {
+    let cases = [
+        (
+            "install.toml",
+            "port = 8080\nown_adresses = []",
+            "install.toml has a mistake in it: TOML parse error at line 2",
+        ),
+        (
+            "layout.toml",
+            "label_codes = 'none'\ncopy_number = 'plain'",
+            "layout.toml has a mistake in it: line 2: unknown field `copy_number`",
+        ),
+    ];
+
+    for (file, text, problem) in cases {
+        let folder = tempfile::tempdir()?;
+        write_install_settings(folder.path())?;
+        fs::write(folder.path().join(file), text)?;
+        let mut server = start(folder.path())?;
+        server.wait_for(problem).await?;
+        assert!(!server.program.wait().await?.success());
+    }
 
     Ok(())
 }
@@ -166,6 +179,20 @@ async fn the_log_names_a_folder_on_a_share_that_nobody_approved() -> TestResult 
     server
         .wait_for(r"//server.invalid/share/trains: the network folder \\server.invalid\share")
         .await
+}
+
+#[tokio::test]
+async fn the_log_names_a_place_that_only_the_settings_have() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    write_install_settings(folder.path())?;
+    copy_layout("sample.jmri", &folder.path().join("layout"))?;
+    let settings = "label_codes = 'none'\ncopy_numbers = 'plain'\n[places.9s9]";
+    fs::write(folder.path().join("layout.toml"), settings)?;
+    let mut server = start(folder.path())?;
+    server
+        .wait_for("check layout.toml: the layout has no place with the ID 9s9")
+        .await?;
+    server.wait_for("read 6 cars").await
 }
 
 #[tokio::test]

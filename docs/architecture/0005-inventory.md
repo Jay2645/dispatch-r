@@ -371,9 +371,14 @@ locations, tracks, and road numbers as they are, and Dispatch-R applies no roles
 or codes to them. The first time Dispatch-R writes the folder, the confirmed
 settings move into its extras.
 
-The settings are in a TOML file (0004, section 14). Each location and track has
-the ID that the layout's program gives it, such as JMRI's `2` and `2s1`. In this
-example, a label code is the last four digits of a road number such as
+The settings are in the TOML file `layout.toml` in the server's data folder
+(0004, section 14). Each location and track has the ID that the layout's program
+gives it, such as JMRI's `2` and `2s1`.
+
+TODO: Let the install step write this file. Until then, a person writes the file
+by hand. See `docs/install.md`.
+
+In this example, a label code is the last four digits of a road number such as
 `12345-0042`:
 
 ```toml

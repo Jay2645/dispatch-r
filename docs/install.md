@@ -81,6 +81,36 @@ different share. A symbolic link in the layout's folder can lead to a different
 share too. If a folder is on a different share, Dispatch-R skips that folder and
 prints the reason.
 
+## Write the layout's settings
+
+You can add a second settings file named `layout.toml` to the data folder. For
+now, the server only checks the file for mistakes. A later version will use the
+settings in it.
+
+The file must have the `label_codes` line and the `copy_numbers` line. The
+`label_codes` line sets where Dispatch-R looks for your label codes. They can be
+in the road number or in the comment that you typed for the car in JMRI. If you
+have several copies of the same car, the `copy_numbers` line sets how you number
+them. Each location and each track can also have a role, such as "shop" or
+"storage". In this example, a label code is the last four digits of a road number
+such as `12345-0042`:
+
+```toml
+label_codes = { after-road-number = 4 } # or { in-comment = 4 }, or "none"
+copy_numbers = "plain" # for 3150-1, or "parentheses" for 3150-(1)
+
+[places.2] # a location
+role = "shop" # or "layout", or "storage"
+
+[places.2s1] # a track in that location
+role = "fault" # or "stage", "shop", "layout", or "storage"
+```
+
+JMRI gives each location and track an ID, such as `2` and `2s1`. To find the
+IDs, open `operations/OperationsLocationRoster.xml` in the layout's folder. If
+you chose another folder for your user files in JMRI, the `operations` folder is
+inside that folder.
+
 ## Start the server
 
 Give the program the name of the data folder:
@@ -91,8 +121,15 @@ target/release/dispatchrr-server path/to/the/data/folder
 
 The program prints each address that you can open in a browser. It then reads
 the layout and prints how many cars, locomotives, and DCC records it read. If it
-cannot read something, it prints the reason and keeps trying. If `install.toml` is
-not valid, the program prints the line with the mistake and stops.
+cannot read something, it prints the reason and keeps trying. If `install.toml` or
+`layout.toml` is not valid, the program prints the line with the mistake and
+stops.
+
+If an ID in `layout.toml` does not match any location or track in your layout,
+the program prints that ID and keeps running.
+
+The program reads the settings files only when it starts. If you change one of
+them, stop the server and start it again.
 
 To stop the server, press Ctrl+C.
 
