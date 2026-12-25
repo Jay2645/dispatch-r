@@ -213,7 +213,8 @@ The screens' requirements, UI-1 onward, are in
   a link or code shown on screen, handed over any way, and where the install
   has been set up to send e-mail it can also be e-mailed. They choose their
   own password when they join. An invite can be taken back before it is used,
-  and a person can be removed.
+  and a person can be removed. The office shows who gave each role and each
+  permission.
 - **ACC-12.** Every screen works in each of the three major browser
   engines: [Chromium](https://www.chromium.org/),
   [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)
@@ -232,6 +233,19 @@ The screens' requirements, UI-1 onward, are in
   Those assistants connect over the internet. Dispatch-R accepts an approved
   assistant from any network address. The person who approves an assistant can
   limit it to the local network.
+- **ACC-14. A shared computer needs no sign-in at the keyboard.** A computer
+  that people use one after another, such as a club's computer, can be set up so
+  that nobody signs in at it. The setup page offers that choice, and someone who
+  may manage people can set up such a computer later. The person at the keyboard
+  can pick or type a name, and never has to. The history records that name, and
+  shows that nobody checked it. Anyone who walks up can do what that computer
+  may do, and the page that sets the computer up shows that sentence in plain
+  words.
+- **ACC-15. An install has no owner.** Several sign-ins can hold every
+  permission, and at least one always does. If the people who could help have
+  died or left, whoever can open the data folder of the computer that runs
+  Dispatch-R gets back in with a one-time link. Everyone who holds every
+  permission then sees a notice that such a link was used.
 
 ## 7. Inventory and the shop
 
@@ -542,21 +556,21 @@ The inventory and shop requirements, INV-1 onward, are in
   of an automation has described the parts of the layout it works on, the list
   shows that description too. A new flow is started in Node-RED. Turning on
   a flow or a script approves it. An approved flow or script can act through
-  Dispatch-R. See section 17 for the rules that scripts follow. If the install's
-  owner allows it (section 17), a person can also turn on a flow or a script
-  over the internet. Turning off a flow or a script withdraws its approval. A
-  flow that is turned off may keep running in Node-RED. If someone turns off a
-  flow or a script while it is driving a train, Dispatch-R stops that train.
-  Dispatch-R also stops every other train that could reach it. The same happens
-  when any other program loses its hold on a train it is driving (section 17).
-  Dispatch-R gives a separate token to each approved flow or script, and revokes
-  that token when someone turns the flow or script off. After that, Dispatch-R
-  refuses everything that the flow or script sends, even a stop (ACC-6). The
-  flow or script can still reach anything else it could reach before, such as
-  another flow in the same Node-RED or a separate connection to the layout
-  (section 17). If one flow is off while another flow in the same Node-RED is
-  still on, the list shows a message like "Another flow is still on" next to the
-  flow that is off.
+  Dispatch-R. See section 17 for the rules that scripts follow. If risky actions
+  are allowed over the internet (section 17), a person can also turn on a flow
+  or a script over the internet. Turning off a flow or a script withdraws its
+  approval. A flow that is turned off may keep running in Node-RED. If someone
+  turns off a flow or a script while it is driving a train, Dispatch-R stops
+  that train. Dispatch-R also stops every other train that could reach it. The
+  same happens when any other program loses its hold on a train it is driving
+  (section 17). Dispatch-R gives a separate token to each approved flow or
+  script, and revokes that token when someone turns the flow or script off.
+  After that, Dispatch-R refuses everything that the flow or script sends, even
+  a stop (ACC-6). The flow or script can still reach anything else it could
+  reach before, such as another flow in the same Node-RED or a separate
+  connection to the layout (section 17). If one flow is off while another flow
+  in the same Node-RED is still on, the list shows a message like "Another flow
+  is still on" next to the flow that is off.
 - **AUTO-9.** A train that runs itself can be kept to the top speed of its
   slowest locomotive or car. A person can record a top speed for any locomotive
   or car, and one with no top speed recorded sets no limit. This option is off
@@ -625,15 +639,15 @@ The inventory and shop requirements, INV-1 onward, are in
   has the permission to install installs a chosen release. The person sees the
   release's tag, and the exact commit behind it is recorded, so an installed
   extension never changes unless someone chooses to update it. The download
-  comes from the author's repository over the internet. If the install's owner
-  allows it (section 17), a person can also add an extension over the internet.
-  Plugins follow the same rule. Nothing in the catalog is checked by the
-  project, and the person installing takes on all the risk. They see one plain
-  warning when they install. An update never installs by itself. Extensions that
-  are only files come first (Python scripts, Node-RED flows, translation packs);
-  compiled plugins come last, once plugins can be loaded at all. The rules for
-  plugins and scripts still hold: a script still needs someone's agreement
-  before it runs.
+  comes from the author's repository over the internet. If risky actions are
+  allowed over the internet (section 17), a person can also add an extension
+  over the internet. Plugins follow the same rule. Nothing in the catalog is
+  checked by the project, and the person installing takes on all the risk. They
+  see one plain warning when they install. An update never installs by itself.
+  Extensions that are only files come first (Python scripts, Node-RED flows,
+  translation packs); compiled plugins come last, once plugins can be loaded at
+  all. The rules for plugins and scripts still hold: a script still needs
+  someone's agreement before it runs.
 - **ARCH-8.** Every design is tried against the largest layouts as well as
   against a shelf of cars. The largest is taken to be
   [Miniatur Wunderland](https://www.miniatur-wunderland.com/)'s size: 13,000
@@ -844,9 +858,10 @@ change any of them, but nobody reopens one without asking.
 ### Security
 
 - Secrets belong to the install: passwords, sign-in sessions, the one-time setup
-  code, and the keys for Home Assistant, MQTT, AT Protocol, and any mail server
-  are kept outside the layout's folder. They are never copied by a check-out,
-  never carried along with the folder, and never handed to JMRI with it.
+  code, the one-time code for a forgotten password, and the keys for Home
+  Assistant, MQTT, AT Protocol, and any mail server are kept outside the
+  layout's folder. They are never copied by a check-out, never carried along
+  with the folder, and never handed to JMRI with it.
 - If people still work in a layout's folder, the read-only inventory screen must
   have read-only access to the folder. The person who sets up the screen can use
   a read-only mount, file permissions, or the settings of the file share. A bug
@@ -858,6 +873,8 @@ change any of them, but nobody reopens one without asking.
   - the files the web page is made of, which carry nothing about any layout;
   - the page where a one-time setup code creates the first sign-in, which is
     never offered over the internet;
+  - the page for a forgotten password, where a one-time link from the data
+    folder signs a browser in, which is never offered over the internet;
   - an unguessable calendar link that is served on the local network only unless
     the user opens it up;
   - roster pictures for throttle apps on the local network;
@@ -879,8 +896,9 @@ change any of them, but nobody reopens one without asking.
 - Some actions can run code on the Dispatch-R computer or send its sign-in to
   another computer. These are editing or approving a flow or a script,
   installing a plugin or an extension, and approving a network share. They work
-  over the internet once the install's owner turns on one setting. The setting
-  is off at first, and it can be turned on only from the local network.
+  over the internet once someone who holds the permission for it turns on one
+  setting. The setting is off at first, and it can be turned on only from the
+  local network.
 - A script runs once someone who may allow it has said that it may, and one
   that has changed or arrived from elsewhere needs that word again. An install
   can instead be set to let every script run without asking. A script can do

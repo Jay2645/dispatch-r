@@ -45,12 +45,13 @@ Words used here:
   means Rust's `mod` here.
 - **Plugin:** a module that is loaded while Dispatch-R runs, instead of being
   built in.
-- **The install's owner:** whoever is in charge of one install of Dispatch-R
-  and the layout it runs. The first sign-in made there is theirs, and it
-  holds every permission. The install's owner is a role in the program, not
-  ownership of the project. The powers that this record gives the install's
-  owner are ordinary permissions. The install's owner can pass any of them on to
-  someone else or to a program.
+- **Every permission:** the first sign-in made on an install holds every
+  permission, also each one that a later module brings. Holding every permission
+  is itself a permission, named "Everything". Whoever holds it can give it to
+  another person. An install has no owner, so that a club can share one. At
+  least one sign-in always holds every permission (0011, section 4). Each
+  permission is an ordinary one, and whoever holds one can pass it on to someone
+  else or to a program. Record 0011, section 4, gives the limits.
 - **Shell:** the part of the program that runs modules. One shell runs in the
   server and one in the browser. Modules handle everything about the layout
   itself, such as its cars and track. A storage module turns the home
@@ -150,9 +151,10 @@ These decisions follow the standing rules below:
 - **A request** names the change to make. It carries an ID of its own, chosen by
   whoever sent it. The server looks at the entry point and the sign-in to work
   out who the requester is, and adds that to the request. If the request itself
-  gives a name, the server ignores the name. The one exception is a device on an
-  open throttle protocol, which has nothing to sign in with and so names itself
-  (0004, section 9).
+  gives a name, the server refuses the request. The rule has two exceptions. A
+  device on an open throttle protocol has nothing to sign in with and so names
+  itself (0004, section 9). A shared computer passes on the name that the person
+  at it gave, and the history marks that name as not verified (0011).
 - **The permission check** asks one question of one set of rules: may this
   requester do this, now? The answer is not only yes or no. The rules must
   also be able to say "yes, within limits", as for a guest's throttle with a
@@ -165,11 +167,14 @@ These decisions follow the standing rules below:
 - **Nobody can give more than they hold.** A requester can never give anyone,
   itself included, a permission it does not have. A permission that someone has
   passed on lasts only as long as they hold it themselves: the tokens and
-  automations a person set up lose whatever permissions that person loses. The
-  one exception is the declared actions of a module that someone has switched
-  on, described below. A program's permissions can only have come from someone
-  who had them, and "everything a person can do" never becomes "anything at
-  all".
+  automations a person set up lose whatever permissions that person loses. One
+  exception is the declared actions of a module that someone has switched on,
+  described below. The other exception is a role or a permission that one
+  sign-in gave to another sign-in. It stays until someone takes it away (0011,
+  section 4). A role or a permission that a token gave ends with the token, even
+  after a sign-in has passed it on. A program's permissions can only have come
+  from someone who had them, and "everything a person can do" never becomes
+  "anything at all".
 - Those rules are plain logic with no I/O, and the same code also builds for the
   browser. The server is the authority. The same rules run in the browser so a
   screen can hide a control the person may not use.
@@ -295,10 +300,11 @@ section 7, for the one way to lose a change that waits.
   for the scripting record. The folder may sit on a share that others can write
   to. A script runs only once someone who may allow it has said that it may, and
   one that has changed outside Dispatch-R, or has arrived in a folder from
-  somewhere else, needs that word again. The install's owner can instead set the
-  install to let every script run without asking. What a script itself goes on
-  to start is its own affair. An automation also waits for approval when it has
-  changed outside Dispatch-R or arrived in a folder from somewhere else.
+  somewhere else, needs that word again. Someone who holds the permission to
+  approve scripts can instead set the install to let every script run without
+  asking. What a script itself goes on to start is its own affair. An automation
+  also waits for approval when it has changed outside Dispatch-R or arrived in a
+  folder from somewhere else.
 - **A change that touches several files cannot be saved in one stroke,** and no
   network share offers a way to make it so. Before the first file is written, a
   note of the whole change is written in the extras, and it is cleared when the
@@ -320,14 +326,17 @@ section 7, for the one way to lose a change that waits.
   phone's queue may wait.
 - **A request's ID counts only together with who sent it and what it said.**
   The record holds the sender and a fingerprint of the request beside the ID.
-  The sender here is the person or the token, not the sign-in session, so a
-  phone that had to sign in again is still the same sender. A token belongs to
-  the install, so for a token the record keeps a fingerprint made for this
-  purpose alone, which is no use for signing in, and not the token's identity.
-  Nothing about the install travels with the folder. A repeat is skipped only
-  if all three match. The same ID arriving from someone else, or with
-  different contents, is refused, never skipped, so one sender cannot cancel
-  another's change and a careless program cannot lose its own.
+  The sender here is the person, the token, or the shared computer, not the
+  sign-in session, so a phone that had to sign in again is still the same
+  sender. A token and a shared computer belong to the install. For each of them,
+  the record keeps a fingerprint made for this purpose alone, which is no use
+  for signing in, and not the identity of the token or the computer. For a
+  shared computer, the record also holds the name that the person at the
+  computer gave, marked as not verified (0011, section 5). Nothing about the
+  install travels with the folder. A repeat is skipped only if all three match.
+  The same ID arriving from someone else, or with different contents, is
+  refused, never skipped, so one sender cannot cancel another's change and a
+  careless program cannot lose its own.
 - **A request that asks for what is already so is answered as done.** The
   checks come in a fixed order. First the request's ID against the record
   above: an exact repeat from the same sender is answered as done even if that
@@ -435,7 +444,7 @@ other way it is the opposite.
 | | Contents | Location | Survives a restart? |
 |---|---|---|---|
 | **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
-| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, where the layout's folder is, and what waits to be written to that folder (0007, section 7) | A data folder belonging to this computer or container. The data folder is never inside the layout's folder or on a network share that other computers can read | Yes |
+| **The install** | Everyone's sign-ins; sessions, paired devices, invites, the one-time setup code, the one-time code for a forgotten password, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, where the layout's folder is, and what waits to be written to that folder (0007, section 7) | A data folder belonging to this computer or container. The data folder is never inside the layout's folder or on a network share that other computers can read | Yes |
 | **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory. Dispatch-R also saves a few of these facts in files. The list under this table names them | Only the facts that Dispatch-R saves in files |
 
 - The layout's folder can be copied, checked out to a show laptop, or handed
@@ -444,15 +453,17 @@ other way it is the opposite.
   those are JMRI's, they stay where JMRI put them, and what a check-out does
   with them is in 0007, section 9.
 - A person's name on a car or a crew list is layout data. That person's password
-  or paired phone is install data. A sign-in is linked to the person it is for
-  by that person's ID in the layout, which is also what the record of requests
-  holds as the sender, so the two still match after a check-out. A sign-in can
-  exist before that link does, as it must on a folder that nobody has set up in
-  Dispatch-R yet. Until the link is made, the sign-in can make no layout change.
-  If Dispatch-R cannot write in a folder that is already set up, the link waits
-  like any other change (0007, section 7), and the sign-in can make changes.
-  Sign-ins are install data: a show laptop starts with the layout and none of
-  the home sign-ins.
+  or paired phone is install data. A person's sign-in is linked to the person it
+  is for by that person's ID in the layout, which is also what the record of
+  requests holds as the sender, so the two still match after a check-out. A
+  shared computer's sign-in is for no person, and has no such link (0011,
+  section 5). A person's sign-in can exist before that link does, as it must on
+  a folder that nobody has set up in Dispatch-R yet. Until the link is made, the
+  sign-in can make no layout change. The one exception is the request that makes
+  the link (0011, section 6). If Dispatch-R cannot write in a folder that is
+  already set up, the link waits like any other change (0007, section 7), and
+  the sign-in can make changes. Sign-ins are install data: a show laptop starts
+  with the layout and none of the home sign-ins.
 - **Each computer has its own choice of hardware connections, which is never
   part of the layout.** The address of a network bridge or the name of a serial
   port differs from one computer to the next, so a layout arriving on a show
@@ -730,7 +741,8 @@ must load a folder where no link exists and must never require one.
   number, for example, works because of how JMRI treats what follows a hyphen
   when it prints. Dispatch-R may use a convention like that wherever it helps
   JMRI make sense of the data, and each one is a setting of the layout, so that
-  it travels with the folder, and the install's owner can see it.
+  it travels with the folder, and anyone who may change the layout's settings
+  can see it.
 - **Silently changing what a person typed is not.** JMRI pairs a locomotive's
   equipment entry with its roster entry by guesswork, taking the first match:
   road and number, then number alone, then the number against the DCC address,
@@ -955,10 +967,11 @@ Rules for saving a module's data and for what the module may touch:
   the same shared crates, but it shares no memory with the program. It speaks
   the contract through the public interface instead. How much of the contract a
   sandbox can offer, screens above all, is for the plugin record.
-- If the install's owner allows it, a plugin can also be installed or changed
-  through the internet entry point (0004, section 9).
-- A module and a plugin are the same idea under the same contract, arriving
-  two ways. Plugins are an opt-in the install's owner switches on.
+- If risky actions are allowed over the internet, a plugin can also be installed
+  or changed through the internet entry point (0004, section 9).
+- A module and a plugin are the same idea under the same contract, arriving two
+  ways. Plugins are an opt-in that someone who holds the permission to install
+  plugins switches on.
 
 **The exact contract is not designed here.** The contract gets a record of its
 own once inventory and the first connection to real hardware both exist, and is
@@ -1117,7 +1130,7 @@ depends on it.
 
 | Decision | Needed before |
 |---|---|
-| **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
+| **What the sign-in record leaves open.** [0011](0011-sign-in.md) covers sign-in. Record 0011 leaves the length of a session at the internet entry point open. It also leaves open whether scripts and plugins are switched off when someone sets Dispatch-R up again. Until that is decided, they stay on | The internet entry point, for the length of a session. Any work on scripting or plugins, for the other question. Record 0011 is reviewed for security as a whole before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The live-control record.** How the public interface carries live control, including a group of switches and signals that is sent together; how an adapter can tell that a broker or the sending program held a command back. See [0012](0012-the-public-interface.md) for questions, events, and all other requests | The first version that sends a command to the hardware |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Section 6 lists the modules that can be started early. Every other module waits for this record. The contract is drawn from inventory and the first connection to real hardware |

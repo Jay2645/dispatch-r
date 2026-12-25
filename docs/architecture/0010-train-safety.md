@@ -42,8 +42,8 @@ section 17. It fills in section 11 of
 | Confirm decoder writes | Confirm a write that the hardware cannot |
 | Manage connections | Connect and disconnect command stations and helper machines |
 
-- The install's owner has them all, and can give each one to a person, a role,
-  or a token.
+- A person who holds every permission has them all. Whoever holds one can give
+  it to a sign-in, a role, or a token (0011, section 4).
 - **The permission to move trains can carry limits:** which locomotives, a top
   speed, and an end time. Whoever gives a limited permission chooses whether it
   includes track power and the clock. If someone turns on track power or starts
@@ -435,8 +435,8 @@ A write on the main reaches every decoder on that address (HW-19).
 
 ## 8. At both ends of the size range
 
-- **A circle of track with one person:** the install's owner holds every
-  permission. With no track diagram, a tap on a switch moves it.
+- **A circle of track with one person:** that person holds every permission.
+  With no track diagram, a tap on a switch moves it.
 - **The largest layouts** (ARCH-8): a stop goes to every command station at
   once. Routes are checked one at a time, in memory, and only the lock waits for
   a disk. Areas split the work among as many dispatchers as the layout needs.

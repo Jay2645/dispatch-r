@@ -87,7 +87,7 @@ proposal already filled in, costs the person a minute.
 - Moving an item between places with different code settings never
   rewrites its JMRI road number or comment.
 - These settings travel with the folder, in the extras (0001 section 5), and
-  the install's owner can see and change them.
+  anyone who may change the layout's settings can see and change them.
 
 ## 2. Places
 

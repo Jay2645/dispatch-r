@@ -290,7 +290,7 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
 | `layout.json` | the layout's ID, the version of the extras' format, the save mark (section 8), and whether the layout is handed over, checked out, or read-only (section 3) |
 | `in-use.json` | the in-use mark (section 4) |
 | `settings.toml` | the layout's settings |
-| `records/` | one file for each type of record, with the values last read from the home program or written to it |
+| `records/` | one file for each type of record, such as cars or people, with the values last read from the home program or written to it, and the facts that only Dispatch-R keeps |
 | `history/` and `changes/` | the history and the change log, with one file for each day |
 | `saving/` | the note for the save that is under way |
 | `waiting/` | the changes that wait for the home program's files |
@@ -399,7 +399,8 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   programs. A separate layout gets new IDs throughout, in one save.
 - Ending the read-only state, moving a layout to another install, restoring,
   handing over, checking out, checking in, and taking a layout back each need a
-  permission. The install's owner has it from the start.
+  permission. The first sign-in has it from the start, as it has every
+  permission.
 
 ## 9. JMRI
 

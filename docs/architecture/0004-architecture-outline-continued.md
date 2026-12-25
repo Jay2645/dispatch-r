@@ -19,8 +19,10 @@ and the decisions they rest on, are in 0001.
   request is ever treated as coming from nobody in particular. The complete
   list of exceptions:
   - the sign-in page, and the page for using an invite;
-  - the page where the one-time setup code creates the install's owner, which
-    is never offered over the internet;
+  - the page where the one-time setup code creates the first sign-in, which is
+    never offered over the internet;
+  - the page for a forgotten password, where a one-time link from the data
+    folder signs a browser in, which is never offered over the internet;
   - the calendar link: long, unguessable, replaceable, and offered on the
     local network only unless the user opens it up;
   - roster pictures for throttle apps, on the local network only;
@@ -67,8 +69,8 @@ and the decisions they rest on, are in 0001.
   network between them. The install guide has to say how to encrypt it.
 - A computer with no screen of its own, such as a container, has the
   same-computer entry point switched off.
-- **The install's owner decides whether risky actions work over the internet.**
-  These are the risky actions:
+- **One setting decides whether risky actions work over the internet.** These
+  are the risky actions:
   - editing or approving a flow or a script;
   - opening the [Node-RED](https://nodered.org/) editor;
   - letting every script run without asking;
@@ -80,9 +82,10 @@ and the decisions they rest on, are in 0001.
   account on the computer. Dispatch-R uses that account to sign in to the share.
   If the share belongs to an attacker, the attacker can collect that sign-in.
 
-  One setting allows every action in this list. The setting is off at first. The
-  owner can turn it on only from the local network. While the setting is off,
-  nobody can do these things over the internet. Dispatch-R refuses these
+  One setting allows every action in this list. The setting is off at first.
+  Whoever holds the permission "Allow risky actions over the internet" (0011,
+  section 4) can turn it on, and only from the local network. While the setting
+  is off, nobody can do these things over the internet. Dispatch-R refuses these
   requests even from a person who is signed in. It also refuses them from a
   program that has a valid token.
 - **The open throttle protocols are never offered over the internet.**
@@ -101,8 +104,8 @@ which entry points will accept it.**
   plain-http entry point only.
 - A session made by a full sign-in at **either HTTPS entry point** is good at
   both. The web page on a phone, signed in on the local network, keeps working
-  when the phone leaves. If the owner has not allowed risky actions over the
-  internet, the page does not offer them there.
+  when the phone leaves. If risky actions are not allowed over the internet, the
+  page does not offer them there.
 - **The person who makes an invite can choose the entry points where it works.**
   If the person leaves that open, the invite works only at the entry point where
   it is first used. A guest invited on the local network is then not also let in
@@ -119,9 +122,13 @@ none of them can type a password. Most of them use ordinary API tokens. Some
 assistants cannot use a token. See "Signing in an assistant" below for how those
 assistants connect.
 
-- **A token has a name and its own set of permissions,** chosen when it is
-  made: read the inventory, drive trains, change settings, manage connections,
-  and so on. It need not match any person's role.
+- **A token has a name and its own set of permissions,** chosen when it is made:
+  read the inventory, drive trains, change settings, manage connections, and so
+  on. It need not match any person's role. Making a token needs the permission
+  "Make API tokens", and pairing a device needs the permission "Pair a device"
+  (0011, section 4). A person's new sign-in gets both. If the maker of the
+  sign-in does not hold one of the two, the new sign-in does not get that one.
+  The maker can also leave either one out.
 - **A token can be taken away at any time** without disturbing the others, and
   can be given an end date. A program may be driving a train when its token is
   taken away or runs out. Dispatch-R then stops that train right away.
@@ -137,9 +144,9 @@ assistants connect.
   way over plain http and over HTTPS. If someone makes a token over plain http,
   anyone who is listening on the local network can copy the token. The copy
   stops working when someone revokes the token or when the token runs out.
-- **A token may be allowed to make other tokens.** Once the install's
-  owner has allowed it, an assistant can set up another connection by
-  itself. It can join Dispatch-R to Home Assistant, for one, with nobody
+- **A token may be allowed to make other tokens.** If someone gives an assistant
+  the permission "Make API tokens", the assistant can set up another connection
+  by itself. It can join Dispatch-R to Home Assistant, for one, with nobody
   copying a key by hand. These limits apply:
   - it can pass on only permissions it holds itself, never more;
   - a token it makes can be used in no more places than it can, and lasts no
@@ -150,8 +157,8 @@ assistants connect.
     Assistant for one, ends when the assistant's token does, and its trains
     are stopped (section 11). If a token was made by another token, the office
     shows which token made it;
-  - whether a token may make tokens at all is a permission the install's owner
-    grants, and it starts off.
+  - a new token gets "Make API tokens" only if whoever makes the token gives it
+    that permission.
 
 ### Signing in an assistant
 
@@ -159,10 +166,11 @@ Some assistants cannot use an API token. They use the
 [sign-in from the MCP standard](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
 instead (ACC-13).
 
-- **A person approves each assistant.** The assistant sends the person to a
-  Dispatch-R page. The person signs in there and sees the name and the web
-  address of the assistant. The person then picks the assistant's permissions. A
-  person can give an assistant only the permissions that the person has.
+- **A person approves each assistant.** Approving one needs the permission "Make
+  API tokens" (0011, section 4). The assistant sends the person to a Dispatch-R
+  page. The person signs in there and sees the name and the web address of the
+  assistant. The person then picks the assistant's permissions. A person can
+  give an assistant only the permissions that the person has.
 - **Dispatch-R treats the approval as an API token.** The approval appears in the
   list of tokens and follows every rule in "API tokens for programs". A person
   can revoke the approval at any time. A person can also give the approval an end
@@ -199,8 +207,8 @@ be able to use the throttle apps they know. These rules cover those apps:
 
 - a device on an open protocol is a requester with a *device role*: owner,
   member, or guest, and an unknown device is a guest. A device role covers
-  only what a throttle may do over that protocol. The role called owner is
-  not the standing of the install's owner;
+  only what a throttle may do over that protocol. The role called owner gives a
+  device nothing outside that protocol;
 - a device names itself, so its role is for convenience and cannot keep
   anyone out. For this reason a limited throttle for the public is offered
   as a web page only;
@@ -209,15 +217,16 @@ be able to use the throttle apps they know. These rules cover those apps:
 
 ### Requesters
 
-A requester is: who (a person, or a named program, automation, or integration),
-what they are allowed (a role, or a token's permissions), the device, and the
-entry point or adapter they came through. A script, a flow, and an assistant are
-each a requester in their own right, so that the history shows which of them did
-what. For permission, the check never asks whether a requester is a person. The
-difference counts when a train is stopped. An emergency stop ends the leases
-programs hold and leaves a person's throttle alone (section 11). After a person
-stops one train, programs wait until the train is given back
-([0010](0010-train-safety.md), section 3).
+A requester is: who (a person, a shared computer, or a named program,
+automation, or integration), what they are allowed (a role, or a token's
+permissions), the device, and the entry point or adapter they came through. A
+script, a flow, and an assistant are each a requester in their own right, so
+that the history shows which of them did what. For permission, the check never
+asks whether a requester is a person. The difference counts when a train is
+stopped. A shared computer counts as a person there, because a person is at its
+keyboard. An emergency stop ends the leases programs hold and leaves a person's
+throttle alone (section 11). After a person stops one train, programs wait until
+the train is given back ([0010](0010-train-safety.md), section 3).
 
 ## 10. Hardware
 
@@ -598,8 +607,9 @@ detail:
   the screen serves. Until things have permanent IDs, the screen identifies them
   by JMRI's identifiers. The screen's words are already in translation files.
 - **The first version that writes to a layout** builds the permission check, the
-  event stream, the entry points, and sign-in for real. It also stores the state
-  of the layout and of the install.
+  event stream, the plain-http entry point, and sign-in for real. It also stores
+  the state of the layout and of the install. The other three entry points are
+  each built before the first use that needs them.
 - **The first version that runs a train** adds the first hardware connection,
   live state, and leases, and opens the public interface to other programs, with
   API tokens. The module-contract record is written straight after it.

@@ -73,8 +73,16 @@ This request moves a car from one shelf to another:
   another layout open, it refuses the request. A phone may send a request late.
   This check keeps that request from changing the wrong layout.
 - **A request that changes the install has no `layout`.** The rest of it looks
-  like any other request. For example, the install's owner switches a module on.
-  Dispatch-R saves that change in the files of the install (0001, section 4).
+  like any other request. For example, someone switches a module on. Dispatch-R
+  saves that change in the files of the install (0001, section 4).
+- **`by`** is the name that a person gave at a shared computer (0011, section
+  5). It has the ID of a person, as in `{ "person": "3m2vhb7w5jq2e" }`, or the
+  text that the person typed, as in `{ "typed": "Kim" }`. If nobody gave a name,
+  the request has no `by`. The page adds `by` when the person makes the change,
+  and the server never adds it. The change log keeps the name beside the sender,
+  and marks it as not verified. No permission depends on the name. A device that
+  was paired from a shared computer can send `by` too. If any other sender puts
+  `by` in a request, Dispatch-R refuses the request.
 - **`changes`** is a list of one or more changes. See section 4 for a request
   with several changes.
 - **`type`** is the name of the change. Adding a thing, changing it, deleting
@@ -205,7 +213,8 @@ This request moves a car from one shelf to another:
 - The description of the interface gives the largest number of changes in one
   request.
 - The request that sets a folder up creates the extras (0007, section 7). The
-  same request can also add the install's owner as a person on this layout.
+  same request can also add a person record for the person who sends it (0011,
+  section 6).
 
 TODO: write a decision record on live control, such as a throttle or a group of
 switches and signals. The first version that sends a command to the hardware
@@ -332,3 +341,9 @@ Each event looks like this:
   have not changed.
 - A test checks that a listener receives nothing about the records that it may
   not see.
+- A test sends a request with a name in `by`, and then sends it again under the
+  same ID with another name. The test checks that the second answer is
+  `refused`.
+- A test sends a request with `by` as a signed-in person, and again with a
+  token. The test checks that each answer is `refused` and that nothing has
+  changed.
