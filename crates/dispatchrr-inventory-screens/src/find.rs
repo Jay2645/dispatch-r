@@ -55,36 +55,53 @@ impl Results {
 const TYPING_PAUSE: Duration = Duration::from_millis(250);
 
 /// Draws the Find screen, which searches `list`. If the caller replaces the
-/// list, the person sees the new list after their next search. If the old list
-/// has no cars and no locomotives, the person sees the new list at once.
+/// list, the person sees the new list after their next search. If `is_newest`
+/// changes, the person sees the caller's list at once.
 ///
 /// TODO: If the server could not read part of the layout, show which part. The
 /// list can be out of date, and a person needs to know that.
-///
-/// TODO: While the browser downloads the list, or if the download fails, tell
-/// the person. Without a message, the person cannot tell why no list is there.
 ///
 /// TODO: If the search box is empty, show the person's recent items above the
 /// list. Show the items that belong to the person there too. See UI-38 in
 /// docs/requirements/screens.md.
 #[component]
-pub fn Find(list: ReadSignal<ItemSearch>) -> Element {
-    let mut typed = use_signal(String::new);
+pub fn Find(
+    list: ReadSignal<ItemSearch>,
+    typed: Signal<String>,
+    is_newest: ReadSignal<bool>,
+) -> Element {
+    // The caller keeps the text of the search box.
+    let mut typed = typed;
     // While this holds a task, the person may still be typing. The rows on the
     // screen are then from an earlier search.
     let mut typing = use_signal(|| None::<Task>);
     // If rows moved by themselves, a person could press the wrong one. The
     // screen keeps the results of the last search, and `peek` does not draw the
     // screen again when a newer list arrives.
-    let mut results = use_signal(|| Results::new(&list.peek(), InventorySearch::default()));
+    let mut results = use_signal(|| {
+        let search = InventorySearch {
+            text: typed.peek().clone(),
+            ..InventorySearch::default()
+        };
+        Results::new(&list.peek(), search)
+    });
 
     use_effect(move || {
         let list = list.read();
         let shown = results.peek().clone();
 
+        // An empty list has no rows that could move. The person sees the new
+        // list at once.
         if shown.layout_is_empty {
             results.set(Results::new(&list, shown.search));
         }
+    });
+    use_effect(move || {
+        // The caller shows a message above the rows if its list may be old.
+        // When the message appears or goes away, it moves the rows anyway.
+        is_newest.read();
+        let search = results.peek().search.clone();
+        results.set(Results::new(&list.peek(), search));
     });
 
     // This line can return early. Dioxus needs the same signals and effects

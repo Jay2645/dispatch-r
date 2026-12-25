@@ -5,6 +5,7 @@
 use std::fmt;
 use std::pin::Pin;
 
+use dioxus::CapturedError;
 use dioxus::core::{anyhow, queue_effect};
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
@@ -180,6 +181,16 @@ pub fn show_from_top(selector: &str) {
 
     if let Some(element) = find(selector) {
         element.scroll_into_view();
+    }
+}
+
+/// Writes a problem to the browser's console. A developer can read the problem
+/// there.
+pub fn warn(problem: &CapturedError) {
+    // Without a browser, web-sys panics. The screen tests run without a
+    // browser.
+    if cfg!(target_family = "wasm") {
+        web_sys::console::warn_1(&problem.to_string().into());
     }
 }
 

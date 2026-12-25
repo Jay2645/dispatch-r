@@ -20,6 +20,8 @@ dispatchrr-inventory = { path = "../dispatchrr-inventory" }
 dispatchrr-web-shell = { path = "../dispatchrr-web-shell" }
 # futures-timer needs this feature to run its timers in a browser.
 futures-timer = { version = "3.0.4", features = ["wasm-bindgen"] }
+futures-util = { version = "0.3.31", default-features = false }
+serde_json = "1"
 
 [dev-dependencies]
 # The example page runs in a browser.

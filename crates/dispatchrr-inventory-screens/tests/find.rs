@@ -1,16 +1,8 @@
 //! Checks the Find screen. These tests run without a browser.
 
-use std::any::Any;
-use std::collections::HashMap;
-use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use dioxus::core::{AttributeValue, ElementId, Mutation, ScopeId};
 use dioxus::prelude::*;
-use dioxus_html::{
-    PlatformEventData, SerializedFormData, SerializedHtmlEventConverter, SerializedMouseData,
-    set_event_converter,
-};
 use dispatchrr_core::TextFile;
 use dispatchrr_equipment::{InventoryItem, ItemPlace, ShopState};
 use dispatchrr_inventory::ItemSearch;
@@ -19,16 +11,16 @@ use dispatchrr_web_shell::words::Words;
 use futures_timer::Delay;
 use gibberish::untranslated_text;
 use made_up_items::{boxcar, in_a_case, named};
+use screen::STILL_TO_LABEL;
 
 #[path = "../../dispatchrr-web-shell/tests/common/gibberish.rs"]
 mod gibberish;
 mod made_up_items;
+mod screen;
 
 const TYPING_PAUSE: Duration = Duration::from_millis(250);
 const LONG_PAUSE: Duration = Duration::from_millis(600);
 
-const FIND: &str = "find";
-const STILL_TO_LABEL: &str = "still-to-label";
 const PREVIOUS: &str = "previous-page";
 const NEXT: &str = "next-page";
 
@@ -37,8 +29,10 @@ fn Page(files: Vec<TextFile>, language: String) -> Element {
     let words = Words::new(&files, &[language])?;
     use_context_provider(|| words);
     let list: Signal<ItemSearch> = use_context();
+    let typed = use_signal(String::new);
+    let is_newest = use_signal(|| true);
 
-    rsx! { Find { list } }
+    rsx! { Find { list, typed, is_newest } }
 }
 
 fn cars(count: usize, type_name: &str) -> Vec<InventoryItem> {
@@ -60,12 +54,7 @@ fn cars_without_a_label(count: usize, type_name: &str) -> Vec<InventoryItem> {
     cars
 }
 
-struct Screen {
-    page: VirtualDom,
-    list: Signal<ItemSearch>,
-    // Maps the name of each control to its number.
-    controls: HashMap<String, ElementId>,
-}
+type Screen = screen::Screen<ItemSearch>;
 
 impl Screen {
     fn open(items: Vec<InventoryItem>) -> Self {
@@ -73,117 +62,23 @@ impl Screen {
     }
 
     fn open_in(language: &str, files: Vec<TextFile>, items: Vec<InventoryItem>) -> Self {
-        set_event_converter(Box::new(SerializedHtmlEventConverter));
         let props = PageProps {
             files,
             language: language.to_owned(),
         };
         let page = VirtualDom::new_with_props(Page, props);
-        let list = page.in_scope(ScopeId::ROOT, || Signal::new(ItemSearch::new(items, &[])));
-        let mut page = page.with_root_context(list);
-        let changes = page.rebuild_to_vec().edits;
-        let mut screen = Self {
-            page,
-            list,
-            controls: HashMap::new(),
-        };
-        screen.remember_controls(changes);
-        screen.render();
-        screen
-    }
-
-    // Dioxus (https://dioxuslabs.com/) gives each control a number when it
-    // draws the control. The numbers are only in the list of changes to the
-    // page.
-    fn remember_controls(&mut self, changes: Vec<Mutation>) {
-        for change in changes {
-            let Mutation::SetAttribute {
-                name, value, id, ..
-            } = change
-            else {
-                continue;
-            };
-
-            let control = match (name, value) {
-                ("placeholder", _) => FIND.to_owned(),
-                ("aria-pressed", _) => STILL_TO_LABEL.to_owned(),
-                ("data-control", AttributeValue::Text(control)) => control,
-                _ => continue,
-            };
-
-            self.controls.insert(control, id);
-        }
-    }
-
-    fn render(&mut self) {
-        let changes = self.page.render_immediate_to_vec().edits;
-        self.remember_controls(changes);
+        Self::draw(page, ItemSearch::new(items, &[]))
     }
 
     // Passes a newer list to the Find screen.
     fn receive(&mut self, items: Vec<InventoryItem>) {
-        let mut list = self.list;
-        self.page
-            .in_runtime(|| list.set(ItemSearch::new(items, &[])));
-        self.render();
-    }
-
-    fn html(&self) -> String {
-        // Fluent puts these two marks around a value. People cannot see them.
-        dioxus_ssr::render(&self.page).replace(['\u{2068}', '\u{2069}'], "")
-    }
-
-    fn send(&mut self, control: &str, event: &str, data: PlatformEventData) {
-        let id = self.controls.get(control).copied();
-        assert!(id.is_some(), "the page never had the control {control}");
-        let data: Rc<dyn Any> = Rc::new(data);
-        let event_data = Event::new(data, true);
-        self.page
-            .runtime()
-            .handle_event(event, event_data, id.unwrap_or_default());
-        self.render();
-    }
-
-    fn click(&mut self, button: &str) {
-        let data = PlatformEventData::new(Box::new(SerializedMouseData::default()));
-        self.send(button, "click", data);
-    }
-
-    fn type_text(&mut self, text: &str) {
-        let data = SerializedFormData::new(text.to_owned(), Vec::new());
-        let data = PlatformEventData::new(Box::new(data));
-        self.send(FIND, "input", data);
+        self.set_state(ItemSearch::new(items, &[]));
     }
 
     // Types the text and waits until the screen has searched for it.
     async fn search(&mut self, text: &str) {
         self.type_text(text);
-        self.page.wait_for_work().await;
-        self.render();
-    }
-
-    async fn wait(&mut self, time: Duration) {
-        let mut end = Delay::new(time);
-
-        loop {
-            tokio::select! {
-                () = self.page.wait_for_work() => self.render(),
-                () = &mut end => return,
-            }
-        }
-    }
-
-    #[track_caller]
-    fn assert_shows(&self, wanted: &[&str], unwanted: &[&str]) {
-        let page = self.html();
-
-        for text in wanted {
-            assert!(page.contains(text), "{text} is missing: {page}");
-        }
-
-        for text in unwanted {
-            assert!(!page.contains(text), "{text} is on the page: {page}");
-        }
+        self.run_for(LONG_PAUSE).await;
     }
 }
 
@@ -205,9 +100,12 @@ async fn the_screen_searches_after_a_person_stops_typing() {
     }
 
     let last_letter = Instant::now();
-    screen.search("box").await;
+    screen.type_text("box");
+    screen
+        .run_until("the search", |screen| !screen.html().contains("Hopper"))
+        .await;
     assert!(last_letter.elapsed() >= TYPING_PAUSE);
-    screen.assert_shows(&["Boxcar", LIST], &["Hopper"]);
+    screen.assert_shows(&["Boxcar", LIST], &[]);
 }
 
 // See ARCH-8 in `docs/REQUIREMENTS.md` for the size of the largest layout.
@@ -239,7 +137,7 @@ async fn old_rows_are_gray_until_the_new_search() {
     screen.type_text("");
     screen.assert_shows(&["Hopper", GRAY_LIST], &[]);
 
-    screen.wait(LONG_PAUSE).await;
+    screen.run_for(LONG_PAUSE).await;
     screen.assert_shows(&["Hopper", LIST], &[]);
 }
 
@@ -270,7 +168,7 @@ async fn the_still_to_label_button_works_at_once_and_uses_the_typed_text() {
     // The pause must not start a second search. That search would find the box
     // cab.
     screen.receive(cars_without_a_label(1, "Box cab"));
-    screen.wait(LONG_PAUSE).await;
+    screen.run_for(LONG_PAUSE).await;
     screen.assert_shows(&shown, &hidden);
 
     screen.click(STILL_TO_LABEL);
@@ -374,7 +272,7 @@ async fn a_newer_list_waits_for_the_next_search() {
 
     searched.type_text("caboose");
     searched.assert_shows(&["Hopper", GRAY_LIST], &["Caboose"]);
-    searched.wait(LONG_PAUSE).await;
+    searched.run_for(LONG_PAUSE).await;
     turned.click(NEXT);
     switched.click(STILL_TO_LABEL);
 
@@ -471,7 +369,7 @@ async fn a_page_button_opens_the_first_page_of_a_new_search() {
     // The pause must not start a second search. That search would open page 1
     // again.
     screen.click(NEXT);
-    screen.wait(LONG_PAUSE).await;
+    screen.run_for(LONG_PAUSE).await;
     screen.assert_shows(&["Page 2"], &[]);
 }
 
@@ -507,8 +405,7 @@ async fn every_word_on_the_screen_comes_from_a_text_file() {
     };
     let open = |items| Screen::open_in("en-US", vec![klingon], items);
     let assert_translated = |screen: &Screen| {
-        let page = dioxus_ssr::render(&screen.page);
-        assert_eq!(untranslated_text(&page), [""; 0]);
+        assert_eq!(untranslated_text(&screen.html()), [""; 0]);
     };
     assert_translated(&open(Vec::new()));
 
