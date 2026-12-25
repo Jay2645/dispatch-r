@@ -432,6 +432,20 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: check-roadmap
+        name: the roadmap covers every accepted record and inventory requirement
+        entry: python3 scripts/check-roadmap.py
+        language: unsupported
+        pass_filenames: false
+        files: ^(docs/(ROADMAP\.md|architecture/.*|requirements/inventory\.md)|scripts/check-roadmap\.py)$
+
+      - id: check-roadmap-tests
+        name: the tests of check-roadmap.py
+        entry: python3 scripts/tests/test-check-roadmap.py
+        language: unsupported
+        pass_filenames: false
+        files: ^scripts/(check-roadmap\.py|tests/test-check-roadmap\.py)$
+
       - id: check-architecture
         name: stand-alone crates stay stand-alone
         entry: python3 scripts/check-architecture.py
