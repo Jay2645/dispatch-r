@@ -29,7 +29,7 @@ pub struct Job {
     /// Looks up the job's name in the reader's language.
     pub label: fn() -> Result<String, MessageError>,
     /// Looks up the job's short name in the reader's language. The name has to
-    /// be one short word to fit in the bottom bar on a phone.
+    /// be short to fit in the bottom bar on a phone.
     pub short_label: fn() -> Result<String, MessageError>,
     /// Looks up a few words about what a person does in the job, such as "Drive
     /// a train". The first page shows them below the job's name.

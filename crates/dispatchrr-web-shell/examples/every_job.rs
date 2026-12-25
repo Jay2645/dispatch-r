@@ -42,14 +42,14 @@ const JOBS: &[Job] = &[
     },
     Job {
         view: View {
-            name: "paperwork",
-            draw: || example_view(message("example-paperwork")),
+            name: "switch-list",
+            draw: || example_view(message("example-switch-list")),
         },
         group: JobGroup::RunTrains,
         is_common: false,
-        label: || message("example-paperwork"),
-        short_label: || message("example-short-paperwork"),
-        summary: || message("example-paperwork-summary"),
+        label: || message("example-switch-list"),
+        short_label: || message("example-switch-list"),
+        summary: || message("example-switch-list-summary"),
         icon: "M3 8h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z",
     },
     Job {

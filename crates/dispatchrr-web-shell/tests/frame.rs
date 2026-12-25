@@ -203,7 +203,7 @@ const fn plain_job(name: &'static str) -> Job {
 
 const MANY_JOBS: &[Job] = &[
     plain_job("drive"),
-    plain_job("paperwork"),
+    plain_job("switch-list"),
     Job {
         is_common: true,
         ..plain_job("dispatch")
