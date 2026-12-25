@@ -20,6 +20,8 @@
 # - The comma comes right after a linking word. An example is "Otherwise, stop
 #   the train and wait."
 # - A word such as "which", "whether", or "not" follows the comma.
+# - A preposition, "both", "plus", or "followed by" follows the comma. An
+#   example is "The tests pass, with 430 passed and 0 failed."
 # - A pronoun and a verb follow the comma. An example is "At noon, you stop the
 #   train and wait."
 # - The words after the comma contain a helping verb such as "is", "has", or
@@ -28,6 +30,9 @@
 # The rule misses some lists. If a sentence starts with a word such as "for" or
 # "when", the rule skips the first comma of the sentence. That comma can belong
 # to a list, as in "When a day starts the clerk counts trains, cars and tags".
+# If an item of a list starts with a preposition, the rule can also miss the
+# list. An example is "The code runs in the server, in the browser and in
+# tests".
 #
 # MIT License
 #
@@ -67,6 +72,12 @@ raw:
   - '(?<!,\s(?:for\s+example|for\s+instance|however|instead|that\s+is|then|therefore))'
   # The comma, and the words that cannot start a list item.
   - ',\s(?!(?:which|who|whom|whose|that|where|when|while|because|since|although|though|if|unless|so|but|and|or|however|therefore|thus|specifically|especially|namely|then|take|see|note|consider|make|use|either|neither|such\s+as|for\s+example|for\s+instance|including|like|to|in\s+order\s+to|not|never|too|whatever|whichever|whether|even)\b)(?!(?i:i|you|we|they|he|she|it)\s+(?!(?:and|or)\b))'
+  # If a phrase after the comma starts with a preposition, "both", "plus", or
+  # "followed by", the rule skips the comma. A hyphenated word such as
+  # "near-side" can be a list item, so the rule still checks the comma before
+  # it. A word such as "between" or "off" can be a list item by itself, as in
+  # "on, off and automatic". The rule checks the comma in that case too.
+  - '(?!(?:about|above|according|across|after|against|ahead\s+of|along|alongside|amid|amidst|among|amongst|apart\s+from|around|as|aside\s+from|assuming|at|atop|before|behind|below|beneath|beside|besides|beyond|by|close\s+to|concerning|depending|despite|due\s+to|during|except|excluding|for|from|in|inside|instead\s+of|into|near|next\s+to|of|on|onto|other\s+than|out\s+of|outside|over|owing\s+to|per|prior\s+to|rather\s+than|regarding|regardless|since|subject\s+to|thanks\s+to|through|throughout|together\s+with|toward|towards|under|underneath|unlike|until|up\s+to|upon|versus|via|with|within|without|both|followed\s+by|(?:between|plus)(?!\s+(?:and|or)\b)|(?:down|following|given|off|opposite|past|up)\s+(?:an?|the|this|that|these|those))\b(?!-))'
   # The item before the last "and" or "or". It has at most five words. The first
   # four words cannot be helping verbs.
   - '(?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+\s+){0,4}[\w''’-]+\s+'
