@@ -4,14 +4,14 @@
 
 ## The decision
 
-1. **A label code belongs to an item or a set, never to its box.** The code
-   is kept in the item's or set's record. A label that carries a code shows
-   that one. People choose what their labels show. They can use label codes
-   everywhere on the layout, only in some places, or nowhere. Using no
-   labels at all is a complete, supported way of working. Whether a model
-   itself carries a label is its owner's choice. A storage container (a tote,
-   a tub, a drawer, a carry case) may carry a container code, in a scheme of
-   its own.
+1. **A label code belongs to an item or a set, never to its box.** The code is
+   kept in the item's or set's record. If a label shows a label code, the code
+   comes from that record. People choose what their labels show. They can use
+   label codes everywhere on the layout, only in some places, or nowhere. Using
+   no labels at all is a complete, supported way of working. Whether a model
+   itself carries a label is its owner's choice. A storage container (a tote, a
+   tub, a drawer, a carry case) may carry a container code, in a scheme of its
+   own.
 2. **A layout is one folder, and it may model several railroads.** A layout kept
    for [JMRI](https://www.jmri.org/) is laid out as JMRI lays out a profile
    ([0006](0006-reading-and-saving-a-layout.md)). Each railroad the layout
@@ -19,15 +19,19 @@
    within the layout. Together with the ID of the layout, they are unique in the
    world. The scale belongs to the layout, and an item may carry its own.
 3. **[LocoNet](https://www.digitrax.com/support/loconet/home/) is published
-   under the project's license, as other open-source LocoNet projects are.**
-   The license question has been put to [Digitrax](https://www.digitrax.com/),
-   and only the LocoNet crates change if Digitrax answers.
+   under the project's license, as other open-source LocoNet projects are.** The
+   license question has been put to [Digitrax](https://www.digitrax.com/).
+   Digitrax's answer could change only the LocoNet crates.
 4. **JMRI's decoder and signal definitions are converted into formats made for
    Dispatch-R and shipped under the project's license, with credit to JMRI.**
 
-The project's owner has decided each point, and the requirements record them
-(INV-6, INV-8, INV-10, INV-14, INV-23, INV-25, and INV-36; UI-15, UI-21, INV-22,
-and INV-42; HW-8; JMRI-6 and section 17).
+The project's owner has decided each point, and these requirements record the
+decisions:
+
+- Point 1: INV-6, INV-8, INV-10, INV-14, INV-23, INV-25, and INV-36
+- Point 2: UI-15, UI-21, INV-22, and INV-42
+- Point 3: HW-8
+- Point 4: JMRI-6 and section 17
 
 ## 1. Label codes
 
@@ -58,9 +62,10 @@ in a swapped box into a different model.
 - **Scanning a box's label and then a place moves the box** (INV-33). The
   models move with it only if they are recorded as in it. If a model is
   recorded elsewhere, the scan asks whether the model moved too.
-- **A box never gets a code of its own.** A storage container (a tote, a
-  tub, a drawer, a carry case) may: a container code, in a scheme apart from
-  item codes (for example, letters where items use numbers).
+- **A box never gets a code of its own.** A storage container (a tote, a tub, a
+  drawer, a carry case) may have a container code. Container codes follow a
+  different scheme from item codes. For example, container codes can use letters
+  if item codes use numbers.
 - **The next code offered is one past the highest in use** in the same
   scheme, anywhere in the layout, counting any that have been set aside for a
   device working offline. A lower one that happens to be unused is handed out
@@ -129,8 +134,8 @@ list removes it, and the rest builds and runs as before.
 
 - The LocoNet crates are written, published, and released under the
   project's license like the rest.
-- The license question has been put to Digitrax. If Digitrax offers terms, the
-  LocoNet crates take them on. If Digitrax asks for LocoNet to be
+- The license question has been put to Digitrax. If Digitrax offers license
+  terms, the LocoNet crates adopt them. If Digitrax asks for LocoNet to be
   withdrawn, only those crates are removed.
 - "LocoNet" is credited as Digitrax's registered trademark in the
   documentation and on the about and licensing screen.

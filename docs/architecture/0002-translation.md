@@ -117,10 +117,11 @@ crates/dispatchrr-web-shell/
   beside its messages, with names that start with its area (`-inventory-...`)
   so that they cannot collide with anyone else's. A module from outside the
   project does the same, without touching any other crate.
-- Region files are named `region-<region>.ftl`, sit beside the `terms.ftl`
-  whose terms they rename, and hold only the terms the region calls something
-  other than the language's ordinary word. These files override terms and
-  never add one that `terms.ftl` lacks.
+- A region file is named `region-<region>.ftl`. It sits beside the `terms.ftl`
+  whose terms it renames. A region file holds only the terms that the region has
+  a different word for. When Dispatch-R loads a region file, the terms in it
+  replace the same terms in `terms.ftl`. Every term in a region file must also
+  be in `terms.ftl`.
 - Era files are named `region-<region>-<era>.ftl`, because the words of an era
   depend on the region. An era file follows the same rules as a region file. It
   holds only the terms that differ from the region file. The region file for
@@ -143,10 +144,11 @@ crates/dispatchrr-web-shell/
   those. The Friendly look uses the first set and so always reads in everyday
   words.
 - A scale's words are everyday words to the people who use that scale, so they
-  apply in both looks. Each set has a variant for each scale that has a file:
-  the scale file is loaded last, over all the others. Text about one item comes
-  from the variant for the item's scale; text not tied to one item, such as a
-  heading, from the layout's scale.
+  apply in both looks. Each set has a variant for each scale that has a file. In
+  that variant, the scale file is loaded last, over all the others. Text about
+  one item comes from the variant for the item's scale. For example, a heading
+  is not tied to one item. Such text comes from the variant for the layout's
+  scale.
 
 ### Language, region, and era
 
@@ -194,7 +196,7 @@ crates/dispatchrr-web-shell/
   word also replaces the era's word.
 - The first region and era are North American practice in the 1990s, in American
   English. A new region or era needs one file for each language that has
-  different words for it. The code does not change for the words.
+  different words for it. Adding the words needs no change to the code.
 
 ### How messages address people
 
@@ -259,9 +261,9 @@ crates/dispatchrr-web-shell/
 ### Built in
 
 - The text files are compiled into the program, so the web page carries its
-  words with it and needs no internet, as at a show. Every language adds to
-  the size of the page a phone loads. The page carries every language for as
-  long as a phone downloads less than 1 MB.
+  words with it and needs no internet, as at a show. Every language adds to the
+  size of the page a phone loads. If the download stays under 1 MB, the page
+  includes every language.
 - A test in each crate loads all its files and fails on a file that does not
   parse, and on a message in another language that uses a gap the English
   message does not have. The test allows `$form-of-address` in every message.
@@ -344,5 +346,6 @@ crates/dispatchrr-web-shell/
 - The text lookup is part of the core ("text lookup" in the outline). It takes
   the text it is given and does no file or network access itself. The crates
   embed their files and hand them over.
-- Each crate that shows words lists `fluent-bundle` through the core, never
-  directly, so the lookup stays the one place that uses Fluent.
+- If a crate shows words, it uses the text lookup in the core. The crate never
+  depends on `fluent-bundle` directly. This way, the text lookup stays the one
+  place that uses Fluent.
