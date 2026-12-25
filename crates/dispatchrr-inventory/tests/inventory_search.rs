@@ -1,4 +1,5 @@
-//! The server sends the results of a search to the browser as JSON. If a field
+//! The server sends cars and locomotives to the browser as JSON. These tests
+//! turn the results of a search into JSON and read the JSON again. If a field
 //! is lost or gets a new name in the JSON, these tests fail.
 
 use dispatchrr_equipment::{

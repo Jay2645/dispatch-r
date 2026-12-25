@@ -11,7 +11,7 @@
 use dispatchrr_equipment::{
     InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber,
 };
-use dispatchrr_inventory_server::ItemSearch;
+use dispatchrr_inventory::ItemSearch;
 use gungraun::prelude::*;
 use gungraun::{Callgrind, EventKind};
 

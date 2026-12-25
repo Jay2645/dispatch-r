@@ -1,6 +1,6 @@
 [package]
 name = "dispatchrr-inventory"
-description = "What Dispatch-R's server and screens share about searching the inventory."
+description = "Searches a layout's cars and locomotives for the Find screen."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,14 +10,21 @@ repository.workspace = true
 categories.workspace = true
 
 [dependencies]
+alias-search = { path = "../alias-search" }
 dispatchrr-equipment = { path = "../dispatchrr-equipment" }
+railroad-names = { path = "../railroad-names" }
 serde = { version = "1", default-features = false, features = [
   "alloc",
   "derive",
 ] }
 
 [dev-dependencies]
+gungraun = "0.19.4"
 serde_json = "1"
+
+[[bench]]
+name = "item_search"
+harness = false
 
 [lints]
 workspace = true

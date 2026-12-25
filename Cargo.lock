@@ -1218,7 +1218,10 @@ dependencies = [
 name = "dispatchrr-inventory"
 version = "0.0.1"
 dependencies = [
+ "alias-search",
  "dispatchrr-equipment",
+ "gungraun",
+ "railroad-names",
  "serde",
  "serde_json",
 ]
@@ -1237,17 +1240,6 @@ dependencies = [
  "dispatchrr-web-shell",
  "futures-timer",
  "tokio",
-]
-
-[[package]]
-name = "dispatchrr-inventory-server"
-version = "0.0.1"
-dependencies = [
- "alias-search",
- "dispatchrr-equipment",
- "dispatchrr-inventory",
- "gungraun",
- "railroad-names",
 ]
 
 [[package]]
