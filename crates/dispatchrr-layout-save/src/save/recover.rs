@@ -2,8 +2,10 @@
 //! `docs/architecture/0007-saving-changes-to-a-layout.md` for the rules of a
 //! recovery.
 //!
-//! TODO: Some stopped saves cannot be ended yet. The crate's README lists the
-//! steps that are still missing.
+//! TODO: Some stopped saves cannot be ended yet. The crate's README has a
+//! `TODO` for each such case.
+
+mod end_save;
 
 use std::path::{Path, PathBuf};
 
@@ -16,6 +18,8 @@ use crate::{
     Outcome, SaveNote,
 };
 
+pub use end_save::{EndedSaves, end_save};
+
 /// How a recovery ended. The result lists the files that could not be removed.
 /// If the note is one of them, call [`recover`] again before the next save.
 #[derive(Debug)]
@@ -26,7 +30,8 @@ pub enum Recovered<E> {
     Finished(LeftBehind<E>),
 }
 
-/// A recovery that failed. The note is still there.
+/// A recovery or an [`end_save`] that failed. If `end_save` could not list the
+/// folder of the note, the note has its new name. Otherwise the note is there.
 #[derive(Debug)]
 pub struct RecoveryFailure<E> {
     /// Why the recovery failed. If another program changed a file, the reason
@@ -121,6 +126,11 @@ impl Seen {
 
     fn is_old(&self) -> bool {
         self.found.name == self.file.change.old
+    }
+
+    /// Returns true if the save has changed the file.
+    fn is_saved(&self) -> bool {
+        self.is_new() && !self.is_old()
     }
 
     /// Returns true if the save can still give the file its new contents.

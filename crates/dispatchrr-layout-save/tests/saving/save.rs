@@ -15,12 +15,15 @@ use crate::folder::{FAULTS, Fault, Folder, NAME, Write};
 
 pub type SaveResult = Result<Vec<(PathBuf, &'static str)>, SaveFailure<&'static str>>;
 
+/// Each entry holds a file's name, old contents, and new contents.
+pub type Files = [(&'static str, Option<&'static str>, Option<&'static str>); 4];
+
 pub const ENGINES: &str = "engines.xml";
 pub const TRAINS: &str = "trains.xml";
 pub const LOG: &str = "extras/log.json";
 pub const NOTE: &str = "extras/saving/note.json";
-/// Each file with the old and the new contents, in the order of the save.
-pub const FILES: [(&str, Option<&str>, Option<&str>); 4] = [
+/// The old and new contents of each file, in the order of the save.
+pub const FILES: Files = [
     (NAME, Some("old cars"), Some("new cars")),
     (TRAINS, None, Some("new trains")),
     (ENGINES, Some("old engines"), None),
@@ -32,7 +35,12 @@ pub fn layout(can_exchange: bool) -> Folder {
 }
 
 pub fn layout_with_target(target: &str, can_exchange: bool) -> Folder {
-    let files: Vec<_> = FILES
+    folder_before(&FILES, target, can_exchange)
+}
+
+/// Returns a folder that holds the old contents of the files.
+pub fn folder_before(files: &Files, target: &str, can_exchange: bool) -> Folder {
+    let files: Vec<_> = files
         .iter()
         .filter_map(|(name, old, _)| Some((*name, (*old)?)))
         .collect();

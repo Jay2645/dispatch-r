@@ -17,7 +17,7 @@ pub struct SaveJob {
     pub used: Vec<UsedPath>,
     /// The save changes the files in the order of this list. Put the change log
     /// last. Then the other files are already changed when the log lists the
-    /// change.
+    /// change. [`end_save`](crate::end_save) takes the last file for the log.
     pub steps: Vec<SaveStep>,
     /// The changes that the caller is saving. The caller decides how to write
     /// them down. If a save stops partway, its note still holds them.

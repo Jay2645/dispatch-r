@@ -12,6 +12,9 @@ pub(crate) const OLD: &str = "dispatch-r-old";
 /// ends with this. `put_extras_back` never gives such a file its name back.
 pub(crate) const REMOVED: &str = "dispatch-r-removed";
 
+/// The mark of a note that `end_save` renamed.
+pub(crate) const ENDED: &str = "dispatch-r-ended";
+
 /// Adds the ID of the save and then `mark` to a file's name. `mark` has to be
 /// last, because a home program may look at the end of a name to decide whether
 /// the file belongs to it.
@@ -27,7 +30,9 @@ pub(crate) fn is_temporary(path: &Path) -> bool {
 
 fn mark_of(path: &Path) -> Option<&'static str> {
     let end = path.extension()?;
-    [NEW, OLD, REMOVED].into_iter().find(|mark| end == *mark)
+    [NEW, OLD, REMOVED, ENDED]
+        .into_iter()
+        .find(|mark| end == *mark)
 }
 
 /// The parts of a temporary name.
