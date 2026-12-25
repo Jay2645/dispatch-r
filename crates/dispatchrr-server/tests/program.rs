@@ -109,8 +109,10 @@ async fn the_server_answers_at_its_own_address_only() -> TestResult {
         .await?;
     check_first_page(port).await?;
 
-    let refusal = answer_to(port, "/", "attacker.example").await?;
-    assert!(refusal.starts_with("HTTP/1.1 403"), "{refusal}");
+    for path in ["/", ITEMS] {
+        let refusal = answer_to(port, path, "attacker.example").await?;
+        assert!(refusal.starts_with("HTTP/1.1 403"), "{refusal}");
+    }
 
     Ok(())
 }
@@ -143,15 +145,26 @@ async fn the_server_stops_if_a_settings_file_has_a_mistake() -> TestResult {
     Ok(())
 }
 
+// See ARCH-8 in `docs/REQUIREMENTS.md` for the size of the largest layout.
 #[tokio::test]
-async fn the_log_has_the_number_of_records_of_each_type() -> TestResult {
+async fn the_server_logs_and_sends_the_records_of_the_largest_layout() -> TestResult {
     let folder = tempfile::tempdir()?;
-    write_install_settings(folder.path())?;
-    copy_layout("sample.jmri", &folder.path().join("layout"))?;
+    let port = write_install_settings(folder.path())?;
+    copy_layout("mega.jmri", &folder.path().join("layout"))?;
     let mut server = start(folder.path())?;
-    server.wait_for("read 6 cars").await?;
-    server.wait_for("read 5 locomotives").await?;
-    server.wait_for("read 3 DCC records").await
+    server.wait_for("read 13000 cars").await?;
+    server.wait_for("read 5000 locomotives").await?;
+    server.wait_for("read 5000 DCC records").await?;
+
+    let list = item_list(port).await?;
+    let items = list.items.ok_or("the server has no list")?;
+    let (cars, locomotives): (Vec<_>, Vec<_>) = items
+        .iter()
+        .partition(|item| matches!(item.keys, ItemKeys::Car(_)));
+    assert_eq!([cars.len(), locomotives.len()], [13_000, 5_000]);
+    assert_eq!(list.unreadable, []);
+
+    Ok(())
 }
 
 #[tokio::test]
@@ -199,17 +212,28 @@ async fn the_log_names_a_folder_on_a_share_that_nobody_approved() -> TestResult 
 }
 
 #[tokio::test]
-async fn the_log_names_a_place_that_only_the_settings_have() -> TestResult {
+async fn the_server_checks_the_layouts_settings_and_uses_them() -> TestResult {
     let folder = tempfile::tempdir()?;
-    write_install_settings(folder.path())?;
+    let port = write_install_settings(folder.path())?;
     copy_layout("sample.jmri", &folder.path().join("layout"))?;
-    let settings = "label_codes = 'none'\ncopy_numbers = 'plain'\n[places.9s9]";
+    let settings = "label_codes = { after-road-number = 4 }\ncopy_numbers = 'plain'\n[places.9s9]";
     fs::write(folder.path().join("layout.toml"), settings)?;
     let mut server = start(folder.path())?;
     server
         .wait_for("check layout.toml: the layout has no place with the ID 9s9")
         .await?;
-    server.wait_for("read 6 cars").await
+    server.wait_for("read 6 cars").await?;
+
+    // In these settings, each road number ends with a label code. The road
+    // numbers in the sample layout have no label codes.
+    let items = item_list(port).await?.items;
+    let items = items.ok_or("the server has no list")?;
+    // One locomotive has both an equipment record and a DCC record. The list
+    // has that locomotive only once.
+    assert_eq!(items.len(), 6 + 7);
+    assert!(items.iter().all(|item| item.needs_label_code));
+
+    Ok(())
 }
 
 #[tokio::test]
@@ -220,8 +244,25 @@ async fn the_server_answers_if_the_layouts_folder_is_missing() -> TestResult {
     server.wait_for("layout is missing").await?;
     check_first_page(port).await?;
 
-    let answer = answer_to(port, ITEMS, "trains.example").await?;
-    assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
+    let list = item_list(port).await?;
+    assert_eq!(list.items, None);
+    assert_eq!(list.unreadable, [LayoutPart::Folder]);
+
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_list_names_the_part_that_cannot_be_read() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    let port = write_install_settings(folder.path())?;
+    let layout = folder.path().join("layout");
+    copy_layout("sample.jmri", &layout)?;
+    fs::write(layout.join("drive").join(common::FILES[3]), "")?;
+    let mut server = start(folder.path())?;
+    server.wait_for("read 6 cars").await?;
+
+    let list = item_list(port).await?;
+    assert_eq!(list.unreadable, [LayoutPart::DccRecords]);
 
     Ok(())
 }
@@ -242,43 +283,4 @@ async fn the_server_finds_a_layout_that_appears_later() -> TestResult {
         .wait_at_most(TIME_BETWEEN_READS + LONGEST_WAIT, &solved)
         .await?;
     server.wait_for("read 6 cars").await
-}
-
-#[tokio::test]
-async fn the_server_sends_the_cars_and_locomotives() -> TestResult {
-    let folder = tempfile::tempdir()?;
-    let port = write_install_settings(folder.path())?;
-    copy_layout("sample.jmri", &folder.path().join("layout"))?;
-    let mut server = start(folder.path())?;
-    server.wait_for("read 6 cars").await?;
-
-    let list = item_list(port).await?;
-    let cars = list.items.iter();
-    let cars = cars.filter(|item| matches!(item.keys, ItemKeys::Car(_)));
-    assert_eq!(cars.count(), 6);
-    // One locomotive has both an equipment record and a DCC record. The list
-    // has that locomotive only once.
-    assert_eq!(list.items.len(), 6 + 7);
-    assert_eq!(list.unreadable, []);
-
-    let refusal = answer_to(port, ITEMS, "attacker.example").await?;
-    assert!(refusal.starts_with("HTTP/1.1 403"), "{refusal}");
-
-    Ok(())
-}
-
-#[tokio::test]
-async fn the_list_names_the_part_that_cannot_be_read() -> TestResult {
-    let folder = tempfile::tempdir()?;
-    let port = write_install_settings(folder.path())?;
-    let layout = folder.path().join("layout");
-    copy_layout("sample.jmri", &layout)?;
-    fs::write(layout.join("drive").join(common::FILES[3]), "")?;
-    let mut server = start(folder.path())?;
-    server.wait_for("read 6 cars").await?;
-
-    let list = item_list(port).await?;
-    assert_eq!(list.unreadable, [LayoutPart::DccRecords]);
-
-    Ok(())
 }

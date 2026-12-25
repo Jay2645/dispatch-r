@@ -14,8 +14,10 @@ use crate::LayoutPart;
 // `docs/architecture/0012-the-public-interface.md` lists these facts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ItemList {
-    /// This list has every car and locomotive of the layout.
-    pub items: Vec<InventoryItem>,
+    /// This list has every car and locomotive of the layout. If the server has
+    /// no copy of the places, the cars, or the locomotives, `items` is `None`.
+    /// If the layout has no items, the list is empty.
+    pub items: Option<Vec<InventoryItem>>,
     /// When the server last read the layout, it could not read these parts.
     pub unreadable: Vec<LayoutPart>,
 }

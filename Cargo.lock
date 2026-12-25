@@ -1337,6 +1337,7 @@ dependencies = [
  "dispatchrr-jmri-storage",
  "dispatchrr-server-shell",
  "http",
+ "http-body-util",
  "rust-embed",
  "serde_json",
  "tempfile",

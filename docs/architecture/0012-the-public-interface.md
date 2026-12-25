@@ -286,8 +286,10 @@ never wait for a save. The rules are in 0001, section 1, and in
   - the number of the newest event. The records in the answer already show what
     that event changed.
 - **If a type of record cannot be read now,** the answer has the last good copy
-  and marks it ([0006](0006-reading-and-saving-a-layout.md), section 2). A
-  program can then tell a missing drive from an empty layout.
+  and marks it ([0006](0006-reading-and-saving-a-layout.md), section 2). If
+  Dispatch-R has no copy of the places, the cars, or the locomotives, `items` in
+  the answer is `null`. The answer names the parts of the layout that cannot be
+  read. A program can then tell a missing drive from an empty layout.
 - **If a program asks for the items or the places, the answer has the whole
   list.** Our web page searches and sorts the list in the browser. A person can
   then search the list on a phone that has no connection.
