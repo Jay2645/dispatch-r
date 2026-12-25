@@ -373,6 +373,16 @@ If a change needs a newer Rust than that, raise `rust-version` in the same
 change and say why in the commit message. A fix for a security problem is always
 a good enough reason.
 
+The automatic checks also run some tests on Windows, because Windows reads paths
+and links in its own way. To run the same tests on a computer with Windows, turn
+on Developer Mode in the Windows settings and run this command in PowerShell or
+Git Bash. Without Developer Mode, Windows does not let an ordinary user make the
+symbolic links that some tests need. In WSL, the tests run on Linux.
+
+```sh
+cargo test --locked --no-fail-fast -p dispatchrr-server-shell -p dispatchrr-server -p dispatchrr-jmri-storage -p jmri-records
+```
+
 (`cargo fmt --all`, without `--check`, fixes the formatting for you. The
 `cargo deny` check needs [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), which
 `cargo install cargo-deny` installs. The commands are written for a POSIX
