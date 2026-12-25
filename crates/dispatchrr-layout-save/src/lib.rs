@@ -12,8 +12,8 @@
 // workspace lints, this line still applies.
 #![forbid(unsafe_code)]
 
-mod fingerprint;
+mod file_fingerprint;
 mod used_path;
 
-pub use fingerprint::Fingerprint;
+pub use file_fingerprint::FileFingerprint;
 pub use used_path::{CheckFailure, UsedPath, check_unchanged};

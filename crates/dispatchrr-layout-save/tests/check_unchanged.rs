@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 
-use dispatchrr_layout_save::{CheckFailure, Fingerprint, UsedPath, check_unchanged};
+use dispatchrr_layout_save::{CheckFailure, FileFingerprint, UsedPath, check_unchanged};
 use tempfile::TempDir;
 
 fn read(file: &Path) -> io::Result<Option<Vec<u8>>> {
@@ -44,7 +44,7 @@ fn layout() -> io::Result<TempDir> {
 }
 
 fn used_file(path: &Path) -> io::Result<UsedPath> {
-    let fingerprint = read(path)?.as_deref().map(Fingerprint::of);
+    let fingerprint = read(path)?.as_deref().map(FileFingerprint::of);
     Ok(UsedPath::File(path.to_owned(), fingerprint))
 }
 
