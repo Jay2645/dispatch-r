@@ -226,9 +226,9 @@ locomotive. They must never be lost and are safe to send twice.
   same request twice leaves the layout exactly as carrying it out once.
 - **Safe to send twice is not the same as safe to send late.** A phone's queue
   can wait for days, so a change to something that already exists also carries
-  what the sender last saw ("it was on shelf 2"). If the thing has changed
-  since, whether by another person or by JMRI, the request is not carried out.
-  The person is shown the request and decides what to do. A late request never
+  what the sender last saw ("it was on shelf 2"). If another person or
+  JMRI has changed one of those values since, the request is not carried out. The
+  person is shown the request and decides what to do. A late request never
   quietly puts back what someone else changed. Requests that only add something,
   such as logging a new bad order, have nothing to collide with and, if the
   sender is allowed to make them, go through whenever the area
@@ -991,7 +991,8 @@ modules can be started before the contract is written:
   everyone.
 - The interface is JSON over ordinary HTTP, with a WebSocket for the event
   stream. JSON because Node-RED, Python, and Home Assistant all speak it and a
-  person can read it when something goes wrong.
+  person can read it when something goes wrong. See
+  [0012](0012-the-public-interface.md) for the design.
 - Its types are written once in Rust and shared with the web page, so the two
   cannot drift apart.
 - **The web page does not use the server-call shortcuts built into its
@@ -1027,9 +1028,10 @@ modules can be started before the contract is written:
   since (section 1). Layout changes staged together go all or none; if a group
   partly fails, the person is shown exactly which parts went through, and a
   signal clears only once its route is lined (HW-18). Live control and track
-  warrants are never sent offline or late. How a group is carried is for the
-  interface record. See [0010](0010-train-safety.md), section 4, for the order of
-  the changes in a group and how long a group may wait.
+  warrants are never sent offline or late. See
+  [0012](0012-the-public-interface.md), section 4, for how to send layout changes
+  as a group. See [0010](0010-train-safety.md), section 4, for the order of the
+  changes in a group and how long a group may wait.
 - If only some looks have a control, the shared list of views and controls
   (UI-21) may mark the control as optional. An example is the Code button of a
   CTC machine. In a look that leaves the control out, a person must have another
@@ -1086,7 +1088,7 @@ depends on it.
 |---|---|
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
-| **The interface record.** The public interface offered to other programs: how requests, answers, and conflicts are carried (including changes sent together as a group), how a request that arrives late is recognized, the event stream (including catching up after a gap), and the machine-readable description that programs written in other languages work from | The first version that writes to a layout, the phone's offline queue, or the first release that offers the interface to other programs, whichever comes first |
+| **The live-control record.** How the public interface carries live control, including a group of switches and signals that is sent together. See [0012](0012-the-public-interface.md) for questions, events, and all other requests | The first version that sends a command to the hardware |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Section 6 lists the modules that can be started early. Every other module waits for this record. The contract is drawn from inventory and the first connection to real hardware |
 | **The dispatching record.** Route reservation (within the interlocking rules in [0010](0010-train-safety.md), which govern route locks), signal logic, dispatching, the automation model, the format of a track diagram's drawing, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
 | **The operations record.** Routes, trains, and building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |

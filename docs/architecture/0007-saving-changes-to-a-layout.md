@@ -160,9 +160,11 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   Changes are kept for 30 days, or for as long as a phone's queue may wait if
   that is longer.
 - **To undo a change, a person asks for the old values back.** The request goes
-  through the permission check like any other. If the thing has changed since,
-  the person is shown the conflict. If the home program will act on the undo,
-  the person has to agree to that effect first.
+  through the permission check like any other. If someone has since
+  changed a value that the undo depends on, the person who asked for the undo is
+  shown the conflict ([0012](0012-the-public-interface.md), section 3). If the
+  home program will act on the undo, the person has to agree to that effect
+  first.
 - **A value that was written to a decoder cannot be undone,** because the file
   and the decoder would then disagree. A person writes the old value to the
   decoder instead (0001, section 1). Emptying the trash cannot be undone either.
