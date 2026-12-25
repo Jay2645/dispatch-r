@@ -217,8 +217,8 @@ fn searched_texts(item: &InventoryItem, road: &RoadTexts) -> Vec<String> {
     texts
 }
 
-// If an item is in the shop, its `place` field is `None`. The `shop` field then
-// holds the place.
+// If an item is in the shop, the `shop` field has the shop track and every
+// place around the track. Each name in the `place` field is one of these names.
 fn place_names(item: &InventoryItem) -> impl Iterator<Item = &NamedPlace> {
     let place = match &item.shop {
         Some(ShopState::Fault(place) | ShopState::Stage(place) | ShopState::Other(place)) => {

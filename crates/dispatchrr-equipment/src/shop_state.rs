@@ -27,6 +27,24 @@ impl From<&Place> for NamedPlace {
 }
 
 impl LayoutSettings {
+    /// Finds the place of an item from the key of its recorded place. If that
+    /// place is a shop track, the result is the first place around it with the
+    /// role `Layout` or `Storage`. If no place fits, the result is `None`.
+    pub fn item_place(&self, key: &str, places: &PlaceLookup<'_>) -> Option<ItemPlace> {
+        if self.shop_state(key, places).is_none() {
+            return ItemPlace::find(key, places);
+        }
+
+        // Some people name a shop track after a fault, such as "Broken
+        // coupler". That name does not show a person where the item is.
+        let path = places.path(key);
+        let around_shop = path.iter().find(|place| {
+            let role = self.innermost_role(&places.path(&place.key));
+            matches!(role, Some(Role::Layout | Role::Storage))
+        })?;
+        ItemPlace::find(&around_shop.key, places)
+    }
+
     /// Returns the reason that an item in this place is in the shop. The value
     /// is `None` if the place is not in the shop or does not exist.
     pub fn shop_state(&self, key: &str, places: &PlaceLookup<'_>) -> Option<ShopState> {

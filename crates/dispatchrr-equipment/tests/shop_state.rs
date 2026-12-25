@@ -38,7 +38,7 @@ fn item_place(key: &str, inside: &[&str]) -> ItemPlace {
     }
 }
 
-fn shop_state(places: &[Place], roles: &[(&str, Role)], key: &str) -> Option<ShopState> {
+fn settings(roles: &[(&str, Role)]) -> LayoutSettings {
     let roles = roles.iter().map(|&(key, role)| {
         let settings = PlaceSettings {
             role: Some(role),
@@ -46,12 +46,16 @@ fn shop_state(places: &[Place], roles: &[(&str, Role)], key: &str) -> Option<Sho
         };
         (key.to_owned(), settings)
     });
-    let settings = LayoutSettings {
+
+    LayoutSettings {
         label_codes: LabelCodes::Unused,
         copy_form: CopyForm::Plain,
         places: roles.collect(),
-    };
-    settings.shop_state(key, &PlaceLookup::new(places))
+    }
+}
+
+fn shop_state(places: &[Place], roles: &[(&str, Role)], key: &str) -> Option<ShopState> {
+    settings(roles).shop_state(key, &PlaceLookup::new(places))
 }
 
 #[test]
@@ -105,4 +109,53 @@ fn a_place_at_the_top_can_name_a_fault() {
     let found = shop_state(&couplers, &[("couplers", Role::Fault)], "couplers");
     assert_eq!(found, Some(expected));
     assert_eq!(shop_state(&couplers, &[], "couplers"), None);
+}
+
+// The tracks `repairs` and `drawer` are real places. The tracks `couplers` and
+// `paint` are only names for the work that an item needs. The attic has no
+// role.
+#[test]
+fn an_item_in_the_shop_is_in_the_layout_or_storage_place_around_the_shop() {
+    let places = [
+        place("town", None),
+        place("repairs", Some("town")),
+        place("basement", None),
+        place("cabinet", Some("basement")),
+        place("drawer", Some("cabinet")),
+        place("workshop", Some("basement")),
+        place("paint", Some("workshop")),
+        place("workbench", None),
+        place("couplers", Some("workbench")),
+        place("attic", None),
+        place("crate", Some("attic")),
+    ];
+    let settings = settings(&[
+        ("town", Role::Layout),
+        ("repairs", Role::Fault),
+        ("basement", Role::Storage),
+        ("drawer", Role::Fault),
+        ("workshop", Role::Shop),
+        ("paint", Role::Stage),
+        ("workbench", Role::Shop),
+        ("couplers", Role::Fault),
+        ("crate", Role::Fault),
+    ]);
+    let cabinet = || Some(item_place("cabinet", &["basement"]));
+    let cases = [
+        ("repairs", Some(item_place("town", &[]))),
+        ("drawer", cabinet()),
+        ("paint", Some(item_place("basement", &[]))),
+        ("workshop", Some(item_place("basement", &[]))),
+        ("couplers", None),
+        ("workbench", None),
+        ("crate", None),
+        // The cabinet and the attic are not in the shop.
+        ("cabinet", cabinet()),
+        ("attic", Some(item_place("attic", &[]))),
+    ];
+    let places = PlaceLookup::new(&places);
+
+    for (key, expected) in cases {
+        assert_eq!(settings.item_place(key, &places), expected, "{key}");
+    }
 }
