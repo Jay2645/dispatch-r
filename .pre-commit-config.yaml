@@ -173,6 +173,18 @@ repos:
         # This file and the test have to spell the header out.
         exclude: ^(\.pre-commit-config\.yaml|scripts/tests/test-copied-work\.sh)$
 
+      # The owner of an image can point a tag, such as trixie-slim, at a new
+      # image at any time. A digest always names the same image. This hook is here
+      # because hadolint (https://github.com/hadolint/hadolint) has no rule that
+      # asks for a digest. If a FROM line names an image with no tag and no slash,
+      # the hook asks for no digest. Such a name can stand for an earlier stage of
+      # the file, as in `FROM build`.
+      - id: base-image-digest
+        name: every base image is pinned by digest
+        entry: '(?i)^FROM\s+(--\S+\s+)*(?!--)[^\s@]*[:/][^\s@]*(\s|$)'
+        language: pygrep
+        files: (^|/)Dockerfile$
+
       - id: cargo-fmt
         name: cargo fmt
         entry: cargo fmt --all --check

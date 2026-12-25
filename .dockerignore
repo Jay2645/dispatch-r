@@ -1,0 +1,13 @@
+# "*" leaves every file out of the build of the container image. A line that
+# starts with "!" puts a file or a folder back in. The crates folder may hold a
+# built web page and private notes. The last two lines leave those out of the
+# build.
+*
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!crates
+!scripts/fetch-tool.sh
+!scripts/install-dx.sh
+crates/dispatchrr-web/dist
+**/*.local.md

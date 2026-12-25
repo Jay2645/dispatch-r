@@ -237,6 +237,8 @@ on its own from the repository root:
 - Workflow files: `zizmor --offline .github/workflows` ([zizmor](https://docs.zizmor.sh/)) and
   `actionlint` ([actionlint](https://github.com/rhysd/actionlint)) check them for
   mistakes and security weaknesses. Every action is pinned by commit.
+- Base images: the commit hooks fail if a `Dockerfile` names a base image by a
+  tag and gives no digest.
 - The web page: the automatic checks build the page and run the screen check on
   it. The [screen check's README](../../tools/screen-check/README.md) lists the
   commands. [wasm-tools](https://github.com/bytecodealliance/wasm-tools) refuses
@@ -245,6 +247,14 @@ on its own from the repository root:
   over 1 MB, the checks fail. To check the WebAssembly features and the page size
   yourself, copy the commands from the `web-page-build` job in
   `.github/workflows/ci.yml`.
+- The container image: the automatic checks build the image from the
+  `Dockerfile` twice. One build runs on an x86_64 computer, and the other build
+  runs on an arm64 computer. Then `scripts/check-container.sh` starts the image with a
+  published port. The script reads the `--publish` option from
+  `docs/install.md`. The script makes a pretend device on the internet. If that
+  device gets the web page, the script fails. The script runs on
+  [Linux](https://kernel.org/) and needs administrator rights:
+  `sudo sh scripts/check-container.sh docker dispatchrr`.
 - The screen check's tests: `python -m unittest discover tools/screen-check/tests` (needs a browser).
   To pick the browser that the tests open, set `SCREEN_CHECK_BROWSER` to
   `chromium`, `firefox`, or `webkit`. Without a setting, the tests open
