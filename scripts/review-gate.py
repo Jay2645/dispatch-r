@@ -1,4 +1,4 @@
-"""Refuse a commit or push whose change no reviewer has passed.
+"""Refuse to commit or push a change that no reviewer has passed.
 
 Every change is reviewed before it is committed (CONTRIBUTING.md, "Steps for
 every change"). This script makes that hard to skip by accident. The brief for
@@ -9,8 +9,8 @@ example:
 
 A verdict of "only minor findings", "judgment call recorded", or "owner approved
 as it stands" also passes. <tree> is the hash that `git write-tree` prints for
-the staged files. <base> is the full hash of the commit, or of the tree, that
-the reviewed diff starts from.
+the staged files. <base> is the full hash of the commit or tree that the
+reviewed diff starts from.
 
 Claude Code (https://claude.com/product/claude-code) runs a hook when the
 reviewer stops. The hook finds the verdict in the transcript of the reviewer,
@@ -23,33 +23,36 @@ check passes. During `git commit --amend`, HEAD is still the old commit. The
 check then compares the staged files with the commit you want to change. To
 change the last commit, run `git reset --soft HEAD~1` and commit again.
 
-The gate records the change that was reviewed. Changes are stacked, and each is
-committed when it passes, so the later ones are rebuilt on the new main. A
+The gate records the change that was reviewed. Changes can be stacked. For
+example, change B can be built on top of change A. When change A passes its
+review, change A is committed, and change B is rebuilt on the new main. A
 rebuild that copies whole files can undo a change that was merged earlier. The
-hash of the tree would not show that, but the diff does. The fingerprint comes
-from `git patch-id --verbatim`: the ID git uses to spot the same change applied
-somewhere else. The ID leaves out line numbers and blob hashes. It keeps every
-added, removed, and context line, whitespace included. If the patch and the
-lines around it stay the same, the patch can move to a new base and keep its
-record. If an added or removed line, its whitespace, or a file mode changes, the
-patch needs a new review.
+diff shows the undone change. The hash of the tree would not show it. The
+fingerprint comes from `git patch-id --verbatim`: the ID git uses to spot the
+same change applied somewhere else. The ID leaves out line numbers and blob
+hashes. It keeps every added line, removed line, and context line. Whitespace
+counts too. If the patch and the lines around it stay the same, the patch can
+move to a new base and keep its record. If an added or removed line, its
+whitespace, or a file mode changes, the patch needs a new review.
 
 If main changed a line near a reviewed patch, the fingerprint no longer matches.
 The gate then looks for a reviewed patch that adds and removes the same lines as
-the new patch, and runs `git merge-tree` (git 2.38 or later) to move it to the
-new main. If every line of every file is the same in git's result and in the
-agent's version, the change passes and gets a record of its own. If the agent
-put a line into the wrong function, the two differ and the gate refuses the
-change. The gate does not move a patch that edits a protected file
-(docs/process/protected-files.txt). That patch needs a new review.
+the new patch. If the gate finds one, it runs `git merge-tree` to move the
+reviewed patch to the new main. `git merge-tree` needs git 2.38 or later. If
+every line of every file is the same in git's result and in the agent's version,
+the change passes and gets a record of its own. If the agent put a line into the
+wrong function, the two differ and the gate refuses the change. The gate does
+not move a patch that edits a protected file (docs/process/protected-files.txt).
+That patch needs a new review.
 
-The cloud threads of a project (https://code.claude.com/docs/en/claude-projects)
-are Claude Code sessions that do not run the hooks in this repository. There the
-reviewer files the verdict line itself, with `file-verdict`. The recording hook
-needs the transcript of the reviewer on disk, and a cloud thread does not save
-one there. The gate cannot tell who ran `file-verdict`, so its record is weaker
-than the hook's. The command works only in a cloud session, and the guard
-refuses it wherever hooks do run.
+Claude Code can also run in the cloud, in a thread of a Claude project
+(https://code.claude.com/docs/en/claude-projects). A cloud thread does not run
+the hooks in this repository. There the reviewer uses `file-verdict` to record
+its own verdict line. The recording hook needs the transcript of the reviewer on
+disk, and a cloud thread does not save one there. The gate cannot tell who ran
+`file-verdict`. For this reason, a record made by `file-verdict` is weaker than
+a record made by the hook. The command works only in a cloud session. In a
+session that runs the hooks, the guard refuses the command.
 
 The guard is a second Claude Code hook. It protects the pre-commit and pre-push
 hooks by refusing a tool call that does any of this:
@@ -59,8 +62,8 @@ hooks by refusing a tool call that does any of this:
   `git -c core.hooksPath`;
 - a commit or push that sets a GIT_CONFIG_* variable,
   PRE_COMMIT_ALLOW_NO_CONFIG, or CLAUDE_CODE_CHILD_SESSION;
-- `SKIP=` naming a gate hook or the change-size check (only the owner lets a
-  bigger change through);
+- a command that sets `SKIP=` to a value that names a gate hook or the
+  change-size check;
 - `pre-commit uninstall`;
 - `file-verdict`;
 - any change to core.hooksPath;
@@ -68,21 +71,26 @@ hooks by refusing a tool call that does any of this:
   folder, .git/config, or the review records;
 - an MCP tool whose name or input shows that it commits or pushes.
 
-A Write or Edit that leaves .pre-commit-config.yaml without the gate's two
-hooks is refused too; a shell command that edits that file is not judged.
+If a Write or Edit would leave .pre-commit-config.yaml without the gate's two
+hooks, the guard refuses it too. The guard does not check a shell command that
+edits that file.
 
-The commit and push checks run only for Claude Code, which sets
-CLAUDE_CODE_CHILD_SESSION=1 for the commands it runs
-(scripts/run-review-gate.sh); a person's commits and pushes are not checked.
-Versions of Claude Code before v2.1.172 do not set that variable, and the guard
-refuses their commits and pushes.
+If a change is over the size limit, only the owner lets it through. For this
+reason, the guard protects the change-size check too.
+
+The commit and push checks run only for Claude Code. Claude Code sets
+CLAUDE_CODE_CHILD_SESSION=1 for the commands it runs, and
+scripts/run-review-gate.sh looks for that variable. A person's commits and
+pushes are not checked. Versions of Claude Code before v2.1.172 do not set that
+variable, and the guard refuses their commits and pushes.
 
 Of the git commands that make commits, only `git commit` sets off the commit
 check. `git merge`, `git cherry-pick`, and `git rebase` skip it, so the push
 check catches the commits they make. pre-commit names only the first ref being
-pushed, so the push check looks at every commit that no remote has, on any local
-branch, tag, or detached HEAD. One unreviewed commit on any local branch holds
-back every push until it is reviewed.
+pushed. For this reason, the push check looks at every commit that no remote
+has. It looks on every local branch, on every tag, and on a detached HEAD. If
+any local branch has an unreviewed commit, the check refuses every push until
+that commit is reviewed.
 
     review-gate check-commit
     review-gate check-push
@@ -90,8 +98,8 @@ back every push until it is reviewed.
     review-gate file-verdict [--dry-run] "Review verdict: ..."
     review-gate guard [--only-mentioning TEXT] < (PreToolUse hook input)
 
-Every hook runs the committed copy of this file, never the working copy. The
-command for a hook is in the opening comment of scripts/run-review-gate.sh,
+Every hook runs the committed copy of this file. No hook runs the working copy.
+The command for a hook is in the opening comment of scripts/run-review-gate.sh,
 which passes this script to `python3 -c`. The git hooks are installed with
 `pre-commit install --hook-type pre-commit --hook-type pre-push`. Records are
 kept in git's common folder, under review-records/. All worktrees of the
@@ -99,20 +107,21 @@ repository share that folder, and git never commits what is in it.
 
 Similar tools: GitHub (https://github.com/), Gerrit, and git-appraise can all
 record a review, but only after the change is committed. None of them can stop
-an agent from committing an unreviewed tree on its own machine, which is the one
-thing this gate is for. A change sent in from outside is reviewed as a pull
-request instead.
+an agent from committing an unreviewed tree on its own machine. Stopping that is
+the one thing this gate is for. A change sent in from outside is reviewed as a
+pull request instead.
 
 A `permissions.deny` rule in Claude Code matches the text of a command. Someone
 can write that command another way, and the rule no longer matches it. For
 example, they can run short options together (`-anm`) or put the command inside
 `sh -c`. Path rules such as `Edit(**/.git/hooks/**)` could check Write, Edit,
-and NotebookEdit. They load only in sessions started in this repository, though.
-The guard checks those three tools itself, because with `--only-mentioning` it
-also covers sessions started elsewhere.
+and NotebookEdit. However, Claude Code loads those rules only in sessions that
+start in this repository. With `--only-mentioning`, the guard also covers
+sessions that start elsewhere. For this reason, the guard checks Write, Edit,
+and NotebookEdit itself.
 
-The guard recognizes shell commands in their usual forms, which is enough to
-catch accidents. Someone determined could still get round it.
+The guard recognizes shell commands in their usual forms. Recognizing the usual
+forms is enough to catch accidents. Someone determined could still get round it.
 """
 
 import argparse
@@ -189,8 +198,10 @@ ADVICE = (
     "To read a file, use `cat` or `sed -n 1,5p`. When you copy a file, write the full path of the new copy, as in `cp FILE /tmp/x`. "
     "To pass a long text to a command, save the text in a file and give the command the name of the file"
 )
-# Matches more than a commit or push (`git log --grep push`); it is used
-# only to refuse, so a stray match costs a rewording, never a missed check.
+# This pattern also matches some commands that do not commit or push, such as
+# `git log --grep push`. The guard uses the pattern only to refuse a tool call.
+# A wrong match can make an agent reword a harmless command, but it never lets a
+# commit or push skip a check.
 MENTIONS_COMMIT_OR_PUSH = re.compile(r"\bgit\s+(.*\s)?(commit|push)\b", re.DOTALL)
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*")
 # The guard allows `sed` when it prints a range of lines, as in
@@ -642,7 +653,9 @@ def skips_hooks(subcommand, rest):
             return False
         if subcommand == "commit" and previous in COMMIT_VALUE_OPTIONS:
             continue
-        # git takes any unambiguous start of a long option, down to --no-v.
+        # git accepts a shortened long option if only one option starts that
+        # way. The guard refuses `--no-verify` and every shortened form of it
+        # from `--no-v` up.
         if len(word) >= len("--no-v") and "--no-verify".startswith(word):
             return True
         if subcommand == "commit" and short_options_skip_hooks(word):

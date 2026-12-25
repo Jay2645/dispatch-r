@@ -1,13 +1,15 @@
 #!/bin/sh
 # Checks that the workspace still forbids `unsafe`, and that every crate takes
-# its lint settings from the workspace. A crate that left this out would
-# escape the rule without anyone noticing. Every crate also takes each setting
-# under [workspace.package], such as the license, from there.
+# its lint settings from the workspace. If a crate did not take them, it could
+# break the rule against `unsafe` without anyone noticing. The script also
+# checks that every crate takes its shared settings from the workspace. Those
+# are the settings under [workspace.package], such as the license.
 #
-# Similar tools: cargo's missing_lints_inheritance lint passes a crate that has
-# a [lints] table of its own. Its unused_workspace_package_fields lint passes a
-# setting that at least one crate takes. Run this script from the repository
-# root:
+# Similar tools: if a crate has a [lints] table of its own, cargo's
+# missing_lints_inheritance lint does not report the crate. cargo's
+# unused_workspace_package_fields lint reports a setting only if no crate takes
+# it. If one crate takes the setting and another does not, the lint reports
+# nothing. Run this script from the repository root:
 #
 #     sh scripts/check-crate-lints.sh
 #

@@ -32,7 +32,8 @@ MIN_CODE = 1000
 SCREENS_DEPENDENCY = re.compile(r"^\s*\"?(dioxus|leptos|yew|sycamore|freya)[\w-]*\"?\s*(=|\.)", re.MULTILINE)
 DOCS_REQUIRED = re.compile(r"(deny|warn|forbid)\s*\(\s*[^)]*missing_docs|missing_docs\s*=\s*\"?(deny|warn|forbid)")
 NOT_A_PRODUCT = frozenset({"examples", "example", "xtask", "fuzz", "bench", "benches", "test", "tests", "testing"})
-# The check's rule counts both the sample and Dispatch-R's crates.
+# This script uses `counted()` from the check to choose which files to count in
+# the sample. The check uses the same function for Dispatch-R's crates.
 _spec = importlib.util.spec_from_file_location(
     "check", Path(__file__).resolve().parents[1] / "check-comment-density.py"
 )

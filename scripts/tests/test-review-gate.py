@@ -584,8 +584,9 @@ class RecordTest(unittest.TestCase):
         self.assertEqual(self.repo.records(), [])
 
 
-# A file long enough that a change at one end leaves the context lines of a
-# change at the other end alone (git shows three lines of context).
+# git shows three lines of context around each change. A file made from LINES is
+# long. If one change is near the top and another is near the bottom, neither
+# change is in the context of the other.
 LINES = [f"line {number}" for number in range(1, 31)]
 
 

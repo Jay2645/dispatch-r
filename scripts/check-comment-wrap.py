@@ -1,27 +1,33 @@
 #!/usr/bin/env python3
 """Checks that code comments are wrapped at column 80.
 
-The script reads Rust (https://www.rust-lang.org/) files. Each `//`, `///`, and
-`//!` comment line ends by column 80, counting its indentation, as rustfmt's
-`comment_width` counts it. A line broken early is wrong too: the next line's
-first word must not fit on it. A blank comment line, a list item, or a heading
-starts a new paragraph, and the indented lines below a list item belong to it.
-Headings, code blocks, table rows, link definitions, quotes, other indented
-lines, and a line holding one long word are kept as written.
+The script reads the `//`, `///`, and `//!` comments in Rust
+(https://www.rust-lang.org/) files. If a comment line runs past column 80, the
+script reports the line. The script counts the indentation as part of the 80
+columns. rustfmt counts it the same way for `comment_width`. If the first word
+of a line would fit at the end of the line above, the script reports that the
+line above is broken early.
 
-Similar tools: rustfmt wraps long comments only on nightly Rust. Rustfmt never
-joins a line broken early. cargo-spellcheck can reflow doc comments, but not
-plain `//` comments, and it is a large program to install for this one rule. Run
-this script from the repository root, with no arguments for every tracked Rust
-file, or with the files to read:
+A blank comment line, a list item, or a heading starts a new paragraph. The
+indented lines below a list item belong to that list item. The script skips
+headings, code blocks, table rows, link definitions, quotes, and other indented
+lines. If a line holds only one long word, the line may run past column 80.
+
+Similar tools: rustfmt wraps long comments only on nightly Rust. If a line is
+broken early, rustfmt does not join it to the next line. cargo-spellcheck can
+reflow doc comments. It cannot reflow plain `//` comments, and it is a large
+program to install for this one rule.
+
+Run this script from the repository root. If you name no files, the script reads
+every Rust file that git tracks. If you name files, it reads only those:
 
     python3 scripts/check-comment-wrap.py [file ...]
 
 Lists every found problem. If anything is wrong, the script exits with status
 1.
 
-An editor's rewrap command with the width set to 80 fixes the wrapping (`:set
-textwidth=80` then `gq` in Vim, or Rewrap in VS Code).
+To fix the wrapping, set the width in your editor to 80 and run its rewrap
+command. In Vim, use `:set textwidth=80` and then `gq`. In VS Code, use Rewrap.
 """
 
 import re

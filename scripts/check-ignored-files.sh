@@ -1,7 +1,7 @@
 #!/bin/sh
-# Checks that no file .gitignore lists is staged or committed. Git leaves such
-# files out by itself, but `git add -f` puts one in all the same. Run it from
-# the repository root:
+# Reports every staged or committed file that .gitignore lists. Git normally
+# does not stage such a file, but `git add -f` stages it anyway. Run the script
+# from the repository root:
 #
 #     sh scripts/check-ignored-files.sh
 #

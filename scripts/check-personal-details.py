@@ -21,7 +21,8 @@ from pathlib import Path
 
 # Lock files are written by tools, and name the authors of packages.
 LOCK_FILES = {"Cargo.lock", "package-lock.json"}
-# The tests of the checks for private details are full of made-up ones.
+# These files test the checks for private details, so they are full of made-up
+# details.
 SKIPPED = {"scripts/tests/test-check-personal-details.py", "scripts/tests/test-check-private-terms.py"}
 
 # An image name such as `icon@2x.webp` is not an address.
@@ -43,7 +44,10 @@ HOME_FOLDER = re.compile(
 # GitHub (https://github.com/) runs the automatic checks under the user name `runner`.
 EXAMPLE_PEOPLE = {"someone", "runner"}
 
-# In code, `.local` is often a field, so only a web address, a login, or a port marks a computer.
+# In code, `.local` is often the name of a field. If a name that ends in
+# `.local` is in a web address, follows `@` or `ssh`, or comes before a port
+# number, the script counts the name as a computer. In other places, the script
+# takes the name for a field.
 NETWORK_NAME = re.compile(
     r"(?:://|@|\bssh )[\w.-]+\.(?:local|lan|home\.arpa)\b(?!\.\w)|\b[\w-]+\.(?:local|lan|home\.arpa):\d+"
 )

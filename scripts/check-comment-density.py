@@ -6,28 +6,32 @@ Run it from the repository root. It needs cargo, git, and rustloc 0.29.0:
     python3 scripts/check-comment-density.py [--rustloc PATH] [--summary FILE]
     python3 scripts/check-comment-density.py --derive
 
-For every workspace crate it counts doc-comment lines and other comment lines
-per line of non-test code, using rustloc. LIMITS holds the highest ratios allowed
-for each type of crate. A crate with 1,000 or more code lines fails if either of
-its ratios is above the limit. A crate never fails for having too few comments.
-The script prints a table of all the crates. If you name a FILE, the script adds
-the table there too. CI uses this for the job summary.
+The script uses rustloc to count the comment lines and the non-test code lines
+in every workspace crate. It works out two ratios for each crate. The first
+ratio is the number of all comment lines divided by the number of code lines.
+For the second ratio, the script leaves out the doc comments. LIMITS holds the
+highest ratios allowed for each type of crate. A crate with 1,000 or more code
+lines fails if either of its ratios is above the limit. A crate never fails for
+having too few comments. The script prints a table of all the crates. If you
+name a FILE, the script adds the table there too. CI uses this for the job
+summary.
 
 Lists every found problem. If anything is wrong, the script exits with status 1.
 If git, cargo, or rustloc cannot run, the script exits with status 2. It does the
 same if rustloc skips a file.
 
 --derive works out the limits again from the counts of comparable crates in
-scripts/comment-density/counts.csv. --derive also prints the median comment ratios
-for each type of crate. Beside each median are the lowest and highest ratios in
-the middle half of the crates. The tests check that LIMITS matches the limits
-that --derive prints. See scripts/comment-density/README.md for the source of the
+scripts/comment-density/counts.csv. --derive also prints the median comment
+ratio for each type of crate. Beside each median, it prints the ratios at the
+25th and 75th percentiles. The tests check that LIMITS matches the limits that
+--derive prints. See scripts/comment-density/README.md for the source of the
 counts and the way the limits were chosen.
 
-rustloc does the counting, because it reads `'"'` correctly and can tell which
-files are tests. The README compares it with tokei and cargo-warloc. This script
-sorts the crates into types, compares each crate with its limits, and stops if
-rustloc skipped a file.
+rustloc does the counting. If a file has a double quote inside single quotes
+(`'"'`), tokei and cargo-warloc miscount the file. rustloc counts the file
+correctly. rustloc can also tell which files are tests. The README compares
+rustloc with the other two tools. This script sorts the crates into types,
+compares each crate with its limits, and stops if rustloc skipped a file.
 """
 
 import argparse
@@ -41,7 +45,9 @@ from pathlib import Path
 
 COUNTS = Path(__file__).resolve().parent / "comment-density" / "counts.csv"
 
-# Below this many code lines one 50-line doc block moves the ratio by 0.05 or more.
+# The script does not judge a crate with fewer code lines than this. In a crate
+# that small, one 50-line doc block moves the ratio of all comments by 0.05 or
+# more.
 MIN_CODE = 1000
 # Folders directly inside a crate that are left out: fuzz targets and
 # benchmarks are test code that rustloc counts as code, xtask is build
@@ -50,11 +56,14 @@ LEFT_OUT_FOLDERS = frozenset({"fuzz", "benches", "xtask", "vendor"})
 # The marker generators put in a file's first lines; the sample's counts leave such files out too.
 GENERATED_MARKER = "@generated"
 HEADER_LINES = 15
-# The version LIMITS were drawn with; another may count differently.
+# The values in LIMITS come from counts made with this version of rustloc.
+# Another version may count differently.
 RUSTLOC_VERSION = "rustloc 0.29.0"
 EXIT_OVER = 1
 EXIT_TOOL = 2
-# The outlier line: the 75th percentile plus this many middle-half widths.
+# For each ratio, the script subtracts the 25th percentile from the 75th. It
+# multiplies the difference by this number. Then it adds the result to the 75th
+# percentile to get the line that marks an outlier.
 OUTLIER_WIDTHS = 1.5
 QUARTILES = (0.25, 0.5, 0.75)
 
@@ -73,8 +82,9 @@ LIMITS = {
     "screens": Limit(total=0.8, other=0.09),
 }
 
-# Crate name -> the reason its comments are right although over a line.
-# Only the project's owner adds an entry.
+# The crates listed here may go over a limit. Each entry gives the name of a
+# crate and explains why that crate needs so many comments. Only the project's
+# owner adds an entry.
 EXCEPTIONS: dict[str, str] = {}
 
 
@@ -295,10 +305,12 @@ def derive(rows: list[dict]) -> dict[str, dict[str, tuple[float, float, float, f
 
     One set of figures counts all comments, and the other leaves out doc comments.
 
-    The total line for server and screens comes from server crates that
-    require a doc comment on every public item, as Dispatch-R's crates do:
-    most of the server and screens sample documents almost nothing. The
-    sample has no screens crate that requires them.
+    Dispatch-R's crates require a doc comment on every public item. In the
+    sample, most server crates and screens crates have almost no doc comments.
+    Some server crates in the sample have the same requirement as Dispatch-R,
+    but no screens crate has it. Server crates and screens crates have the same
+    limit for all comments. To work out that limit, the script looks only at the
+    server crates that have the requirement.
     """
 
     def total(row: dict) -> float:
