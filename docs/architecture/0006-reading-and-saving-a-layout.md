@@ -139,7 +139,7 @@ would leave that data behind.
 
 | Crate | Contents | Used by |
 |---|---|---|
-| `jmri-records` | Reads JMRI's files and changes values in them. Stands alone, with nothing about Dispatch-R in it. | the storage module for JMRI |
+| `jmri-records` | Reads JMRI's files and changes parts of them. Stands alone, with nothing about Dispatch-R in it. | the storage module for JMRI |
 | `dispatchrr-jmri-storage` | The storage module for JMRI. It names the files of a JMRI profile that Dispatch-R has to read, and turns what they hold into Dispatch-R's records. | the program's list of modules |
 | `dispatchrr-equipment` | The equipment records, and the interface that a storage module for them fulfills | the server, the browser, and every storage module |
 

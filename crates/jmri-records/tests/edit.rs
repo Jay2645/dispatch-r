@@ -4,11 +4,17 @@
 
 use std::path::Path;
 
-use jmri_records::roxmltree::{self, Node};
-use jmri_records::{EditError, Edits, parse_xml};
+use jmri_records::roxmltree::{self, Document, Node};
+use jmri_records::{EditError, Edits, NewElement, parse_xml};
 use walkdir::WalkDir;
 
 const CARS: &str = include_str!("layouts/sample.jmri/operations/OperationsCarRoster.xml");
+
+/// The first element with this name.
+fn find<'a, 'input>(document: &'a Document<'input>, name: &str) -> Option<Node<'a, 'input>> {
+    let mut elements = document.descendants();
+    elements.find(|node| node.has_tag_name(name))
+}
 
 /// The text of each XML test file that JMRI saved.
 fn saved_files() -> std::io::Result<Vec<String>> {
@@ -239,4 +245,338 @@ fn the_name_and_overlap_errors_say_what_went_wrong() {
     assert!(bad_name.contains("two words"), "{bad_name}");
     assert!(bad_name.contains("cannot be a name in XML"), "{bad_name}");
     assert!(overlap.contains("same part of the file"), "{overlap}");
+}
+
+/// Removes one entry from a list and then adds the same entry back. Returns the
+/// new text of the file.
+fn take_out_and_put_back(text: &str, list: &str, index: usize) -> Result<String, EditError> {
+    let document = parse_xml(text).map_err(EditError::NotXml)?;
+    let mut entries = document
+        .descendants()
+        .filter(|node| node.has_tag_name(list));
+    let Some(entry) = entries.nth(index) else {
+        return Ok(text.to_owned());
+    };
+    let attributes: Vec<(&str, &str)> = entry
+        .attributes()
+        .map(|attribute| (attribute.name(), attribute.value()))
+        .collect();
+    let element = NewElement {
+        name: list,
+        attributes: &attributes,
+    };
+
+    let mut edits = Edits::new(&document);
+    edits.remove(entry)?;
+    let without = edits.apply()?;
+    assert_ne!(without, text);
+
+    let shorter = parse_xml(&without).map_err(EditError::NotXml)?;
+    let mut edits = Edits::new(&shorter);
+    let mut entries = shorter.descendants().filter(|node| node.has_tag_name(list));
+
+    if let Some(next) = entries.nth(index) {
+        edits.insert_before(next, &element)?;
+    } else {
+        // The removed entry was the last entry in the list.
+        let parent = find(&shorter, &format!("{list}s"));
+        edits.append_child(parent.unwrap_or(shorter.root_element()), &element)?;
+    }
+
+    edits.apply()
+}
+
+#[test]
+fn a_car_or_engine_taken_out_and_put_back_leaves_the_file_as_it_was() {
+    let mut tried = std::collections::BTreeMap::new();
+
+    for text in saved_files().unwrap() {
+        for list in ["car", "engine"] {
+            let document = parse_xml(&text).unwrap();
+            let entries = document
+                .descendants()
+                .filter(|node| node.has_tag_name(list));
+            let count = entries.count();
+
+            // Most files hold only one of the two lists.
+            let Some(last) = count.checked_sub(1) else {
+                continue;
+            };
+            *tried.entry(list).or_insert(0) += 1;
+
+            for index in [0, count / 2, last] {
+                let restored = take_out_and_put_back(&text, list, index).unwrap();
+                assert_eq!(restored, text);
+            }
+        }
+    }
+
+    assert_eq!(tried.keys().collect::<Vec<_>>(), [&"car", &"engine"]);
+}
+
+fn appended(text: &str) -> Result<String, EditError> {
+    let document = parse_xml(text).map_err(EditError::NotXml)?;
+    let mut edits = Edits::new(&document);
+    let road = NewElement {
+        name: "road",
+        attributes: &[("name", "PHW")],
+    };
+
+    if let Some(roads) = find(&document, "roads") {
+        edits.append_child(roads, &road)?;
+    }
+
+    edits.apply()
+}
+
+#[test]
+fn an_empty_list_opens_to_take_its_first_entry() {
+    let expected = "<a>\n  <roads>\n    <road name=\"PHW\" />\n  </roads>\n</a>";
+
+    assert_eq!(appended("<a>\n  <roads />\n</a>").unwrap(), expected);
+    assert_eq!(appended("<a>\n  <roads></roads>\n</a>").unwrap(), expected);
+}
+
+#[test]
+fn a_new_line_ends_the_way_the_other_lines_end() {
+    assert_eq!(
+        appended("<a>\r\n  <roads />\r\n</a>").unwrap(),
+        "<a>\r\n  <roads>\r\n    <road name=\"PHW\" />\r\n  </roads>\r\n</a>"
+    );
+}
+
+#[test]
+fn a_file_on_one_line_stays_on_one_line() {
+    assert_eq!(
+        appended("<a><roads><road name=\"ACL\" /></roads></a>").unwrap(),
+        "<a><roads><road name=\"ACL\" /><road name=\"PHW\" /></roads></a>"
+    );
+}
+
+#[test]
+fn a_new_value_on_a_removed_element_is_refused() {
+    let document = parse_xml("<a>\n  <car id=\"1\" />\n</a>").unwrap();
+    let mut edits = Edits::new(&document);
+    edits.remove(find(&document, "car").unwrap()).unwrap();
+    edits
+        .set_attribute(find(&document, "car").unwrap(), "id", "2")
+        .unwrap();
+
+    assert!(matches!(edits.apply(), Err(EditError::Overlap)));
+}
+
+#[test]
+fn an_element_inside_a_line_is_added_and_removed_in_place() {
+    let document = parse_xml("<a><b /><c /></a>").unwrap();
+    let element = NewElement {
+        name: "d",
+        attributes: &[],
+    };
+    let mut edits = Edits::new(&document);
+    edits
+        .insert_before(find(&document, "c").unwrap(), &element)
+        .unwrap();
+    edits.remove(find(&document, "b").unwrap()).unwrap();
+
+    assert_eq!(edits.apply().unwrap(), "<a><d /><c /></a>");
+}
+
+#[test]
+fn an_entry_name_that_would_add_markup_is_refused() {
+    let document = parse_xml("<a><b /></a>").unwrap();
+    let child = find(&document, "b").unwrap();
+    let bad_tag = NewElement {
+        name: "car /><car",
+        attributes: &[],
+    };
+    let bad_attribute = NewElement {
+        name: "car",
+        attributes: &[("id=\"1\" x", "2")],
+    };
+
+    for element in [bad_tag, bad_attribute] {
+        let mut edits = Edits::new(&document);
+        let appended = edits.append_child(document.root_element(), &element);
+        let inserted = edits.insert_before(child, &element);
+
+        assert!(matches!(appended, Err(EditError::BadName(_))));
+        assert!(matches!(inserted, Err(EditError::BadName(_))));
+        assert_eq!(edits.apply().unwrap(), "<a><b /></a>");
+    }
+}
+
+#[test]
+fn an_entry_change_on_a_node_that_is_not_an_element_is_refused() {
+    let text = "<a><!--x--></a>";
+    let document = parse_xml(text).unwrap();
+    let comment = document.root_element().first_child().unwrap();
+    let element = NewElement {
+        name: "b",
+        attributes: &[],
+    };
+    let mut edits = Edits::new(&document);
+
+    for result in [
+        edits.remove(comment),
+        edits.insert_before(comment, &element),
+        edits.append_child(comment, &element),
+    ] {
+        let message = result.unwrap_err().to_string();
+        assert!(message.contains("not an element"), "{message}");
+    }
+
+    assert_eq!(edits.apply().unwrap(), text);
+}
+
+/// Adds one empty element named `d` as the last child of `b`, this many times.
+fn with_children(text: &str, times: usize) -> Result<String, EditError> {
+    let document = parse_xml(text).map_err(EditError::NotXml)?;
+    let element = NewElement {
+        name: "d",
+        attributes: &[],
+    };
+    let mut edits = Edits::new(&document);
+
+    for _ in 0..times {
+        if let Some(parent) = find(&document, "b") {
+            edits.append_child(parent, &element)?;
+        }
+    }
+
+    edits.apply()
+}
+
+#[test]
+fn two_children_added_to_a_parent_inside_a_line_are_both_kept() {
+    assert_eq!(
+        with_children("<a><b></b></a>", 2).unwrap(),
+        "<a><b><d /><d /></b></a>"
+    );
+}
+
+#[test]
+fn a_child_is_indented_like_the_child_before_it() {
+    assert_eq!(
+        with_children("<a><b>\n      <c />\n</b></a>", 1).unwrap(),
+        "<a><b>\n      <c />\n      <d />\n</b></a>"
+    );
+}
+
+/// Removes the first element named `b`.
+fn without_b(text: &str) -> Result<String, EditError> {
+    let document = parse_xml(text).map_err(EditError::NotXml)?;
+    let mut edits = Edits::new(&document);
+
+    if let Some(element) = find(&document, "b") {
+        edits.remove(element)?;
+    }
+
+    edits.apply()
+}
+
+#[test]
+fn removing_an_element_takes_its_children_with_it() {
+    assert_eq!(
+        without_b("<a>\n  <b>\n    <c />\n  </b>\n</a>").unwrap(),
+        "<a>\n</a>"
+    );
+}
+
+#[test]
+fn the_element_after_a_removed_one_stays_on_its_line() {
+    assert_eq!(
+        without_b("<a>\n  <b /><c />\n</a>").unwrap(),
+        "<a>\n  <c />\n</a>"
+    );
+    assert_eq!(without_b("<a>\r\n  <b />\r\n</a>").unwrap(), "<a>\r\n</a>");
+}
+
+#[test]
+fn an_empty_list_takes_two_new_entries_at_once() {
+    let expected = "<a>\n  <b>\n    <d />\n    <d />\n  </b>\n</a>";
+
+    assert_eq!(with_children("<a>\n  <b />\n</a>", 2).unwrap(), expected);
+    assert_eq!(with_children("<a>\n  <b></b>\n</a>", 2).unwrap(), expected);
+}
+
+#[test]
+fn new_entries_keep_the_order_you_added_them() {
+    let document = parse_xml("<a><b /></a>").unwrap();
+    let parent = find(&document, "b").unwrap();
+    let mut edits = Edits::new(&document);
+
+    for name in ["c", "d"] {
+        let element = NewElement {
+            name,
+            attributes: &[],
+        };
+        edits.append_child(parent, &element).unwrap();
+    }
+
+    assert_eq!(edits.apply().unwrap(), "<a><b><c /><d /></b></a>");
+}
+
+#[test]
+fn removing_everything_on_a_line_removes_the_line() {
+    for text in ["<a>\n  <b /><c />\n</a>", "<a>\n  <b /> <c />\n</a>"] {
+        let document = parse_xml(text).unwrap();
+        let mut edits = Edits::new(&document);
+        edits.remove(find(&document, "c").unwrap()).unwrap();
+        edits.remove(find(&document, "b").unwrap()).unwrap();
+
+        assert_eq!(edits.apply().unwrap(), "<a>\n</a>");
+    }
+}
+
+#[test]
+fn removing_an_element_twice_is_refused() {
+    let document = parse_xml("<a>\n  <b />\n</a>").unwrap();
+    let element = find(&document, "b").unwrap();
+    let mut edits = Edits::new(&document);
+    edits.remove(element).unwrap();
+    edits.remove(element).unwrap();
+
+    assert!(matches!(edits.apply(), Err(EditError::Overlap)));
+}
+
+#[test]
+fn a_tag_name_that_would_start_other_markup_is_refused() {
+    let document = parse_xml("<a></a>").unwrap();
+
+    for name in ["!--x", "?x"] {
+        let element = NewElement {
+            name,
+            attributes: &[],
+        };
+        let mut edits = Edits::new(&document);
+        let result = edits.append_child(document.root_element(), &element);
+
+        assert!(matches!(result, Err(EditError::BadName(_))));
+    }
+}
+
+#[test]
+fn an_element_between_two_removed_ones_stays() {
+    let document = parse_xml("<a>\n  <b /><c /><d />\n</a>").unwrap();
+    let mut edits = Edits::new(&document);
+    edits.remove(find(&document, "b").unwrap()).unwrap();
+    edits.remove(find(&document, "d").unwrap()).unwrap();
+
+    assert_eq!(edits.apply().unwrap(), "<a>\n  <c />\n</a>");
+}
+
+#[test]
+fn a_new_element_can_go_between_two_removed_ones() {
+    let document = parse_xml("<a><b /><c /></a>").unwrap();
+    let element = NewElement {
+        name: "d",
+        attributes: &[],
+    };
+    let mut edits = Edits::new(&document);
+    let second = find(&document, "c").unwrap();
+    edits.remove(find(&document, "b").unwrap()).unwrap();
+    edits.remove(second).unwrap();
+    edits.insert_before(second, &element).unwrap();
+
+    assert_eq!(edits.apply().unwrap(), "<a><d /></a>");
 }
