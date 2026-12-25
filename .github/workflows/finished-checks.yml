@@ -1,0 +1,41 @@
+name: Finished checks
+
+# GitHub (https://github.com/) sends no notice when the last check of a pull
+# request passes. This workflow looks at the open pull requests about every ten
+# minutes. GitHub starts a scheduled workflow late if many workflows are
+# waiting.
+#
+# The workflow runs on a schedule because the script waits half an hour before
+# it reports a failed check. GitHub can also start a workflow when another
+# workflow ends. A workflow that starts that way runs before the half hour is
+# over.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      # The script writes comments.
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/report-finished-checks.py --comment
+        env:
+          GH_TOKEN: ${{ github.token }}
