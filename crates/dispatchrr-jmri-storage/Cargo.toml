@@ -13,8 +13,5 @@ categories.workspace = true
 dispatchrr-equipment = { path = "../dispatchrr-equipment" }
 jmri-records = { path = "../jmri-records" }
 
-[dev-dependencies]
-tempfile = "3"
-
 [lints]
 workspace = true
