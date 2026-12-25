@@ -7,6 +7,7 @@ The commit hooks run these tests for you. To run them yourself, install Vale
     python3 scripts/tests/test-check-commit-wording.py
 """
 
+import os
 import subprocess
 import tempfile
 import unittest
@@ -15,18 +16,25 @@ from pathlib import Path
 BAD = "The roster lists cars, engines and track."
 GOOD = "The roster lists cars, engines, and track."
 SCISSORS = "# ------------------------ >8 ------------------------"
+# Claude Code (https://claude.com/product/claude-code) sets this variable for
+# every command that it runs.
+NOT_CLAUDE_CODE = {name: value for name, value in os.environ.items() if name != "CLAUDE_CODE_CHILD_SESSION"}
+GIT_SETTING = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "dispatchr.agent"}
+AGENT = {**NOT_CLAUDE_CODE, **GIT_SETTING, "GIT_CONFIG_VALUE_0": "true"}
+PERSON = {**NOT_CLAUDE_CODE, **GIT_SETTING, "GIT_CONFIG_VALUE_0": "false"}
+HABIT = "Add the roster\n\nOf course the roster is sorted.\n"
 
 
 class CommitWording(unittest.TestCase):
-    def run_script(self, *arguments):
+    def run_script(self, *arguments, environment=AGENT):
         command = ["sh", "scripts/check-commit-wording.sh", *arguments]
-        return subprocess.run(command, capture_output=True, text=True, check=False)
+        return subprocess.run(command, env=environment, capture_output=True, text=True, check=False)
 
-    def check(self, message):
+    def check(self, message, environment=AGENT):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "message.txt"
             path.write_text(message, encoding="utf-8")
-            return self.run_script(str(path))
+            return self.run_script(str(path), environment=environment)
 
     def assert_passes(self, message):
         result = self.check(message)
@@ -36,6 +44,15 @@ class CommitWording(unittest.TestCase):
         result = self.check(f"Add the roster\n\n{BAD}\n")
         self.assertEqual(result.returncode, 1)
         self.assertIn("DispatchR.SerialComma", result.stdout)
+
+    def test_a_writing_habit_of_llms_in_an_agents_message(self):
+        result = self.check(HABIT)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("ai-tells.SycophancyMarkers", result.stdout)
+
+    def test_a_person_is_not_told_about_writing_habits_of_llms(self):
+        result = self.check(HABIT, environment=PERSON)
+        self.assertEqual((result.returncode, result.stdout + result.stderr), (0, ""))
 
     def test_a_refused_summary(self):
         self.assertEqual(self.check(f"Add cars, engines and track\n\n{GOOD}\n").returncode, 1)

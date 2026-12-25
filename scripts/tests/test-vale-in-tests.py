@@ -87,9 +87,9 @@ class ValeInTests(unittest.TestCase):
         (self.folder / "crates/notes/tests/common").mkdir(parents=True)
         (self.folder / "tools/notes").mkdir(parents=True)
 
-    def reports(self, name, line):
+    def reports(self, name, line, *options):
         (self.folder / name).write_text(line + "\n", encoding="utf-8")
-        command = ["vale", "--output=line", name]
+        command = ["vale", "--output=line", *options, name]
         result = subprocess.run(command, cwd=self.folder, capture_output=True, text=True, check=False)
         self.assertIn(result.returncode, (0, 1), result.stderr)
         return result.stdout
@@ -154,7 +154,10 @@ class ValeInTests(unittest.TestCase):
     def test_comment_below_a_string(self):
         for name, lines in COMMENT_BELOW_STRING.items():
             with self.subTest(name):
-                self.assertEqual(self.reports(name, lines), "", "Vale joined the comment to the string")
+                self.assertEqual(self.reports(name, lines), "")
+                # LabelWithClaim is a warning, and Vale hides warnings by default.
+                options = ("--minAlertLevel=warning", '--filter=.Name == "DispatchR.LabelWithClaim"')
+                self.assertEqual(self.reports(name, lines, *options), "", "Vale joined the comment to the string")
 
 
 if __name__ == "__main__":

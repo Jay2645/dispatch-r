@@ -1,9 +1,9 @@
 #!/bin/sh
-# Looks for commits by LLM agents in a range of commits. An agent ends each commit
-# message with the line `Assisted-by: LLM`. If at least one message ends with an
-# `Assisted-by:` line, the script prints `agent=true`. If no message
-# ends with that line, the script prints `agent=false`. To check the commits on
-# your branch, run this command from the repository root:
+# Finds out whether an LLM agent wrote any of the commits in a range. An agent
+# ends each commit message with the line `Assisted-by: LLM`. If at least one
+# message ends with an `Assisted-by:` line, the script prints `agent=true`. If
+# no message ends with that line, the script prints `agent=false`. To check the
+# commits on your branch, run this command from the repository root:
 #
 #     sh scripts/find-agent-commits.sh origin/main..HEAD
 #

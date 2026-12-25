@@ -51,9 +51,20 @@ repos:
         args: [--output=line]
         types_or: [rust, markdown, python, shell, javascript, yaml, toml, dockerfile, dockerignore]
       - id: vale
+        alias: agent-wording
+        name: the wording of the lines that an LLM agent wrote
+        entry: sh scripts/run-for-agents.sh python3 scripts/check-agent-wording.py
+        types_or: [rust, markdown, python, shell, javascript, yaml, toml]
+      - id: vale
+        alias: agent-wording-tests
+        name: the tests of the wording check for agents
+        entry: python3 scripts/tests/test-check-agent-wording.py
+        pass_filenames: false
+        files: ^(\.vale\.ini|\.vale/DispatchR/|scripts/check-agent-wording\.py|scripts/tests/test-check-agent-wording\.py)
+      - id: vale
         alias: vale-rules-tests
         name: the wording rules' tests
-        entry: vale test --coverage .vale/DispatchR
+        entry: vale test --minAlertLevel=warning --coverage .vale/DispatchR
         pass_filenames: false
         files: ^(\.vale\.ini|\.vale/)
       - id: vale
@@ -78,7 +89,7 @@ repos:
         name: the tests of the commit message's wording check
         entry: python3 scripts/tests/test-check-commit-wording.py
         pass_filenames: false
-        files: ^scripts/(check-commit-wording\.sh|tests/test-check-commit-wording\.py)$
+        files: ^scripts/(check-(commit|agent)-wording\.(sh|py)|tests/test-check-commit-wording\.py)$
       # A reviewer reads the comments and messages of the staged code without
       # seeing the code, as docs/process/review.md asks. This hook prints them. It
       # runs only when asked for by name.

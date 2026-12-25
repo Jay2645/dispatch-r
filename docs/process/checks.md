@@ -162,16 +162,16 @@ on its own from the repository root:
   each setting under `[workspace.package]` in `Cargo.toml` from there.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
-- Wording: Vale refuses the sentence shapes in `.vale/DispatchR` and the
-  published rules that `.vale.ini` turns on. It reads Markdown files. In Rust,
+- Wording: Vale checks text against our rules in `.vale/DispatchR` and against
+  the published rules that `.vale.ini` turns on. It reads Markdown files. In Rust,
   Python, JavaScript, and shell files, it reads the comments and the strings. In
   YAML files, TOML files, Dockerfiles, and `.dockerignore` files, it reads the
   comments. In our Rust, Python, and shell
   tests, it skips the strings that are test data. Every rule reads every type of
   file. For a few files, `.vale.ini` switches some rules off. The commit hooks
   install Vale. In an LLM agent's clone, the hooks also check the commit message
-  against the same rules as our Markdown files. If a commit in a pull request has
-  an `Assisted-by:` line, or if [Claude
+  against the same rules as our Markdown files. If the description of a pull
+  request ends with an `Assisted-by:` line, or if [Claude
   Code](https://claude.com/product/claude-code) wrote the description, a job on
   [GitHub](https://github.com/) checks the description too
   (`.github/workflows/description.yml`). `pre-commit run vale-sync` fetches the
@@ -179,6 +179,17 @@ on its own from the repository root:
   runs it and the rules' own tests. `pre-commit run comments-only --hook-stage
   manual` refuses nothing: it prints the comments and messages of the staged
   code for the comment read in [review.md](review.md).
+- Wording rules for agents: some rules are only for LLM agents. `.vale.ini` sets
+  each of those rules to warning, and Vale shows only errors by default. They
+  include most of our own rules about how a sentence is built. They also include
+  rules from the ai-tells and AvoidAIWriting packages, which find the writing
+  habits of LLMs. The rules are checked only on what an agent wrote. In an LLM
+  agent's clone, the hooks check the agent's commit messages and new lines. If
+  one of them breaks a rule, the hooks refuse the commit. On a pull request, the
+  GitHub job in `.github/workflows/description.yml` checks the lines of each
+  commit that has an `Assisted-by:` line. It checks the description only if the
+  description ends with that line or Claude Code wrote the description. To run
+  the check yourself, use `python3 scripts/check-agent-wording.py FILE`.
 - Accessible documents: [markdownlint](https://github.com/DavidAnson/markdownlint)
   refuses a skipped heading level, a second top heading, bold text used as a
   heading, an image with no alt text, and link text such as "click here".
@@ -275,6 +286,7 @@ on its own from the repository root:
   `python3 scripts/tests/test-update-names.py`,
   `python3 scripts/tests/test-vale-in-tests.py` (needs Vale),
   `python3 scripts/tests/test-check-commit-wording.py` (needs Vale),
+  `python3 scripts/tests/test-check-agent-wording.py` (needs Vale),
   `pre-commit run blank-lines-tests --all-files`,
   `pre-commit run changed-assertions-tests --all-files`,
   `python3 scripts/tests/test-check-change-size.py`,

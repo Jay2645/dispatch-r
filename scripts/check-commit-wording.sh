@@ -23,8 +23,14 @@ if [ ! -f "${1:-}" ] || [ ! -r "$1" ]; then
 fi
 
 written_by_git='Merge (branch|branches|remote-tracking|tag|commit|pull request) |(amend|fixup|squash)! |(Revert|Reapply) "'
-sed '/^. -* >8 -*$/,$d' "$1" |
-    git stripspace --strip-comments |
-    sed -E "1{/^($written_by_git)/d;s/^/# /;}" |
-    grep -vE '^(This reverts commit |changes made to [0-9a-f]+\.$|[A-Za-z-]+-[Bb]y:[[:space:]])' |
-    vale --output=line --path=commit-message.md
+text=$(
+    sed '/^. -* >8 -*$/,$d' "$1" |
+        git stripspace --strip-comments |
+        sed -E "1{/^($written_by_git)/d;s/^/# /;}" |
+        grep -vE '^(This reverts commit |changes made to [0-9a-f]+\.$|[A-Za-z-]+-[Bb]y:[[:space:]])'
+)
+printf '%s\n' "$text" | vale --output=line --path=commit-message.md
+status=$?
+printf '%s\n' "$text" |
+    sh scripts/run-for-agents.sh python3 scripts/check-agent-wording.py --path commit-message.md || status=1
+exit "$status"
