@@ -56,7 +56,10 @@ impl Error for MissingFolder {}
 
 // If a folder cannot be read during a refresh, we keep the reason here. A
 // storage module can return `Ok(None)` for a folder on a drive that is not
-// connected. The server then uses the reason to show an error.
+// connected. The server then uses the reason to show an error. We check each
+// folder before and after the read. During the read, a drive can go away or
+// come back.
+#[derive(Default)]
 struct FailedFolders {
     opened_folder: Option<ReadError>,
     other_folders: BTreeMap<PathBuf, ReadError>,
@@ -64,15 +67,17 @@ struct FailedFolders {
 
 impl FailedFolders {
     // Tries to read the layout's folder and each folder that the storage module
-    // named. If a folder cannot be read, keeps the reason.
-    fn find(access: &LayoutAccess, named: &BTreeSet<PathBuf>) -> Self {
-        let failed = named
-            .iter()
-            .filter_map(|folder| Some((folder.clone(), problem(access, folder)?)));
+    // named. If a folder cannot be read, keeps the reason. If the folder
+    // already failed a check, the first reason stays.
+    fn check(&mut self, access: &LayoutAccess, named: &BTreeSet<PathBuf>) {
+        if self.opened_folder.is_none() {
+            self.opened_folder = problem(access, access.layout_folder());
+        }
 
-        FailedFolders {
-            opened_folder: problem(access, access.layout_folder()),
-            other_folders: failed.collect(),
+        for folder in named {
+            if let Some(reason) = problem(access, folder) {
+                self.other_folders.entry(folder.clone()).or_insert(reason);
+            }
         }
     }
 
@@ -153,11 +158,13 @@ impl OpenLayout {
         self.access
             .set_other_folders(named.iter().cloned().collect());
 
-        let failed = FailedFolders::find(&self.access, &named);
+        let mut failed = FailedFolders::default();
+        failed.check(&self.access, &named);
         // TODO: Save the size and modification time of each file. If both are
         // the same at the next read, skip the file. A large layout on a network
         // drive can take a long time to read.
         let results = self.storage.read(&OpenedFiles(&self.access));
+        failed.check(&self.access, &named);
         let places = folders.places.as_deref();
         self.places
             .update(places, failed.result(places, results.places));

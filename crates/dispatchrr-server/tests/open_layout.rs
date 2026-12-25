@@ -5,7 +5,7 @@ mod common;
 
 use std::error::Error;
 use std::num::NonZeroU8;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{fs, io};
@@ -248,6 +248,15 @@ fn a_type_with_no_known_folder_is_an_error_and_not_an_empty_list() {
     assert_eq!(error, Some(&UnknownFolder));
 }
 
+fn assert_every_error_names(layout: &OpenLayout, folder: PathBuf) {
+    let places = layout.places().error();
+    let cars = layout.cars().error();
+    let locomotives = layout.locomotives().error();
+    let dcc = layout.dcc().error();
+    let errors = [places, cars, locomotives, dcc].map(|error| error?.downcast_ref());
+    assert_eq!(errors, [Some(&MissingFolder(folder)); 4]);
+}
+
 #[test]
 fn a_missing_profile_folder_gives_every_type_an_error() {
     let (folder, mut layout) = copy_sample().unwrap();
@@ -258,12 +267,80 @@ fn a_missing_profile_folder_gives_every_type_an_error() {
     layout.refresh();
     fs::rename(&moved, &profile).unwrap();
     assert_eq!(seen(&layout), ALL_GOOD.map(|(count, _)| (count, true)));
-    let places = layout.places().error();
-    let cars = layout.cars().error();
-    let locomotives = layout.locomotives().error();
-    let dcc = layout.dcc().error();
-    let errors = [places, cars, locomotives, dcc].map(|error| error.unwrap().downcast_ref());
-    assert_eq!(errors, [Some(&MissingFolder(profile)); 4]);
+    assert_every_error_names(&layout, profile);
+}
+
+// This made-up program keeps every type of record on one drive. Someone unplugs
+// the drive or plugs it in while the storage module is reading the records. The
+// module finds no records.
+#[derive(Debug)]
+struct MovesItsDrive {
+    drive: PathBuf,
+    from: PathBuf,
+    to: PathBuf,
+}
+
+impl EquipmentStorage for MovesItsDrive {
+    fn folders(&self, _: &dyn LayoutFiles) -> EquipmentFolders {
+        let drive = Some(self.drive.clone());
+        EquipmentFolders {
+            places: drive.clone(),
+            cars: drive.clone(),
+            locomotives: drive.clone(),
+            dcc: drive,
+        }
+    }
+
+    fn read(&self, _: &dyn LayoutFiles) -> EquipmentResults {
+        assert!(fs::rename(&self.from, &self.to).is_ok());
+        EquipmentResults {
+            places: Ok(None),
+            cars: Ok(None),
+            locomotives: Ok(None),
+            dcc: Ok(None),
+        }
+    }
+}
+
+// Reads a layout once. During the read, the folder `from` is renamed to `to`.
+fn refresh_during_move(from: &str, to: &str) -> io::Result<(PathBuf, OpenLayout)> {
+    let folder = tempfile::tempdir()?;
+    let path = folder.path();
+    let layout_folder = path.join("layout");
+    fs::create_dir_all(&layout_folder)?;
+    fs::create_dir_all(path.join(from))?;
+    let storage = MovesItsDrive {
+        drive: path.join("drive"),
+        from: path.join(from),
+        to: path.join(to),
+    };
+    let access = LayoutAccess::new(layout_folder, vec![]);
+    let mut layout = OpenLayout::new(Box::new(storage), access);
+    layout.refresh();
+    Ok((path.to_owned(), layout))
+}
+
+fn assert_every_type_is_missing(layout: &OpenLayout, folder: PathBuf) {
+    assert_eq!(seen(layout), [(None, true); 4]);
+    assert_every_error_names(layout, folder);
+}
+
+#[test]
+fn a_drive_that_goes_away_during_a_read_gives_an_error_for_each_type() {
+    let (path, layout) = refresh_during_move("drive", "unplugged").unwrap();
+    assert_every_type_is_missing(&layout, path.join("drive"));
+}
+
+#[test]
+fn a_drive_that_comes_back_during_a_read_gives_an_error_for_each_type() {
+    let (path, layout) = refresh_during_move("unplugged", "drive").unwrap();
+    assert_every_type_is_missing(&layout, path.join("drive"));
+}
+
+#[test]
+fn a_layout_folder_that_goes_away_during_a_read_gives_an_error_for_each_type() {
+    let (path, layout) = refresh_during_move("layout", "moved").unwrap();
+    assert_every_type_is_missing(&layout, path.join("layout"));
 }
 
 #[test]
