@@ -1,12 +1,12 @@
 # jmri-records
 
-Reads the files of a [JMRI](https://www.jmri.org/) profile, and changes values
-in them. Operations is the part of JMRI that plans trains, and its files list
-the locations, tracks, cars, and locomotives. JMRI also keeps a roster, where
-each locomotive is listed with its address and the type of decoder in it. The
-profile's `profile.properties` files tell you where to find the Operations files
-and the roster. Open each file in your program, then call the function for that
-file with its contents.
+Reads the files of a [JMRI](https://www.jmri.org/) profile. It can also change
+parts of them. Operations is the part of JMRI that plans trains, and its files
+list the locations, tracks, cars, and locomotives. JMRI also keeps a roster,
+where each locomotive is listed with its address and the type of decoder in it.
+The profile's `profile.properties` files tell you where to find the Operations
+files and the roster. Open each file in your program, then call the function for
+that file with its contents.
 
 The JMRI project did not make this crate. JMRI® is a registered trademark of the
 JMRI project.
@@ -27,8 +27,10 @@ file's formatting when it writes. roxmltree reads the whole file into a tree and
 gives the position of each attribute's value.
 
 `Edits` puts new text at those positions. The rest of the file stays the same.
-You give it a file's text, and it returns the new text. These crates did not fit
-as writers. [edit-xml](https://crates.io/crates/edit-xml),
+You give it a file's text, and it returns the new text. It can set the value of
+an attribute. It can also add or remove a whole element, such as the element for
+one car. These crates did not fit as writers.
+[edit-xml](https://crates.io/crates/edit-xml),
 [uppsala](https://crates.io/crates/uppsala), and
 [xmlem](https://crates.io/crates/xmlem) rewrite parts of the files in
 `tests/layouts` that nobody changed. [xot](https://crates.io/crates/xot) refuses
