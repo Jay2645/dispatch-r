@@ -7,7 +7,8 @@ The first folder is the layout as it was. The second is a copy of the folder
 that Dispatch-R has edited. JMRI loads and saves each one.
 If JMRI makes a change to both folders, the change does not come from the edit,
 and it is not reported. JMRI 5.18 gives a car without a color the color
-Black. If a car never had a color, that change is not reported for any release.
+Black. If a car or a locomotive never had a color, that change is not reported
+for any release.
 
 Exit status 1 means that JMRI changed something that Dispatch-R wrote. Status 2
 means that the check could not run.
@@ -22,27 +23,37 @@ from xml.parsers import expat
 
 from roundtrip import RoundTripError, check, round_trip
 
-CARS = "operations/OperationsCarRoster.xml"
+# Each pair holds a file of rolling stock and the tag name of its entries.
+ROLLING_STOCK = (
+    ("operations/OperationsCarRoster.xml", "car"),
+    ("operations/OperationsEngineRoster.xml", "engine"),
+)
 
 
-def colorless(layout: Path) -> dict[str, bool]:
-    """Maps the ID of each car to True if the car has no color."""
-    # A layout that has a roster and no Operations files has no car file.
-    if not (layout / CARS).is_file():
+def colorless(layout: Path, file: str, tag: str) -> dict[str, bool]:
+    """Maps each car or locomotive ID to whether that entry has no color."""
+    # A layout that has only a roster has no car file or engine file. For a
+    # missing file, the result is empty.
+    if not (layout / file).is_file():
         return {}
 
-    cars = ET.parse(layout / CARS).getroot().iter("car")
-    return {car.get("id", ""): car.get("color") is None for car in cars}
+    entries = ET.parse(layout / file).getroot().iter(tag)
+    return {entry.get("id", ""): entry.get("color") is None for entry in entries}
 
 
 def made_black(original: Path, edited: Path) -> set[str]:
-    """Returns the report lines about JMRI giving a car that had no color the color Black."""
-    before = colorless(original)
-    return {
-        f"{CARS}: cars > car {car}: color added as 'Black'"
-        for car, is_colorless in colorless(edited).items()
-        if is_colorless and before.get(car, True)
-    }
+    """Returns a report line for each entry that JMRI could have colored Black."""
+    lines = set()
+
+    for file, tag in ROLLING_STOCK:
+        before = colorless(original, file, tag)
+        lines.update(
+            f"{file}: {tag}s > {tag} {entry}: color added as 'Black'"
+            for entry, is_colorless in colorless(edited, file, tag).items()
+            if is_colorless and before.get(entry, True)
+        )
+
+    return lines
 
 
 def unexpected(before: list[str], after: list[str], layouts: tuple[Path, Path]) -> list[str]:

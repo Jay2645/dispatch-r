@@ -19,7 +19,7 @@ use crate::record_file::{
 };
 use crate::rolling_stock::{RollingStock, RollingStockList};
 
-const LOCOMOTIVE_FILE: RecordFile = RecordFile {
+pub(crate) const LOCOMOTIVE_FILE: RecordFile = RecordFile {
     name: "OperationsEngineRoster.xml",
     root: OPERATIONS_ROOT,
     list: "engines",

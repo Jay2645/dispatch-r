@@ -20,7 +20,7 @@ pub(crate) mod name_lists;
 pub use change::{CarChange, CarValue, change_cars};
 use name_lists::{NameList, add_names};
 
-/// The location and the track where a car is.
+/// The location and the track where a car or a locomotive is.
 #[derive(Debug, Clone, Copy)]
 pub struct CarPlace<'a> {
     /// JMRI's number for the location, such as `4`.
@@ -240,17 +240,17 @@ fn empty_load<'a>(root: Node<'a, '_>) -> Result<&'a str, CarEditError> {
         .ok_or(CarEditError::File(missing))
 }
 
-fn value_of<'a>(element: Node<'a, '_>, name: &str) -> &'a str {
+pub(crate) fn value_of<'a>(element: Node<'a, '_>, name: &str) -> &'a str {
     element.attribute(name).unwrap_or_default()
 }
 
-fn joined(car: Node<'_, '_>) -> String {
+pub(crate) fn joined(car: Node<'_, '_>) -> String {
     joined_key(value_of(car, "roadName"), value_of(car, "roadNumber"))
 }
 
 /// JMRI writes some attributes only if they are true. The function returns the
 /// value to write for one of them.
-fn flag(set: bool) -> &'static str {
+pub(crate) fn flag(set: bool) -> &'static str {
     if set { "true" } else { "" }
 }
 

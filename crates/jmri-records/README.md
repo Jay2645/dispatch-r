@@ -42,6 +42,12 @@ added. It formats each car the way JMRI does. If a car has a road, type,
 color, length, or owner that JMRI's list does not have, it is added to the
 list. `change_cars` edits the cars that are already in the file.
 
+`add_locomotives` adds new locomotives. It takes the text of the engine file and
+the car file. It returns new text for both files. JMRI keeps the lists of roads, colors, and
+owners in the car file. JMRI keeps one type, length, weight, horsepower, and
+B-unit setting for each model. If a new locomotive would change one of these for
+the locomotives already in the file, `add_locomotives` returns an error.
+
 JMRI's `roster.xml` writes each line break in a comment as `<?p?>`. If you set
 a comment in that file, make that change to the value before you pass it to
 `set_attribute`.

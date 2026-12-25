@@ -1,14 +1,15 @@
 //! Reads the files of a [JMRI](https://www.jmri.org/) profile. Operations is
 //! the part of JMRI that plans trains, and its files list the locations,
-//! tracks, cars, and locomotives. JMRI also keeps a roster, where each
-//! locomotive is listed with its address and the type of decoder in it. The
-//! profile's `profile.properties` files tell you where to find the Operations
-//! files and the roster. Open each file in your program, then call the function
-//! for that file with its contents.
+//! tracks, cars, and locomotives. JMRI also keeps a roster. The roster lists
+//! the address and decoder type of each locomotive. The profile's
+//! `profile.properties` files tell you where to find the Operations files and
+//! the roster. Open each file in your program. Then pass the contents to the
+//! function for that file.
 //!
 //! [`add_cars`] takes the text of the car file and returns new text with your
 //! cars added. It formats each car the way JMRI does. [`change_cars`] edits the
-//! cars that are already in the file.
+//! cars that are already in the file. [`add_locomotives`] adds your locomotives
+//! to the engine file, and any new names to JMRI's lists.
 //!
 //! [`Edits`] changes only the parts of a file that you ask it to. It returns
 //! the new text. Your program has to save it to the file.
@@ -20,6 +21,7 @@ mod cars_edit;
 mod edit;
 mod locations;
 mod locomotives;
+mod locomotives_edit;
 mod profile;
 mod record_file;
 mod rolling_stock;
@@ -30,6 +32,7 @@ pub use cars_edit::{CarChange, CarEditError, CarPlace, CarValue, NewCar, add_car
 pub use edit::{EditError, Edits, NewElement};
 pub use locations::{Location, Track, TrackType, read_locations};
 pub use locomotives::{Locomotive, read_locomotives};
+pub use locomotives_edit::{LocomotiveEditError, LocomotiveFiles, NewLocomotive, add_locomotives};
 pub use profile::{
     JmriFolders, PathSetting, PathSettingError, Prefix, ProfileError, ProfileFolders,
 };

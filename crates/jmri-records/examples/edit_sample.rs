@@ -1,15 +1,17 @@
-//! Makes a test edit for [JMRI](https://www.jmri.org/) to open. The edit adds
-//! and changes cars. The program reads a car file and prints the edited text.
-//! Usage:
+//! Changes some cars, and adds cars and locomotives, to make a test layout for
+//! [JMRI](https://www.jmri.org/) to open. The program reads a layout folder and
+//! writes the edited files into a copy of the folder. Usage:
 //!
 //! ```sh
-//! cargo run -p jmri-records --example edit_sample -- <car file>
+//! cargo run -p jmri-records --example edit_sample -- <layout folder> <copy>
 //! ```
 
 use std::error::Error;
-use std::io::Write as _;
+use std::path::PathBuf;
 
-use jmri_records::{CarChange, CarPlace, CarValue, NewCar, add_cars, change_cars};
+use jmri_records::{
+    CarChange, CarPlace, CarValue, NewCar, NewLocomotive, add_cars, add_locomotives, change_cars,
+};
 
 /// The sample layout is in HO scale.
 const SCALE: u32 = 6;
@@ -58,9 +60,69 @@ fn new_cars() -> [NewCar<'static>; 3] {
     [plain, full, caboose]
 }
 
+/// Returns four locomotives. The first has a model that the layout already has.
+/// The second gives the weight that its model already has. The third has a new
+/// model. The fourth has no model.
+fn new_locomotives() -> [NewLocomotive<'static>; 4] {
+    let known = NewLocomotive {
+        road_name: "ZZX",
+        road_number: "500",
+        model: "RS-1",
+        type_name: "",
+        length: None,
+        horsepower: None,
+        weight_tons: None,
+        b_unit: None,
+        color: "",
+        built: "",
+        owner: "",
+        comment: "",
+        place: None,
+        out_of_service: false,
+    };
+    let same_weight = NewLocomotive {
+        road_number: "501",
+        model: "SD45",
+        weight_tons: Some(195),
+        ..known
+    };
+    let new_model = NewLocomotive {
+        road_number: "502",
+        model: "Test Model",
+        type_name: "Electric",
+        length: Some(71),
+        horsepower: Some(4620),
+        weight_tons: Some(238),
+        b_unit: Some(false),
+        color: "Tidewater Green",
+        built: "1954",
+        owner: "Sample Owner",
+        comment: "Added by a test.",
+        place: Some(CarPlace {
+            location_id: "1",
+            track_id: Some("1s1"),
+        }),
+        out_of_service: true,
+        ..known
+    };
+    let no_model = NewLocomotive {
+        road_number: "503",
+        model: "",
+        ..known
+    };
+
+    [known, same_weight, new_model, no_model]
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
-    let file = std::env::args_os().nth(1).ok_or("name the car file")?;
-    let added = add_cars(&std::fs::read(&file)?, SCALE, &new_cars())?;
+    let mut folders = std::env::args_os().skip(1).map(PathBuf::from);
+    let (Some(layout), Some(copy)) = (folders.next(), folders.next()) else {
+        return Err("type the path of the layout folder, then the path of a copy of it".into());
+    };
+
+    let car_file = "operations/OperationsCarRoster.xml";
+    let engine_file = "operations/OperationsEngineRoster.xml";
+    let added = add_cars(&std::fs::read(layout.join(car_file))?, SCALE, &new_cars())?;
     let changed = change_cars(
         added.as_bytes(),
         &[CarChange {
@@ -82,6 +144,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         }],
     )?;
 
-    std::io::stdout().write_all(cleared.as_bytes())?;
+    let locomotives = add_locomotives(
+        &std::fs::read(layout.join(engine_file))?,
+        cleared.as_bytes(),
+        &new_locomotives(),
+    )?;
+
+    std::fs::write(copy.join(engine_file), locomotives.engine_file)?;
+    std::fs::write(copy.join(car_file), locomotives.car_file)?;
     Ok(())
 }
