@@ -125,6 +125,15 @@ class ValeInTests(unittest.TestCase):
         line = 'fn notes() { assert_ne!(found, wanted, "The cars match."); }'
         self.assertEqual(self.reports("crates/notes/tests/notes.rs", line), "")
 
+    def test_the_name_of_a_command_in_a_shell_test(self):
+        for line in (
+            '# The hook gives the answer that we expect\nexpect 0 "The cars match."',
+            '# The line comes from echo\necho "FAIL: the cars match."',
+        ):
+            with self.subTest(line):
+                reports = self.reports("scripts/tests/test-notes.sh", line)
+                self.assertNotIn("LexicalIllusions", reports)
+
     def test_comment_in_a_container_file(self):
         for name in ("Dockerfile", "tools/notes/Dockerfile", ".dockerignore"):
             with self.subTest(name):
