@@ -14,10 +14,12 @@
 
 pub mod address;
 pub mod id;
+pub mod request;
 pub mod text_lookup;
 
 pub use address::{DccAddress, DccAddressError};
 pub use fluent_bundle::FluentArgs;
 pub use id::{PermanentId, PermanentIdError, PermanentIdMaker};
+pub use request::{RequestError, RequestFingerprint, RequestStamp};
 pub use text_lookup::{MessageError, TextFile, TextFileError, TextLookup};
 pub use unic_langid::LanguageIdentifier;
