@@ -8,8 +8,8 @@ use std::rc::Rc;
 use dioxus::document::{Document, NoOpDocument};
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
-use dispatchrr_web_shell::Home;
 use dispatchrr_web_shell::frame::{Job, JobGroup, show_frame};
+use dispatchrr_web_shell::show_home;
 use dispatchrr_web_shell::views::View;
 use dispatchrr_web_shell::words::{TEXT_FILES, Words, message};
 use gibberish::untranslated_text;
@@ -19,17 +19,38 @@ mod gibberish;
 
 use common::use_settings;
 
-#[component]
-fn Page(language: String) -> Element {
-    let words = Words::new(TEXT_FILES, &[language])?;
+fn first_page(jobs: &'static [Job]) -> Element {
+    let words = Words::new(TEXT_FILES, &["en-GB".to_owned()])?;
     use_context_provider(|| words);
-    rsx! { Home {} }
+    show_home(jobs)
 }
 
 #[test]
-fn the_first_page_has_a_heading_and_one_line() {
-    let page = dioxus_ssr::render_element(rsx! { Page { language: "en-GB" } });
+fn without_jobs_the_first_page_has_a_heading_and_one_line() {
+    let page = draw(|| first_page(&[]));
     assert_eq!(page, "<h1>Home</h1><p>No screens are installed.</p>");
+}
+
+#[test]
+fn the_first_page_links_to_every_job() {
+    let page = draw(|| first_page(JOBS));
+    assert!(page.starts_with("<h1>Home</h1><ul"), "{page}");
+    assert!(!page.contains("No screens"), "{page}");
+
+    let links: Vec<_> = page.split("href=").skip(1).collect();
+    let wanted = [r##""#drive""##, r##""#schedules""##, r##""#shop""##];
+    assert_eq!(links.len(), wanted.len(), "{page}");
+
+    for (link, address) in links.iter().zip(wanted) {
+        assert!(link.starts_with(address), "{page}");
+        assert!(link.contains("M3 17h18"), "{page}");
+    }
+}
+
+fn draw(page: fn() -> Element) -> String {
+    let mut page = VirtualDom::new(page);
+    page.rebuild_in_place();
+    dioxus_ssr::render(&page)
 }
 
 #[derive(Default)]
@@ -49,15 +70,15 @@ impl Document for Tab {
 
 // The frame shows the name of a group only if the group has a job.
 const JOBS: &[Job] = &[
-    job_in(JobGroup::RunTrains),
-    job_in(JobGroup::PlanAndBuild),
-    job_in(JobGroup::BehindTheScenes),
+    job_in(JobGroup::RunTrains, "drive"),
+    job_in(JobGroup::PlanAndBuild, "schedules"),
+    job_in(JobGroup::BehindTheScenes, "shop"),
 ];
 
-const fn job_in(group: JobGroup) -> Job {
+const fn job_in(group: JobGroup, name: &'static str) -> Job {
     let view = View {
-        name: "job",
-        draw: Home,
+        name,
+        draw: || show_home(&[]),
     };
     Job {
         view,
@@ -78,8 +99,8 @@ fn every_word_on_the_screens_comes_from_a_text_file() {
         ..TEXT_FILES[0]
     };
     let words = Words::new(&[klingon], &[]).unwrap();
-    let first_page = || show_frame(Home, JOBS, "", use_settings());
-    let page_not_found = || show_frame(Home, JOBS, "#shop-floor", use_settings());
+    let first_page = || show_frame(|| show_home(JOBS), JOBS, "", use_settings());
+    let page_not_found = || show_frame(|| show_home(JOBS), JOBS, "#shop-floor", use_settings());
 
     for screen in [first_page, page_not_found] {
         let tab = Rc::new(Tab::default());

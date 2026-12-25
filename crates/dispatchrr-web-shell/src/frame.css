@@ -110,7 +110,8 @@ body {
 
 .jobs ul,
 .more-jobs,
-.more-jobs ul {
+.more-jobs ul,
+.home-jobs {
   display: grid;
   gap: 0.75rem;
   margin: 0;
@@ -131,6 +132,14 @@ body {
   padding: 0.5rem 0.75rem;
   gap: 0.75rem;
   min-block-size: 2.75rem;
+}
+
+.home-jobs {
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+}
+
+.home-jobs .job-link {
+  min-block-size: 4rem;
 }
 
 .icon {

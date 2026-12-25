@@ -14,4 +14,4 @@ pub mod settings;
 pub mod views;
 pub mod words;
 
-pub use home::Home;
+pub use home::show_home;

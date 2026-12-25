@@ -13,9 +13,9 @@ use dioxus_html::{
     SerializedKeyboardData, SerializedMouseData, set_event_converter,
 };
 use dispatchrr_core::MessageError;
-use dispatchrr_web_shell::Home;
 use dispatchrr_web_shell::frame::{Job, JobGroup, show_frame};
 use dispatchrr_web_shell::settings::Settings;
+use dispatchrr_web_shell::show_home;
 use dispatchrr_web_shell::views::View;
 use dispatchrr_web_shell::words::{TEXT_FILES, Words};
 
@@ -48,7 +48,7 @@ const JOBS: &[Job] = &[
 fn Page(fragment: String) -> Element {
     let words = Words::new(TEXT_FILES, &["en-GB".to_owned()])?;
     use_context_provider(|| words);
-    show_frame(Home, JOBS, &fragment, use_settings())
+    show_frame(|| show_home(&[]), JOBS, &fragment, use_settings())
 }
 
 fn page_at(fragment: &str) -> String {
@@ -160,7 +160,7 @@ fn PageWithABrokenJob() -> Element {
     let broken = Job {
         view: View {
             name: "shop",
-            draw: Home,
+            draw: || show_home(&[]),
         },
         group: JobGroup::BehindTheScenes,
         label: || Err(MessageError::Missing("no-such-job".to_owned())),
@@ -168,7 +168,7 @@ fn PageWithABrokenJob() -> Element {
         icon: "M3 17h18",
     };
 
-    match show_frame(Home, &[broken], "", use_settings()) {
+    match show_frame(|| show_home(&[]), &[broken], "", use_settings()) {
         Ok(_) => rsx! { "A job has no name, but Dispatch-R did not return an error." },
         Err(problem) => rsx! { "{problem}" },
     }
@@ -213,7 +213,7 @@ fn PageWithManyJobs(count: usize, fragment: String) -> Element {
         save: remember,
         ..use_settings()
     };
-    show_frame(Home, &jobs, &fragment, settings)
+    show_frame(|| show_home(&[]), &jobs, &fragment, settings)
 }
 
 thread_local! {

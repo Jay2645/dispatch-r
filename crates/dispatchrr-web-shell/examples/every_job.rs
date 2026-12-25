@@ -10,6 +10,7 @@ use dispatchrr_core::{MessageError, TextFile};
 use dispatchrr_look_friendly::STYLE_SHEET;
 use dispatchrr_web_shell::browser::show_page;
 use dispatchrr_web_shell::frame::{Job, JobGroup};
+use dispatchrr_web_shell::show_home;
 use dispatchrr_web_shell::views::View;
 use dispatchrr_web_shell::words::{TEXT_FILES, message};
 
@@ -115,12 +116,7 @@ fn main() {
 
 fn page() -> Element {
     let files = [TEXT_FILES, EXAMPLE_TEXT_FILES].concat();
-    show_page(
-        &files,
-        STYLE_SHEET,
-        || example_view(message("example-home")),
-        JOBS,
-    )
+    show_page(&files, STYLE_SHEET, || show_home(JOBS), JOBS)
 }
 
 fn example_view(heading: Result<String, MessageError>) -> Element {
