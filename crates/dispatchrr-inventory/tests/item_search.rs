@@ -365,6 +365,7 @@ fn a_search_with_no_matches_has_one_empty_page() {
 fn an_empty_query_finds_every_item() {
     let search = a_page_and_three_more();
     assert_eq!(search.find("", false, 1).total, ITEMS_PER_PAGE + 3);
+    assert_eq!(search.find(" - ", false, 1).total, ITEMS_PER_PAGE + 3);
 }
 
 // Only one item needs a label code. If the search ignored `still_to_label`,

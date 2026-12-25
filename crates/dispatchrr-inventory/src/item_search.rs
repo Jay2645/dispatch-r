@@ -5,8 +5,9 @@
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::sync::OnceLock;
 
-use alias_search::{OtherNames, SearchList};
+use alias_search::{OtherNames, SearchList, words};
 use dispatchrr_equipment::{InventoryItem, NamedPlace, ShopState};
 use railroad_names::spellings;
 
@@ -17,7 +18,11 @@ use crate::inventory_search::ITEMS_PER_PAGE;
 #[derive(Debug)]
 pub struct ItemSearch {
     items: Vec<InventoryItem>,
-    list: SearchList,
+    layout_railroads: Vec<Vec<String>>,
+    // `prepare` builds this search list, or the first search with a query does.
+    // The work takes a while for the largest layouts. To show every item, a
+    // screen does not need the search list.
+    list: OnceLock<SearchList>,
 }
 
 /// One page of the cars and locomotives that a search finds.
@@ -35,15 +40,25 @@ pub struct FoundItems<'a> {
 }
 
 impl ItemSearch {
-    /// Gets a layout's cars and locomotives ready to search. Each group in
-    /// `layout_railroads` lists the names of one railroad.
+    /// Takes a layout's cars and locomotives. Each group in `layout_railroads`
+    /// lists the names of one railroad.
     ///
     /// TODO: Let a person add their own railroads. A layout can have a made-up
     /// railroad, and the built-in list does not have it. No part of Dispatch-R
     /// saves a person's railroads yet.
     pub fn new(items: Vec<InventoryItem>, layout_railroads: &[Vec<String>]) -> Self {
-        let list = search_list(&items, layout_railroads);
-        Self { items, list }
+        Self {
+            items,
+            layout_railroads: layout_railroads.to_vec(),
+            list: OnceLock::new(),
+        }
+    }
+
+    /// Builds the search list. For the largest layouts, this can take a second.
+    /// If the caller never calls this function, the first search with a query
+    /// builds the search list.
+    pub fn prepare(&self) {
+        self.list();
     }
 
     /// Returns true if the layout has no cars and no locomotives.
@@ -61,8 +76,15 @@ impl ItemSearch {
     /// page is 1. An empty query finds every item. If `still_to_label` is true,
     /// only items that need a label code are found.
     pub fn find(&self, query: &str, still_to_label: bool, page: usize) -> FoundItems<'_> {
-        let positions = self.list.find(query).into_iter();
-        let matching = positions.filter_map(|position| self.items.get(position));
+        let positions = if words(query).is_empty() {
+            (0..self.items.len()).collect()
+        } else {
+            self.list().find(query)
+        };
+
+        let matching = positions
+            .into_iter()
+            .filter_map(|position| self.items.get(position));
         let found: Vec<_> = matching
             .filter(|item| item.needs_label_code || !still_to_label)
             .collect();
@@ -75,6 +97,11 @@ impl ItemSearch {
             total: found.len(),
             page,
         }
+    }
+
+    fn list(&self) -> &SearchList {
+        self.list
+            .get_or_init(|| search_list(&self.items, &self.layout_railroads))
     }
 }
 
@@ -241,4 +268,28 @@ fn place_names(item: &InventoryItem) -> impl Iterator<Item = &NamedPlace> {
     place
         .into_iter()
         .flat_map(|found| [&found.place].into_iter().chain(&found.inside))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_search_with_words_builds_the_search_list() {
+        let search = ItemSearch::new(Vec::new(), &[]);
+        search.find("", false, 1);
+        search.find(" - ", false, 1);
+        assert!(search.list.get().is_none());
+
+        search.find("boxcar", false, 1);
+        assert!(search.list.get().is_some());
+    }
+
+    #[test]
+    fn prepare_builds_the_search_list() {
+        let search = ItemSearch::new(Vec::new(), &[]);
+        search.prepare();
+        let found = search.list.get().map(|list| list.find("boxcar"));
+        assert_eq!(found, Some(Vec::new()));
+    }
 }

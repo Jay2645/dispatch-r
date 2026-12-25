@@ -23,6 +23,7 @@ pub fn FindPage() -> Element {
 
         loop {
             layout.ask().await;
+            layout.prepare_search().await;
             layout.pause().await;
         }
     });
