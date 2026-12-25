@@ -1,6 +1,6 @@
 [package]
 name = "dispatchrr-server-shell"
-description = "The Dispatch-R server uses this crate to open files and to send web pages to browsers."
+description = "The Dispatch-R server uses this crate to open files, send web pages to browsers, and check passwords."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,6 +10,7 @@ repository.workspace = true
 categories.workspace = true
 
 [dependencies]
+argon2 = "0.6.0"
 axum = { version = "0.8.9", default-features = false, features = ["tokio"] }
 axum-server = "0.9.2"
 http = "1"
@@ -17,17 +18,20 @@ ipnet = { version = "2", features = ["serde"] }
 rust-embed = { version = "8.14", features = ["debug-embed", "mime-guess"] }
 tower-http = { version = "0.7.1", features = ["compression-gzip"] }
 serde = { version = "1", default-features = false, features = ["derive"] }
+tokio = { version = "1", features = ["rt", "sync", "time"] }
 toml = { version = "1.2.3", default-features = false, features = [
   "parse",
   "serde",
 ] }
 tracing = "0.1"
+unicode-normalization = "0.1"
+zxcvbn = { version = "3.1.2", default-features = false }
 
 [dev-dependencies]
 hyper = "1"
 hyper-util = { version = "0.1", features = ["tokio"] }
 tempfile = "3"
-tokio = { version = "1", features = ["io-util", "macros", "rt", "test-util"] }
+tokio = { version = "1", features = ["io-util", "macros", "test-util"] }
 tower = { version = "0.5", features = ["util"] }
 
 [lints]

@@ -14,6 +14,10 @@ crates/dispatchrr-server-shell/tests/web_server.rs
 crates/dispatchrr-core/src/permission.rs
 crates/dispatchrr-core/tests/permission.rs
 
+# These files check passwords.
+crates/dispatchrr-server-shell/src/password.rs
+crates/dispatchrr-server-shell/tests/password.rs
+
 # These two files protect the files above. Anyone who changes them can turn that
 # protection off.
 docs/process/protected-files.txt
