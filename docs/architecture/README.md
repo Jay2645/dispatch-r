@@ -26,3 +26,4 @@ what follows from it.
 | 0008 | [Hardware connections](0008-hardware-connections.md) | Accepted |
 | 0009 | [The track model](0009-track-model.md) | Accepted |
 | 0010 | [Train safety and permissions](0010-train-safety.md) | Accepted |
+| 0012 | [The public interface](0012-the-public-interface.md) | Accepted |
