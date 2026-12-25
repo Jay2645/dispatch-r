@@ -9,6 +9,10 @@
 #
 # A crate under any other license fails the check. Ask the owner before adding
 # to the list.
+#
+# This check covers only crates. If a crate uses a system library, such as
+# WebKitGTK (https://webkitgtk.org/), a person has to check the license of that
+# library.
 
 # Check every optional feature too, so that a dependency reached only through
 # one cannot slip past.
@@ -26,6 +30,8 @@ allow = [
   "Unicode-3.0",
   "Unicode-DFS-2016",
   "CC0-1.0",
+  "Unlicense",
+  "Apache-2.0 WITH LLVM-exception",
   # Acceptable only while the crate is used unmodified.
   "MPL-2.0",
 ]

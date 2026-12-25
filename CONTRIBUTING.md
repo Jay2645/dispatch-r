@@ -93,11 +93,25 @@ no-unsafe rule get the closest reading of all in review.
 
 ### Licenses
 
-- The project is licensed `MIT OR Apache-2.0`.
-- A dependency must have a permissive license: MIT, Apache-2.0, BSD, ISC,
-  Zlib, Unicode, or CC0. MPL-2.0 is acceptable if the crate is used unmodified.
-  No GPL, LGPL, AGPL, or proprietary dependencies. Ask the owner if something
-  you need does not fit.
+- The project is licensed `MIT OR Apache-2.0`. Anyone may use, change, and share
+  Dispatch-R, even commercially.
+- Nothing that we add may take those rights away. Anyone must still be able to
+  share a working copy of Dispatch-R, even a changed one.
+- A crate needs a permissive license, such as MIT, Apache-2.0, BSD, ISC, Zlib,
+  Unicode, Unlicense, or CC0. If we do not change a crate, MPL-2.0 is fine for
+  it too. `deny.toml` has the full list. If a crate offers a choice of licenses,
+  one license from the list is enough. Ask the owner before you add a license to
+  the list.
+- If a library is already on the computer, Dispatch-R may use it even under the
+  LGPL or a proprietary license. [WebKitGTK](https://webkitgtk.org/) on Linux
+  and [WebView2](https://learn.microsoft.com/microsoft-edge/webview2/) on
+  Windows are examples. We do not put a copy of such a library in our packages.
+  If a package uses an LGPL library, the package names the library and includes
+  the text of the LGPL.
+- Never link to a library under the GPL or the AGPL, even if the library is
+  already on the computer. The whole program would then fall under that license.
+  Dispatch-R may still exchange data with a separate program under any license,
+  such as JMRI.
 - Fonts shipped with Dispatch-R may also be under the
   [SIL Open Font License](https://openfontlicense.org/) 1.1, used unmodified.
 - Tools used only while developing, never shipped or linked into
