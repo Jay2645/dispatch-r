@@ -276,8 +276,9 @@ confirm it (HW-19). The decoder record covers the rest of programming.
 - Dispatch-R's clock leads. A connection with the clock ability passes on the
   time and speed, so clocks on the layout show the same time. If something else
   changes a command station's clock, Dispatch-R's clock carries on and the
-  office shows the difference. Setting the clock back at once could start a
-  contest between two programs.
+  office shows the difference. Dispatch-R does not set that clock back at once.
+  If it did, Dispatch-R and the other program could keep changing the clock back
+  and forth.
 - **A person can pick one command station's clock to lead instead.** Dispatch-R
   then follows its time and speed. Picking it needs the permission to move
   trains, because trains on the timetable may set off.

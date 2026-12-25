@@ -22,14 +22,13 @@
 7. **Recording track is optional, and is done a step at a time.** Someone can
    drive a train with no track recorded at all.
 
-The requirements this answers are HW-15, HW-18, HW-22 to HW-24, INV-42, UI-28,
-UI-30, UI-36, and UI-43, as far as they rest on the track. This record covers
-the track, the blocks, and the trains on them. See
-[0008](0008-hardware-connections.md) for what a command station or a sensor can
-do. See [0010](0010-train-safety.md) for when a switch may move and when a lock
-ends. See [0013](0013-track-diagrams-and-signals.md) for track diagrams and
-signals. See [0014](0014-dispatching.md) for choosing routes and for
-dispatching.
+This record answers the track part of these requirements: HW-15, HW-18, HW-22 to
+HW-24, INV-42, UI-28, UI-30, UI-36, and UI-43. This record covers the track, the
+blocks, and the trains on them. See [0008](0008-hardware-connections.md) for
+what a command station or a sensor can do. See [0010](0010-train-safety.md) for
+when a switch may move and when a lock ends. See
+[0013](0013-track-diagrams-and-signals.md) for track diagrams and signals. See
+[0014](0014-dispatching.md) for choosing routes and for dispatching.
 
 ## 1. Starting small
 
@@ -49,14 +48,14 @@ step, and can take each step one area at a time.
 
 - **A piece has ends, and each end joins one other end at most.** An end that
   joins nothing is either the end of the track or a place where the recorded
-  track stops. The record of the end gives which.
+  track stops. The record of the end shows which of the two it is.
 - **A piece lists the ways through it.** A way goes from one end of the piece to
   another. If the way needs a switch set to a position, it names the switch and
   the position. This one form covers a plain switch, a three-way switch, a slip
   switch, and a crossing.
 - **The bridge of a turntable or a transfer table is a piece whose ends join one
-  track at a time.** The device's position gives the track. The bridge can move
-  while it carries a train. The whole train must be on the bridge.
+  track at a time.** The device's position shows which track that is. The bridge
+  can move while it carries a train. The whole train must be on the bridge.
 - **A piece with more than one way through it holds one train at a time,** such
   as a crossing or a switch. A bridge over another track is a separate piece
   that never joins the track below.
@@ -155,8 +154,8 @@ A block turns occupied the moment a report arrives. It turns clear only after
 the reports have stayed clear for a short time, because dirty wheels make a
 detector flicker. Each sensor's record holds that time.
 
-A reader never changes the state of a block. Its report puts a train there
-(section 5).
+A reader never changes the state of a block. If a reader in a block sends a
+report, Dispatch-R records that a train is in that block (section 5).
 
 ## 5. Which train is where
 
@@ -180,8 +179,8 @@ one tap.
 
 - **When a block turns occupied, the train came from track that leads to it.**
   Dispatch-R looks along the joined pieces for trains that could have entered.
-  The search goes through track with no detection until it reaches a block that
-  has some.
+  The search goes through track with no detection until it reaches a block with
+  detection.
 - **A train that is known to be standing never fits.** Something else has turned
   the block occupied, such as a locomotive put there by hand.
 - **If only one train fits, it is that train.** If several fit, the switch
