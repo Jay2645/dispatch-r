@@ -1,0 +1,99 @@
+//! This example shows the list on the Find screen with made-up cars and a
+//! locomotive.
+//!
+//! ```sh
+//! dx serve --web --package dispatchrr-inventory-screens --example find
+//! ```
+
+use dioxus::prelude::*;
+use dispatchrr_equipment::{
+    InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, ShopState,
+};
+use dispatchrr_inventory_screens::{EquipmentList, STYLE_SHEET, TEXT_FILES};
+use dispatchrr_web_shell::browser::show_page;
+use dispatchrr_web_shell::words::{self, message};
+
+const ROADS: [&str; 6] = ["ATSF", "SP", "CNW", "GN", "NP", "CH&W"];
+const TYPES: [&str; 5] = ["Boxcar", "Covered hopper", "Gondola", "Caboose", "Tank car"];
+
+fn main() {
+    dioxus::launch(page);
+}
+
+fn page() -> Element {
+    let files = [words::TEXT_FILES, TEXT_FILES].concat();
+    let style = [STYLE_SHEET, dispatchrr_look_friendly::STYLE_SHEET].concat();
+    show_page(&files, &style, list, &[])
+}
+
+fn list() -> Element {
+    let heading = message("inventory-list")?;
+
+    rsx! {
+        document::Title { "{heading} - Dispatch-R" }
+        h1 { {heading} }
+        EquipmentList { items: make_up_items() }
+    }
+}
+
+fn make_up_items() -> Vec<InventoryItem> {
+    let models = ROADS.into_iter().cycle().zip(TYPES.into_iter().cycle());
+    let items = models.zip(1..=20);
+    let mut items: Vec<_> = items
+        .map(|((road, type_name), index)| make_up_item(road, type_name, index))
+        .collect();
+
+    if let [_, broken, in_shop, not_placed, lost, unused, engine, ..] = items.as_mut_slice() {
+        broken.shop = Some(ShopState::Fault(named("Broken coupler")));
+        broken.out_of_service = true;
+        in_shop.shop = Some(ShopState::Other(ItemPlace {
+            place: named("Workbench"),
+            inside: vec![named("Shop")],
+        }));
+        not_placed.place = None;
+        lost.location_unknown = true;
+        unused.out_of_service = true;
+        engine.keys = ItemKeys::Locomotive(RecordKeys::Equipment("engine".to_owned()));
+        "Diesel".clone_into(&mut engine.type_name);
+    }
+
+    items
+}
+
+fn make_up_item(road: &str, type_name: &str, index: usize) -> InventoryItem {
+    let number = (12045 + 317 * index).to_string();
+    let code = (index % 7 != 6).then(|| format!("{index:04}"));
+
+    InventoryItem {
+        keys: ItemKeys::Car(RecordKeys::Equipment(index.to_string())),
+        dcc_unreadable: false,
+        road_name: road.to_owned(),
+        full_road_number: number.clone(),
+        type_name: type_name.to_owned(),
+        road_number: RoadNumber {
+            code: code.clone(),
+            item_number: (index % 9 == 0).then(|| "2".to_owned()),
+            ..RoadNumber::with_base(&number)
+        },
+        needs_label_code: code.is_none(),
+        label_code: code,
+        place: Some(ItemPlace {
+            place: named(&format!("Case A{}", index % 4 + 1)),
+            inside: vec![named("Storage bin 1")],
+        }),
+        location_unknown: false,
+        role: None,
+        shop: None,
+        out_of_service: false,
+        owner: String::new(),
+        color: String::new(),
+        comment: String::new(),
+    }
+}
+
+fn named(name: &str) -> NamedPlace {
+    NamedPlace {
+        key: name.to_owned(),
+        name: name.to_owned(),
+    }
+}
