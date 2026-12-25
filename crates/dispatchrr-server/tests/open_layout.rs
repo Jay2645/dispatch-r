@@ -54,14 +54,18 @@ fn copy_layout(name: &str) -> io::Result<(TempDir, OpenLayout)> {
         fs::copy(original.join(name), profile.join("drive").join(name))?;
     }
 
-    let layout = OpenLayout::new(JmriStorage {
+    let layout = open(profile);
+    Ok((folder, layout))
+}
+
+fn open(profile: &Path) -> OpenLayout {
+    OpenLayout::new(JmriStorage {
         profile: profile.to_owned(),
         computer: None,
         settings: None,
         home: None,
         program: None,
-    });
-    Ok((folder, layout))
+    })
 }
 
 fn entries<T: Default>(
@@ -95,6 +99,32 @@ fn count_items(layout: &OpenLayout) -> Option<usize> {
 fn count_unpaired(layout: &OpenLayout) -> Option<usize> {
     let items = layout.inventory_items(None)?;
     Some(items.iter().filter(|item| item.is_unpaired()).count())
+}
+
+#[test]
+fn folders_outside_the_profile_are_read() {
+    let (folder, _) = copy_sample().unwrap();
+    let drive = folder.path().join("drive");
+    let shelf = folder.path().join("shelf");
+    fs::create_dir(&shelf).unwrap();
+    fs::rename(drive.join(FILES[3]), shelf.join(FILES[3])).unwrap();
+
+    let profile = tempfile::tempdir().unwrap();
+    fs::create_dir(profile.path().join("profile")).unwrap();
+    let written = |folder: &Path| folder.to_str().unwrap().replace('\\', "/");
+    let settings = format!(
+        "jmri-implementation.user-files={}\njmri-jmrit-roster.directory={}",
+        written(&drive),
+        written(&shelf)
+    );
+    fs::write(profile.path().join(SETTINGS), settings).unwrap();
+    let mut layout = open(profile.path());
+
+    layout.refresh();
+
+    assert_eq!(seen(&layout), ALL_GOOD);
+    assert!(layout.error().is_none());
+    assert!(layout.roster_error().is_none());
 }
 
 #[test]
