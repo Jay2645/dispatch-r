@@ -332,7 +332,7 @@
     if (!near.length) return lines;
     const solid = near.filter((other) => {
       const style = getComputedStyle(other);
-      return style.pointerEvents === 'none' && this.isSolid(other, style);
+      return style.pointerEvents === 'none' && this.isSolid(other, style, e);
     });
     const pieces = lines.flatMap(([x, y, width, height]) => {
       const count = Math.ceil(width / height);
@@ -366,7 +366,7 @@
       if (style.visibility === 'hidden' || this.isLeftOut(e)) return [];
       // TODO: find a cover that ignores the pointer and is not one solid color, such as a tip with a gradient. The tool
       // now measures the tip as background, and can report readable text by mistake.
-      if (style.pointerEvents === 'none' && !this.isSolid(e, style)) return [];
+      if (style.pointerEvents === 'none' && !this.isSolid(e, style, e.parentElement)) return [];
       const boxes = this.drawnParts(e).map((part) => this.partBox(e, part) || anywhere);
       if (this.fills(e, style) || this.hasBorder(style)) boxes.push(this.ownBox(e, style) || anywhere);
       return boxes.map(({ left, top, right, bottom }) => ({
@@ -580,9 +580,11 @@
     );
   },
 
-  // Returns true if the element paints over everything behind its box. A see-through box around the element counts too.
-  isSolid(e, style) {
-    for (let a = e; a; a = a.parentElement) if (Number(getComputedStyle(a).opacity) < 1) return false;
+  // Returns true if the element paints over everything behind its box. If a see-through box holds the element and not
+  // the text, the text shows through. A see-through box around both of them fades them together.
+  isSolid(e, style, text) {
+    for (let a = e; a && !a.contains(text); a = a.parentElement)
+      if (Number(getComputedStyle(a).opacity) < 1) return false;
     return this.rgba(style.backgroundColor)[3] === 1;
   },
 
