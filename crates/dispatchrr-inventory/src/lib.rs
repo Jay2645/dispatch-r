@@ -9,7 +9,9 @@
 #![forbid(unsafe_code)]
 
 mod inventory_search;
+mod item_list;
 mod item_search;
 
 pub use inventory_search::{ITEMS_PER_PAGE, InventoryResults, InventorySearch, LayoutPart};
+pub use item_list::ItemList;
 pub use item_search::{FoundItems, ItemSearch};

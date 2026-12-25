@@ -15,6 +15,7 @@ use dispatchrr_equipment::{
     CopyForm, EquipmentFolders, EquipmentResults, EquipmentStorage, InventoryItem, ItemKeys,
     ItemPlace, LabelCodes, LayoutFiles, LayoutSettings, NamedPlace, PlaceSettings, Role,
 };
+use dispatchrr_inventory::LayoutPart;
 use dispatchrr_jmri_storage::{JmriStorage, JmriStorageError};
 use dispatchrr_server::open_layout::{MissingFolder, OpenLayout};
 use dispatchrr_server_shell::last_good_copy::{LastGoodCopy, UnknownFolder};
@@ -264,6 +265,86 @@ fn a_missing_profile_folder_gives_every_type_an_error() {
     let dcc = layout.dcc().error();
     let errors = [places, cars, locomotives, dcc].map(|error| error.unwrap().downcast_ref());
     assert_eq!(errors, [Some(&MissingFolder(profile)); 4]);
+}
+
+#[test]
+fn each_part_that_cannot_be_read_is_named() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    layout.refresh();
+    assert_eq!(layout.unreadable_parts(), []);
+
+    let parts = [
+        LayoutPart::Places,
+        LayoutPart::Cars,
+        LayoutPart::Locomotives,
+        LayoutPart::DccRecords,
+    ];
+
+    // Each step empties one more file. The server reports a problem for each
+    // empty file. The text of the problem names the file.
+    for (index, file) in FILES.iter().enumerate() {
+        fs::write(folder.path().join("drive").join(file), "").unwrap();
+        layout.refresh();
+        assert_eq!(layout.unreadable_parts(), parts[..=index]);
+    }
+}
+
+#[test]
+fn one_problem_with_every_part_names_only_the_folder() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    layout.refresh();
+
+    fs::write(folder.path().join(SETTINGS), "").unwrap();
+    layout.refresh();
+    assert_eq!(layout.unreadable_parts(), [LayoutPart::Folder]);
+
+    fs::write(folder.path().join(SETTINGS), ON_DRIVE).unwrap();
+    fs::remove_dir_all(folder.path().join("drive")).unwrap();
+    layout.refresh();
+    assert_eq!(layout.unreadable_parts(), [LayoutPart::Folder]);
+
+    let access = LayoutAccess::new(folder.path().to_owned(), vec![]);
+    let mut layout = OpenLayout::new(Box::new(EmptyAtFirst(JmriStorage::default())), access);
+    fs::create_dir(folder.path().join("drive")).unwrap();
+    layout.refresh();
+    assert_eq!(layout.unreadable_parts(), [LayoutPart::Folder]);
+}
+
+// In this test, someone unplugged the drive with the places, cars, and
+// locomotives. The roster is in a different folder.
+#[test]
+fn a_problem_with_three_parts_names_all_three() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    let settings = format!("{ON_DRIVE}\njmri-jmrit-roster.directory=profile:shelf");
+    fs::write(folder.path().join(SETTINGS), settings).unwrap();
+    fs::create_dir(folder.path().join("shelf")).unwrap();
+    fs::remove_dir_all(folder.path().join("drive")).unwrap();
+
+    layout.refresh();
+
+    let parts = [
+        LayoutPart::Places,
+        LayoutPart::Cars,
+        LayoutPart::Locomotives,
+    ];
+    assert_eq!(layout.unreadable_parts(), parts);
+}
+
+// At first, the layout has no file for its cars. The server lists only the
+// locomotives. Then someone adds a file for the cars, and the server cannot
+// read that file. The test checks that the server then has no list.
+#[test]
+fn a_first_file_of_cars_that_cannot_be_read_takes_the_list_away() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    let cars = folder.path().join("drive").join(FILES[1]);
+    fs::remove_file(&cars).unwrap();
+    layout.refresh();
+    assert_eq!(count_items(&layout), Some(ALL_ITEMS - 6));
+
+    fs::write(&cars, "").unwrap();
+    layout.refresh();
+    assert_eq!(count_items(&layout), None);
+    assert_eq!(layout.unreadable_parts(), [LayoutPart::Cars]);
 }
 
 #[test]

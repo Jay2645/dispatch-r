@@ -11,6 +11,8 @@ use std::process::Stdio;
 use std::time::Duration;
 
 use common::copy_layout;
+use dispatchrr_equipment::ItemKeys;
+use dispatchrr_inventory::{ItemList, LayoutPart};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader, Lines};
 use tokio::net::TcpStream;
 use tokio::process::{Child, ChildStdout, Command};
@@ -22,6 +24,8 @@ type TestResult<T = ()> = Result<T, Box<dyn Error>>;
 const LONGEST_WAIT: Duration = Duration::from_secs(15);
 // The server reads the layout again after this time.
 const TIME_BETWEEN_READS: Duration = Duration::from_secs(10);
+
+const ITEMS: &str = "/api/v0/equipment/items";
 
 struct Server {
     program: Child,
@@ -66,19 +70,26 @@ impl Server {
     }
 }
 
-async fn answer_to(port: u16, host: &str) -> TestResult<String> {
+async fn answer_to(port: u16, path: &str, host: &str) -> TestResult<String> {
     let mut browser = TcpStream::connect(("127.0.0.1", port)).await?;
-    let request = format!("GET / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
+    let request = format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
     browser.write_all(request.as_bytes()).await?;
     let mut answer = String::new();
     timeout(LONGEST_WAIT, browser.read_to_string(&mut answer)).await??;
     Ok(answer)
 }
 
+async fn item_list(port: u16) -> TestResult<ItemList> {
+    let answer = answer_to(port, ITEMS, "trains.example").await?;
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    let (_, json) = answer.split_once("\r\n\r\n").ok_or("the list is missing")?;
+    Ok(serde_json::from_str(json)?)
+}
+
 // TODO: Build the web page in the automatic checks, then test the words on the
 // page. If the page is missing, the server answers 404.
 async fn check_first_page(port: u16) -> TestResult {
-    let answer = answer_to(port, "trains.example").await?;
+    let answer = answer_to(port, "/", "trains.example").await?;
     let page_or_none = ["HTTP/1.1 200", "HTTP/1.1 404"];
     assert!(
         page_or_none.iter().any(|status| answer.starts_with(status)),
@@ -98,7 +109,7 @@ async fn the_server_answers_at_its_own_address_only() -> TestResult {
         .await?;
     check_first_page(port).await?;
 
-    let refusal = answer_to(port, "attacker.example").await?;
+    let refusal = answer_to(port, "/", "attacker.example").await?;
     assert!(refusal.starts_with("HTTP/1.1 403"), "{refusal}");
 
     Ok(())
@@ -207,7 +218,12 @@ async fn the_server_answers_if_the_layouts_folder_is_missing() -> TestResult {
     let port = write_install_settings(folder.path())?;
     let mut server = start(folder.path())?;
     server.wait_for("layout is missing").await?;
-    check_first_page(port).await
+    check_first_page(port).await?;
+
+    let answer = answer_to(port, ITEMS, "trains.example").await?;
+    assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
+
+    Ok(())
 }
 
 #[tokio::test]
@@ -226,4 +242,43 @@ async fn the_server_finds_a_layout_that_appears_later() -> TestResult {
         .wait_at_most(TIME_BETWEEN_READS + LONGEST_WAIT, &solved)
         .await?;
     server.wait_for("read 6 cars").await
+}
+
+#[tokio::test]
+async fn the_server_sends_the_cars_and_locomotives() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    let port = write_install_settings(folder.path())?;
+    copy_layout("sample.jmri", &folder.path().join("layout"))?;
+    let mut server = start(folder.path())?;
+    server.wait_for("read 6 cars").await?;
+
+    let list = item_list(port).await?;
+    let cars = list.items.iter();
+    let cars = cars.filter(|item| matches!(item.keys, ItemKeys::Car(_)));
+    assert_eq!(cars.count(), 6);
+    // One locomotive has both an equipment record and a DCC record. The list
+    // has that locomotive only once.
+    assert_eq!(list.items.len(), 6 + 7);
+    assert_eq!(list.unreadable, []);
+
+    let refusal = answer_to(port, ITEMS, "attacker.example").await?;
+    assert!(refusal.starts_with("HTTP/1.1 403"), "{refusal}");
+
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_list_names_the_part_that_cannot_be_read() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    let port = write_install_settings(folder.path())?;
+    let layout = folder.path().join("layout");
+    copy_layout("sample.jmri", &layout)?;
+    fs::write(layout.join("drive").join(common::FILES[3]), "")?;
+    let mut server = start(folder.path())?;
+    server.wait_for("read 6 cars").await?;
+
+    let list = item_list(port).await?;
+    assert_eq!(list.unreadable, [LayoutPart::DccRecords]);
+
+    Ok(())
 }

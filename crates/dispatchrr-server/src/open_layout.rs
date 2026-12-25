@@ -13,6 +13,7 @@ use dispatchrr_equipment::{
     LayoutSettings, Place, ReadError, ReadResult,
 };
 use dispatchrr_equipment_server::InventoryRecords;
+use dispatchrr_inventory::LayoutPart;
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
 use dispatchrr_server_shell::layout_access::LayoutAccess;
 
@@ -182,6 +183,35 @@ impl OpenLayout {
             dcc_was_read: self.dcc_was_read(),
         };
         Some(records.items(settings))
+    }
+
+    /// Lists the parts of the layout that the last refresh could not read. If
+    /// one problem kept the server from reading any records, the list has only
+    /// [`LayoutPart::Folder`].
+    pub fn unreadable_parts(&self) -> Vec<LayoutPart> {
+        let errors = self.errors();
+        // If a drive is unplugged, each type of record has a separate error,
+        // and all the errors have the same text. If the texts match, we list
+        // only the folder.
+        let [first, others @ ..] = errors.map(|(_, error)| error.map(ToString::to_string));
+
+        if first.is_some() && others.iter().all(|other| *other == first) {
+            return vec![LayoutPart::Folder];
+        }
+
+        let unreadable = errors.into_iter().filter(|(_, error)| error.is_some());
+        unreadable.map(|(part, _)| part).collect()
+    }
+
+    // Returns the error that the last refresh had for each type of record. If
+    // the refresh could read the records, the error is `None`.
+    pub(crate) fn errors(&self) -> [(LayoutPart, Option<&ReadError>); 4] {
+        [
+            (LayoutPart::Places, self.places.error()),
+            (LayoutPart::Cars, self.cars.error()),
+            (LayoutPart::Locomotives, self.locomotives.error()),
+            (LayoutPart::DccRecords, self.dcc.error()),
+        ]
     }
 
     // Call this only after a refresh. Returns true if the last refresh read the
