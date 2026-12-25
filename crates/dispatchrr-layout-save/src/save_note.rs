@@ -13,8 +13,9 @@ use serde::{Deserialize, Serialize};
 use crate::temporary_name::{NEW, OLD, REMOVED, temporary_name};
 use crate::{FileChange, FileFingerprint, SaveJob};
 
-/// Lists every file of a save. The note is saved as JSON. If a save stops
-/// partway, the note shows which files are old and which are new.
+/// Lists every file of a save. Also holds the changes that are being saved. The
+/// note is saved as JSON. If a save stops partway, the note shows which files
+/// are old and which are new.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SaveNote {
     /// The ID of the save. The temporary names of the note and of the copies
@@ -22,6 +23,8 @@ pub struct SaveNote {
     pub id: PermanentId,
     /// The save changes the files in the order of this list.
     pub files: Vec<NotedFile>,
+    /// A copy of [`SaveJob::changes`].
+    pub changes: serde_json::Value,
 }
 
 /// One file in a [`SaveNote`].
@@ -56,6 +59,7 @@ impl SaveNote {
         Self {
             id: job.id,
             files: files.collect(),
+            changes: job.changes.clone(),
         }
     }
 }

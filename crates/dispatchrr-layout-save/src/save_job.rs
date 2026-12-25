@@ -19,6 +19,9 @@ pub struct SaveJob {
     /// last. Then the other files are already changed when the log lists the
     /// change.
     pub steps: Vec<SaveStep>,
+    /// The changes that the caller is saving. The caller decides how to write
+    /// them down. If a save stops partway, its note still holds them.
+    pub changes: serde_json::Value,
 }
 
 /// One file that a save creates, replaces, or removes. The save's note writes a

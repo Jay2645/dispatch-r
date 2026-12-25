@@ -6,7 +6,8 @@ leaves the other program's work alone. See
 [record 0007](../../docs/architecture/0007-saving-changes-to-a-layout.md) for the
 rules of a save.
 
-A save checks the files, writes a note that lists them, and writes every new file
+Each save has a note. The note lists the files and records the changes that are
+being saved. A save checks the files, writes the note, and writes every new file
 under a temporary name. Then it copies each old file and puts the new file in its
 place. At the end, the save removes the note. The old files of a home program
 stay in the folder under temporary names.

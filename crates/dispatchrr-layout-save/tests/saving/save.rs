@@ -54,6 +54,7 @@ pub fn job() -> SaveJob {
         id: PermanentIdMaker::new(7).make(1_000_000).unwrap(),
         used: Vec::new(),
         steps: steps.collect(),
+        changes: serde_json::json!(["move a car"]),
     }
 }
 
@@ -112,6 +113,7 @@ pub fn assert_note_lists_every_file(folder: &Folder, case: &str) {
     let fingerprint = |text: Option<&str>| text.map(|text| FileFingerprint::of(text.as_bytes()));
 
     assert_eq!(note.files.len(), FILES.len(), "{case}");
+    assert_eq!(note.changes, job().changes, "{case}");
 
     for (file, (name, old, new)) in note.files.iter().zip(FILES) {
         assert_eq!(file.change.name, Path::new(name), "{case}");

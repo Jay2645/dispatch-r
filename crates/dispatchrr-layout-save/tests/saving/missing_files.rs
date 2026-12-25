@@ -78,6 +78,7 @@ fn removal() -> SaveJob {
             step(LOG, "old log", Some("new log")),
             step(LAYOUT, "old", None),
         ],
+        changes: serde_json::Value::Null,
     }
 }
 
@@ -446,6 +447,7 @@ fn write_that_leaves_its_old_file() -> Folder {
         id: id(2),
         used: Vec::new(),
         steps: vec![step(LAYOUT, "first", Some("old"))],
+        changes: serde_json::Value::Null,
     };
     let left = save(&folder, Path::new(NOTE), &job).unwrap();
     // The next save makes a new copy of the old layout file.
@@ -710,6 +712,7 @@ fn a_put_back_and_then_a_recovery_finish_a_save_that_stopped_between_two_moves()
         id: id(SAVE),
         used: Vec::new(),
         steps: vec![step(LAYOUT, "old", Some("new"))],
+        changes: serde_json::Value::Null,
     };
     // Writing the note, the new file, and the copy takes five steps. Step 5
     // tries to swap the files and fails. Step 6 moves the old file aside.
