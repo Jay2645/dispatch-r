@@ -515,13 +515,13 @@ jobs:
       - run: cargo mutants --workspace --cargo-arg=--locked --cap-lints=true
 
   # This job reads the saved files of a railroad as large as Miniatur
-  # Wunderland. Then it makes a list of 18,000 entries and searches the list.
-  # Last, it searches 13,000 cars and 5,000 locomotives the way the Find screen
-  # does. The job fails if one of these steps takes too many processor
-  # instructions.
+  # Wunderland. Then it makes a list of 18,000 made-up entries for the
+  # alias-search crate and searches the list. Last, it searches 13,000 cars and
+  # 5,000 locomotives the way the Find screen does. The job fails if one of these
+  # steps takes too many processor instructions.
   # The limits are in crates/jmri-records/benches/mega.rs,
   # crates/alias-search/benches/search.rs, and
-  # crates/dispatchrr-equipment-server/benches/item_search.rs.
+  # crates/dispatchrr-inventory-server/benches/item_search.rs.
   speed:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -542,7 +542,7 @@ jobs:
       - name: Make and search a list of 18,000 entries within the limits
         run: cargo bench -p alias-search --bench search --locked
       - name: Search 13,000 cars and 5,000 locomotives within the limits
-        run: cargo bench -p dispatchrr-equipment-server --bench item_search --locked
+        run: cargo bench -p dispatchrr-inventory-server --bench item_search --locked
 
   # On a pull request, only the changed code is mutated, so every change is
   # checked by tests that fail when it breaks.
