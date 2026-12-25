@@ -364,6 +364,30 @@ fn a_locomotive_without_a_label_code_gets_the_one_from_its_dcc_record() {
 }
 
 #[test]
+fn a_label_code_can_be_in_the_comment_of_an_equipment_or_dcc_record() {
+    let four_digits = NonZeroU8::MIN.saturating_add(3);
+    let settings = settings(LabelCodes::InComment(four_digits), &[]);
+    let car = EquipmentRecord {
+        comment: "0042".to_owned(),
+        ..equipment("PHW20", "PHW", "20")
+    };
+    let decoder = DccRecord {
+        comment: "0043".to_owned(),
+        ..dcc("Old 10", "PHW", "10")
+    };
+    let cars = vec![car, equipment("PHW21", "PHW", "21")];
+    let locomotives = vec![equipment("PHW10", "PHW", "10")];
+    let items = records(cars, locomotives, vec![decoder]).items(Some(&settings));
+
+    let codes: Vec<_> = items
+        .iter()
+        .map(|item| (item.label_code.as_deref(), item.needs_label_code))
+        .collect();
+    let expected = [(Some("0042"), false), (None, true), (Some("0043"), false)];
+    assert_eq!(codes, expected);
+}
+
+#[test]
 fn a_display_model_with_only_a_dcc_record_needs_a_label_code() {
     let items = with_dcc().items(Some(&confirmed()));
     let display_model = items.last().unwrap();

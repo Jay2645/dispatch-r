@@ -1,70 +1,51 @@
-//! These tests search the cars and locomotives of a made-up layout. See UI-19
-//! and UI-38 in `docs/requirements/screens.md` for the rules of a search.
+//! These tests search made-up cars and locomotives. See UI-19 and UI-38 in
+//! `docs/requirements/screens.md` for the rules of a search.
 
-mod common;
-
-use std::collections::BTreeMap;
-use std::num::NonZeroU8;
-
-use common::{dcc, equipment};
 use dispatchrr_equipment::{
-    CopyForm, DccRecord, EquipmentRecord, InventoryItem, LabelCodes, LayoutSettings, Place,
-    PlaceSettings, Role,
+    InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, ShopState,
 };
-use dispatchrr_equipment_server::{ITEMS_PER_PAGE, InventoryRecords, ItemSearch};
+use dispatchrr_equipment_server::{ITEMS_PER_PAGE, ItemSearch};
 
-fn place(key: &str, name: &str, inside: Option<&str>) -> Place {
-    Place {
-        key: key.to_owned(),
+fn item(road: &str, number: &str) -> InventoryItem {
+    InventoryItem {
+        keys: ItemKeys::Car(RecordKeys::Equipment(String::new())),
+        dcc_unreadable: false,
+        road_name: road.to_owned(),
+        full_road_number: number.to_owned(),
+        type_name: String::new(),
+        road_number: RoadNumber::with_base(number),
+        label_code: None,
+        needs_label_code: false,
+        place: None,
+        location_unknown: false,
+        role: None,
+        shop: None,
+        out_of_service: false,
+        owner: String::new(),
+        color: String::new(),
+        comment: String::new(),
+    }
+}
+
+fn track(name: &str, location: &str) -> ItemPlace {
+    let named = |name: &str| NamedPlace {
+        key: String::new(),
         name: name.to_owned(),
-        inside: inside.map(str::to_owned),
-        track_type: None,
+    };
+    ItemPlace {
+        place: named(name),
+        inside: vec![named(location)],
     }
 }
 
-fn items(cars: Vec<EquipmentRecord>, locomotives: Vec<EquipmentRecord>) -> Vec<InventoryItem> {
-    let records = InventoryRecords {
-        places: vec![
-            place("1", "Pine Hollow", None),
-            place("1s1", "Team track", Some("1")),
-        ],
-        cars,
-        locomotives,
-        dcc: Some(vec![dcc("Old Smoky", "D&RGW", "473")]),
-        dcc_was_read: true,
-    };
-    records.items(None)
-}
-
-fn made_up() -> ItemSearch {
-    let boxcar = EquipmentRecord {
-        type_name: "Boxcar".to_owned(),
-        color: "Red".to_owned(),
-        owner: "Sam".to_owned(),
-        comment: "Runs well".to_owned(),
-        place: Some("1s1".to_owned()),
-        ..equipment("car", "PHW", "100-0042")
-    };
-    let locomotive = EquipmentRecord {
-        type_name: "Diesel".to_owned(),
-        ..equipment("locomotive", "UP", "4014")
-    };
-    ItemSearch::new(items(vec![boxcar], vec![locomotive]))
-}
-
-fn codes_in_comments() -> LayoutSettings {
-    LayoutSettings {
-        label_codes: LabelCodes::InComment(NonZeroU8::MIN.saturating_add(3)),
-        copy_form: CopyForm::Plain,
-        places: BTreeMap::new(),
-    }
+fn numbered(count: usize, road: &str) -> Vec<InventoryItem> {
+    (0..count)
+        .map(|number| item(road, &number.to_string()))
+        .collect()
 }
 
 fn a_page_and_three_more() -> ItemSearch {
-    let cars = (0..ITEMS_PER_PAGE + 3)
-        .map(|number| equipment(&number.to_string(), "PHW", &number.to_string()))
-        .collect();
-    ItemSearch::new(items(cars, Vec::new()))
+    ItemSearch::new(numbered(ITEMS_PER_PAGE + 3, "PHW"))
 }
 
 fn numbers(search: &ItemSearch, query: &str) -> Vec<String> {
@@ -75,7 +56,7 @@ fn numbers(search: &ItemSearch, query: &str) -> Vec<String> {
 
 #[test]
 fn road_and_number_are_found_however_they_are_typed() {
-    let search = made_up();
+    let search = ItemSearch::new(vec![item("PHW", "100"), item("UP", "4014")]);
 
     for query in ["UP 4014", "UP4014", "UP-4014", "4014 up"] {
         assert_eq!(numbers(&search, query), ["4014"], "{query}");
@@ -84,7 +65,15 @@ fn road_and_number_are_found_however_they_are_typed() {
 
 #[test]
 fn each_detail_of_an_item_is_searched() {
-    let search = made_up();
+    let boxcar = InventoryItem {
+        type_name: "Boxcar".to_owned(),
+        place: Some(track("Team track", "Pine Hollow")),
+        owner: "Sam".to_owned(),
+        color: "Red".to_owned(),
+        comment: "Runs well".to_owned(),
+        ..item("PHW", "100")
+    };
+    let search = ItemSearch::new(vec![boxcar, item("UP", "4014")]);
     let queries = [
         "boxcar",
         "red",
@@ -95,14 +84,18 @@ fn each_detail_of_an_item_is_searched() {
     ];
 
     for query in queries {
-        assert_eq!(numbers(&search, query), ["100-0042"], "{query}");
+        assert_eq!(numbers(&search, query), ["100"], "{query}");
     }
 }
 
 // The key of the DCC record is the name of the locomotive, `Old Smoky`.
 #[test]
 fn a_locomotive_with_only_a_dcc_record_is_found_by_road_or_name() {
-    let search = made_up();
+    let locomotive = InventoryItem {
+        keys: ItemKeys::Locomotive(RecordKeys::Dcc("Old Smoky".to_owned())),
+        ..item("D&RGW", "473")
+    };
+    let search = ItemSearch::new(vec![item("UP", "4014"), locomotive]);
 
     for query in ["d&rgw 473", "old smoky"] {
         assert_eq!(numbers(&search, query), ["473"], "{query}");
@@ -110,64 +103,29 @@ fn a_locomotive_with_only_a_dcc_record_is_found_by_road_or_name() {
 }
 
 #[test]
-fn a_label_code_from_the_dcc_record_is_searched() {
-    let locomotive = EquipmentRecord {
-        dcc_key: Some("Loco 7".to_owned()),
-        ..equipment("locomotive", "PHW", "7")
+fn a_label_code_is_searched() {
+    let labeled = InventoryItem {
+        label_code: Some("0042".to_owned()),
+        ..item("PHW", "7")
     };
-    let decoder = DccRecord {
-        comment: "0042".to_owned(),
-        ..dcc("Loco 7", "PHW", "7")
-    };
-    let records = InventoryRecords {
-        places: Vec::new(),
-        cars: Vec::new(),
-        locomotives: vec![locomotive],
-        dcc: Some(vec![decoder]),
-        dcc_was_read: true,
-    };
-    let search = ItemSearch::new(records.items(Some(&codes_in_comments())));
+    let search = ItemSearch::new(vec![item("PHW", "8"), labeled]);
 
     assert_eq!(numbers(&search, "0042"), ["7"]);
 }
 
 fn workshop() -> ItemSearch {
-    let on = |track: &str, number: &str| EquipmentRecord {
-        place: Some(track.to_owned()),
-        ..equipment(number, "PHW", number)
+    let in_shop = |number: &str, shop: ShopState| InventoryItem {
+        shop: Some(shop),
+        ..item("PHW", number)
     };
-    let records = InventoryRecords {
-        places: vec![
-            place("3", "Workshop", None),
-            place("3s1", "Broken coupler", Some("3")),
-            place("3s2", "Needs paint", Some("3")),
-            place("3s3", "Bench", Some("3")),
-        ],
-        cars: vec![on("3s1", "301"), on("3s2", "302"), on("3s3", "303")],
-        locomotives: Vec::new(),
-        dcc: Some(Vec::new()),
-        dcc_was_read: true,
-    };
-    let roles = [
-        ("3", Role::Shop),
-        ("3s1", Role::Fault),
-        ("3s2", Role::Stage),
-    ];
-    let settings = LayoutSettings {
-        label_codes: LabelCodes::Unused,
-        copy_form: CopyForm::Plain,
-        places: roles
-            .into_iter()
-            .map(|(key, role)| {
-                let settings = PlaceSettings {
-                    role: Some(role),
-                    label_codes: None,
-                };
-                (key.to_owned(), settings)
-            })
-            .collect(),
-    };
-    ItemSearch::new(records.items(Some(&settings)))
+    let coupler = track("Broken coupler", "Workshop");
+    let paint = track("Needs paint", "Workshop");
+    let bench = track("Bench", "Workshop");
+    ItemSearch::new(vec![
+        in_shop("301", ShopState::Fault(coupler)),
+        in_shop("302", ShopState::Stage(paint)),
+        in_shop("303", ShopState::Other(bench)),
+    ])
 }
 
 #[test]
@@ -226,7 +184,7 @@ fn page_zero_gives_the_first_page() {
 
 #[test]
 fn a_search_with_no_matches_has_one_empty_page() {
-    let search = made_up();
+    let search = a_page_and_three_more();
     let found = search.find("caboose", false, 4);
 
     assert_eq!(found.page, 1);
@@ -236,28 +194,20 @@ fn a_search_with_no_matches_has_one_empty_page() {
 
 #[test]
 fn an_empty_query_finds_every_item() {
-    assert_eq!(made_up().find("", false, 1).total, 3);
+    let search = a_page_and_three_more();
+    assert_eq!(search.find("", false, 1).total, ITEMS_PER_PAGE + 3);
 }
 
-// Without `still_to_label`, the first page holds only items that already have a
-// label code. The one item without a code is on the second page.
+// Only one item needs a label code. If the search ignored `still_to_label`,
+// that item would be on the second page.
 #[test]
-fn still_to_label_lists_only_the_items_without_a_label_code() {
-    let mut cars: Vec<_> = (0..ITEMS_PER_PAGE)
-        .map(|number| EquipmentRecord {
-            comment: "0042".to_owned(),
-            ..equipment(&number.to_string(), "PHW", &number.to_string())
-        })
-        .collect();
-    cars.push(equipment("unlabeled", "PHW", "999"));
-    let records = InventoryRecords {
-        places: Vec::new(),
-        cars,
-        locomotives: Vec::new(),
-        dcc: Some(Vec::new()),
-        dcc_was_read: true,
-    };
-    let search = ItemSearch::new(records.items(Some(&codes_in_comments())));
+fn still_to_label_lists_only_the_items_that_need_a_label_code() {
+    let mut items = numbered(ITEMS_PER_PAGE, "PHW");
+    items.push(InventoryItem {
+        needs_label_code: true,
+        ..item("PHW", "999")
+    });
+    let search = ItemSearch::new(items);
 
     let found = search.find("phw", true, 1);
 
@@ -266,20 +216,21 @@ fn still_to_label_lists_only_the_items_without_a_label_code() {
     assert_eq!(found.total, 1);
 }
 
-// This test uses 13,000 cars and 5,000 locomotives. ARCH-8 in
-// `docs/REQUIREMENTS.md` gives those numbers.
+// See ARCH-8 in `docs/REQUIREMENTS.md` for the size of the largest layout.
 #[test]
 fn the_largest_layout_is_searched_and_paged() {
-    let numbered = |count: usize, road: &str| {
-        (0..count)
-            .map(|number| equipment(&format!("{road}{number}"), road, &number.to_string()))
-            .collect()
-    };
-    let search = ItemSearch::new(items(numbered(13_000, "PHW"), numbered(5_000, "UP")));
+    let (cars, locomotives) = (13_000, 5_000);
+    let mut items = numbered(cars, "PHW");
+    items.extend(numbered(locomotives, "UP"));
+    let search = ItemSearch::new(items);
+    let last_locomotive = (locomotives - 1).to_string();
 
-    assert_eq!(search.find("", false, 1).total, 18_001);
-    assert_eq!(numbers(&search, "UP4999"), ["4999"]);
-    let last_page = search.find("phw", false, 13_000 / ITEMS_PER_PAGE);
-    assert_eq!(last_page.items.len(), ITEMS_PER_PAGE);
-    assert_eq!(last_page.total, 13_000);
+    assert_eq!(search.find("", false, 1).total, cars + locomotives);
+    assert_eq!(
+        numbers(&search, &format!("UP{last_locomotive}")),
+        [last_locomotive]
+    );
+    let last_full_page = search.find("phw", false, cars / ITEMS_PER_PAGE);
+    assert_eq!(last_full_page.items.len(), ITEMS_PER_PAGE);
+    assert_eq!(last_full_page.total, cars);
 }
