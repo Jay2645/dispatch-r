@@ -299,6 +299,21 @@ fn a_roster_setting_that_cannot_be_used_keeps_the_roster() {
 }
 
 #[test]
+fn a_roster_error_ends_when_the_layouts_files_cannot_be_found() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    let settings = format!("{ON_DRIVE}\njmri-jmrit-roster.directory=trains");
+    fs::write(folder.path().join(SETTINGS), settings).unwrap();
+    layout.refresh();
+    assert!(layout.roster_error().is_some());
+
+    fs::remove_dir_all(folder.path().join("drive")).unwrap();
+    layout.refresh();
+
+    assert!(layout.error().is_some());
+    assert!(layout.roster_error().is_none());
+}
+
+#[test]
 fn the_inventory_list_uses_the_settings() {
     let (_folder, mut layout) = copy_sample().unwrap();
     layout.refresh();

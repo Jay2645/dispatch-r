@@ -98,6 +98,7 @@ impl OpenLayout {
             Ok(files) => files,
             Err(error) => {
                 self.error = Some(error);
+                self.roster_error = None;
                 return;
             }
         };
