@@ -1,5 +1,5 @@
-//! Opens and closes the frame's popups. For example, the More jobs button opens
-//! a list of jobs. Only one popup is open at a time.
+//! Opens and closes the frame's popups. For example, the More button opens a
+//! list of jobs. Only one popup is open at a time.
 //!
 //! TODO: Let the browser open and close the popups. HTML has a `popover`
 //! attribute for that, but some people's browsers are too old to support it.
@@ -80,8 +80,8 @@ pub(crate) fn popup_button(
             aria_expanded: is_open,
             aria_controls: is_open.then_some(popup.id()),
             onclick: move |click| {
-                // A click on the More jobs button opens the list of jobs. The
-                // same click would then reach the bottom bar and close the list
+                // A click on the More button opens the list of jobs. The same
+                // click would then reach the bottom bar and close the list
                 // again. This line stops the click at the button.
                 click.stop_propagation();
 

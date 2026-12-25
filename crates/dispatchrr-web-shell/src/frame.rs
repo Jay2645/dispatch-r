@@ -23,6 +23,9 @@ pub struct Job {
     pub view: View,
     /// The group of jobs that this job belongs to.
     pub group: JobGroup,
+    /// The value is `true` if most people use the job often. The bottom bar on
+    /// a phone shows these jobs first.
+    pub is_common: bool,
     /// Looks up the job's name in the reader's language.
     pub label: fn() -> Result<String, MessageError>,
     /// Looks up the job's short name in the reader's language. The name has to
@@ -102,6 +105,9 @@ pub fn show_frame(
                     },
                     {skip}
                 }
+                // TODO: Show the layout's name here too. A person can then tell
+                // which layout the page belongs to. See UI-15 in
+                // docs/requirements/screens.md.
                 {program}
                 {settings}
             }

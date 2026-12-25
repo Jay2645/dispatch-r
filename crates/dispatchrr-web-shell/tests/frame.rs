@@ -28,6 +28,7 @@ const JOBS: &[Job] = &[
             draw: || rsx! { "Repairs" },
         },
         group: JobGroup::BehindTheScenes,
+        is_common: false,
         label: || Ok("Shop".to_owned()),
         short_label: || Ok("Shop".to_owned()),
         summary: || Ok("Do a job".to_owned()),
@@ -39,6 +40,7 @@ const JOBS: &[Job] = &[
             draw: || rsx! { "Track 1" },
         },
         group: JobGroup::RunTrains,
+        is_common: false,
         label: || Ok("Yard".to_owned()),
         short_label: || Ok("Yard".to_owned()),
         summary: || Ok("Do a job".to_owned()),
@@ -165,6 +167,7 @@ fn PageWithABrokenJob() -> Element {
             draw: Home,
         },
         group: JobGroup::BehindTheScenes,
+        is_common: false,
         label: || Err(MessageError::Missing("no-such-job".to_owned())),
         short_label: || Ok("Shop".to_owned()),
         summary: || Ok("Do a job".to_owned()),
@@ -190,6 +193,7 @@ const fn plain_job(name: &'static str) -> Job {
             draw: || rsx! { "A screen" },
         },
         group: JobGroup::RunTrains,
+        is_common: false,
         label: || Ok("A long name".to_owned()),
         short_label: || Ok("Short".to_owned()),
         summary: || Ok("Do a job".to_owned()),
@@ -200,9 +204,15 @@ const fn plain_job(name: &'static str) -> Job {
 const MANY_JOBS: &[Job] = &[
     plain_job("drive"),
     plain_job("paperwork"),
-    plain_job("dispatch"),
+    Job {
+        is_common: true,
+        ..plain_job("dispatch")
+    },
     plain_job("yard"),
-    plain_job("shop"),
+    Job {
+        is_common: true,
+        ..plain_job("shop")
+    },
 ];
 
 #[component]
@@ -231,11 +241,11 @@ fn bar_at(count: usize, fragment: &str) -> String {
 }
 
 #[test]
-fn the_open_job_is_always_on_the_bottom_bar() {
+fn the_bottom_bar_has_the_common_jobs_and_the_open_job() {
     let cases = [
-        ("", ["#home", "#drive", "#paperwork"]),
-        ("#drive", ["#home", "#drive", "#paperwork"]),
-        ("#shop", ["#home", "#drive", "#shop"]),
+        ("", ["#home", "#dispatch", "#shop", "#drive"]),
+        ("#drive", ["#home", "#dispatch", "#shop", "#drive"]),
+        ("#yard", ["#home", "#dispatch", "#shop", "#yard"]),
     ];
 
     for (fragment, addresses) in cases {
@@ -254,8 +264,8 @@ fn the_open_job_is_always_on_the_bottom_bar() {
 
 #[test]
 fn a_bar_with_room_for_every_job_has_no_more_jobs_button() {
-    let bar = bar_at(3, "");
-    assert_eq!(links_in(&bar).len(), 4, "{bar}");
+    let bar = bar_at(4, "");
+    assert_eq!(links_in(&bar).len(), 5, "{bar}");
     assert!(!bar.contains("<button"), "{bar}");
 }
 
@@ -373,14 +383,14 @@ fn the_more_jobs_button_opens_and_closes_a_list_of_the_other_jobs() {
         &|page| press(page, button, Key::Escape),
     ];
 
-    // The bar always has links to Home and two jobs. The open list has links to
-    // the other three jobs.
+    // The bar always has links to Home and three jobs. The open list has links
+    // to the other two jobs.
     for close in ways_to_close {
         click(&page, button);
         assert_eq!(count_links_on_bar(&mut page), 6);
 
         close(&page);
-        assert_eq!(count_links_on_bar(&mut page), 3);
+        assert_eq!(count_links_on_bar(&mut page), 4);
     }
 
     // If a person presses a key other than Escape, the list stays open. A click
@@ -389,7 +399,7 @@ fn the_more_jobs_button_opens_and_closes_a_list_of_the_other_jobs() {
     assert_eq!(count_links_on_bar(&mut page), 6);
     press(&page, button, Key::Tab);
     click(&page, button);
-    assert_eq!(count_links_on_bar(&mut page), 3);
+    assert_eq!(count_links_on_bar(&mut page), 4);
 }
 
 fn open_popups(page: &mut VirtualDom) -> Vec<&'static str> {
@@ -491,5 +501,5 @@ fn the_more_jobs_button_has_an_icon_of_four_squares() {
 fn everything_on_the_bar_has_an_icon_that_a_screen_reader_skips() {
     let bar = bar_at(5, "");
     let icon = r#"<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">"#;
-    assert_eq!(bar.matches(icon).count(), 4, "{bar}");
+    assert_eq!(bar.matches(icon).count(), 5, "{bar}");
 }

@@ -75,7 +75,7 @@ varied, made-up examples, never one person's setup.
   or a connection changes; with reduced motion it hides and returns without
   sliding.
 - **On a phone,** a bar along the bottom goes to Home and to the jobs. The
-  person's most used jobs each have their own place on the bar. "More jobs"
+  person's most used jobs each have their own place on the bar. "More"
   opens a list of the others. The bar is reachable with one thumb. The views of
   the current job are tabs at the top of the screen.
 - **On a larger screen,** a column on the left lists Home and every job the

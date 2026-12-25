@@ -1,5 +1,5 @@
 //! Draws the bar along the bottom of a phone's screen. The bar has links to
-//! Home and to a few jobs. The More jobs button opens a list of the others.
+//! Home and to a few jobs. The More button opens a list of the others.
 
 use dioxus::prelude::*;
 
@@ -8,15 +8,18 @@ use crate::popup::{Popup, close_on_escape, close_others, close_popup, popup_butt
 use crate::words::message;
 
 /// The bar has room for Home and this many jobs. If there are too many jobs to
-/// fit, the More jobs button gets the last spot on the bar.
-const MOST_JOBS: usize = 3;
+/// fit, the More button gets the last spot on the bar.
+const MOST_JOBS: usize = 4;
 
 /// Picks the jobs for the bar. The open job always has a place there.
-// TODO: Pick the jobs that a person uses most. For now, the bar has the first
-// few jobs in the list, and some people never use those.
+// TODO: Pick the jobs that a person uses most. For now, everyone has the same
+// jobs on the bar, and some people never use those.
 fn jobs_on_bar(jobs: &[Job], current: &str) -> Vec<Job> {
+    let mut jobs = jobs.to_vec();
+    jobs.sort_by_key(|job| !job.is_common);
+
     if jobs.len() <= MOST_JOBS {
-        return jobs.to_vec();
+        return jobs;
     }
 
     let last = MOST_JOBS - 2;
@@ -28,7 +31,8 @@ fn jobs_on_bar(jobs: &[Job], current: &str) -> Vec<Job> {
 
 pub(crate) fn draw_bar(jobs: &[Job], current: &str, open: Signal<Option<Popup>>) -> Element {
     let label = message("web-shell-jobs")?;
-    let more = message("web-shell-more-jobs")?;
+    let more = message("web-shell-more")?;
+    let more_jobs = message("web-shell-more-jobs")?;
     let home = home_link("bar-link", current)?;
     let on_bar = jobs_on_bar(jobs, current);
     let is_on_bar = |job: &Job| on_bar.iter().any(|other| other.view.name == job.view.name);
@@ -51,7 +55,7 @@ pub(crate) fn draw_bar(jobs: &[Job], current: &str, open: Signal<Option<Popup>>)
             onfocusin: move |_| close_others(Popup::MoreJobs, open),
             onkeydown: move |press| close_on_escape(&press.key(), open),
             if open() == Some(Popup::MoreJobs) {
-                ul { id: Popup::MoreJobs.id(), class: "more-jobs", tabindex: "-1", aria_label: "{more}",
+                ul { id: Popup::MoreJobs.id(), class: "more-jobs", tabindex: "-1", aria_label: "{more_jobs}",
                     {other_groups}
                 }
             }
