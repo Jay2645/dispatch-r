@@ -355,6 +355,36 @@ When the project's direction changes,
 decision that affects how the pieces fit together gets a decision record.
 Reversing an accepted record is the owner's call: say so and ask.
 
+## If GitHub is down
+
+If only the automatic checks are down, stay on [GitHub](https://github.com/) and
+run the checks yourself. The change is merged once the checks on GitHub have
+passed.
+
+If you cannot push to GitHub or open a pull request there, use the project's copy
+on [Tangled](https://tangled.org/). The README has its address.
+
+1. Run the commands at the top of [checks.md](docs/process/checks.md) on your own
+   machine. If you ran the commit hooks in a clone before the outage, use that
+   clone. The first time the hooks run in a clone, they download files from
+   GitHub. That download fails while GitHub is down.
+2. Push your branch to Tangled. If you are not allowed to push to the project,
+   push the branch to a fork on Tangled instead. Then open a pull request on
+   Tangled from that branch. Leave Tangled's main branch as it is.
+3. The review takes place on Tangled. To show new commits to the reviewer, push
+   them to the same branch, then choose "Resubmit" on the pull request.
+4. When GitHub is back, push the same branch to GitHub and open a pull request
+   there. In its description, add a link to the pull request on Tangled. The owner
+   can then read the review that took place there. The owner merges the pull
+   request on GitHub after the checks pass.
+
+If the outage lasts a long time, the owner may merge on Tangled instead. When
+GitHub is back, push Tangled's main branch to a new branch on GitHub. Then open
+one pull request from that branch into GitHub's main branch. The owner merges
+that pull request with "Create a merge commit". A squash or a rebase would give
+the commits new hashes, and the two main branches would no longer match. If the
+pull request is over the size limit, the owner adds the "large change" label.
+
 ## Sending a change from outside
 
 Changes from outside are welcome. Please open an issue before you write

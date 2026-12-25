@@ -164,10 +164,10 @@ about to be, may name the owner or carry anything personal: a name, an e-mail
 address, a network address, a host name, a path from someone's computer,
 anything about a home, a club, or a collection. Search every such file. [If the
 owner keeps a private list of words to search for, where it is.] The copyright
-line in the license and the address of the repository are allowed. The name and
-address that commits are recorded under (author and committer) are the owner's
-choice and are never a finding; the search covers file contents and commit
-messages, not those fields.
+line in the license, the web address of the repository, and the web address of
+the mirror are allowed. The name and address that commits are recorded under
+(author and committer) are the owner's choice and are never a finding; the
+search covers file contents and commit messages, not those fields.
 
 **Keeping private references out is your job too.** A committed file must make
 sense to someone who has only the repository. Report anything that points

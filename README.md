@@ -44,6 +44,11 @@ cargo clippy --workspace --all-targets -- -D warnings
 Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md)
 first, and open an issue before writing anything large.
 
+The project's main home is [GitHub](https://github.com/Jay2645/dispatch-r).
+[Tangled](https://tangled.org/jaystevens.me/Dispatch-R) has a copy of the
+project. If GitHub is down, use that copy. For the steps, see "If GitHub is down" in
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 Please don't copy or translate code from JMRI, [DCC-EX](https://dcc-ex.com/)
 firmware, or other copyleft projects. Compatibility with their file formats
 and protocols is welcome, but their source code cannot be relicensed here.

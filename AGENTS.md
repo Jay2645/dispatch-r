@@ -145,6 +145,9 @@ What follows from the difference:
   only. If the mirror has a commit that GitHub's main branch does not have, the
   push is refused. In that case, stop and tell the person. The mirror's main
   branch is the only main branch you push to.
+  If GitHub is down, you may push your own branch to Tangled. Follow the steps
+  under "If GitHub is down" in CONTRIBUTING.md. A push to Tangled needs the same
+  review rounds and checks as a push to GitHub. Finish them before you push.
 - **When the project's owner changes the project's direction,** update
   `docs/REQUIREMENTS.md` and `docs/VISION.md` before the session ends, and
   show them the old and new text of each changed requirement line.

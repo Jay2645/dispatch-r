@@ -29,7 +29,7 @@ design and every change is measured against this file.
   are not reopened by accident.
 - **Nothing personal is in it,** or in any other committed file. Names,
   addresses, and anything about a person's home, network, layout,
-  collection, or club stay out. PROJ-5 lists the three places where a name
+  collection, or club stay out. PROJ-5 lists the places where a name
   may appear. Whoever runs a copy of this project keeps such details in
   files named `*.local.md`, which are never committed.
 
@@ -637,17 +637,23 @@ The inventory and shop requirements, INV-1 onward, are in
 ## 16. The project in public
 
 - **PROJ-2.** The repository is mirrored to Tangled: whenever the main branch
-  on GitHub changes, the same main branch is pushed to Tangled, unchanged.
+  on GitHub changes, the same main branch is pushed to Tangled, unchanged. If
+  people set up a clone before GitHub went down, they can still build and check
+  changes in it. They review each other's changes on Tangled. If an outage lasts
+  a long time, the owner may merge on Tangled. When GitHub is back, GitHub's
+  main branch is brought up to date.
 - **PROJ-3.** The README explains plainly that the project is co-written with
   the help of LLMs, and gives the reason. The README also explains that a person
   stays in the loop so that nothing committed is fully vibe-coded, and points to
   the contribution rules and the AI policy.
 - **PROJ-5. Nothing personal is committed.** Anything committed is scrubbed of
   personal details, and no committed file refers to the owner by name. Anyone
-  should be able to fork the project and work with it. Whoever runs a repository
-  may be identified only by the copyright line in the license, the address
-  of the repository, and the name and address the owner's commits are
-  recorded under.
+  should be able to fork the project and work with it. Only these things may
+  identify the person who runs a repository:
+  - the copyright line in the license;
+  - the web address of the repository;
+  - the web address of the mirror; and
+  - the name and e-mail address on that person's commits.
 - **PROJ-6. Everything is reviewed before it is committed.** Every design
   document and every change, code included, gets an adversarial review by
   someone unbiased, who did not do the work. Keeping personal details out is

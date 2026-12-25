@@ -26,7 +26,10 @@ class PrivateTerms(unittest.TestCase):
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True, env=CLEAN_ENV)
         self.write(".gitignore", "*.local.md\n")
         self.write("docs/process/private-terms.local.md", LIST)
-        self.write("Cargo.toml", 'repository = "https://example.com/quillfeather/trains"\n')
+        self.write(
+            "Cargo.toml",
+            'repository = "https://example.com/quillfeather/trains"\nmirror = "https://example.org/quillfeather/copy"\n',
+        )
 
     def tearDown(self):
         self.folder.cleanup()
@@ -112,6 +115,10 @@ class PrivateTerms(unittest.TestCase):
     def test_the_repository_address_may_carry_a_word_but_not_its_line(self):
         self.assert_passes("See https://example.com/quillfeather/trains for more.\n", name="notes.md")
         self.assert_reported("See https://example.com/quillfeather/trains, by Badger Hollow 31\n", name="notes.md")
+
+    def test_the_mirror_address_may_carry_a_word_but_not_its_line(self):
+        self.assert_passes("See https://example.org/quillfeather/copy for more.\n", name="notes.md")
+        self.assert_reported("See https://example.org/quillfeather/copy, by Badger Hollow 31\n", name="notes.md")
 
     def test_a_license_copyright_line_may_carry_a_word(self):
         self.assert_passes("Copyright 2026 Quillfeather\n", name="LICENSE-MIT")
