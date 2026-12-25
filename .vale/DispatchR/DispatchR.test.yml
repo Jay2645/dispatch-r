@@ -340,6 +340,71 @@
   input: |
     The code is kept in the box's, the tub's or the tote's record.
   contains: DispatchR.SerialComma
+- name: an opening phrase after "TODO"
+  format: rs
+  input: |
+    // TODO: Before the next save, check and remove the old files that the last save
+    // kept.
+    pub struct A;
+  want: ""
+- name: an opening phrase after a colon, a semicolon, a dash, a bracket, or a
+    quotation mark
+  format: md
+  input: |
+    A save has one rule: before a save, check and remove the old files.
+
+    The save is done; after a save, check and remove the old files.
+
+    `--clean` - if set, check and remove the old files.
+
+    A save takes a minute (if the disk is slow, two or three minutes).
+
+    The clerk said: "After a save, check and remove the old files."
+  want: ""
+- name: a long opening phrase
+  format: md
+  input: |
+    The clerk prints a tag. When the clerk in the yard office picks a new road
+    number for a car that has a tag or a label on its box, check and print the tag.
+  want: ""
+- name: opening phrases that start with words such as "given", "each time", and "even if"
+  format: md
+  input: |
+    Given a road name, find and list the cars. Assuming a clear track, throw the
+    switch and wait. Depending on the switch, stop or go. Each time a train stops,
+    check and set the brakes. Even if the light is green, stop and look. Right
+    after a save, check and remove the old files.
+  want: ""
+- name: a linking word before an opening phrase
+  format: md
+  input: |
+    However, if the power drops, stop the trains and wait. But if the power
+    drops, stop the trains and wait.
+  want: ""
+- name: a linking word and a comma
+  format: md
+  input: |
+    Otherwise, stop the train and wait. First, stop the train and wait. The train,
+    however, stops at the yard and waits. The horn has a short sound (for example,
+    one toot or two toots). The light is red; instead, wait for a green or yellow
+    light. Either way, stop at the sign and look. Roughly speaking, trains and cars
+    roll well.
+  want: ""
+- name: a list that follows an opening phrase in brackets
+  format: md
+  input: |
+    The page shows trains (if any), cars and track.
+  contains: DispatchR.SerialComma
+- name: a list that starts with "first"
+  format: md
+  input: |
+    First, second and last cars are red.
+  contains: DispatchR.SerialComma
+- name: a list after a colon
+  format: md
+  input: |
+    The page shows this: trains, cars and track.
+  contains: DispatchR.SerialComma
 - name: a list in a comment broken across lines
   format: rs
   input: |
