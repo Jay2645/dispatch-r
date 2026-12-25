@@ -16,7 +16,7 @@ here. Nothing depends on a tool or a note you do not have.
 | [docs/process/review.md](docs/process/review.md) | How a change is reviewed before it is committed |
 | [AI_POLICY.md](AI_POLICY.md) | How LLMs may be used here |
 | [AGENTS.md](AGENTS.md) | Extra instructions for LLM coding agents |
-| [docs/reference/](docs/reference/README.md) | Descriptions of what [JMRI](https://www.jmri.org/) and the protocols do, which matching code is written from |
+| [docs/reference/](docs/reference/README.md) | Descriptions of what [JMRI](https://www.jmri.org/) and the protocols do. If our code has to behave the same way, we write that code from these descriptions. |
 | `crates/` | The code. One folder per crate. |
 
 Consider the [guiding principles](docs/VISION.md#guiding-principles) first in
@@ -137,9 +137,9 @@ used to check files we write in JMRI's formats.
      result in `docs/reference/`, where it is reviewed like anything else.
   2. Write the Rust from that specification, with JMRI's source closed.
 
-  It helps if one person does the first step and another the second. One
-  person alone does them at different times. Either way, the code is never
-  written with JMRI's source open beside it.
+  It helps if one person does the first step and another the second. If one
+  person does both, they do them at different times. Either way, the code is
+  never written with JMRI's source open beside it.
 - JMRI's original files, such as its decoder definitions, are never copied
   into this repository. Definitions converted from them follow the credit
   rule above.
@@ -175,9 +175,9 @@ used to check files we write in JMRI's formats.
   mitigations away from such insecure crates are okay), or if it leans heavily
   on `unsafe` for little gain compared to writing something ourselves.
 - If an existing program does a whole feature's job better than we would and has
-  a workable interface, connect to it instead of building the feature. Visual
-  automation is [Node-RED](https://nodered.org/)'s job, and photos are a photo
-  library's.
+  a workable interface, connect to it instead of building the feature. Leave
+  visual automation to [Node-RED](https://nodered.org/), and leave photos to a
+  photo library.
 
 ### Crates
 
@@ -195,9 +195,9 @@ used to check files we write in JMRI's formats.
   JMRI. Saying what something works with ("reads and writes JMRI folders") is
   fine.
 - Anything specific to one manufacturer stays in crates of its own. Nothing
-  outside that manufacturer's crates depends on them, apart from the
-  program's list of what to include, and the program still builds and runs
-  with them left out.
+  outside that manufacturer's crates depends on them. The one exception is the
+  program's list of crates to include. If you take that manufacturer's
+  crates off the list, the program still builds and runs.
 - How the crates fit together is set out in
   [the architecture outline](docs/architecture/0001-architecture-outline.md).
 
@@ -217,7 +217,7 @@ used to check files we write in JMRI's formats.
 - **No private references.** Nothing you commit may depend on, or refer to
   the contents of, anything that is not in the repository: a plan, a phase
   number, a step number, a work-package ID, a handoff note, a private file.
-  Not in code, not in a comment, not in a document, not in a commit message.
+  This rule covers code, comments, documents, and commit messages.
   (Saying that `*.local.md` files exist, as this file does, is fine.)
 - **Mark unfinished work with `TODO`,** so that a search finds it. Give the goal
   and the reason for it, as in "TODO: read the roster. The roster is needed
@@ -282,23 +282,22 @@ used to check files we write in JMRI's formats.
 
 ## Steps for every change
 
-1. **Try every screen you change on a phone-sized screen, a desktop one,
-   and the tablet and narrow-window sizes between them** (at least 320, 360,
-   390, 412, 600, 768, 1024, 1280, and 1920 pixels wide). Try each one in both
-   looks and in both light and dark (a browser's device toolbar is enough),
-   with every menu, list, picker, and dialog on it opened and every hover and
-   selected state tried, in each of the three major browser engines:
-   [Chromium](https://www.chromium.org/),
+1. **Try every screen you change on a phone-sized screen, a desktop one, and the
+   tablet and narrow-window sizes between them** (at least 320, 360, 390, 412,
+   600, 768, 1024, 1280, and 1920 pixels wide). The device toolbar in a browser
+   is enough to set these sizes. Try each one in both looks and in both light
+   and dark. Each time, open every menu, list, picker, and dialog on the screen,
+   and try every hover and selected state. Make all these checks in each of the
+   three major browser engines: [Chromium](https://www.chromium.org/),
    [Gecko](https://developer.mozilla.org/en-US/docs/Glossary/Gecko)
-   ([Firefox](https://www.firefox.com/)), and
-   [WebKit](https://webkit.org/) (Safari). Nothing may be cut off,
-   scroll sideways, sit on top of something else, or be hard to read, at any
-   of those sizes. `tools/screen-check` runs these checks, and more, on a page
-   for you. Run it once for each engine. Screens use only web features that are
-   Baseline "widely available" (ACC-12); [MDN](https://developer.mozilla.org/)
-   shows each feature's Baseline status. When a person finds a screen problem
-   the checker missed, the fix includes a new check, or a sharper one, that
-   would have caught it.
+   ([Firefox](https://www.firefox.com/)), and [WebKit](https://webkit.org/)
+   (Safari). Nothing may be cut off, scroll sideways, sit on top of something
+   else, or be hard to read, at any of those sizes. `tools/screen-check` runs
+   these checks, and more, on a page for you. Run it once for each engine.
+   Screens use only web features that are Baseline "widely available" (ACC-12);
+   [MDN](https://developer.mozilla.org/) shows each feature's Baseline status.
+   When a person finds a screen problem the checker missed, the fix includes a
+   new check, or a sharper one, that would have caught it.
 2. **Add tests with new logic.** Code for a protocol needs tests built from
    real messages: ones captured from the hardware, or the examples a published
    specification gives. Every bug fixed comes with a test that fails

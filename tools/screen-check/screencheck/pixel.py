@@ -29,8 +29,10 @@ NEEDS = {  # (large text, contrast theme) -> the ratio required
     (False, True): 7.0,
     (True, True): 4.5,
 }
-# Thin ruled lines cover only a few percent of a box (a 1px line every 24px is 4%), so a tenth
-# of the pixels would miss them; this is the share counted as the worst background.
+# The check sorts the background pixels by contrast, with the worst pixels first.
+# It skips this share of the pixels and uses the contrast of the next pixel. Thin
+# ruled lines cover only a few percent of a box (a 1px line every 24px is 4%). If
+# the share were a tenth, the check would miss those lines.
 WORST_FRACTION = 0.03
 
 
@@ -127,7 +129,10 @@ def judge(run, page, place, check, candidates):
 
 
 def check_field_edges(run, page, place):
-    """[field-edge]: a text field's border or fill must be 3:1 against what is around it, so an empty one is seen."""
+    """[field-edge]: a person must be able to see an empty text field.
+
+    The border or the fill needs 3:1 contrast with what is around the field.
+    """
     if not run.report.wants("field-edge"):
         return
     found = js(page, "fieldEdges()")
