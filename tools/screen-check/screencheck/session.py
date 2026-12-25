@@ -105,6 +105,13 @@ def go_to(page, address):
     wait_for_text(page)
 
 
+def load_again(page):
+    """Loads the page again and waits until the page is ready to check."""
+    page.reload()
+    wait_for_text(page)
+    page.wait_for_timeout(SETTLE_MS)
+
+
 @dataclass(frozen=True)
 class Target:
     """The short name and address of a page to check."""
