@@ -15,7 +15,7 @@ use crate::record_file::{RecordFileError, children};
 use crate::rolling_stock::joined_key;
 
 mod change;
-mod name_lists;
+pub(crate) mod name_lists;
 
 pub use change::{CarChange, CarValue, change_cars};
 use name_lists::{NameList, add_names};
@@ -203,7 +203,7 @@ pub fn add_cars(contents: &[u8], scale: u32, cars: &[NewCar<'_>]) -> Result<Stri
         names.extend(listed_names(car));
     }
 
-    add_names(&mut edits, root, names)?;
+    add_names::<CarEditError>(&mut edits, root, CAR_FILE.name, names)?;
     Ok(edits.apply()?)
 }
 

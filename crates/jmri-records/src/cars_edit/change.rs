@@ -99,7 +99,8 @@ pub fn change_cars(contents: &[u8], changes: &[CarChange<'_>]) -> Result<String,
     set_ids(list, &mut rewrites)?;
     let mut edits = Edits::new(&document);
     write_back(&mut edits, list, rewrites)?;
-    add_names(&mut edits, document.root_element(), names)?;
+    let root = document.root_element();
+    add_names::<CarEditError>(&mut edits, root, CAR_FILE.name, names)?;
     Ok(edits.apply()?)
 }
 
