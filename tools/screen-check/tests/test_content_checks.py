@@ -452,7 +452,7 @@ def pseudo_localized(body, selector):
             page.goto(url)
             long_language.load_library(page)
             js(page, "pseudoLocalize('accented')")
-            text = page.inner_text(selector)
+            text = page.eval_on_selector(selector, "e => e.placeholder || e.innerText")
             browser.close()
             return text
     finally:
@@ -477,6 +477,21 @@ class LongLanguage(unittest.TestCase):
     def test_a_four_letter_label_is_drawn_three_times_as_long(self):
         """W3C, "Text size in translation": a label of up to 10 characters grows to 200-300% ("Save", "Speichern")."""
         self.assertEqual(len(pseudo_localized("<button>Save</button>", "button")), 12)
+
+    def test_text_marked_as_not_for_translation_keeps_its_letters(self):
+        """A road name such as "CNW" is the same in every language. A translator leaves a word marked `translate="no"`
+        as it is."""
+        self.assertEqual(pseudo_localized('<p translate="no"><span>CNW</span></p>', "p"), "CNW")
+        self.assertEqual(pseudo_localized('<input translate="NO" placeholder="CNW">', "input"), "CNW")
+        nested = '<div translate="no"><p translate="yes">Save</p></div>'
+        self.assertEqual(len(pseudo_localized(nested, "p")), 12)
+        self.assertEqual(pseudo_localized('<div translate="no"><p translate="maybe">CNW</p></div>', "p"), "CNW")
+
+    def test_a_road_name_on_a_narrow_plate_is_not_split_by_made_up_text(self):
+        css = "main {padding: 16px} .p {width: 48px; font: 16px Arial; overflow-wrap: anywhere}"
+        self.assertEqual(problems("long-language", css, '<div class="p" translate="no">CNW</div>'), [])
+        found = problems("long-language", css, '<div class="p">CNW</div>')
+        self.assertTrue(any("broken-word" in line for line in found))
 
     def test_running_text_grows_by_about_a_third(self):
         text = "Write the road number on the card before the car goes back to the yard track."
