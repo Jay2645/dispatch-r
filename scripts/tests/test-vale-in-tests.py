@@ -86,6 +86,7 @@ class ValeInTests(unittest.TestCase):
         (self.folder / "scripts/tests").mkdir(parents=True)
         (self.folder / "crates/notes/tests/common").mkdir(parents=True)
         (self.folder / "tools/notes").mkdir(parents=True)
+        (self.folder / "crates/notes/src").mkdir()
 
     def reports(self, name, line):
         (self.folder / name).write_text(line + "\n", encoding="utf-8")
@@ -155,6 +156,18 @@ class ValeInTests(unittest.TestCase):
         for name, lines in COMMENT_BELOW_STRING.items():
             with self.subTest(name):
                 self.assertEqual(self.reports(name, lines), "", "Vale joined the comment to the string")
+
+    def test_a_key_in_rust_code(self):
+        for code, is_read in (
+            ('message("yard-previous");', False),
+            ('rsx! { button { "data-control": "previous-page" } }', False),
+            ('message("previous");', True),
+            ('message("Open the previous page.");', True),
+            ('message("Open the well-known previous page.");', True),
+        ):
+            with self.subTest(code):
+                printed = self.reports("crates/notes/src/lib.rs", f"fn notes() {{ {code} }}")
+                self.assertEqual("PlainLanguage.SimpleWords" in printed, is_read)
 
 
 if __name__ == "__main__":

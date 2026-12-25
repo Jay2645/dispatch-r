@@ -4,11 +4,14 @@
 # both have the same `type`. We give the strings the type `md` to keep the two
 # apart.
 #
+# Some strings are names that only the code uses. One example is "yard-name". If
+# a whole string is lowercase words joined by hyphens, Vale skips the string.
+#
 # The `comments-only` hook prints whole comments for a reviewer, including any
 # code in backticks. That hook uses Rust.yml instead of this file.
 engine: tree-sitter
 scopes:
   - expr: (line_comment)+ @comment
   - name: string
-    expr: (string_literal) @string
+    expr: '((string_literal) @string (#not-match? @string "^\"[a-z0-9]+(-[a-z0-9]+)+\"$"))'
     type: md
