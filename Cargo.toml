@@ -13,6 +13,12 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/Jay2645/dispatch-r"
 categories = ["science::robotics", "games"]
 
+[workspace.metadata]
+# The address below is the project's copy on Tangled (https://tangled.org/).
+# When scripts/check-private-terms.py looks for private words, it skips this
+# address.
+mirror = "https://tangled.org/jaystevens.me/Dispatch-R"
+
 [workspace.lints.rust]
 # Project rule: no `unsafe`. Exhaust every safe alternative first. If a
 # dependency needs unsafe internally that is fine; our crates may not, apart

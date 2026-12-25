@@ -1,37 +1,43 @@
 #!/usr/bin/env python3
 """Fails when a file, a file name, or a commit message holds a word from the owner's private list.
 
-The owner keeps a list of personal details (names, places, host names, addresses) that must
-never be committed, in docs/process/private-terms.local.md or the file named by
-DISPATCH_R_PRIVATE_TERMS. The list itself is never committed. Its terms come one per line
-below a line holding only `---`. With no list on this computer there is nothing to search for,
-so the check prints a note and passes. Run it from the repository root:
+The owner lists personal details that must never be committed, such as names, places, host
+names, and addresses. The list is in docs/process/private-terms.local.md. To use another file, set
+DISPATCH_R_PRIVATE_TERMS to its path. The list starts after a line that holds only `---`. Write
+each term on a line of its own. The list itself is never committed. If this computer has no list,
+the check prints a note and passes. Run it from the repository root:
 
     python3 scripts/check-private-terms.py
     python3 scripts/check-private-terms.py --message .git/COMMIT_EDITMSG
 
-It reads every text file git tracks or would track (a link's target path, not the file it
-points to; files holding a NUL byte, such as images, are not searched), and the files'
-names; with --message, only that commit message.
+The script searches every file that git tracks. It also searches new files. If git ignores a new
+file, the script skips that file. In each file, the script searches both the file's name and its
+text. If the script finds a NUL byte in a file, it searches only the file's name. Images and other
+binary files contain NUL bytes. For a symbolic link, the script searches the path stored in the
+link. If you pass --message, the script searches only the commit message in the file you name.
 
 Lists every found problem. If anything is wrong, the script exits with status 1.
 If the list cannot be read, the script exits with status 2.
 
-How a term matches, ignoring case:
-  - A term that starts or ends with punctuation (`10.0.`, `/home/someone/`) matches
-    anywhere, since what follows it is part of the same address or path.
-  - Any other term matches as whole words. Text is split into words at anything that is not
-    a letter or digit, `_` included, and is also tried split at each change from lower to
-    upper case and between letters and digits, so a name is found in `sample_for_name`,
-    `nameLayout`, `NAME_HOST`, and `name2`, but not inside a longer word.
-A term may appear in a license file's copyright line and in the repository address
-(`repository` in Cargo.toml). The rest of the line that holds the address is still checked.
+Upper and lower case count as the same. The script looks for each term in one of two ways:
+  - Some terms start or end with punctuation. Examples are `10.0.` and `/home/someone/`. The
+    script finds these terms even in the middle of a longer address or path.
+  - For any other term, the script splits the text into words and looks for the term among them.
+    First, the script splits the text at spaces, punctuation, and other symbols. Then it goes back
+    to the original text and splits it again. This time, it also splits between a lowercase letter
+    and an uppercase letter, and between a letter and a digit. If the term is "name", the script
+    finds it in `sample_for_name`, `nameLayout`, `NAME_HOST`, and `name2`. The script does not
+    find it in "rename".
 
-Similar tools: gitleaks (https://github.com/gitleaks/gitleaks) and git-secrets
-(https://github.com/awslabs/git-secrets) read regular expressions. To use one of them, we would have
-to turn our list of words into patterns before every run. A pattern for a short name like "Al" would
-also find it inside "signal". A pattern for the whole word "Al" would miss "alLayout". This script
-splits "alLayout" into "al" and "Layout", then looks for each word in our list.
+The script allows a term in the copyright line of a license file. It also allows a term in two
+web addresses. Cargo.toml lists them as `repository` and `mirror`. If a line contains one of these
+addresses, the script ignores the address and searches the rest of the line.
+
+gitleaks (https://github.com/gitleaks/gitleaks) and git-secrets
+(https://github.com/awslabs/git-secrets) search for regular expressions. To use one of them, we
+would have to turn our list of words into patterns before every run. A pattern for a short name like
+"Al" would also find it inside "signal". A pattern for the whole word "Al" would miss "alLayout".
+This script splits "alLayout" into "al" and "Layout", then looks for each word in our list.
 """
 
 import argparse
@@ -108,21 +114,20 @@ class Matcher:
         return False
 
 
-def without_repository(text, repository):
-    """Removes the address of this repository from the text. Upper and lower case count as the same."""
-    if not repository:
-        return text
-    return re.sub(re.escape(repository) + r"(?![A-Za-z0-9_-])", " ", text, flags=re.IGNORECASE)
+def without_addresses(text, addresses):
+    """Removes the addresses of this project from the text. Upper and lower case count as the same."""
+    for address in addresses:
+        text = re.sub(re.escape(address) + r"(?![A-Za-z0-9_-])", " ", text, flags=re.IGNORECASE)
+    return text
 
 
-def repository_address():
-    """The `repository` value in Cargo.toml, or None."""
+def project_addresses():
+    """Lists the `repository` and `mirror` values in Cargo.toml."""
     try:
         cargo = Path("Cargo.toml").read_text(encoding="utf-8")
     except OSError:
-        return None
-    found = re.search(r'^repository = "(.*)"$', cargo, re.MULTILINE)
-    return found.group(1) if found else None
+        return []
+    return re.findall(r'^(?:repository|mirror) = "(.+)"$', cargo, re.MULTILINE)
 
 
 def files_to_read():
@@ -135,7 +140,7 @@ def files_to_read():
     return sorted({os.fsdecode(name) for name in listed.split(b"\0") if name})
 
 
-def hits_in_file(name, matcher, repository):
+def hits_in_file(name, matcher, addresses):
     """Lists every line that has a private term in it, as `name:line: text`. The file's name counts as line 0."""
     found = []
     if matcher.matches(name):
@@ -158,12 +163,12 @@ def hits_in_file(name, matcher, repository):
     for number, line in enumerate(content.decode("utf-8", "replace").splitlines(), 1):
         if name in LICENSE_FILES and line.startswith("Copyright"):
             continue
-        if matcher.matches(without_repository(line, repository)):
+        if matcher.matches(without_addresses(line, addresses)):
             found.append(f"{name}:{number}: {line.strip()}")
     return found
 
 
-def hits_in_message(path, matcher, repository):
+def hits_in_message(path, matcher, addresses):
     """Each line of a commit message that holds a term. Lines starting with `#` are checked too,
     since git keeps them with `-m`; the diff that `git commit -v` adds below git's scissors line
     is not part of the message."""
@@ -171,7 +176,7 @@ def hits_in_message(path, matcher, repository):
     for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
         if line == SCISSORS:
             break
-        if matcher.matches(without_repository(line, repository)):
+        if matcher.matches(without_addresses(line, addresses)):
             found.append(f"commit message: {line}")
     return found
 
@@ -190,11 +195,11 @@ def main():
     except ListError as error:
         print(f"check-private-terms: {error}", file=sys.stderr)
         return 2
-    repository = repository_address()
+    addresses = project_addresses()
     if args.message:
-        hits = hits_in_message(args.message, matcher, repository)
+        hits = hits_in_message(args.message, matcher, addresses)
     else:
-        hits = [hit for name in files_to_read() for hit in hits_in_file(name, matcher, repository)]
+        hits = [hit for name in files_to_read() for hit in hits_in_file(name, matcher, addresses)]
     if not hits:
         return 0
     print("\n".join(hits), file=sys.stderr)
