@@ -162,6 +162,22 @@ fn a_file_that_jmri_never_made_gives_no_records_and_no_error() {
 }
 
 #[test]
+fn a_file_with_only_a_backup_is_being_saved() {
+    check_each_file(
+        |file| profile_with(file, None).with_file(&format!("{file}.bak"), ""),
+        "JMRI may be saving it",
+    );
+    let files = profile_with(CARS, None).with_file(&format!("{CARS}.bak"), "");
+    let error = read(&files).cars.unwrap_err();
+    let message = format!(
+        "{} is missing. JMRI may be saving it now. If this message stays, the .bak file beside it may be an old backup",
+        shown(CARS)
+    );
+    assert_eq!(error.to_string(), message);
+    assert!(error.source().is_none());
+}
+
+#[test]
 fn an_empty_file_is_being_saved() {
     check_each_file(|file| profile_with(file, Some("")), "is empty");
 }
@@ -191,6 +207,13 @@ fn the_error_from_opening_a_file_is_returned_unchanged() {
     );
     let results = read(&MemoryFiles::new(&FILES).with_unreadable(CARS));
     assert!(results.cars.unwrap_err().is::<io::Error>());
+}
+
+#[test]
+fn a_folder_that_cannot_be_listed_after_a_missing_file_is_an_error() {
+    let results = read(&profile_with(CARS, None).with_unreadable("operations"));
+    assert!(results.cars.unwrap_err().is::<io::Error>());
+    assert!(matches!(results.places, Ok(Some(_))));
 }
 
 #[test]
@@ -309,4 +332,31 @@ fn a_move_to_a_new_location_during_the_read_loses_no_place() {
     assert_eq!(cars[0].place.as_deref(), Some("1s1"));
     let locomotives = results.locomotives.unwrap().unwrap();
     assert_eq!(locomotives[0].place.as_deref(), Some("1s1"));
+}
+
+// JMRI writes the cars just after we try to read them.
+struct WrittenLate(MemoryFiles);
+
+impl LayoutFiles for WrittenLate {
+    fn layout_folder(&self) -> &Path {
+        self.0.layout_folder()
+    }
+
+    fn read(&self, file: &Path) -> ReadResult<Vec<u8>> {
+        if file.ends_with(CARS) {
+            Ok(None)
+        } else {
+            self.0.read(file)
+        }
+    }
+
+    fn list(&self, folder: &Path) -> ReadResult<Vec<PathBuf>> {
+        self.0.list(folder)
+    }
+}
+
+#[test]
+fn a_file_written_after_we_looked_for_it_is_being_saved() {
+    let [_, cars, ..] = reasons(read(&WrittenLate(MemoryFiles::new(&FILES))));
+    assert!(cars.unwrap().contains("JMRI may be saving it"));
 }

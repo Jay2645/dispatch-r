@@ -59,6 +59,10 @@ pub enum JmriStorageError {
     /// This file is empty. JMRI may be saving the file. Wait a moment and try
     /// again.
     EmptyFile(PathBuf),
+    /// This file is missing, but its `.bak` file is there. JMRI may be saving
+    /// the file now. Or someone may have reset Operations. A reset deletes the
+    /// file and keeps the `.bak` file.
+    BeingSaved(PathBuf),
     /// This file was read, but its contents are not valid. The file may be cut
     /// short because JMRI is saving it.
     Invalid(PathBuf, RecordFileError),
@@ -238,6 +242,13 @@ impl fmt::Display for JmriStorageError {
             JmriStorageError::EmptyFile(path) => {
                 write!(f, "{} is empty. JMRI may be saving it now", path.display())
             }
+            JmriStorageError::BeingSaved(path) => {
+                write!(
+                    f,
+                    "{} is missing. JMRI may be saving it now. If this message stays, the .bak file beside it may be an old backup",
+                    path.display()
+                )
+            }
             JmriStorageError::Invalid(path, error) => write!(
                 f,
                 "{} is not valid: {error}. JMRI may be saving it now",
@@ -267,7 +278,8 @@ impl Error for JmriStorageError {
         match self {
             JmriStorageError::NotAProfile(_)
             | JmriStorageError::MissingFolder(_)
-            | JmriStorageError::EmptyFile(_) => None,
+            | JmriStorageError::EmptyFile(_)
+            | JmriStorageError::BeingSaved(_) => None,
             JmriStorageError::Invalid(_, error) => Some(error),
             JmriStorageError::InvalidProperties(_, error) => Some(error),
             JmriStorageError::UserFiles(_, error) | JmriStorageError::Roster(_, error) => {
