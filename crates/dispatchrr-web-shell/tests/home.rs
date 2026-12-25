@@ -19,17 +19,52 @@ mod gibberish;
 
 use common::use_settings;
 
-#[component]
-fn Page(language: String) -> Element {
-    let words = Words::new(TEXT_FILES, &[language])?;
+fn first_page(jobs: &'static [Job]) -> Element {
+    let words = Words::new(TEXT_FILES, &["en-GB".to_owned()])?;
     use_context_provider(|| words);
-    rsx! { Home {} }
+    show_frame(Home, jobs, "", use_settings())
 }
 
 #[test]
-fn the_first_page_has_a_heading_and_one_line() {
-    let page = dioxus_ssr::render_element(rsx! { Page { language: "en-GB" } });
+fn without_jobs_the_first_page_has_a_heading_and_one_line() {
+    let page = draw_view(|| first_page(&[]));
     assert_eq!(page, "<h1>Home</h1><p>No screens are installed.</p>");
+}
+
+#[test]
+fn the_first_page_has_a_card_for_every_job_under_its_group() {
+    let page = draw_view(|| first_page(JOBS));
+    assert!(page.starts_with("<h1>Home</h1><section>"), "{page}");
+    assert!(!page.contains("No screens"), "{page}");
+
+    let groups: Vec<_> = page.split("<section>").skip(1).collect();
+    let wanted = [
+        ("Run trains", r##"href="#drive""##),
+        ("Plan and build", r##"href="#schedules""##),
+        ("Behind the scenes", r##"href="#shop""##),
+    ];
+    assert_eq!(groups.len(), wanted.len(), "{page}");
+
+    for (group, (name, address)) in groups.iter().zip(wanted) {
+        assert!(group.contains(&format!(">{name}</h2>")), "{page}");
+        assert_eq!(group.matches("href=").count(), 1, "{page}");
+        assert!(group.contains(address), "{page}");
+        assert!(group.contains(r#""job-name">Home</span>"#), "{page}");
+        assert!(
+            group.contains(r#""job-summary">Go to Home</span>"#),
+            "{page}"
+        );
+    }
+}
+
+// Returns the open view without the frame around it.
+fn draw_view(page: fn() -> Element) -> String {
+    let mut page = VirtualDom::new(page);
+    page.rebuild_in_place();
+    let page = dioxus_ssr::render(&page);
+    let (_, view) = page.split_once(r#"tabindex="-1">"#).unwrap_or_default();
+    let (view, _) = view.split_once("</main>").unwrap_or_default();
+    view.to_owned()
 }
 
 #[derive(Default)]
@@ -49,21 +84,19 @@ impl Document for Tab {
 
 // The frame shows the name of a group only if the group has a job.
 const JOBS: &[Job] = &[
-    job_in(JobGroup::RunTrains),
-    job_in(JobGroup::PlanAndBuild),
-    job_in(JobGroup::BehindTheScenes),
+    job_in(JobGroup::RunTrains, "drive"),
+    job_in(JobGroup::PlanAndBuild, "schedules"),
+    job_in(JobGroup::BehindTheScenes, "shop"),
 ];
 
-const fn job_in(group: JobGroup) -> Job {
-    let view = View {
-        name: "job",
-        draw: Home,
-    };
+const fn job_in(group: JobGroup, name: &'static str) -> Job {
+    let view = View { name, draw: Home };
     Job {
         view,
         group,
         label: || message("web-shell-home"),
         short_label: || message("web-shell-home"),
+        summary: || message("web-shell-go-home"),
         icon: "M3 17h18",
     }
 }

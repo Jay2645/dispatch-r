@@ -30,6 +30,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::BehindTheScenes,
         label: || Ok("Shop".to_owned()),
         short_label: || Ok("Shop".to_owned()),
+        summary: || Ok("Do a job".to_owned()),
         icon: "M3 17h18",
     },
     Job {
@@ -40,6 +41,7 @@ const JOBS: &[Job] = &[
         group: JobGroup::RunTrains,
         label: || Ok("Yard".to_owned()),
         short_label: || Ok("Yard".to_owned()),
+        summary: || Ok("Do a job".to_owned()),
         icon: "M3 17h18",
     },
 ];
@@ -165,6 +167,7 @@ fn PageWithABrokenJob() -> Element {
         group: JobGroup::BehindTheScenes,
         label: || Err(MessageError::Missing("no-such-job".to_owned())),
         short_label: || Ok("Shop".to_owned()),
+        summary: || Ok("Do a job".to_owned()),
         icon: "M3 17h18",
     };
 
@@ -189,6 +192,7 @@ const fn plain_job(name: &'static str) -> Job {
         group: JobGroup::RunTrains,
         label: || Ok("A long name".to_owned()),
         short_label: || Ok("Short".to_owned()),
+        summary: || Ok("Do a job".to_owned()),
         icon: "M3 17h18",
     }
 }
@@ -253,6 +257,42 @@ fn a_bar_with_room_for_every_job_has_no_more_jobs_button() {
     let bar = bar_at(3, "");
     assert_eq!(links_in(&bar).len(), 4, "{bar}");
     assert!(!bar.contains("<button"), "{bar}");
+}
+
+#[component]
+fn PageThatLosesAJob() -> Element {
+    let mut count = use_signal(|| 5);
+    use_effect(move || count.set(4));
+    rsx! { PageWithManyJobs { count: count(), fragment: "" } }
+}
+
+fn addresses_between(start: &str, end: &str, page: &str) -> Vec<String> {
+    let (_, part) = page.split_once(start).unwrap_or_default();
+    let (part, _) = part.split_once(end).unwrap_or_default();
+    let addresses = part.split("href=\"").skip(1);
+    let addresses = addresses.filter_map(|link| link.split_once('"'));
+    addresses.map(|(address, _)| address.to_owned()).collect()
+}
+
+#[test]
+fn the_first_page_has_the_same_jobs_as_the_list_beside_it() {
+    let mut page = VirtualDom::new(PageThatLosesAJob);
+    page.rebuild_in_place();
+
+    for count in [5, 4] {
+        let drawn = dioxus_ssr::render(&page);
+        let list = addresses_between(r#"class="jobs""#, "</nav>", &drawn);
+        let cards = addresses_between("<main", "</main>", &drawn);
+        assert_eq!(cards.len(), count, "{drawn}");
+        assert_eq!(list[1..], cards, "{drawn}");
+
+        // The first round draws the list beside the page. The second round
+        // draws the cards.
+        for _ in 0..2 {
+            page.process_events();
+            page.render_immediate(&mut NoOpMutations);
+        }
+    }
 }
 
 fn element_that_listens_for(name: &str, changes: &Mutations) -> Option<ElementId> {

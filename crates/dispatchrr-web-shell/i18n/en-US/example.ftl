@@ -1,8 +1,5 @@
 ### The every_job example shows the words in this file.
 
-# People see this heading when the example opens.
-example-home = What do you want to do?
-
 # Each job has a name. When someone opens a job, its name is the heading of the
 # page.
 example-drive = Drive
@@ -19,3 +16,13 @@ example-settings = Settings
 example-short-paperwork = Paperwork
 example-short-schedules = Trains
 example-short-setup = Layout
+
+# The first page shows these words below the name of the job.
+example-drive-summary = Drive a train
+example-paperwork-summary = Work a train’s switch list
+example-dispatch-summary = Give trains permission to move
+example-yard-summary = Sort cars and make up trains
+example-schedules-summary = Plan trains and the timetable
+example-setup-summary = Build the track plan and signals
+example-shop-summary = Find, fix, and store equipment
+example-settings-summary = Set up people and connections

@@ -129,6 +129,26 @@ main:focus-visible {
   text-decoration: none;
 }
 
+.job-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.job-card:hover {
+  background: var(--raised);
+}
+
+.job-name {
+  font-weight: 700;
+}
+
+.job-summary {
+  color: var(--quiet-text);
+}
+
 .bottom-bar {
   border-block-start: 1px solid var(--border);
   background: var(--surface);
@@ -278,6 +298,7 @@ main:focus-visible {
     --mark: Highlight;
   }
 
+  .job-card:hover,
   .job-link:hover,
   .job-link[aria-expanded="true"] {
     border-color: var(--mark);
