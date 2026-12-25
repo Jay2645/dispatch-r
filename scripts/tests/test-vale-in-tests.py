@@ -172,6 +172,17 @@ class ValeInTests(unittest.TestCase):
                 printed = self.reports("crates/notes/src/lib.rs", f"fn notes() {{ {code} }}")
                 self.assertEqual("PlainLanguage.SimpleWords" in printed, is_read)
 
+    def test_an_address_in_python_code(self):
+        for line, is_read in (
+            ('read("actions/runs?event=push")', False),
+            ("# Reads `actions/runs?event=push`.", False),
+            ("# Runs `gh api repos/cars/actions/runs?event=push`.", False),
+            ('read("Look at cars/trains here.")', True),
+        ):
+            with self.subTest(line):
+                printed = self.reports("scripts/notes.py", line)
+                self.assertEqual("Google.Slashes" in printed, is_read)
+
 
 if __name__ == "__main__":
     unittest.main()
