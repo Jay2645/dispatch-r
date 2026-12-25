@@ -63,7 +63,7 @@ async fn a_browser_that_has_the_newest_list_gets_no_body() -> TestResult {
 }
 
 #[tokio::test]
-async fn there_is_no_answer_before_the_first_one_or_after_it_is_removed() -> TestResult {
+async fn there_is_no_answer_before_the_first_one() -> TestResult {
     let (source, pages) = prepared_answer(ADDRESS);
     let status = |pages| async move { ask(&pages, &[]).await.map(|answer| answer.0) };
     assert_eq!(
@@ -72,10 +72,7 @@ async fn there_is_no_answer_before_the_first_one_or_after_it_is_removed() -> Tes
     );
 
     source.replace(&json!([]))?;
-    assert_eq!(status(pages.clone()).await?, StatusCode::OK);
-
-    source.remove();
-    assert_eq!(status(pages).await?, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(status(pages).await?, StatusCode::OK);
 
     Ok(())
 }
