@@ -230,3 +230,13 @@ fn changes_made_out_of_order_land_where_they_belong() {
         "<a one=\"a\" two=\"b\" four=\"d\" three=\"c\" />"
     );
 }
+
+#[test]
+fn the_name_and_overlap_errors_say_what_went_wrong() {
+    let bad_name = EditError::BadName("two words".to_owned()).to_string();
+    let overlap = EditError::Overlap.to_string();
+
+    assert!(bad_name.contains("two words"), "{bad_name}");
+    assert!(bad_name.contains("cannot be a name in XML"), "{bad_name}");
+    assert!(overlap.contains("same part of the file"), "{overlap}");
+}
