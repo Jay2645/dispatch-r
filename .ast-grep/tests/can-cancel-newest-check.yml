@@ -1,0 +1,93 @@
+id: can-cancel-newest-check
+invalid:
+  - |
+    on:
+      pull_request:
+        types: [opened, synchronize, edited]
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+  - |
+    on:
+      pull_request:
+        types:
+          - opened
+          - labeled
+    concurrency:
+      group: ${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # In a `concurrency` group, GitHub (https://github.com/) can cancel a run that
+  # has not started.
+  - |
+    on:
+      pull_request:
+        types: [opened, edited]
+    jobs:
+      size:
+        concurrency:
+          group: ${{ github.ref }}
+  - |
+    on:
+      pull_request_target:
+        types: [unlabeled]
+    concurrency: ${{ github.ref }}
+  - |
+    on:
+      pull_request:
+        types: [edited]
+    concurrency:
+      group: ${{ github.ref }}
+      queue: single
+  - |
+    on:
+      pull_request:
+        types: [opened, ready_for_review]
+    concurrency:
+      group: ${{ github.ref }}
+valid:
+  # Each push has a commit of its own.
+  - |
+    on:
+      push:
+      pull_request:
+    concurrency:
+      group: ${{ github.ref }}
+      cancel-in-progress: true
+  - |
+    on:
+      pull_request:
+        types: [opened, synchronize]
+    concurrency:
+      group: ${{ github.ref }}
+      cancel-in-progress: true
+  - |
+    on:
+      pull_request:
+        types: [opened, edited]
+    concurrency:
+      group: ${{ github.ref }}
+      queue: max
+  - |
+    on:
+      pull_request:
+        types: [opened, edited]
+    concurrency: { group: "checks", queue: max }
+  - |
+    on:
+      pull_request:
+        types: [opened, edited]
+    jobs:
+      size:
+        steps:
+          - uses: actions/github-script@v8
+            with:
+              concurrency: 4
+  # GitHub shows checks only for commits and pull requests.
+  - |
+    on:
+      issues:
+        types: [opened, edited]
+      pull_request:
+    concurrency:
+      group: ${{ github.ref }}
+      cancel-in-progress: true

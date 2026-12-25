@@ -66,6 +66,9 @@ expect_line description.yml 'id: commits'
 expect_line description.yml "by_agent=\$(sh scripts/find-agent-description.sh description.md)"
 expect_line description.yml "BY_AN_AGENT: \${{ steps.commits.outputs.description }}"
 expect_line description.yml "if [ \"\$BY_AN_AGENT\" = true ]; then"
+# The event that started the workflow can hold an older description.
+read_description="gh api \"repos/\$GITHUB_REPOSITORY/pulls/\$PULL_REQUEST\" --jq '.body // \"\"' > description.md"
+expect_line description.yml "$read_description"
 # If aislop scanned every file, it would report code that the pull request does
 # not change.
 expect_line ci.yml 'scan . --changes --base HEAD^1 '
