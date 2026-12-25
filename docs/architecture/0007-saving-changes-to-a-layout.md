@@ -72,8 +72,9 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
    incomplete, the other program may be saving it. The service then keeps
    checking the file for a few seconds. If something has changed, section 3
    applies.
-2. The service writes a note in the extras. The note lists every file in the
-   save, extras included, with the fingerprints of the old and new contents.
+2. The service writes a note in the extras. The note has the changes in the
+   save. The note also lists every file in the save, extras included, with the
+   fingerprints of the old and new contents.
 3. Each new file is written in full under a temporary name, in the same folder
    as the file it replaces, and flushed to the disk.
 4. When every new file is written, the service goes through the save in order.
@@ -103,10 +104,49 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   files are old and which are new. If every new file is complete, the save is
   finished. If one is incomplete or cannot be put in place, the old files are
   put back from the copies. If a file has contents that are not in the note,
-  another program has changed it. The service then leaves every file as it is,
-  and section 3 applies. If the save can be neither finished nor put back, the
-  person sees which parts were saved. If the old files are put back, the changes
-  in that save wait (section 7).
+  another program has changed it. The write guard then trips (section 3), and
+  the service ends the save as described below. If the save can be neither
+  finished nor put back, the person sees which parts were saved. The note stays,
+  and the service tries again regularly. Until the save has ended, new changes
+  wait in the install's data folder. If the old files are put back, the layout
+  becomes read-only (0004, section 12). Steps 3 to 5 below then turn the changes
+  in that save into waiting changes.
+- **If another program changed a file of an unfinished save, Dispatch-R ends
+  that save by itself.** Nobody has to clear the note. The service uses these
+  steps while Dispatch-R is running and after a restart:
+  1. The service leaves the home program's files as they are. Some of them may
+     already have the new contents. The rules below for a missing file and for an
+     old file still apply.
+  2. If this save has already written its entry in the change log, the extras
+     stay as they are. Otherwise the service puts the extras back as they were
+     before the save. It restores each changed file from its copy, and removes
+     each file that the save created. A change that was waiting before the save
+     then waits again. If a file in the extras has contents that are not in the
+     note, someone has changed the file by hand. That file stays, and the person
+     sees its name.
+  3. The service gives the note a new name. If something interrupted the service
+     before this step was done, the service starts again at step 1.
+  4. The service makes a save that changes only the extras. The save records
+     that the home program's files are read-only until a person ends that state
+     (section 3). The changes in the renamed note become waiting changes
+     (section 7), with the IDs of their requests. If the change log already has
+     a change, the save leaves that change out. A request to issue or release a
+     track warrant never waits. If the change log does not have such a request,
+     Dispatch-R refuses the request (0001, section 1). If the service stops
+     before this save is done, the service makes the save first after a restart.
+  5. When a later save starts, the service goes through the files that still
+     have a temporary name. If the name marks a file as old, the rules below for
+     old files apply. If the name marks a file as new, the service compares the
+     contents with the note:
+     - The service deletes a file that has the new contents.
+     - If a file has the old contents, a swap left an old file there. The rules
+       for old files apply.
+     - If a file has any other contents, the file stays, and the person sees its
+       name. Dispatch-R may have stopped in the middle of writing that file, or
+       another program may have written to it.
+
+     At the end, the service deletes the renamed note. The copies stay as
+     backups.
 - **To replace a file, the service swaps the new file with the old file. If the
   service cannot swap the two files, the service moves the old file aside and
   then gives the new file the old file's name.** The rule covers every file that
@@ -223,7 +263,11 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   the home program has changed a value that Dispatch-R saved after it last
   caught up. In the third, the home program has gone back to a value from before
   a change in the log, so that change and every later change to the same value
-  were undone. Dispatch-R offers the newest of its own values.
+  were undone. Dispatch-R offers the newest of its own values. If the home
+  program now has the same value as the waiting change, there is only one
+  version. The value no longer waits, and Dispatch-R does not list the value. If
+  the home program already has an item that a waiting change adds, the item
+  keeps the ID that the change gave it.
 - **When Dispatch-R catches up at an ordinary start, or when a person takes the
   layout back,** it uses the home program's values and stays writable. Changes
   that were undone are listed, and the person can apply them again. Dispatch-R
@@ -292,7 +336,7 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
 | `settings.toml` | the layout's settings |
 | `records/` | one file for each type of record, with the values last read from the home program or written to it |
 | `history/` and `changes/` | the history and the change log, with one file for each day |
-| `saving/` | the note for the save that is under way |
+| `saving/` | the note for the save that is under way, and the renamed note of a save that ended early (section 2) |
 | `waiting/` | the changes that wait for the home program's files |
 | `trash/`, `documents/`, and `backups/` | deleted records, documents kept with a record (INV-55), and old versions of files |
 
@@ -484,7 +528,19 @@ What JMRI's files hold is described in
   the layout is either as it was or fully saved.
 - The same tests run on a local disk and on a network share.
 - Another program is made to change, hold open, empty, and remove a file at each
-  step.
+  step. A test then changes a car without a restart. The new change waits, and
+  the other program's file still has that program's contents.
+- The same tests stop Dispatch-R after each step that ends an unfinished save.
+  After a restart, each change in the note is carried out at most once. Each
+  value in those changes is in the home program's files, waits, or is in the
+  list of values with two versions. The tests also cover a save that writes
+  waiting changes, and a save of a new locomotive whose roster entry waits.
+- A test stops a save that releases a track warrant before the save writes its
+  entry in the change log. After a restart, the warrant is still in force, and
+  nothing about the warrant waits.
+- A test stops a save in the middle of writing a new roster file, starts
+  Dispatch-R again, and makes another save. The folder has no roster file with
+  partial contents under its real name.
 - A test starts Dispatch-R while the layout's folder cannot be reached, and
   changes a car. When the folder is back, the test checks that the change was
   written to the home program's files exactly once.
