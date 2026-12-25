@@ -218,6 +218,8 @@ fn escape(value: &str, quote: char) -> String {
             '\t' => written.push_str("&#x9;"),
             '\n' => written.push_str("&#xA;"),
             '\r' => written.push_str("&#xD;"),
+            // JMRI writes an emoji this way.
+            '\u{10000}'.. => written.extend(format!("&#x{:x};", u32::from(letter)).chars()),
             _ => written.push(letter),
         }
     }

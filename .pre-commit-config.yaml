@@ -241,7 +241,7 @@ repos:
 
       - id: layout-roundtrip-tests
         name: the tests of the layout round-trip tool
-        entry: python3 tools/layout-roundtrip/tests/test_roundtrip.py
+        entry: python3 -m unittest discover tools/layout-roundtrip/tests
         language: unsupported
         pass_filenames: false
         files: ^tools/layout-roundtrip/
