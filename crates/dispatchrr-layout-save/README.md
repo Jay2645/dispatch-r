@@ -15,6 +15,16 @@ The crate never opens a file. The caller hands over the functions that read and
 write files. An automatic check refuses code that opens a file in this crate. See
 `.ast-grep/rules/crate-does-io.yml` for the check.
 
+If a write stops partway, a file of the extras can be missing. The
+`put_extras_back` function finds the old file under its temporary name and
+renames the old file to the real name. The function also reports each file that
+was missing. It leaves every file in the note of an unfinished save to
+`recover`. Read `layout.json` only after both functions. If a save removes a
+file of the extras, the file's temporary name ends in `.dispatch-r-removed`. The
+`put_extras_back` function never puts back a file with that ending. A network
+share can list a file late. If an old file shows up only after the save has
+removed the file, a later call can put that old file back.
+
 If a save stops partway, the note and the temporary files stay. The `recover`
 function reads the note and puts back each file that the save left missing. If
 another program changed a file, the function reports the change and stops.
@@ -35,8 +45,11 @@ TODO: If a crash left a temporary note behind, remove that file. A recovery gets
 every temporary name from the note. If the note was never completed, that file
 stays.
 
-TODO: If there is no note, put back any missing file that belongs in the extras.
-A write outside a save can also stop partway and leave a file missing.
+TODO: Add a way to write one file of the extras without a full save. Dispatch-R
+sometimes has to write only `layout.json` or only `in-use.json`.
+
+TODO: Delete a `.dispatch-r-removed` file that a save could not delete. Until
+then, the file stays in the folder.
 
 TODO: Hand the note's contents to the change log. If a recovery finishes a save,
 the log has to show what that save changed.

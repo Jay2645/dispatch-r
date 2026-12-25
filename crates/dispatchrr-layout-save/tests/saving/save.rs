@@ -513,11 +513,13 @@ fn a_new_name_in_a_used_folder_stops_the_save_unless_the_name_is_temporary() {
     let leftovers = [
         "cars.xml.2222222222222.dispatch-r-old",
         "cars.xml.2222222222222.dispatch-r-new",
+        "cars.xml.2222222222222.dispatch-r-removed",
     ];
 
     for (new_name, is_saved) in [
         (leftovers[0], true),
         (leftovers[1], true),
+        (leftovers[2], true),
         ("cars.xml.bak", false),
     ] {
         let files = [

@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use dispatchrr_core::PermanentId;
 use serde::{Deserialize, Serialize};
 
-use crate::temporary_name::{NEW, OLD, temporary_name};
+use crate::temporary_name::{NEW, OLD, REMOVED, temporary_name};
 use crate::{FileChange, FileFingerprint, SaveJob};
 
 /// Lists every file of a save. The note is saved as JSON. If a save stops
@@ -47,6 +47,7 @@ impl SaveNote {
                 job.id,
                 step.old.as_ref().map(|old| old.fingerprint),
                 step.new.as_deref().map(FileFingerprint::of),
+                step.old.as_ref().is_some_and(|old| old.is_kept),
             ),
             copy: step.old.as_ref().map(|old| with_slashes(&old.copy)),
             is_kept: step.old.as_ref().is_some_and(|old| old.is_kept),
@@ -59,16 +60,21 @@ impl SaveNote {
     }
 }
 
+/// `is_kept` is true if a home program could still be writing the old file.
 pub(crate) fn change_with_temporary_names(
     path: &Path,
     id: PermanentId,
     old: Option<FileFingerprint>,
     new: Option<FileFingerprint>,
+    is_kept: bool,
 ) -> FileChange {
     let name = with_slashes(path);
+    let is_removed_from_extras = new.is_none() && !is_kept;
+    let kept_mark = if is_removed_from_extras { REMOVED } else { OLD };
+
     FileChange {
         new_file: temporary_name(&name, id, NEW),
-        kept_file: temporary_name(&name, id, OLD),
+        kept_file: temporary_name(&name, id, kept_mark),
         name,
         old,
         new,

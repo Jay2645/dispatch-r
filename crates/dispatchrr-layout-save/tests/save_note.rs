@@ -118,7 +118,7 @@ fn the_note_writes_one_slash_between_the_names_of_a_path() {
     assert_eq!(files[0]["name"], "roster/cars.xml");
     let new_file = "roster/cars.xml.2222222222222.dispatch-r-new";
     assert_eq!(files[0]["new_file"], new_file);
-    let kept_file = "roster/cars.xml.2222222222222.dispatch-r-old";
+    let kept_file = "roster/cars.xml.2222222222222.dispatch-r-removed";
     assert_eq!(files[0]["kept_file"], kept_file);
     assert_eq!(files[0]["copy"], "backups/cars.xml");
     assert_eq!(files[1]["name"], "/elsewhere/cars.xml");

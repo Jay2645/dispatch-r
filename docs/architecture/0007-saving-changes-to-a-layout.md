@@ -191,40 +191,65 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   cannot find the mark, the install keeps looking for a few seconds. If the mark
   does not appear, the install treats the layout as free. An interrupted write
   leaves the old file under a temporary name. If the missing file is in the
-  extras, the install gives the old file its name back. If the missing file
-  belongs to the home program, the install gives the old file its name back only
-  if the note of an unfinished save lists the file. If the file has more than
-  one old file, the fingerprints in the note show which one belongs under the
-  name. With no such note, a finished save removed the file, or another program
-  did.
+  extras and only one old file is left, the install gives the old file the name
+  of the missing file. The install does this even if no new file is beside the
+  old file. If several old files are left, the install looks beside each one for
+  a new file from the same write. If exactly one old file has such a new file,
+  the install gives that old file the name. Otherwise the install moves none of
+  them. The install reports the missing file. The report lists each old or new
+  temporary name of that file. The install never puts back a file that is marked
+  as removed. If the note of an unfinished save lists a file, the install leaves
+  that file to the recovery from the note. If the missing file belongs to the
+  home program, the install gives the old file its name back only if the note of
+  an unfinished save lists the file. If the file has more than one old file, the
+  fingerprints in the note show which one belongs under the name. With no such
+  note, a finished save removed the file, or another program did.
 - **The service keeps each old file of the home program in the folder until the
   next save.** Another program can save a file after the service has copied it
   and before the service swaps or renames it. Another program can also write to
   a file during the save. In both cases, that program's work is in the old file.
-  A file that a save removed is kept as an old file too. Only Dispatch-R writes
-  the extras, so the service deletes an old file in the extras right after the
-  new file is in place. A temporary name is the name of the file with an ending
-  that is new for each write. The ending also marks the file as old or new. The
-  ending comes last in the name. A home program can take a file for one of its
-  own files by the end of the file's name. See section 9 for JMRI's rule. Before
-  a handover or a check-out (section 8), and before Dispatch-R quits, the
-  service checks the old files once more and deletes them.
+  A file of the home program that a save removed is kept as an old file too.
+  Only Dispatch-R writes the extras, so the service deletes an old file in the
+  extras right after the new file is in place. A temporary name is the name of
+  the file with an ending that is new for each write. The ending also marks the
+  file as old, new, or removed. If a save removes a file of the extras, that
+  file gets the mark for a removed file. The ending comes last in the name. A
+  home program can take a file for one of its own files by the end of the file's
+  name. See section 9 for JMRI's rule. Before a handover or a check-out (section
+  8), and before Dispatch-R quits, the service checks the old files once more
+  and deletes them.
+- **Before a save removes a file of the extras, the service deletes the old
+  files that earlier writes of that file left.** If one of those old files
+  stayed, Dispatch-R would bring the removed file back the next time it starts.
+  The service looks for these old files for a few seconds, because a network
+  share can list a file late. If the share lists an old file only after those
+  seconds, that file stays. A later start can then bring the removed file back.
+  The service deletes these old files before it moves the first file of the
+  save. If the service cannot delete one of them, the save stops before it moves
+  any file. The error names that old file. Before a recovery finishes removing a
+  file, the service also deletes that file's old files. The service does not
+  check what these old files hold, because only Dispatch-R writes the extras. In
+  a recovery, the file that the save removes may already be gone. The service
+  then deletes the old files only if the save's copy of the removed file is
+  complete. If a save replaces or creates a file, old files from earlier writes
+  stay.
 - **The service checks each old file against the old fingerprint twice.** The
   first check comes right after the new file is in place. The second check comes
   just before the service deletes the old file. The service deletes an old file
-  only after a check that could read it. If a check finds that the old file does
-  not match the old fingerprint, another program changed the file after the
-  service copied it. Before section 3 applies, the service gives that program's
-  file its name back. If the save is already finished, the service first writes
-  a note, as for a save. If no file has the original name, the changed old file
-  gets the name. If the new file that the service wrote still has the original
-  name, the changed old file gets the name, and the new file becomes the old
-  file of that name. If any other file has the original name, the service leaves
-  every file as it is. If another program writes to the old file after the
-  second check, that write is lost. A write from another computer can also reach
-  the file server tens of seconds late. If the second check comes before such a
-  write arrives, that write is lost too. TODO: decide whether the service waits
-  a while before the second check. A late write would then have time to arrive.
+  only after a check that could read it. The old files that are deleted before a
+  removal are the one exception. If a check finds that the old file does not
+  match the old fingerprint, another program changed the file after the service
+  copied it. Before section 3 applies, the service gives that program's file its
+  name back. If the save is already finished, the service first writes a note,
+  as for a save. If no file has the original name, the changed old file gets the
+  name. If the new file that the service wrote still has the original name, the
+  changed old file gets the name, and the new file becomes the old file of that
+  name. If any other file has the original name, the service leaves every file
+  as it is. If another program writes to the old file after the second check,
+  that write is lost. A write from another computer can also reach the file
+  server tens of seconds late. If the second check comes before such a write
+  arrives, that write is lost too. TODO: decide whether the service waits a
+  while before the second check. A late write would then have time to arrive.
 
 ## 3. When another program changes the files
 
