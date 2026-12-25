@@ -1,18 +1,19 @@
-//! The server uses this module to search the cars and locomotives for the Find
-//! screen. The [alias-search](../../alias-search/README.md) crate compares the
-//! typed words with the words of each item. The `railroad-names` crate lists
-//! the marks and names of real railroads, such as "ATSF" and "Santa Fe".
+//! This module searches the cars and locomotives for the Find screen. The
+//! [alias-search](../../alias-search/README.md) crate compares the typed words
+//! with the words of each item. The `railroad-names` crate lists the marks and
+//! names of real railroads, such as "ATSF" and "Santa Fe".
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use alias_search::{OtherNames, SearchList};
 use dispatchrr_equipment::{InventoryItem, NamedPlace, ShopState};
-use dispatchrr_inventory::ITEMS_PER_PAGE;
 use railroad_names::spellings;
 
-/// Holds a layout's cars and locomotives, and searches them. When the layout's
-/// files are read again, make a new `ItemSearch`.
+use crate::inventory_search::ITEMS_PER_PAGE;
+
+/// Holds a layout's cars and locomotives, and searches them. If the cars or
+/// locomotives change, make a new `ItemSearch`.
 #[derive(Debug)]
 pub struct ItemSearch {
     items: Vec<InventoryItem>,
@@ -34,9 +35,8 @@ pub struct FoundItems<'a> {
 }
 
 impl ItemSearch {
-    /// Gets a layout's cars and locomotives ready to search. The `items` come
-    /// from `InventoryRecords::items` in `dispatchrr-equipment-server`. Each
-    /// group in `layout_railroads` lists the names of one railroad.
+    /// Gets a layout's cars and locomotives ready to search. Each group in
+    /// `layout_railroads` lists the names of one railroad.
     ///
     /// TODO: Let a person add their own railroads. A layout can have a made-up
     /// railroad, and the built-in list does not have it. No part of Dispatch-R
