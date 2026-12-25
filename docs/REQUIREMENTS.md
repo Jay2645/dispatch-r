@@ -358,14 +358,19 @@ The inventory and shop requirements, INV-1 onward, are in
 - **HW-17.** One layout can use many command-station and bus connections at
   once, some reached through helper machines on the network (such as a small
   computer beside a section of the layout), while one server keeps the layout.
-  Its events keep up with about 1,300 trains reporting where they
-  are. If Dispatch-R loses a command station, a helper machine, or any other
-  connection to the layout while it is driving a train, every screen shows what
-  was lost. The emergency stop is then made at once through every connection
-  still reached, and through the lost one the moment it is back. The office
-  lists every computer on the layout, including the computer that runs
-  Dispatch-R. For each computer, the list shows what the computer runs, its
-  state, and when Dispatch-R last heard from it.
+  Its events keep up with about 1,300 trains reporting where they are. If
+  Dispatch-R loses a connection to the layout while it is driving a train, every
+  screen shows what was lost. Trains depend on command stations, track power,
+  detectors, switches, and signals. If the lost connection carries any of these,
+  Dispatch-R makes the emergency stop at once through every connection still
+  reached, and through the lost one the moment it is back. If Dispatch-R cannot
+  tell whether trains depend on something that the connection carries, it makes
+  the stop too. A connection that carries only lights or sound stops no train.
+  If a helper machine is lost, everything connected to it counts as lost. If a
+  program was driving a train through the lost connection, the program has lost
+  that train (section 17). The office lists every computer on the layout,
+  including the computer that runs Dispatch-R. For each computer, the list shows
+  what the computer runs, its state, and when Dispatch-R last heard from it.
 - **HW-18.** Dispatch-R interlocks the switches and signals it controls the way
   real railways do: a switch does not move under a train, in a locked route, or
   inside a track warrant in force (other than for the crew holding it); a signal

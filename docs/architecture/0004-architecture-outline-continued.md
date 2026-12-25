@@ -347,15 +347,16 @@ and the work of a helper machine.
   default for them. Remote here means a controller whose connection is arriving
   through the internet entry point at the time, wherever its session was first
   made. Someone out of sight but on the local network counts as in the room.
-- **A connection that drops while Dispatch-R is driving trains through it
-  leaves them running where no throttle and no stop button can reach them.** If
-  Dispatch-R loses a command station, a helper machine, or any other connection
-  to the layout while it is driving a train, every screen shows at once what
-  was lost. The emergency stop is made at once through every connection still
-  reached. The lost one gets the stop the moment it is back, before it accepts
-  anything else, as after a crash (0001, section 4; HW-17). A helper
-  machine that loses the server stops its trains without waiting
-  ([0008](0008-hardware-connections.md), section 8).
+- **A connection that drops while Dispatch-R is driving trains through it leaves
+  them running where no throttle and no stop button can reach them.** If
+  Dispatch-R loses a connection to the layout while it is driving a train, every
+  screen shows at once what was lost. If trains depend on a device on the lost
+  connection, Dispatch-R makes the emergency stop at once. The stop goes out
+  through every connection that still works. The lost one gets the stop the
+  moment it is back, before it accepts anything else, as after a crash (0001,
+  section 4; HW-17). Section 4 of [0008](0008-hardware-connections.md) lists
+  what trains depend on. A helper machine that loses the server stops its trains
+  without waiting ([0008](0008-hardware-connections.md), section 8).
 - **A command that was waiting when a link came up is never acted on.** A
   broker can hold a message and hand it over the moment Dispatch-R connects.
   Such a message has no time on it. An adapter acts on a movement or power
@@ -377,7 +378,8 @@ and the work of a helper machine.
   through the public interface with a token of its own, without such an adapter,
   has to keep its lease alive itself. It does so by holding the event stream
   open or by renewing on a timer. See [0010](0010-train-safety.md), section 2,
-  for the times.
+  for the times. Section 3 of 0010 has a table of what happens to a train if the
+  program that drives it stops working.
 - **When Dispatch-R itself has to stop a train, it usually stops every train.**
   Not every part of a layout can be seen. A train stopped out of sight is there
   for one that kept running to hit. An emergency stop sets the speed of every
@@ -385,7 +387,8 @@ and the work of a helper machine.
   throttle, that train stops too. Dispatch-R makes an emergency stop in each of
   these cases:
   - A module that is driving trains is switched off.
-  - A connection is lost while Dispatch-R is driving any train (above).
+  - While Dispatch-R is driving any train, it loses a connection that trains
+    depend on (above).
   - Someone disconnects a command station, or switches a connection module off,
     while Dispatch-R is driving any train. Dispatch-R asks the person to
     confirm. Dispatch-R then sends the stop through every connection. The
