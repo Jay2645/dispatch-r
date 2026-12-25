@@ -4,27 +4,31 @@
 mod car_file;
 
 use car_file::{FILE, car_ids, line};
-use jmri_records::{CarEditError, CarPlace, EditError, NewCar, add_cars, read_cars};
+use jmri_records::{
+    CarEditError, CarPlace, EditError, NewCar, NewRollingStock, add_cars, read_cars,
+};
 
 /// [JMRI](https://www.jmri.org/) gives HO scale the number 6.
 const HO: u32 = 6;
 
 fn tank_car() -> NewCar<'static> {
     NewCar {
-        road_name: "PHW",
-        road_number: "9-0081",
-        type_name: "Tank Car",
+        common: NewRollingStock {
+            road_name: "PHW",
+            road_number: "9-0081",
+            type_name: "Tank Car",
+            color: "Silver",
+            built: "1957",
+            owner: "Kim",
+            comment: "Needs a coupler",
+            place: Some(CarPlace {
+                location_id: "4",
+                track_id: Some("4s1"),
+            }),
+            out_of_service: true,
+        },
         length: 36,
-        color: "Silver",
         weight: "2.5",
-        built: "1957",
-        owner: "Kim",
-        comment: "Needs a coupler",
-        place: Some(CarPlace {
-            location_id: "4",
-            track_id: Some("4s1"),
-        }),
-        out_of_service: true,
         caboose: false,
         passenger: false,
     }
@@ -33,17 +37,19 @@ fn tank_car() -> NewCar<'static> {
 /// A car with only the values that JMRI always writes.
 fn bare_car<'a>(road_name: &'a str, road_number: &'a str) -> NewCar<'a> {
     NewCar {
-        road_name,
-        road_number,
-        type_name: "Boxcar",
+        common: NewRollingStock {
+            road_name,
+            road_number,
+            type_name: "Boxcar",
+            color: "",
+            built: "",
+            owner: "",
+            comment: "",
+            place: None,
+            out_of_service: false,
+        },
         length: 40,
-        color: "",
         weight: "",
-        built: "",
-        owner: "",
-        comment: "",
-        place: None,
-        out_of_service: false,
         caboose: false,
         passenger: false,
     }
@@ -152,11 +158,11 @@ fn new_cars_go_where_their_ids_sort() {
 #[test]
 fn new_names_go_into_their_lists_in_order_and_only_once() {
     let mut first = tank_car();
-    first.road_name = "CN";
+    first.common.road_name = "CN";
     first.length = 50;
     let mut second = tank_car();
-    second.road_name = "CN";
-    second.road_number = "2";
+    second.common.road_name = "CN";
+    second.common.road_number = "2";
     second.length = 50;
 
     let text = added(FILE, &[first, second]).unwrap();
@@ -236,7 +242,7 @@ fn an_id_already_in_use_is_refused() {
 #[test]
 fn a_character_that_xml_does_not_allow_is_refused() {
     let mut car = bare_car("UP", "8");
-    car.comment = "\u{1}";
+    car.common.comment = "\u{1}";
     let result = add_cars(FILE.as_bytes(), HO, &[car]);
 
     assert!(matches!(
@@ -265,7 +271,7 @@ fn each_error_says_what_is_wrong() {
     let twice = added(FILE, &[bare_car("ATSF", "1")]).unwrap_err();
     let no_file = added("", &[]).unwrap_err();
     let mut car = bare_car("UP", "8");
-    car.comment = "\u{1}";
+    car.common.comment = "\u{1}";
     let bad_text = added(FILE, &[car]).unwrap_err();
 
     assert_eq!(

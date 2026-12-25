@@ -7,11 +7,11 @@ use std::collections::{HashMap, HashSet};
 use roxmltree::Node;
 
 use super::name_lists::{NameList, add_names};
-use super::{ATTRIBUTE_ORDER, CarEditError, CarPlace, flag, joined, ounces};
+use super::{ATTRIBUTE_ORDER, CarEditError, flag, joined, ounces};
 use crate::cars::CAR_FILE;
 use crate::edit::{EditError, Edits, NewElement};
 use crate::record_file::{children, is_true};
-use crate::rolling_stock::joined_key;
+use crate::rolling_stock::{CarPlace, joined_key};
 
 /// A new value for one field of a car. To clear the field, give empty text.
 #[derive(Debug, Clone, Copy)]

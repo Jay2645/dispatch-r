@@ -15,26 +15,21 @@ use roxmltree::Node;
 
 use crate::cars::CAR_FILE;
 use crate::cars_edit::name_lists::{NameList, add_names};
-use crate::cars_edit::{CarPlace, flag, joined, value_of};
+use crate::cars_edit::{flag, joined, value_of};
 use crate::edit::{EditError, Edits, NewElement};
 use crate::locomotives::LOCOMOTIVE_FILE;
 use crate::record_file::{RecordFileError, children};
-use crate::rolling_stock::joined_key;
+use crate::rolling_stock::NewRollingStock;
 
 /// A locomotive to add. If you have nothing to record in a field, set it to
 /// empty text or `None`. If a type, length, horsepower, weight, or B-unit
 /// setting is left out, the model's value is used.
 #[derive(Debug, Clone, Copy)]
 pub struct NewLocomotive<'a> {
-    /// The road name, such as `ATSF`.
-    pub road_name: &'a str,
-    /// The road number. If the number has a suffix such as `-7`, include the
-    /// suffix.
-    pub road_number: &'a str,
+    /// The road name, road number, and other values that new cars also have.
+    pub common: NewRollingStock<'a>,
     /// The model, such as `GP7`.
     pub model: &'a str,
-    /// The type, such as Diesel.
-    pub type_name: &'a str,
     /// The scale length, in the layout's length unit.
     pub length: Option<u32>,
     /// The horsepower of the real locomotive.
@@ -43,18 +38,6 @@ pub struct NewLocomotive<'a> {
     pub weight_tons: Option<u32>,
     /// Whether the locomotive is a B unit, which has no cab.
     pub b_unit: Option<bool>,
-    /// The name of a color, such as `Silver`.
-    pub color: &'a str,
-    /// When the locomotive was built, such as `1957`.
-    pub built: &'a str,
-    /// The name of the person who owns the model locomotive.
-    pub owner: &'a str,
-    /// Any note about the locomotive.
-    pub comment: &'a str,
-    /// The locomotive's location. If it is at no location, this is `None`.
-    pub place: Option<CarPlace<'a>>,
-    /// Whether the locomotive is out of service.
-    pub out_of_service: bool,
 }
 
 /// The new text of the two files that hold JMRI's locomotives and lists.
@@ -174,7 +157,7 @@ pub fn add_locomotives(
     // the same spot in the file, they are written in the order of their IDs.
     let mut locomotives: Vec<_> = locomotives
         .iter()
-        .map(|new| (joined_key(new.road_name, new.road_number), new))
+        .map(|new| (new.common.id(), new))
         .collect();
     locomotives.sort_by(|(id, _), (other, _)| id.cmp(other));
 
@@ -201,11 +184,11 @@ pub fn add_locomotives(
         engine_names.extend(listed(NameList::Models, new.model));
         engine_names.extend(listed(NameList::Types, value(&values, "type")));
         engine_names.extend(listed(NameList::Lengths, value(&values, "length")));
-        car_names.extend(listed(NameList::Roads, new.road_name));
-        car_names.extend(listed(NameList::Colors, new.color));
+        car_names.extend(listed(NameList::Roads, new.common.road_name));
+        car_names.extend(listed(NameList::Colors, new.common.color));
         // If a new locomotive has no owner, the list of owners gets an empty
         // name.
-        car_names.push((NameList::Owners, new.owner.to_owned()));
+        car_names.push((NameList::Owners, new.common.owner.to_owned()));
     }
 
     let mut car_edits = Edits::new(&car_document);
@@ -230,7 +213,7 @@ pub fn add_locomotives(
 /// The model values of one new locomotive, such as its weight.
 fn own_values(new: &NewLocomotive<'_>) -> ModelValues {
     let values = [
-        Some(new.type_name.to_owned()).filter(|name| !name.is_empty()),
+        Some(new.common.type_name.to_owned()).filter(|name| !name.is_empty()),
         new.length.map(|length| length.to_string()),
         new.weight_tons.map(|tons| tons.to_string()),
         new.horsepower.map(|horsepower| horsepower.to_string()),
@@ -276,8 +259,7 @@ fn check_no_model(new: &NewLocomotive<'_>) -> Result<(), LocomotiveEditError> {
     let dropped = new.horsepower.is_some() || new.weight_tons.is_some() || new.b_unit == Some(true);
 
     if dropped {
-        let id = joined_key(new.road_name, new.road_number);
-        return Err(LocomotiveEditError::NeedsModel(id));
+        return Err(LocomotiveEditError::NeedsModel(new.common.id()));
     }
 
     Ok(())
@@ -342,26 +324,24 @@ fn attributes<'a>(
 ) -> Vec<(&'static str, &'a str)> {
     let of_model = |name| values.get(name).map(String::as_str);
     let filled = |text: &'a str| Some(text).filter(|text| !text.is_empty());
-    let location = new.place.and_then(|place| filled(place.location_id));
-    let track = new.place.and_then(|place| place.track_id).and_then(filled);
 
     let attributes = [
         ("id", Some(id)),
-        ("roadName", Some(new.road_name)),
-        ("roadNumber", Some(new.road_number)),
+        ("roadName", Some(new.common.road_name)),
+        ("roadNumber", Some(new.common.road_number)),
         ("type", of_model("type")),
         ("length", of_model("length")),
-        ("color", filled(new.color)),
+        ("color", filled(new.common.color)),
         ("weightTons", of_model("weightTons").and_then(filled)),
-        ("built", filled(new.built)),
-        ("locationId", location),
-        ("secLocationId", track),
+        ("built", filled(new.common.built)),
+        ("locationId", filled(new.common.location_id())),
+        ("secLocationId", filled(new.common.track_id())),
         ("moves", Some("0")),
         ("date", Some("")),
         ("selected", Some("false")),
-        ("owner", filled(new.owner)),
-        ("outOfService", filled(flag(new.out_of_service))),
-        ("comment", filled(new.comment)),
+        ("owner", filled(new.common.owner)),
+        ("outOfService", filled(flag(new.common.out_of_service))),
+        ("comment", filled(new.common.comment)),
         ("model", Some(new.model)),
         ("hp", of_model("hp")),
         ("bUnit", of_model("bUnit")),

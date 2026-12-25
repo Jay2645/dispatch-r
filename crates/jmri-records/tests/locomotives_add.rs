@@ -3,8 +3,8 @@
 //! and "Locomotives in Operations" in `docs/reference/jmri-inventory-files.md`.
 
 use jmri_records::{
-    CarPlace, EditError, LocomotiveEditError, LocomotiveFiles, NewLocomotive, add_locomotives,
-    read_locomotives,
+    CarPlace, EditError, LocomotiveEditError, LocomotiveFiles, NewLocomotive, NewRollingStock,
+    add_locomotives, read_locomotives,
 };
 
 const ENGINE_FILE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -44,20 +44,22 @@ const NAMES_FILE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 /// A locomotive with only a road name, a road number, and a model.
 fn bare<'a>(road_number: &'a str, model: &'a str) -> NewLocomotive<'a> {
     NewLocomotive {
-        road_name: "PHW",
-        road_number,
+        common: NewRollingStock {
+            road_name: "PHW",
+            road_number,
+            type_name: "",
+            color: "",
+            built: "",
+            owner: "Lee",
+            comment: "",
+            place: None,
+            out_of_service: false,
+        },
         model,
-        type_name: "",
         length: None,
         horsepower: None,
         weight_tons: None,
         b_unit: None,
-        color: "",
-        built: "",
-        owner: "Lee",
-        comment: "",
-        place: None,
-        out_of_service: false,
     }
 }
 
@@ -79,20 +81,23 @@ fn line<'a>(files: &'a LocomotiveFiles, id: &str) -> &'a str {
 #[test]
 fn a_new_locomotive_is_written_as_jmri_writes_it() {
     let electric = NewLocomotive {
-        type_name: "Electric",
+        common: NewRollingStock {
+            type_name: "Electric",
+            color: "Silver",
+            built: "1934",
+            owner: "Kim",
+            comment: "Runs well",
+            place: Some(CarPlace {
+                location_id: "4",
+                track_id: Some("4s1"),
+            }),
+            out_of_service: true,
+            ..bare("14", "GG1").common
+        },
         length: Some(71),
         horsepower: Some(4620),
         weight_tons: Some(238),
         b_unit: Some(false),
-        color: "Silver",
-        built: "1934",
-        owner: "Kim",
-        comment: "Runs well",
-        place: Some(CarPlace {
-            location_id: "4",
-            track_id: Some("4s1"),
-        }),
-        out_of_service: true,
         ..bare("14", "GG1")
     };
 
@@ -108,11 +113,14 @@ fn a_new_locomotive_is_written_as_jmri_writes_it() {
 #[test]
 fn new_names_go_into_the_lists_of_both_files() {
     let electric = NewLocomotive {
-        road_name: "ABC",
-        type_name: "Electric",
+        common: NewRollingStock {
+            road_name: "ABC",
+            type_name: "Electric",
+            color: "Silver",
+            owner: "",
+            ..bare("1", "GG1").common
+        },
         length: Some(71),
-        color: "Silver",
-        owner: "",
         ..bare("1", "GG1")
     };
 
@@ -205,7 +213,10 @@ fn a_value_that_would_change_the_model_in_the_file_is_refused() {
 
     for new in [
         NewLocomotive {
-            type_name: "Electric",
+            common: NewRollingStock {
+                type_name: "Electric",
+                ..new.common
+            },
             ..new
         },
         NewLocomotive {
@@ -366,7 +377,10 @@ fn a_file_without_a_list_is_refused() {
             .replace(&format!("<{list}"), "<other")
             .replace(&format!("</{list}>"), "</other>");
         let new = NewLocomotive {
-            type_name: "Diesel",
+            common: NewRollingStock {
+                type_name: "Diesel",
+                ..bare("14", "GG1").common
+            },
             length: Some(1),
             ..bare("14", "GG1")
         };
@@ -380,7 +394,10 @@ fn a_file_without_a_list_is_refused() {
 
     let names = NAMES_FILE.replace("<colors />", "");
     let painted = NewLocomotive {
-        color: "Red",
+        common: NewRollingStock {
+            color: "Red",
+            ..bare("14", "GP7").common
+        },
         ..bare("14", "GP7")
     };
     let error = add_locomotives(ENGINE_FILE.as_bytes(), names.as_bytes(), &[painted]).unwrap_err();
@@ -394,7 +411,10 @@ fn a_file_without_a_list_is_refused() {
 #[test]
 fn a_character_that_xml_does_not_allow_is_refused() {
     let new = NewLocomotive {
-        comment: "\u{1}",
+        common: NewRollingStock {
+            comment: "\u{1}",
+            ..bare("14", "GP7").common
+        },
         ..bare("14", "GP7")
     };
 

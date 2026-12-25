@@ -8,6 +8,60 @@ use roxmltree::Node;
 
 use crate::record_file::{children, is_true, text_or_empty, whole_number};
 
+/// The location and the track where a car or a locomotive is.
+#[derive(Debug, Clone, Copy)]
+pub struct CarPlace<'a> {
+    /// JMRI's number for the location, such as `4`.
+    pub location_id: &'a str,
+    /// The ID of the track. If the car or locomotive is not on a track, this is
+    /// `None`.
+    pub track_id: Option<&'a str>,
+}
+
+/// The values that a new car and a new locomotive both have. If you have
+/// nothing to record in a field, set it to empty text or `None`.
+#[derive(Debug, Clone, Copy)]
+pub struct NewRollingStock<'a> {
+    /// The road name, such as `ATSF`.
+    pub road_name: &'a str,
+    /// The road number. If the number has a suffix such as `-7`, include the
+    /// suffix.
+    pub road_number: &'a str,
+    /// The type, such as Boxcar or Diesel.
+    pub type_name: &'a str,
+    /// The name of a color, such as `Silver`.
+    pub color: &'a str,
+    /// When the car or locomotive was built, such as `1957`.
+    pub built: &'a str,
+    /// The name of the person who owns the car or locomotive.
+    pub owner: &'a str,
+    /// Any note about the car or locomotive.
+    pub comment: &'a str,
+    /// Where the car or locomotive is. If it is at no location, this is `None`.
+    pub place: Option<CarPlace<'a>>,
+    /// Whether the car or locomotive is out of service.
+    pub out_of_service: bool,
+}
+
+impl<'a> NewRollingStock<'a> {
+    /// The ID that JMRI makes from the road name and number.
+    pub(crate) fn id(&self) -> String {
+        joined_key(self.road_name, self.road_number)
+    }
+
+    /// The location's ID. If there is no location, this is empty text.
+    pub(crate) fn location_id(&self) -> &'a str {
+        self.place.map_or("", |place| place.location_id)
+    }
+
+    /// The track's ID. If there is no track, this is empty text.
+    pub(crate) fn track_id(&self) -> &'a str {
+        self.place
+            .and_then(|place| place.track_id)
+            .unwrap_or_default()
+    }
+}
+
 /// The values JMRI's Operations files hold for every car and locomotive.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RollingStock {

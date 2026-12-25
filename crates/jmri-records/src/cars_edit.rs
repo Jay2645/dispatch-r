@@ -12,7 +12,7 @@ use roxmltree::Node;
 use crate::cars::CAR_FILE;
 use crate::edit::{EditError, Edits, NewElement};
 use crate::record_file::{RecordFileError, children};
-use crate::rolling_stock::joined_key;
+use crate::rolling_stock::{NewRollingStock, joined_key};
 
 mod change;
 pub(crate) mod name_lists;
@@ -20,42 +20,17 @@ pub(crate) mod name_lists;
 pub use change::{CarChange, CarValue, change_cars};
 use name_lists::{NameList, add_names};
 
-/// The location and the track where a car or a locomotive is.
-#[derive(Debug, Clone, Copy)]
-pub struct CarPlace<'a> {
-    /// JMRI's number for the location, such as `4`.
-    pub location_id: &'a str,
-    /// The ID of the track. If the car is on no track, this is `None`.
-    pub track_id: Option<&'a str>,
-}
-
 /// A car to add. If a field is empty text, the car has nothing recorded in that
 /// field.
 #[derive(Debug, Clone, Copy)]
 pub struct NewCar<'a> {
-    /// The road name, such as `ATSF`.
-    pub road_name: &'a str,
-    /// The road number. If the number has a suffix such as `-7`, include the
-    /// suffix.
-    pub road_number: &'a str,
-    /// The type, such as Boxcar.
-    pub type_name: &'a str,
+    /// The road name, road number, and other values that new locomotives also
+    /// have.
+    pub common: NewRollingStock<'a>,
     /// The scale length, in the layout's length unit, or 0 if not known.
     pub length: u32,
-    /// The name of a color, such as `Silver`.
-    pub color: &'a str,
     /// The weight of the model car in ounces, such as `2.5`.
     pub weight: &'a str,
-    /// When the car was built, such as `1957`.
-    pub built: &'a str,
-    /// The name of the person who owns the model car.
-    pub owner: &'a str,
-    /// Any note about the car.
-    pub comment: &'a str,
-    /// The car's location. If the car is at no location, this is `None`.
-    pub place: Option<CarPlace<'a>>,
-    /// Whether the car is out of service.
-    pub out_of_service: bool,
     /// Whether the car is a caboose.
     pub caboose: bool,
     /// Whether the car is a passenger car.
@@ -170,10 +145,7 @@ pub fn add_cars(contents: &[u8], scale: u32, cars: &[NewCar<'_>]) -> Result<Stri
 
     // JMRI sorts the cars by ID. If several new cars belong at the same spot in
     // the file, this order is the order they are written in.
-    let mut cars: Vec<_> = cars
-        .iter()
-        .map(|car| (joined_key(car.road_name, car.road_number), car))
-        .collect();
+    let mut cars: Vec<_> = cars.iter().map(|car| (car.common.id(), car)).collect();
     cars.sort_by(|(id, _), (other, _)| id.cmp(other));
 
     for (id, car) in cars {
@@ -211,16 +183,16 @@ pub fn add_cars(contents: &[u8], scale: u32, cars: &[NewCar<'_>]) -> Result<Stri
 /// color.
 fn listed_names(car: &NewCar<'_>) -> impl Iterator<Item = (NameList, String)> {
     let named = [
-        (NameList::Roads, car.road_name.to_owned()),
-        (NameList::Types, car.type_name.to_owned()),
-        (NameList::Colors, car.color.to_owned()),
+        (NameList::Roads, car.common.road_name.to_owned()),
+        (NameList::Types, car.common.type_name.to_owned()),
+        (NameList::Colors, car.common.color.to_owned()),
         (NameList::Lengths, car.length.to_string()),
     ];
 
     // If a new car has no owner, the list of owners gets an empty name. If the
     // list has no empty name, JMRI asks the person who edits the car whether to
     // add one.
-    let owner = (NameList::Owners, car.owner.to_owned());
+    let owner = (NameList::Owners, car.common.owner.to_owned());
     named
         .into_iter()
         .filter(|(_, value)| !value.is_empty())
@@ -262,33 +234,28 @@ fn attributes<'a>(
     tons: Option<&'a str>,
     load: &'a str,
 ) -> Vec<(&'static str, &'a str)> {
-    let place = car.place;
-
     // JMRI writes these even if they are empty. The others in this function
     // that JMRI always writes are never empty.
     let always = ["id", "roadName", "roadNumber", "type", "date", "load"];
 
     let mut attributes = vec![
         ("id", id),
-        ("roadName", car.road_name),
-        ("roadNumber", car.road_number),
-        ("type", car.type_name),
+        ("roadName", car.common.road_name),
+        ("roadNumber", car.common.road_number),
+        ("type", car.common.type_name),
         ("length", length),
-        ("color", car.color),
+        ("color", car.common.color),
         ("weight", car.weight),
         ("weightTons", tons.unwrap_or_default()),
-        ("built", car.built),
-        ("locationId", place.map_or("", |place| place.location_id)),
-        (
-            "secLocationId",
-            place.and_then(|place| place.track_id).unwrap_or_default(),
-        ),
+        ("built", car.common.built),
+        ("locationId", car.common.location_id()),
+        ("secLocationId", car.common.track_id()),
         ("moves", "0"),
         ("date", ""),
         ("selected", "false"),
-        ("owner", car.owner),
-        ("outOfService", flag(car.out_of_service)),
-        ("comment", car.comment),
+        ("owner", car.common.owner),
+        ("outOfService", flag(car.common.out_of_service)),
+        ("comment", car.common.comment),
         ("passenger", flag(car.passenger)),
         ("caboose", flag(car.caboose)),
         ("load", load),
@@ -343,26 +310,29 @@ fn weight_tons(car: &NewCar<'_>, ounces: f64, scale: u32) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::rolling_stock::CarPlace;
 
     // `change_cars` places a new attribute by `ATTRIBUTE_ORDER`, and `add_cars`
     // has a list of its own. Both lists have to agree.
     #[test]
     fn a_new_car_has_its_attributes_in_the_order_that_jmri_writes() {
         let car = NewCar {
-            road_name: "A",
-            road_number: "1",
-            type_name: "B",
+            common: NewRollingStock {
+                road_name: "A",
+                road_number: "1",
+                type_name: "B",
+                color: "C",
+                built: "1",
+                owner: "D",
+                comment: "E",
+                place: Some(CarPlace {
+                    location_id: "1",
+                    track_id: Some("1s1"),
+                }),
+                out_of_service: true,
+            },
             length: 1,
-            color: "C",
             weight: "1",
-            built: "1",
-            owner: "D",
-            comment: "E",
-            place: Some(CarPlace {
-                location_id: "1",
-                track_id: Some("1s1"),
-            }),
-            out_of_service: true,
             caboose: true,
             passenger: true,
         };
