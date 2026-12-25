@@ -450,6 +450,12 @@ this.setAttribute('aria-expanded', true)">Size of the letters</button><div id="m
         self.assertEqual(len(found), 1, found)
         self.assertIn("(needs 4.5)", found[0])
 
+    def test_a_see_through_box_around_the_text_and_its_solid_tip_does_not_uncover_the_text(self):
+        css = "p {margin: 0} .dim {opacity: .6} .tip {position: absolute; top: 0; left: 0; width: 200px; height: 40px;"
+        css += " pointer-events: none; background: #fff}"
+        found = self.lines_for(css, '<div class="dim"><p>Yard limit</p><div class="tip"></div></div>')
+        self.assertEqual([line for line in found if "(needs" in line], [])
+
     def test_a_part_that_is_drawn_away_from_its_element_covers_the_text_that_it_lies_on(self):
         part = "content: ''; background: #fff; width: 60px"
         pages = {
