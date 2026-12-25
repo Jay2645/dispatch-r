@@ -41,8 +41,9 @@ pub struct ProfileFiles {
     /// The path of `OperationsEngineRoster.xml`. This file lists the
     /// locomotives.
     pub locomotives: PathBuf,
-    /// The path of `roster.xml`. This file lists the roster entries. If the
-    /// roster's folder cannot be found or read, you get the reason instead.
+    /// The path of `roster.xml`. This file lists the roster entries. If JMRI's
+    /// setting for the roster folder cannot be used, this field holds the
+    /// reason.
     pub roster: Result<PathBuf, ReadError>,
 }
 
@@ -53,9 +54,6 @@ pub enum JmriStorageError {
     /// profile. An older profile is still accepted if it has a
     /// `profile.properties` at the top and no `profile/` folder.
     NotAProfile(PathBuf),
-    /// The profile, user-files, or roster folder is missing. If the folder is
-    /// on another drive, check that the drive is connected.
-    MissingFolder(PathBuf),
     /// This file is empty. JMRI may be saving the file. Wait a moment and try
     /// again.
     EmptyFile(PathBuf),
@@ -76,8 +74,8 @@ pub enum JmriStorageError {
 }
 
 // The Operations files are in the user-files folder.
-pub(crate) struct FoundFolders {
-    pub(crate) user_files: PathBuf,
+struct FoundFolders {
+    user_files: PathBuf,
     roster: Result<PathBuf, ReadError>,
 }
 
@@ -105,32 +103,22 @@ impl JmriStorage {
     ///
     /// # Errors
     ///
-    /// Fails if the folder is not a JMRI profile. Also fails if the user-files
-    /// folder cannot be found or read.
+    /// Fails if the folder is not a JMRI profile. Also fails if JMRI's setting
+    /// for the user-files folder cannot be used.
     pub fn find_files(&self, files: &dyn LayoutFiles) -> Result<ProfileFiles, ReadError> {
         let found = self.find_folders(files)?;
-        check_folder(files, &found.user_files)?;
-        Ok(Self::name_files(files, found))
-    }
-
-    // This function makes sure that the roster folder can be read. The caller
-    // must do the same for the user-files folder.
-    pub(crate) fn name_files(files: &dyn LayoutFiles, found: FoundFolders) -> ProfileFiles {
         let operations = found.user_files.join("operations");
-        let roster = found.roster.and_then(|folder| {
-            check_folder(files, &folder)?;
-            Ok(folder.join("roster.xml"))
-        });
+        let roster = found.roster.map(|folder| folder.join("roster.xml"));
 
-        ProfileFiles {
+        Ok(ProfileFiles {
             locations: operations.join("OperationsLocationRoster.xml"),
             cars: operations.join("OperationsCarRoster.xml"),
             locomotives: operations.join("OperationsEngineRoster.xml"),
             roster,
-        }
+        })
     }
 
-    pub(crate) fn find_folders(&self, files: &dyn LayoutFiles) -> Result<FoundFolders, ReadError> {
+    fn find_folders(&self, files: &dyn LayoutFiles) -> Result<FoundFolders, ReadError> {
         let profile = files.layout_folder();
         let profile_folders = self.read_settings(files)?;
         let mut folders = JmriFolders {
@@ -186,7 +174,6 @@ impl JmriStorage {
         settings_folder: &Path,
     ) -> Result<Vec<u8>, ReadError> {
         let profile = files.layout_folder();
-        check_folder(files, profile)?;
         let has_settings_folder = files.list(settings_folder)?.is_some();
         let older_file = files.read(&profile.join("profile.properties"))?;
 
@@ -196,14 +183,6 @@ impl JmriStorage {
 
         Ok(Vec::new())
     }
-}
-
-// If a drive is not connected, its folders are missing. Without this check, the
-// layout would look empty.
-pub(crate) fn check_folder(files: &dyn LayoutFiles, folder: &Path) -> Result<(), ReadError> {
-    let entries = files.list(folder)?;
-    let missing = || JmriStorageError::MissingFolder(folder.to_owned()).into();
-    entries.map(drop).ok_or_else(missing)
 }
 
 // While JMRI is saving a file, the file can be empty for a moment. If we
@@ -232,11 +211,6 @@ impl fmt::Display for JmriStorageError {
             JmriStorageError::NotAProfile(folder) => write!(
                 f,
                 "{} is not a JMRI profile, because profile/profile.properties is missing",
-                folder.display()
-            ),
-            JmriStorageError::MissingFolder(folder) => write!(
-                f,
-                "{} is missing. Its drive may not be connected",
                 folder.display()
             ),
             JmriStorageError::EmptyFile(path) => {
@@ -277,7 +251,6 @@ impl Error for JmriStorageError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             JmriStorageError::NotAProfile(_)
-            | JmriStorageError::MissingFolder(_)
             | JmriStorageError::EmptyFile(_)
             | JmriStorageError::BeingSaved(_) => None,
             JmriStorageError::Invalid(_, error) => Some(error),

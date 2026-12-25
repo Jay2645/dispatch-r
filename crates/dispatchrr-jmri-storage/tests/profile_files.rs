@@ -141,11 +141,13 @@ fn a_folder_with_neither_form_of_settings_is_not_a_profile() {
     }
 }
 
+// If the profile folder is missing, the server program shows its own error. The
+// user never sees the error that this test expects.
 #[test]
-fn a_missing_profile_folder_is_an_error() {
+fn a_missing_profile_folder_is_not_a_profile() {
     let error = problem(&MemoryFiles::new(&[])).unwrap();
     let error = error.downcast_ref::<JmriStorageError>();
-    assert!(matches!(error, Some(JmriStorageError::MissingFolder(path))
+    assert!(matches!(error, Some(JmriStorageError::NotAProfile(path))
         if path == Path::new(LAYOUT)));
 }
 
@@ -206,64 +208,35 @@ fn a_prefix_needs_a_folder_on_this_computer() {
     assert!(error.to_string().ends_with("no folder was given for home:"));
 }
 
-const USER_FILES_ON_DRIVE: (&str, &str) = (SHARED, "jmri-implementation.user-files=profile:drive");
-
 #[test]
-fn a_user_files_folder_that_is_missing_is_an_error() {
-    let error = problem(&MemoryFiles::new(&[USER_FILES_ON_DRIVE])).unwrap();
-    assert!(starts_with(&error, "drive"));
-    let missing_folder = error.downcast_ref();
-    assert!(
-        matches!(missing_folder, Some(JmriStorageError::MissingFolder(path))
-        if *path == in_layout("drive"))
-    );
-}
+fn the_user_files_folder_is_listed_even_if_it_cannot_be_opened() {
+    let setting = (SHARED, "jmri-implementation.user-files=profile:drive");
+    let missing = MemoryFiles::new(&[setting]);
+    let unreadable = MemoryFiles::new(&[setting]).with_unreadable("drive");
 
-// A module can ask the server shell to list a folder. If the path leads to a
-// file, the shell returns an error. `MemoryFiles` must return an error too.
-#[test]
-fn a_file_where_the_user_files_folder_should_be_is_an_error() {
-    let files = MemoryFiles::new(&[USER_FILES_ON_DRIVE, ("drive", "")]);
-    let error = problem(&files).unwrap();
-    assert!(starts_with(&error, "drive"));
-    assert!(error.is::<io::Error>());
-}
-
-#[test]
-fn a_user_files_folder_that_cannot_be_read_is_an_error() {
-    let files = MemoryFiles::new(&[USER_FILES_ON_DRIVE]).with_unreadable("drive");
-    let error = problem(&files).unwrap();
-    assert!(starts_with(&error, "drive"));
-    assert!(error.is::<io::Error>());
+    for files in [missing, unreadable] {
+        assert!(problem(&files).is_none());
+        assert_eq!(storage().folders(&files), folders("drive", "drive"));
+    }
 }
 
 #[test]
 fn the_operations_files_are_found_without_a_roster_folder() {
-    let no_prefix = "the path \"drive\" has no prefix and is not absolute on this computer";
-    let cases = [
-        ("profile:drive", "drive is missing", None),
-        ("drive", "jmri-jmrit-roster.directory", Some(no_prefix)),
-    ];
+    let settings = "jmri-jmrit-roster.directory=drive";
+    let files = MemoryFiles::new(&[(SHARED, settings)]);
+    let found = storage().find_files(&files).unwrap();
+    let error = found.roster.unwrap_err();
+    let cause = error.source().unwrap().to_string();
+    let expected = files_in("", "");
+    assert_eq!(
+        [found.locations, found.cars, found.locomotives],
+        expected[..3]
+    );
+    assert!(starts_with(&error, ""));
+    assert!(error.to_string().contains("jmri-jmrit-roster.directory"));
+    assert!(error.to_string().ends_with(&cause));
 
-    for (roster, problem_text, expected_cause) in cases {
-        let settings = format!("jmri-jmrit-roster.directory={roster}");
-        let files = MemoryFiles::new(&[(SHARED, &settings)]);
-        let found = storage().find_files(&files).unwrap();
-        let error = found.roster.unwrap_err();
-        let cause = error.source().map(ToString::to_string);
-
-        let expected = files_in("", "");
-        assert_eq!(
-            [found.locations, found.cars, found.locomotives],
-            expected[..3]
-        );
-        assert!(starts_with(&error, ""));
-        assert!(error.to_string().contains(problem_text));
-        assert_eq!(cause.as_deref(), expected_cause);
-        assert!(cause.is_none_or(|cause| error.to_string().ends_with(&cause)));
-
-        let named = storage().folders(&files);
-        assert_eq!(named.cars, Some(in_layout("")));
-        assert_eq!(named.dcc.is_none(), expected_cause.is_some());
-    }
+    let named = storage().folders(&files);
+    assert_eq!(named.cars, Some(in_layout("")));
+    assert_eq!(named.dcc, None);
 }
