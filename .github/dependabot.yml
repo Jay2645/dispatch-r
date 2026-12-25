@@ -1,6 +1,7 @@
 # Dependabot proposes updates for these pinned versions:
 #
 # - the actions in the workflows
+# - the base images in the Dockerfile
 # - the crates in Cargo.lock
 # - the hooks in .pre-commit-config.yaml
 # - the packages in the requirements files under tools/
@@ -15,6 +16,7 @@
 # - the version of aislop that npx runs in .github/workflows/ci.yml
 # - the URL and checksum for each use of fetch-tool.sh in
 #   .github/workflows/ci.yml
+# - the version of dx and its checksums in scripts/install-dx.sh
 # - the version and digest of the Playwright (https://playwright.dev/) image in
 #   .github/workflows/ci.yml and .github/workflows/screen-check-tests.yml
 # - the package URLs in .vale.ini
@@ -30,6 +32,13 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: cargo
     directory: /

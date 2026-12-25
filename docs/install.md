@@ -5,9 +5,17 @@ computer on the same network. The page shows a heading and a line of
 text. The page also shows a list of jobs. The only link in the list is named
 Home.
 
+You can also run the server in a container. For that, follow
+[Write the settings](#write-the-settings),
+[Run Dispatch-R in a container](#run-dispatch-r-in-a-container), and
+[Keep the server off the internet](#keep-the-server-off-the-internet).
+
 ## What you need
 
 - A computer that stays on while people use Dispatch-R.
+
+To run the program directly, you also need:
+
 - [Rust](https://www.rust-lang.org/), as "Getting set up" in
   [CONTRIBUTING.md](../CONTRIBUTING.md) describes.
 - `dx`, the tool of [Dioxus](https://dioxuslabs.com/). The
@@ -63,6 +71,50 @@ target/release/dispatchrr-server path/to/the/data/folder
 The program prints each address that you can open in a browser. To stop the
 server, press Ctrl+C.
 
+## Run Dispatch-R in a container
+
+If you use a container, skip "Build the program" and "Start the server". You
+still need the data folder and the file `install.toml` from "Write the settings".
+
+Use a [Linux](https://kernel.org/) computer and a container tool that runs as the
+system administrator, such as [Docker](https://docs.docker.com/engine/) or
+[Podman](https://podman.io/). The commands below use `docker`. With Podman, type
+`sudo podman` in its place.
+
+Build the image. Run this command from the top folder of the repository:
+
+```sh
+docker build --tag dispatchrr .
+```
+
+Then start the server:
+
+```sh
+docker run --detach --name dispatchrr --restart always \
+  --publish 0.0.0.0:8080:8080 \
+  --user "$(id -u):$(id -g)" \
+  --volume /path/to/the/data/folder:/data:ro \
+  dispatchrr
+```
+
+- Replace `/path/to/the/data/folder` with the full path of your data folder.
+- If you chose another port in `install.toml`, write that port in place of both
+  `8080`s.
+- The `--user` line lets the server read your data folder.
+- If your computer uses [SELinux](https://github.com/SELinuxProject/selinux),
+  write `:ro,z` in place of `:ro`.
+- With Podman, also run `sudo systemctl enable podman-restart.service`. Without
+  it, the server does not start again after the computer restarts.
+
+`docker logs dispatchrr` shows the addresses that you can open in a browser.
+`docker stop dispatchrr` stops the server until the computer restarts. To stop
+the server for good, run `docker rm --force dispatchrr`. After you change
+`install.toml`, run `docker restart dispatchrr`.
+
+To update Dispatch-R, run `git pull` in your copy of the repository. Then build
+the image again. After that, run `docker rm --force dispatchrr` and start the
+server as above.
+
 ## Keep the server off the internet
 
 Dispatch-R has no sign-in yet. Anyone who can reach the server can open its page.
@@ -71,8 +123,31 @@ Dispatch-R has no sign-in yet. Anyone who can reach the server can open its page
 - Do not put a proxy or a tunnel in front of the server. A proxy on another
   computer is just as unsafe.
 
-In some container setups, every request seems to come from the same local
-address. Dispatch-R then answers requests from the internet too. To test your
-setup, open the server at an address that is not in its settings. The server
-refuses the request and prints where it came from. If that is not the address of
-your phone or computer, do not run Dispatch-R in that container.
+Some container setups hide where a request came from. A request from the
+internet then seems to come from your home. Dispatch-R answers such a request. If
+you use a container:
+
+- Do not leave out `0.0.0.0:` in the `docker run` command. If you leave it out,
+  Docker also listens for IPv6. Every IPv6 request then seems to come from your
+  home.
+- Do not use the "rootless" mode of your container tool. That mode can hide
+  where a request came from.
+
+Then test your setup:
+
+1. Run `docker port dispatchrr`. It has to print one line, and that line has to
+   end in `0.0.0.0:8080`. If you chose another port, look for your port in place
+   of `8080`. If a second line holds `[::]`, Docker also listens for IPv6.
+2. In `install.toml`, change the `own_addresses` line to
+   `own_addresses = ["localhost"]`. Then run `docker restart dispatchrr`.
+3. In the browser on your phone, type the computer's IP address, a colon, and
+   the port. The page should stay empty, because the server refuses that address.
+4. Run `docker logs dispatchrr`. The server printed a line with the address that
+   the request came from. That address has to be your phone's IP address. The
+   phone's Wi-Fi settings show the phone's IP address.
+5. Change the `own_addresses` line in `install.toml` back to the line that you
+   had before. Then run `docker restart dispatchrr`.
+
+If step 1 shows `[::]`, or if the address in step 4 is not your phone's address,
+your container setup is not safe for Dispatch-R. In that case, run
+`docker rm --force dispatchrr`.

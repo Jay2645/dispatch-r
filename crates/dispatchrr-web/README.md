@@ -6,7 +6,8 @@ Dispatch-R's screens with [Dioxus](https://dioxuslabs.com/).
 First, install the Dioxus tool, `dx`, as the
 [Dioxus guide](https://dioxuslabs.com/learn/0.7/getting_started/) describes.
 The tool sends usage reports to its makers. To switch the reports off, run
-`dx config set disable-telemetry true`.
+`dx config set disable-telemetry true`, or set the environment variable
+`TELEMETRY` to `false`.
 
 To open the page, run this command from the top folder of the repository:
 
