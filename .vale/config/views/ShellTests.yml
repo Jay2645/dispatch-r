@@ -4,13 +4,18 @@
 # the test. Functions such as `expect` print the name of the case that failed.
 # Vale treats the comments and messages as Markdown. The other strings are test
 # data, and Vale skips them.
+#
+# If the name of a capture starts with an underscore, Vale skips the text of
+# that capture. The capture `_name` holds a command such as `expect`. A comment
+# can end with the word "expect" just before a line that calls `expect`. If Vale
+# read both of those words, Vale would report a repeated word.
 engine: tree-sitter
 scopes:
   - expr: (comment)+ @comment
     type: md
   - name: string
-    expr: '(command name: (command_name) @name (#match? @name "^(fail|expect|hook_keeps)$") argument: (string) @string)'
+    expr: '(command name: (command_name) @_name (#match? @_name "^(fail|expect|hook_keeps)$") argument: (string) @string)'
     type: md
   - name: string
-    expr: '(command name: (command_name) @name (#eq? @name "echo") argument: (string) @string (#match? @string "^\"(FAIL|test-)"))'
+    expr: '(command name: (command_name) @_name (#eq? @_name "echo") argument: (string) @string (#match? @string "^\"(FAIL|test-)"))'
     type: md
