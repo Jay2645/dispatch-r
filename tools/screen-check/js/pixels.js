@@ -397,14 +397,24 @@
   // tool cannot work out where the part is drawn. A part that is turned or scaled is one example.
   partBox(e, part) {
     const c = getComputedStyle(e, part);
-    if (/^(fixed|sticky)$/.test(c.position) || this.isMoved(c)) return null;
+    if (/^(fixed|sticky)$/.test(c.position) || this.isMoved(c) || this.isShifted(c, getComputedStyle(e))) return null;
     for (let a = e; a; a = a.parentElement) if (this.isMoved(getComputedStyle(a))) return null;
     return c.position === 'absolute' ? this.absoluteBox(e, c) : this.flowBox(e, c);
   },
 
   // Returns true if the style turns, scales, or shifts the box after the layout.
   isMoved(c) {
+    // Zoom changes the size and the position that a box is drawn at, but not the values in its style.
+    if (c.zoom && c.zoom !== '1') return true;
     return [c.transform, c.translate, c.rotate, c.scale].some((value) => value && value !== 'none');
+  },
+
+  // Returns true if the style can move a ::before or ::after part away from its element. A negative `text-indent` moves
+  // the part sideways. A length in `vertical-align` moves the part up or down.
+  isShifted(c, host) {
+    // An indent written with `calc()` can be negative, and `parseFloat` cannot read it.
+    if ([c.textIndent, host.textIndent].some((indent) => !(parseFloat(indent) >= 0))) return true;
+    return !/^[a-z-]+$/.test(c.verticalAlign);
   },
 
   // Returns the box that the browser measures an absolute part from. That box is the nearest one around the part that
@@ -415,9 +425,16 @@
       // These two styles can position a part from this box, or not, and browsers differ.
       if ([style.containerType, style.contentVisibility].some((v) => v && !/^(normal|visible)$/.test(v))) return null;
       // The box of an inline element can be broken over two lines.
-      if (style.position !== 'static' || this.holdsFixedParts(style)) return style.display === 'inline' ? null : a;
+      if (style.position !== 'static' || this.holdsFixedParts(style)) return this.startsAtLeft(style) ? a : null;
     }
-    return document.documentElement;
+    return this.startsAtLeft(getComputedStyle(document.documentElement)) ? document.documentElement : null;
+  },
+
+  // Returns true if the browser measures the `left` value of a part from the left side of the box around it. The
+  // function returns false for an inline box, because the box can be broken over two lines. The function returns false
+  // for text that is read from right to left or from top to bottom, because the browser can ignore `left` there.
+  startsAtLeft(style) {
+    return style.display !== 'inline' && style.direction === 'ltr' && style.writingMode === 'horizontal-tb';
   },
 
   // Returns the point, in window coordinates, that the positions in a holder start from. The browser leaves the border
@@ -431,7 +448,9 @@
   // Returns the box of an absolute part. The browser gives the position and the size of such a part in pixels.
   absoluteBox(e, c) {
     const holder = this.holderOf(e);
-    if (!holder) return null;
+    // If the style gives a part a grid area, the browser positions the part from that area.
+    const placed = [c.gridRowStart, c.gridRowEnd, c.gridColumnStart, c.gridColumnEnd].some((line) => line !== 'auto');
+    if (!holder || placed) return null;
     const [x, y] = this.originOf(holder);
     const edged = c.boxSizing === 'content-box';
     const sum = (...values) => values.reduce((total, value) => total + parseFloat(value), 0);
