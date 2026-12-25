@@ -476,6 +476,61 @@ this.setAttribute('aria-expanded', true)">Size of the letters</button><div id="m
                 found = self.lines_for("p {position: absolute; left: 0; margin: 0} " + css, content)
                 self.assertEqual([line for line in found if "(needs" in line], [])
 
+    def test_a_part_that_a_rare_style_moves_covers_the_text_that_it_lies_on(self):
+        block = "content: ''; background: #fff; width: 60px; height: 20px"
+        over = f".host::after {{{block}; position: absolute; top: 40px; left: 0}}"
+        held = '<div class="box"><span class="host">x</span></div>'
+        pages = {
+            "a negative indent": (
+                ".host::before {content: 'MMMMMMMM'; background: #fff} .host {display: block; text-indent: -300px}",
+                (
+                    '<p style="top: 0">Yard</p><div style="position: absolute; top: 0; left: 300px; width: 200px">'
+                    '<span class="host">x</span></div>'
+                ),
+            ),
+            "a vertical-align length": (
+                f".host::before {{{block}; display: inline-block; vertical-align: 100px}}",
+                '<p style="top: 0">Yard</p><div style="position: absolute; top: 0"><span class="host">x</span></div>',
+            ),
+            "a grid area": (
+                (
+                    ".box {display: grid; grid-template: 90px 90px / 300px; position: relative} "
+                    f".box::after {{{block}; position: absolute; top: 0; left: 0; grid-area: 2 / 1}}"
+                ),
+                '<p style="top: 90px">Yard</p><div class="box"></div>',
+            ),
+            "a zoomed element": (over + " .host {zoom: 2}", '<p style="top: 80px">Yard</p>' + held),
+            "a right-to-left box around the part": (
+                f".box {{direction: rtl; position: relative; width: 400px}} {over} .host::after {{right: 0}}",
+                '<p style="top: 40px; left: 340px">Yard</p>' + held,
+            ),
+            "a negative indent in calc": (
+                ".host::before {content: 'MMMMMMMM'; background: #fff} .host {display: block; text-indent: calc(0% - 300px)}",
+                (
+                    '<p style="top: 0">Yard</p><div style="position: absolute; top: 0; left: 300px; width: 200px">'
+                    '<span class="host">x</span></div>'
+                ),
+            ),
+            "a box written from top to bottom": (
+                f".box {{writing-mode: vertical-rl; position: relative; width: 400px; height: 100px}} {over} .host::after {{right: 0}}",
+                ('<p style="top: 40px; left: 340px">Yard</p>' + held),
+            ),
+        }
+        for name, (css, content) in pages.items():
+            with self.subTest(name):
+                found = self.lines_for("p {position: absolute; left: 0; margin: 0} " + css, content)
+                self.assertEqual([line for line in found if "(needs" in line], [])
+                # The tool saw that the part covers the word, so the tool did not measure the word.
+                self.assertTrue(any('p "Yard"' in line and "not measured" in line for line in found), found)
+
+    def test_a_part_on_a_right_to_left_page_covers_the_text_that_it_lies_on(self):
+        css = ".board {position: static} html {direction: rtl} p {position: absolute; left: 0; top: 40px; margin: 0} "
+        css += ".host::after {content: ''; background: #fff; width: 60px; height: 20px; position: absolute; top: 40px;"
+        css += " left: 0; right: 0}"
+        found = self.lines_for(css, '<p style="left: auto; right: 0">Yard</p><span class="host">x</span>')
+        self.assertEqual([line for line in found if "(needs" in line], [])
+        self.assertTrue(any('p "Yard"' in line and "not measured" in line for line in found), found)
+
 
 class LinesSetCloseTogether(unittest.TestCase):
     """A heading with two lines of text. The boxes around the lines overlap, and every letter can still be seen."""
