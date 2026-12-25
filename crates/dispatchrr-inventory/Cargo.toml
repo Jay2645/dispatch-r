@@ -19,7 +19,7 @@ serde = { version = "1", default-features = false, features = [
 ] }
 
 [dev-dependencies]
-gungraun = "0.19.4"
+gungraun = "0.20.2"
 serde_json = "1"
 
 [[bench]]
