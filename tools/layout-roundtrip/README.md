@@ -36,6 +36,26 @@ If no JMRI version changed anything, the tool exits with status 0. If any JMRI
 version changed something, the tool exits with status 1. If JMRI could not be
 run, or did not save the layout, the tool exits with status 2.
 
+## Check a layout that Dispatch-R edited
+
+Before you edit a layout, make a copy of its folder. After the edit, run:
+
+```sh
+python3 tools/layout-roundtrip/check_edited.py \
+    --jmri <JMRI folder> \
+    <layout folder before the edit> \
+    <layout folder after the edit>
+```
+
+JMRI loads and saves both folders. If JMRI makes the same change to both
+folders, the tool leaves the change out of the report. If a car never had a color,
+JMRI 5.18 gives it the color Black. The tool also leaves this change to the
+edited folder out of the report, whichever release made the change.
+
+If a pull request changes the code that writes JMRI's files, [GitHub](https://github.com/)
+runs this check. The check uses a copy of the sample layout. It runs with JMRI 5.2, 5.16,
+and the newest release. See `.github/workflows/layout-round-trip.yml`.
+
 ## What happens to your layout
 
 The tool only reads your layout folder. It works on a copy in a temporary
@@ -94,9 +114,10 @@ entry that moved.
 
 ```sh
 python3 tools/layout-roundtrip/tests/test_roundtrip.py
+python3 tools/layout-roundtrip/tests/test_check_edited.py
 JMRI_FOLDER=<JMRI folder> python3 tools/layout-roundtrip/tests/test_with_program.py
 ```
 
-The first command needs no JMRI. The second needs JMRI 5.16 or newer. The sample
+The first two commands need no JMRI. The third needs JMRI 5.16 or newer. The sample
 rosters were saved by JMRI 5.18. If you use a JMRI older than 5.16, it drops
 some attributes from the sample rosters.

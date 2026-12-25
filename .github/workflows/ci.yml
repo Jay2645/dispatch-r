@@ -376,19 +376,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      # JMRI publishes the checksums of its downloads in the release notes.
       - name: Download the newest JMRI
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: JMRI/JMRI
-        run: |
-          tag=$(gh release view --json tagName --jq .tagName)
-          gh release download "$tag" --pattern 'JMRI.*.tgz' --dir "$RUNNER_TEMP"
-          cd "$RUNNER_TEMP"
-          file=$(ls JMRI.*.tgz)
-          sum=$(gh release view "$tag" --json body --jq .body | grep -F "$file" | grep -oE '[0-9a-f]{64}')
-          echo "$sum  $file" | sha256sum --check
-          tar -xzf "$file"
+        run: sh scripts/download-release.sh newest "$RUNNER_TEMP"
       - name: Save the railroad with JMRI
         run: sh scripts/save-sample-railroad.sh "$RUNNER_TEMP/JMRI"
       - name: Read the railroad

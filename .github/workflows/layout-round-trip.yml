@@ -1,0 +1,54 @@
+# JMRI (https://www.jmri.org/) has to be able to open the layout folders that
+# Dispatch-R writes. This check edits a copy of the sample layout and has real
+# JMRI load and save it. It runs when the code that writes the files changes.
+name: JMRI round trip
+
+on:
+  pull_request:
+    paths:
+      - "crates/jmri-records/**"
+      - "crates/dispatchrr-jmri-storage/**"
+      - "tools/layout-roundtrip/**"
+      - ".github/workflows/layout-round-trip.yml"
+      - "scripts/download-release.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  round-trip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      # JMRI recommends running on Java 21.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download JMRI 5.2, 5.16, and the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for release in v5.2 v5.16 newest; do
+            sh scripts/download-release.sh "$release" "$RUNNER_TEMP/$release"
+          done
+      - name: Edit a copy of the sample layout
+        run: |
+          cp -R crates/jmri-records/tests/layouts/sample.jmri "$RUNNER_TEMP/edited"
+          file=operations/OperationsCarRoster.xml
+          cargo run -p jmri-records --example edit_sample --locked -- \
+            "crates/jmri-records/tests/layouts/sample.jmri/$file" > "$RUNNER_TEMP/edited/$file"
+      - name: Load and save both layouts with JMRI
+        run: |
+          python3 tools/layout-roundtrip/check_edited.py \
+            --jmri "$RUNNER_TEMP/v5.2/JMRI" \
+            --jmri "$RUNNER_TEMP/v5.16/JMRI" \
+            --jmri "$RUNNER_TEMP/newest/JMRI" \
+            crates/jmri-records/tests/layouts/sample.jmri "$RUNNER_TEMP/edited"

@@ -295,6 +295,11 @@ on its own from the repository root:
   One of these tests compares the table in the README with the checks in the
   code. That test runs
   without a browser, so the commit hooks run it too.
+- A pull request that changes the code that writes layout folders has real
+  [JMRI](https://www.jmri.org/) load and save an edited copy of the sample
+  layout. See `tools/layout-roundtrip/README.md`, "Check a layout that
+  Dispatch-R edited". The workflow is
+  `.github/workflows/layout-round-trip.yml`.
 - The check scripts' own tests, each on a throwaway repository: every
   `scripts/tests/test-*.sh`, plus `python3 scripts/tests/test-check-private-terms.py`,
   `python3 scripts/tests/test-check-personal-details.py`,
@@ -311,6 +316,7 @@ on its own from the repository root:
   `pre-commit run changed-assertions-tests --all-files`,
   `python3 scripts/tests/test-check-change-size.py`,
   `python3 tools/layout-roundtrip/tests/test_roundtrip.py`,
+  `python3 tools/layout-roundtrip/tests/test_check_edited.py`,
   `pre-commit run ast-grep-tests --all-files`,
   `pre-commit run ast-grep-path-tests --all-files`,
   `python3 scripts/tests/test-review-gate.py`,

@@ -22,4 +22,8 @@ exclude_re = [
   # refused. A name that is already in a list is not added again.
   "replace > with >= in add_cars",
   "replace > with >= in add_names",
+  # A car that gets a new attribute is compared only with the other attributes.
+  # The order that JMRI (https://www.jmri.org/) writes lists each of them once,
+  # so two ranks are never equal.
+  "replace > with >= in Rewrite<'a, 'input>::set",
 ]

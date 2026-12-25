@@ -1,4 +1,4 @@
-//! Adds cars to [JMRI](https://www.jmri.org/)'s
+//! Adds and changes cars in [JMRI](https://www.jmri.org/)'s
 //! `operations/OperationsCarRoster.xml`. See "A new car" in
 //! `docs/reference/jmri-inventory-files.md` for what JMRI writes. New roads,
 //! types, colors, lengths, and owners are added to JMRI's lists.
@@ -14,8 +14,10 @@ use crate::edit::{EditError, Edits, NewElement};
 use crate::record_file::{RecordFileError, children};
 use crate::rolling_stock::joined_key;
 
+mod change;
 mod name_lists;
 
+pub use change::{CarChange, CarValue, change_cars};
 use name_lists::{NameList, add_names};
 
 /// The location and the track where a car is.
@@ -60,11 +62,49 @@ pub struct NewCar<'a> {
     pub passenger: bool,
 }
 
-/// Why the cars could not be added.
+/// The order in which JMRI writes a car's attributes.
+const ATTRIBUTE_ORDER: [&str; 29] = [
+    "id",
+    "roadName",
+    "roadNumber",
+    "type",
+    "length",
+    "color",
+    "weight",
+    "weightTons",
+    "built",
+    "locationId",
+    "secLocationId",
+    "moves",
+    "date",
+    "selected",
+    "owner",
+    "value",
+    "rfid",
+    "locUnknown",
+    "outOfService",
+    "blocking",
+    "comment",
+    "passenger",
+    "hazardous",
+    "caboose",
+    "fred",
+    "utility",
+    "kernel",
+    "leadKernel",
+    "load",
+];
+
+/// Why the cars could not be edited.
 #[derive(Debug)]
 pub enum CarEditError {
     /// The file could not be read, or one of its lists is missing.
     File(RecordFileError),
+    /// The file has no car with this key.
+    NoSuchCar(String),
+    /// The car with this key has entries or attributes inside it that could not
+    /// be written back.
+    HasChildren(String),
     /// Another car already has this ID.
     IdInUse(String),
     /// A car's weight is not written as ounces, such as `2.5`.
@@ -77,6 +117,10 @@ impl fmt::Display for CarEditError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             CarEditError::File(error) => error.fmt(f),
+            CarEditError::NoSuchCar(key) => write!(f, "there is no car {key:?}"),
+            CarEditError::HasChildren(key) => {
+                write!(f, "rewriting the car {key:?} would lose data")
+            }
             CarEditError::IdInUse(id) => write!(f, "another car already has the ID {id:?}"),
             CarEditError::BadWeight(weight) => write!(f, "{weight:?} is not a weight"),
             CarEditError::Edit(error) => error.fmt(f),
@@ -294,4 +338,40 @@ fn weight_tons(car: &NewCar<'_>, ounces: f64, scale: u32) -> Option<String> {
     };
 
     Some(format!("{}", (ounces * factor).trunc()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // `change_cars` places a new attribute by `ATTRIBUTE_ORDER`, and `add_cars`
+    // has a list of its own. Both lists have to agree.
+    #[test]
+    fn a_new_car_has_its_attributes_in_the_order_that_jmri_writes() {
+        let car = NewCar {
+            road_name: "A",
+            road_number: "1",
+            type_name: "B",
+            length: 1,
+            color: "C",
+            weight: "1",
+            built: "1",
+            owner: "D",
+            comment: "E",
+            place: Some(CarPlace {
+                location_id: "1",
+                track_id: Some("1s1"),
+            }),
+            out_of_service: true,
+            caboose: true,
+            passenger: true,
+        };
+        let ranks: Vec<_> = attributes("A1", &car, "1", Some("1"), "E")
+            .iter()
+            .map(|(name, _)| ATTRIBUTE_ORDER.iter().position(|other| other == name))
+            .collect();
+
+        assert!(ranks.iter().all(Option::is_some));
+        assert!(ranks.is_sorted());
+    }
 }

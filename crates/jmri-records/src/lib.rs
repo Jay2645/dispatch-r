@@ -7,7 +7,8 @@
 //! for that file with its contents.
 //!
 //! [`add_cars`] takes the text of the car file and returns new text with your
-//! cars added. It formats each car the way JMRI does.
+//! cars added. It formats each car the way JMRI does. [`change_cars`] edits the
+//! cars that are already in the file.
 //!
 //! [`Edits`] changes only the parts of a file that you ask it to. It returns
 //! the new text. Your program has to save it to the file.
@@ -25,7 +26,7 @@ mod rolling_stock;
 mod roster;
 
 pub use cars::{Car, read_cars};
-pub use cars_edit::{CarEditError, CarPlace, NewCar, add_cars};
+pub use cars_edit::{CarChange, CarEditError, CarPlace, CarValue, NewCar, add_cars, change_cars};
 pub use edit::{EditError, Edits, NewElement};
 pub use locations::{Location, Track, TrackType, read_locations};
 pub use locomotives::{Locomotive, read_locomotives};
