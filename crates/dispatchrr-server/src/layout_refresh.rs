@@ -7,6 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 use std::{io, thread};
 
+use dispatchrr_equipment::{LayoutSettings, PlaceLookup};
+
 use crate::open_layout::OpenLayout;
 
 const TIME_BETWEEN_READS: Duration = Duration::from_secs(10);
@@ -57,14 +59,15 @@ impl Logged {
     }
 }
 
-/// Starts a thread that reads the layout every ten seconds.
+/// Starts a thread that reads the layout every ten seconds. If nobody has
+/// confirmed the layout's settings yet, pass `None`.
 ///
 /// # Errors
 ///
 /// Returns an error if the thread cannot be started.
-pub fn start_refreshing(layout: OpenLayout) -> io::Result<()> {
+pub fn start_refreshing(layout: OpenLayout, settings: Option<LayoutSettings>) -> io::Result<()> {
     let thread = thread::Builder::new().name("layout".to_owned());
-    thread.spawn(move || refresh_forever(layout))?;
+    thread.spawn(move || refresh_forever(layout, settings.as_ref()))?;
     Ok(())
 }
 
@@ -72,12 +75,12 @@ pub fn start_refreshing(layout: OpenLayout) -> io::Result<()> {
     clippy::disallowed_methods,
     reason = "another program can change a file at any time, and a network share does not always report the change"
 )]
-fn refresh_forever(mut layout: OpenLayout) -> ! {
+fn refresh_forever(mut layout: OpenLayout, settings: Option<&LayoutSettings>) -> ! {
     let mut logged = Logged::default();
 
     loop {
         layout.refresh();
-        let problems = problems(&layout);
+        let problems = problems(&layout, settings);
 
         for problem in logged.solved_problems(&problems) {
             tracing::info!("solved: {problem}");
@@ -95,17 +98,35 @@ fn refresh_forever(mut layout: OpenLayout) -> ! {
     }
 }
 
-// If the cars and the locomotives have the same problem, it is listed only
-// once.
-fn problems(layout: &OpenLayout) -> BTreeSet<String> {
+// Lists each reason why the server could not read the places, the cars, the
+// locomotives, or the DCC records. Also lists each mistake in `layout.toml`. If
+// the same reason applies to the cars and the locomotives, it is listed once.
+fn problems(layout: &OpenLayout, settings: Option<&LayoutSettings>) -> BTreeSet<String> {
     let errors = [
         layout.places().error(),
         layout.cars().error(),
         layout.locomotives().error(),
         layout.dcc().error(),
     ];
-    let errors = errors.into_iter().flatten();
-    errors.map(ToString::to_string).collect()
+    let errors = errors.into_iter().flatten().map(ToString::to_string);
+    let mistakes = settings.map_or_else(Vec::new, |settings| settings_mistakes(layout, settings));
+    errors.chain(mistakes).collect()
+}
+
+// Compares `layout.toml` with the layout and lists each mistake. If a person
+// deletes a track in another program, the track's ID stays in `layout.toml`.
+// The server logs the old ID and keeps running. If the server has not read the
+// locations and tracks yet, the list is empty.
+fn settings_mistakes(layout: &OpenLayout, settings: &LayoutSettings) -> Vec<String> {
+    let Some(places) = layout.places().contents() else {
+        return Vec::new();
+    };
+
+    settings
+        .check_places(&PlaceLookup::new(places))
+        .iter()
+        .map(|mistake| format!("check layout.toml: {mistake}"))
+        .collect()
 }
 
 #[cfg(test)]
@@ -114,6 +135,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     use dispatchrr_equipment::{EquipmentFolders, EquipmentResults, EquipmentStorage, LayoutFiles};
+    use dispatchrr_equipment_server::read_settings;
     use dispatchrr_jmri_storage::JmriStorage;
     use dispatchrr_server_shell::layout_access::LayoutAccess;
 
@@ -141,7 +163,7 @@ mod tests {
         let mut logged = Logged::default();
         let mut read = || {
             layout.refresh();
-            let problems = problems(&layout);
+            let problems = problems(&layout, None);
             let solved = logged.solved_problems(&problems);
             let new = logged.new_problems(problems);
             (solved, new, logged.new_numbers(&layout))
@@ -164,6 +186,16 @@ mod tests {
         let no_cars = "<operations-config><cars/></operations-config>";
         fs::write(profile.join(CARS), no_cars).unwrap();
         assert_eq!(read(), (vec![], vec![], vec![("cars", 0)]));
+    }
+
+    #[test]
+    fn the_ids_are_not_checked_before_the_places_are_read() {
+        let access = LayoutAccess::new(PathBuf::from("missing"), vec![]);
+        let mut layout = OpenLayout::new(Box::new(JmriStorage::default()), access);
+        layout.refresh();
+        let settings = "label_codes = 'none'\ncopy_numbers = 'plain'\n[places.2]";
+        let settings = read_settings(settings).unwrap();
+        assert_eq!(settings_mistakes(&layout, &settings), Vec::<String>::new());
     }
 
     // A network drive can take a long time to answer. In this test, the drive
@@ -191,6 +223,6 @@ mod tests {
     fn the_server_does_not_wait_for_the_first_read() {
         let access = LayoutAccess::new(PathBuf::from("layout"), vec![]);
         let layout = OpenLayout::new(Box::new(SilentDrive), access);
-        start_refreshing(layout).unwrap();
+        start_refreshing(layout, None).unwrap();
     }
 }

@@ -1,17 +1,21 @@
-//! Starts the Dispatch-R server. The server reads its settings from the file
-//! `install.toml` in the data folder. It then opens the layout and sends the
-//! web page to browsers.
+//! Starts the Dispatch-R server. The server reads its settings from the files
+//! `install.toml` and `layout.toml` in the data folder. It then opens the
+//! layout and sends the web page to browsers.
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
 // Cargo.toml stops using the workspace lints.
 #![forbid(unsafe_code)]
 
 use std::error::Error;
+use std::fmt::Display;
+use std::io::ErrorKind;
 use std::net::{Ipv4Addr, TcpListener};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use std::{env, fs};
+use std::{env, fs, io};
 
+use dispatchrr_equipment::LayoutSettings;
+use dispatchrr_equipment_server::read_settings;
 use dispatchrr_jmri_storage::JmriStorage;
 use dispatchrr_server::layout_refresh::start_refreshing;
 use dispatchrr_server::open_layout::OpenLayout;
@@ -42,12 +46,9 @@ async fn run() -> Result<(), Box<dyn Error>> {
     let data_folder = env::args_os()
         .nth(1)
         .ok_or("usage: dispatchrr-server DATA_FOLDER")?;
-    let settings_file = PathBuf::from(data_folder).join("install.toml");
-    let name = settings_file.display();
-    let text = fs::read_to_string(&settings_file)
-        .map_err(|error| format!("Dispatch-R cannot read {name}: {error}"))?;
-    let settings = read_install_settings(&text)
-        .map_err(|error| format!("{name} has a mistake in it: {error}"))?;
+    let data_folder = PathBuf::from(data_folder);
+    let settings = read_file(&data_folder.join("install.toml"), read_install_settings)?;
+    let layout_settings = read_layout_settings(&data_folder.join("layout.toml"))?;
 
     // TODO: Listen on IPv6 too. Some networks have only IPv6 addresses.
     let port = settings.port;
@@ -72,8 +73,29 @@ async fn run() -> Result<(), Box<dyn Error>> {
     // computer. It can also save a path that starts with a prefix, such as
     // `home:`. If a layout uses either one, the server needs these values.
     let layout = OpenLayout::new(Box::new(JmriStorage::default()), access);
-    start_refreshing(layout)?;
+    start_refreshing(layout, layout_settings)?;
 
     serve(listener, settings.plain_http, web_page::<Page>()).await?;
     Ok(())
+}
+
+// If `layout.toml` is missing, the server starts without the layout's settings.
+fn read_layout_settings(file: &Path) -> io::Result<Option<LayoutSettings>> {
+    match read_file(file, read_settings) {
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+        settings => settings.map(Some),
+    }
+}
+
+fn read_file<T, E: Display>(
+    file: &Path,
+    read_text: impl FnOnce(&str) -> Result<T, E>,
+) -> io::Result<T> {
+    let name = file.display();
+    let text = fs::read_to_string(file).map_err(|error| {
+        let problem = format!("Dispatch-R cannot read {name}: {error}");
+        io::Error::new(error.kind(), problem)
+    })?;
+    read_text(&text)
+        .map_err(|error| io::Error::other(format!("{name} has a mistake in it: {error}")))
 }

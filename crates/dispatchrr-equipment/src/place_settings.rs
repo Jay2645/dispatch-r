@@ -5,8 +5,8 @@
 //! sections 1, 3, and 4.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::iter;
 use std::num::NonZeroU8;
+use std::{fmt, iter};
 
 use serde::{Deserialize, Serialize};
 
@@ -53,6 +53,24 @@ pub enum SettingsMistake {
     FaultHasPlaces(NamedPlace),
     /// A place with the role `Stage` contains other places.
     StageHasPlaces(NamedPlace),
+}
+
+impl fmt::Display for SettingsMistake {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (place, role) = match self {
+            Self::MissingPlace { key } => {
+                return write!(f, "the layout has no place with the ID {key}");
+            }
+            Self::FaultHasPlaces(place) => (place, "fault"),
+            Self::StageHasPlaces(place) => (place, "stage"),
+        };
+
+        write!(
+            f,
+            "{} ({}) cannot have the role {role:?} because it contains other places",
+            place.key, place.name
+        )
+    }
 }
 
 /// What a location or track is used for.

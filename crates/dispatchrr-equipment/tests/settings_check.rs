@@ -119,6 +119,23 @@ fn a_fault_or_a_stage_at_the_top_of_a_deep_tree_is_a_mistake() {
 }
 
 #[test]
+fn the_text_of_a_mistake_names_the_place() {
+    let mistakes = [
+        missing("attic"),
+        SettingsMistake::FaultHasPlaces(named("shelf")),
+        SettingsMistake::StageHasPlaces(named("basement")),
+    ];
+    assert_eq!(
+        mistakes.map(|mistake| mistake.to_string()),
+        [
+            "the layout has no place with the ID attic",
+            "shelf (The shelf) cannot have the role \"fault\" because it contains other places",
+            "basement (The basement) cannot have the role \"stage\" because it contains other places",
+        ]
+    );
+}
+
+#[test]
 fn an_empty_layout_has_none_of_the_places_in_the_settings() {
     assert_eq!(check(&[], &[]), []);
     assert_eq!(check(&[], &[("box", Some(Role::Fault))]), [missing("box")]);
