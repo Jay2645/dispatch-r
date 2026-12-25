@@ -1203,9 +1203,7 @@ dependencies = [
 name = "dispatchrr-equipment-server"
 version = "0.0.1"
 dependencies = [
- "alias-search",
  "dispatchrr-equipment",
- "gungraun",
  "serde",
  "toml",
 ]
@@ -1220,6 +1218,15 @@ dependencies = [
  "dispatchrr-equipment",
  "dispatchrr-look-friendly",
  "dispatchrr-web-shell",
+]
+
+[[package]]
+name = "dispatchrr-inventory-server"
+version = "0.0.1"
+dependencies = [
+ "alias-search",
+ "dispatchrr-equipment",
+ "gungraun",
 ]
 
 [[package]]

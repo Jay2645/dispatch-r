@@ -6,8 +6,8 @@ use alias_search::SearchList;
 use dispatchrr_equipment::{InventoryItem, NamedPlace, ShopState};
 
 /// The number of cars and locomotives on one page of the Find screen.
-// TODO: Move this constant to `dispatchrr-equipment`. The browser needs the
-// number to work out how many pages there are.
+// TODO: Move this constant to a crate that the browser can use. The browser
+// needs the number to work out how many pages there are.
 pub const ITEMS_PER_PAGE: usize = 20;
 
 /// Holds a layout's cars and locomotives, and searches them. When the layout's
@@ -33,9 +33,9 @@ pub struct FoundItems<'a> {
 }
 
 impl ItemSearch {
-    /// Gets a layout's cars and locomotives ready to search. The `items`
-    /// argument is the list that
-    /// [`InventoryRecords::items`](crate::InventoryRecords::items) returns.
+    /// Gets a layout's cars and locomotives ready to search. To get the list
+    /// for `items`, call `InventoryRecords::items` in
+    /// `dispatchrr-equipment-server`.
     pub fn new(items: Vec<InventoryItem>) -> Self {
         let list = SearchList::new(items.iter().map(searched_texts));
         Self { items, list }

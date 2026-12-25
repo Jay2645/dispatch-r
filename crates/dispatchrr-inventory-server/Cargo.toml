@@ -1,0 +1,24 @@
+[package]
+name = "dispatchrr-inventory-server"
+description = "Searches a layout's cars and locomotives for the Find screen."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+
+[dependencies]
+alias-search = { path = "../alias-search" }
+dispatchrr-equipment = { path = "../dispatchrr-equipment" }
+
+[dev-dependencies]
+gungraun = "0.19.4"
+
+[[bench]]
+name = "item_search"
+harness = false
+
+[lints]
+workspace = true

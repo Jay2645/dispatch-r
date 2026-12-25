@@ -314,9 +314,9 @@ on its own from the repository root:
   does much more work than before on a railroad as large as Miniatur Wunderland.
   `cargo bench -p alias-search --bench search` fails when making or searching a
   list of 18,000 entries takes much more work than before.
-  `cargo bench -p dispatchrr-equipment-server --bench item_search` fails when
-  preparing or searching a list of 13,000 cars and 5,000 locomotives takes much
-  more work than before.
+  `cargo bench -p dispatchrr-inventory-server --bench item_search` prepares a
+  list of 13,000 cars and 5,000 locomotives and then searches it. If either step
+  takes much more work than before, the command fails.
   [Gungraun](https://github.com/gungraun/gungraun) counts processor instructions,
   so a slow or busy computer gives the same result. You need
   [Valgrind](https://valgrind.org/), which has no Windows version, and
@@ -324,7 +324,7 @@ on its own from the repository root:
   change is worth the extra work, raise the limit in
   the same change. The limits are in `crates/jmri-records/benches/mega.rs`,
   `crates/alias-search/benches/search.rs`, and
-  `crates/dispatchrr-equipment-server/benches/item_search.rs`.
+  `crates/dispatchrr-inventory-server/benches/item_search.rs`.
 - `cargo test -p jmri-records --test other_layouts` reads railroads that
   other modelers published. The test for a railroad you have not downloaded is
   shown as ignored. See
