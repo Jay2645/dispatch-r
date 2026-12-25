@@ -192,9 +192,11 @@ this line. If so, say why it is the way it is. If not, say nothing.
 - **Write sentences a person would say** in comments and in the text of messages
   and errors. Keep a subject next to its verb, name a thing in full, state a
   fact without defending it, and make no claim that can go out of date. Point to
-  a document with "See X for Y". [Vale](https://vale.sh/) refuses the sentence
-  shapes that break these rules (see `.vale/DispatchR` for the full set). When
-  Vale refuses a sentence, the message explains how to rewrite the sentence.
+  a document with "See X for Y". If an LLM agent wrote a comment or a message,
+  the commit hooks use [Vale](https://vale.sh/) to refuse many of the sentences
+  that break these rules. A few of the rules check a person's writing too. See
+  `.vale/DispatchR` for the wording rules of this project. When a sentence is
+  refused, the message explains how to rewrite the sentence.
 - **Name a test after the behavior it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Use a serial comma** before the last item of a list of three or more, as

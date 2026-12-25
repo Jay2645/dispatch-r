@@ -96,6 +96,11 @@
   input: |
     /// Each one stands for a folder JMRI knows.
   contains: DispatchR.Personified
+- name: a sentence that names the ai-tells package is allowed
+  format: py
+  input: |
+    # The rules of ai-tells are only for agents.
+  want: ""
 - name: a person who knows
   format: rs
   input: |
