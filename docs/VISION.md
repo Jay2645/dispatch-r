@@ -416,6 +416,12 @@ Easy operation for train clubs at shows is a design goal.
   home wait.
 - Members check a locomotive in for the day, keep the throttle apps they know,
   or skip signing in altogether and use the throttles the club already has.
+- The computer at a club can be open to every member, with nobody signing in at
+  it. A member can tap a name there. The history then shows that name beside the
+  work, and marks the name as not verified.
+- An install has no owner. Several people can hold every permission. If none of
+  those people is still around, whoever keeps the computer can get the club back
+  in with a one-time link.
 - The public can get a supervised "drive this train" throttle with a speed cap
   and a time limit.
 - When a visiting member's car breaks, the bad order follows it home to its

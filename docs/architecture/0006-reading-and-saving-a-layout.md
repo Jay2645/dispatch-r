@@ -103,10 +103,11 @@ another program follows the files and behavior of that program instead.
   approval. Dispatch-R checks a path and every link in the path before opening
   anything. The rule is the same on every operating system. A mapped drive or a
   mounted share counts as a folder on this computer, because a person set it up.
-- **An approval covers one share on one server.** At first, only the install's
-  owner can approve a share. The owner can let other people approve shares.
-  Dispatch-R saves approvals with the install. A layout from a stranger cannot
-  bring an approval with it.
+- **An approval covers one share on one server.** Approving a share is a
+  permission of its own. At first, only a sign-in that holds every permission
+  has it. Whoever has it can give it to others (0011, section 4). Dispatch-R
+  saves approvals with the install. A layout from a stranger cannot bring an
+  approval with it.
 - When the home program changes something, the storage module gives the new
   records. Dispatch-R works out what changed (0005, section 8).
 
