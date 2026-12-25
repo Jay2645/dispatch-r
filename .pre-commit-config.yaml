@@ -235,6 +235,13 @@ repos:
         pass_filenames: false
         files: ^scripts/(check-personal-details\.py|tests/test-check-personal-details\.py)$
 
+      - id: layout-roundtrip-tests
+        name: the tests of the layout round-trip tool
+        entry: python3 tools/layout-roundtrip/tests/test_roundtrip.py
+        language: unsupported
+        pass_filenames: false
+        files: ^tools/layout-roundtrip/
+
       - id: check-private-terms
         name: no word from the owner's private list
         entry: python3 scripts/check-private-terms.py

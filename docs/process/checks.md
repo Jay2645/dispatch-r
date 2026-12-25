@@ -290,6 +290,7 @@ on its own from the repository root:
   `pre-commit run blank-lines-tests --all-files`,
   `pre-commit run changed-assertions-tests --all-files`,
   `python3 scripts/tests/test-check-change-size.py`,
+  `python3 tools/layout-roundtrip/tests/test_roundtrip.py`,
   `pre-commit run ast-grep-tests --all-files`,
   `pre-commit run ast-grep-path-tests --all-files`,
   `python3 scripts/tests/test-review-gate.py`,

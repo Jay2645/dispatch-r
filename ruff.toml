@@ -34,6 +34,9 @@ extend-select = [
 # The check scripts are command-line programs, and they print what they find.
 # They run git and cargo with a list of arguments and no shell.
 "scripts/*.py" = ["T201", "S603", "S607"]
+# The round-trip tool runs Java with a list of arguments and no shell. The XML
+# is a layout that you chose to try. The parser fetches nothing from outside it.
+"tools/layout-roundtrip/*.py" = ["S314", "S603"]
 
 [lint.mccabe]
 max-complexity = 10
