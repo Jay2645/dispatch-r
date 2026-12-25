@@ -9,6 +9,7 @@
 #![forbid(unsafe_code)]
 
 mod profile_files;
+mod read_records;
 mod to_records;
 
 pub use profile_files::{JmriStorage, JmriStorageError, ProfileFiles};
