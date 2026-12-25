@@ -402,13 +402,14 @@ ruff for code), use it rather than writing our own. Our own checks cover only
 what is particular to this project.
 
 The workspace also promises to build with an older Rust: the version named by
-`rust-version` in `Cargo.toml`. Check that with exactly that version from [rustup](https://rustup.rs/), putting
-the number from `Cargo.toml` in place of `1.85` below:
+`rust-version` in `Cargo.toml`. These commands read the version from that file,
+install it with [rustup](https://rustup.rs/), and then build and test with it:
 
 ```sh
-rustup toolchain install 1.85 --profile minimal
-cargo +1.85 build --workspace --all-targets --locked
-cargo +1.85 test --workspace --locked
+oldest=$(sed -n 's/^rust-version *= *"\(.*\)"/\1/p' Cargo.toml)
+rustup toolchain install "$oldest" --profile minimal
+cargo "+$oldest" build --workspace --all-targets --locked
+cargo "+$oldest" test --workspace --locked
 ```
 
 If a change needs a newer Rust than that, raise `rust-version` in the same
