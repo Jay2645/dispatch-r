@@ -44,8 +44,8 @@ pub enum Outcome<E> {
     /// The change is made. The old file now has the name `kept_file`.
     Done,
     /// The change is made, but a temporary file could not be renamed or
-    /// removed. The old file may still be at `new_file`, and the caller still
-    /// has to check that file for changes.
+    /// removed. Read both `new_file` and `kept_file`. Either one may hold the
+    /// old file or another program's file.
     DoneWithoutCleanup(E),
     /// Another program changed or removed the file, and its change is left as
     /// it is. The old file or the new file may still be at `new_file` or
@@ -132,7 +132,9 @@ impl FileChange {
             }
         }
 
-        // With no error, another program removed the file or kept changing it.
+        // If no step reported an error, another program removed the file or
+        // kept changing it. The code also gets here if a share still reports
+        // the files as missing after a finished swap.
         let Some(error) = last_error else {
             return Outcome::ChangedByAnotherProgram;
         };
@@ -148,9 +150,8 @@ impl FileChange {
 
         match self.choose(&found) {
             Next::StopDone => Outcome::Done,
-            Next::StopChanged | Next::StopKeptNameInUse | Next::LookAgain => {
-                Outcome::ChangedByAnotherProgram
-            }
+            Next::StopKeptNameInUse => Outcome::KeptNameInUse,
+            Next::StopChanged | Next::LookAgain => Outcome::ChangedByAnotherProgram,
             Next::RemoveSpareNewName | Next::NameOldFile => Outcome::DoneWithoutCleanup(error),
             // A changed file has its name back and also still has `kept_file`.
             Next::RemoveSpareKeptName if found.name != self.old => Outcome::ChangedByAnotherProgram,

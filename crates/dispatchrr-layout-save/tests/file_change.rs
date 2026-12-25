@@ -559,6 +559,15 @@ fn a_file_that_already_has_the_kept_name_is_not_lost() {
 }
 
 #[test]
+fn a_kept_name_in_use_is_reported_even_if_every_try_fails() {
+    let files = [(NAME, "old"), (NEW_FILE, "new"), (KEPT_FILE, "older")];
+    let mut folder = Folder::new(&files, true);
+    folder.unreadable_from = Some((0, 2 * TRIES));
+
+    assert_eq!(replace().make(&folder), Outcome::KeptNameInUse);
+}
+
+#[test]
 fn the_old_file_still_exists_if_no_step_ever_works_again() {
     for (can_exchange, fault, step) in every_failure() {
         let mut folder = both_files(can_exchange);
