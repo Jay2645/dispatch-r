@@ -314,12 +314,13 @@ section 7, for the one way to lose a change that waits.
   happens. First, though, the program looks for a file that the save left
   missing. If the program finds one, it puts the old file back. Then each file
   is compared with what the note expected. If another program has changed one in
-  the meantime (someone carried on in JMRI after a crash), nothing is finished
-  or undone: it is a case for the write guard in 0004, section 12, and the user
-  is shown what was left unapplied. If neither can be done, the user is shown
-  exactly which parts were saved and which were not, never a blanket "not
-  saved". A change that such a save could not write waits (0004, section 12).
-  Record [0007](0007-saving-changes-to-a-layout.md) designs this.
+  the meantime (someone carried on in JMRI after a crash), the program leaves
+  the other program's files as they are. The write guard then trips (0004,
+  section 12). The user is shown which changes were not applied. If the change
+  can be neither finished nor undone, the user is shown exactly which parts were
+  saved and which were not, never a blanket "not saved". A change that such a
+  save could not write waits (0004, section 12). Record
+  [0007](0007-saving-changes-to-a-layout.md) designs this.
 - The IDs of requests already carried out are **kept with the layout**, in
   the extras, and are written only after the change itself is on disk. They
   survive a restart and travel with a check-out, for at least as long as a
