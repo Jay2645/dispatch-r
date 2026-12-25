@@ -81,9 +81,9 @@ a save:
 - JMRI saves an Operations file by renaming the old file to `.bak`, making a new
   empty file, and filling it. During the save, the file can be missing, empty,
   or cut short.
-- The command "Reset Database" in Operations deletes the Operations files. The
-  `.bak` files stay. Sometimes a file is missing but its `.bak` file is there.
-  JMRI may be saving the file. Or someone may have reset Operations.
+- The command "Reset Database" in Operations deletes the Operations files and
+  keeps the `.bak` files. If a program finds only the `.bak` file, JMRI may be
+  saving the file, or someone may have reset Operations.
 - JMRI 5.14 and earlier save `roster.xml` by renaming the old file to `.bak` and
   then writing a new `roster.xml`, so it can be missing or cut short too. JMRI
   5.16 and later write the new roster to `roster.xml.new` and copy `roster.xml`

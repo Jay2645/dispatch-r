@@ -60,8 +60,8 @@ pub enum JmriStorageError {
     /// again.
     EmptyFile(PathBuf),
     /// This file is missing, but its `.bak` file is there. JMRI may be saving
-    /// the file now. Or someone may have reset Operations. A reset deletes the
-    /// file and keeps the `.bak` file.
+    /// the file now. If someone resets Operations in JMRI, the file goes
+    /// missing too. The reset keeps the `.bak` file.
     BeingSaved(PathBuf),
     /// This file was read, but its contents are not valid. The file may be cut
     /// short because JMRI is saving it.
