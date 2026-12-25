@@ -25,6 +25,8 @@ type RecoveryResult = Result<Recovered<&'static str>, RecoveryFailure<&'static s
 const ALL_WRITTEN: usize = 5;
 /// This number is larger than the step count of any recovery.
 const EVERY_STEP: usize = 100;
+/// The crate gives up on a removal after this many refused steps.
+const TRIES: usize = 6;
 /// This number is larger than the number of waits in any recovery.
 const FOREVER: usize = 100_000;
 
@@ -255,6 +257,26 @@ fn a_save_that_stopped_before_writing_every_new_file_keeps_everything() {
     }
 }
 
+#[test]
+fn a_spare_temporary_new_name_does_not_stop_the_recovery() {
+    let is_moved = |folder: &Folder| {
+        let is_new = folder.contents(LOG).as_deref() == Some("new log");
+        is_new && folder.contents(&kept_file(LOG)).is_none()
+    };
+    let folder = finishable_saves().find(is_moved).unwrap();
+    folder.set(&new_file(LOG), Some("new log"));
+
+    let result = run_recovery(&folder);
+
+    let Ok(Recovered::Finished(left)) = &result else {
+        panic!("{result:?}");
+    };
+    assert_eq!(left, &[]);
+    assert_eq!(folder.contents(&new_file(LOG)), None);
+    assert_eq!(folder.contents(NOTE), None);
+    assert_all_new(&folder, "");
+}
+
 /// Returns true if no file has its new contents yet. A missing file still
 /// counts as old, because a recovery puts its old contents back first.
 fn has_only_old_files(folder: &Folder) -> bool {
@@ -369,39 +391,52 @@ fn a_recovery_that_can_do_nothing_lists_the_files_with_new_contents() {
     }
 }
 
-/// Finishes a save after its first new file is in place. The temporary name of
-/// that file has `contents` and cannot be removed. Returns the files that could
-/// not be removed.
-fn finish_with_a_stuck_name(can_exchange: bool, contents: &str) -> Vec<(PathBuf, &'static str)> {
+#[test]
+fn an_old_file_that_keeps_the_new_files_temporary_name_is_reported() {
     let name = new_file(NAME);
-    let (_, mut folder) = stopped_saves(NAME, false)
-        .into_iter()
-        .find(|(stop, folder)| {
-            stop.can_exchange == can_exchange
-                && folder.contents(NAME).as_deref() == Some("new cars")
-                && folder.contents(&name).as_deref() == Some(contents)
-        })
-        .unwrap();
-    folder.fails = Some((0..6, Fault::BeforeTheStep));
+    let is_swapped = |(stop, folder): &(Stop, Folder)| {
+        let has_new = folder.contents(NAME).as_deref() == Some("new cars");
+        stop.can_exchange && has_new && folder.contents(&name).as_deref() == Some("old cars")
+    };
+    let saves = stopped_saves(NAME, false).into_iter();
+    let (_, mut folder) = { saves }.find(is_swapped).unwrap();
+    folder.fails = Some((0..TRIES, Fault::BeforeTheStep));
 
     let result = run_recovery(&folder);
 
     let Ok(Recovered::Finished(left)) = result else {
         panic!("{result:?}");
     };
-    left
+    assert_eq!(left, [(PathBuf::from(name), "refused")]);
 }
 
-#[test]
-fn an_old_file_that_keeps_the_new_files_temporary_name_is_reported() {
-    let left = finish_with_a_stuck_name(true, "old cars");
+/// Recovers `folder` while the share refuses `TRIES` steps, from `first` on. If
+/// a temporary file of a layout file is reported as left behind, it has to be
+/// in the folder.
+fn check_the_leftover_report(mut folder: Folder, first: usize) {
+    folder.fails = Some((first..first + TRIES, Fault::BeforeTheStep));
 
-    assert_eq!(left, [(PathBuf::from(new_file(NAME)), "refused")]);
+    let Ok(Recovered::Finished(left)) = run_recovery(&folder) else {
+        return;
+    };
+
+    // A copy or the note may have no temporary file at all. The crate still
+    // reports that name if the share refuses to remove it.
+    let is_of_a_layout_file = |name: &str| FILES.iter().any(|(file, ..)| name.starts_with(file));
+    let names = left.iter().filter_map(|(path, _)| path.to_str());
+
+    for name in names.filter(|name| is_of_a_layout_file(name)) {
+        assert!(folder.contents(name).is_some(), "{name} from step {first}");
+    }
 }
 
 #[test]
 fn a_spare_name_that_is_removed_later_is_not_reported() {
-    assert_eq!(finish_with_a_stuck_name(false, "new cars"), []);
+    for first in 0..EVERY_STEP {
+        for folder in finishable_saves() {
+            check_the_leftover_report(folder, first);
+        }
+    }
 }
 
 #[test]
@@ -735,6 +770,10 @@ fn an_unchanged_file_is_not_reported_as_another_programs_work() {
 
                 let case = format!("{can_exchange}, {is_kept}, {fault:?} at {step}");
                 assert_eq!(folder.contents(NAME).unwrap(), "old cars", "{case}");
+                let is_finished = matches!(result, Ok(Recovered::Finished(_)));
+                let mut names = folder.names().into_iter();
+                let spare = names.find(|name| name.ends_with("dispatch-r-new"));
+                assert!(!is_finished || spare.is_none(), "{case}: {spare:?}");
                 let reason = result.err().map(|failure| failure.reason);
                 let is_expected =
                     matches!(reason, None | Some(FailureReason::NewFileIncomplete(_)));
