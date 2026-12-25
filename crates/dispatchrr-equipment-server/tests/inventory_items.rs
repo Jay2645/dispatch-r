@@ -227,7 +227,7 @@ fn without_settings_an_item_keeps_the_values_from_its_record() {
 }
 
 #[test]
-fn an_item_in_the_shop_has_a_fault_or_a_stage_instead_of_a_place() {
+fn an_item_in_the_shop_has_a_fault_or_a_stage() {
     let items = made_up().items(Some(&confirmed()));
     let coupler = place(("3", "Workshop"), Some(("3s1", "Broken coupler")));
     let paint = place(("3", "Workshop"), Some(("3s2", "Needs paint")));
@@ -245,6 +245,16 @@ fn an_item_in_the_shop_has_a_fault_or_a_stage_instead_of_a_place() {
         assert_eq!(item.role, Some(role));
         assert_eq!(item.shop, Some(shop));
     }
+}
+
+#[test]
+fn an_item_on_a_repair_track_in_a_town_has_the_town_as_its_place() {
+    let roles = [("1", Role::Layout), ("1s1", Role::Fault)];
+    let items = made_up().items(Some(&settings(LabelCodes::Unused, &roles)));
+    let town = ("1", "Pine Hollow");
+    let repair_track = place(town, Some(("1s1", "Main yard")));
+    assert_eq!(items[0].place, Some(place(town, None)));
+    assert_eq!(items[0].shop, Some(ShopState::Fault(repair_track)));
 }
 
 #[test]

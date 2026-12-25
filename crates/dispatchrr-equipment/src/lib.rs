@@ -5,7 +5,7 @@
 //! - find the places around and inside a place
 //! - split a road number into its parts
 //! - apply a layout's settings to its equipment
-//! - find out why an item is in the shop
+//! - find out where an item is and why it is in the shop
 //! - check a layout's settings against its places
 //! - suggest settings for label codes, and find items that still need a code
 //! - suggest a role for a place, using the word lists in the crate's text files

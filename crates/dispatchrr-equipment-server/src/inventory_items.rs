@@ -200,7 +200,10 @@ fn equipment_item(
     settings: Option<&LayoutSettings>,
 ) -> InventoryItem {
     let key = record.place.as_deref();
-    let place = key.and_then(|key| ItemPlace::find(key, places));
+    let place = key.and_then(|key| match settings {
+        Some(settings) => settings.item_place(key, places),
+        None => ItemPlace::find(key, places),
+    });
     let shop = key.and_then(|key| settings?.shop_state(key, places));
 
     InventoryItem {
@@ -212,7 +215,7 @@ fn equipment_item(
         needs_label_code: reading.needs_label_code(),
         road_number: reading.road_number,
         label_code: reading.label_code,
-        place: place.filter(|_| shop.is_none()),
+        place,
         location_unknown: record.location_unknown,
         role: reading.role,
         shop,

@@ -110,8 +110,8 @@ proposal already filled in, costs the person a minute.
   the item where JMRI has it and shows the change to the person. If JMRI's
   location and track for the item are still what Dispatch-R last read or wrote,
   Dispatch-R keeps the place that it has on record. That place can be one with
-  no JMRI track, or the place of an item on a shop track. If the write guard was
-  tripped and the item's place has two versions
+  no JMRI track, or the place that a person recorded for an item in the shop. If
+  the write guard was tripped and the item's place has two versions
   ([0007](0007-saving-changes-to-a-layout.md), section 3), a person confirms
   which place is accurate.
 - **An item that is part of a planned move in JMRI** (on a train, with a
@@ -131,10 +131,35 @@ proposal already filled in, costs the person a minute.
 - A shop track is a fault (a bad-order reason) or a stage (intake, needs
   programming, needs test, or another the person names). If an item is on a shop
   track, Dispatch-R gives the item the fault or stage of that track. If the
-  track stands for a fault, the item is bad-ordered for that fault. If the
-  item's place is also recorded somewhere else, that is the item's place. If
-  not, the item's place is unknown. Faults and stages are separate facts from
-  the place (0001 section 5).
+  track stands for a fault, the item is bad-ordered for that fault. Faults and
+  stages are separate facts from the place (0001 section 5).
+- An item in the shop also has a place. The place is where the item is now. For
+  example, a person may keep a car with a broken coupler in a drawer until
+  someone fixes it. Dispatch-R offers to record that new place. Dispatch-R saves
+  the new place in the extras, and JMRI keeps the item on its shop track
+  (INV-38). If nobody records a new place, Dispatch-R works out the place in
+  these steps:
+  1. Dispatch-R starts with the smallest place around the shop track and works
+     outward. It stops at the first place with the layout or storage role. If a
+     place has no role of its own, it has the role of the next place around it.
+     For example, an item on the repair track of Barstow yard is at Barstow
+     yard.
+  2. If no place around the track has either role, Dispatch-R shows where the
+     item was before someone put it in the shop. Dispatch-R marks that place, as
+     in "Before the shop: Barstow yard, track 3". The item may have moved since
+     then.
+  3. If Dispatch-R never saved where the item was, it shows "No place recorded".
+     The place filter has "No place recorded" as a choice, so a person can list
+     these items.
+- If someone moved an item to a shop track in JMRI, Dispatch-R uses these steps
+  too. Every list of items in the shop shows the place of each item.
+
+  TODO: Let a person record the new place. Also save the place from before the
+  shop. Until then, Dispatch-R uses only step 1, and some items have no place.
+
+  TODO: Build the place filter with "No place recorded" as a choice. A person
+  can then list the items that have no place.
+
 - Each shop track stands for one fault or stage. If someone moves an item off
   the track in JMRI, Dispatch-R clears that fault or stage from the item. If the
   item went to another shop track, Dispatch-R gives the item the fault or stage
