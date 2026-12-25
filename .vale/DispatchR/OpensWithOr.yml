@@ -5,12 +5,16 @@
 # the file now, or someone may have reset Operations."
 #
 # The rule allows "Or" in a question, as in "Did the train stop? Or is the train
-# still moving?" The rule also allows "Or" at the start of a paragraph. Such a
-# paragraph can give a second way to do the same job.
+# still moving?" A program cannot tell the period in "St. Louis" from the end of a
+# sentence. If a question mark follows "Or" anywhere in the same text, the rule
+# therefore reports nothing.
+#
+# The rule also allows "Or" at the start of a paragraph. Such a paragraph can give
+# a second way to do the same job.
 extends: existence
 message: "The sentence that opens with '%s' finishes the thought of the sentence before it. Join the two sentences with a comma and 'or'. You can also rewrite the second sentence so that it makes sense by itself."
 level: error
 ignorecase: false
 nonword: true
 tokens:
-  - '(?<=[.!][)"”''’]*\s)Or\b(?!(?:[^.!?]|[.!?](?=\S))*\?),?(?:\s\S+){1,3}'
+  - '(?<=[.!][)"”''’]*\s)Or\b(?![^?]*\?),?(?:\s\S+){1,3}'

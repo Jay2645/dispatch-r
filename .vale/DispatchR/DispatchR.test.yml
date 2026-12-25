@@ -2643,6 +2643,11 @@
     light broken? The train stops. Or not? The page loads. Or is version 5.14 still
     running?
   want: ""
+- name: a question that opens with "Or" and has an abbreviation in it
+  format: md
+  input: |
+    The page loads. Or is the train at St. Louis still running?
+  want: ""
 - name: '"Or" that opens a paragraph or a list item, and "Or" in quotation marks'
   format: md
   input: |
