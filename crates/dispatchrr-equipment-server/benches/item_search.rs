@@ -8,8 +8,10 @@
     reason = "Gungraun's macros make public items without doc comments"
 )]
 
-use dispatchrr_equipment::{EquipmentRecord, InventoryItem, Place};
-use dispatchrr_equipment_server::{InventoryRecords, ItemSearch};
+use dispatchrr_equipment::{
+    InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber,
+};
+use dispatchrr_equipment_server::ItemSearch;
 use gungraun::prelude::*;
 use gungraun::{Callgrind, EventKind};
 
@@ -20,7 +22,7 @@ const ROADS: [&str; 6] = ["ATSF", "UP", "SP", "BN", "CNW", "PHW"];
 const TYPES: [&str; 4] = ["Boxcar", "Flatcar", "Covered Hopper", "Tank Car"];
 const COLORS: [&str; 3] = ["Red", "Black", "Green"];
 // We misspelled one word of this query on purpose. If a word is misspelled, the
-// search does more work. It compares that word with every word in the records
+// search does more work. It compares that word with every word in the details
 // of the cars and locomotives.
 const QUERY: &str = "atsf boxcar weathred";
 
@@ -43,15 +45,21 @@ fn pick<const N: usize>(words: [&str; N], number: usize) -> String {
         .to_owned()
 }
 
-fn made_up_record(number: usize) -> EquipmentRecord {
-    EquipmentRecord {
-        key: number.to_string(),
+fn made_up_item(number: usize, keys: fn(RecordKeys) -> ItemKeys) -> InventoryItem {
+    let full_road_number = format!("{}-{:04}", 1000 + number, number % 10_000);
+    InventoryItem {
+        keys: keys(RecordKeys::Equipment(number.to_string())),
+        dcc_unreadable: false,
         road_name: pick(ROADS, number),
-        road_number: format!("{}-{:04}", 1000 + number, number % 10_000),
+        road_number: RoadNumber::with_base(&full_road_number),
+        full_road_number,
         type_name: pick(TYPES, number),
-        dcc_key: None,
-        place: Some((number % TRACKS).to_string()),
+        label_code: None,
+        needs_label_code: false,
+        place: Some(made_up_track(number % TRACKS)),
         location_unknown: false,
+        role: None,
+        shop: None,
         out_of_service: false,
         owner: "Sam".to_owned(),
         color: pick(COLORS, number),
@@ -62,24 +70,22 @@ fn made_up_record(number: usize) -> EquipmentRecord {
     }
 }
 
-fn made_up_track(number: usize) -> Place {
-    Place {
+fn made_up_track(number: usize) -> ItemPlace {
+    let place = NamedPlace {
         key: number.to_string(),
         name: format!("Track {number}"),
-        inside: None,
-        track_type: None,
+    };
+    ItemPlace {
+        place,
+        inside: Vec::new(),
     }
 }
 
 fn made_up_items() -> Vec<InventoryItem> {
-    let records = InventoryRecords {
-        places: (0..TRACKS).map(made_up_track).collect(),
-        cars: (0..CARS).map(made_up_record).collect(),
-        locomotives: (CARS..CARS + LOCOMOTIVES).map(made_up_record).collect(),
-        dcc: Some(Vec::new()),
-        dcc_was_read: true,
-    };
-    records.items(None)
+    let cars = (0..CARS).map(|number| made_up_item(number, ItemKeys::Car));
+    let locomotives = CARS..CARS + LOCOMOTIVES;
+    let locomotives = locomotives.map(|number| made_up_item(number, ItemKeys::Locomotive));
+    cars.chain(locomotives).collect()
 }
 
 fn made_up_search() -> ItemSearch {
