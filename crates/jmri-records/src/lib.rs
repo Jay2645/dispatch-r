@@ -5,8 +5,14 @@
 //! profile's `profile.properties` files tell you where to find the Operations
 //! files and the roster. Open each file in your program, then call the function
 //! for that file with its contents.
+//!
+//! [`Edits`] changes only the parts of a file that you ask it to. It returns
+//! the new text. Your program has to save it to the file.
+
+pub use roxmltree;
 
 mod cars;
+mod edit;
 mod locations;
 mod locomotives;
 mod profile;
@@ -15,11 +21,12 @@ mod rolling_stock;
 mod roster;
 
 pub use cars::{Car, read_cars};
+pub use edit::{EditError, Edits};
 pub use locations::{Location, Track, TrackType, read_locations};
 pub use locomotives::{Locomotive, read_locomotives};
 pub use profile::{
     JmriFolders, PathSetting, PathSettingError, Prefix, ProfileError, ProfileFolders,
 };
-pub use record_file::RecordFileError;
+pub use record_file::{RecordFileError, parse_xml};
 pub use rolling_stock::{RollingStock, RollingStockList};
 pub use roster::{RosterAddress, RosterEntry, read_roster};

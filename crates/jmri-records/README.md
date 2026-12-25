@@ -1,11 +1,12 @@
 # jmri-records
 
-Reads the files of a [JMRI](https://www.jmri.org/) profile. Operations is the
-part of JMRI that plans trains, and its files list the locations, tracks, cars,
-and locomotives. JMRI also keeps a roster, where each locomotive is listed with
-its address and the type of decoder in it. The profile's `profile.properties`
-files tell you where to find the Operations files and the roster. Open each file
-in your program, then call the function for that file with its contents.
+Reads the files of a [JMRI](https://www.jmri.org/) profile, and changes values
+in them. Operations is the part of JMRI that plans trains, and its files list
+the locations, tracks, cars, and locomotives. JMRI also keeps a roster, where
+each locomotive is listed with its address and the type of decoder in it. The
+profile's `profile.properties` files tell you where to find the Operations files
+and the roster. Open each file in your program, then call the function for that
+file with its contents.
 
 The JMRI project did not make this crate. JMRI® is a registered trademark of the
 JMRI project.
@@ -19,9 +20,21 @@ and ["The roster"](../../docs/reference/jmri-inventory-files.md#the-roster-roste
 
 [java-properties](https://crates.io/crates/java-properties) reads the properties
 files, and [roxmltree](https://crates.io/crates/roxmltree) reads the XML files.
-The other XML crates compared were
+For reading, we also compared
 [quick-xml](https://crates.io/crates/quick-xml), which reads a file as a stream
 of events, and [xmltree](https://crates.io/crates/xmltree), which loses the
 file's formatting when it writes. roxmltree reads the whole file into a tree and
-gives the position of each attribute's value, so a writer can replace one value
-and keep the rest of the file as JMRI wrote it.
+gives the position of each attribute's value.
+
+`Edits` puts new text at those positions. The rest of the file stays the same.
+You give it a file's text, and it returns the new text. These crates did not fit
+as writers. [edit-xml](https://crates.io/crates/edit-xml),
+[uppsala](https://crates.io/crates/uppsala), and
+[xmlem](https://crates.io/crates/xmlem) rewrite parts of the files in
+`tests/layouts` that nobody changed. [xot](https://crates.io/crates/xot) refuses
+a file with a document type line. quick-xml writes an unchanged file back byte
+for byte. It does not give the position of an attribute's value.
+
+JMRI's `roster.xml` writes each line break in a comment as `<?p?>`. If you set
+a comment in that file, make that change to the value before you pass it to
+`set_attribute`.

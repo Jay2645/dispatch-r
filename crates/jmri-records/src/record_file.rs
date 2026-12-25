@@ -70,6 +70,24 @@ impl fmt::Display for RecordFileError {
 
 impl Error for RecordFileError {}
 
+/// Reads XML text into a tree. Use the tree to find the elements you pass to
+/// [`Edits`].
+///
+/// # Errors
+///
+/// Returns [`roxmltree::Error`] if the text is not well-formed XML.
+///
+/// [`Edits`]: crate::Edits
+pub fn parse_xml(text: &str) -> Result<Document<'_>, roxmltree::Error> {
+    // JMRI's XML files may have a document type line, which roxmltree refuses
+    // by default.
+    let options = ParsingOptions {
+        allow_dtd: true,
+        ..ParsingOptions::default()
+    };
+    Document::parse_with_options(text, options)
+}
+
 /// The name of a JMRI file and the elements it must have.
 pub(crate) struct RecordFile {
     pub(crate) name: &'static str,
@@ -86,14 +104,7 @@ impl RecordFile {
         let text = std::str::from_utf8(contents)
             .map_err(|error| RecordFileError::NotUtf8 { file, error })?;
 
-        // JMRI's XML files may have a document type line, which roxmltree
-        // refuses by default.
-        let options = ParsingOptions {
-            allow_dtd: true,
-            ..ParsingOptions::default()
-        };
-        Document::parse_with_options(text, options)
-            .map_err(|error| RecordFileError::NotXml { file, error })
+        parse_xml(text).map_err(|error| RecordFileError::NotXml { file, error })
     }
 
     pub(crate) fn find_list<'a, 'input>(
