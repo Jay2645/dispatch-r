@@ -48,7 +48,7 @@ and the decisions they rest on, are in 0001.
   tunnel that runs on the Dispatch-R computer itself hides the real source
   address, because all its connections come from that computer. The security
   review that comes before Dispatch-R is first opened to the internet checks
-  both lines by name.
+  both lines of defense by name.
 - **Every entry point checks which address a request was sent to and which
   page sent it,** and refuses one that another site's page has made the
   browser send. The same-computer entry point needs this most: any web page open
@@ -148,7 +148,8 @@ assistants connect.
   - every token it makes is listed under it, and taking the parent away takes
     those away too. A connection that an assistant's token set up, to Home
     Assistant for one, ends when the assistant's token does, and its trains
-    are stopped (section 11). The office shows which tokens hang on which;
+    are stopped (section 11). If a token was made by another token, the office
+    shows which token made it;
   - whether a token may make tokens at all is a permission the install's owner
     grants, and it starts off.
 
@@ -223,10 +224,10 @@ stops one train, programs wait until the train is given back
 - **A connection is a path to a command station or a bus.** Each connection is a
   module that offers some of a set of abilities: throttle, track power,
   accessories, sensors, programming, clock, and measurements such as speed and
-  current. The set is defined in one place, and it grows only there. That
-  place is a shared module of its own, which every connection and every
-  module that drives hardware lists. A module that needs a reading asks
-  for the ability, never for one manufacturer's crate.
+  current. The set is defined in one place, and it grows only there. That place
+  is a shared module of its own. Every connection and every module that drives
+  hardware lists that shared module as a dependency. A module that needs a
+  reading asks for the ability, never for one manufacturer's crate.
 - The server reaches a command station through a network bridge at the
   layout, a network port on the station, or a USB or serial cable. Over the
   network, nothing of ours has to be installed on a computer at the layout, so
@@ -379,11 +380,11 @@ and the work of a helper machine.
   open or by renewing on a timer. See [0010](0010-train-safety.md), section 2,
   for the times.
 - **When Dispatch-R itself has to stop a train, it usually stops every train.**
-  Not every part of a layout can be seen. A train stopped out of sight is there
-  for one that kept running to hit. An emergency stop sets the speed of every
-  train on the layout to zero. If someone is running a train from a handheld
-  throttle, that train stops too. Dispatch-R makes an emergency stop in each of
-  these cases:
+  Not every part of a layout can be seen. A train can stop where nobody can see
+  it. If the other trains kept running, one of them could hit it. An emergency
+  stop sets the speed of every train on the layout to zero. If someone is
+  running a train from a handheld throttle, that train stops too. Dispatch-R
+  makes an emergency stop in each of these cases:
   - A module that is driving trains is switched off.
   - A connection is lost while Dispatch-R is driving any train (above).
   - Someone disconnects a command station, or switches a connection module off,
@@ -397,15 +398,16 @@ and the work of a helper machine.
   - Dispatch-R comes back from a crash and finds that it had been driving a
     train (0001, section 4).
 
-  Its own trains are those last commanded through it, by whatever way in. If it
-  is driving nothing, it stops nothing, and a shutdown or a crash leaves the
-  layout as it was. If a program's lease ends while the program is driving a
-  train, Dispatch-R stops that train and the trains that could reach it (above).
-  One setting makes Dispatch-R stop every train when a person's controller drops
-  off. If that setting is off, Dispatch-R stops only that person's trains. If
-  track power goes off under a train that a person is driving, Dispatch-R sets
-  the speed of that train to zero (below). Dispatch-R leaves the other trains
-  alone.
+  If the last command to a train came through Dispatch-R, Dispatch-R counts that
+  train as its own. The command can come through any entry point or any adapter.
+  If Dispatch-R is not driving any train, it does not stop any train. In that
+  case, a shutdown or a crash leaves the layout as it was. If a program's lease
+  ends while the program is driving a train, Dispatch-R stops that train and the
+  trains that could reach it (above). One setting makes Dispatch-R stop every
+  train when a person's controller drops off. If that setting is off, Dispatch-R
+  stops only that person's trains. If track power goes off under a train that a
+  person is driving, Dispatch-R sets the speed of that train to zero (below).
+  Dispatch-R leaves the other trains alone.
 - **Dispatch-R does not update or restart itself while a train is moving,**
   whether it moves that train itself or detects the train being run from a
   handheld throttle. When something outside it orders it to stop while it is
@@ -448,7 +450,8 @@ detail:
 - For anything the layout's home program can represent, the home program's data
   is the record, written the way that makes the most sense to that program
   ([0006](0006-reading-and-saving-a-layout.md)). The rest of this section
-  uses JMRI as the example. Its rules hold for every home program.
+  uses JMRI as the example. The rules in this section hold for every home
+  program.
 - **An area set read-only is never written, whatever is asked.** Dispatch-R
   refuses requests that would write in a read-only area, and explains that
   the area is read-only. The exception is a request that only adds something,
@@ -471,15 +474,15 @@ detail:
     has stopped using the files, a person confirms which version is accurate
     (0007, section 3). Dispatch-R does not quietly accept the loss and it does
     not knowingly overwrite.
-- **The guard has a limit, stated plainly.** JMRI takes no locks on the files
-  it writes, so a lock cannot keep the two programs apart. Dispatch-R can
-  only look. It looks again immediately before every save, and it keeps a
-  backup of the copy it replaces. A save by another program that lands in the
-  instant between that look and the write can still be overwritten. Such a loss
-  can only happen while two programs are writing the same file, which sharing a
-  folder by area exists to prevent. Making the backup from the file as it
-  is at the moment of writing keeps the overwritten copy in nearly
-  every case. The method is in 0007, section 2.
+- **The guard has a limit, stated plainly.** JMRI takes no locks on the files it
+  writes, so a lock cannot keep the two programs apart. Dispatch-R can only
+  check whether a file has changed. It checks again immediately before every
+  save. It also keeps a backup of the copy that it replaces. If another program
+  saves the file in the instant between that check and the write, Dispatch-R can
+  still overwrite that save. Such a loss can only happen while two programs are
+  writing the same file. Sharing a folder by area is meant to prevent that.
+  Making the backup from the file as it is at the moment of writing keeps the
+  overwritten copy in nearly every case. The method is in 0007, section 2.
 - **JMRI lets a profile keep its user files or roster somewhere else,**
   and its user files in a different place on each computer. Dispatch-R reads
   where they are from the profile and never assumes. Record 0007, sections 7
@@ -498,8 +501,8 @@ detail:
   which would silently drop what a newer JMRI added.
 - Each file is saved whole. Nothing in the folder needs a lock, a change
   notification, file permissions, or links between files, because a network
-  share may provide none of them. Changes made by other programs are found by
-  looking.
+  share may provide none of them. To find changes made by other programs,
+  Dispatch-R checks the files again.
 - Changes are gathered for a moment and written together, and always written
   before the folder is handed over or the program stops. A request is answered
   only once its change has been written (0001, section 1).
@@ -578,9 +581,9 @@ detail:
   which warns whoever runs it not to forward that port, and not to put a proxy
   or a tunnel in front of it on that computer or any other. The exception ends
   when sign-in is built. Until then, anyone on that network, guests included,
-  can see where every item is kept. Nothing outside may build on what it serves,
-  because things are addressed there by JMRI's identifiers until permanent IDs
-  arrive. Its words are already in translation files.
+  can see where every item is kept. Nothing outside Dispatch-R may rely on what
+  the screen serves. Until things have permanent IDs, the screen identifies them
+  by JMRI's identifiers. The screen's words are already in translation files.
 - **The first version that writes to a layout** builds the permission check, the
   event stream, the entry points, and sign-in for real. It also stores the state
   of the layout and of the install.

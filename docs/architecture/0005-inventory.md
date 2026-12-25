@@ -39,10 +39,11 @@
 7. **A load is an item whose place may be a car.** It moves with that car.
    The load field that JMRI keeps on the car belongs to operations, and
    inventory does not change it.
-8. **An entry that changes in JMRI keeps its ID.** A rule matches a
-   relabel. Any other change the rule cannot settle is listed for the
-   person to pair. Only a thing whose entries have all gone, with nothing
-   new to pair it with, goes to the trash.
+8. **An entry that changes in JMRI keeps its ID.** If someone relabels an item
+   in JMRI, a rule matches the old entry with the new entry. If the rule cannot
+   settle a change, Dispatch-R lists the entries, and the person pairs them.
+   Only a thing whose entries have all gone, with nothing new to pair it with,
+   goes to the trash.
 
 The requirements this answers are INV-8 to INV-10, INV-12 to INV-15, INV-18, INV-23, INV-24,
 INV-38, INV-40, INV-48, and INV-53, within records
@@ -106,11 +107,13 @@ proposal already filled in, costs the person a minute.
   has no location or track in JMRI.
 - **Dispatch-R follows a move made in JMRI.** If JMRI's location or track for an
   item differs from what Dispatch-R last read or wrote for it, Dispatch-R puts
-  the item where JMRI has it and shows the change to the person. Otherwise the
-  place Dispatch-R has on record stands, including a place with no JMRI track
-  and the place of an item on a shop track. If the write guard was tripped and
-  the item's place has two versions ([0007](0007-saving-changes-to-a-layout.md),
-  section 3), a person confirms which place is accurate.
+  the item where JMRI has it and shows the change to the person. If JMRI's
+  location and track for the item are still what Dispatch-R last read or wrote,
+  Dispatch-R keeps the place that it has on record. That place can be one with
+  no JMRI track, or the place of an item on a shop track. If the write guard was
+  tripped and the item's place has two versions
+  ([0007](0007-saving-changes-to-a-layout.md), section 3), a person confirms
+  which place is accurate.
 - **An item that is part of a planned move in JMRI** (on a train, with a
   destination, with a schedule, in a kernel, in a consist, or with a clone, as
   the reference description lists) is moved only after the person is told what
@@ -126,9 +129,11 @@ proposal already filled in, costs the person a minute.
 ## 3. The shop
 
 - A shop track is a fault (a bad-order reason) or a stage (intake, needs
-  programming, needs test, or another the person names). An item on it is
-  bad-ordered for that reason, or at that stage, and its place is wherever
-  else it is recorded, or unknown. Faults and stages are separate facts from
+  programming, needs test, or another the person names). If an item is on a shop
+  track, Dispatch-R gives the item the fault or stage of that track. If the
+  track stands for a fault, the item is bad-ordered for that fault. If the
+  item's place is also recorded somewhere else, that is the item's place. If
+  not, the item's place is unknown. Faults and stages are separate facts from
   the place (0001 section 5).
 - Each shop track stands for one fault or stage. If someone moves an item off
   the track in JMRI, Dispatch-R clears that fault or stage from the item. If the
@@ -272,13 +277,15 @@ proposal already filled in, costs the person a minute.
 
 ## 8. Entries that change or disappear in JMRI
 
-- **A relabel is matched by rule** (0001 section 5, INV-18). In one load, where
-  entries have gone and others appeared, they are paired one for one on road,
-  type, and base number (the road number without its code and copy number).
-  If several entries fit, Dispatch-R compares their item numbers first. Next, it
-  compares everything else JMRI keeps for a car (such as color, length, owner,
-  date built, weight, comment, and where the car stands). Only entries alike in
-  all these are listed for the person to pair.
+- **A relabel is matched by rule** (0001 section 5, INV-18). When Dispatch-R
+  reads JMRI's files, it may find that some entries are gone and new ones have
+  appeared. If an old entry and a new entry have the same road, type, and base
+  number, Dispatch-R pairs them, one for one. The base number is the road number
+  without its code and copy number. If several entries fit, Dispatch-R compares
+  their item numbers first. Next, it compares everything else JMRI keeps for a
+  car (such as color, length, owner, date built, weight, comment, and where the
+  car stands). Only entries alike in all these are listed for the person to
+  pair.
 - **In any other case where an entry disappears as new entries appear,**
   Dispatch-R lists the old and new entries together, and the person pairs them.
   For example, someone may have changed the road number or corrected the road
@@ -294,13 +301,16 @@ proposal already filled in, costs the person a minute.
   entity unavailable instead of deleting it. If the entry comes back in JMRI
   under the same road and number, it is the same thing and leaves the trash
   (0001 section 5). A record deleted in Dispatch-R never comes back this way.
-- **Places follow the same rules.** A JMRI location or track is matched by
-  the ID that JMRI gave it, so renaming it keeps it. One whose entry has gone
-  is listed for pairing with any new location or track in the same load. Only
-  when nothing new appeared does it go to the trash. The places and the
-  record of the items that Dispatch-R keeps under the location or track go
-  with it, so that restoring the location or track puts them back. The
-  location or track is gone for good only when the person empties the trash.
+- **Places follow the same rules.** Dispatch-R matches a JMRI location or track
+  by the ID that JMRI gave it. If someone renames a location or track in JMRI,
+  Dispatch-R still treats it as the same location or track. If the entry of a
+  location or track is gone, Dispatch-R lists it beside any new locations and
+  tracks that appeared in the same reading of the files. The person then pairs
+  the old entry with a new one. If nothing new appeared in that reading, the
+  missing location or track goes to the trash. The places and the record of the
+  items that Dispatch-R keeps under the location or track go with it, so that
+  restoring the location or track puts them back. The location or track is gone
+  for good only when the person empties the trash.
 
 ## What the read-only screen shows
 
