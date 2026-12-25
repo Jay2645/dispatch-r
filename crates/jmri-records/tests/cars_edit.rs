@@ -185,7 +185,13 @@ fn a_file_without_a_list_is_refused() {
             .replace(&format!("</{list}>"), "</other>");
         let result = add_cars(file.as_bytes(), HO, &[tank_car()]);
 
-        assert!(matches!(result, Err(CarEditError::File(_))), "{list}");
+        let Err(CarEditError::File(error)) = result else {
+            panic!("{list} was not refused");
+        };
+        assert!(
+            error.to_string().starts_with("OperationsCarRoster.xml"),
+            "{list}"
+        );
     }
 }
 
