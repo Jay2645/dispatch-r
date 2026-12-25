@@ -122,7 +122,7 @@ TODO: have the server program ask for the approval and save it.
   program's files at different times (0007, section 7).
 - **The home program may act on a change.** For example, moving a car can change
   what JMRI's trains do with it. The person is told about such an effect and
-  agrees before anything is saved.
+  agrees before anything is written to the home program's files.
 - **Nothing is dropped silently.** Dispatch-R saves in the extras every fact
   that the home program has no place for, as part of the same change. If the
   program holds only a simpler version of a fact, the extras keep the full one.
