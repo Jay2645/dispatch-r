@@ -347,18 +347,32 @@ section 7, for the one way to lose a change that waits.
   taken. If the server stopped between saving a change and noting its ID, the
   repeat finds the car already on the shelf it asks for, and that is success,
   not a conflict.
-- The offline queue is a list of layout changes waiting to go through the
-  same permission check. It belongs to the web page saved to a phone, which a
-  browser allows only for a page loaded over HTTPS.
-- **Dispatch-R never drops a queued request silently.** If it is refused, or
-  the phone has to sign in again first, it stays on the phone and the person
-  is shown it. A browser can still clear a page's storage by itself, and no code
-  of ours runs at that moment. The page asks the browser to keep its storage, and
-  always shows how many requests are waiting.
-- **A queued request has an age limit.** A request older than that is no longer
-  sent by itself; the person is shown it and decides. The IDs of requests
-  already carried out are kept at least that long, so a late repeat is always
-  recognized.
+- The offline queue is a list of layout changes waiting to go through the same
+  permission check. The web page keeps the queue in the browser. If the
+  connection drops while a page is open, a person can keep making changes, and
+  the page puts them in the queue. To open a page with no connection, the phone
+  needs a saved copy of the page. The phone's browser saves such a copy only for
+  a page loaded over HTTPS.
+- **A queued request waits for the person who made it.** If somebody else signs
+  in on the same phone, the page does not send the request. The page shows a
+  note that somebody else has unsent changes. The page does not show those
+  changes. The page sends the request after the person who made it signs in
+  again. The request also names the person who made it
+  ([0012](0012-the-public-interface.md), section 2). If a session ends just
+  before the page sends the request, the server may find a different sender. In
+  that case, the server refuses the request. The rule in this section about a
+  name in a request does not cover this one field. The server only compares the
+  field with the sender, and still works out the sender from the sign-in.
+- **Dispatch-R never drops a queued request silently.** If it is refused, or the
+  phone has to sign in again first, it stays on the phone and the person is
+  shown it. A browser can still clear a page's storage by itself, and no code of
+  ours runs at that moment. If the browser allows it, the page asks the browser
+  to keep its storage. The page always shows how many requests are waiting.
+- **A phone's queue may wait for 30 days.** The page no longer sends an older
+  request by itself. The person sees the old request beside the layout's current
+  values, and decides whether to send it. Dispatch-R keeps the ID of each
+  request for at least 30 days after the request was carried out. If the page
+  sends a request a second time by itself, Dispatch-R recognizes the repeat.
 
 **Live control** acts on the layout now: speed, direction, a horn, track
 power, throwing a switch. It passes the same permission check, and in every
@@ -472,6 +486,10 @@ other way it is the opposite.
   its connection settings inside the folder too. Some are shared, and some are
   in a subfolder for each computer. What Dispatch-R reads from those and what it
   writes to them is in 0007, section 9.
+- **The install keeps a copy of the layout's records.** If the server starts
+  while the layout's folder cannot be reached, the server uses that copy (0007,
+  section 7). The files in the layout's folder are still the layout, and the
+  copy never replaces them.
 - Live state is rebuilt by asking the hardware after a restart. Dispatch-R
   never restores a speed or turns track power back on from memory of what it
   was doing before.
@@ -634,7 +652,10 @@ other way it is the opposite.
   missing in the same load, it is new, and it is given an ID with no fuss. If
   the folder cannot be written at that moment, Dispatch-R keeps the new ID in
   the install's data folder. Until Dispatch-R has written the ID to the layout's
-  folder, the new thing is sent to no integration.
+  folder, the new thing is sent to no integration. If two installs each gave the
+  thing an ID in that time, Dispatch-R keeps the ID that is written to the
+  layout's folder first. The other install then uses that ID in its waiting
+  changes.
 - **A match that fails is never patched up silently.** If an ID has lost its
   JMRI entry and an unfamiliar entry has appeared in the same load (a
   renumbering, a relabel, or a thing deleted and added again), Dispatch-R does

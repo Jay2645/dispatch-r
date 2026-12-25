@@ -249,8 +249,8 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 
 - **The change log keeps each saved change:** who asked, the request (0001,
   section 1), the old values, the new values, and the save mark (section 8).
-  Changes are kept for 30 days, or for as long as a phone's queue may wait if
-  that is longer.
+  Dispatch-R keeps each change in the log for at least 30 days. A phone can send
+  a request that is 30 days old (0001, section 1).
 - **To undo a change, a person asks for the old values back.** The request goes
   through the permission check like any other. If someone has since
   changed a value that the undo depends on, the person who asked for the undo is
@@ -351,12 +351,35 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   picks one of the two versions. Until then, the item shows both versions, and
   the change waits. If the write guard has not tripped (section 3), every other
   change is saved as usual.
-- **Anyone with the permission for a change can cancel it while it waits.** The
-  item then has the home program's value again.
-- **A planned move in the home program does not make a change wait.** Suppose
-  that a car is on one of JMRI's trains. The screen shows what the train will
-  do. When the person agrees, Dispatch-R writes the change
-  ([0005](0005-inventory.md), section 2).
+- **Anyone with the permission for a change can cancel it while it waits.** If
+  no other change to the same value waits, the item then has the home program's
+  value again. If other changes to that value wait, they keep waiting, and the
+  item has the value from the newest one. If the canceled change added an item
+  that the home program does not have yet, the item goes to the trash. If the
+  home program already has a part of the item, the item stays. For example, a
+  new locomotive stays if it is already in JMRI's operations files and only its
+  roster entry waits. If the canceled change deleted an item, the item comes
+  back from the trash.
+- **If a person deletes an item, the item's other waiting changes end.** The
+  trash keeps the item with the values that the screen showed. If the item comes
+  back from the trash, each of its values that the home program does not have
+  waits again.
+- **A person can cancel a change or pick a version while the layout's folder
+  cannot be written.** Dispatch-R keeps that decision in the install's data
+  folder. When the folder can be written again, Dispatch-R carries out the
+  decision before it writes any waiting change.
+- **The install keeps a copy of the layout's records in its data folder.**
+  Dispatch-R updates the copy each time it reads or saves the layout. If
+  Dispatch-R starts while the layout's folder cannot be reached, Dispatch-R
+  shows the copy and its age. A person can still make changes, and those changes
+  wait. The copy also holds the changes from `waiting/`. A person can cancel
+  those changes too.
+- **A planned move in the home program is not a reason to wait.** Suppose that a
+  car is on one of JMRI's trains. The screen shows what the train will do. If
+  JMRI's files can be written, Dispatch-R writes the change when the person
+  agrees ([0005](0005-inventory.md), section 2). If JMRI's files cannot be
+  written, the change waits like any other change. The person then agrees before
+  Dispatch-R writes the change.
 - **In these cases, Dispatch-R refuses changes to the layout:**
   - Nobody has set the folder up in Dispatch-R yet.
   - Another install has the layout (section 4).
@@ -384,7 +407,10 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   and replaced. If nothing has changed, the returned files replace the home copy
   in one save, and the outside files go back to where they came from. If
   something has changed, the person sees the differences and chooses which copy
-  to keep. The replaced files are kept for 30 days.
+  to keep. The replaced files are kept for 30 days. If Dispatch-R may not write
+  the roster at home, the person also sees the changes that someone made to the
+  roster on the other computer. Dispatch-R keeps the returned roster files until
+  a person deletes them.
 - **Taking a check-out back** cancels its ID and makes the home copy writable.
   If that copy is brought back later, Dispatch-R does not check it in. The copy
   can still be opened as a separate layout.
@@ -460,6 +486,9 @@ What JMRI's files hold is described in
 - The same tests run on a local disk and on a network share.
 - Another program is made to change, hold open, empty, and remove a file at each
   step.
+- A test starts Dispatch-R while the layout's folder cannot be reached, and
+  changes a car. When the folder is back, the test checks that the change was
+  written to the home program's files exactly once.
 - Real JMRI opens a folder that Dispatch-R has saved, saves the folder again,
   and keeps every change. JMRI leaves the extras alone. The test runs for every
   change to the code that writes JMRI's files.

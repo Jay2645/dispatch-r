@@ -95,6 +95,13 @@ This request moves a car from one shelf to another:
   `was`. If a change brings something back from the trash, `was` has the time of
   the deletion. If the thing was deleted again after that time, it stays in the
   trash.
+- **`madeBy`** names the sender who was signed in when the request was made. The
+  field holds the same ID or fingerprint that the change log keeps for the
+  sender (0001, section 1). If `madeBy` is not the sender, Dispatch-R refuses
+  the request. Our web page puts `madeBy` in every request, because a request
+  can wait in the browser while somebody else signs in. Any other program can
+  leave `madeBy` out. Dispatch-R never uses `madeBy` to find out who the sender
+  is.
 - **If a request has a field that the server does not recognize, the server
   refuses the request.** The sender then finds out about a misspelled field.
 - **If someone adds a car in the home program, Dispatch-R gives the car an ID
@@ -115,6 +122,19 @@ This request moves a car from one shelf to another:
 - **If a request moves an item to a shop track, it can also give the place where
   the item is now.** For example, a car that needs work is taken off a train and
   put in a drawer.
+- **A DCC record has the same ID as its locomotive or car** (0001, section 5).
+  One type of change adds the DCC record. Another type changes its values, such
+  as the address and the decoder. If the roster cannot be written, the change
+  waits (0005, section 5).
+- **A person can add a place, such as a drawer.** `now` has the name of the
+  place and the ID of the place around it. `now` also has the role of the place,
+  such as storage (0005, section 1). Another type corrects the name of a place
+  that the home program does not have.
+- **A person can pair two entries of the home program that stand for one thing**
+  (0005, section 5). If the two entries had different IDs, the locomotive or car
+  keeps only the ID of its equipment record. With another type of change, the
+  person confirms that an entry is a separate locomotive. Dispatch-R then no
+  longer asks about that entry.
 
 ## 3. Answers
 
@@ -157,10 +177,9 @@ This request moves a car from one shelf to another:
   request was refused, it can be sent again.
 - **If the answer is `not-saved`, the sender can send the request again.** If a
   change is already on disk, Dispatch-R skips it.
-- **Dispatch-R keeps these IDs for at least 30 days.** If a phone may hold a
-  request for more than 30 days, Dispatch-R keeps the IDs just as long (0007,
-  section 5). If a request on a phone is too old, a person decides whether to
-  send it (0001, section 1).
+- **Dispatch-R keeps these IDs for at least 30 days.** If a request on a phone
+  is more than 30 days old, a person decides whether to send it (0001, section
+  1).
 - **If a second request has the same ID, Dispatch-R checks that the two requests
   match** (0001, section 1). The field `agreed`, the order of the fields, and
   the white space can be different.
@@ -193,6 +212,39 @@ This request moves a car from one shelf to another:
   mistake, a person can bring it back from the trash.
 - **If the layout already has the values in `now`, the answer is `done`** (0001,
   section 1). Dispatch-R does not check `was` in that case.
+
+### Settling a change that waits
+
+A change can wait for the home program's files (0007, section 7). A person
+settles such a change with one of these types of change. The first and the last
+type name the waiting change itself, by the ID of its request:
+
+- **Cancel the change.** `record` is the ID of its request. Dispatch-R cancels
+  every part of the request that still waits. If somebody has already canceled
+  the request, the answer is `done`. If the home program's files already have
+  the whole request, Dispatch-R refuses to cancel it.
+- **Keep the home program's version of a value.** `record` is the ID of the
+  thing, and `was` has the home program's value that the person saw. Every
+  change to that value that waits in Dispatch-R then ends. If the home program
+  has changed the value again, the answer is `conflict`. If another program
+  changed the files, Dispatch-R lists the values that have two versions (0007,
+  section 3). A person can keep the home program's version of each of those
+  values too.
+- **Agree to what the home program will do.** `record` is the ID of its request,
+  and `was` has the list that the person saw. If the list is different by then,
+  the answer is `needs-agreement` with the new list. The field `agreed` is only
+  for a request that Dispatch-R has not saved yet. If the sender sent a waiting
+  request again, the answer would be `done`, because Dispatch-R has saved it.
+
+To use one of these types, a person needs the permission that the waiting change
+needs. If a value has two versions and nothing waits, keeping the home program's
+version needs the permission to change that value.
+
+To pick Dispatch-R's version of a value, the sender sends an ordinary change.
+`was` has the home program's value, and `now` has Dispatch-R's version. While a
+value has two versions, Dispatch-R checks `was` against the home program's
+value. Dispatch-R answers `done` only if the home program already has the value
+in `now`.
 
 ## 4. Changes sent together
 
@@ -326,6 +378,17 @@ Each event looks like this:
 - A test deletes a thing, brings it back, and deletes it again. The test then
   copies the request that brought the thing back, gives the copy a new ID, and
   sends the copy. The thing has to stay in the trash.
+- A test sends a request under one sign-in and puts another sign-in's sender in
+  `madeBy`. The test checks that the answer is `refused` and that nothing has
+  changed.
+- A test makes the home program's files read-only, changes a car, and cancels
+  the change. The test checks that the car has the home program's value again.
+  Another test changes a car, deletes it, and cancels the deletion. The test
+  checks that the car has the changed value and that the value waits.
+- While a car's move waits, a test puts the car on one of the home program's
+  trains. The test reads the list of what the train will do, changes the train,
+  and agrees to the old list. The test checks that the answer is
+  `needs-agreement` and that no file has changed.
 - A test makes a save fail partway and sends the request again. The test checks
   that no change is made twice.
 - A test makes a layout of the largest size in ARCH-8 and asks for all its
