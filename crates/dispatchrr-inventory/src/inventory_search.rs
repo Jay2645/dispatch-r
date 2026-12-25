@@ -1,18 +1,13 @@
 //! On the Find screen, a person searches the cars and locomotives of a layout.
-//! An [`InventorySearch`] holds what the person searches for. The screen shows
-//! the [`InventoryResults`].
+//! An [`InventorySearch`] holds what the person searches for.
 
-use dispatchrr_equipment::InventoryItem;
 use serde::{Deserialize, Serialize};
 
 /// How many cars and locomotives are on a page of results.
 pub const ITEMS_PER_PAGE: usize = 20;
 
-/// Holds what a person searches for. If a field is missing in the JSON, the
-/// field gets its default value. If the JSON has an unknown field, reading the
-/// JSON fails.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, deny_unknown_fields)]
+/// Holds what a person searches for.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InventorySearch {
     /// The text that the person typed.
     pub text: String,
@@ -20,22 +15,6 @@ pub struct InventorySearch {
     pub still_to_label: bool,
     /// The page of results to show. The first page is 1.
     pub page: usize,
-}
-
-/// One page of the cars and locomotives that a search found.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct InventoryResults {
-    /// The search that found these items. If a person asks for page 9 and there
-    /// are only 4 pages, the results are page 4 and `page` is 4.
-    pub search: InventorySearch,
-    /// The cars and locomotives on this page.
-    pub items: Vec<InventoryItem>,
-    /// The number of items on all pages of the results.
-    pub total: usize,
-    /// How many items on the whole layout need a label code.
-    pub still_to_label: usize,
-    /// When the server last read the layout, it could not read these parts.
-    pub unreadable: Vec<LayoutPart>,
 }
 
 /// The server reads a layout one part at a time. These are the parts.

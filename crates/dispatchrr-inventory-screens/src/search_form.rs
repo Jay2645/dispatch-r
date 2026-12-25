@@ -4,9 +4,9 @@ use dioxus::prelude::*;
 use dispatchrr_core::FluentArgs;
 use dispatchrr_web_shell::words::{message, message_with};
 
-/// Draws the search box and the Still to label button. If any item needs a
-/// label or the button starts out on, the screen shows the button. After a
-/// person presses the button, the screen keeps showing it.
+/// Draws the search box and the Still to label button. The button is on the
+/// screen if any item needs a label, or if the person has already pressed the
+/// button.
 #[component]
 pub(crate) fn SearchForm(
     text: String,
@@ -41,7 +41,7 @@ pub(crate) fn SearchForm(
                 oninput: move |event| on_type.call(event.value()),
             }
 
-            if still_to_label > 0 || only_unlabeled || was_used() {
+            if still_to_label > 0 || was_used() {
                 button {
                     r#type: "button",
                     class: "filter-button",
