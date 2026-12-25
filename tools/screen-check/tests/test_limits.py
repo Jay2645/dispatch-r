@@ -120,6 +120,20 @@ DRAWN_LATE = (
 
 LOADING_SCREEN = DRAWN_LATE.replace("<body>", '<body><main aria-busy="true"><h1>T</h1></main>')
 
+# Each page starts with the words "Please wait" and a loading screen marked `aria-busy`. A second later, a script
+# replaces them with a heading and a button.
+UNUSUAL_LOADING_MARKS = {
+    name: DRAWN_LATE.replace("<body>", f"<body>{mark}")
+    for name, mark in {
+        "an empty loading screen": '<main><h1>Please wait</h1><div aria-busy="true"></div></main>',
+        "a loading screen with display: contents": '<main aria-busy="true" style="display: contents"><h1>Please wait</h1></main>',
+        "a loading screen in a shadow root": (
+            "<main><h1>Please wait</h1><div id='host'></div></main><script>document.getElementById('host')"
+            ".attachShadow({mode: 'open'}).innerHTML = '<div aria-busy=\"true\"></div>';</script>"
+        ),
+    }.items()
+}
+
 
 def late_page(script):
     """Adds a script to DRAWN_LATE. The script runs just before the page appears.
@@ -140,6 +154,22 @@ class DrawnAfterLoading(unittest.TestCase):
         for check in {"touch-target", "alfa"} - CANNOT_RUN[BROWSER]:
             with self.subTest(check):
                 self.assertTrue([line for line in lines_of(LOADING_SCREEN, check) if "button" in line.lower()])
+
+    def test_a_button_drawn_after_an_unusual_loading_mark_is_checked(self):
+        for name, page in UNUSUAL_LOADING_MARKS.items():
+            for check in {"touch-target", "alfa"} - CANNOT_RUN[BROWSER]:
+                with self.subTest(name, check=check):
+                    lines = lines_of(page, check)
+                    self.assertTrue([line for line in lines if "button" in line.lower()], lines)
+
+    def test_a_loading_mark_that_is_hidden_from_sight_is_not_waited_for(self):
+        hidden = LOADING_SCREEN.replace('aria-busy="true"', 'aria-busy="true" style="visibility: hidden"')
+        hidden = hidden.replace("document.body.innerHTML = ", "document.body.innerHTML += ")
+        for check in {"touch-target", "alfa"} - CANNOT_RUN[BROWSER]:
+            with self.subTest(check):
+                lines = lines_of(hidden, check, mock.patch.object(session, "BLANK_TIMEOUT_MS", 5000))
+                self.assertTrue([line for line in lines if "button" in line.lower()], lines)
+                self.assertNotIn("tool-error", [check_of(line) for line in lines], lines)
 
     def test_a_loading_screen_that_never_goes_away_is_reported(self):
         stuck = LOADING_SCREEN.replace("setTimeout", "void")
@@ -170,8 +200,11 @@ class DrawnAfterLoading(unittest.TestCase):
     def test_a_page_that_forbids_eval_is_checked(self):
         """Some servers forbid the browser to run a string as JavaScript."""
         policy = """<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'">"""
-        lines = lines_of(DRAWN_LATE.replace("<title>", policy + "<title>"), "touch-target")
-        self.assertEqual([check_of(line) for line in lines], ["touch-target", None], lines)
+        for check in {"touch-target", "alfa"} - CANNOT_RUN[BROWSER]:
+            with self.subTest(check):
+                lines = lines_of(DRAWN_LATE.replace("<title>", policy + "<title>"), check)
+                self.assertTrue([line for line in lines if "button" in line.lower()], lines)
+                self.assertNotIn("tool-error", [check_of(line) for line in lines], lines)
 
 
 NESTED = (

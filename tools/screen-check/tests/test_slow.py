@@ -115,6 +115,11 @@ class SlowPhone(unittest.TestCase):
         </script></body></html>"""
         self.assertIn("to settle", "\n".join(slow_lines(page)))
 
+    def test_a_loading_mark_that_is_hidden_from_sight_does_not_count_as_loading(self):
+        page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title></head><body>
+        <main><h1>S</h1><div aria-busy="true" style="visibility: hidden"></div></main></body></html>"""
+        self.assertNotIn("to settle", "\n".join(slow_lines(page)))
+
     def test_a_slow_emergency_stop_drawn_a_second_late_is_flagged(self):
         page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title></head><body><script>
         const busy = () => { const end = performance.now() + 400; while (performance.now() < end); };

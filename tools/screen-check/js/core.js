@@ -8,6 +8,22 @@
     '[role=button], [role=link], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], ' +
     '[role=switch], [role=tab], [role=checkbox], [role=radio], [role=slider]',
 
+  // Returns true if the page is showing a loading screen. The page marks its loading screen with `aria-busy`. If the
+  // marked element is empty and has no height, the function still returns true. If the marked element has
+  // `display: contents`, the function measures what is inside it.
+  loading(root = document) {
+    const shows = (mark) => {
+      if (getComputedStyle(mark).display !== 'contents') return mark.checkVisibility({ visibilityProperty: true });
+      const inside = document.createRange();
+      inside.selectNodeContents(mark);
+      return inside.getClientRects().length > 0 && getComputedStyle(mark).visibility !== 'hidden';
+    };
+    return (
+      [...root.querySelectorAll('[aria-busy="true"]')].some(shows) ||
+      [...root.querySelectorAll('*')].some((e) => e.shadowRoot && this.loading(e.shadowRoot))
+    );
+  },
+
   name(e) {
     const cls =
       typeof e.className === 'string' && e.className.trim()
