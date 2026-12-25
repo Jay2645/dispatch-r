@@ -7,9 +7,10 @@
 //! function for that file.
 //!
 //! [`add_cars`] takes the text of the car file and returns new text with your
-//! cars added. It formats each car the way JMRI does. [`change_cars`] edits the
-//! cars that are already in the file. [`add_locomotives`] adds your locomotives
-//! to the engine file, and any new names to JMRI's lists.
+//! cars added. It formats each car the way JMRI does. [`change_cars`] and
+//! [`delete_cars`] edit the cars that are already in the file.
+//! [`add_locomotives`] adds your locomotives to the engine file, and any new
+//! names to JMRI's lists.
 //!
 //! [`Edits`] changes only the parts of a file that you ask it to. It returns
 //! the new text. Your program has to save it to the file.
@@ -28,7 +29,9 @@ mod rolling_stock;
 mod roster;
 
 pub use cars::{Car, read_cars};
-pub use cars_edit::{CarChange, CarEditError, CarPlace, CarValue, NewCar, add_cars, change_cars};
+pub use cars_edit::{
+    CarChange, CarEditError, CarPlace, CarValue, NewCar, add_cars, change_cars, delete_cars,
+};
 pub use edit::{EditError, Edits, NewElement};
 pub use locations::{Location, Track, TrackType, read_locations};
 pub use locomotives::{Locomotive, read_locomotives};

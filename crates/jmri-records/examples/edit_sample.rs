@@ -1,6 +1,6 @@
-//! Changes some cars, and adds cars and locomotives, to make a test layout for
-//! [JMRI](https://www.jmri.org/) to open. The program reads a layout folder and
-//! writes the edited files into a copy of the folder. Usage:
+//! Changes and deletes some cars, and adds cars and locomotives, to make a test
+//! layout for [JMRI](https://www.jmri.org/) to open. The program reads a layout
+//! folder and writes the edited files into a copy of the folder. Usage:
 //!
 //! ```sh
 //! cargo run -p jmri-records --example edit_sample -- <layout folder> <copy>
@@ -11,6 +11,7 @@ use std::path::PathBuf;
 
 use jmri_records::{
     CarChange, CarPlace, CarValue, NewCar, NewLocomotive, add_cars, add_locomotives, change_cars,
+    delete_cars,
 };
 
 /// The sample layout is in HO scale.
@@ -135,7 +136,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             ],
         }],
     )?;
-    // JMRI saved this car. The edit takes its comment off.
+    // The entry for PHW12345-7 comes from a file that JMRI saved. The edit
+    // takes its comment off.
     let cleared = change_cars(
         changed.as_bytes(),
         &[CarChange {
@@ -144,9 +146,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         }],
     )?;
 
+    // C&E101 also comes from that file. It leads a kernel, so the kernel gets a
+    // new lead. ZZX2 is the caboose that was added above.
+    let deleted = delete_cars(cleared.as_bytes(), &["ZZX2", "C&E101"])?;
+
     let locomotives = add_locomotives(
         &std::fs::read(layout.join(engine_file))?,
-        cleared.as_bytes(),
+        deleted.as_bytes(),
         &new_locomotives(),
     )?;
 
