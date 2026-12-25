@@ -1,15 +1,30 @@
 /* Sets where each part of the Find screen goes on the page. Each look then adds
    its own colors, font, and borders. */
 
-/* Only screen readers read this text. */
-.hidden-text {
-  position: absolute;
-  overflow: hidden;
-  margin: 0;
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  white-space: nowrap;
+.search-form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.search-box {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 3.75rem;
+  padding-inline: 1rem;
+}
+
+.filter-button {
+  min-block-size: 2.75rem;
+  padding-inline: 0.875rem;
+}
+
+.nothing-found {
+  padding: 1.25rem;
+}
+
+.matches {
+  margin-block: 1rem 0;
 }
 
 /* A wide table does not fit on a phone. These rules draw each row as a card

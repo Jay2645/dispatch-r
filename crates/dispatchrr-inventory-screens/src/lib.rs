@@ -1,15 +1,18 @@
-//! Draws the screens that list a layout's cars and locomotives.
+//! Draws the screens where a person finds a layout's cars and locomotives.
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
 // Cargo.toml stops using the workspace lints.
 #![forbid(unsafe_code)]
 
 mod equipment_list;
+mod find;
 mod item_text;
+mod search_form;
 
 use dispatchrr_core::TextFile;
 
 pub use equipment_list::EquipmentList;
+pub use find::Find;
 
 /// Sets where each part of the screens goes on the page. Each look adds its own
 /// colors, font, and borders.

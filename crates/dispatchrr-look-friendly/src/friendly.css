@@ -166,6 +166,54 @@ main:focus-visible {
   text-decoration: underline;
 }
 
+.search-box,
+.filter-button {
+  border: 1px solid var(--quiet-text);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.search-box {
+  border-width: 2px;
+  font-size: 1.375rem;
+}
+
+.search-box::placeholder {
+  color: var(--quiet-text);
+  font-style: italic;
+  opacity: 1;
+}
+
+.filter-button {
+  border-radius: 1.375rem;
+  cursor: pointer;
+}
+
+.filter-button:hover {
+  background: var(--raised);
+}
+
+.filter-button[aria-pressed="true"] {
+  border-color: var(--link);
+  background: var(--link);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+.nothing-found {
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--quiet-text);
+}
+
+.matches {
+  color: var(--quiet-text);
+  font-weight: 700;
+}
+
 .equipment {
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -214,5 +262,10 @@ main:focus-visible {
 
   .job-link[aria-current="page"] {
     text-decoration: underline;
+  }
+
+  .filter-button[aria-pressed="true"] {
+    border-width: 3px;
+    border-color: var(--mark);
   }
 }

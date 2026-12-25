@@ -1,5 +1,4 @@
-//! This example shows the list on the Find screen with made-up cars and a
-//! locomotive.
+//! This example opens the Find screen with made-up cars and a locomotive.
 //!
 //! ```sh
 //! dx serve --web --package dispatchrr-inventory-screens --example find
@@ -9,9 +8,10 @@ use dioxus::prelude::*;
 use dispatchrr_equipment::{
     InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, ShopState,
 };
-use dispatchrr_inventory_screens::{EquipmentList, STYLE_SHEET, TEXT_FILES};
+use dispatchrr_inventory::{ITEMS_PER_PAGE, InventoryResults, InventorySearch};
+use dispatchrr_inventory_screens::{Find, STYLE_SHEET, TEXT_FILES};
 use dispatchrr_web_shell::browser::show_page;
-use dispatchrr_web_shell::words::{self, message};
+use dispatchrr_web_shell::words;
 
 const ROADS: [&str; 6] = ["ATSF", "SP", "CNW", "GN", "NP", "CH&W"];
 const TYPES: [&str; 5] = ["Boxcar", "Covered hopper", "Gondola", "Caboose", "Tank car"];
@@ -23,22 +23,45 @@ fn main() {
 fn page() -> Element {
     let files = [words::TEXT_FILES, TEXT_FILES].concat();
     let style = [STYLE_SHEET, dispatchrr_look_friendly::STYLE_SHEET].concat();
-    show_page(&files, &style, list, &[])
+    show_page(&files, &style, || rsx! { Example {} }, &[])
 }
 
-fn list() -> Element {
-    let heading = message("inventory-list")?;
+#[component]
+fn Example() -> Element {
+    let items = use_hook(make_up_items);
+    let mut search = use_signal(InventorySearch::default);
 
     rsx! {
-        document::Title { "{heading} - Dispatch-R" }
-        h1 { {heading} }
-        EquipmentList { items: make_up_items() }
+        Find {
+            results: find(&items, search()),
+            on_search: move |next| search.set(next),
+        }
+    }
+}
+
+// This example has no server. This function searches the made-up items instead.
+fn find(items: &[InventoryItem], search: InventorySearch) -> InventoryResults {
+    let text = search.text.trim().to_lowercase();
+    let matches = |item: &&InventoryItem| {
+        let words = [&item.road_name, &item.full_road_number, &item.type_name];
+        let mut words = words.into_iter().chain(&item.label_code);
+        let has_text = words.any(|word| word.to_lowercase().contains(&text));
+        has_text && (!search.still_to_label || item.needs_label_code)
+    };
+    let found: Vec<_> = items.iter().filter(matches).cloned().collect();
+
+    InventoryResults {
+        total: found.len(),
+        items: found.into_iter().take(ITEMS_PER_PAGE).collect(),
+        still_to_label: items.iter().filter(|item| item.needs_label_code).count(),
+        unreadable: Vec::new(),
+        search,
     }
 }
 
 fn make_up_items() -> Vec<InventoryItem> {
     let models = ROADS.into_iter().cycle().zip(TYPES.into_iter().cycle());
-    let items = models.zip(1..=20);
+    let items = models.zip(1..=70);
     let mut items: Vec<_> = items
         .map(|((road, type_name), index)| make_up_item(road, type_name, index))
         .collect();

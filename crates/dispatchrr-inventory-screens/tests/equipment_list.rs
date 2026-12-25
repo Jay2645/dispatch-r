@@ -3,58 +3,22 @@
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, Role, ShopState,
+    InventoryItem, ItemKeys, ItemPlace, RecordKeys, RoadNumber, Role, ShopState,
 };
 use dispatchrr_inventory_screens::{EquipmentList, TEXT_FILES};
 use dispatchrr_web_shell::words::Words;
 use gibberish::untranslated_text;
+use made_up_items::{boxcar, in_a_case, named};
 
 #[path = "../../dispatchrr-web-shell/tests/common/gibberish.rs"]
 mod gibberish;
+mod made_up_items;
 
 #[component]
 fn Page(items: Vec<InventoryItem>, files: Vec<TextFile>) -> Element {
     let words = Words::new(&files, &[])?;
     use_context_provider(|| words);
     rsx! { EquipmentList { items } }
-}
-
-fn boxcar() -> InventoryItem {
-    InventoryItem {
-        keys: ItemKeys::Car(RecordKeys::Equipment("ATSF12345-0042".to_owned())),
-        dcc_unreadable: false,
-        road_name: "ATSF".to_owned(),
-        full_road_number: "12345-0042".to_owned(),
-        type_name: "Boxcar".to_owned(),
-        road_number: RoadNumber {
-            code: Some("0042".to_owned()),
-            ..RoadNumber::with_base("12345")
-        },
-        label_code: Some("0042".to_owned()),
-        needs_label_code: false,
-        place: Some(in_a_case()),
-        location_unknown: false,
-        role: None,
-        shop: None,
-        out_of_service: false,
-        owner: String::new(),
-        color: String::new(),
-        comment: String::new(),
-    }
-}
-
-fn in_a_case() -> ItemPlace {
-    ItemPlace {
-        place: named("Case A1"),
-        inside: vec![named("Shelf 2"), named("Bookcase")],
-    }
-}
-
-fn named(name: &str) -> NamedPlace {
-    NamedPlace {
-        key: name.to_owned(),
-        name: name.to_owned(),
-    }
 }
 
 fn shop_track(name: &str) -> ItemPlace {
