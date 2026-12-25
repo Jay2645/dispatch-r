@@ -26,6 +26,10 @@ and the decisions they rest on, are in 0001.
   - the calendar link: long, unguessable, replaceable, and offered on the
     local network only unless the user opens it up;
   - roster pictures for throttle apps, on the local network only;
+  - Quit, from the page that Dispatch-R opened itself on its own computer
+    (section 14);
+  - the page that a copy on a USB stick opens itself on its own computer, for
+    the person who was signed in there last (section 14);
   - the web addresses that Dispatch-R offers for signing in an assistant. These
     addresses work only over HTTPS. See "Signing in an assistant" below;
   - the files the web page is made of (its code, loader, styles, and
@@ -562,7 +566,52 @@ detail:
 
 - One executable with the web page built in. It needs two folders: the
   layout's folder and the install's data folder.
-- On a PC it starts from an icon, opens the browser, and has a visible Quit.
+- On a PC it starts from an icon and has a visible Quit. It shows its pages in a
+  separate window.
+  [WebView2](https://learn.microsoft.com/microsoft-edge/webview2/) draws the
+  pages on Windows. [WebKitGTK](https://webkitgtk.org/) draws them on Linux.
+  Dispatch-R uses the copy that the system has. If the system has no such copy,
+  or one that is too old for the pages, Dispatch-R opens the browser. On a
+  computer with no screen, nothing opens. On Linux the window is a small program
+  of its own. The server does not need WebKitGTK.
+- At the first start, Dispatch-R writes `install.toml`, its settings file. The
+  file holds the standard port. If another program already uses that port, the
+  file holds a free port that Dispatch-R picked. Another program may use that
+  port at a later start. If a person opened Dispatch-R from its icon and never
+  set the port, Dispatch-R picks a free port again. The screen then shows the
+  new address for phones. People have to sign in on their phones again. In every
+  other case, Dispatch-R stops and gives the reason in its log. If a person
+  opened it from its icon, the screen shows the reason too. At every start,
+  Dispatch-R finds the local addresses of the computer by itself (section 9). It
+  checks for new addresses while it runs. A person adds other names, such as one
+  from a home router. For a container, a person adds the address of the computer
+  that runs it.
+- On a USB stick, the data folder and the layout's folder are beside the
+  program. Dispatch-R finds both there at every start. The stick keeps a
+  separate choice of hardware connections for each computer. On a computer that
+  is new to the stick, Dispatch-R asks a person who is signed in which
+  connections to use. It connects to none until that person answers.
+- Quit is accepted only at the same-computer entry point (section 9). Quit needs
+  no permission. The server handles it by itself, as it handles signing out. The
+  request must come from one of two places:
+  - a browser that is signed in there;
+  - the page that Dispatch-R opened itself. Dispatch-R opens that page with a
+    secret code that works once. In exchange for the code, the browser gets a
+    cookie that works only for Quit. The cookie ends when Dispatch-R closes.
+- Another program on the same computer could read the code while the browser
+  starts. That program could then quit Dispatch-R.
+- If a page has neither, its Quit asks the person to open Dispatch-R from its
+  icon. The icon opens a page with a new code.
+- On Windows, the window and the icon near the clock reach the program directly.
+  They send no request. On Linux, the window program quits Dispatch-R with a
+  secret code that the server gave it.
+- TODO: describe how a copy on a USB stick signs its own screen in (SETUP-6).
+  The steps are needed before Dispatch-R runs from a stick.
+- The first version with sign-in does less. A person writes its addresses in
+  `install.toml`, and it opens its page at one of them (0011, section 1). The
+  window, Quit, and the same-computer entry point come later.
+- Closing the window closes the page in it. SETUP-10 lists when closing it also
+  quits Dispatch-R.
 - In a container, the layout's folder and the data folder are both mounted
   from outside, so the container can be replaced without losing either. The
   data folder holds the install's secrets, so it is not put on a network share
