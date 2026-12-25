@@ -6,7 +6,7 @@ message holds the path of that file. Do not add anything to the message. A
 reviewer should not hear about the work from its author. Run the script from
 the repository root:
 
-    python3 scripts/write-review-brief.py change --type "..." --comment-read "..." --out FILE
+    python3 scripts/write-review-brief.py change --type "..." --comment-read REPORT --out FILE
     python3 scripts/write-review-brief.py file PATH --type "..." --out FILE
     python3 scripts/write-review-brief.py comments --out FILE
 
@@ -27,6 +27,7 @@ import sys
 from pathlib import Path
 
 GUIDE = "docs/process/review.md"
+BY_A_PERSON = "a person made this change without an LLM"
 OPENING = "You are reviewing work for the Dispatch-R project."
 
 
@@ -86,7 +87,7 @@ def review_brief(args):
         work = f"`git diff {base} {staged}`"
         work += f", and the commit message in `{args.message}`." if args.message else "."
         tree = f"{staged}. To print this hash, run `{command(args.index, 'write-tree')}`. The change is compared with {base}."
-        comment_read = args.comment_read
+        comment_read = "; ".join(args.comment_read)
 
     work += who_did_it()
     texts = [Path(source).read_text(encoding="utf-8").strip() for source in args.source]
@@ -96,13 +97,13 @@ def review_brief(args):
     brief = fill(brief, "the files to review", work)
     brief = fill(brief, "the tree's hash", tree)
     brief = fill(brief, "one line, for example", args.type)
-    brief = fill(brief, "the last line of the comment read's", comment_read)
+    brief = fill(brief, "the result of each comment read", comment_read)
     brief = fill(brief, "the path of each private note", "")
     brief = fill(brief, "any further primary sources", "")
     brief = fill(brief, "If the owner keeps a private list", terms)
     brief = brief.replace("- \n- \n", notes + sources)
     if args.review == "file":
-        unused = ("**Comment read:**", "The line above must have")
+        unused = ("**Comment read:**", "If the line above names a report")
         brief = "\n\n".join(p for p in brief.split("\n\n") if not p.startswith(unused))
 
     if args.review == "change" and args.after_third:
@@ -153,6 +154,25 @@ def one_line(text):
     return text.strip()
 
 
+def comment_read_result(value):
+    """Takes the result from the last line of a report. Returns the result and the path of the report."""
+    if value == BY_A_PERSON:
+        return value
+
+    if not os.path.isfile(value):
+        raise argparse.ArgumentTypeError(f'Give the path of a report, or "{BY_A_PERSON}".')
+
+    last_line = Path(value).read_text(encoding="utf-8").strip().rpartition("\n")[2]
+    result = re.fullmatch(r"Comment read: ((every sentence passes|changes needed) \(tree [0-9a-f]{40}\))", last_line)
+    if not result:
+        raise argparse.ArgumentTypeError(
+            f'The last line of {value} must be "Comment read: every sentence passes (tree HASH)"'
+            ' or "Comment read: changes needed (tree HASH)", with nothing else on the line.'
+        )
+
+    return f"{result[1]}, with the report in `{Path(value).resolve()}`"
+
+
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     reviews = parser.add_subparsers(dest="review", required=True)
@@ -163,8 +183,10 @@ def arguments():
     change.add_argument(
         "--comment-read",
         required=True,
-        type=one_line,
-        help="the last line of the report from the reviewer who read the comments",
+        type=comment_read_result,
+        action="append",
+        help="a file with the whole report of a comment read. If there were two comment reads, give this option"
+        f' twice. If no LLM worked on the change, write "{BY_A_PERSON}"',
     )
     change.add_argument("--message", help="the file that holds the commit message")
     change.add_argument(

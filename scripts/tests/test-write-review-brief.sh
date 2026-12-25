@@ -36,7 +36,7 @@ lacks() { if grep -qF -e "$1" "$out/$2"; then fail "$2 has \"$1\""; fi; }
 
 # Fails if the brief still holds a blank from docs/process/review.md.
 no_blank() {
-    for blank in "[the files" "[the tree's" "[one line" "[the last" "[the path" "[any further" "[If the" "[what the" "[If no"; do
+    for blank in "[the files" "[the tree's" "[one line" "[the result" "[the path" "[any further" "[If the" "[what the" "[If no"; do
         lacks "$blank" brief.md
     done
 }
@@ -58,10 +58,15 @@ opening="You are reviewing work for the Dispatch-R project."
 by_agent="An AI agent did this work."
 echo "The owner's words: a stop is never refused." >"$out/words"
 echo "Add a line" >"$out/commit"
+echo "Comment read: every sentence passes (tree $tree)" >"$out/passed"
+printf 'Which one?\n\nComment read: changes needed (tree %s)\n' "$tree" >"$out/marked"
 
-brief change --type "a note" --comment-read "Comment read: every sentence passes (tree $tree)" \
+brief change --type "a note" --comment-read "$out/marked" --comment-read "$out/passed" \
     --message "$out/commit" --source "$out/words" --note /tmp/plan.md --private-terms /tmp/terms.md
 no_blank
+has "changes needed (tree $tree), with the report in \`$out/marked\`" brief.md
+has "every sentence passes (tree $tree), with the report in \`$out/passed\`" brief.md
+has "names a report" brief.md
 lacks "$by_agent" brief.md
 lacks "treat the work as an AI agent's" brief.md
 has "$opening" brief.md
@@ -85,11 +90,11 @@ cp .git/index "$out/index"
 echo three >>notes.md
 GIT_INDEX_FILE="$out/index" git add notes.md
 stacked=$(GIT_INDEX_FILE="$out/index" git write-tree)
-brief change --type "a note" --comment-read "none" --base "$tree" --index "$out/index"
+brief change --type "a note" --comment-read "$out/passed" --base "$tree" --index "$out/index"
 has "git diff $tree $stacked" brief.md
 has "GIT_INDEX_FILE=$out/index git" brief.md
 
-brief change --type "a note" --comment-read "none" --after-third "$out/report" "$base" "$out/call"
+brief change --type "a note" --comment-read "$out/passed" --after-third "$out/report" "$base" "$out/call"
 has "the check after the third round" brief.md
 has "$out/report" brief.md
 has "$out/call" brief.md
@@ -101,7 +106,7 @@ no_blank
 has "$opening" brief.md
 has "never committed" brief.md
 lacks "Comment read" brief.md
-lacks "The line above must have" brief.md
+lacks "names a report" brief.md
 has '"Escalate: REASON"' brief.md
 has "Do not write a gate line (item 5)." brief.md
 lacks "$by_agent" brief.md
@@ -126,7 +131,7 @@ has "These are the comments and messages of some code" message
 [ ! -e "$out/brief.md" ] || fail "--dry-run writes the brief"
 
 git config dispatchr.agent true
-brief change --type "a note" --comment-read "none" --message "$out/commit"
+brief change --type "a note" --comment-read "$out/passed" --message "$out/commit"
 has "the commit message in \`$out/commit\`. $by_agent" brief.md
 brief file notes.md --type "a plan"
 has "the file \`notes.md\`. $by_agent" brief.md
@@ -144,14 +149,19 @@ has "the file \`notes.md\`. $by_agent" brief.md
 CLAUDE_CODE_CHILD_SESSION=0 brief file notes.md --type "a plan"
 lacks "$by_agent" brief.md
 
-said=$(python3 "$root/scripts/write-review-brief.py" change --type x --comment-read none --after-third "$out/report" "$base" --out "$out/brief.md" 2>&1) &&
+said=$(python3 "$root/scripts/write-review-brief.py" change --type x --comment-read "$out/passed" --after-third "$out/report" "$base" --out "$out/brief.md" 2>&1) &&
     fail "--after-third needs three values. The test gave it only two, and the script did not report an error: $said"
 
 said=$(python3 "$root/scripts/write-review-brief.py" change --type "two
-lines" --comment-read none --out "$out/brief.md" 2>&1) && fail "The script accepted a --type with two lines in it: $said"
+lines" --comment-read "$out/passed" --out "$out/brief.md" 2>&1) && fail "The script accepted a --type with two lines in it: $said"
+
+for report in "Comment read: changes needed (tree $tree)" "$out/words"; do
+    said=$(python3 "$root/scripts/write-review-brief.py" change --type x --comment-read "$report" --out "$out/brief.md" 2>&1) &&
+        fail "The script accepted --comment-read \"$report\", which is not the report of a comment read: $said"
+done
 
 sed -i.old 's/\[one line, for example/[a line, for example/' docs/process/review.md
-said=$(python3 "$root/scripts/write-review-brief.py" change --type x --comment-read none --out "$out/brief.md" 2>&1) &&
+said=$(python3 "$root/scripts/write-review-brief.py" change --type x --comment-read "$out/passed" --out "$out/brief.md" 2>&1) &&
     fail "Someone reworded a blank in review.md, and the script did not report it: $said"
 
 [ "$failures" -eq 0 ] || exit 1

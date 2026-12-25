@@ -10,15 +10,16 @@ has its plans and designs reviewed before it shows them to the person it is
 working for.
 
 The review is adversarial on purpose. A reviewer who hears the author's
-account of a change often agrees with it. The reviewer gets the work, the
-yardstick to measure it against, and nothing else.
+account of a change often agrees with it. The reviewer gets the work and the
+yardstick to measure it against. If someone read the comments first, the
+reviewer gets the reports of those readers too. The reviewer gets nothing else.
 
 ## If you did the work
 
 1. **Find a reviewer who has not seen it.** Not you, and not someone you have
    been discussing it with.
 2. **Give them the brief below with only the bracketed parts filled in.** Say
-   nothing about what changed, what an earlier reviewer found, or the reasons
+   nothing about what changed, what an earlier full review found, or the reasons
    for your choices. If the work cannot stand without your explanation, the
    explanation belongs in the work.
 3. **For code, show the reviewer exactly the changes** that are about to be
@@ -28,8 +29,8 @@ yardstick to measure it against, and nothing else.
      review. That reader does not see the code. If the change edits a document,
      that reader also reads each sentence that was added or edited. "The comment
      read" below gives the steps. A person who works without an LLM can skip
-     this step. Rebuild every sentence the reader marks, then have the text read
-     again. Put the result in the brief.
+     this step. Decide which of the marked sentences to rebuild. Then have the
+     rebuilt sentences read a second time. Give the full reviewer both reports.
 4. **You judge what comes back.** Act on every finding you agree with that
    meaningfully changes the work. You may overrule a finding you disagree
    with, and drop one that causes no real new work. Then briefly tell the
@@ -124,14 +125,19 @@ hash of the commit the diff under review starts from]
 **Type of work:** [one line, for example "a decision record on
 storage" or "code: the first reader for roster files"]
 
-**Comment read:** [the last line of the comment read's report, or "a person made
-this change without an LLM"]
+**Comment read:** [the result of each comment read and the path of its report, or
+"a person made this change without an LLM"]
 
-The line above must have either "every sentence passes" or "a person made this
-change without an LLM" in it. If it has neither, that is a finding that
-matters. If the line names a tree, compare that tree with the staged one (`git
-diff OLD-TREE NEW-TREE`). If any comment, message, or document changed between
-the two, that is also a finding that matters.
+If the line above names a report, someone read the comments and documents before
+you, and did not see the code. Open every report named there. Each report lists
+the sentences that one reader marked. The author decided which of them to
+rebuild. If a marked sentence is still in the text, judge it yourself. If the
+sentence is only clumsy, list it as a minor finding. Nobody has read the
+sentences that changed after the last comment read. To see them, compare the
+last tree named above with the staged one (`git diff OLD-TREE NEW-TREE`). Judge
+each of them yourself. If the line above has neither a report nor "a person made
+this change without an LLM" in it, nobody has read the comments. Report the
+missing comment read as a finding that matters.
 
 **Read these first. They are the yardstick:**
 
@@ -435,18 +441,21 @@ In a full review the code explains a clumsy comment, and the reviewer reads past
 it. If an AI agent makes a change, someone who has not seen the change reads its
 comments, doc comments, and messages without the code. The agent gives the brief
 below to a brand-new subagent. `scripts/write-review-brief.py comments` writes
-that brief. If the reader marks a sentence, the agent fixes
-the sentence and gives the brief to another new subagent. The agent repeats this
-step until every sentence passes. After a round of fixes, the next reader judges
-only the sentences that were rebuilt. A person who works without an LLM can skip
-this read.
+that brief.
+
+The agent decides which of the marked sentences to rebuild. If the agent
+rebuilds a sentence, the agent writes a second brief with `--since` and the tree
+that the first reader read. Another new subagent gets that brief and judges only
+the rebuilt sentences. Do not ask for a third comment read. The agent saves the
+whole reply of each reader in a file and gives both files to the full reviewer.
+The full reviewer then judges every marked sentence that is still in the text. A
+person who works without an LLM can skip the comment read.
 
 If the agent changes a document, the same reader also reads the changed
 sentences of the document.
 
-Do the full review after the last reader passes the text. A rebuilt comment can
-read well and still be wrong about the code, and only the full review compares
-the two.
+Do the full review after the last comment read. A rebuilt comment can read well
+and still be wrong about the code, and only the full review compares the two.
 
 The first command prints the text to read, from every staged file of code or
 settings. The second prints which lines the change adds or edits. The third
@@ -546,10 +555,9 @@ In place of the one about the short paragraph, the owner wrote two sentences:
 - `Each Rust file opens with a short paragraph describing what that file does`
 - `Each Rust file opens with a short paragraph explaining what sorts of things the file handles`
 
-A clumsy sentence is a finding here even when it is correct, and it holds the
-change. Quote it, say what stopped you, and suggest a sentence built another
-way. Swapping one word for another is not a fix. Do not judge the code or
-the need for a comment.
+A clumsy sentence is a finding here even when it is correct. Quote it, say what
+stopped you, and suggest a sentence built another way. Swapping one word for
+another is not a fix. Do not judge the code or the need for a comment.
 
 End with one line:
 
