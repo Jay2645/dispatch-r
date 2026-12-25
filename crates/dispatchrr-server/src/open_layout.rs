@@ -2,22 +2,62 @@
 //! files. Call [`OpenLayout::refresh`] to read the files. Call it again to pick
 //! up changes. This module never writes to the layout's folder.
 
-use dispatchrr_equipment::{InventoryItem, LayoutSettings};
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use dispatchrr_equipment::{
+    EquipmentFolders, InventoryItem, LayoutFiles, LayoutSettings, ReadError, ReadResult,
+};
 use dispatchrr_equipment_server::InventoryRecords;
 use dispatchrr_jmri_storage::{
     JmriStorage, JmriStorageError, car_records, dcc_records, locomotive_records, places,
 };
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
+use dispatchrr_server_shell::layout_access::LayoutAccess;
 use jmri_records::{
     Car, Location, Locomotive, RollingStockList, RosterEntry, read_cars, read_locations,
     read_locomotives, read_roster,
 };
 
+// Lets a storage module read the files that the server shell opens.
+struct OpenedFiles<'a>(&'a LayoutAccess);
+
+impl LayoutFiles for OpenedFiles<'_> {
+    fn layout_folder(&self) -> &Path {
+        self.0.layout_folder()
+    }
+
+    fn read(&self, file: &Path) -> ReadResult<Vec<u8>> {
+        self.0
+            .read(file)
+            .map_err(|error| Arc::new(error) as ReadError)
+    }
+
+    fn list(&self, folder: &Path) -> ReadResult<Vec<PathBuf>> {
+        self.0
+            .list(folder)
+            .map_err(|error| Arc::new(error) as ReadError)
+    }
+}
+
+// Lists each folder that the storage module named, without duplicates.
+fn named_folders(folders: &EquipmentFolders) -> BTreeSet<PathBuf> {
+    let named = [
+        &folders.places,
+        &folders.cars,
+        &folders.locomotives,
+        &folders.dcc,
+    ];
+    named.into_iter().flatten().cloned().collect()
+}
+
 /// The locations, cars, locomotives, and roster of a layout. If a file cannot
 /// be read, we keep what we read from it before.
 #[derive(Debug)]
 pub struct OpenLayout {
-    folder: JmriStorage,
+    storage: JmriStorage,
+    access: LayoutAccess,
     error: Option<JmriStorageError>,
     roster_error: Option<JmriStorageError>,
     locations: LastGoodCopy<Vec<Location>>,
@@ -29,9 +69,10 @@ pub struct OpenLayout {
 impl OpenLayout {
     /// Sets up a layout without reading it. Call [`refresh`](Self::refresh) to
     /// read its files.
-    pub fn new(folder: JmriStorage) -> Self {
+    pub fn new(storage: JmriStorage, access: LayoutAccess) -> Self {
         OpenLayout {
-            folder,
+            storage,
+            access,
             error: None,
             roster_error: None,
             locations: LastGoodCopy::default(),
@@ -47,7 +88,15 @@ impl OpenLayout {
     // TODO: Save that the layout had cars or locomotives. After a restart, a
     // drive that is not connected can look like a layout without any files.
     pub fn refresh(&mut self) {
-        let files = match self.folder.find_files() {
+        // At first, the storage module can open only the folder that the person
+        // opened. It reads the settings there and names the layout's other
+        // folders. Then it can open those folders too.
+        self.access.set_other_folders(vec![]);
+        let folders = self.storage.folders(&OpenedFiles(&self.access));
+        self.access
+            .set_other_folders(named_folders(&folders).into_iter().collect());
+
+        let files = match self.storage.find_files(&OpenedFiles(&self.access)) {
             Ok(files) => files,
             Err(error) => {
                 self.error = Some(error);

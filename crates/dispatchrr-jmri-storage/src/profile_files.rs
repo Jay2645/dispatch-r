@@ -6,16 +6,17 @@
 //! chooses where to keep these files.
 
 use std::error::Error;
+use std::fmt;
 use std::path::{Path, PathBuf};
-use std::{fmt, fs, io};
 
+use dispatchrr_equipment::{EquipmentFolders, LayoutFiles, ReadError};
 use jmri_records::{JmriFolders, PathSettingError, ProfileError, ProfileFolders};
 
-/// Where to look for a layout's files.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// The storage module for JMRI. A profile can use several folders on this
+/// computer. If a folder is `None` here, Dispatch-R cannot use a setting that
+/// starts with the prefix of that folder, such as `home:`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct JmriStorage {
-    /// The layout's profile folder.
-    pub profile: PathBuf,
     /// JMRI gives each computer an ID and can keep settings for it in
     /// `profile/<ID>/`. Give an ID here to use that computer's settings along
     /// with the shared ones.
@@ -49,9 +50,12 @@ pub enum JmriStorageError {
     /// profile. An older profile is still accepted if it has a
     /// `profile.properties` at the top and no `profile/` folder.
     NotAProfile(PathBuf),
-    /// This file or folder could not be read. You also get this error when the
-    /// profile, user-files, or roster folder does not exist.
-    Unreadable(PathBuf, io::Error),
+    /// The profile, user-files, or roster folder is missing. If the folder is
+    /// on another drive, check that the drive is connected.
+    MissingFolder(PathBuf),
+    /// This file or folder could not be read. The error message has the path in
+    /// it.
+    Unreadable(ReadError),
     /// This `profile.properties` file is empty. JMRI empties the file for a
     /// moment during each save, so try again.
     EmptyFile(PathBuf),
@@ -64,17 +68,58 @@ pub enum JmriStorageError {
     Roster(PathBuf, PathSettingError),
 }
 
+// The Operations files are in the user-files folder.
+struct FoundFolders {
+    user_files: PathBuf,
+    roster: Result<PathBuf, JmriStorageError>,
+}
+
 impl JmriStorage {
+    /// Finds the user-files and roster folders. If the profile's settings
+    /// cannot be read, every folder is `None`. If only the roster setting
+    /// cannot be used, `dcc` is `None`.
+    pub fn folders(&self, files: &dyn LayoutFiles) -> EquipmentFolders {
+        let Ok(found) = self.find_folders(files) else {
+            return EquipmentFolders::default();
+        };
+
+        let user_files = Some(found.user_files);
+        EquipmentFolders {
+            places: user_files.clone(),
+            cars: user_files.clone(),
+            locomotives: user_files,
+            dcc: found.roster.ok(),
+        }
+    }
+
     /// Finds the layout's files from the settings in its profile folder.
     ///
     /// # Errors
     ///
     /// Returns a [`JmriStorageError`] if the folder is not a JMRI profile, or
     /// if its user-files folder cannot be found or read.
-    pub fn find_files(&self) -> Result<ProfileFiles, JmriStorageError> {
-        let profile_folders = self.read_settings()?;
+    pub fn find_files(&self, files: &dyn LayoutFiles) -> Result<ProfileFiles, JmriStorageError> {
+        let found = self.find_folders(files)?;
+        check_folder(files, &found.user_files)?;
+        let operations = found.user_files.join("operations");
+        let roster = found.roster.and_then(|folder| {
+            check_folder(files, &folder)?;
+            Ok(folder.join("roster.xml"))
+        });
+
+        Ok(ProfileFiles {
+            locations: operations.join("OperationsLocationRoster.xml"),
+            cars: operations.join("OperationsCarRoster.xml"),
+            locomotives: operations.join("OperationsEngineRoster.xml"),
+            roster,
+        })
+    }
+
+    fn find_folders(&self, files: &dyn LayoutFiles) -> Result<FoundFolders, JmriStorageError> {
+        let profile = files.layout_folder();
+        let profile_folders = self.read_settings(files)?;
         let mut folders = JmriFolders {
-            profile: self.profile.clone(),
+            profile: profile.to_owned(),
             user_files: None,
             settings: self.settings.clone(),
             home: self.home.clone(),
@@ -84,63 +129,53 @@ impl JmriStorage {
         let user_files = profile_folders
             .user_files
             .to_path(&folders)
-            .map_err(|error| JmriStorageError::UserFiles(self.profile.clone(), error))?;
-        check_folder(&user_files)?;
-        let operations = user_files.join("operations");
-        folders.user_files = Some(user_files);
+            .map_err(|error| JmriStorageError::UserFiles(profile.to_owned(), error))?;
+        folders.user_files = Some(user_files.clone());
 
-        Ok(ProfileFiles {
-            locations: operations.join("OperationsLocationRoster.xml"),
-            cars: operations.join("OperationsCarRoster.xml"),
-            locomotives: operations.join("OperationsEngineRoster.xml"),
-            roster: self.find_roster(&profile_folders, &folders),
-        })
-    }
-
-    fn find_roster(
-        &self,
-        profile_folders: &ProfileFolders,
-        folders: &JmriFolders,
-    ) -> Result<PathBuf, JmriStorageError> {
-        let roster_folder = profile_folders
+        let roster = profile_folders
             .roster_folder
-            .to_path(folders)
-            .map_err(|error| JmriStorageError::Roster(self.profile.clone(), error))?;
-        check_folder(&roster_folder)?;
-        Ok(roster_folder.join("roster.xml"))
+            .to_path(&folders)
+            .map_err(|error| JmriStorageError::Roster(profile.to_owned(), error));
+        Ok(FoundFolders { user_files, roster })
     }
 
-    fn read_settings(&self) -> Result<ProfileFolders, JmriStorageError> {
-        let settings_folder = self.profile.join("profile");
+    fn read_settings(&self, files: &dyn LayoutFiles) -> Result<ProfileFolders, JmriStorageError> {
+        let profile = files.layout_folder();
+        let settings_folder = profile.join("profile");
+        let shared = settings_folder.join("profile.properties");
 
-        let shared = match read_settings_file(&settings_folder.join("profile.properties"))? {
+        let shared = match read_settings_file(files, &shared)? {
             Some(contents) => contents,
-            None => self.read_older_settings(&settings_folder)?,
+            None => Self::read_older_settings(files, &settings_folder)?,
         };
 
         let computer = match &self.computer {
-            Some(id) => read_settings_file(&settings_folder.join(id).join("profile.properties"))?,
+            Some(id) => {
+                let computer = settings_folder.join(id).join("profile.properties");
+                read_settings_file(files, &computer)?
+            }
             None => None,
         };
 
         ProfileFolders::from_properties(&shared, computer.as_deref())
-            .map_err(|error| JmriStorageError::InvalidProperties(self.profile.clone(), error))
+            .map_err(|error| JmriStorageError::InvalidProperties(profile.to_owned(), error))
     }
 
     // Older versions of JMRI put profile.properties at the top of the layout's
     // folder. Newer versions put it in a profile/ folder. A profile/ folder
     // with no profile.properties in it is an error. In older versions,
     // profile.properties has no settings for the user files or the roster.
-    fn read_older_settings(&self, settings_folder: &Path) -> Result<Vec<u8>, JmriStorageError> {
-        fs::metadata(&self.profile)
-            .map_err(|error| JmriStorageError::Unreadable(self.profile.clone(), error))?;
-        let has_settings_folder = settings_folder
-            .try_exists()
-            .map_err(|error| JmriStorageError::Unreadable(settings_folder.to_owned(), error))?;
-        let older_file = read_if_present(&self.profile.join("profile.properties"))?;
+    fn read_older_settings(
+        files: &dyn LayoutFiles,
+        settings_folder: &Path,
+    ) -> Result<Vec<u8>, JmriStorageError> {
+        let profile = files.layout_folder();
+        check_folder(files, profile)?;
+        let has_settings_folder = files.list(settings_folder)?.is_some();
+        let older_file = files.read(&profile.join("profile.properties"))?;
 
         if has_settings_folder || older_file.is_none() {
-            return Err(JmriStorageError::NotAProfile(self.profile.clone()));
+            return Err(JmriStorageError::NotAProfile(profile.to_owned()));
         }
 
         Ok(Vec::new())
@@ -149,14 +184,16 @@ impl JmriStorage {
 
 // If a drive is not connected, its folders are missing. Without this check, the
 // layout would look empty.
-fn check_folder(folder: &Path) -> Result<(), JmriStorageError> {
-    fs::read_dir(folder)
-        .map(drop)
-        .map_err(|error| JmriStorageError::Unreadable(folder.to_owned(), error))
+fn check_folder(files: &dyn LayoutFiles, folder: &Path) -> Result<(), JmriStorageError> {
+    let missing = || JmriStorageError::MissingFolder(folder.to_owned());
+    files.list(folder)?.map(drop).ok_or_else(missing)
 }
 
-fn read_settings_file(path: &Path) -> Result<Option<Vec<u8>>, JmriStorageError> {
-    let contents = read_if_present(path)?;
+fn read_settings_file(
+    files: &dyn LayoutFiles,
+    path: &Path,
+) -> Result<Option<Vec<u8>>, JmriStorageError> {
+    let contents = files.read(path)?;
 
     if contents.as_ref().is_some_and(Vec::is_empty) {
         return Err(JmriStorageError::EmptyFile(path.to_owned()));
@@ -165,11 +202,9 @@ fn read_settings_file(path: &Path) -> Result<Option<Vec<u8>>, JmriStorageError> 
     Ok(contents)
 }
 
-fn read_if_present(path: &Path) -> Result<Option<Vec<u8>>, JmriStorageError> {
-    match fs::read(path) {
-        Ok(contents) => Ok(Some(contents)),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(error) => Err(JmriStorageError::Unreadable(path.to_owned(), error)),
+impl From<ReadError> for JmriStorageError {
+    fn from(reason: ReadError) -> Self {
+        JmriStorageError::Unreadable(reason)
     }
 }
 
@@ -181,9 +216,12 @@ impl fmt::Display for JmriStorageError {
                 "{} is not a JMRI profile, because profile/profile.properties is missing",
                 folder.display()
             ),
-            JmriStorageError::Unreadable(path, error) => {
-                write!(f, "{} could not be read: {error}", path.display())
-            }
+            JmriStorageError::MissingFolder(folder) => write!(
+                f,
+                "{} is missing. Its drive may not be connected",
+                folder.display()
+            ),
+            JmriStorageError::Unreadable(error) => write!(f, "{error}"),
             JmriStorageError::EmptyFile(path) => {
                 write!(f, "{} is empty. JMRI may be saving it now", path.display())
             }
@@ -209,8 +247,10 @@ impl fmt::Display for JmriStorageError {
 impl Error for JmriStorageError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            JmriStorageError::NotAProfile(_) | JmriStorageError::EmptyFile(_) => None,
-            JmriStorageError::Unreadable(_, error) => Some(error),
+            JmriStorageError::NotAProfile(_)
+            | JmriStorageError::MissingFolder(_)
+            | JmriStorageError::EmptyFile(_) => None,
+            JmriStorageError::Unreadable(error) => error.source(),
             JmriStorageError::InvalidProperties(_, error) => Some(error),
             JmriStorageError::UserFiles(_, error) | JmriStorageError::Roster(_, error) => {
                 Some(error)
