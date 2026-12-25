@@ -19,9 +19,9 @@ fn sample_file(layout: &str, list: &str) -> io::Result<Vec<u8>> {
 fn suggest(layout: &str, locomotives: &[u8]) -> Result<SuggestedCodes, Box<dyn Error>> {
     let locations = read_locations(&sample_file(layout, "Location")?)?;
     let cars = read_cars(&sample_file(layout, "Car")?)?.entries;
-    let cars = car_records(&cars, &locations);
+    let cars = car_records(&cars, Some(&locations));
     let locomotives = read_locomotives(locomotives)?.entries;
-    let locomotives = locomotive_records(&locomotives, &locations);
+    let locomotives = locomotive_records(&locomotives, Some(&locations));
 
     let items = cars.iter().chain(&locomotives).map(ItemEntry::from);
     let items: Vec<_> = items.collect();

@@ -80,8 +80,8 @@ fn every_car_and_locomotive_becomes_a_record() {
         owner: "Club".to_owned(),
         comment: "Runs warm".to_owned(),
     };
-    assert_eq!(car_records(&cars, &locations), [car]);
-    let records = locomotive_records(&locomotives, &locations);
+    assert_eq!(car_records(&cars, Some(&locations)), [car]);
+    let records = locomotive_records(&locomotives, Some(&locations));
     assert_eq!(records, [locomotive]);
     assert_eq!(dcc_records(&roster), [dcc]);
 }
@@ -100,7 +100,35 @@ fn an_item_is_on_its_track_only_if_its_location_has_the_track() {
 
     for (name, location, track, expected) in cases {
         let car = format!(r#"<car locationId="{location}" secLocationId="{track}"/>"#);
-        let records = car_records(&cars(&car).unwrap(), &locations);
+        let records = car_records(&cars(&car).unwrap(), Some(&locations));
+        assert_eq!(records[0].place.as_deref(), expected, "{name}");
+    }
+}
+
+// This test passes `None` for the locations. We do that if the locations file
+// cannot be read. In [JMRI](https://www.jmri.org/), track `12s1` is at location
+// `12`. If a car's location ID is `1` and its track ID is `12s1`, we ignore the
+// track. If someone deleted a car's location, the car still keeps it.
+#[test]
+fn an_item_keeps_its_saved_place_if_the_locations_cannot_be_read() {
+    let cases = [
+        ("no location or track", "", "", None),
+        ("no track", "1", "", Some("1")),
+        ("track at another location", "1", "2s1", Some("1")),
+        (
+            "track at a location with a longer ID",
+            "1",
+            "12s1",
+            Some("1"),
+        ),
+        ("track of the location", "1", "1s9", Some("1s9")),
+        ("deleted location", "9", "9s1", Some("9s1")),
+        ("track without a location", "", "1s1", None),
+    ];
+
+    for (name, location, track, expected) in cases {
+        let car = format!(r#"<car locationId="{location}" secLocationId="{track}"/>"#);
+        let records = car_records(&cars(&car).unwrap(), None);
         assert_eq!(records[0].place.as_deref(), expected, "{name}");
     }
 }
