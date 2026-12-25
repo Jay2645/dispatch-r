@@ -1238,6 +1238,7 @@ dependencies = [
  "dispatchrr-equipment",
  "dispatchrr-inventory",
  "gungraun",
+ "railroad-names",
 ]
 
 [[package]]

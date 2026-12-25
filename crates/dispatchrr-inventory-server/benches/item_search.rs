@@ -18,7 +18,8 @@ use gungraun::{Callgrind, EventKind};
 const CARS: usize = 13_000;
 const LOCOMOTIVES: usize = 5_000;
 const TRACKS: usize = 300;
-const ROADS: [&str; 6] = ["ATSF", "UP", "SP", "BN", "CNW", "PHW"];
+// The built-in list has many names for `BO`, so a `BO` car takes more work.
+const ROADS: [&str; 7] = ["ATSF", "UP", "SP", "BN", "CNW", "PHW", "BO"];
 const TYPES: [&str; 4] = ["Boxcar", "Flatcar", "Covered Hopper", "Tank Car"];
 const COLORS: [&str; 3] = ["Red", "Black", "Green"];
 // We misspelled one word of this query on purpose. If a word is misspelled, the
@@ -89,18 +90,18 @@ fn made_up_items() -> Vec<InventoryItem> {
 }
 
 fn made_up_search() -> ItemSearch {
-    let search = ItemSearch::new(made_up_items());
+    let search = ItemSearch::new(made_up_items(), &[]);
     assert_ne!(search.find(QUERY, false, 1).total, 0);
     search
 }
 
-#[library_benchmark(config = at_most(1_950))]
+#[library_benchmark(config = at_most(3_990))]
 #[bench::largest_layout(made_up_items())]
 fn make_the_search(items: Vec<InventoryItem>) -> ItemSearch {
-    ItemSearch::new(items)
+    ItemSearch::new(items, &[])
 }
 
-#[library_benchmark(config = at_most(84))]
+#[library_benchmark(config = at_most(140))]
 #[bench::three_words_with_a_mistake(made_up_search())]
 fn find_three_words_with_a_mistake(search: ItemSearch) -> (ItemSearch, usize) {
     let found = search.find(QUERY, false, 1).total;

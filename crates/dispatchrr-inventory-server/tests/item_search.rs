@@ -46,7 +46,7 @@ fn numbered(count: usize, road: &str) -> Vec<InventoryItem> {
 }
 
 fn a_page_and_three_more() -> ItemSearch {
-    ItemSearch::new(numbered(ITEMS_PER_PAGE + 3, "PHW"))
+    ItemSearch::new(numbered(ITEMS_PER_PAGE + 3, "PHW"), &[])
 }
 
 fn numbers(search: &ItemSearch, query: &str) -> Vec<String> {
@@ -55,9 +55,175 @@ fn numbers(search: &ItemSearch, query: &str) -> Vec<String> {
     numbers.map(|item| item.full_road_number.clone()).collect()
 }
 
+fn cars_of(roads: &[&str], layout_railroads: &[Vec<String>]) -> ItemSearch {
+    let numbered = roads.iter().zip(1..);
+    let cars = numbered.map(|(road, number): (_, u32)| item(road, &number.to_string()));
+    ItemSearch::new(cars.collect(), layout_railroads)
+}
+
+fn railroad(names: &[&str]) -> Vec<String> {
+    names.iter().map(|name| (*name).to_owned()).collect()
+}
+
+#[test]
+fn a_railroad_is_found_by_its_other_names() {
+    let search = cars_of(&["ATSF", "SP", "PRR"], &[]);
+    let found_by = [
+        ("santa fe", "1"),
+        ("santa fe 1", "1"),
+        ("espee", "2"),
+        ("Espee2", "2"),
+        ("pennsy", "3"),
+        ("Pennsy-3", "3"),
+    ];
+
+    for (query, number) in found_by {
+        assert_eq!(numbers(&search, query), [number], "{query}");
+    }
+}
+
+// `names.txt` lists `RBOX` and `TBOX` on one line, as marks of TTX Company. A
+// TBOX car and an RBOX car are still two cars.
+#[test]
+fn a_reporting_mark_finds_only_the_cars_that_carry_it() {
+    let search = cars_of(&["TBOX", "RBOX", "CNW"], &[]);
+    let found_by = [("tbox", "1"), ("rbox", "2"), ("C&NW", "3")];
+
+    for (query, number) in found_by {
+        assert_eq!(numbers(&search, query), [number], "{query}");
+    }
+}
+
+#[test]
+fn a_mark_typed_in_small_letters_in_a_record_is_still_a_mark() {
+    let search = cars_of(&["tbox", "RBOX"], &[]);
+
+    assert_eq!(numbers(&search, "rbox"), ["2"]);
+}
+
+#[test]
+fn a_company_name_finds_the_cars_of_all_its_marks() {
+    let search = cars_of(&["TBOX", "RBOX", "CNW"], &[]);
+
+    assert_eq!(numbers(&search, "TTX Company"), ["1", "2"]);
+}
+
+#[test]
+fn a_mark_finds_a_car_whose_road_is_written_as_a_name() {
+    let search = cars_of(&["Santa Fe", "Espee"], &[]);
+
+    assert_eq!(numbers(&search, "ATSF"), ["1"]);
+    assert_eq!(numbers(&search, "SP2"), ["2"]);
+}
+
+// `names.txt` gives the Bay of Quinte Railway the nickname `BoQ`. The nickname
+// is as short as a reporting mark.
+#[test]
+fn a_short_nickname_is_not_taken_for_a_reporting_mark() {
+    assert_eq!(numbers(&cars_of(&["BQ"], &[]), "BoQ"), ["1"]);
+}
+
+// `names.txt` gives the line `NICD` two long names, and neither name has the
+// words of the other.
+#[test]
+fn each_long_name_of_a_railroad_is_searched() {
+    let search = cars_of(&["NICD"], &[]);
+
+    for query in ["South Shore", "Northern Indiana"] {
+        assert_eq!(numbers(&search, query), ["1"], "{query}");
+    }
+}
+
+#[test]
+fn a_long_name_is_found_when_its_words_are_joined() {
+    let search = cars_of(&["NH", "NW"], &[]);
+    let found_by = [
+        ("newhaven", "1"),
+        ("New-Haven", "1"),
+        ("Norfolk&Western", "2"),
+    ];
+
+    for (query, number) in found_by {
+        assert_eq!(numbers(&search, query), [number], "{query}");
+    }
+}
+
+// `names.txt` gives the Canadian National the mark `CN`. A layout can add one
+// more.
+#[test]
+fn a_mark_that_a_layout_adds_is_searched() {
+    let third_mark = [railroad(&["CN", "XYZ"])];
+
+    assert_eq!(numbers(&cars_of(&["CN"], &third_mark), "XYZ"), ["1"]);
+}
+
+// `names.txt` lists each of these short names after the railroad's main name,
+// so none of them is a reporting mark.
+#[test]
+fn a_short_other_name_finds_the_car_that_carries_the_mark() {
+    let search = cars_of(&["LI", "CN", "CP", "WE"], &[]);
+    let found_by = [("LIRR1", "1"), ("CNR2", "2"), ("CPR3", "3"), ("W&LE4", "4")];
+
+    for (query, number) in found_by {
+        assert_eq!(numbers(&search, query), [number], "{query}");
+    }
+}
+
+#[test]
+fn a_nickname_that_a_layout_adds_keeps_the_marks_apart() {
+    let nickname = [railroad(&["RBOX", "Railbox"])];
+    let search = cars_of(&["TBOX", "RBOX"], &nickname);
+
+    assert_eq!(numbers(&search, "rbox"), ["2"]);
+}
+
+#[test]
+fn marks_that_a_layout_lists_together_find_the_same_cars() {
+    let together = [railroad(&["TBOX", "RBOX"])];
+    let search = cars_of(&["TBOX", "RBOX"], &together);
+
+    assert_eq!(numbers(&search, "rbox"), ["1", "2"]);
+}
+
+#[test]
+fn a_layout_can_add_its_own_railroad() {
+    let spsf = [railroad(&["SPSF", "Southern Pacific Santa Fe"])];
+    let query = "southern pacific santa fe";
+
+    assert_eq!(numbers(&cars_of(&["SPSF"], &spsf), query), ["1"]);
+    assert_eq!(numbers(&cars_of(&["SPSF"], &[]), query).len(), 0);
+}
+
+#[test]
+fn a_name_that_a_layout_adds_also_finds_the_listed_mark() {
+    let nickname = [railroad(&["Santa Fe", "Warbonnet"])];
+
+    assert_eq!(numbers(&cars_of(&["ATSF"], &nickname), "warbonnet"), ["1"]);
+    assert_eq!(numbers(&cars_of(&["ATSF"], &[]), "warbonnet").len(), 0);
+}
+
+#[test]
+fn an_ampersand_and_the_word_and_find_each_other() {
+    let disneyland = [railroad(&["SF&D", "Santa Fe and Disneyland"])];
+    let search = cars_of(&["SF&D", "SF and D"], &disneyland);
+    let queries = [
+        "SF&D",
+        "SF and D",
+        "santa fe and disneyland",
+        "santa fe & disneyland",
+    ];
+
+    for query in queries {
+        assert_eq!(numbers(&search, query), ["1", "2"], "{query}");
+    }
+
+    assert_eq!(numbers(&search, "SF&D-2"), ["2"]);
+    assert_eq!(numbers(&cars_of(&["SF&D"], &[]), "SF and D"), ["1"]);
+}
+
 #[test]
 fn road_and_number_are_found_however_they_are_typed() {
-    let search = ItemSearch::new(vec![item("PHW", "100"), item("UP", "4014")]);
+    let search = ItemSearch::new(vec![item("PHW", "100"), item("UP", "4014")], &[]);
 
     for query in ["UP 4014", "UP4014", "UP-4014", "4014 up"] {
         assert_eq!(numbers(&search, query), ["4014"], "{query}");
@@ -74,7 +240,7 @@ fn each_detail_of_an_item_is_searched() {
         comment: "Runs well".to_owned(),
         ..item("PHW", "100")
     };
-    let search = ItemSearch::new(vec![boxcar, item("UP", "4014")]);
+    let search = ItemSearch::new(vec![boxcar, item("UP", "4014")], &[]);
     let queries = [
         "boxcar",
         "red",
@@ -96,7 +262,7 @@ fn a_locomotive_with_only_a_dcc_record_is_found_by_road_or_name() {
         keys: ItemKeys::Locomotive(RecordKeys::Dcc("Old Smoky".to_owned())),
         ..item("D&RGW", "473")
     };
-    let search = ItemSearch::new(vec![item("UP", "4014"), locomotive]);
+    let search = ItemSearch::new(vec![item("UP", "4014"), locomotive], &[]);
 
     for query in ["d&rgw 473", "old smoky"] {
         assert_eq!(numbers(&search, query), ["473"], "{query}");
@@ -109,7 +275,7 @@ fn a_label_code_is_searched() {
         label_code: Some("0042".to_owned()),
         ..item("PHW", "7")
     };
-    let search = ItemSearch::new(vec![item("PHW", "8"), labeled]);
+    let search = ItemSearch::new(vec![item("PHW", "8"), labeled], &[]);
 
     assert_eq!(numbers(&search, "0042"), ["7"]);
 }
@@ -122,11 +288,14 @@ fn workshop() -> ItemSearch {
     let coupler = track("Broken coupler", "Workshop");
     let paint = track("Needs paint", "Workshop");
     let bench = track("Bench", "Workshop");
-    ItemSearch::new(vec![
-        in_shop("301", ShopState::Fault(coupler)),
-        in_shop("302", ShopState::Stage(paint)),
-        in_shop("303", ShopState::Other(bench)),
-    ])
+    ItemSearch::new(
+        vec![
+            in_shop("301", ShopState::Fault(coupler)),
+            in_shop("302", ShopState::Stage(paint)),
+            in_shop("303", ShopState::Other(bench)),
+        ],
+        &[],
+    )
 }
 
 #[test]
@@ -208,7 +377,7 @@ fn still_to_label_lists_only_the_items_that_need_a_label_code() {
         needs_label_code: true,
         ..item("PHW", "999")
     });
-    let search = ItemSearch::new(items);
+    let search = ItemSearch::new(items, &[]);
 
     let found = search.find("phw", true, 1);
 
@@ -223,7 +392,7 @@ fn the_largest_layout_is_searched_and_paged() {
     let (cars, locomotives) = (13_000, 5_000);
     let mut items = numbered(cars, "PHW");
     items.extend(numbered(locomotives, "UP"));
-    let search = ItemSearch::new(items);
+    let search = ItemSearch::new(items, &[]);
     let last_locomotive = (locomotives - 1).to_string();
 
     assert_eq!(search.find("", false, 1).total, cars + locomotives);
