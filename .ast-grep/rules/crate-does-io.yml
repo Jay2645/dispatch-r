@@ -4,9 +4,6 @@
 # hands the data to the other crates. See
 # docs/architecture/0007-saving-changes-to-a-layout.md for the reason.
 #
-# TODO: Take `dispatchrr-jmri-storage` off the list when that crate no longer
-# opens files. Only the server should open a layout's files.
-#
 # Clippy (https://github.com/rust-lang/rust-clippy) could also refuse the types
 # and functions that open files and connections. Clippy reads the names of those
 # types and functions from a clippy.toml file. Each crate that does no I/O would
@@ -19,7 +16,6 @@ severity: error
 message: This crate does no I/O. Let the caller open the file or the connection.
 files: ['crates/*/src/**']
 ignores:
-  - 'crates/dispatchrr-jmri-storage/**'
   - 'crates/dispatchrr-server/**'
   - 'crates/dispatchrr-server-shell/**'
   # A file named `tests.rs` holds only tests.
