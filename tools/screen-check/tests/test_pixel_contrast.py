@@ -531,6 +531,25 @@ this.setAttribute('aria-expanded', true)">Size of the letters</button><div id="m
         self.assertEqual([line for line in found if "(needs" in line], [])
         self.assertTrue(any('p "Yard"' in line and "not measured" in line for line in found), found)
 
+    def test_a_solid_gradient_tip_that_ignores_the_pointer_is_not_taken_for_the_background(self):
+        css = (
+            "p {margin: 0} .tip {position: absolute; top: 0; left: 0; width: 60px; height: 20px; pointer-events: none; "
+        )
+        css += "background-image: linear-gradient(#fff, #fff)}"
+        self.assertEqual(self.lines_for(css, '<p>Yard limit</p><div class="tip"></div>'), [])
+
+    def test_a_layer_whose_solid_gradient_does_not_fill_it_does_not_hide_faint_text(self):
+        # A page draws a rule line, or colors the letters of a heading, with a gradient.
+        layers = {
+            "a line along one edge": "background: linear-gradient(#fff, #fff) 0 100% / 100% 2px no-repeat",
+            "a color for letters only": "background-image: linear-gradient(#fff, #fff); background-clip: text",
+        }
+        for name, layer in layers.items():
+            with self.subTest(name):
+                css = f"p {{color: #24344a}} .rule {{position: absolute; inset: 0; pointer-events: none; {layer}}}"
+                found = self.lines_for(css, '<p>Departures</p><div class="rule"></div>')
+                self.assertEqual(len([line for line in found if "(needs 4.5)" in line]), 1, found)
+
 
 class LinesSetCloseTogether(unittest.TestCase):
     """A heading with two lines of text. The boxes around the lines overlap, and every letter can still be seen."""
