@@ -7,7 +7,8 @@ real layout folders written by JMRI 5.x and from JMRI's help pages on
 [Operations](https://www.jmri.org/help/en/package/jmri/jmrit/operations/Operations.shtml)
 and the
 [roster](https://www.jmri.org/help/en/html/apps/DecoderPro/Roster.shtml). It
-describes what the files hold, not how JMRI's program is built.
+describes what the files hold, not how JMRI's program is built. The section on
+changes comes from running JMRI and comparing the files that it saved.
 
 ## The folder
 
@@ -233,10 +234,11 @@ replaces the model's value; an attribute that is left out does not. An engine
 left out as a repeat of an earlier one still gives its values to the model. For
 some models, JMRI has its own `type`, `length`, `hp`, and `weightTons`. If a
 file leaves one of them out, JMRI uses its own value and writes it to the file
-on its next save. An engine with an empty `model` keeps its `type` and `length`,
-but JMRI drops its `hp`, `weightTons`, and `bUnit` and writes them back empty. A
-writer changes these for the whole model, or changes the engine's `model`, and a
-reader takes them as the model's.
+on its next save. If an engine has an empty `model`, JMRI still keeps its `type`
+and `length`. It does not keep `hp`, `weightTons`, or `bUnit`. When JMRI saves
+that engine, it writes `hp=""` and `bUnit="false"`. It does not write
+`weightTons` at all. A writer changes these for the whole model, or changes the
+engine's `model`, and a reader takes them as the model's.
 
 This list is separate from the roster. A locomotive may be in either or
 both, and the files hold no link between an Operations engine and a roster
@@ -244,9 +246,24 @@ entry. JMRI pairs them by guessing, taking the first match in this order:
 road name and number, then number alone, then the number against the
 roster entry's DCC address, then the number against the roster entry's
 `id`. Empty road names and numbers are common in rosters, so the later
-rules often decide. Dispatch-R keeps a link of its own (record 0001,
-section 5). A folder may have locomotives in the roster that Operations
-does not list, and the other way round.
+rules often decide.
+
+When JMRI compares road numbers, a label code after a hyphen counts as part of
+the number. If one of the two numbers has a label code and the other number does
+not, JMRI does not pair the engine and the entry by road number. If someone
+changes an engine's road number in Operations, JMRI leaves the roster entry
+alone. If someone gives the roster entry the new number too, JMRI pairs the two
+again.
+
+JMRI can also import locomotives from the roster into Operations. If a roster
+entry's road name and number match no engine, the import adds an engine for that
+entry. The import leaves out an entry that has no road number. Suppose that an
+engine's road number has a label code and the roster entry's number does not.
+The import then adds a second engine for that locomotive.
+
+Dispatch-R keeps a link of its own (record 0001, section 5). A folder may have
+locomotives in the roster that Operations does not list, and the other way
+round.
 
 ## The roster: `roster.xml` and the files it lists
 
@@ -346,6 +363,197 @@ is a number: 1 Z, 2 N, 3 TT, 4 HOn3, 5 OO, 6 HO, 7 Sn3, 8 S, 9 On3, 10 O,
 11 Gauge 1, 12 G (1:24). The rest
 (train building, manifests, switch lists, printing) is operations' and is
 kept as it is.
+
+## What JMRI writes when something changes
+
+JMRI 5.2, 5.16, and 5.18 were run on a made-up layout. Scripts made the changes.
+Some scripts filled in JMRI's windows and pressed the buttons. Other scripts
+called JMRI directly. The files were compared before and after each change. If a
+rule below names no version, all three versions follow it. As a last test, new
+entries that follow these rules were added to the layout. All three versions
+loaded the entries and saved them again without a change.
+
+### How JMRI lays out the Operations files
+
+- Each element is on its own line. The line is indented two spaces for each
+  level. An element with nothing inside ends in ` />`.
+- On Linux, JMRI ends every line with a line feed. The last line has one too.
+  JMRI on Windows was not tried.
+- In an attribute, JMRI writes `&` as `&amp;`, `<` as `&lt;`, `>` as `&gt;`, and
+  `"` as `&quot;`. It writes a tab as `&#x9;`, a line feed as `&#xA;`, and a
+  carriage return as `&#xD;`. An apostrophe, an accented letter, and a no-break
+  space stay as they are. An emoji becomes a number, such as `&#x1f682;`. The
+  letters in the number of an emoji are small. The `A` and the `D` in the codes
+  for a line feed and a carriage return are capital.
+- An empty list stays in the file as one element, such as `<cars />`.
+
+### Lists of names
+
+- JMRI sorts each list and drops repeated names. JMRI sorts the lengths as
+  numbers and the other lists by character code. Digits come before capital
+  letters, capital letters come before small ones, and accented letters come
+  last. JMRI keeps `Boxcar` and `boxcar` as two different names.
+- Cars and locomotives share the lists of roads, colors, and owners. These lists
+  are in the car file. The locomotive file has the lists of models, locomotive
+  types, and locomotive lengths. If a writer adds a locomotive with a new road,
+  the writer adds the road to the car file.
+- If a car or locomotive has a road, type, color, length, owner, or model that
+  is not on its list, JMRI does not add the value to the list. JMRI loads the
+  car or locomotive with the value that is in the file.
+- If someone opens that car or locomotive in JMRI's edit window, JMRI asks
+  whether to add the missing value to the list. If the person answers no, the
+  window picks another value from the list and shows that value. If the person
+  then clicks Save, JMRI saves the value that the window shows. If the value is
+  on the list, JMRI does not ask.
+- JMRI also asks about a locomotive with no model. If the person answers no, the
+  locomotive gets the model that the window shows. When the person clicks Save,
+  JMRI can change the length, weight, and horsepower of every locomotive of that
+  model.
+- If the list of owners has no empty name, JMRI also asks about a car or
+  locomotive with no owner. When JMRI makes a new layout, it puts
+  `<owner name="" />` in the list of owners.
+- If someone adds a car type in JMRI's window for editing the car types, JMRI
+  asks whether to change the locations and the trains too. No location or track
+  accepts the new type until someone adds the type to its `types` list.
+
+### A new car
+
+Here is a made-up car:
+
+```xml
+    <car id="PHW9-0081" roadName="PHW" roadNumber="9-0081" type="Tank Car" length="36" color="Silver" weight="2.5" weightTons="50" built="1957" locationId="4" secLocationId="4s1" moves="0" date="" selected="false" owner="Kim" outOfService="true" comment="Needs a coupler" load="E" />
+```
+
+- The attributes are always in this order. The example does not need every
+  attribute. The attributes of a car that is on a train are left out of this
+  description. `value`, `rfid`, and `locUnknown` go between `owner` and
+  `outOfService`, in that order. `blocking` goes just before `comment`.
+  `passenger`, `hazardous`, `caboose`, `fred`, `utility`, `kernel`, and
+  `leadKernel` go between `comment` and `load`, in that order.
+- JMRI always writes `id`, `roadName`, `roadNumber`, `type`, `length`, `moves`,
+  `date`, `selected`, and `load`. If the file leaves out `type`, `length`,
+  `moves`, `date`, or `selected`, JMRI writes `type=""`, `length="0"`,
+  `moves="0"`, `date=""`, or `selected="false"`. For a missing `load`, JMRI
+  writes the value of the `empty` attribute of the `defaults` element in the
+  list of loads. That attribute usually holds `E`.
+- JMRI leaves out any other attribute that has no value. If `outOfService`,
+  `locUnknown`, or `leadKernel` is not `true`, JMRI leaves it out.
+- If a file has `weightTons=""`, JMRI leaves out `weightTons` when it saves.
+- If `weightTons` is missing, JMRI works out the weight in tons:
+  - If the car has `caboose="true"` or `passenger="true"`, JMRI uses nine tenths
+    of the number in `length` and drops the fraction.
+  - For all other cars, JMRI starts from `weight`. If there is no `weight`, JMRI
+    uses `0`.
+  - If there is a `weight`, JMRI multiplies the `weight` by a number for the
+    layout's `scale` and drops the fraction. The number is 130 for Z, 80 for N,
+    36 for TT, 20 for HOn3, OO, and HO, 16 for Sn3, 14 for S, 8 for On3, 5 for
+    O, and 2 for Gauge 1 and G.
+- If a car or a locomotive has no `color`, JMRI 5.18 writes `Black`. JMRI 5.2
+  and 5.16 leave `color` out.
+- JMRI sorts the cars by `id`. It compares the IDs one character code at a time.
+  For example, `PHW10` comes before `PHW9`. `PHW9` comes before `PHW9-0080`.
+
+### A new locomotive
+
+Here is a made-up locomotive:
+
+```xml
+    <engine id="PHW14" roadName="PHW" roadNumber="14" type="Electric" length="71" color="Silver" weightTons="238" built="1934" locationId="4" secLocationId="4s1" moves="0" date="" selected="false" owner="Kim" outOfService="true" comment="Runs well" model="GG1" hp="4620" bUnit="false" />
+```
+
+- Up to `comment`, a locomotive's attributes are in the same order as a car's.
+  After `comment` come `model`, `hp`, `bUnit`, `consist`, and `leadConsist`. A
+  locomotive has no `weight` and no `load`.
+- JMRI always writes `model`, `hp`, and `bUnit`. If the weight is not known,
+  JMRI leaves out `weightTons`.
+- JMRI sorts the locomotives by `id`. It compares the IDs one character code at
+  a time.
+- The values of `type`, `length`, `hp`, `weightTons`, and `bUnit` belong to the
+  locomotive's model. See "Locomotives in Operations" above. If one locomotive
+  of a model gets a new weight in JMRI, every other locomotive of that model
+  gets the new weight in the same save.
+
+### A changed car or locomotive
+
+- **A new road number changes only `id` and `roadNumber`.** Even if the car is
+  on a train or leads a kernel, its other attributes stay the same. The entry
+  moves to its new place in the order. JMRI changes only the file that holds the
+  entry. It leaves the roster alone.
+- **Moving a car or locomotive changes only `locationId` and `secLocationId`.**
+  If a person moves a car in JMRI's window, `moves` and `date` stay the same,
+  and JMRI adds no `lastLocationId` or `lastTrackId`. If the person moves the
+  lead car of a kernel, JMRI asks whether the other cars in the kernel move too.
+  JMRI 5.16 and 5.18 ask the same about the lead locomotive of a consist. If the
+  person answers yes, the places of the other cars or locomotives change too.
+- If someone changes a car's length in JMRI's window, the window also works out
+  a new `weight` and `weightTons`. The person can switch that off.
+- If someone saves a car in JMRI's window, each line break in its comment
+  becomes a space.
+- **Deleting a car or locomotive removes its entry.** Its road, type, color, and
+  owner stay on the lists. A kernel or consist stays on its list too. If the
+  deleted car led a kernel, the first car left in the kernel gets
+  `leadKernel="true"`. If the deleted locomotive led a consist, the first
+  locomotive left in the consist gets `leadConsist="true"`.
+
+### Where a car may stand
+
+- If a track's `types` list does not include a car's type, the car can still be
+  on that track. JMRI loads the car and leaves it on the track. In JMRI's
+  window, a person sees a warning and can put the car there anyway.
+- When JMRI builds a train, it can pick up a car from a track that does not list
+  the car's type. The train and the place where the car is going must accept the
+  type.
+- If a car has a location but no track, JMRI leaves the car out of trains built
+  there. The train's build report lists the car as having no track.
+
+### A new track and a new location
+
+Here is a made-up location with one track:
+
+```xml
+    <location id="6" name="Shelf 2" ops="1" dir="15" switchList="true" comment="" switchListComment="">
+      <types>
+        <carType name="Boxcar" />
+        <locoType name="Diesel" />
+      </types>
+      <track id="6s1" name="Tote 1" trackType="Yard" dir="15" length="10000" moves="0">
+        <types>
+          <carType name="Boxcar" />
+          <locoType name="Diesel" />
+        </types>
+      </track>
+    </location>
+```
+
+- When JMRI makes a location, it puts every car type and every locomotive type
+  in the location's `types`. A new track gets every type that its location
+  lists. If a track in the file lists a type that its location does not, JMRI
+  drops the type from the track when it loads the file.
+- A new location's `id` is one more than the highest location `id` in the file.
+  When JMRI makes a track, it takes the highest track number at the same
+  location and adds one. If a location has `4s1` and `4s20`, the next track is
+  `4s21`. If someone deletes the highest track or location while JMRI is
+  running, JMRI does not use that number again before it restarts.
+- JMRI sorts the locations by number. It compares the track IDs one character at
+  a time. For example, `4s10` comes before `4s2`.
+- A track of the type `Interchange` or `Staging` also has
+  `onlyCarWithFD="false"`. A location with a staging track has `ops="2"`.
+
+### Road numbers that JMRI's windows refuse
+
+JMRI loads and keeps any road number that is already in the file, even one that
+its windows refuse. If a person adds or saves a car or locomotive with such a
+number, the window refuses it. The person then cannot save any other change to
+that car or locomotive in the window.
+
+- No version accepts any of the characters `. < > : " / \ | ? *`.
+- JMRI 5.2 refuses a number that is longer than 10 characters.
+- JMRI 5.16 and 5.18 accept some longer numbers. At most 10 characters come
+  before the first hyphen. After that hyphen comes a whole number up to
+  2147483647, or something in parentheses. A second hyphen may come next, with
+  anything after it. For example, both versions accept `12345-0042-1`,
+  `1234567890-0042`, and `1234567-(1)`. Both refuse `1234567890-AB` and
+  `12345678901-0042`.
 
 ## What has to survive a write
 
