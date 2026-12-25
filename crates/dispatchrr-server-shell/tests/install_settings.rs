@@ -13,6 +13,7 @@ fn every_setting_is_read() -> Result<(), Box<dyn Error>> {
         port = 8080
         own_addresses = ["trains.example", "localhost"]
         local_networks = ["2001:db8::/32"]
+        layout_folder = 'D:\Trains\Pine Hollow'
         "#,
     )?;
     let expected = InstallSettings {
@@ -21,6 +22,7 @@ fn every_setting_is_read() -> Result<(), Box<dyn Error>> {
             own_addresses: vec!["trains.example".to_owned(), "localhost".to_owned()],
             local_networks: vec!["2001:db8::/32".parse()?],
         },
+        layout_folder: r"D:\Trains\Pine Hollow".into(),
     };
     assert_eq!(settings, expected);
 
@@ -30,7 +32,8 @@ fn every_setting_is_read() -> Result<(), Box<dyn Error>> {
 #[test]
 fn a_mistake_is_reported_with_its_line() {
     let mistakes = [
-        ("own_addresses = []", "port"),
+        ("own_addresses = []\nlayout_folder = 'pine-hollow'", "port"),
+        ("port = 8080\nown_addresses = []", "layout_folder"),
         ("port = 8080\nown_adresses = []", "line 2"),
         (
             "port = 8080\nown_addresses = []\nlocal_networks = [\"home\"]",

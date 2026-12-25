@@ -1,24 +1,44 @@
-//! Runs the real server program and sends requests to it over the network.
+//! Runs the real server program and sends requests to it over the network. Each
+//! test puts the layout's folder in the data folder.
+
+mod common;
 
 use std::error::Error;
 use std::fs;
 use std::net::TcpListener;
 use std::path::Path;
 use std::process::Stdio;
+use std::time::Duration;
 
+use common::copy_layout;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader, Lines};
 use tokio::net::TcpStream;
 use tokio::process::{Child, ChildStdout, Command};
+use tokio::time::timeout;
 
 type TestResult<T = ()> = Result<T, Box<dyn Error>>;
+
+// Each test waits this long for the server. If the server has not answered by
+// then, the test fails.
+const LONGEST_WAIT: Duration = Duration::from_secs(30);
 
 struct Server {
     program: Child,
     log: Lines<BufReader<ChildStdout>>,
 }
 
-fn start(data_folder: &Path, settings: &str) -> TestResult<Server> {
+fn write_install_settings(data_folder: &Path) -> TestResult<u16> {
+    let port = TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
+    let layout_folder = data_folder.join("layout");
+    let settings = format!(
+        "port = {port}\nown_addresses = ['trains.example']\nlayout_folder = '{}'",
+        layout_folder.display()
+    );
     fs::write(data_folder.join("install.toml"), settings)?;
+    Ok(port)
+}
+
+fn start(data_folder: &Path) -> TestResult<Server> {
     let mut program = Command::new(env!("CARGO_BIN_EXE_dispatchrr-server"))
         .arg(data_folder)
         .stdout(Stdio::piped())
@@ -31,7 +51,7 @@ fn start(data_folder: &Path, settings: &str) -> TestResult<Server> {
 
 impl Server {
     async fn wait_for(&mut self, words: &str) -> TestResult {
-        while let Some(line) = self.log.next_line().await? {
+        while let Some(line) = timeout(LONGEST_WAIT, self.log.next_line()).await?? {
             if line.contains(words) {
                 return Ok(());
             }
@@ -46,28 +66,32 @@ async fn answer_to(port: u16, host: &str) -> TestResult<String> {
     let request = format!("GET / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
     browser.write_all(request.as_bytes()).await?;
     let mut answer = String::new();
-    browser.read_to_string(&mut answer).await?;
+    timeout(LONGEST_WAIT, browser.read_to_string(&mut answer)).await??;
     Ok(answer)
 }
 
-#[tokio::test]
-async fn the_server_answers_at_its_own_address_only() -> TestResult {
-    let data_folder = tempfile::tempdir()?;
-    let port = TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
-    let settings = format!("port = {port}\nown_addresses = [\"trains.example\"]");
-    let mut server = start(data_folder.path(), &settings)?;
-    server
-        .wait_for(&format!("http://trains.example:{port}"))
-        .await?;
-
-    // TODO: Build the web page in the automatic checks, then test the words on
-    // the page. The server answers 404 if the page is missing.
+// TODO: Build the web page in the automatic checks, then test the words on the
+// page. If the page is missing, the server answers 404.
+async fn check_first_page(port: u16) -> TestResult {
     let answer = answer_to(port, "trains.example").await?;
     let page_or_none = ["HTTP/1.1 200", "HTTP/1.1 404"];
     assert!(
         page_or_none.iter().any(|status| answer.starts_with(status)),
         "{answer}"
     );
+
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_server_answers_at_its_own_address_only() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    let port = write_install_settings(folder.path())?;
+    let mut server = start(folder.path())?;
+    server
+        .wait_for(&format!("http://trains.example:{port}"))
+        .await?;
+    check_first_page(port).await?;
 
     let refusal = answer_to(port, "attacker.example").await?;
     assert!(refusal.starts_with("HTTP/1.1 403"), "{refusal}");
@@ -77,10 +101,95 @@ async fn the_server_answers_at_its_own_address_only() -> TestResult {
 
 #[tokio::test]
 async fn the_server_stops_if_its_settings_have_a_mistake() -> TestResult {
-    let data_folder = tempfile::tempdir()?;
-    let mut server = start(data_folder.path(), "port = 8080\nown_adresses = []")?;
-    server.wait_for("line 2").await?;
+    let folder = tempfile::tempdir()?;
+    let settings = "port = 8080\nown_adresses = []";
+    fs::write(folder.path().join("install.toml"), settings)?;
+    let mut server = start(folder.path())?;
+    server
+        .wait_for("install.toml has a mistake in it: TOML parse error at line 2")
+        .await?;
     assert!(!server.program.wait().await?.success());
 
     Ok(())
+}
+
+#[tokio::test]
+async fn the_log_has_the_number_of_records_of_each_type() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    write_install_settings(folder.path())?;
+    copy_layout("sample.jmri", &folder.path().join("layout"))?;
+    let mut server = start(folder.path())?;
+    server.wait_for("read 6 cars").await?;
+    server.wait_for("read 5 locomotives").await?;
+    server.wait_for("read 3 DCC records").await
+}
+
+#[tokio::test]
+async fn the_log_names_each_file_that_cannot_be_read() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    write_install_settings(folder.path())?;
+    let layout = folder.path().join("layout");
+    copy_layout("sample.jmri", &layout)?;
+
+    for file in common::FILES {
+        fs::write(layout.join("drive").join(file), "")?;
+    }
+
+    let mut server = start(folder.path())?;
+    let mut names = vec![
+        "OperationsCarRoster.xml",
+        "OperationsEngineRoster.xml",
+        "OperationsLocationRoster.xml",
+        "roster.xml",
+    ];
+
+    while !names.is_empty() {
+        let line = timeout(LONGEST_WAIT, server.log.next_line()).await??;
+        let line = line.ok_or("the server stopped")?;
+        names.retain(|name| !line.contains(name));
+    }
+
+    Ok(())
+}
+
+// In this test, [JMRI](https://www.jmri.org/) is set up to use a folder on
+// another computer.
+#[tokio::test]
+async fn the_log_names_a_folder_on_a_share_that_nobody_approved() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    write_install_settings(folder.path())?;
+    let layout = folder.path().join("layout");
+    copy_layout("sample.jmri", &layout)?;
+    let settings = "jmri-implementation.user-files=//server.invalid/share/trains";
+    fs::write(layout.join(common::SETTINGS), settings)?;
+    let mut server = start(folder.path())?;
+    server
+        .wait_for(r"//server.invalid/share/trains: the network folder \\server.invalid\share")
+        .await
+}
+
+#[tokio::test]
+async fn the_server_answers_if_the_layouts_folder_is_missing() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    let port = write_install_settings(folder.path())?;
+    let mut server = start(folder.path())?;
+    server.wait_for("layout is missing").await?;
+    check_first_page(port).await
+}
+
+#[tokio::test]
+async fn the_server_finds_a_layout_that_appears_later() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    write_install_settings(folder.path())?;
+    let unplugged = folder.path().join("unplugged");
+    copy_layout("sample.jmri", &unplugged)?;
+    let mut server = start(folder.path())?;
+    server.wait_for("layout is missing").await?;
+
+    let layout = folder.path().join("layout");
+    fs::rename(unplugged, &layout)?;
+    server
+        .wait_for(&format!("solved: {} is missing", layout.display()))
+        .await?;
+    server.wait_for("read 6 cars").await
 }
