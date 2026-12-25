@@ -17,3 +17,11 @@ rules:
   # support, and aislop reports their names on every run. The commit hooks
   # run Ruff with all our rules.
   ruff/unsupported-rules: "off"
+overrides:
+  # JMRI (https://www.jmri.org/) runs save_again.py with Jython
+  # (https://www.jython.org/), so Java and JMRI supply the java and jmri
+  # modules. No requirements file can list them.
+  - files:
+      - tools/layout-roundtrip/save_again.py
+    rules:
+      ai-slop/hallucinated-import: "off"
