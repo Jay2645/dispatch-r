@@ -611,7 +611,7 @@ fn the_last_step_starts_after_every_earlier_file_was_read_back() {
 
         let log = folder.log.borrow();
         let find = |start: &str| log.iter().position(|line| line.starts_with(start)).unwrap();
-        let last_step = find(&format!("write {}", backup(LOG).display()));
+        let last_step = find("write extras/backups/log.json.");
 
         assert!(find("read cars.xml: new cars") < last_step);
         assert!(find("read trains.xml: new trains") < last_step);
