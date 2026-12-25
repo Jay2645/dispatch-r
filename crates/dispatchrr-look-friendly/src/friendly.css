@@ -114,6 +114,7 @@ main:focus-visible {
 .job-group {
   color: var(--quiet-text);
   font-size: 0.875rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -163,6 +164,8 @@ main:focus-visible {
   border-width: 3px 0 0;
   border-color: transparent;
   border-radius: 0;
+  color: var(--quiet-text);
+  font-weight: 400;
 }
 
 .more-jobs:focus-visible,
@@ -180,6 +183,13 @@ main:focus-visible {
 .job-link[aria-current="page"] {
   border-color: var(--mark);
   font-weight: 800;
+}
+
+.bar-links .job-link[aria-current="page"] {
+  border-color: var(--link);
+  background: none;
+  color: var(--text);
+  font-weight: 700;
 }
 
 [data-contrast="more"] .job-link[aria-current="page"] {
@@ -301,6 +311,10 @@ main:focus-visible {
   .job-card:hover,
   .job-link:hover,
   .job-link[aria-expanded="true"] {
+    border-color: var(--mark);
+  }
+
+  .bar-links .job-link[aria-current="page"] {
     border-color: var(--mark);
   }
 
