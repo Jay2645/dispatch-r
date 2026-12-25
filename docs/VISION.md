@@ -349,6 +349,10 @@ can also come earlier if wanted.
     restart while it is driving trains.
   - Dispatch-R comes back from a crash and finds that it had been driving
     trains.
+  - While it is driving trains, Dispatch-R loses its connection to something
+    that trains depend on. For example, trains depend on command stations,
+    detectors, and switches. If the lost connection has only lights or sound on
+    it, the trains keep running.
 
   If it was driving nothing, it does nothing. If a program loses its hold on a
   train it was driving, Dispatch-R stops that train. Dispatch-R also stops each

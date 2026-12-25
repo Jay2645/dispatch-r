@@ -142,8 +142,32 @@ seconds, every screen names it.
   five seconds with no answer, the connection counts as lost. The question goes
   to the command station itself, because a network bridge can stay up while the
   command station is off.
-- Every screen then shows what was lost. If Dispatch-R is driving any train, the
-  emergency stop goes out through every other connection (HW-17).
+- Every screen then shows what was lost.
+- **If Dispatch-R is driving any train and loses a connection that trains depend
+  on, it makes the emergency stop through every other connection** (HW-17).
+  Trains depend on these things:
+  - hardware that sends commands to locomotives, such as a command station;
+  - anything that switches or measures track power, such as a circuit breaker or
+    a smart plug that feeds the track;
+  - a detector, or any other sensor that may tell a program or a signal where a
+    train is;
+  - a switch, the bridge of a turntable, or any other track that moves;
+  - a signal.
+- **The list covers only the devices that the layout uses.** A Home Assistant
+  install can have thousands of other devices in the same house. If a helper is
+  lost, Dispatch-R looks at the devices on every connection that the helper
+  runs.
+- **If Dispatch-R cannot tell whether trains depend on a device, it assumes that
+  they do.** A flow outside Dispatch-R may use a sensor to stop its train, and a
+  smart plug may feed the track. Each sensor and each plug counts until someone
+  records that no train depends on it. A device with no recorded type counts
+  too. The office lists these devices, so that someone can fill in what is
+  missing. The server shell keeps a list of the connections that trains depend
+  on, so that it can make the stop without waiting. A connection is on the list
+  if one of its devices counts. If the shell does not have the list yet, it
+  assumes that trains depend on every connection.
+- If a lost connection has only devices such as lights and speakers on it, the
+  trains keep running.
 - **When the hardware answers again,** the connection does these things in
   order:
   1. finds out what is there and what it can do;

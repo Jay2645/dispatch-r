@@ -222,6 +222,30 @@ section 6).
   yet have both facts for a train, the server shell acts as if Dispatch-R cannot
   tell where that train is.
 
+### What happens when a program stops working
+
+A program can crash, restart, or lose its network. This table shows what happens
+to a train that the program was driving:
+
+| What was driving the train | What Dispatch-R does |
+|---|---|
+| Home Assistant itself, connected straight to Dispatch-R | Dispatch-R stops that train and every train that could reach it |
+| A program with a token of its own | Once the program has been silent for ten seconds, Dispatch-R stops that train and every train that could reach it |
+| A flow, a script, or Home Assistant, through an MQTT broker that also went down | Dispatch-R stops that train and every train that could reach it |
+| A flow, a script, or Home Assistant, through an MQTT broker that is still up | Dispatch-R cannot tell that the program stopped. The train keeps its last speed. If someone has set a time limit for the MQTT connection, Dispatch-R stops that train and every train that could reach it when the time runs out |
+| One automation in Home Assistant, while Home Assistant stays connected straight to Dispatch-R | Dispatch-R cannot tell that the automation stopped. The train keeps its last speed. If someone has set a time limit for the Home Assistant connection, Dispatch-R stops that train and every train that could reach it when the time runs out |
+| An assistant whose conversation has ended | The train keeps its last speed (0004, section 11). If someone has set a time limit for the assistant interface, Dispatch-R stops that train and every train that could reach it when the time runs out |
+| Dispatch-R, which was sending the train to a place that a program chose | The train goes on to the place it was sent to ([0014](0014-dispatching.md), section 6) |
+
+A program may stop working because a connection was lost. If trains depend on
+that connection, Dispatch-R makes the emergency stop too (0008, section 4).
+
+TODO: notice when Home Assistant stops but the broker keeps running. Home
+Assistant can have the broker send out the word `offline` when Home Assistant
+stops. If an adapter watches for this word, it can stop the train even if nobody
+has set a time limit. Without that, the train runs on with nobody at the
+controls.
+
 ## 4. Starting trains and switching power
 
 - **A person may drive while a connection is lost,** through the connections
