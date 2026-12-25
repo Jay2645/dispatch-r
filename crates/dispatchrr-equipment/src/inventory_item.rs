@@ -2,10 +2,12 @@
 //! server builds this list from the layout's files, and the browser reads it.
 //! The rules are in `docs/architecture/0005-inventory.md`.
 
+use serde::{Deserialize, Serialize};
+
 use crate::{RoadNumber, Role};
 
 /// A car or locomotive on the Find screen.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "an item can be out of service and also have an unknown location"
@@ -81,7 +83,8 @@ impl InventoryItem {
 }
 
 /// The keys that the layout's program gives the records of an item.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ItemKeys {
     /// Any car, including a caboose or passenger car.
     Car(RecordKeys),
@@ -93,7 +96,8 @@ pub enum ItemKeys {
 /// The keys of the records that a car or locomotive has. The equipment record
 /// lists facts about the model, such as its type, color, and location. The DCC
 /// record lists facts about the decoder, such as its address.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum RecordKeys {
     /// The key of the equipment record. The item is not paired with a DCC
     /// record.
@@ -112,7 +116,7 @@ pub enum RecordKeys {
 }
 
 /// The place that an item is in, such as a track or a shelf.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ItemPlace {
     /// The innermost place that the item is in.
     pub place: NamedPlace,
@@ -123,7 +127,7 @@ pub struct ItemPlace {
 
 /// The key and name of a place. A layout can have several places with the same
 /// name.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NamedPlace {
     /// The key that the layout's program gives the place.
     pub key: String,
@@ -134,7 +138,8 @@ pub struct NamedPlace {
 /// Why an item is in the shop. The layout's program lists the item on a shop
 /// track or at a shop location. The [`ItemPlace`] has this track or location
 /// and every place around it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ShopState {
     /// The item is in a place for one fault, such as "Broken coupler".
     Fault(ItemPlace),

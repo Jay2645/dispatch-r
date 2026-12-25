@@ -7,4 +7,4 @@
 
 mod item_search;
 
-pub use item_search::{FoundItems, ITEMS_PER_PAGE, ItemSearch};
+pub use item_search::{FoundItems, ItemSearch};

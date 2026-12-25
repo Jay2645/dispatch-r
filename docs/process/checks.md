@@ -17,7 +17,7 @@ the list.
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-cargo build -p dispatchrr-web -p dispatchrr-equipment --target wasm32-unknown-unknown
+cargo build -p dispatchrr-web -p dispatchrr-equipment -p dispatchrr-inventory --target wasm32-unknown-unknown
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 sh scripts/check-comments.sh
 python3 scripts/check-change-size.py origin/main

@@ -3,6 +3,8 @@
 
 use std::num::NonZeroU8;
 
+use serde::{Deserialize, Serialize};
+
 /// The layout's settings for label codes and copy numbers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RoadNumberSettings {
@@ -24,7 +26,7 @@ pub enum CopyForm {
 
 /// A road number, split into its parts. The hyphens and parentheses around a
 /// part are dropped, so `3150-(1)` becomes `3150` and `1`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RoadNumber {
     /// The base number, such as `12345` in `12345-0042`. It can be empty.
     pub base: String,

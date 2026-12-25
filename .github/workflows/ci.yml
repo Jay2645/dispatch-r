@@ -100,7 +100,7 @@ jobs:
       - run: cargo nextest run --workspace --locked
       - run: cargo test --doc --workspace --locked
       # These crates have to build for the browser as well as for the server.
-      - run: cargo build -p dispatchrr-web -p dispatchrr-equipment --target wasm32-unknown-unknown --locked
+      - run: cargo build -p dispatchrr-web -p dispatchrr-equipment -p dispatchrr-inventory --target wasm32-unknown-unknown --locked
       # Doc comments must build, with no broken links between them.
       - run: cargo doc --workspace --no-deps --locked
         env:

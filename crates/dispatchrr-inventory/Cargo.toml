@@ -1,0 +1,23 @@
+[package]
+name = "dispatchrr-inventory"
+description = "What Dispatch-R's server and screens share about searching the inventory."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+
+[dependencies]
+dispatchrr-equipment = { path = "../dispatchrr-equipment" }
+serde = { version = "1", default-features = false, features = [
+  "alloc",
+  "derive",
+] }
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints]
+workspace = true
