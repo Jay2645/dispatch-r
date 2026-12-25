@@ -347,6 +347,16 @@
   input: |
     The core holds no trains, cars and track, and the program has a list of modules.
   contains: DispatchR.SerialComma
+- name: a list with no serial comma after the word "with"
+  format: md
+  input: |
+    The train leaves the yard, with a crew, ten cars and a caboose.
+  contains: DispatchR.SerialComma
+- name: a list with no serial comma after an introduction
+  format: md
+  input: |
+    When the power drops, stop the trains, cars and track.
+  contains: DispatchR.SerialComma
 - name: a list that has a serial comma and an item with "or" in it
   format: md
   input: |
@@ -364,6 +374,8 @@
     Speed, whether forward or backward is kept.
     Cars, even boxcars or hoppers are counted.
     The roster, too long or too short, still loads.
+    The tests pass too, with 430 passed and 0 failed.
+    The train leaves the yard, without a caboose or a crew.
   want: ""
 - name: a rule stated by pointing back at another sentence
   format: md
