@@ -157,13 +157,11 @@ A copy or a check-out of the folder would leave that data behind.
 - The interface is experimental until a storage module for a second real program
   has been built on it. Until then it can change in any release.
 
-TODO: `dispatchrr-server` still has the code that reads JMRI's records. Move
-that code to `dispatchrr-jmri-storage`. The code must then ask the server shell
-for the contents of JMRI's files. Only the server shell should open a layout's
-files.
+TODO: delete `LastGoodCopy::read`. The storage module for JMRI reads the files
+now.
 
-TODO: `dispatchrr-server-shell` checks if JMRI is saving a file. Move that check
-to `dispatchrr-jmri-storage`.
+TODO: include the storage module for JMRI in the server program. Only the
+server program's tests include it so far.
 
 TODO: have [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) refuse the
 two JMRI crates, the XML library, and the properties library in any crate that
