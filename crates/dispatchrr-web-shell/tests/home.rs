@@ -94,6 +94,7 @@ const fn job_in(group: JobGroup, name: &'static str) -> Job {
     Job {
         view,
         group,
+        is_common: false,
         label: || message("web-shell-home"),
         short_label: || message("web-shell-home"),
         summary: || message("web-shell-go-home"),
