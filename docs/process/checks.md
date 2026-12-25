@@ -147,7 +147,9 @@ on its own from the repository root:
   `Cargo.lock`, including the crates that a dependency pulls in, against the
   list in `deny.toml`. Whoever reviews a change looks at any change to
   `deny.toml`. `cargo deny` also checks known security advisories and where
-  crates come from.
+  crates come from. If you installed `cargo-deny`, a git hook checks the bans,
+  the sources, and the licenses. The hook runs when you push a change to a
+  `Cargo.toml`, `Cargo.lock`, or `deny.toml`.
 - Copied work: the commit hooks refuse a file with the license header of a GPL
   project, such as [JMRI](https://www.jmri.org/) or [DCC-EX](https://dcc-ex.com/),
   or with the package line of a JMRI Java file. They also refuse a crate, module,
@@ -427,5 +429,5 @@ cargo test --locked --no-fail-fast -p dispatchrr-server-shell -p dispatchrr-serv
 
 (`cargo fmt --all`, without `--check`, fixes the formatting for you. The
 `cargo deny` check needs [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), which
-`cargo install cargo-deny` installs. The commands are written for a POSIX
+`cargo install --locked cargo-deny` installs. The commands are written for a POSIX
 shell, and Windows users can run them in Git Bash or WSL.)

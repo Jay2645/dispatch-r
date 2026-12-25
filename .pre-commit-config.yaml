@@ -442,6 +442,17 @@ repos:
         pass_filenames: false
         files: (^|/)Cargo\.toml$
 
+      - id: check-dependencies
+        name: the crates we use follow the rules in deny.toml
+        entry: sh scripts/check-dependencies.sh
+        language: unsupported
+        pass_filenames: false
+        files: (^|/)(Cargo\.(toml|lock)|deny\.toml)$
+        stages: [pre-push]
+        # If cargo-deny is not installed, this hook still passes. With this
+        # setting, pre-commit prints the message about installing cargo-deny.
+        verbose: true
+
       - id: script-tests
         name: the check scripts' own tests
         entry: sh -c 'status=0; for test in scripts/tests/test-*.sh; do sh "$test" || status=1; done; exit $status'
