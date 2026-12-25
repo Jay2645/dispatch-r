@@ -87,7 +87,10 @@ What follows from the difference:
   to show that an agent works there. Do all your work in your clone, and never
   touch the copy that belongs to the person who started you. Follow the steps
   under "Getting set up" in CONTRIBUTING.md. Then install the git hooks with
-  `pip install -r tools/requirements-dev.txt` and `pre-commit install`. Run
+  `pip install -r tools/requirements-dev.txt` and `pre-commit install`. Install
+  [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) with
+  `cargo install --locked cargo-deny`, so that a hook can check new crates
+  before you push. Run
   `git config dispatchr.agent true` in your clone too, whichever LLM tool you run
   on. That setting switches on the hooks that are only for agents.
   `docs/process/checks.md` lists the checks they run. Copy the local notes file
