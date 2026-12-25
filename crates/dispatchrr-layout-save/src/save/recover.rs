@@ -5,6 +5,7 @@
 //! TODO: Some stopped saves cannot be ended yet. The crate's README has a
 //! `TODO` for each such case.
 
+mod clean_up;
 mod end_save;
 
 use std::path::{Path, PathBuf};
@@ -18,6 +19,7 @@ use crate::{
     Outcome, SaveNote,
 };
 
+pub use clean_up::{CleanedUp, clean_up_ended_save};
 pub use end_save::{EndedSaves, end_save};
 
 /// How a recovery ended. The result lists the files that could not be removed.
@@ -85,16 +87,8 @@ pub(super) fn read_note<S: FileSteps>(
     steps: &S,
     note_path: &Path,
 ) -> Result<Option<NoteAndContents>, FailureReason<S::Error>> {
-    let read = || match steps.read(note_path) {
-        Ok(Some(contents)) => Ok(contents),
-        Ok(None) => Err(None),
-        Err(error) => Err(Some(error)),
-    };
-
-    let contents = match keep_trying(steps, read) {
-        Ok(contents) => contents,
-        Err(None) => return Ok(None),
-        Err(Some(error)) => return Err(FailureReason::Check(unreadable(note_path, error))),
+    let Some(contents) = read_existing(steps, note_path)? else {
+        return Ok(None);
     };
 
     let note: SaveNote = serde_json::from_slice(&contents).map_err(FailureReason::Note)?;
@@ -111,6 +105,25 @@ pub(super) fn read_note<S: FileSteps>(
     }
 
     Ok(Some((note, contents)))
+}
+
+/// Reads a file that should be there. A share can report such a file as missing
+/// for a moment. Returns `None` if the file stays missing.
+fn read_existing<S: FileSteps>(
+    steps: &S,
+    path: &Path,
+) -> Result<Option<Vec<u8>>, FailureReason<S::Error>> {
+    let read = || match steps.read(path) {
+        Ok(Some(contents)) => Ok(contents),
+        Ok(None) => Err(None),
+        Err(error) => Err(Some(error)),
+    };
+
+    match keep_trying(steps, read) {
+        Ok(contents) => Ok(Some(contents)),
+        Err(None) => Ok(None),
+        Err(Some(error)) => Err(FailureReason::Check(unreadable(path, error))),
+    }
 }
 
 /// What a recovery found for one file of the save.

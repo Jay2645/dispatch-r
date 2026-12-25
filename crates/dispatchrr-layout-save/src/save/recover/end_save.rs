@@ -6,10 +6,6 @@
 //!
 //! TODO: End a save that changes files of the home program. Until then, the
 //! note of such a save blocks every later save.
-//!
-//! TODO: When a later save starts, delete the temporary files and the renamed
-//! note of each ended save. Until then, those files pile up. Each call of
-//! [`end_save`] also returns the same changes again.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -29,8 +25,8 @@ use crate::{
 #[derive(Debug)]
 pub struct EndedSaves<E> {
     /// The path and the changes of each renamed note. An earlier call may have
-    /// returned the same notes. Remember the path of each note whose changes
-    /// are kept, and skip that note from then on.
+    /// returned the same notes. If you have stored a note's changes, skip that
+    /// note. See [`clean_up_ended_save`](super::clean_up_ended_save).
     pub ended: BTreeMap<PathBuf, serde_json::Value>,
     /// Each renamed note that could not be read. Its changes are not in
     /// `ended`.
