@@ -12,7 +12,10 @@
 3. **An emergency stop stands until someone clears it.** People can go on
    driving. Programs cannot, and have to ask for each locomotive again.
 4. **A switch moves only when the track there is free,** no route holds it, and
-   no track warrant covers it. Every request goes through the same check.
+   no track warrant covers it. The same rule covers the bridge of a turntable.
+   The bridge may also move while it carries a train. The whole train must be on
+   the bridge and standing still (section 5). Every request goes through the
+   same check.
 5. **Route locks are on disk before a train gets its route.** A restart keeps
    them.
 6. **If a program loses a train that it was driving, Dispatch-R stops that train
@@ -74,6 +77,7 @@ section 17. It fills in section 11 of
 | A program with a token of its own | it holds the event stream open, or renews the lease every few seconds |
 | A flow or a script | its token is good, and the link it works through is up |
 | An assistant | the assistant interface is running, and its token is good |
+| A train that Dispatch-R runs by itself | the run has not ended, and whoever started the run may still move the train ([0014](0014-dispatching.md), section 6) |
 | Anything that sends through [MQTT](https://mqtt.org/) or [Home Assistant](https://www.home-assistant.io/) | that link is up |
 
 - **A holder that is silent for ten seconds has dropped off.** An app that has
@@ -121,8 +125,9 @@ task or for a disk.
 
 ### Clearing a stop
 
-- A person or a program with the permission clears a stop by sending a request
-  that names it. If another stop has been made since, nothing is cleared.
+- A person or a program with the permission clears an emergency stop by sending
+  a request that names it. If another emergency stop has been made since,
+  nothing is cleared.
 - The answer lists every connection that has not confirmed the stop. Such a
   connection still gets its stop when it comes back.
 - Clearing starts nothing. It lets programs ask for locomotives again.
@@ -156,7 +161,9 @@ task or for a disk.
 A program can lose its hold on a train that it is driving (0004, section 11).
 The program's train may then stop where nobody can see it. Dispatch-R stops the
 program's train. Dispatch-R also stops every other train that could reach the
-program's train.
+program's train. If Dispatch-R runs a train by itself and the train passes the
+end of its route, the train counts as lost too ([0014](0014-dispatching.md),
+section 6).
 
 - **A piece of track is connected to another piece if a train could get from one
   to the other.** The way the switches are set makes no difference. If two lines
@@ -191,10 +198,12 @@ program's train.
   its lease. Track power stays as it was.
 - **This stop stays in force until someone clears it.** A person or a program
   clears this stop by sending a request that names the stop. Anyone who may
-  clear an emergency stop may clear this stop too. Until someone clears the
-  stop, Dispatch-R refuses a program that asks for a locomotive on the connected
-  track. If a program asks for a locomotive and Dispatch-R cannot tell where
-  that locomotive is, Dispatch-R refuses the program too.
+  clear an emergency stop may clear this stop too. If several of these stops are
+  in force, someone has to clear each one. Clearing one stop leaves the others
+  in force. Until someone clears the stop, Dispatch-R refuses a program that
+  asks for a locomotive on the connected track. If a program asks for a
+  locomotive and Dispatch-R cannot tell where that locomotive is, Dispatch-R
+  refuses the program too.
 - **The server shell keeps a mark for this stop beside the list of trains being
   driven** (0001, section 4). The mark stays there until someone clears the
   stop. A restart does not clear the stop.
@@ -209,7 +218,9 @@ program's train.
 
   The track module sends both facts to the server shell ahead of time. The track
   module sends a fact again whenever the fact changes. When a program loses its
-  train, the server shell already has both facts.
+  train, the server shell already has both facts. If the server shell does not
+  yet have both facts for a train, the server shell acts as if Dispatch-R cannot
+  tell where that train is.
 
 ## 4. Starting trains and switching power
 
@@ -270,6 +281,9 @@ train waits until someone allowed to dispatch confirms that the track is clear.
 
 If a camera shows the track, the live picture appears beside the Confirm button.
 
+On track with no detection, a signal that works by itself follows the switches
+([0013](0013-track-diagrams-and-signals.md), section 3).
+
 ### Routes and signals
 
 1. A route is given only if every block in it is free, every switch in it may
@@ -277,6 +291,9 @@ If a camera shows the track, the live picture appears beside the Confirm button.
 2. The lock is written to disk.
 3. The switches move, and each one is confirmed.
 4. The signal clears.
+
+See [0014](0014-dispatching.md), section 3, for how Dispatch-R finds a route.
+That section also covers conflicting and opposing routes.
 
 - **If a step fails, the signal stays at stop.** The switches stay where they
   are, and the requester is told which step failed.
@@ -305,9 +322,9 @@ If a camera shows the track, the live picture appears beside the Confirm button.
 ### What a module may do by itself
 
 A module may change signals and lock or release routes by itself. It moves a
-switch only as part of a route that someone asked for. Anything that moves a
-switch on its own account runs as an automation, with someone's permissions
-behind it.
+switch or the bridge of a turntable only as part of a route that someone asked
+for. Anything that moves a switch on its own account runs as an automation, with
+someone's permissions behind it.
 
 ## 6. Locks and warrants after a restart
 

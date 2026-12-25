@@ -380,11 +380,15 @@ The inventory and shop requirements, INV-1 onward, are in
   Model layouts get these allowances. On track with no detection, a tap or route
   that a person makes counts as their word that the track is clear. A route
   there ends when the dispatcher or the crew reports the train clear of it. A
+  train that runs itself can make that report for its own train if Dispatch-R
+  lined the route for the run, a sensor at the stopping place has reported the
+  train, and the lengths of that track and of the train are recorded (HW-22). A
   route that a program makes there counts as its word that the track is clear,
   as its author set it to, since a simple loop needs no detection: a flow or
   script once approved (AUTO-8), any other program once the layout's setup lets
   it act there. If Dispatch-R picks the track for the program, someone has to
-  confirm that the track is clear (HW-23). All the other rules above still
+  confirm that the track is clear (HW-23). On track with no detection, a signal
+  that works by itself follows the switches. All the other rules above still
   apply. A switch without feedback counts as lined once the command station
   accepts the command. If a false occupancy reading holds a lock, someone with
   the permission to release locks can release that lock for a limited time.
@@ -884,7 +888,9 @@ change any of them, but nobody reopens one without asking.
   a command station can start trains again when it powers up.
 - While trains run by the fast clock, the permission to move trains is also
   needed to start the clock, to switch its module on, or to change its speed,
-  date, or time, because trains on the timetable may set off (UI-20).
+  date, or time, because trains on the timetable may set off (UI-20). A train
+  that the timetable starts acts with the permissions of whoever last started
+  the clock.
 - A stop from a valid source is never refused, whatever permissions the source
   has. This rule covers stopping one train and making the emergency stop. A valid
   source is anyone who holds a throttle, however limited, and any person or
@@ -965,6 +971,14 @@ once plugins can be loaded, anyone may build one that fills one of these gaps.
 - A track diagram edited in Dispatch-R does not show those edits in JMRI's
   Layout Editor. The tables behind it (blocks, signals) are written back; the
   drawing is not, because that format is the hardest in JMRI to write.
+- JMRI has four tools for dispatching: Dispatcher, Warrants, Entry/Exit, and
+  CTC. Dispatch-R has one way to dispatch. Dispatch-R does not read the
+  sections, transits, recorded warrants, Entry/Exit pairs, or CTC tables that a
+  person set up in those tools. That data stays in the folder untouched, and
+  JMRI still uses it. Nobody has to enter most of that setup again. Dispatch-R
+  finds the routes and works out the locking from the recorded track. JMRI's
+  Warrants tool can record a person driving a train and play the recording back.
+  Dispatch-R does not play recordings. Dispatch-R drives a train by the signals.
 - Programs that talk to JMRI's web and JSON interface need JMRI. Existing
   throttle apps are not affected: they use the WiThrottle protocol, which
   Dispatch-R speaks.

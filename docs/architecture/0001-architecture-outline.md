@@ -429,7 +429,7 @@ other way it is the opposite.
 |---|---|---|---|
 | **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
 | **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer or container. The data folder is never inside the layout's folder or on a network share that other computers can read | Yes |
-| **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory only, apart from the three pieces written down below | No, apart from those three |
+| **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory. Dispatch-R also saves a few of these facts in files. The list under this table names them | Only the facts that Dispatch-R saves in files |
 
 - The layout's folder can be copied, checked out to a show laptop, or handed
   to JMRI, and none of Dispatch-R's secrets travel with it. The connection
@@ -499,6 +499,11 @@ other way it is the opposite.
   ([0009](0009-track-model.md), section 5). If the home program keeps the names
   of trains in the layout's folder, as JMRI does, Dispatch-R also saves them
   there when it closes or hands the layout over.
+- **For dispatching, Dispatch-R also writes down the holder of each area, the
+  signals that someone holds at stop, and the list of trains that run
+  themselves.** Those scraps are in the install's data folder too
+  ([0013](0013-track-diagrams-and-signals.md), section 3, and
+  [0014](0014-dispatching.md)).
 - A history entry is saved as part of the change it records, whether that change
   was requested or observed. Nothing that listens to events writes an entry
   afterwards. Live control is not history. A train's run may be summed up in one
@@ -1096,7 +1101,6 @@ depends on it.
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
 | **The live-control record.** How the public interface carries live control, including a group of switches and signals that is sent together. See [0012](0012-the-public-interface.md) for questions, events, and all other requests | The first version that sends a command to the hardware |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Section 6 lists the modules that can be started early. Every other module waits for this record. The contract is drawn from inventory and the first connection to real hardware |
-| **The dispatching record.** Route reservation (within the interlocking rules in [0010](0010-train-safety.md), which govern route locks), signal logic, dispatching, the automation model, the format of a track diagram's drawing, and the format of signal definitions and their conversion from JMRI's | Any work on signals or dispatching |
 | **The operations record.** Routes, trains, and building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
 | **The decoder record.** Reading and writing decoders, and the format of decoder definitions and their conversion from JMRI's | Any work on decoder programming |
 | **The plugin record.** Loading plugins, and the limits on a sandboxed plugin's use of the module contract | Any work on plugins |

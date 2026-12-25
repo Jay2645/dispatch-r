@@ -27,7 +27,9 @@ UI-30, UI-36, and UI-43, as far as they rest on the track. This record covers
 the track, the blocks, and the trains on them. See
 [0008](0008-hardware-connections.md) for what a command station or a sensor can
 do. See [0010](0010-train-safety.md) for when a switch may move and when a lock
-ends. Choosing routes, signals, and dispatching are for the dispatching record.
+ends. See [0013](0013-track-diagrams-and-signals.md) for track diagrams and
+signals. See [0014](0014-dispatching.md) for choosing routes and for
+dispatching.
 
 ## 1. Starting small
 
@@ -74,6 +76,11 @@ step, and can take each step one area at a time.
   reaches a locomotive standing there (0004, section 10). If Dispatch-R is not
   certain where a train is, the train counts as being on the section that lost
   power.
+- **A piece can record a top speed.** Each way through the piece can record a
+  lower speed of its own. For example, the diverging way through a switch can
+  record a lower speed than the straight way. Nobody has to record a speed. The
+  recorded speeds decide what a signal shows and how fast Dispatch-R drives a
+  train ([0013](0013-track-diagrams-and-signals.md), section 4).
 - **No piece is marked east or west.** A reverse loop would make any such mark
   wrong half the time. A train's direction is the end of the piece it is heading
   for.
@@ -82,7 +89,8 @@ The track is separate from any drawing of it. A track diagram is a drawing that
 points at pieces, blocks, and devices by their IDs, so one stretch of track can
 appear on the whole diagram and on a local panel as well. Drawing track in
 layout setup makes the pieces and joins them, and nobody has to type in a list
-of pieces. The format of a drawing is for the dispatching record.
+of pieces. See [0013](0013-track-diagrams-and-signals.md), section 2, for what a
+drawing holds.
 
 ## 3. Named tracks
 
@@ -249,7 +257,9 @@ a route, clears a signal, issues a warrant, or picks a track uses that test.
   reasons to the dispatcher.
 - For a block with no detection, the answer is that nobody can tell. The answer
   also names any train last followed there. HW-18 sets who may then report the
-  block clear. A piece that belongs to no block gets this answer too.
+  block clear. A piece that belongs to no block gets this answer too. On track
+  with no detection, a signal that works by itself follows the switches
+  ([0013](0013-track-diagrams-and-signals.md), section 3).
 - **A train never blocks itself.** The track under its cars is no reason to hold
   it. The exception is a route that leads back onto that track, such as a short
   reverse loop. A switch never moves on track that a train covers, even if the
@@ -316,8 +326,8 @@ The storage module for JMRI reads both into one list:
   JMRI has changed that text since, and the text names one train or locomotive,
   Dispatch-R reads it as a "last known" train. If Dispatch-R had that train
   somewhere else, the old track is given up only by the rule in section 5.
-- JMRI's sections and transits describe how trains are sent, and are for the
-  dispatching record.
+- JMRI's sections and transits describe how trains are sent. See
+  [0014](0014-dispatching.md), section 8, for what Dispatch-R does with them.
 
 TODO: describe JMRI's blocks, occupancy blocks, and panels, including the text
 that JMRI saves in blocks and a block that is occupied while its sensor is
@@ -342,5 +352,8 @@ is written from that description.
 
 Real railways describe track in a similar way, in
 [RailTopoModel](https://wiki.railtopomodel.org/). RailTopoModel also covers maps
-and several levels of detail. A model railroad has no use for those, so
-Dispatch-R has a smaller form of its own.
+and several levels of detail. Dispatch-R has a smaller form of its own. That
+form has two levels of detail. The first level is the pieces. The second level
+is a simplified map that Dispatch-R works out from the pieces
+([0014](0014-dispatching.md), section 7). Nobody enters the simplified map by
+hand.
