@@ -17,4 +17,9 @@ exclude_re = [
   # joins bits that do not overlap there, so `^` gives the same answer.
   "replace \\| with \\^ in <impl FromStr for PermanentId>::from_str",
   "replace \\| with \\^ in PermanentIdMaker::make",
+  # Skip the changes from `>` to `>=` that place a new car or a new name. Both
+  # operators give the same answer there. A car ID that is already taken is
+  # refused. A name that is already in a list is not added again.
+  "replace > with >= in add_cars",
+  "replace > with >= in add_names",
 ]

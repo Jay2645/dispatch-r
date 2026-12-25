@@ -6,7 +6,7 @@ use roxmltree::Node;
 use crate::record_file::{OPERATIONS_ROOT, RecordFile, RecordFileError, text_or_empty};
 use crate::rolling_stock::{RollingStock, RollingStockList};
 
-const CAR_FILE: RecordFile = RecordFile {
+pub(crate) const CAR_FILE: RecordFile = RecordFile {
     name: "OperationsCarRoster.xml",
     root: OPERATIONS_ROOT,
     list: "cars",

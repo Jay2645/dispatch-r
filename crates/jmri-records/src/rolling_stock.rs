@@ -148,7 +148,7 @@ impl<T> RollingStockList<T> {
     }
 }
 
-fn joined_key(road_name: &str, road_number: &str) -> String {
+pub(crate) fn joined_key(road_name: &str, road_number: &str) -> String {
     format!("{road_name}{road_number}")
 }
 

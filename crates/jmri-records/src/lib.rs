@@ -6,12 +6,16 @@
 //! files and the roster. Open each file in your program, then call the function
 //! for that file with its contents.
 //!
+//! [`add_cars`] takes the text of the car file and returns new text with your
+//! cars added. It formats each car the way JMRI does.
+//!
 //! [`Edits`] changes only the parts of a file that you ask it to. It returns
 //! the new text. Your program has to save it to the file.
 
 pub use roxmltree;
 
 mod cars;
+mod cars_edit;
 mod edit;
 mod locations;
 mod locomotives;
@@ -21,6 +25,7 @@ mod rolling_stock;
 mod roster;
 
 pub use cars::{Car, read_cars};
+pub use cars_edit::{CarEditError, CarPlace, NewCar, add_cars};
 pub use edit::{EditError, Edits, NewElement};
 pub use locations::{Location, Track, TrackType, read_locations};
 pub use locomotives::{Locomotive, read_locomotives};
