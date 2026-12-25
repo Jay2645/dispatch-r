@@ -74,12 +74,24 @@ impl LayoutAccess {
     ///
     /// # Errors
     ///
-    /// Returns an [`AccessError`] if the file may not be opened or cannot be
-    /// read.
+    /// Returns an [`AccessError`] if the server shell refuses to open the file
+    /// or fails to read it. This function opens only regular files.
     pub fn read(&self, file: &Path) -> Result<Option<Vec<u8>>, AccessError> {
         let Some(found) = self.find(file)? else {
             return Ok(None);
         };
+
+        // Check the type of the file before opening it. If we read from
+        // `/dev/zero`, we would never reach the end. If we opened a named pipe,
+        // we could wait forever.
+        let metadata = if_present(fs::metadata(&found)).map_err(|error| unreadable(file, error))?;
+
+        if metadata.is_some_and(|metadata| !metadata.is_file()) {
+            return Err(unreadable(
+                file,
+                io::Error::other("only ordinary files can be read"),
+            ));
+        }
 
         if_present(fs::read(found)).map_err(|error| unreadable(file, error))
     }
