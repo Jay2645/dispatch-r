@@ -4,6 +4,7 @@
 //! any file outside them. [`network_share`] finds out if a path leads to
 //! another computer.
 //!
+//! [`prepared_answer`] sends the browser an answer that a module prepared.
 //! [`web_page`] finds the file that a browser asks for. [`web_server`] sends
 //! Dispatch-R's web pages to browsers. [`entry_point`] refuses requests that
 //! come from outside the local network. [`install_settings`] reads the server's
@@ -18,5 +19,6 @@ pub mod install_settings;
 pub mod last_good_copy;
 pub mod layout_access;
 pub mod network_share;
+pub mod prepared_answer;
 pub mod web_page;
 pub mod web_server;
