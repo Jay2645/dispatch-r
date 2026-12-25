@@ -1,0 +1,59 @@
+//! The steps that a save uses to read and write files. The caller does the
+//! reading and writing. This crate never opens a file.
+
+use std::path::Path;
+
+/// Carries out one step on a layout's files. The reply of a network share can
+/// get lost. The step then reports an error even though it worked.
+pub trait FileSteps {
+    /// The reason that a step failed.
+    type Error;
+
+    /// Returns the contents of a file. If there is no such file, the result is
+    /// `None`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the file exists but cannot be read.
+    fn read(&self, file: &Path) -> Result<Option<Vec<u8>>, Self::Error>;
+
+    /// Swaps two files in one step. Both names have a file the whole time. If
+    /// the disk or share cannot swap files, the result is `Ok(false)`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the swap failed or if no reply came back.
+    fn exchange(&self, one: &Path, other: &Path) -> Result<bool, Self::Error>;
+
+    /// Gives a file one of Dispatch-R's temporary names in the same folder.
+    /// Another program may have the file open. If a file already has the new
+    /// name, the step must fail and leave that file as it is.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the move failed or if no reply came back.
+    fn move_aside(&self, file: &Path, unused_name: &Path) -> Result<(), Self::Error>;
+
+    /// Moves a file to a name that other programs use, and fails if the name is
+    /// taken. A step that uses a hard link also removes the old name, because a
+    /// share can refuse to read a file that has two names.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the name is in use, if the move failed, or if no
+    /// reply came back. After an error, the file may have both the old and the
+    /// new name.
+    fn put_at_free_name(&self, file: &Path, name: &Path) -> Result<(), Self::Error>;
+
+    /// Removes one of Dispatch-R's temporary names.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the name is still there or if no reply came back.
+    fn remove(&self, file: &Path) -> Result<(), Self::Error>;
+
+    /// Waits about half a second before the files are looked at again. A
+    /// network share can give a wrong answer for more than a second after a
+    /// move.
+    fn wait(&self);
+}

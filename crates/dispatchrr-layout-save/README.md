@@ -2,15 +2,16 @@
 
 Another program can change a layout's files after Dispatch-R reads them. This
 crate finds such a change. Dispatch-R can then leave the other program's work
-alone. See
-[record 0007](../../docs/architecture/0007-saving-changes-to-a-layout.md) for
-the rules of a save.
+alone. The crate also puts a new file in place and keeps the old file beside it.
+See [record 0007](../../docs/architecture/0007-saving-changes-to-a-layout.md)
+for the rules of a save.
 
-The crate never opens a file. The caller hands over a function that reads a file
-and a function that lists a folder. An automatic check refuses code that opens a
-file in this crate. See `.ast-grep/rules/crate-does-io.yml` for the check.
+The crate never opens a file. The caller hands over the functions that read and
+move files. An automatic check refuses code that opens a file in this crate. See
+`.ast-grep/rules/crate-does-io.yml` for the check.
 
-TODO: Call this check before each save. Dispatch-R cannot save a layout yet.
+TODO: Save several files as one change. Before each save, check whether
+another program changed the files. Dispatch-R cannot save a layout yet.
 
 ## Crates we compared
 
