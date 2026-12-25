@@ -19,6 +19,8 @@
       "Edit(/crates/dispatchrr-server-shell/tests/entry_point.rs)",
       "Edit(/crates/dispatchrr-server-shell/src/web_server.rs)",
       "Edit(/crates/dispatchrr-server-shell/tests/web_server.rs)",
+      "Edit(/crates/dispatchrr-core/src/permission.rs)",
+      "Edit(/crates/dispatchrr-core/tests/permission.rs)",
       "Edit(/docs/process/protected-files.txt)",
       "Edit(/scripts/check-protected-files.sh)"
     ]
