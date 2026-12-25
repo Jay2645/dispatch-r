@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use dispatchrr_equipment::{EquipmentFolders, LayoutFiles, ReadError, ReadResult};
-use jmri_records::{JmriFolders, PathSettingError, ProfileError, ProfileFolders};
+use jmri_records::{JmriFolders, PathSettingError, ProfileError, ProfileFolders, RecordFileError};
 
 /// The storage module for JMRI. A profile can use several folders on this
 /// computer. If a folder is `None` here, Dispatch-R cannot use a setting that
@@ -59,6 +59,9 @@ pub enum JmriStorageError {
     /// This file is empty. JMRI may be saving the file. Wait a moment and try
     /// again.
     EmptyFile(PathBuf),
+    /// This file was read, but its contents are not valid. The file may be cut
+    /// short because JMRI is saving it.
+    Invalid(PathBuf, RecordFileError),
     /// One of the `profile.properties` files in this profile folder has a
     /// mistake in it. Look in the [`ProfileError`] to see which file it is.
     InvalidProperties(PathBuf, ProfileError),
@@ -69,16 +72,18 @@ pub enum JmriStorageError {
 }
 
 // The Operations files are in the user-files folder.
-struct FoundFolders {
-    user_files: PathBuf,
+pub(crate) struct FoundFolders {
+    pub(crate) user_files: PathBuf,
     roster: Result<PathBuf, ReadError>,
 }
 
 impl JmriStorage {
-    /// Finds the user-files and roster folders. If the profile's settings
-    /// cannot be read, every folder is `None`. If only the roster setting
-    /// cannot be used, `dcc` is `None`.
-    pub fn folders(&self, files: &dyn LayoutFiles) -> EquipmentFolders {
+    // Returns the folders for the places, cars, locomotives, and DCC records.
+    // The places, cars, and locomotives are in the user-files folder. The DCC
+    // records are in the roster folder. If the roster setting cannot be used,
+    // the folder for the DCC records is `None`. If the profile's settings
+    // cannot be read, every folder is `None`.
+    pub(crate) fn profile_folders(&self, files: &dyn LayoutFiles) -> EquipmentFolders {
         let Ok(found) = self.find_folders(files) else {
             return EquipmentFolders::default();
         };
@@ -101,21 +106,27 @@ impl JmriStorage {
     pub fn find_files(&self, files: &dyn LayoutFiles) -> Result<ProfileFiles, ReadError> {
         let found = self.find_folders(files)?;
         check_folder(files, &found.user_files)?;
+        Ok(Self::name_files(files, found))
+    }
+
+    // This function makes sure that the roster folder can be read. The caller
+    // must do the same for the user-files folder.
+    pub(crate) fn name_files(files: &dyn LayoutFiles, found: FoundFolders) -> ProfileFiles {
         let operations = found.user_files.join("operations");
         let roster = found.roster.and_then(|folder| {
             check_folder(files, &folder)?;
             Ok(folder.join("roster.xml"))
         });
 
-        Ok(ProfileFiles {
+        ProfileFiles {
             locations: operations.join("OperationsLocationRoster.xml"),
             cars: operations.join("OperationsCarRoster.xml"),
             locomotives: operations.join("OperationsEngineRoster.xml"),
             roster,
-        })
+        }
     }
 
-    fn find_folders(&self, files: &dyn LayoutFiles) -> Result<FoundFolders, ReadError> {
+    pub(crate) fn find_folders(&self, files: &dyn LayoutFiles) -> Result<FoundFolders, ReadError> {
         let profile = files.layout_folder();
         let profile_folders = self.read_settings(files)?;
         let mut folders = JmriFolders {
@@ -185,7 +196,7 @@ impl JmriStorage {
 
 // If a drive is not connected, its folders are missing. Without this check, the
 // layout would look empty.
-fn check_folder(files: &dyn LayoutFiles, folder: &Path) -> Result<(), ReadError> {
+pub(crate) fn check_folder(files: &dyn LayoutFiles, folder: &Path) -> Result<(), ReadError> {
     let entries = files.list(folder)?;
     let missing = || JmriStorageError::MissingFolder(folder.to_owned()).into();
     entries.map(drop).ok_or_else(missing)
@@ -193,8 +204,9 @@ fn check_folder(files: &dyn LayoutFiles, folder: &Path) -> Result<(), ReadError>
 
 // While JMRI is saving a file, the file can be empty for a moment. If we
 // accepted an empty settings file, we would look for the layout's files in the
-// wrong folder.
-fn read_nonempty(files: &dyn LayoutFiles, path: &Path) -> ReadResult<Vec<u8>> {
+// wrong folder. If we accepted an empty list of cars, the layout would look
+// like it had no cars.
+pub(crate) fn read_nonempty(files: &dyn LayoutFiles, path: &Path) -> ReadResult<Vec<u8>> {
     let contents = files.read(path)?;
 
     if contents.as_ref().is_some_and(Vec::is_empty) {
@@ -226,6 +238,11 @@ impl fmt::Display for JmriStorageError {
             JmriStorageError::EmptyFile(path) => {
                 write!(f, "{} is empty. JMRI may be saving it now", path.display())
             }
+            JmriStorageError::Invalid(path, error) => write!(
+                f,
+                "{} is not valid: {error}. JMRI may be saving it now",
+                path.display()
+            ),
             JmriStorageError::InvalidProperties(folder, error) => {
                 write!(f, "{}: {error}", folder.display())
             }
@@ -251,6 +268,7 @@ impl Error for JmriStorageError {
             JmriStorageError::NotAProfile(_)
             | JmriStorageError::MissingFolder(_)
             | JmriStorageError::EmptyFile(_) => None,
+            JmriStorageError::Invalid(_, error) => Some(error),
             JmriStorageError::InvalidProperties(_, error) => Some(error),
             JmriStorageError::UserFiles(_, error) | JmriStorageError::Roster(_, error) => {
                 Some(error)

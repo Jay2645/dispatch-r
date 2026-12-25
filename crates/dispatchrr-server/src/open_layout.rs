@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use dispatchrr_equipment::{
-    EquipmentFolders, InventoryItem, LayoutFiles, LayoutSettings, ReadError, ReadResult,
+    EquipmentFolders, EquipmentStorage, InventoryItem, LayoutFiles, LayoutSettings, ReadError,
+    ReadResult,
 };
 use dispatchrr_equipment_server::InventoryRecords;
 use dispatchrr_jmri_storage::{JmriStorage, car_records, dcc_records, locomotive_records, places};
