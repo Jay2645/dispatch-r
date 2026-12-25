@@ -1262,6 +1262,10 @@ dependencies = [
 name = "dispatchrr-layout-save"
 version = "0.0.1"
 dependencies = [
+ "dispatchrr-core",
+ "hex",
+ "serde",
+ "serde_json",
  "sha2",
  "tempfile",
 ]

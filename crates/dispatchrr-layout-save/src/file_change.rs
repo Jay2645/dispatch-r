@@ -12,6 +12,8 @@
 
 use std::path::{Path, PathBuf};
 
+use serde::{Deserialize, Serialize};
+
 use crate::{FileFingerprint, FileSteps};
 
 /// Dispatch-R tries this many steps to make a change, and then this many to put
@@ -19,7 +21,7 @@ use crate::{FileFingerprint, FileSteps};
 const MOST_STEPS: usize = 6;
 
 /// One file that a save creates, replaces, or removes.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FileChange {
     /// The file's name in the layout.
     pub name: PathBuf,

@@ -1,0 +1,88 @@
+//! The note that a save writes before it changes any of the layout's files.
+//!
+//! The [path-slash](https://github.com/rhysd/path-slash) crate also writes
+//! paths with `/`. On Linux, that crate leaves a path as it is. A test on Linux
+//! could not check a call to it, so this module has its own function.
+
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+
+use dispatchrr_core::PermanentId;
+use serde::{Deserialize, Serialize};
+
+use crate::temporary_name::{NEW, OLD, temporary_name};
+use crate::{FileChange, FileFingerprint, SaveJob};
+
+/// Lists every file of a save. The note is saved as JSON. If a save stops
+/// partway, the note shows which files are old and which are new.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SaveNote {
+    /// The save changes the files in the order of this list.
+    pub files: Vec<NotedFile>,
+}
+
+/// One file in a [`SaveNote`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NotedFile {
+    /// The names and the fingerprints of the old file and the new file.
+    #[serde(flatten)]
+    pub change: FileChange,
+    /// Where the copy of the old file goes. If the save creates the file, there
+    /// is no copy.
+    pub copy: Option<PathBuf>,
+}
+
+impl SaveNote {
+    /// Makes the note for a save.
+    pub fn of(job: &SaveJob) -> Self {
+        let files = job.steps.iter().map(|step| NotedFile {
+            change: change_with_temporary_names(
+                &step.path,
+                job.id,
+                step.old.as_ref().map(|old| old.fingerprint),
+                step.new.as_deref().map(FileFingerprint::of),
+            ),
+            copy: step.old.as_ref().map(|old| with_slashes(&old.copy)),
+        });
+
+        Self {
+            files: files.collect(),
+        }
+    }
+}
+
+pub(crate) fn change_with_temporary_names(
+    path: &Path,
+    id: PermanentId,
+    old: Option<FileFingerprint>,
+    new: Option<FileFingerprint>,
+) -> FileChange {
+    let name = with_slashes(path);
+    FileChange {
+        new_file: temporary_name(&name, id, NEW),
+        kept_file: temporary_name(&name, id, OLD),
+        name,
+        old,
+        new,
+    }
+}
+
+/// Writes `/` between the names of a relative path, because Windows and Linux
+/// both read `/`. A path that starts at a root stays as it is.
+fn with_slashes(path: &Path) -> PathBuf {
+    if path.has_root() {
+        return path.to_owned();
+    }
+
+    let mut written = OsString::new();
+
+    for name in path.components() {
+        if !written.is_empty() {
+            written.push("/");
+        }
+
+        written.push(name);
+    }
+
+    written.into()
+}

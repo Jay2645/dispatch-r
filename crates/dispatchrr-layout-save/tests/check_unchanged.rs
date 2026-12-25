@@ -136,6 +136,25 @@ fn a_folder_has_changed_if_a_name_was_removed() {
 }
 
 #[test]
+fn a_temporary_name_of_dispatch_r_does_not_change_a_folder() -> io::Result<()> {
+    let dir = layout()?;
+    let spare = dir.path().join("cars.xml.2222222222222.dispatch-r-new");
+    let kept = dir.path().join("cars.xml.2222222222222.dispatch-r-old");
+    fs::write(&spare, "new cars")?;
+    let used = [used_folder(dir.path())?];
+
+    fs::remove_file(&spare)?;
+    fs::write(&kept, "old cars")?;
+
+    check(&used).unwrap();
+
+    fs::write(dir.path().join("trains.xml"), "a local")?;
+
+    assert_eq!(check(&used).unwrap_err().changed, [dir.path()]);
+    Ok(())
+}
+
+#[test]
 fn a_folder_is_the_same_if_only_a_file_in_it_has_other_contents() {
     let layout = layout().unwrap();
     let used = [used_folder(layout.path()).unwrap()];

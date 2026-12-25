@@ -183,6 +183,7 @@ jobs:
       - run: >-
           cargo test --locked --no-fail-fast -p dispatchrr-server-shell
           -p dispatchrr-server -p dispatchrr-jmri-storage -p jmri-records
+          -p dispatchrr-layout-save
 
   # This job looks for unused Python (https://www.python.org/) code. The screen
   # checker's JavaScript and settings files must be formatted and linted. No
