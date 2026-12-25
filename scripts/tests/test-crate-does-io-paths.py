@@ -37,6 +37,7 @@ class CratesThatOpenFiles(unittest.TestCase):
 
     def test_other_crates_may_not_open_files(self) -> None:
         self.assertTrue(is_refused("dispatchrr-core"))
+        self.assertTrue(is_refused("dispatchrr-jmri-storage"))
         self.assertTrue(is_refused("a-stand-alone-crate"))
 
 
