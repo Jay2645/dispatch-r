@@ -364,8 +364,9 @@
     return [...document.body.querySelectorAll('*')].flatMap((e) => {
       const style = getComputedStyle(e);
       if (style.visibility === 'hidden' || this.isLeftOut(e)) return [];
-      // TODO: find a cover that ignores the pointer and is not one solid color, such as a tip with a gradient. The tool
-      // now measures the tip as background, and can report readable text by mistake.
+      // TODO: find every solid cover that ignores the pointer. The tool finds a cover only if the cover has a solid
+      // background color or one linear gradient of solid `rgb()` colors. The tool measures any other cover as background, and
+      // can then report readable text by mistake.
       if (style.pointerEvents === 'none' && !this.isSolid(e, style, e.parentElement)) return [];
       const boxes = this.drawnParts(e).map((part) => this.partBox(e, part) || anywhere);
       if (this.fills(e, style) || this.hasBorder(style)) boxes.push(this.ownBox(e, style) || anywhere);
@@ -604,7 +605,15 @@
   isSolid(e, style, text) {
     for (let a = e; a && !a.contains(text); a = a.parentElement)
       if (Number(getComputedStyle(a).opacity) < 1) return false;
-    return this.rgba(style.backgroundColor)[3] === 1;
+    return this.rgba(style.backgroundColor)[3] === 1 || this.isOpaqueGradient(style);
+  },
+
+  // Returns true if the background is one linear gradient that fills the box and uses only solid colors.
+  isOpaqueGradient(style) {
+    if (style.backgroundRepeat !== 'repeat' || style.backgroundClip !== 'border-box') return false;
+    // The browser writes most solid colors as `rgb()` and see-through ones as `rgba()`. The `rgb()` colors are taken
+    // out first, because the pattern allows no other brackets.
+    return /^linear-gradient\([^()]*\)$/.test(style.backgroundImage.replace(/rgb\([^()]*\)/g, ''));
   },
 
   // Returns true if the element shows a border at the point.
