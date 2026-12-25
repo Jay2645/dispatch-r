@@ -6,15 +6,19 @@
 
 use std::error::Error;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::{fmt, fs, io};
+
+type Reason = Arc<dyn Error + Send + Sync>;
 
 /// The contents of a file from the last time it was read without an error.
 /// Before the first read, there are no contents and no error.
 #[derive(Debug, Default)]
 pub struct LastGoodCopy<T> {
     path: PathBuf,
+    folder: Option<PathBuf>,
     contents: Contents<T>,
-    error: Option<ReadError>,
+    error: Option<Reason>,
 }
 
 #[derive(Debug, Default)]
@@ -36,7 +40,58 @@ pub enum ReadError {
     Invalid(PathBuf, Box<dyn Error + Send + Sync>),
 }
 
+/// The records used to be in this folder, but now they are gone. The file may
+/// have been deleted or moved.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoLongerThere(pub PathBuf);
+
+/// The storage module could not find the folder that holds the records. The
+/// layout's settings may be missing or damaged.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UnknownFolder;
+
 impl<T: Default> LastGoodCopy<T> {
+    /// Keeps the records from a storage module. If `folder` is different than
+    /// before, we first drop the old records. Pass `None` if the module could
+    /// not find the folder.
+    pub fn update(&mut self, folder: Option<&Path>, result: Result<Option<T>, Reason>) {
+        if let Some(folder) = folder {
+            let known = self.folder.as_deref();
+
+            if known.is_some_and(|known| known != folder) {
+                *self = Self::default();
+            }
+        }
+
+        let records = match result {
+            Err(reason) => return self.fail(reason),
+            Ok(records) => records,
+        };
+
+        let Some(records) = records else {
+            return self.update_without_records(folder);
+        };
+
+        self.contents = Contents::Read(records);
+        self.folder = folder.map(Path::to_owned);
+        self.error = None;
+    }
+
+    // Call this if a read finds no records. We report an error if the layout
+    // had records before, or if the storage module could not find their folder.
+    fn update_without_records(&mut self, folder: Option<&Path>) {
+        let Some(folder) = folder else {
+            return self.fail(Arc::new(UnknownFolder));
+        };
+
+        if self.was_read() {
+            return self.fail(Arc::new(NoLongerThere(folder.to_owned())));
+        }
+
+        self.contents = Contents::NoFile(T::default());
+        self.error = None;
+    }
+
     /// Reads the file once and uses `parse` to get its contents. If that fails,
     /// the earlier contents stay and [`error`](Self::error) gives the reason.
     /// If you pass a different `path`, we drop the old contents first.
@@ -52,7 +107,7 @@ impl<T: Default> LastGoodCopy<T> {
         }
 
         match self.read_file(parse) {
-            Err(error) => self.fail(error),
+            Err(error) => self.fail(Arc::new(error)),
             Ok(contents) => {
                 self.contents = contents;
                 self.error = None;
@@ -102,13 +157,13 @@ impl<T: Default> LastGoodCopy<T> {
     }
 
     /// The reason the last read failed, or `None` if it worked.
-    pub fn error(&self) -> Option<&ReadError> {
+    pub fn error(&self) -> Option<&Reason> {
         self.error.as_ref()
     }
 
     // If the file was missing last time, we kept an empty list. The file may be
     // there now, so we clear that list.
-    fn fail(&mut self, error: ReadError) {
+    fn fail(&mut self, error: Reason) {
         if !self.was_read() {
             self.contents = Contents::NotRead;
         }
@@ -151,3 +206,22 @@ impl Error for ReadError {
         }
     }
 }
+
+impl fmt::Display for NoLongerThere {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} no longer has these records", self.0.display())
+    }
+}
+
+impl Error for NoLongerThere {}
+
+impl fmt::Display for UnknownFolder {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "the storage module cannot find the folder for these records"
+        )
+    }
+}
+
+impl Error for UnknownFolder {}
