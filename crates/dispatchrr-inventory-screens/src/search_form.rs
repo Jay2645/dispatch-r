@@ -4,9 +4,9 @@ use dioxus::prelude::*;
 use dispatchrr_core::FluentArgs;
 use dispatchrr_web_shell::words::{message, message_with};
 
-/// Draws the search box and the Still to label button. If every item has a
-/// label, the screen hides the button. But if the button is on, or if a person
-/// has clicked it, the screen still shows it.
+/// Draws the search box and the Still to label button. If any item needs a
+/// label or the button starts out on, the screen shows the button. After a
+/// person presses the button, the screen keeps showing it.
 #[component]
 pub(crate) fn SearchForm(
     text: String,
