@@ -41,7 +41,7 @@ fn Example() -> Element {
 }
 
 // This example has no server. This function searches the made-up items instead.
-fn find(items: &[InventoryItem], search: InventorySearch) -> InventoryResults {
+fn find(items: &[InventoryItem], mut search: InventorySearch) -> InventoryResults {
     let text = search.text.trim().to_lowercase();
     let matches = |item: &&InventoryItem| {
         let words = [&item.road_name, &item.full_road_number, &item.type_name];
@@ -50,10 +50,13 @@ fn find(items: &[InventoryItem], search: InventorySearch) -> InventoryResults {
         has_text && (!search.still_to_label || item.needs_label_code)
     };
     let found: Vec<_> = items.iter().filter(matches).cloned().collect();
+    let mut pages = found.chunks(ITEMS_PER_PAGE);
+    search.page = search.page.clamp(1, pages.len().max(1));
+    let page = pages.nth(search.page - 1).unwrap_or_default();
 
     InventoryResults {
+        items: page.to_vec(),
         total: found.len(),
-        items: found.into_iter().take(ITEMS_PER_PAGE).collect(),
         still_to_label: items.iter().filter(|item| item.needs_label_code).count(),
         unreadable: Vec::new(),
         search,

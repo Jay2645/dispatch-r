@@ -7,6 +7,7 @@
 mod equipment_list;
 mod find;
 mod item_text;
+mod page_buttons;
 mod search_form;
 
 use dispatchrr_core::TextFile;

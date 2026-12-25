@@ -69,3 +69,16 @@ inventory-out-of-service = Out of service
 inventory-dcc-unreadable = DCC record cannot be read
 inventory-no-dcc-record = No matching DCC record
 inventory-only-dcc-record = Only a DCC record
+
+# These two buttons are below the list. The page number is between them.
+inventory-previous = ‹ Previous
+inventory-page = Page { $page }
+inventory-next = Next ›
+
+# Screen readers announce these names for the group of page buttons and for the
+# two buttons in it. The name of a button has to start with the word that is on
+# the button. If a person controls the screen by voice, they press a button by
+# saying the word that they see on it.
+inventory-pages = Pages
+inventory-previous-page = Previous page
+inventory-next-page = Next page

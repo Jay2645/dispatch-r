@@ -398,6 +398,92 @@ fn the_still_to_label_button_turns_the_rows_gray() {
 }
 
 #[test]
+fn a_list_that_fits_on_one_page_has_no_page_number() {
+    let pages = |total| Screen::open(results(search("", false, 1), total)).html();
+    assert!(!pages(20).contains("Page 1"));
+    assert!(pages(21).contains("Page 1"));
+}
+
+#[test]
+fn a_page_has_a_button_only_if_the_button_leads_somewhere() {
+    let cases = [(1, false, true), (2, true, true), (3, true, false)];
+
+    for (page, has_previous, has_next) in cases {
+        let html = Screen::open(results(search("box", false, page), 45)).html();
+        let number = format!(r#"<span role="status" data-announce="">Page {page}</span>"#);
+        assert!(html.contains(&number), "{html}");
+        let previous = r#"aria-label="Previous page""#;
+        assert_eq!(html.contains(previous), has_previous, "{html}");
+        assert_eq!(html.contains("‹ Previous"), has_previous, "{html}");
+        let next = r#"aria-label="Next page""#;
+        assert_eq!(html.contains(next), has_next, "{html}");
+        assert_eq!(html.contains("Next ›"), has_next, "{html}");
+    }
+}
+
+#[test]
+fn a_page_button_keeps_the_search_and_opens_another_page() {
+    // This list has three pages. The `Next` button on page 1 and the `Previous`
+    // button on page 3 both open page 2.
+    for page in [1, 3] {
+        let mut screen = Screen::open(results(search("box", true, page), 45));
+        // On this screen, the `Still to label` button comes before the page
+        // buttons.
+        screen.click(screen.buttons[1]);
+        assert_eq!(screen.searches(), [search("box", true, 2)]);
+    }
+}
+
+// The person clicks `Next` again while page 1 is still on the screen. The
+// second click also asks for page 2.
+#[test]
+fn a_second_click_on_a_page_button_opens_the_same_page() {
+    let mut screen = Screen::open(results(search("box", true, 1), 45));
+    screen.click(screen.buttons[1]);
+    screen.click(screen.buttons[1]);
+    let second_page = search("box", true, 2);
+    assert_eq!(screen.searches(), [second_page.clone(), second_page]);
+}
+
+// The request asks for page 3. The answer holds page 2. A server answers like
+// that if the list got shorter.
+#[test]
+fn a_page_button_turns_the_rows_gray_until_the_answer_arrives() {
+    let mut screen = Screen::open(results(search("box", true, 2), 90));
+    screen.click(screen.buttons[2]);
+    let page = screen.html();
+    assert!(page.contains(&list_box(true)), "{page}");
+
+    screen.receive(1, results(search("box", true, 2), 45));
+    let page = screen.html();
+    assert!(page.contains(&list_box(false)), "{page}");
+}
+
+// A person can start a new search and click `Next` before the answer comes. If
+// the click kept the page number, the person would see page 2 of the new search
+// and miss page 1.
+#[tokio::test]
+async fn a_page_button_opens_the_first_page_of_a_new_search() {
+    let shown = InventoryResults {
+        still_to_label: 8,
+        ..results(search("", false, 1), 45)
+    };
+    let mut typed = Screen::open(shown.clone());
+    typed.type_text(typed.text_boxes[0], "box");
+    typed.click(typed.buttons[1]);
+    typed.wait(LONG_PAUSE).await;
+    assert_eq!(typed.searches(), [search("box", false, 1)]);
+
+    let mut switched = Screen::open(shown);
+    switched.click(switched.buttons[0]);
+    switched.click(switched.buttons[1]);
+    assert_eq!(
+        switched.searches(),
+        [search("", true, 1), search("", true, 1)]
+    );
+}
+
+#[test]
 fn a_british_reader_gets_british_words() {
     let in_the_shop = InventoryItem {
         shop: Some(ShopState::Other(in_a_case())),
