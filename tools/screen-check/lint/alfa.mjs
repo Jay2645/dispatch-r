@@ -75,10 +75,9 @@ async function auditView(context, url, rules, input) {
   try {
     await page.goto(url);
     // Some pages are blank or show a loading screen until a script fills them in.
-    await page.waitForFunction(() => {
-      const busy = [...window.document.querySelectorAll('[aria-busy="true"]')];
-      return window.document.body.innerText.trim() && !busy.some((e) => e.checkVisibility());
-    });
+    // Some pages forbid `eval`. If a script gives Playwright a string, Playwright runs the string with `eval`. This
+    // script gives Playwright a function, because a function runs on every page.
+    await page.waitForFunction(new Function(`return document.body.innerText.trim() && !${input.call}.loading()`));
     await page.waitForTimeout(SETTLE_MS);
     const document = await page.evaluateHandle(() => window.document);
     // Alfa makes its element IDs with crypto.randomUUID, which a browser offers

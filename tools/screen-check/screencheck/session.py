@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from playwright.sync_api import Error as PlaywrightError
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import expect
 
 from .output import complain
@@ -86,10 +87,9 @@ class BlankPage(PlaywrightError):
 
 def wait_for_text(page):
     """Waits until the loading screen is gone and the page shows some text. A script fills in some pages after they load."""
-    loading = page.locator('[aria-busy="true"]').filter(visible=True)
     try:
-        expect(loading).to_have_count(0, timeout=BLANK_TIMEOUT_MS)
-    except AssertionError as error:
+        page.wait_for_function(f"() => !{CALL}.loading()", timeout=BLANK_TIMEOUT_MS)
+    except PlaywrightTimeout as error:
         raise BlankPage("the page kept showing its loading screen") from error
 
     any_text = re.compile(r"\S")

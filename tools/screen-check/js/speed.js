@@ -13,9 +13,8 @@
         );
         if (real) last = performance.now();
       }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
-      const busy = () => [...document.querySelectorAll('[aria-busy="true"]')].some((e) => e.checkVisibility());
       const tick = () =>
-        performance.now() - last > 100 && document.body.innerText.trim() && !busy()
+        performance.now() - last > 100 && document.body.innerText.trim() && !this.loading()
           ? done(last)
           : performance.now() > limit
             ? done(limit)
