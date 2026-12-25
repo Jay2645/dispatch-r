@@ -37,8 +37,9 @@
 # are refused too. While the guard is broken, refusing too much is safer than
 # refusing too little. The refusal has the same format as one from the gate.
 #
-# This script only reads; the gate's `record --dry-run` shows what it would
-# write.
+# This script changes no file. The gate writes a record for each review, and for
+# each reviewed change that git moved to a newer main. `record --dry-run` shows
+# what `record` would write.
 
 set -u
 cd "$(dirname "$0")/.." || exit 1

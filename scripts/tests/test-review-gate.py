@@ -20,6 +20,7 @@ GATE = ROOT / "scripts" / "review-gate.py"
 WRAPPER = ROOT / "scripts" / "run-review-gate.sh"
 CALLERS_TEST = ROOT / "scripts" / "tests" / "test-review-gate-callers.py"
 BRIEF_SOURCE = ROOT / "docs" / "process" / "review.md"
+PROTECTED_FILES = "docs/process/protected-files.txt"
 ZERO = "0" * 40
 # git gives this ID to a tree with no files. The gate compares a repository's
 # first commit with it.
@@ -678,6 +679,101 @@ class CheckCommitTest(unittest.TestCase):
         self.assertEqual(result.returncode, REFUSED)
         self.assertIn("does not match any reviewed change", result.stderr)
 
+    def land(self, name, content):
+        """After the review, commits another change to main."""
+        self.repo.stage(name, content)
+        self.repo.git("commit", "-q", "-m", "landed first")
+
+    def land_protected_files(self, more=""):
+        """Commits a copy of the real list from docs/process/protected-files.txt, with `more` at the end."""
+        (self.repo.path / PROTECTED_FILES).parent.mkdir(parents=True)
+        self.land(PROTECTED_FILES, (ROOT / PROTECTED_FILES).read_text() + more)
+
+    def test_passes_a_reviewed_change_that_git_moved_to_a_main_with_a_new_neighboring_line(self):
+        self.stacked()
+        self.land("list.txt", text({23: "landed first"}))
+        self.repo.stage("list.txt", text({23: "landed first", 25: "changed"}))
+        self.assertEqual(self.check_commit(), 0)
+
+    def test_refuses_the_reviewed_lines_in_another_place(self):
+        # The functions `a` and `b` have the same lines. The reviewed change adds one line to `a`.
+        body = "    one();\n    two();\n    three();\n    four();\n}\n"
+        added = body.replace("    four();\n", "    check();\n    four();\n")
+        moved = body.replace("one", "ONE")
+        self.repo.git("reset", "-q", "--hard")
+        self.land("code.rs", f"fn a() {{\n{body}fn b() {{\n{body}")
+        base = self.repo.git("rev-parse", "HEAD")
+        self.repo.review(self.repo.stage("code.rs", f"fn a() {{\n{added}fn b() {{\n{body}"), base)
+        self.repo.git("reset", "-q", "--hard")
+        self.land("code.rs", f"fn a() {{\n{moved}fn b() {{\n{moved}")
+        in_b = added.replace("one", "ONE")
+        self.repo.stage("code.rs", f"fn a() {{\n{moved}fn b() {{\n{in_b}")
+        self.assertEqual(self.check_commit(), REFUSED)
+        self.repo.stage("code.rs", f"fn a() {{\n{in_b}fn b() {{\n{moved}")
+        self.assertEqual(self.check_commit(), 0)
+
+    def test_refuses_a_moved_change_with_one_more_line(self):
+        self.stacked()
+        self.land("list.txt", text({23: "landed first"}))
+        self.repo.stage("list.txt", text({5: "unreviewed", 23: "landed first", 25: "changed"}))
+        self.assertEqual(self.check_commit(), REFUSED)
+
+    def test_refuses_a_moved_change_that_replaces_a_line_from_main(self):
+        self.stacked()
+        self.land("list.txt", text({25: "landed first"}))
+        self.repo.stage("list.txt", text({25: "changed"}))
+        self.assertEqual(self.check_commit(), REFUSED)
+
+    def test_refuses_a_change_if_git_finds_a_conflict(self):
+        # Git reports a conflict if the two sides change lines that touch.
+        self.stacked()
+        self.land("list.txt", text({24: "landed first"}))
+        self.repo.stage("list.txt", text({24: "landed first", 25: "changed"}))
+        result = gate("check-commit", cwd=self.repo.path)
+        self.assertEqual(result.returncode, REFUSED)
+        self.assertIn("does not match any reviewed change", result.stderr)
+
+    def test_reports_an_error_from_git_while_it_moves_a_change(self):
+        self.stacked()
+        self.land("list.txt", text({23: "landed first"}))
+        self.repo.stage("list.txt", text({23: "landed first", 25: "changed"}))
+        old_git = self.repo.path / "old-git"
+        old_git.mkdir()
+        (old_git / "git").write_text(
+            f'#!/bin/sh\n[ "$1" = merge-tree ] && exit 129\nexec "{shutil.which("git")}" "$@"\n'
+        )
+        (old_git / "git").chmod(0o755)
+        result = gate("check-commit", cwd=self.repo.path, env={"PATH": f"{old_git}{os.pathsep}{os.environ['PATH']}"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("review-gate: `git merge-tree` failed. The gate needs git 2.38 or later.", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_a_review_whose_files_git_deleted_does_not_stop_the_check(self):
+        self.stacked()
+        [record] = self.repo.record_files()
+        record.write_text(json.dumps({**json.loads(record.read_text()), "tree": "1" * 40}))
+        self.repo.stage("list.txt", text({5: "unreviewed"}))
+        result = gate("check-commit", cwd=self.repo.path)
+        self.assertEqual(result.returncode, REFUSED)
+        self.assertIn("does not match any reviewed change", result.stderr)
+
+    def test_a_moved_change_to_a_file_that_is_not_protected_keeps_its_review(self):
+        self.stacked()
+        self.land_protected_files()
+        self.land("list.txt", text({23: "landed first"}))
+        self.repo.stage("list.txt", text({23: "landed first", 25: "changed"}))
+        self.assertEqual(self.check_commit(), 0)
+
+    def test_a_moved_change_to_a_protected_file_needs_a_new_review(self):
+        self.stacked()
+        self.land_protected_files("list.txt\n")
+        self.land("list.txt", text({23: "landed first"}))
+        base = self.repo.git("rev-parse", "HEAD")
+        tree = self.repo.stage("list.txt", text({23: "landed first", 25: "changed"}))
+        self.assertEqual(self.check_commit(), REFUSED)
+        self.repo.review(tree, base)
+        self.assertEqual(self.check_commit(), 0)
+
     def test_refuses_a_change_that_differs_only_in_whitespace(self):
         self.stacked()
         self.repo.stage("list.txt", text({25: "changed "}))
@@ -743,6 +839,29 @@ class CheckPushTest(unittest.TestCase):
         self.record_change_of("HEAD")
         result = self.check_push(PRE_COMMIT_FROM_REF=ZERO, PRE_COMMIT_TO_REF=self.head)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def stage_a_moved_change(self):
+        """A reviewer passes a change to list.txt, and main then gets a line near the change. Stages the moved change."""
+        self.repo.stage("list.txt", text({}))
+        self.repo.git("commit", "-q", "-m", "list")
+        self.repo.review(self.repo.stage("list.txt", text({25: "changed"})), self.repo.git("rev-parse", "HEAD"))
+        self.repo.stage("list.txt", text({23: "landed first"}))
+        self.repo.git("commit", "-q", "-m", "landed first")
+        for commit in ("HEAD~3", "HEAD~2", "HEAD~1", "HEAD"):
+            self.record_change_of(commit)
+        self.repo.stage("list.txt", text({23: "landed first", 25: "changed"}))
+
+    def test_passes_a_commit_that_git_moved_to_a_newer_main(self):
+        self.stage_a_moved_change()
+        self.repo.git("commit", "-q", "-m", "moved")
+        self.assertEqual(self.check_push().returncode, 0)
+
+    def test_passes_a_moved_commit_after_git_deleted_the_reviewed_files(self):
+        self.stage_a_moved_change()
+        self.assertEqual(gate("check-commit", cwd=self.repo.path).returncode, 0)
+        self.repo.git("commit", "-q", "-m", "moved")
+        self.repo.git("prune", "--expire=now")
+        self.assertEqual(self.check_push().returncode, 0)
 
     def test_refuses_a_commit_whose_tree_was_reviewed_as_a_different_change(self):
         self.record_change_of("HEAD~1")

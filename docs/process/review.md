@@ -78,10 +78,16 @@ reviewer gets the reports of those readers too. The reviewer gets nothing else.
   each change on its own, and commit them in order. When an earlier one lands,
   rebuild the later ones by replaying their own patch onto the new main (`git
   cherry-pick`, or `git apply --3way --cached`), never by copying whole files.
-  The gate refuses a rebuilt change that differs from what was reviewed (for
-  example by undoing what landed first), so it is reviewed again against the new
-  main. If a change has to wait for the person, hold that change and the changes
-  stacked on it. Carry on with all the others.
+  The review gate asks git to move the reviewed change to the new main. If git
+  finds no conflict, and git's result is the same as your staged change, the
+  change keeps its review. The change must still add and remove exactly the
+  lines that were reviewed. If one of these things is not true, have the change
+  reviewed again against the new main. If the change edits a protected file, and
+  main changed a line near one of the edits, the change needs a new review too.
+  After you move a change, run `cargo test --workspace`. A change can merge
+  without a conflict and still break the code on the new main. If a change has
+  to wait for the person, hold that change and the changes stacked on it. Carry
+  on with all the others.
 - The reviewer is a brand-new subagent every time, with read-only tools. Never
   resume or message an earlier reviewer.
 - Let [write-review-brief.py](../../scripts/write-review-brief.py) write the
