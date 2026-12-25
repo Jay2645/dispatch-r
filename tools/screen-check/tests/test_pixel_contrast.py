@@ -477,6 +477,40 @@ this.setAttribute('aria-expanded', true)">Size of the letters</button><div id="m
                 self.assertEqual([line for line in found if "(needs" in line], [])
 
 
+class TextUnderABar(unittest.TestCase):
+    """Checks a page with a long list and a bar that stays at the bottom of the window. On a phone held sideways, a
+    person has to scroll to see the whole list."""
+
+    def lines_for(self, checks, ink="#000", bar=""):
+        # If a page has a gradient behind its text, the tool takes a picture of the page. The tool then measures the
+        # contrast of each row in that picture.
+        rows = "".join(f"<span>Row {number}</span>" for number in range(1, 17))
+        html = (
+            '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>body {margin: 0; font: 18px'
+            f" sans-serif; background: linear-gradient(#fff, #fff); color: {ink}}} span {{display: block; height: 20px;"
+            " margin-bottom: 6px} nav {position: sticky; bottom: 0; height: 60px; background: #ddd; color: #000;"
+            f' {bar}}}</style></head><body><main><h1>T</h1>{rows}</main><nav><a href="#x">Home</a></nav></body></html>'
+        )
+        return run_tool(html, "--widths", "844x390", "--themes", "light", "--looks", "a", "--checks", checks)
+
+    def test_a_row_that_scrolls_out_from_under_the_bar_is_not_reported(self):
+        lines = self.lines_for("pixel-contrast,fixed-covers")
+        found = of_check(lines, "pixel-contrast") + of_check(lines, "fixed-covers") + of_check(lines, "cut-short")
+        self.assertEqual(found, [], lines)
+
+    def test_a_faint_row_that_is_out_of_sight_at_first_is_reported(self):
+        found = of_check(self.lines_for("pixel-contrast", ink="#bbb"), "pixel-contrast")
+        # When the page opens, the bar covers Row 11. A person has to scroll down to see Row 16.
+        for row in ('span "Row 11"', 'span "Row 16"'):
+            self.assertTrue(any(row in line for line in found), found)
+
+    def test_a_row_that_the_bar_covers_at_the_end_of_the_page_is_reported(self):
+        # The negative margin pulls the bar up over the last rows. If a person scrolls to the end of the page, the bar
+        # still covers those rows.
+        found = of_check(self.lines_for("fixed-covers", bar="margin-top: -60px"), "fixed-covers")
+        self.assertTrue(any('nav covers span "Row 16"' in line for line in found), found)
+
+
 class LinesSetCloseTogether(unittest.TestCase):
     """A heading with two lines of text. The boxes around the lines overlap, and every letter can still be seen."""
 
