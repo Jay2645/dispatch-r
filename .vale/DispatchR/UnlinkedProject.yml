@@ -1,8 +1,8 @@
 # Finds a project that is named before it is linked, as in "Prettier formats the
 # scripts." The rule skips code and headings. The first mention in ordinary text
-# needs the link. In the comments of Python (https://www.python.org/),
-# JavaScript, shell, YAML, and TOML files, put the address in parentheses after
-# the name: "Prettier (https://prettier.io/) formats the scripts."
+# needs the link. In the comments of a script, a settings file, or a Dockerfile,
+# put the address in parentheses after the name: "Prettier (https://prettier.io/)
+# formats the scripts."
 #
 # The rule cannot see the name of the file. The first lines show if the file is
 # code. In a code file, the rule checks only the comments. To cover another
@@ -41,6 +41,11 @@ script: |
   // The file may start with a one-line comment and a blank line. Skip both
   // before looking for code.
   code_opening := text.re_match("^(?:#[^\n]*\n\n)?(?:" + text.join(code_openings, "|") + ")", scope)
+  // A Dockerfile can have blank lines and comments above its first instruction.
+  dockerfile := text.re_match("^(?:(?:#[^\n]*)?\n)*(?:ARG|FROM) \\S", scope)
+  // A .dockerignore file can open with any path. Each of its lines is a comment,
+  // a blank line, or a path with no space in it. At least one line is a path.
+  path_list := text.re_match("^(?:(?:#[^\n]*|[^ \t\n]*)(?:\n|$))*$", scope) && text.re_match("(?m)^[^# \t\n]", scope)
   // Look for docstrings in two places: at the top of the file and just below a
   // line that ends in a colon.
   docstring := "(?:\\A(?:#[^\n]*\n|\n)*|:[ \t]*(?:#[^\n]*)?\n[ \t]*)\"\"\"(?s:.*?)\"\"\""
@@ -53,7 +58,7 @@ script: |
     prose = text.replace(prose, "//!", "   ", -1)
     prose = text.replace(prose, "///", "   ", -1)
     prose = text.replace(prose, "//", "  ", -1)
-  } else if code_opening || yaml_document {
+  } else if code_opening || dockerfile || path_list || yaml_document {
     comments = text.re_find("(?m)" + docstring + "|(?:^[ \t]*#(?:[ !][^\n]*)?(?:\n|$))+|[ \t]# [^\n]*", scope, -1)
     prose = text.replace(prose, "#", " ", -1)
     if is_undefined(comments) {

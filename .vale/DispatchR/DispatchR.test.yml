@@ -643,6 +643,20 @@
     # goes for an automation.
     waits = true
   contains: DispatchR.PointsBack
+- name: a sentence broken across Dockerfile comment lines
+  format: Dockerfile
+  input: |
+    # A script waits for approval. The same
+    # goes for an automation.
+    FROM scratch
+  contains: DispatchR.PointsBack
+- name: a sentence broken across .dockerignore comment lines
+  format: dockerignore
+  input: |
+    # A script waits for approval. The same
+    # goes for an automation.
+    target
+  contains: DispatchR.PointsBack
 - name: a sentence that opens with no noun
   format: md
   input: |
@@ -900,6 +914,10 @@
     ## The looks: Realistic and Friendly
 
     ## Real layouts and real data
+
+    ## Comments in Dockerfiles
+
+    ## Build from the Dockerfile
   want: ""
 - name: a sentence that opens with "this" and its noun
   format: md
@@ -1445,6 +1463,79 @@
   input: |
     A NodeList is not a train. [Node-RED](https://nodered.org/) turns on lights.
   want: ""
+- name: a project named only in the instructions of a Dockerfile
+  format: Dockerfile
+  input: |
+    FROM scratch
+    RUN rustup target add wasm32-unknown-unknown
+  want: ""
+- name: a project named below a parser directive in a Dockerfile
+  format: Dockerfile
+  input: |
+    # syntax=docker/dockerfile:1
+
+    ARG VERSION=1
+    FROM scratch
+    RUN rustup target add wasm32-unknown-unknown
+  want: ""
+- name: a project named only in the paths of a .dockerignore file
+  format: dockerignore
+  input: |
+    *
+    !rustup
+  want: ""
+- name: a .dockerignore file that opens with a path and names a project only in its paths
+  format: dockerignore
+  input: |
+    target
+    !clippy.toml
+  want: ""
+- name: a project named only in a path below a .dockerignore file's comment
+  format: dockerignore
+  input: |
+    # The build leaves these out.
+
+    target
+    clippy.toml
+  want: ""
+- name: a project named in a comment of a .dockerignore file
+  format: dockerignore
+  input: |
+    # The image needs rustup.
+
+    target
+  contains: DispatchR.UnlinkedProject
+- name: a Dockerfile that starts with a blank line and names a project only in an instruction
+  format: Dockerfile
+  input: |
+
+    FROM scratch
+    RUN rustup target add wasm32-unknown-unknown
+  want: ""
+- name: a Dockerfile that starts with two comments and names a project only in an instruction
+  format: Dockerfile
+  input: |
+    # The image of the server.
+
+    # The first stage builds it.
+
+    FROM scratch
+    RUN rustup target add wasm32-unknown-unknown
+  want: ""
+- name: a project named in a document that has only headings
+  format: md
+  input: |
+    # Prettier
+
+    ## Prettier in this folder
+  want: ""
+- name: a project named in a comment above a Dockerfile's instructions
+  format: Dockerfile
+  input: |
+    # The image needs rustup.
+
+    FROM scratch
+  contains: DispatchR.UnlinkedProject
 - name: a project named in a Rust comment without a link
   format: rs
   input: |

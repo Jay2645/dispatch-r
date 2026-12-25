@@ -85,6 +85,7 @@ class ValeInTests(unittest.TestCase):
         (self.folder / ".vale").symlink_to(ROOT / ".vale")
         (self.folder / "scripts/tests").mkdir(parents=True)
         (self.folder / "crates/notes/tests/common").mkdir(parents=True)
+        (self.folder / "tools/notes").mkdir(parents=True)
 
     def reports(self, name, line):
         (self.folder / name).write_text(line + "\n", encoding="utf-8")
@@ -123,6 +124,23 @@ class ValeInTests(unittest.TestCase):
     def test_the_name_of_an_assertion(self):
         line = 'fn notes() { assert_ne!(found, wanted, "The cars match."); }'
         self.assertEqual(self.reports("crates/notes/tests/notes.rs", line), "")
+
+    def test_comment_in_a_container_file(self):
+        for name in ("Dockerfile", "tools/notes/Dockerfile", ".dockerignore"):
+            with self.subTest(name):
+                self.assertTrue(self.refused(name, f"# {BAD.capitalize()}."), "Vale skipped this comment")
+
+    def test_code_in_a_container_comment(self):
+        for name in ("Dockerfile", ".dockerignore"):
+            with self.subTest(name):
+                self.assertFalse(self.refused(name, f"# The `{BAD}` example."), "Vale read the words in backticks")
+
+    def test_reading_level_of_a_dockerfile(self):
+        line = "# Organizational considerations necessitate comprehensive interoperability documentation."
+        self.assertIn("Readability.FleschKincaid", self.reports("Dockerfile", line))
+
+    def test_setting_for_the_builder_in_a_dockerfile(self):
+        self.assertEqual(self.reports("Dockerfile", "# syntax=docker/dockerfile:1\n\nFROM scratch"), "")
 
     def test_comment_below_a_string(self):
         for name, lines in COMMENT_BELOW_STRING.items():

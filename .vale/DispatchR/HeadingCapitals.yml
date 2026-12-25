@@ -17,6 +17,8 @@ exceptions:
   - AT Protocol
   - Claude Code
   - Dispatch-R
+  - Dockerfile
+  - Dockerfiles
   - English
   - Find screen
   - Firefox
