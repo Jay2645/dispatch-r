@@ -46,7 +46,9 @@ pub trait EquipmentStorage: Debug + Send + Sync {
     fn read(&self, files: &dyn LayoutFiles) -> EquipmentResults;
 }
 
-/// Opens the files of a layout for a storage module.
+/// Opens a layout's files for a storage module. If a file cannot be read, the
+/// error message includes the file's path. The module must return that error
+/// unchanged.
 pub trait LayoutFiles {
     /// The folder that the person opened.
     fn layout_folder(&self) -> &Path;
