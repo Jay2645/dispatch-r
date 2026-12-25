@@ -157,9 +157,6 @@ A copy or a check-out of the folder would leave that data behind.
 - The interface is experimental until a storage module for a second real program
   has been built on it. Until then it can change in any release.
 
-TODO: delete `LastGoodCopy::read`. The storage module for JMRI reads the files
-now.
-
 TODO: have [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) refuse the
 two JMRI crates, the XML library, and the properties library in any crate that
 the table above does not allow to use them. Otherwise a later change could bring

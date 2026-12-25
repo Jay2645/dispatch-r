@@ -28,6 +28,7 @@ fn cannot_read(copy: &mut KeptRecords, folder: Option<&str>) {
 fn each_good_read_replaces_the_records() {
     let mut copy = good_copy();
     assert_eq!(copy.contents().unwrap(), &["PHW 10"]);
+    assert!(!copy.has_no_file());
     assert!(copy.error().is_none());
 
     copy.update(Some(Path::new(SHELF)), Ok(Some(vec!["PHW 11"])));
@@ -87,6 +88,7 @@ fn a_type_that_was_never_there_is_an_empty_list() {
     for _ in 0..2 {
         copy.update(Some(Path::new(SHELF)), Ok(None));
         assert_eq!(copy.contents(), Some(&vec![]));
+        assert!(copy.has_no_file());
         assert!(copy.error().is_none());
     }
 
