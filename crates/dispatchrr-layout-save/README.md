@@ -35,16 +35,38 @@ function reads the note and puts back each file that the save left missing. If
 another program changed a file, the function reports the change and stops.
 Otherwise, if every new file is complete, the function finishes the save.
 
-TODO: If a save cannot be finished, put the old files back from their copies and
-keep the changes of the save. Until then, such a save keeps the note and the
-temporary files. That note also blocks every later save.
+If `recover` reports an incomplete new file or a change by another program, call
+`end_save`. After another failure, call `recover` again first. Call `end_save`
+only if no other install holds the in-use mark. The function ends a save that
+changes only files of the extras. If the save has already written its entry in
+the change log, the files stay as they are. Otherwise the function puts each old
+file back. It also removes each file that the save created, by giving it the
+temporary name of a removed file. If someone else changed a file, the function
+leaves that file alone and reports it. At the end, the function renames the
+note. The new name ends in `.dispatch-r-ended`, and the next save can start.
 
-TODO: If another program changed an old file and the new file already has its
-name, give the old file its name back. Until then, the old file keeps its
+If `recover` finds no note, call `end_save` too. Dispatch-R may have stopped
+right after it renamed a note. The function returns the changes of every renamed
+note that is still in the folder. It also lists each renamed note that it cannot
+read. The same note comes back at every call. The caller has to remember the path
+of each note whose changes it has kept, and skip that note from then on.
+
+TODO: If a save of the home program's files cannot be finished, put the old
+files back from their copies. The changes of that save also have to be kept.
+Until then, such a save keeps the note and the temporary files. That note also
+blocks every later save.
+
+TODO: Another program can change an old file of a home program after a save has
+stopped. Give that old file its name back. Until then, the file keeps its
 temporary name.
 
-TODO: If another program changed a file of a stopped save, end that save without
-losing either version. Until then, that save's note blocks every later save.
+TODO: If another program changed a file of a stopped save that has files of the
+home program, end that save. Keep both the other program's version and the
+save's version. Until then, that save's note blocks every later save.
+
+TODO: When a save starts, delete the renamed notes and the temporary files of
+ended saves. Until then, the files pile up. Each call of `end_save` also returns
+the same changes again.
 
 TODO: If a crash left a temporary note behind, remove that file. A recovery gets
 every temporary name from the note. If the note was never completed, that file

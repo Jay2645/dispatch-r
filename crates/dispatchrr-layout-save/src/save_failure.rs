@@ -39,6 +39,9 @@ pub enum FailureReason<E> {
     NewFileIncomplete(PathBuf),
     /// The note has a temporary name for this file that no save gives.
     WrongTemporaryName(PathBuf),
+    /// The note of a stopped save lists this file. The file is outside the
+    /// folders of the extras that the caller named.
+    OutsideExtras(PathBuf),
     /// Dispatch-R could not delete this old file of a file that a save removes
     /// from the extras. If the old file stayed, it could bring the removed file
     /// back at the next start.

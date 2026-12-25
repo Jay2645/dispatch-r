@@ -24,7 +24,7 @@ use crate::{
 };
 
 pub use put_extras_back::{MissingFile, PutBackFailure, put_extras_back};
-pub use recover::{Recovered, RecoveryFailure, recover};
+pub use recover::{EndedSaves, Recovered, RecoveryFailure, end_save, recover};
 pub use write_file::write_file;
 
 /// Saves all the files as one change, with its note at `note_path` in the
