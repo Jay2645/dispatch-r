@@ -65,10 +65,20 @@ python tools/screen-check/check.py --list-checks
 ```
 
 To check Dispatch-R's web page, first build the page as
-[its README](../../crates/dispatchrr-web/README.md) describes. Then run these commands in two terminals:
+[its README](../../crates/dispatchrr-web/README.md) describes. The Find page needs a list of cars and
+locomotives, but the server below only hands out files. Copy the page and add a made-up list before
+you start the server:
 
 ```sh
-python -m http.server 8080 --bind 127.0.0.1 --directory target/dx/dispatchrr-web/release/web/public
+mkdir -p /tmp/web-page/api/v0/equipment
+cp -r target/dx/dispatchrr-web/release/web/public/. /tmp/web-page
+cp crates/dispatchrr-inventory/tests/made-up-list.json /tmp/web-page/api/v0/equipment/items
+```
+
+Then run these commands in two terminals:
+
+```sh
+python -m http.server 8080 --bind 127.0.0.1 --directory /tmp/web-page
 python tools/screen-check/check.py http://127.0.0.1:8080/ --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings
 ```
 
