@@ -21,7 +21,9 @@
 #   the train and wait."
 # - A word such as "which", "whether", or "not" follows the comma.
 # - A preposition, "both", "plus", or "followed by" follows the comma. An
-#   example is "The tests pass, with 430 passed and 0 failed."
+#   example is "The engine leaves first, followed by the flat cars and the
+#   caboose." TackedOnDetail reports the phrases that the project's owner
+#   rejected.
 # - A pronoun and a verb follow the comma. An example is "At noon, you stop the
 #   train and wait."
 # - The words after the comma contain a helping verb such as "is", "has", or

@@ -1,0 +1,20 @@
+# This rule catches openings that the project's owner rejected. An example is
+# "Regardless of the weather, the train leaves on time." The owner wrote "The
+# train leaves on time regardless of the weather." The table shows what to write
+# for the other openings:
+#
+#   And in general, ...      In general, ...
+#   Most often, ...          Most of the time, ...
+#   That way, ...            That way ...
+#   Roughly speaking, ...    no opening
+#   ...; instead, ...        two sentences, with no "instead"
+extends: existence
+message: "'%s' is an opening that the project's owner rejected. See .vale/DispatchR/LooseOpening.yml for what to write instead."
+level: error
+ignorecase: true
+nonword: true
+scope: sentence
+tokens:
+  - '(?<=\A\W*)(?:and\sin\sgeneral|most\soften|roughly\sspeaking|that\sway),'
+  - '(?<=\A\W*)regardless\sof\s[^,.;:!?]+,'
+  - ';\sinstead,'

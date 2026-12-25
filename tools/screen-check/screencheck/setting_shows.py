@@ -38,8 +38,8 @@ def read_styles(page, option):
 def styles_after_pick(run, target, ctx, place, option):
     """Picks one option, and returns the colors and fonts on the page.
 
-    If the colors or fonts change when the page loads again, the function reports a problem and returns None. If the
-    option is missing from the page, the function also returns None.
+    If the colors or fonts change when the page loads again, the function reports a problem and returns `None`. If the
+    option is missing from the page, the function also returns `None`.
     """
     page = run.open(ctx, target, place)
     if not pick_option(page, option):

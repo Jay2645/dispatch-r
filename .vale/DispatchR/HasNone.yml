@@ -2,14 +2,15 @@
 # the server lacked. To fix the example, name the missing thing: "The server could
 # send pages, but no pages were built into it." "A person who uses none" has the
 # same problem. Write "a person who uses no LLM" instead.
-# The rule looks for "none" in small letters. The rule skips `None`, because
-# [Python](https://www.python.org/) uses that word as a value.
+#
+# [Python](https://www.python.org/) has a value named `None`. Put that name in
+# backticks, because Vale (https://vale.sh/) skips a name in backticks.
 extends: existence
-message: "'%s' leaves out what is missing. Name the missing thing, as in 'the item has no label code'."
+message: "'%s' leaves out what is missing. Name the missing thing, as in 'the item has no label code'. If you mean the value in Python, put `None` in backticks."
 level: error
 ignorecase: true
 tokens:
-  - '(?:had|has|have) (?-i:none)(?! of\b)'
-  - '(?:are|is|was|were) (?-i:none) to \w+'
-  - '(?!(?:as|has|is|means|says|was)\b)[a-z]+s (?-i:none)(?=[.,;:])'
-  - '(?:find|get|keep|list|name|need|pick|store|use|want) (?-i:none)(?=[.,;:])'
+  - '(?:had|has|have) none(?! of\b)'
+  - '(?:are|is|was|were) none to \w+'
+  - '(?!(?:as|has|is|means|says|was)\b)[a-z]+s none(?=[.,;:])'
+  - '(?:find|get|keep|list|name|need|pick|store|use|want) none(?=[.,;:])'

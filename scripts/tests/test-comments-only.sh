@@ -6,9 +6,9 @@
 # code. The test also stages a page with words on it, a document, and a data
 # file. The hook must not print their text.
 #
-# Before you run the test, install pre-commit and run
-# `pre-commit run vale-sync`. That command downloads the grammars that Vale
-# (https://vale.sh/) uses to read code. Run the test from the repository root:
+# Install pre-commit and run `pre-commit run vale-sync` before you run the test.
+# That command downloads the grammars that Vale (https://vale.sh/) uses to read
+# code. Run the test from the repository root:
 #
 #     sh scripts/tests/test-comments-only.sh
 

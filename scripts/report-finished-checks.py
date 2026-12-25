@@ -101,7 +101,7 @@ def time_since(moment):
 def report_on(pull):
     """Returns the message for the author.
 
-    If the author has nothing to do, returns None.
+    If the author has nothing to do, returns `None`.
     """
     commit = pull["head"]["sha"]
     if github(f"pulls/{pull['number']}", "--jq", ".mergeable").strip() == "false":
