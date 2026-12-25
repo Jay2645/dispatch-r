@@ -131,8 +131,7 @@ fn a_label_code_from_the_dcc_record_is_searched() {
     assert_eq!(numbers(&search, "0042"), ["7"]);
 }
 
-#[test]
-fn an_item_in_the_shop_is_found_by_its_shop_place() {
+fn workshop() -> ItemSearch {
     let on = |track: &str, number: &str| EquipmentRecord {
         place: Some(track.to_owned()),
         ..equipment(number, "PHW", number)
@@ -168,8 +167,12 @@ fn an_item_in_the_shop_is_found_by_its_shop_place() {
             })
             .collect(),
     };
-    let search = ItemSearch::new(records.items(Some(&settings)));
+    ItemSearch::new(records.items(Some(&settings)))
+}
 
+#[test]
+fn an_item_in_the_shop_is_found_by_its_shop_place() {
+    let search = workshop();
     let found_by = [
         ("broken coupler", "301"),
         ("needs paint", "302"),
@@ -180,6 +183,11 @@ fn an_item_in_the_shop_is_found_by_its_shop_place() {
     for (query, number) in found_by {
         assert_eq!(numbers(&search, query), [number], "{query}");
     }
+}
+
+#[test]
+fn the_name_of_the_shop_finds_every_item_in_it() {
+    assert_eq!(numbers(&workshop(), "workshop"), ["301", "302", "303"]);
 }
 
 #[test]

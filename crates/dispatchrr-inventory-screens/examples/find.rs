@@ -44,12 +44,9 @@ fn make_up_items() -> Vec<InventoryItem> {
         .collect();
 
     if let [_, broken, in_shop, not_placed, lost, unused, engine, ..] = items.as_mut_slice() {
-        broken.shop = Some(ShopState::Fault(named("Broken coupler")));
+        broken.shop = Some(ShopState::Fault(shop_track("Broken coupler")));
         broken.out_of_service = true;
-        in_shop.shop = Some(ShopState::Other(ItemPlace {
-            place: named("Workbench"),
-            inside: vec![named("Shop")],
-        }));
+        in_shop.shop = Some(ShopState::Other(shop_track("Workbench")));
         not_placed.place = None;
         lost.location_unknown = true;
         unused.out_of_service = true;
@@ -88,6 +85,13 @@ fn make_up_item(road: &str, type_name: &str, index: usize) -> InventoryItem {
         owner: String::new(),
         color: String::new(),
         comment: String::new(),
+    }
+}
+
+fn shop_track(name: &str) -> ItemPlace {
+    ItemPlace {
+        place: named(name),
+        inside: vec![named("Shop")],
     }
 }
 

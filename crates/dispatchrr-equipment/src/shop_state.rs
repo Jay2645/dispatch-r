@@ -41,8 +41,8 @@ impl LayoutSettings {
 
         match role {
             Role::Layout | Role::Storage => None,
-            Role::Fault if names_reason => Some(ShopState::Fault(item_place.place)),
-            Role::Stage if names_reason => Some(ShopState::Stage(item_place.place)),
+            Role::Fault if names_reason => Some(ShopState::Fault(item_place)),
+            Role::Stage if names_reason => Some(ShopState::Stage(item_place)),
             Role::Shop | Role::Fault | Role::Stage => Some(ShopState::Other(item_place)),
         }
     }

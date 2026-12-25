@@ -57,6 +57,13 @@ fn named(name: &str) -> NamedPlace {
     }
 }
 
+fn shop_track(name: &str) -> ItemPlace {
+    ItemPlace {
+        place: named(name),
+        inside: vec![named("Shop")],
+    }
+}
+
 fn locomotive(record_keys: RecordKeys) -> InventoryItem {
     InventoryItem {
         keys: ItemKeys::Locomotive(record_keys),
@@ -172,8 +179,8 @@ fn a_row_shows_where_an_item_is_and_what_is_wrong_with_it() {
         out_of_service: true,
         ..nowhere.clone()
     };
-    let broken = in_shop(ShopState::Fault(named("Broken coupler")));
-    let unpainted = in_shop(ShopState::Stage(named("Needs paint")));
+    let broken = in_shop(ShopState::Fault(shop_track("Broken coupler")));
+    let unpainted = in_shop(ShopState::Stage(shop_track("Needs paint")));
     let on_the_bench = in_shop(ShopState::Other(in_a_case()));
     let cases = [
         (nowhere, ["No place recorded yet", ""]),
@@ -203,7 +210,7 @@ fn a_lost_item_shows_the_last_place_that_was_recorded() {
     assert_eq!(row(never_placed.clone())[3], "Place unknown");
 
     let last_in_the_shop = InventoryItem {
-        shop: Some(ShopState::Stage(named("Needs paint"))),
+        shop: Some(ShopState::Stage(shop_track("Needs paint"))),
         ..never_placed
     };
     let last_place = "Place unknown. Last recorded place: In the shop";
@@ -272,7 +279,7 @@ fn every_word_in_the_list_comes_from_a_text_file() {
         ..boxcar()
     };
     let broken = InventoryItem {
-        shop: Some(ShopState::Fault(named("[Broken coupler]"))),
+        shop: Some(ShopState::Fault(place("[Broken coupler]"))),
         ..on_the_bench.clone()
     };
     let lost = InventoryItem {
