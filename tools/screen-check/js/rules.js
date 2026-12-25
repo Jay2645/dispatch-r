@@ -23,8 +23,7 @@
     [/\bnot in this mockup\b/i, '"not in this mockup" outside a page marked data-mockup', '[data-mockup]', true],
   ],
 
-  // Elements whose text is an option or picker label: no parentheses in them.
-  // Menus, listboxes, sheets, and dialogs: what opens over the page.
+  // The menus, listboxes, sheets, and dialogs that open over the page.
   POPUP: '.menu, [role=menu], [role=listbox], [role=dialog]',
   // Widths from here up are desktop; the pinned emergency stop strip may be this tall at most.
   WIDE: 1000,
@@ -43,9 +42,12 @@
   ALIGN_TOLERANCE: 2,
   // Most options of one filter that are tried.
   FILTER_OPTIONS_MAX: 20,
-  // How much longer a text of up to N characters gets in translation, [N, factor]: short labels the most
-  // ("Save" becomes "Speichern"), running text about a third. The upper figures of W3C's "Text size in
-  // translation" (https://www.w3.org/International/articles/article-text-size), for the long-language pass.
+  // Each entry is [N, factor]. If a text has up to N characters, its
+  // translation can be `factor` times as long. Short labels grow the most
+  // ("Save" becomes "Speichern"), and running text grows by about a third. The
+  // long-language pass uses these factors. Each factor is the top of the range
+  // for that length in W3C's "Text size in translation"
+  // (https://www.w3.org/International/articles/article-text-size).
   TRANSLATION_GROWTH: [
     [10, 3],
     [20, 2],
@@ -65,8 +67,11 @@
   // replayed animations ignores elements of this size or smaller.
   INDICATOR_MAX: 64,
   REPLAY_VIEW_SHARE: 0.5, // replayed animations over this share of the window count as the whole view
-  // Where parentheses are not allowed in text: option and picker labels, list rows, and cards.
+  // List rows and cards. The [copy] check reports parentheses in the text of a
+  // row or a card.
   ROW_SELECTOR: 'li, tr, [data-card], [role=listitem], [role=row]',
+  // Option and picker labels. The [copy] check reports parentheses in these
+  // labels.
   OPTION_SELECTOR:
     'option, [role=option], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=radio], [role=tab]',
 

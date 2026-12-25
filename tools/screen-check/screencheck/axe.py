@@ -67,10 +67,13 @@ def analyze(run, page, place):
 
 
 def under_chrome_only(page, rule, target):
-    """True for a target-size result on a control that is only partly hidden under pinned chrome.
+    """True if only a pinned bar makes axe report a control as too small.
 
-    A control scrolled partly under the top bar, tab bar, or pinned emergency stop strip is normal
-    scrolling, not a small target. A control in a bar itself is judged as it is (the same rule as Alfa's).
+    When a person scrolls, part of a control can end up under the top bar, the
+    tab bar, or the pinned emergency stop strip. If the whole control is large
+    enough and nothing except pinned bars covers it, the screen check ignores
+    the report from axe. If a control inside one of those bars is too small, the
+    screen check still reports it. The Alfa check follows the same rule.
     """
     return rule == "target-size" and js(page, f"coveredOnlyByChrome({json.dumps(target)}, {AXE_TARGET_SIZE})")
 

@@ -10,11 +10,16 @@ from .report import Place
 from .session import js, js_with
 
 DEFICIENCIES = ["protanopia", "deuteranopia", "tritanopia", "achromatopsia"]
-LUMA_MIN_DIFF = 12  # of 255: closer than this, two states are not told apart by lightness
+# Lightness runs from 0 to 255. If the average lightness of two states differs
+# by less than this, the check reports that the states look alike.
+LUMA_MIN_DIFF = 12
 
 
 def shot(target):
-    """A screenshot of an element (a PlaywrightError if it will not hold still or cannot be shown)."""
+    """A screenshot of an element.
+
+    Raises a PlaywrightError if the element keeps moving or cannot be shown.
+    """
     return target.screenshot(timeout=3000, animations="disabled")
 
 

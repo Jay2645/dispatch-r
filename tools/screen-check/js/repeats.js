@@ -62,7 +62,8 @@
     return out;
   },
 
-  // [size-outlier]: cards in one row whose height is far from the row's middle one.
+  // [size-outlier]: a card that is much taller or shorter than the median card
+  // in its row.
   sizeOutlierProblems() {
     const out = [],
       byParent = new Map();

@@ -353,7 +353,9 @@ def check_pages(args, report):
         if pages is None or not contracts_readable(args, pages):
             return 2
         plan = make_plan(args, pages)
-        if "light" in plan.themes:  # neither depends on the theme, so a run without light leaves them to one with it
+        # These two checks find the same problems in every theme. For this
+        # reason, the tool does them only if it checks the light theme.
+        if "light" in plan.themes:
             check_source(report, pages.files)  # reads the page file, before any browser starts
             check_lighthouse(report, pages.targets)
         if report.wants(*BROWSER_CHECKS):

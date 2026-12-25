@@ -152,11 +152,17 @@ class Run:
         return ctx
 
     def storage_script(self, theme, look, extra, once):
-        """The script that sets the start settings before the scripts in the page run.
+        """Returns a script that sets the start settings of a page.
 
-        Each new page (tab) starts from them alone: what an earlier page stored (a setting the click pass
-        chose on another view) is cleared, so every view is checked in the same state. What the page itself
-        changes stays through a view change or a reload. once: set them on the page's first load only.
+        The browser runs the script before any script in the page.
+
+        Every view has to be checked in the same state. For this reason, each
+        new page (tab) starts from these settings alone. An earlier page may
+        have stored something, such as a setting that the click pass chose on
+        another view. The script clears it when a new page opens. If the page
+        stores a setting itself, the setting stays through a view change or a
+        reload. If `once` is true, the script sets the start settings only on
+        the first load of the page.
         """
         setting = (
             "for (const [k,v] of Object.entries("

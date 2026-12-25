@@ -42,7 +42,10 @@ function alfaId(target) {
   return id ? id.value : null;
 }
 
-// A target-size failure for a target big enough on its own, whose covered part is under pinned chrome, is not one.
+// If a pinned bar covers part of a control, Alfa can report the control as too
+// small. If the whole control is large enough and nothing except pinned bars
+// covers it, this function returns true. In that case, Alfa's report does not
+// count as a failure.
 async function underChromeOnly(page, input, rule, target) {
   const id = alfaId(target);
   const size = input.chromeExempt[rule];
@@ -51,7 +54,9 @@ async function underChromeOnly(page, input, rule, target) {
   return page.evaluate(`${input.call}.coveredOnlyByChrome(${selector}, ${size})`);
 }
 
-// The failed outcomes, and the unanswered ones of the rules that only ask when they found nothing.
+// Returns the failures that Alfa found. The rules in input.askedMeansFail never
+// report a failure. If such a rule does not find what it looks for, the rule
+// asks a person a question. This function counts that question as a failure.
 async function findings(page, outcomes, input) {
   const out = [];
   for (const outcome of outcomes) {
@@ -76,8 +81,11 @@ async function auditView(context, url, rules, input) {
     });
     await page.waitForTimeout(SETTLE_MS);
     const document = await page.evaluateHandle(() => window.document);
-    // Alfa makes its element ids with crypto.randomUUID, which a browser offers only on a secure page (https or
-    // localhost). Elsewhere it goes without them, so no target is let off as being under pinned chrome.
+    // Alfa makes its element IDs with crypto.randomUUID, which a browser offers
+    // only on a secure page (https or localhost). On any other page, the
+    // elements get no IDs. The script finds a control by its ID to see whether
+    // a pinned bar covers part of the control. If a control has no ID, every
+    // size failure counts.
     const secure = await page.evaluate(() => window.isSecureContext);
     const alfaPage = await Playwright.toPage(document, { injectDataAlfaId: secure });
     return await findings(page, await Audit.of(alfaPage, rules).evaluate(), input);

@@ -153,10 +153,14 @@
     window.__scMark = document.timeline.currentTime;
   },
 
-  // [replayed-animation]: an interaction that did not change the view is followed by animations and
-  // transitions that started on something other than the clicked control (and its own parts and small
-  // state indicator). Such animations mean the view was rebuilt or restyled around the control. The check
-  // flags these animations when one holds the control or when together they cover most of the window.
+  // [replayed-animation]: runs after an interaction that did not change the
+  // view. The check looks for animations and transitions that started after the
+  // interaction. It skips those on the control itself, on the parts inside the
+  // control, and on small elements such as a state indicator. If a page
+  // rebuilds or restyles the view around the control, more animations start.
+  // The check flags one of those animations if the animation is on an element
+  // that holds the control. The check also flags those animations if together
+  // they cover most of the window.
   replayedAnimationProblems(control) {
     const ctl = this.showing('[data-control="' + control + '"]')[0];
     if (!ctl) return [];
@@ -365,7 +369,9 @@
       .filter((id) => id);
   },
 
-  // What a submit left behind: the announced text and how many elements there are.
+  // Returns the announced text and the number of elements on the page. The
+  // double-tap check compares these after one click on a submit control and
+  // after two clicks.
   outcome() {
     return { announced: this.announceState().text, elements: document.body.getElementsByTagName('*').length };
   },

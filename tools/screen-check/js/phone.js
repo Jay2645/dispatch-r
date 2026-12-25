@@ -136,10 +136,14 @@
     return { left, top, right: left + w, bottom: top + ht, z: c.zIndex };
   },
 
-  // [decoration-over-text]: a decoration that paints over text in the same card. Decorations are
-  // elements with no text that are aria-hidden or marked data-decoration, and ::before or ::after
-  // with content. A ::before, and anything with a negative z-index, lies behind its own text. An open
-  // menu or listbox is meant to lie over the page, so nothing in one (nor the popup itself) is judged.
+  // [decoration-over-text]: a decoration that paints over text in the same
+  // card. A decoration is one of these:
+  // - an element with no text that is aria-hidden or marked data-decoration
+  // - a ::before or ::after with content
+  // If a ::before has no positive z-index, it lies behind the text of its own
+  // element. If a decoration has a negative z-index, it lies behind the text
+  // too. An open menu or listbox is meant to lie over the page, so the check
+  // skips the popup and everything in it.
   decorationOverTextProblems() {
     const out = [];
     for (const card of this.showing('[data-card], li, tr, article, section')) {
@@ -175,9 +179,14 @@
     return out;
   },
 
-  // Whether a decoration is painted above a text: with a positive z-index always; otherwise a
-  // ::after over everything in its element, a ::before only over text before it, and a separate
-  // element over text that comes before it in the page.
+  // Returns true if the browser paints a decoration on top of a text. The
+  // function uses the first of these rules that fits:
+  // 1. If the decoration has a positive z-index, the result is true.
+  // 2. If the decoration is a ::after, the result is true.
+  // 3. If the decoration is the ::before of an element that holds the text, the
+  //    result is false.
+  // 4. If the text comes before the decoration in the HTML, the result is true.
+  // 5. If the text comes after the decoration in the HTML, the result is false.
   paintsOver(d, t) {
     if (d.z !== 'auto' && parseInt(d.z, 10) > 0) return true;
     const before = !!(t.compareDocumentPosition(d.el) & Node.DOCUMENT_POSITION_FOLLOWING);

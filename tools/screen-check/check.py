@@ -31,6 +31,8 @@ COULD_NOT_RUN = 2
 if __name__ == "__main__":
     try:
         sys.exit(main(__doc__))
-    except Exception:  # noqa: BLE001 - any fault in the tool is "could not run" (2), never "problems found" (1)
+    # Status 1 means that the page has problems. If the tool itself fails, the
+    # tool exits with status 2.
+    except Exception:  # noqa: BLE001
         traceback.print_exc()
         sys.exit(COULD_NOT_RUN)

@@ -3,9 +3,16 @@
 // This file is one JavaScript object literal. screencheck/session.py joins all the files in
 // this folder into one object, so methods call each other with `this`.
 ({
-  // How a control's text is aligned as drawn, from the lines of text against the control's content box:
-  // 'left' (touching the left, space on the right), 'right', 'center' (equal gaps), 'full' (the text
-  // fills the line), or 'other'. A control with several lines takes the commonest class that is not 'full'.
+  // Finds how a control's text is aligned on the screen. The function compares
+  // each line of text with the control's content box. Each line gets one of
+  // these values:
+  // - 'left': the line touches the left side and has space on the right.
+  // - 'right': the line touches the right side and has space on the left.
+  // - 'center': the gaps on both sides are equal.
+  // - 'full': the text fills the line.
+  // - 'other': anything else.
+  // If a control has several lines, the result is the most common value other
+  // than 'full'.
   visualAlignment(e) {
     const c = getComputedStyle(e),
       box = e.getBoundingClientRect(),

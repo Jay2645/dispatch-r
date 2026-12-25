@@ -36,7 +36,6 @@
     return document.querySelectorAll('[data-estop]').length;
   },
 
-  // [estop]: showing, inside the window, at least 44x44, not covered.
   // A showing control with more area than the stop's box `r`. The stop and what is inside it are not counted.
   largerControl(stop, r) {
     const area = r.width * r.height;
@@ -53,6 +52,8 @@
     return false;
   },
 
+  // [estop]: the emergency stop has to be showing and inside the window. It has
+  // to be at least 44x44 px, and nothing may cover it.
   estop() {
     const out = [],
       vw = document.documentElement.clientWidth,

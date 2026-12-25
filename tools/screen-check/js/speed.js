@@ -24,8 +24,10 @@
     });
   },
 
-  // A fling: a fast start that slows down over about a second and a half, in a small scroll every frame,
-  // while the time between frames and the longest task are recorded. Gives [longest task, [frame times]].
+  // Scrolls the page the way a fling does. The page moves a little in every
+  // frame. The scroll starts fast and slows down over about a second and a
+  // half. The function records the time between frames and the longest task. It
+  // returns [longest task, [frame times]].
   async fling([start, decay, frames]) {
     let longest = 0;
     new PerformanceObserver((list) => {
@@ -49,8 +51,9 @@
     return [longest, times];
   },
 
-  // Resolves once the page has finished what a tap started (it waits out a busy main thread) and drawn
-  // two frames, plus a moment for the web-vitals observer to report the interaction.
+  // Waits until the page has finished what a tap started and has drawn two
+  // frames. If the main thread is busy, this takes longer. The function then
+  // gives the web-vitals observer a moment to report the interaction.
   afterTap() {
     return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 150))));
   },
