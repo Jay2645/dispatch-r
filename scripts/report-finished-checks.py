@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Lists the open pull requests that are waiting for their authors.
 
-The script lists a pull request in two cases:
+The script lists a pull request in three cases:
 
+- The pull request conflicts with its base branch.
 - A check ended at least half an hour ago without passing.
 - Every check passed, and the pull request is still a draft.
 
-GitHub (https://github.com/) sends no notice when the last check passes. The
-author may not look at the pull request again for hours.
+GitHub (https://github.com/) sends no notice of a conflict. GitHub also sends no
+notice when the last check passes. The author may not look at the pull request
+again for hours.
 
     python3 scripts/report-finished-checks.py
     python3 scripts/report-finished-checks.py --comment
@@ -21,7 +23,7 @@ To run the script, install gh (https://cli.github.com/) and sign in to GitHub. A
 GitHub outage should not make the workflow fail. If GitHub does not answer, the
 script prints a message and exits with status 0.
 
-We compared two similar tools:
+We compared three similar tools:
 
 - `gh pr list --draft --search "status:success"` lists finished drafts. We would
   still need a script that waits half an hour after a failed check and that
@@ -29,6 +31,9 @@ We compared two similar tools:
 - Mark Ready When Ready (https://github.com/kenyonj/mark-ready-when-ready) marks
   a draft as ready for review if its checks pass. In this project the author
   does that. Only the author knows whether the work is finished.
+- Label Merge Conflict (https://github.com/eps1lon/actions-label-merge-conflict)
+  finds conflicts and can write a comment. It would also write on the pull
+  requests of people.
 """
 
 import argparse
@@ -99,6 +104,12 @@ def report_on(pull):
     If the author has nothing to do, returns None.
     """
     commit = pull["head"]["sha"]
+    if github(f"pulls/{pull['number']}", "--jq", ".mergeable").strip() == "false":
+        return (
+            f"Commit {commit} conflicts with the base branch of this pull request. Until the conflict is "
+            "resolved, GitHub does not check new commits."
+        )
+
     runs = newest_runs(commit)
     failed = [run for run in runs if has_ended(run) and run["conclusion"] not in PASSED]
     if failed:

@@ -74,6 +74,7 @@ def answers_for(runs, number=7, commit="abc", message=BY_AN_AGENT, comments=(), 
     every_item = "--paginate --jq .[]"
     return {
         f"pulls?state=open {every_item}": [pull],
+        f"pulls/{number} --jq .mergeable": [True],
         f"actions/runs?event=pull_request&head_sha={commit} --paginate --jq .workflow_runs[]": runs,
         f"pulls/{number}/commits {every_item}": [{"commit": {"message": text}} for text in (message, BY_A_PERSON)],
         f"issues/{number}/comments {every_item}": [{"body": comment} for comment in comments],
@@ -148,6 +149,20 @@ class FinishedChecks(unittest.TestCase):
                         f"These checks did not pass on commit abc: CI. For details, see {PULLS}/7/checks.", printed
                     )
                     self.assertNotIn(STILL_A_DRAFT, printed)
+
+    def test_a_pull_request_with_a_conflict_is_listed(self):
+        for runs in ([], [run("success")]):
+            for draft in (True, False):
+                with self.subTest(runs=runs, draft=draft):
+                    answers = {**answers_for(runs, draft=draft), "pulls/7 --jq .mergeable": [False]}
+                    printed = self.run_script(answers).stdout
+                    self.assertIn("Commit abc conflicts with the base branch of this pull request.", printed)
+                    self.assertNotIn(STILL_A_DRAFT, printed)
+
+    def test_a_conflict_that_github_has_not_looked_for_yet_is_not_reported(self):
+        answers = {**answers_for([run("success")], draft=False), "pulls/7 --jq .mergeable": [None]}
+        result = self.run_script(answers)
+        self.assertEqual((result.returncode, result.stdout), (0, ""))
 
     def test_a_comment_is_written_only_when_asked(self):
         self.report([run("success")])
