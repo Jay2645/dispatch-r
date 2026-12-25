@@ -305,14 +305,15 @@ locomotive. They must never be lost and are safe to send twice.
   last file is done. Whenever a save stops partway, whether the program was cut
   off or a file would not write while it was running, that note is used to
   finish the change or to undo the part already written, before anything else
-  happens. First, though, each file is compared with what the note expected. If
-  another program has changed one in the meantime (someone carried on in JMRI
-  after a crash), nothing is finished or undone: it is a case for the write
-  guard in 0004, section 12, and the user is shown what was left unapplied. If
-  neither can be done, the user is shown exactly which parts were saved and
-  which were not, never a blanket "not saved". Any change that had been worked
-  out on top of the failed one fails with it. Record
-  [0007](0007-saving-changes-to-a-layout.md) designs this.
+  happens. First, though, the program looks for a file that the save left
+  missing. If the program finds one, it puts the old file back. Then each file
+  is compared with what the note expected. If another program has changed one in
+  the meantime (someone carried on in JMRI after a crash), nothing is finished
+  or undone: it is a case for the write guard in 0004, section 12, and the user
+  is shown what was left unapplied. If neither can be done, the user is shown
+  exactly which parts were saved and which were not, never a blanket "not
+  saved". Any change that had been worked out on top of the failed one fails
+  with it. Record [0007](0007-saving-changes-to-a-layout.md) designs this.
 - The IDs of requests already carried out are **kept with the layout**, in
   the extras, and are written only after the change itself is on disk. They
   survive a restart and travel with a check-out, for at least as long as a

@@ -14,7 +14,9 @@
 3. **A person decides when two programs change the same file.** If another
    program changes a file that Dispatch-R was about to save, Dispatch-R does not
    write any file until that program has stopped using the files and a person
-   confirms which version is accurate.
+   confirms which version is accurate. Before Dispatch-R stops writing, it gives
+   that program's file its name back if a save has moved the file aside (section
+   2).
 4. **One Dispatch-R at a time writes to a layout.** A second one opens the
    layout read-only.
 5. **Old versions of files are kept for 30 days.** A full copy is made before
@@ -63,7 +65,8 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 
 1. The service checks every file and folder that the module used for its answer.
    A file must have the same contents, a missing file must still be missing, and
-   a folder must hold the same names. If a file is suddenly missing or
+   a folder must hold the same names. The service ignores its own temporary
+   files when it compares the names. If a file is suddenly missing or
    incomplete, the service waits a moment and checks it again, because the other
    program may be saving it. If something has changed, section 3 applies.
 2. The service writes a note in the extras. The note lists every file in the
@@ -71,12 +74,16 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 3. Each new file is written in full under a temporary name, in the same folder
    as the file it replaces, and flushed to the disk.
 4. When every new file is written, the service goes through the save in order.
-   It copies the old file as it is at that moment, checks the copy against the
-   old fingerprint, and puts the new file in its place with one rename. The
-   service also copies and checks a file before deleting it. A file to be
-   created must still be missing. If the copy does not match the old
-   fingerprint, another program has just changed the file. The service then
-   leaves that file in place, and section 3 applies.
+   It copies the old file as it is at that moment, and checks the copy against
+   the old fingerprint. If the copy does not match the old fingerprint, another
+   program has just changed the file. The service then leaves that file in
+   place, and section 3 applies. If the copy matches, the new file takes the old
+   file's name, and the old file stays in the same folder under a temporary
+   name. If the operating system can swap the two files in one step, the service
+   swaps them. If the operating system cannot, the service takes two steps. It
+   gives the old file a temporary name. Then it gives the new file the name that
+   is now free. To remove a file, the service gives that file a temporary name.
+   A file to be created must still be missing.
 5. The service reads the files back and compares them with the new fingerprints.
 6. The copies become backups (section 6), and the note moves to the change log
    (section 5). People get the message that their changes are saved only after
@@ -84,20 +91,82 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 
 - Changes that arrive during a save go together in the next save.
 - **After a save that stopped partway,** the install that holds the in-use mark
-  (section 4) deals with the note before anything else. The fingerprints show
-  which files are old and which are new. If every new file is complete, the save
-  is finished. If one is incomplete or cannot be put in place, the old files are
+  (section 4) deals with the note before anything else. First, the install puts
+  back each file that the save left missing. The fingerprints then show which
+  files are old and which are new. If every new file is complete, the save is
+  finished. If one is incomplete or cannot be put in place, the old files are
   put back from the copies. If a file has contents that are not in the note,
   another program has changed it. The service then leaves every file as it is,
   and section 3 applies. If the save can be neither finished nor put back, the
   person sees which parts were saved.
-- **A network share can refuse a rename while another program has the file
-  open.** The service repeats step 4 for that file for a few seconds, and checks
-  the file each time. If the rename still fails, the service gives up.
-- **A layout's file is never missing during a save.** The home program could be
-  the next to open the layout after a crash or a power cut, and must not find it
-  without a list of cars. If another program saves the file in the instant
-  between the copy and the rename in step 4, that save is lost.
+- **To replace a file, the service swaps the new file with the old file. If the
+  service cannot swap the two files, the service moves the old file aside and
+  then gives the new file the old file's name.** The rule covers every file that
+  Dispatch-R writes in a layout's folder. A file written outside a save follows
+  the rule too. A network share can refuse to rename a new file onto an old file
+  while another program has the old file open. If the share refuses, the
+  computer that asked for the rename can end up deleting the old file. For that
+  reason, Dispatch-R never renames a new file onto an old file. Because an
+  ordinary rename replaces any file that already has the new name, the service
+  gives a file a new name by a step that the operating system carries out only
+  if the new name is free. On a network share, the file server has to make that
+  check, because the asking computer may not know of a file that another
+  computer has just saved. If the folder allows no such step, the service first
+  checks that the new name is free, and only then uses an ordinary rename. If
+  another program saves a file under the new name between the check and the
+  rename, that program's file is lost. A network share can report an error for a
+  step that it has carried out. After an error, the service reads the files to
+  see what happened. Then the service decides what to do next. If the share
+  refuses a step, the service keeps trying for a few seconds. Then the service
+  gives up.
+- **If the service can swap the new file with the old file, a layout's file is
+  never missing during a save.** Under Linux, the service tries the swap first
+  for every file. A network share refuses the swap. On Windows, the service has
+  no swap. On a network share and on Windows, the service first moves the old
+  file out of the way. Then the service moves the new file into the old file's
+  place. The file is missing for the moment between the two moves. A program
+  that has the old file open keeps reading the old contents to the end. If the
+  home program opens the layout during that moment, the home program does not
+  find the file. If the server or the connection to the share stops in that
+  moment, the file stays missing until the service can reach the folder again.
+  TODO: compare the two moves with the step that Windows has for replacing a
+  file (`ReplaceFileW`). That step may keep a file from being missing on a local
+  disk under Windows.
+- **Each time an install starts on a layout or gets a lost connection back, the
+  install first puts back each file that an interrupted write left missing.** An
+  install does this only if no other install holds the in-use mark (section 4),
+  and before it reads `layout.json` or writes anything else. If the mark itself
+  is missing, the install looks again, as section 4 describes, and then treats
+  the layout as free. An interrupted write leaves the old file under a temporary
+  name. If the missing file is in the extras, the install gives the old file its
+  name back. If the missing file belongs to the home program, the install gives
+  the old file its name back only if the note of an unfinished save lists the
+  file. If the file has more than one old file, the fingerprints in the note
+  show which one belongs under the name. With no such note, a finished save
+  removed the file, or another program did.
+- **The service keeps each old file of the home program in the folder until the
+  next save.** Another program can save a file after the service has copied it
+  and before the service swaps or renames it. Another program can also write to
+  a file during the save. In both cases, that program's work is in the old file.
+  A file that a save removed is kept as an old file too. Only Dispatch-R writes
+  the extras, so the service deletes an old file in the extras right after the
+  new file is in place. A temporary name is the name of the file with an ending
+  that is new for each write. The ending also marks the file as old or new.
+  Before a handover or a check-out (section 8), and before Dispatch-R quits, the
+  service checks the old files once more and deletes them.
+- **The service checks each old file against the old fingerprint twice.** The
+  first check comes right after the new file is in place. The second check comes
+  just before the service deletes the old file. The service deletes an old file
+  only after a check that could read it. If a check finds that the old file does
+  not match the old fingerprint, another program changed the file after the
+  service copied it. Before section 3 applies, the service gives that program's
+  file its name back. If the save is already finished, the service first writes
+  a note, as for a save. If no file has the original name, the changed old file
+  gets the name. If the new file that the service wrote still has the original
+  name, the changed old file gets the name, and the new file becomes the old
+  file of that name. If any other file has the original name, the service leaves
+  every file as it is. If another program writes to the old file after the
+  second check, that write is lost.
 
 ## 3. When another program changes the files
 
@@ -148,7 +217,9 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   save.
 - **A second install that finds a fresh mark opens the layout read-only** and
   names the install that has it. A mark is fresh if it changes while the second
-  install watches. The clocks of the two computers do not matter.
+  install watches. The clocks of the two computers do not matter. If a second
+  install finds no mark or cannot read the mark, it looks again before it treats
+  the layout as free. The first install may be writing the mark at that moment.
 - A person can move the layout to the second install. The first install finds
   the new mark before its next save and becomes read-only.
 - Quitting and handing over remove the mark.
@@ -232,12 +303,12 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
 
 ## 8. Handing over, checking out, and copies
 
-- **Handing over:** Dispatch-R finishes the save under way, records in
-  `layout.json` that the layout is handed over, removes the in-use mark, and
-  then writes nothing at all, not even in the extras. The layout stays handed
-  over after a restart. When a person takes it back, Dispatch-R catches up.
-  Quitting Dispatch-R also leaves the folder ready for the home program, and
-  starting it again needs no extra step.
+- **Handing over:** Dispatch-R finishes the save under way, deletes the old
+  files that it kept (section 2), records in `layout.json` that the layout is
+  handed over, removes the in-use mark, and then writes nothing at all, not even
+  in the extras. The layout stays handed over after a restart. When a person
+  takes it back, Dispatch-R catches up. Quitting Dispatch-R also leaves the
+  folder ready for the home program, and starting it again needs no extra step.
 - **Checking out** makes a full copy for another computer and gives the
   check-out an ID. The home copy keeps that ID with a fingerprint of every file
   except `layout.json` and `in-use.json`. Files from outside the layout's folder
