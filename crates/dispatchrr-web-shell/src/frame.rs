@@ -28,6 +28,9 @@ pub struct Job {
     /// Looks up the job's short name in the reader's language. The name has to
     /// be one short word to fit in the bottom bar on a phone.
     pub short_label: fn() -> Result<String, MessageError>,
+    /// Looks up a few words about what a person does in the job, such as "Drive
+    /// a train". The first page shows them below the job's name.
+    pub summary: fn() -> Result<String, MessageError>,
     /// Describes the shape of the job's icon. This text goes in the `d`
     /// attribute of an SVG `path`. Draw the icon in a square that is 24 units
     /// wide. The page makes each line 2 units thick.
@@ -45,6 +48,10 @@ pub enum JobGroup {
     BehindTheScenes,
 }
 
+/// Holds the frame's list of jobs, so the first page can show the same jobs.
+#[derive(Clone, Copy)]
+pub(crate) struct ListedJobs(pub Signal<Vec<Job>>);
+
 /// Draws the frame and the view that a web address asks for. In `/#home`, the
 /// fragment is `#home`.
 ///
@@ -57,6 +64,7 @@ pub fn show_frame(
     fragment: &str,
     settings: Settings,
 ) -> Element {
+    share_jobs(jobs);
     let open = use_signal(|| None);
     let home = View {
         name: HOME,
@@ -104,6 +112,19 @@ pub fn show_frame(
     }
 }
 
+fn share_jobs(jobs: &[Job]) {
+    let ListedJobs(mut listed) = use_context_provider(|| ListedJobs(Signal::new(jobs.to_vec())));
+
+    // A new list draws the first page again. The page does not need that if the
+    // list still has the same jobs.
+    let names = jobs.iter().map(|job| job.view.name);
+    let is_same_list = listed.peek().iter().map(|job| job.view.name).eq(names);
+
+    if !is_same_list {
+        listed.set(jobs.to_vec());
+    }
+}
+
 fn list_jobs(jobs: &[Job], current: &str) -> Element {
     let label = message("web-shell-jobs")?;
     let home = home_link("nav-item", current)?;
@@ -119,7 +140,9 @@ fn list_jobs(jobs: &[Job], current: &str) -> Element {
     }
 }
 
-pub(crate) fn list_groups(jobs: &[Job], current: &str) -> Element {
+/// Sorts the jobs into their groups. Each group has its name in the reader's
+/// language. A group without jobs is left out.
+pub(crate) fn group_jobs(jobs: &[Job]) -> Result<Vec<(String, Vec<&Job>)>, MessageError> {
     let groups = [
         (JobGroup::RunTrains, message("web-shell-run-trains")?),
         (JobGroup::PlanAndBuild, message("web-shell-plan-and-build")?),
@@ -128,17 +151,25 @@ pub(crate) fn list_groups(jobs: &[Job], current: &str) -> Element {
             message("web-shell-behind-the-scenes")?,
         ),
     ];
+    let groups = groups.into_iter().map(|(group, name)| {
+        let jobs: Vec<_> = jobs.iter().filter(|job| job.group == group).collect();
+        (name, jobs)
+    });
+
+    Ok(groups.filter(|(_, jobs)| !jobs.is_empty()).collect())
+}
+
+pub(crate) fn list_groups(jobs: &[Job], current: &str) -> Element {
+    let groups = group_jobs(jobs)?;
     let groups = groups
         .iter()
-        .filter(|(group, _)| jobs.iter().any(|job| job.group == *group))
-        .map(|(group, name)| list_group(jobs, *group, name, current));
+        .map(|(name, jobs)| list_group(name, jobs, current));
     let groups = groups.collect::<Result<Vec<_>, _>>()?;
     rsx! { {groups.into_iter()} }
 }
 
-fn list_group(jobs: &[Job], group: JobGroup, name: &str, current: &str) -> Element {
-    let jobs = jobs.iter().filter(|job| job.group == group);
-    let links = jobs.map(|job| {
+fn list_group(name: &str, jobs: &[&Job], current: &str) -> Element {
+    let links = jobs.iter().map(|job| {
         let link = job_link("nav-item", job, (job.label)()?, current)?;
         rsx! {
             li { key: "{job.view.name}", {link} }
