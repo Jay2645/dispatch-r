@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 
 use roxmltree::Node;
 
-use crate::record_file::{children, is_true, text_or_empty, whole_number};
+use crate::record_file::{children, flag, is_true, text_or_empty, whole_number};
 
 /// The location and track where a car or locomotive is.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -130,6 +130,25 @@ impl RollingStock {
     /// different, JMRI replaces it.
     pub fn key(&self) -> String {
         joined_key(&self.road_name, &self.road_number)
+    }
+
+    /// For each value of a car or locomotive, the name and the text of the XML
+    /// attribute that stores it. If there is no length, the text is 0.
+    pub(crate) fn attributes(&self) -> [(&'static str, String); 12] {
+        [
+            ("roadName", self.road_name.clone()),
+            ("roadNumber", self.road_number.clone()),
+            ("type", self.type_name.clone()),
+            ("length", self.length.unwrap_or_default().to_string()),
+            ("color", self.color.clone()),
+            ("built", self.built.clone()),
+            ("locationId", self.location_id().to_owned()),
+            ("secLocationId", self.track_id().to_owned()),
+            ("owner", self.owner.clone()),
+            ("locUnknown", flag(self.location_unknown).to_owned()),
+            ("outOfService", flag(self.out_of_service).to_owned()),
+            ("comment", self.comment.clone()),
+        ]
     }
 }
 

@@ -11,13 +11,13 @@ use roxmltree::Node;
 
 use crate::cars::CAR_FILE;
 use crate::edit::{EditError, Edits, NewElement};
-use crate::record_file::{RecordFileError, children};
+use crate::record_file::{RecordFileError, children, flag};
 use crate::rolling_stock::{RollingStock, joined_key};
 
 mod change;
 pub(crate) mod name_lists;
 
-pub use change::{CarChange, CarValue, change_cars, delete_cars};
+pub use change::{CarChange, CarDetails, change_cars, delete_cars};
 use name_lists::{NameList, add_names};
 
 /// A car to add.
@@ -65,6 +65,9 @@ const ATTRIBUTE_ORDER: [&str; 29] = [
     "leadKernel",
     "load",
 ];
+
+/// JMRI writes these attributes of a car even if they are empty.
+const KEPT_WHEN_EMPTY: [&str; 3] = ["roadName", "roadNumber", "type"];
 
 /// Why the cars could not be edited.
 #[derive(Debug)]
@@ -152,9 +155,12 @@ pub fn add_cars(contents: &[u8], scale: u32, cars: &[NewCar<'_>]) -> Result<Stri
         let ounces =
             ounces(car.weight).ok_or_else(|| CarEditError::BadWeight(car.weight.to_owned()))?;
 
-        let length = car.common.length.unwrap_or_default().to_string();
         let tons = weight_tons(car, ounces, scale);
-        let attributes = attributes(&id, car, &length, tons.as_deref(), load);
+        let written = attributes(&id, car, tons, load);
+        let attributes: Vec<_> = written
+            .iter()
+            .map(|(name, value)| (*name, value.as_str()))
+            .collect();
         let new = NewElement {
             name: "car",
             attributes: &attributes,
@@ -219,48 +225,35 @@ pub(crate) fn joined(car: Node<'_, '_>) -> String {
     joined_key(value_of(car, "roadName"), value_of(car, "roadNumber"))
 }
 
-/// JMRI writes some attributes only if they are true. The function returns the
-/// value to write for one of them.
-pub(crate) fn flag(set: bool) -> &'static str {
-    if set { "true" } else { "" }
-}
-
 /// The attributes of a new car, in the order JMRI writes them.
-fn attributes<'a>(
-    id: &'a str,
-    car: &'a NewCar<'a>,
-    length: &'a str,
-    tons: Option<&'a str>,
-    load: &'a str,
-) -> Vec<(&'static str, &'a str)> {
-    // JMRI writes these even if they are empty. The others in this function
-    // that JMRI always writes are never empty.
-    let always = ["id", "roadName", "roadNumber", "type", "date", "load"];
+fn attributes(
+    id: &str,
+    car: &NewCar<'_>,
+    tons: Option<String>,
+    load: &str,
+) -> Vec<(&'static str, String)> {
+    // JMRI writes `id`, `date`, `load`, and the names in `KEPT_WHEN_EMPTY` even
+    // if they are empty. The other attributes that JMRI always writes are never
+    // empty here.
+    let new_only = ["id", "date", "load"];
 
-    let mut attributes = vec![
+    let own = [
         ("id", id),
-        ("roadName", &car.common.road_name),
-        ("roadNumber", &car.common.road_number),
-        ("type", &car.common.type_name),
-        ("length", length),
-        ("color", &car.common.color),
         ("weight", car.weight),
-        ("weightTons", tons.unwrap_or_default()),
-        ("built", &car.common.built),
-        ("locationId", car.common.location_id()),
-        ("secLocationId", car.common.track_id()),
         ("moves", "0"),
         ("date", ""),
         ("selected", "false"),
-        ("owner", &car.common.owner),
-        ("locUnknown", flag(car.common.location_unknown)),
-        ("outOfService", flag(car.common.out_of_service)),
-        ("comment", &car.common.comment),
         ("passenger", flag(car.passenger)),
         ("caboose", flag(car.caboose)),
         ("load", load),
     ];
-    attributes.retain(|(name, value)| !value.is_empty() || always.contains(name));
+    let mut attributes = car.common.attributes().to_vec();
+    attributes.extend(own.map(|(name, value)| (name, value.to_owned())));
+    attributes.push(("weightTons", tons.unwrap_or_default()));
+    attributes.retain(|(name, value)| {
+        !value.is_empty() || KEPT_WHEN_EMPTY.contains(name) || new_only.contains(name)
+    });
+    attributes.sort_by_key(|(name, _)| ATTRIBUTE_ORDER.iter().position(|other| other == name));
     attributes
 }
 
@@ -312,8 +305,6 @@ mod tests {
     use super::*;
     use crate::rolling_stock::Place;
 
-    // `change_cars` places a new attribute by `ATTRIBUTE_ORDER`, and `add_cars`
-    // has a list of its own. Both lists have to agree.
     #[test]
     fn a_new_car_has_its_attributes_in_the_order_that_jmri_writes() {
         let car = NewCar {
@@ -337,12 +328,38 @@ mod tests {
             caboose: true,
             passenger: true,
         };
-        let ranks: Vec<_> = attributes("A1", &car, "1", Some("1"), "E")
-            .iter()
-            .map(|(name, _)| ATTRIBUTE_ORDER.iter().position(|other| other == name))
+        let written: Vec<_> = attributes("A1", &car, Some("1".to_owned()), "E")
+            .into_iter()
+            .map(|(name, _)| name)
             .collect();
 
-        assert!(ranks.iter().all(Option::is_some));
-        assert!(ranks.is_sorted());
+        // The order is from "A new car" in
+        // `docs/reference/jmri-inventory-files.md`.
+        assert_eq!(
+            written,
+            [
+                "id",
+                "roadName",
+                "roadNumber",
+                "type",
+                "length",
+                "color",
+                "weight",
+                "weightTons",
+                "built",
+                "locationId",
+                "secLocationId",
+                "moves",
+                "date",
+                "selected",
+                "owner",
+                "locUnknown",
+                "outOfService",
+                "comment",
+                "passenger",
+                "caboose",
+                "load",
+            ]
+        );
     }
 }

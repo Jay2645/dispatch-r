@@ -15,10 +15,10 @@ use roxmltree::Node;
 
 use crate::cars::CAR_FILE;
 use crate::cars_edit::name_lists::{NameList, add_names};
-use crate::cars_edit::{flag, joined, value_of};
+use crate::cars_edit::{joined, value_of};
 use crate::edit::{EditError, Edits, NewElement};
 use crate::locomotives::LOCOMOTIVE_FILE;
-use crate::record_file::{RecordFileError, children};
+use crate::record_file::{RecordFileError, children, flag};
 use crate::rolling_stock::RollingStock;
 
 /// A locomotive to add. If a type, length, horsepower, weight, or B-unit

@@ -10,8 +10,8 @@ use std::error::Error;
 use std::path::PathBuf;
 
 use jmri_records::{
-    CarChange, CarValue, NewCar, NewLocomotive, Place, RollingStock, add_cars, add_locomotives,
-    change_cars, delete_cars,
+    CarChange, CarDetails, CarEditError, NewCar, NewLocomotive, Place, RollingStock, add_cars,
+    add_locomotives, change_cars, delete_cars, read_cars,
 };
 
 /// The sample layout is in HO scale.
@@ -117,6 +117,24 @@ fn new_locomotives() -> [NewLocomotive<'static>; 4] {
     [known, same_weight, new_model, no_model]
 }
 
+fn change_car(
+    contents: &[u8],
+    key: &str,
+    edit: impl FnOnce(&mut CarDetails),
+) -> Result<String, Box<dyn Error>> {
+    let list = read_cars(contents)?;
+    let car = list.entries.iter().find(|car| car.common.key() == key);
+    let missing = || CarEditError::NoSuchCar(key.to_owned());
+    let before = CarDetails::from(car.ok_or_else(missing)?);
+    let mut after = before.clone();
+    edit(&mut after);
+    let change = CarChange {
+        before: &before,
+        after: &after,
+    };
+    Ok(change_cars(contents, &[change])?)
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut folders = std::env::args_os().skip(1).map(PathBuf::from);
     let (Some(layout), Some(copy)) = (folders.next(), folders.next()) else {
@@ -126,27 +144,17 @@ fn main() -> Result<(), Box<dyn Error>> {
     let car_file = "operations/OperationsCarRoster.xml";
     let engine_file = "operations/OperationsEngineRoster.xml";
     let added = add_cars(&std::fs::read(layout.join(car_file))?, SCALE, &new_cars())?;
-    let changed = change_cars(
-        added.as_bytes(),
-        &[CarChange {
-            key: "ZZX1",
-            values: &[
-                CarValue::RoadNumber("100"),
-                CarValue::Length(62),
-                CarValue::Comment("Changed by a test."),
-                CarValue::Owner("Another Owner"),
-            ],
-        }],
-    )?;
+    let changed = change_car(added.as_bytes(), "ZZX1", |car| {
+        car.common.road_number = String::from("100");
+        car.common.length = Some(62);
+        car.common.comment = String::from("Changed by a test.");
+        car.common.owner = String::from("Another Owner");
+    })?;
     // The entry for PHW12345-7 comes from a file that JMRI saved. The edit
     // takes its comment off.
-    let cleared = change_cars(
-        changed.as_bytes(),
-        &[CarChange {
-            key: "PHW12345-7",
-            values: &[CarValue::Comment("")],
-        }],
-    )?;
+    let cleared = change_car(changed.as_bytes(), "PHW12345-7", |car| {
+        car.common.comment.clear();
+    })?;
 
     // C&E101 also comes from that file. It leads a kernel, so the kernel gets a
     // new lead. ZZX2 is the caboose that was added above.
