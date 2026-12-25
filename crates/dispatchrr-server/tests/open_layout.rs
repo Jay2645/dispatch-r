@@ -2,6 +2,7 @@
 //! the copy. Each copy keeps its files in a folder named `drive`. We treat that
 //! folder as a drive that someone can unplug.
 
+use std::error::Error;
 use std::num::NonZeroU8;
 use std::path::Path;
 use std::{fs, io};
@@ -12,7 +13,7 @@ use dispatchrr_equipment::{
 use dispatchrr_jmri_storage::{JmriStorage, JmriStorageError};
 use dispatchrr_server::open_layout::OpenLayout;
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
-use dispatchrr_server_shell::layout_access::LayoutAccess;
+use dispatchrr_server_shell::layout_access::{AccessError, LayoutAccess};
 use tempfile::TempDir;
 
 const LAYOUTS: &str = "../jmri-records/tests/layouts";
@@ -135,8 +136,63 @@ fn user_files_on_another_computer_are_not_read() {
     layout.refresh();
 
     let error = layout.error().unwrap();
-    assert!(error.to_string().contains("has not been approved"));
+    let refused = error.downcast_ref();
+    assert!(
+        matches!(refused, Some(AccessError::NotApproved(path, Some(share)))
+        if path == Path::new("//server.invalid/share")
+            && share.to_string() == r"\\server.invalid\share")
+    );
+    assert_eq!(
+        error.to_string().matches("//server.invalid/share").count(),
+        1
+    );
     assert_eq!(seen(&layout), ALL_GOOD);
+}
+
+// The roster is on another computer that nobody has approved. Dispatch-R still
+// reads the user files.
+#[test]
+fn a_roster_on_another_computer_is_not_read() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    let settings = format!("{ON_DRIVE}\njmri-jmrit-roster.directory=//server.invalid/share");
+    fs::write(folder.path().join(SETTINGS), settings).unwrap();
+
+    layout.refresh();
+
+    let error = layout.roster_error().unwrap().downcast_ref();
+    assert!(
+        matches!(error, Some(AccessError::NotApproved(path, Some(share)))
+        if path == Path::new("//server.invalid/share")
+            && share.to_string() == r"\\server.invalid\share")
+    );
+    assert!(layout.error().is_none());
+    let mut expected = ALL_GOOD;
+    expected[3] = (None, false);
+    assert_eq!(seen(&layout), expected);
+}
+
+// This test deletes the user-files folder and creates a file with the same
+// name. Dispatch-R tries to read the file as a folder and gets an error.
+#[test]
+fn a_user_files_folder_that_cannot_be_read_is_named() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    let drive = folder.path().join("drive");
+    fs::remove_dir_all(&drive).unwrap();
+    fs::write(&drive, "").unwrap();
+
+    layout.refresh();
+
+    let error = layout.error().unwrap();
+    let unreadable = error.downcast_ref();
+    assert!(matches!(unreadable, Some(AccessError::Unreadable(path, _)) if *path == drive));
+    assert_eq!(
+        error
+            .to_string()
+            .matches(&drive.display().to_string())
+            .count(),
+        1
+    );
+    assert!(error.source().unwrap().is::<io::Error>());
 }
 
 #[test]
@@ -186,7 +242,7 @@ fn a_drive_that_goes_away_keeps_everything_until_it_comes_back() {
         layout.refresh();
         assert_eq!(seen(&layout), ALL_GOOD);
         assert_eq!(count_items(&layout), Some(ALL_ITEMS));
-        let error = layout.error();
+        let error = layout.error().unwrap().downcast_ref();
         assert!(matches!(error, Some(JmriStorageError::MissingFolder(path)) if *path == drive));
     }
 }
@@ -223,7 +279,7 @@ fn a_roster_folder_that_goes_away_affects_only_the_roster() {
     expected = ALL_GOOD;
     expected[1].0 = Some(0);
     assert_eq!(seen(&layout), expected);
-    let error = layout.roster_error();
+    let error = layout.roster_error().unwrap().downcast_ref();
     assert!(matches!(error, Some(JmriStorageError::MissingFolder(path)) if *path == shelf));
 }
 
@@ -238,10 +294,8 @@ fn a_roster_setting_that_cannot_be_used_keeps_the_roster() {
 
     assert_eq!(seen(&layout), ALL_GOOD);
     assert!(layout.error().is_none());
-    assert!(matches!(
-        layout.roster_error(),
-        Some(JmriStorageError::Roster(..))
-    ));
+    let error = layout.roster_error().unwrap().downcast_ref();
+    assert!(matches!(error, Some(JmriStorageError::Roster(..))));
 }
 
 #[test]
