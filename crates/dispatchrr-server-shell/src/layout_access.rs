@@ -19,6 +19,10 @@ use std::{fmt, fs, io, path};
 
 use crate::network_share::{NetworkShare, PathTarget};
 
+// Windows gives these errors if it cannot find a server or a share.
+const ERROR_BAD_NETPATH: i32 = 53;
+const ERROR_BAD_NET_NAME: i32 = 67;
+
 // A link can point to another link. Linux follows at most this many links.
 const MOST_LINKS: usize = 40;
 
@@ -104,7 +108,8 @@ impl LayoutAccess {
     }
 
     // Follows every link in the path and returns the path of the real file or
-    // folder. Returns `None` if part of the path is missing.
+    // folder. Gives an error if a link leads to a missing file or folder.
+    // Returns `None` if every link works but the file or folder does not exist.
     fn find(&self, path: &Path) -> Result<Option<PathBuf>, AccessError> {
         let mut folders = self.other_folders.iter().chain([&self.layout_folder]);
 
@@ -164,14 +169,16 @@ fn is_plain_name(name: &OsStr) -> bool {
     !name.trim_matches(['.', ' ']).is_empty() && !name.contains('/')
 }
 
-// Calls `check` on the path before opening anything. Then follows one link at a
-// time, and checks where each link leads. Returns `None` if part of the path is
-// missing.
+// Finds the real file or folder that a path leads to. Follows one link at a
+// time and calls `check` before each step. Gives an error if a link leads to a
+// missing file or folder. Returns `None` if every link works but the file or
+// folder does not exist.
 fn follow_links(
     path: &Path,
     check: impl Fn(&Path) -> Result<(), AccessError>,
 ) -> Result<Option<PathBuf>, AccessError> {
     let mut next = path.to_owned();
+    let mut followed = Vec::new();
 
     for _ in 0..=MOST_LINKS {
         check(&next)?;
@@ -192,14 +199,43 @@ fn follow_links(
         // follow the link.
         let link = if_present(follow_first_link(&next)).map_err(|error| unreadable(path, error))?;
 
-        match link {
-            None => return Ok(None),
-            Some(None) => return Ok(Some(next)),
-            Some(Some(target)) => next = target,
-        }
+        let Some(Some(link)) = link else {
+            // We have followed every link. The path may still name a file or
+            // folder that does not exist.
+            check_targets(path, &followed)?;
+            return Ok(link.map(|_| next));
+        };
+
+        next.clone_from(&link.next);
+        followed.push(link);
     }
 
     Err(unreadable(path, io::Error::other("too many links")))
+}
+
+struct Followed {
+    link: PathBuf,
+    target: PathBuf,
+    next: PathBuf,
+}
+
+// Gives an error if a link leads to a missing file or folder. The error names
+// the link. `follow_links` must check every link before it calls this function.
+// Looking for the file or folder can contact another computer.
+fn check_targets(path: &Path, followed: &[Followed]) -> Result<(), AccessError> {
+    for link in followed {
+        let found = if_present(fs::symlink_metadata(&link.target));
+
+        if found.map_err(|error| unreadable(path, error))?.is_none() {
+            let message = format!(
+                "the link {} leads to a missing file or folder",
+                link.link.display()
+            );
+            return Err(unreadable(path, io::Error::other(message)));
+        }
+    }
+
+    Ok(())
 }
 
 // Returns `true` if a name in the path ends with a dot or a space.
@@ -220,7 +256,7 @@ fn has_name_windows_trims(path: &Path) -> bool {
 
 // Replaces the first link in the path with its target, without opening the
 // target. Returns `None` if the path has no links.
-fn follow_first_link(path: &Path) -> io::Result<Option<PathBuf>> {
+fn follow_first_link(path: &Path) -> io::Result<Option<Followed>> {
     // Remove a slash at the end of the path. With the slash, Linux would follow
     // a link at the end.
     let path = path.components().as_path();
@@ -246,17 +282,18 @@ fn follow_first_link(path: &Path) -> io::Result<Option<PathBuf>> {
 
         let target = part.parent().unwrap_or(part).join(target);
         let rest = path.strip_prefix(part).map_err(io::Error::other)?;
-
-        if rest.as_os_str().is_empty() {
-            return Ok(Some(target));
-        }
+        let mut next = target.clone().into_os_string();
 
         // After the link, the path can continue with a name such as
         // `j::$INDEX_ALLOCATION`. If we used `join`, it would read that name as
         // a path on drive J and drop the target of the link.
-        let mut joined = target.join("").into_os_string();
-        joined.push(rest);
-        return Ok(Some(joined.into()));
+        if !rest.as_os_str().is_empty() {
+            next = target.join("").into_os_string();
+            next.push(rest);
+        }
+
+        let (link, next) = (part.to_owned(), next.into());
+        return Ok(Some(Followed { link, target, next }));
     }
 
     Ok(None)
@@ -277,9 +314,22 @@ fn leads_to_server_drive(link: &Path, target: &Path) -> bool {
 fn if_present<T>(result: io::Result<T>) -> io::Result<Option<T>> {
     match result {
         Ok(found) => Ok(Some(found)),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) if error.kind() == io::ErrorKind::NotFound && !is_unreachable(&error) => {
+            Ok(None)
+        }
         Err(error) => Err(error),
     }
+}
+
+// Windows gives error 53 if it cannot find a server, and error 67 if it cannot
+// find a share. [Rust](https://www.rust-lang.org/) turns both errors into
+// `NotFound`, but the files on the share may still be there. Linux and macOS
+// use the numbers 53 and 67 for unrelated errors.
+fn is_unreachable(error: &io::Error) -> bool {
+    matches!(
+        error.raw_os_error(),
+        Some(ERROR_BAD_NETPATH | ERROR_BAD_NET_NAME)
+    )
 }
 
 fn unreadable(path: &Path, error: io::Error) -> AccessError {
@@ -322,7 +372,7 @@ impl Error for AccessError {
 mod tests {
     use std::path::Path;
 
-    use super::has_name_windows_trims;
+    use super::{has_name_windows_trims, if_present, is_unreachable};
 
     #[test]
     fn a_name_that_ends_in_a_dot_or_a_space_is_found_in_any_place_of_the_path() {
@@ -358,6 +408,33 @@ mod tests {
 
         for path in paths {
             assert!(!has_name_windows_trims(Path::new(path)), "{path}");
+        }
+    }
+
+    #[test]
+    fn a_missing_file_is_none() {
+        let error = std::io::Error::from(std::io::ErrorKind::NotFound);
+        assert!(if_present::<()>(Err(error)).unwrap().is_none());
+    }
+
+    // Windows, Linux, and macOS all use error 2 for a missing file.
+    #[test]
+    fn only_errors_53_and_67_mean_that_a_share_cannot_be_reached() {
+        for (code, expected) in [(53, true), (67, true), (2, false)] {
+            let error = std::io::Error::from_raw_os_error(code);
+            assert_eq!(is_unreachable(&error), expected, "{code}");
+        }
+    }
+
+    // Windows gives error 53 if it cannot find a server, and error 67 if it
+    // cannot find a share. Rust turns both errors into `NotFound`.
+    #[cfg(windows)]
+    #[test]
+    fn a_share_that_cannot_be_reached_is_an_error_and_not_a_missing_file() {
+        for code in [53, 67] {
+            let error = std::io::Error::from_raw_os_error(code);
+            assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+            assert!(if_present::<()>(Err(error)).is_err(), "{code}");
         }
     }
 }
