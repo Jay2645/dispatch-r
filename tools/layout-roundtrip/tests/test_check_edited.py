@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from check_edited import compare, unexpected
 
 CARS = "operations/OperationsCarRoster.xml"
+ENGINES = "operations/OperationsEngineRoster.xml"
 FILE = '<c><cars><car id="NEW1" /><car id="RED1" color="Red" /><car id="LOST1" /></cars></c>'
 ORIGINAL = '<c><cars><car id="LOST1" color="Red" /></cars></c>'
 DROPPED = "roster/A.xml: locomotive-config > locomotive: decoderModes 'x' was removed"
@@ -40,6 +41,16 @@ class UnexpectedChanges(unittest.TestCase):
     def test_black_on_a_car_without_a_color_is_expected(self):
         self.assertEqual(self.changes([], [f"{CARS}: cars > car NEW1: color added as 'Black'"]), [])
 
+    def test_black_on_a_locomotive_without_a_color_is_expected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "operations").mkdir()
+            file = '<c><engines><engine id="NEW2" /></engines></c>'
+            (Path(folder) / ENGINES).write_text(file, encoding="utf-8")
+            layouts = (Path(folder) / "none", Path(folder))
+            line = f"{ENGINES}: engines > engine NEW2: color added as 'Black'"
+
+            self.assertEqual(unexpected([], [line], layouts), [])
+
     def test_every_other_color_change_is_reported(self):
         lines = [
             f"{CARS}: cars > car NEW1: color added as 'Red'",
@@ -47,7 +58,7 @@ class UnexpectedChanges(unittest.TestCase):
             f"{CARS}: cars > car RED1: color added as 'Black'",
             f"{CARS}: cars > car GONE1: color added as 'Black'",
             f"{CARS}: cars > car LOST1: color added as 'Black'",
-            "operations/OperationsEngineRoster.xml: engines > engine NEW1: color added as 'Black'",
+            f"{ENGINES}: engines > engine NEW1: color added as 'Black'",
         ]
 
         self.assertEqual(self.changes([], lines), lines)

@@ -54,6 +54,7 @@ pub(crate) fn add_names<E: From<RecordFileError> + From<EditError>>(
 /// One of the lists of names that JMRI offers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum NameList {
+    Models,
     Roads,
     Types,
     Colors,
@@ -66,6 +67,7 @@ impl NameList {
     /// value attribute.
     fn tags(self) -> (&'static str, &'static str, &'static str) {
         match self {
+            NameList::Models => ("models", "model", "name"),
             NameList::Roads => ("roads", "road", "name"),
             NameList::Types => ("types", "type", "name"),
             NameList::Colors => ("colors", "color", "name"),

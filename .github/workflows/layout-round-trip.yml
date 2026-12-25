@@ -42,9 +42,8 @@ jobs:
       - name: Edit a copy of the sample layout
         run: |
           cp -R crates/jmri-records/tests/layouts/sample.jmri "$RUNNER_TEMP/edited"
-          file=operations/OperationsCarRoster.xml
           cargo run -p jmri-records --example edit_sample --locked -- \
-            "crates/jmri-records/tests/layouts/sample.jmri/$file" > "$RUNNER_TEMP/edited/$file"
+            crates/jmri-records/tests/layouts/sample.jmri "$RUNNER_TEMP/edited"
       - name: Load and save both layouts with JMRI
         run: |
           python3 tools/layout-roundtrip/check_edited.py \

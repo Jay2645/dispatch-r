@@ -48,8 +48,8 @@ python3 tools/layout-roundtrip/check_edited.py \
 ```
 
 JMRI loads and saves both folders. If JMRI makes the same change to both
-folders, the tool leaves the change out of the report. If a car never had a color,
-JMRI 5.18 gives it the color Black. The tool also leaves this change to the
+folders, the tool leaves the change out of the report. If a car or a locomotive
+never had a color, JMRI 5.18 gives it the color Black. The tool also leaves this change to the
 edited folder out of the report, whichever release made the change.
 
 If a pull request changes the code that writes JMRI's files, [GitHub](https://github.com/)

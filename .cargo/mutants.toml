@@ -22,6 +22,9 @@ exclude_re = [
   # refused. A name that is already in a list is not added again.
   "replace > with >= in add_cars",
   "replace > with >= in add_names",
+  # Skip the change from `>` to `>=` in the line that places a new locomotive.
+  # If an ID is already taken, it is refused before that line runs.
+  "replace > with >= in add_locomotives",
   # A car that gets a new attribute is compared only with the other attributes.
   # The order that JMRI (https://www.jmri.org/) writes lists each of them once,
   # so two ranks are never equal.
