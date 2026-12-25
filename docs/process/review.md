@@ -508,6 +508,9 @@ Mark every sentence that:
 - describes something by what it is not;
 - ends with a comma and then a condition, an exception, or a second fact.
   Suggest a sentence that opens with "If" and gives the condition first;
+- takes back part of an earlier sentence, such as `The page number is between
+  two buttons. If all the items fit on one page, there are no buttons.` If you
+  suggest two sentences, make each one true by itself;
 - describes an abstract relationship between two things, such as `The key fits
   the most constrained use case`. If the sentence is about a program, suggest a
   sentence that describes what the program does, step by step.
@@ -541,6 +544,9 @@ one of them:
 - `The check then reported the setting as lost, on a page that works.`
 - `Test a setting that was already chosen by leaving it first`
 - `A click on a choice that is already picked changes nothing, and a page has no reason to save anything.`
+- `If every item has a label, the screen hides the button. But if the button is on, or if a person has clicked it, the screen still shows it.`
+
+Before you suggest a sentence, check it against both lists above.
 
 Look for these four shapes above all:
 

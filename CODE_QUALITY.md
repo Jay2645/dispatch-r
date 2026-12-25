@@ -197,6 +197,12 @@ this line. If so, say why it is the way it is. If not, say nothing.
   that break these rules. A few of the rules check a person's writing too. See
   `.vale/DispatchR` for the wording rules of this project. When a sentence is
   refused, the message explains how to rewrite the sentence.
+- **Make each sentence true by itself.** If a later sentence takes back
+  part of an earlier one, a person has to read both to know what happens. Do not
+  write `If every item has a label, the screen hides the button. But if the
+  button is on, or if a person has clicked it, the screen still shows it.` Write
+  `The screen shows the button in three cases: an item has no label, the button is
+  on, or a person has clicked the button.`
 - **Name a test after the behavior it proves.** Comment a test only to say where its
   expected values came from, such as a captured message.
 - **Use a serial comma** before the last item of a list of three or more, as
