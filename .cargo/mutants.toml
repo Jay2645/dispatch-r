@@ -13,4 +13,8 @@ exclude_re = [
   # Skip the change from `MOST_JOBS - 2` to `MOST_JOBS / 2`. The answer is 1
   # either way, because `MOST_JOBS` is 3.
   "replace - with / in jobs_on_bar",
+  # Skip the change from `|` to `^` where a permanent ID is put together. `|`
+  # joins bits that do not overlap there, so `^` gives the same answer.
+  "replace \\| with \\^ in <impl FromStr for PermanentId>::from_str",
+  "replace \\| with \\^ in PermanentIdMaker::make",
 ]
