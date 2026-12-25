@@ -251,6 +251,13 @@ on its own from the repository root:
   can follow a link to a site that refuses automated visitors.
 - Tests: `cargo nextest run --workspace` ([cargo-nextest](https://nexte.st)) runs the
   tests. Run the doctests with `cargo test --doc --workspace`, because nextest skips them.
+- Finished checks: `python3 scripts/report-finished-checks.py` lists each draft
+  whose checks all passed. If a check on a pull request did not pass, that pull
+  request goes on the list half an hour after the check ended. To run the script,
+  install [gh](https://cli.github.com/) and sign in to GitHub. A workflow runs the
+  script about every ten minutes. If an LLM agent worked on a listed pull request,
+  the workflow writes a comment there. If GitHub does not answer, the script
+  prints a message and exits with status 0.
 - Workflow files: `zizmor --offline .github/workflows` ([zizmor](https://docs.zizmor.sh/)) and
   `actionlint` ([actionlint](https://github.com/rhysd/actionlint)) check them for
   mistakes and security weaknesses. Every action is pinned by commit.
@@ -289,6 +296,7 @@ on its own from the repository root:
   (needs rustloc), `python3 scripts/tests/test-check-comment-wrap.py`,
   `python3 scripts/tests/test-check-copied-text.py`,
   `python3 scripts/tests/test-check-outside-links.py`,
+  `python3 scripts/tests/test-report-finished-checks.py`,
   `python3 scripts/tests/test-update-names.py`,
   `python3 scripts/tests/test-vale-in-tests.py` (needs Vale),
   `python3 scripts/tests/test-check-commit-wording.py` (needs Vale),

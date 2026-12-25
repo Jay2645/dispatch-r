@@ -317,6 +317,13 @@ repos:
         pass_filenames: false
         files: ^scripts/(check-outside-links\.py|tests/test-check-outside-links\.py)$
 
+      - id: finished-checks-tests
+        name: the tests of report-finished-checks.py
+        entry: python3 scripts/tests/test-report-finished-checks.py
+        language: unsupported
+        pass_filenames: false
+        files: ^scripts/(report-finished-checks\.py|tests/test-report-finished-checks\.py)$
+
       - id: check-blank-lines
         name: a blank line around each multi-line block
         entry: python scripts/check-blank-lines.py
