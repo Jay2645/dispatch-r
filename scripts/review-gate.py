@@ -122,9 +122,8 @@ from pathlib import Path
 # lead's written call answers every open finding for exactly this change.
 # "Owner approved as it stands" is from a reviewer who read what the owner wrote.
 VERDICT = re.compile(
-    r"^Review verdict: (?:nothing needs changing|only minor findings|judgment call recorded|owner approved as it stands)"
-    r" \(tree ([0-9a-f]{40}), base ([0-9a-f]{40})\)\s*$",
-    re.MULTILINE,
+    r"Review verdict: (?:nothing needs changing|only minor findings|judgment call recorded|owner approved as it stands)"
+    r" \(tree ([0-9a-f]{40}), base ([0-9a-f]{40})\)"
 )
 # The brief in docs/process/review.md always opens with this sentence. A
 # transcript whose first message contains the sentence belongs to a reviewer.
@@ -371,11 +370,11 @@ def record(event, repo, dry_run=False):
 
 
 def record_verdict(text, repo, source, dry_run):
-    """Records the change that the last passing verdict line in the text names. Returns "" if no line passes one."""
-    found = VERDICT.findall(text)
+    """If the reviewer's last line is a passing verdict, records the reviewed change. Otherwise, returns ""."""
+    found = VERDICT.fullmatch(text.strip().rpartition("\n")[2])
     if not found:
         return ""
-    tree, base = found[-1]
+    tree, base = found.groups()
     base_tree = tree_of(base, cwd=repo)
     if object_type(tree, cwd=repo) != "tree" or not base_tree:
         return ""
