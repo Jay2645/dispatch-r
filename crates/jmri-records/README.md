@@ -37,6 +37,11 @@ one car. These crates did not fit as writers.
 a file with a document type line. quick-xml writes an unchanged file back byte
 for byte. It does not give the position of an attribute's value.
 
+`add_cars` takes the text of the car file and returns new text with your cars
+added. It formats each car the way JMRI does. If a car has a road, type,
+color, length, or owner that JMRI's list does not have, it is added to the
+list.
+
 JMRI's `roster.xml` writes each line break in a comment as `<?p?>`. If you set
 a comment in that file, make that change to the value before you pass it to
 `set_attribute`.
