@@ -1,0 +1,67 @@
+# Only the crates listed under `ignores` may open files or connections. A
+# stand-alone crate leaves that to the program that uses the crate
+# (CONTRIBUTING.md, "Crates"). In Dispatch-R, the server opens the files and
+# hands the data to the other crates. See
+# docs/architecture/0007-saving-changes-to-a-layout.md for the reason.
+#
+# TODO: Take `dispatchrr-jmri-storage` off the list when that crate no longer
+# opens files. Only the server should open a layout's files.
+#
+# Clippy (https://github.com/rust-lang/rust-clippy) could also refuse the types
+# and functions that open files and connections. Clippy reads the names of those
+# types and functions from a clippy.toml file. Each crate that does no I/O would
+# need a clippy.toml file. If a crate has a clippy.toml, Clippy skips the
+# clippy.toml at the top of the repository. We would have to copy every setting
+# from that file into each crate.
+id: crate-does-io
+language: rust
+severity: error
+message: This crate does no I/O. Let the caller open the file or the connection.
+files: ['crates/*/src/**']
+ignores:
+  - 'crates/dispatchrr-jmri-storage/**'
+  - 'crates/dispatchrr-server/**'
+  - 'crates/dispatchrr-server-shell/**'
+  # A file named `tests.rs` holds only tests.
+  - 'crates/*/src/**/tests.rs'
+rule:
+  any:
+    # Some types in `std::net` only store an address. The rule allows those types.
+    # It refuses the types that open a connection or look up the name of a computer.
+    - any:
+        - kind: identifier
+        - kind: type_identifier
+      regex: '^(Tcp(Stream|Listener)|UdpSocket|ToSocketAddrs|Unix(Stream|Listener|Datagram))$'
+    - kind: scoped_identifier
+      regex: '^(::)?(std|tokio)::fs$|^((::)?(std|tokio)::)?(io::(stdin|stdout|stderr)|process::Command)$'
+    - kind: scoped_type_identifier
+      regex: '^((::)?(std|tokio)::)?process::Command$'
+    # The next lines find `fs` in `use std::{fs, io::Read};` and in
+    # `use tokio::{fs, time};`.
+    - kind: identifier
+      regex: '^fs$'
+      inside:
+        stopBy: end
+        kind: scoped_use_list
+        has:
+          field: path
+          regex: '^(::)?(std|tokio)$'
+    # The next lines find `Command` in `use std::process::{Command, Stdio};`.
+    - kind: identifier
+      regex: '^Command$'
+      inside:
+        kind: use_list
+        follows:
+          regex: '^::$'
+          follows:
+            regex: '^((::)?(std|tokio)::)?process$'
+    - kind: identifier
+      regex: '^(stdin|stdout|stderr)$'
+      inside:
+        kind: use_list
+        follows:
+          regex: '^::$'
+          follows:
+            regex: '^((::)?(std|tokio)::)?io$'
+  not:
+    matches: test-code
