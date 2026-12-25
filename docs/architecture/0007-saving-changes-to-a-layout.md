@@ -386,11 +386,15 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   write it from there. A person can then make the change again in the other
   install.
 - **When the home program's files can be written again, Dispatch-R writes the
-  waiting changes,** oldest first. Dispatch-R runs every check on each change
-  again. If a change does not pass a check, the change keeps waiting, and
-  Dispatch-R shows the reason to the person who made it. If the home program
-  would now act on the change in a new way, a person has to agree first (section
-  1).
+  waiting changes,** oldest first. Dispatch-R checks the permission for a change
+  once, when it accepts the change. If the person who made the change loses the
+  permission while the change waits, Dispatch-R still writes the change. The
+  rule is the same for a program whose token was revoked or has run out. Before
+  Dispatch-R writes a change, Dispatch-R runs all its other checks on the change
+  again. If a change fails one of those checks, the change keeps waiting.
+  Dispatch-R then shows the reason to the person who made it. If the home
+  program would now act on the change in a new way, a person has to agree first
+  (section 1).
 - **If the home program has changed the same value in the meantime,** the person
   picks one of the two versions. Until then, the item shows both versions, and
   the change waits. If the write guard has not tripped (section 3), every other
@@ -545,6 +549,12 @@ What JMRI's files hold is described in
 - A test starts Dispatch-R while the layout's folder cannot be reached, and
   changes a car. When the folder is back, the test checks that the change was
   written to the home program's files exactly once.
+- A test changes a car while the layout's folder cannot be written. Then the
+  person who made the change loses the permission and tries to cancel the
+  change. Dispatch-R refuses to cancel it. When the folder is back, the home
+  program's files have the change. The same test runs with a program whose token
+  is revoked. In one more run, a person who has the permission cancels the
+  change, and it never reaches the home program's files.
 - Real JMRI opens a folder that Dispatch-R has saved, saves the folder again,
   and keeps every change. JMRI leaves the extras alone. The test runs for every
   change to the code that writes JMRI's files.
