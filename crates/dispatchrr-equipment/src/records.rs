@@ -37,6 +37,9 @@ pub struct EquipmentRecord {
     pub comment: String,
 }
 
+// TODO: Let a DCC record say that it belongs to a car. The list of DCC records
+// can be older than the list of cars. If the car was deleted or no longer names
+// the record, we show the record as a locomotive.
 /// The part of a DCC record that this crate uses. Each text field holds exactly
 /// what a person typed.
 #[derive(Debug, Clone, PartialEq, Eq)]
