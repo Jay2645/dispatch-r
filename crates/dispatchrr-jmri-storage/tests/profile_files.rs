@@ -198,6 +198,14 @@ fn settings_that_cannot_be_used_are_an_error() {
     }
 }
 
+#[test]
+fn a_prefix_needs_a_folder_on_this_computer() {
+    let setting = "jmri-implementation.user-files=home:my-files";
+    let files = MemoryFiles::new(&[(SHARED, setting)]).with_folder("home/my-files");
+    let error = JmriStorage::default().find_files(&files).unwrap_err();
+    assert!(error.to_string().ends_with("no folder was given for home:"));
+}
+
 const USER_FILES_ON_DRIVE: (&str, &str) = (SHARED, "jmri-implementation.user-files=profile:drive");
 
 #[test]
