@@ -7,6 +7,7 @@ mod words;
 
 pub use other_names::OtherNames;
 pub use search_list::SearchList;
+pub use words::words;
 
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]

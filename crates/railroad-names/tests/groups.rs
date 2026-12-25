@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use alias_search::{OtherNames, SearchList};
+use alias_search::{OtherNames, SearchList, words};
 
 // The tests search a small list of made-up cars. These are the reporting marks
 // on those cars.
@@ -68,6 +68,36 @@ fn both_spellings_of_norfolk_and_western_give_its_reporting_mark() {
 
     for name in ["Norfolk and Western Railway", "Norfolk & Western Railway"] {
         assert!(names.of(name).contains(&"NW"), "{name:?}");
+    }
+}
+
+#[test]
+fn the_marks_of_a_railroad_are_listed_without_its_short_other_names() {
+    let marks: Vec<_> = railroad_names::reporting_marks().collect();
+
+    for railroad in [&["AMTK", "AMTZ"][..], &["CP", "CPAA"], &["CN"], &["LI"]] {
+        assert!(
+            marks.iter().any(|listed| listed == railroad),
+            "{railroad:?}"
+        );
+    }
+}
+
+#[test]
+fn every_name_with_an_ampersand_is_also_known_with_and() {
+    let names = OtherNames::new(railroad_names::groups());
+
+    for group in railroad_names::groups() {
+        let mark = words(&group[0]);
+
+        for name in group.iter().filter(|name| name.contains('&')) {
+            let with_and = name.replace('&', " and ");
+            let listed = names.of(&with_and);
+            assert!(
+                listed.iter().any(|other| words(other) == mark),
+                "{with_and:?}"
+            );
+        }
     }
 }
 

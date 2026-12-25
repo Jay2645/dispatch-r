@@ -20,8 +20,9 @@ pub(crate) fn pieces(text: &str) -> Vec<Vec<String>> {
     pieces.filter(|words| !words.is_empty()).collect()
 }
 
-// Lists every word. For example, `Shop SD40-2` gives `[shop, sd, 40, 2]`.
-pub(crate) fn words(text: &str) -> Vec<String> {
+/// Splits a text into the words that a search compares. For example, "Shop
+/// SD40-2" has the words `shop`, `sd`, `40`, and `2`.
+pub fn words(text: &str) -> Vec<String> {
     pieces(text).concat()
 }
 

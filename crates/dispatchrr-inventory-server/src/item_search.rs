@@ -1,10 +1,15 @@
 //! The server uses this module to search the cars and locomotives for the Find
 //! screen. The [alias-search](../../alias-search/README.md) crate compares the
-//! typed words with the words of each item.
+//! typed words with the words of each item. The `railroad-names` crate lists
+//! the marks and names of real railroads, such as "ATSF" and "Santa Fe".
 
-use alias_search::SearchList;
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+
+use alias_search::{OtherNames, SearchList};
 use dispatchrr_equipment::{InventoryItem, NamedPlace, ShopState};
 use dispatchrr_inventory::ITEMS_PER_PAGE;
+use railroad_names::spellings;
 
 /// Holds a layout's cars and locomotives, and searches them. When the layout's
 /// files are read again, make a new `ItemSearch`.
@@ -29,11 +34,15 @@ pub struct FoundItems<'a> {
 }
 
 impl ItemSearch {
-    /// Gets a layout's cars and locomotives ready to search. To get the list
-    /// for `items`, call `InventoryRecords::items` in
-    /// `dispatchrr-equipment-server`.
-    pub fn new(items: Vec<InventoryItem>) -> Self {
-        let list = SearchList::new(items.iter().map(searched_texts));
+    /// Gets a layout's cars and locomotives ready to search. The `items` come
+    /// from `InventoryRecords::items` in `dispatchrr-equipment-server`. Each
+    /// group in `layout_railroads` lists the names of one railroad.
+    ///
+    /// TODO: Let a person add their own railroads. A layout can have a made-up
+    /// railroad, and the built-in list does not have it. No part of Dispatch-R
+    /// saves a person's railroads yet.
+    pub fn new(items: Vec<InventoryItem>, layout_railroads: &[Vec<String>]) -> Self {
+        let list = search_list(&items, layout_railroads);
         Self { items, list }
     }
 
@@ -58,23 +67,149 @@ impl ItemSearch {
     }
 }
 
-fn searched_texts(item: &InventoryItem) -> Vec<String> {
-    // People type "UP4014" to find UP 4014. To make that work, we search the
-    // road name and the number as one string.
-    //
-    // TODO: Search the other names of a railroad too, because people use them.
-    // If a person searches for "Santa Fe", the search should find the cars
-    // marked ATSF.
-    let road_and_number = format!("{} {}", item.road_name, item.full_road_number);
-    let mut texts = vec![
-        road_and_number,
+// Returns two lists of railroad names. The first list is built in. The second
+// list comes from the layout. Each group in it holds the names of one railroad.
+// If a name in a layout's group is a built-in name of a railroad, the group
+// also gets that railroad's other built-in names. For example, a layout can
+// list "Warbonnet" and "Santa Fe" in one group. A search for "Warbonnet" then
+// finds the cars marked ATSF.
+fn name_lists(layout_railroads: &[Vec<String>]) -> [OtherNames; 2] {
+    let built_in = OtherNames::new(railroad_names::groups());
+    let layout = OtherNames::new(layout_railroads.iter().map(|group| {
+        let listed = group.iter().flat_map(|name| built_in.of(name));
+        let own = group.iter().map(String::as_str);
+        own.chain(listed).collect::<Vec<_>>()
+    }));
+    [built_in, layout]
+}
+
+// Holds each name that a person can type for the road of a car or locomotive.
+struct RoadTexts {
+    // Holds the road as it is written in the record, with "&" and with "and".
+    // It also holds the road's one-word names, such as "Espee". The search puts
+    // the item's number after each of these names. A search for "UP4014" then
+    // finds the item marked UP 4014.
+    numbered: BTreeSet<String>,
+    // Holds the names of two words or more, such as "Union Pacific Railroad".
+    // The search reads each name as a text of its own, so "UnionPacific" finds
+    // it too.
+    longer: Vec<String>,
+}
+
+impl RoadTexts {
+    fn new(road: &str, railroads: &Railroads) -> Self {
+        let own = BTreeSet::from(spellings(road));
+        // Holds the names that a layout lists together with this road.
+        let added: HashSet<&str> = own
+            .iter()
+            .flat_map(|spelling| railroads.layout.of(spelling))
+            .collect();
+        let listed = own
+            .iter()
+            .flat_map(|spelling| {
+                railroads
+                    .name_lists
+                    .iter()
+                    .flat_map(|list| list.of(spelling))
+            })
+            .filter(|name| added.contains(name) || !railroads.is_company_mark(name, road))
+            .flat_map(spellings);
+        let (longer, one_word): (BTreeSet<_>, BTreeSet<_>) =
+            listed.partition(|name| name.contains(' '));
+        let mut numbered = own;
+        numbered.extend(one_word);
+        Self {
+            numbered,
+            longer: without_repeats(longer),
+        }
+    }
+}
+
+// Holds the names and the reporting marks of railroads. They are the same for
+// every item, so they are made once.
+struct Railroads {
+    name_lists: [OtherNames; 2],
+    // Holds the layout's groups of names as the layout wrote them.
+    layout: OtherNames,
+    // Holds the reporting marks of each railroad that has more than one.
+    companies: Vec<Vec<&'static str>>,
+}
+
+impl Railroads {
+    fn new(layout_railroads: &[Vec<String>]) -> Self {
+        Self {
+            name_lists: name_lists(layout_railroads),
+            layout: OtherNames::new(layout_railroads),
+            companies: railroad_names::reporting_marks()
+                .filter(|marks| marks.len() > 1)
+                .collect(),
+        }
+    }
+
+    // Some companies have more than one reporting mark. For example, TBOX and
+    // RBOX cars belong to one company. A search for "RBOX" must not find a TBOX
+    // car, because the two marks are on different cars. This function returns
+    // true if the road and the name are both marks of one company. A record can
+    // hold a mark in small letters, so the case of the road is ignored.
+    fn is_company_mark(&self, name: &str, road: &str) -> bool {
+        self.companies.iter().any(|marks| {
+            marks.contains(&name) && marks.iter().any(|mark| mark.eq_ignore_ascii_case(road))
+        })
+    }
+}
+
+// A short text is faster to search, so a name is left out if a longer name has
+// all its words in the same order. For example, "Union Pacific Railroad" has
+// the words of "Union Pacific".
+fn without_repeats(names: BTreeSet<String>) -> Vec<String> {
+    let mut longest_first: Vec<_> = names
+        .into_iter()
+        .map(|name| (spaced_words(&name), name))
+        .collect();
+    longest_first.sort_by_key(|(words, _)| Reverse(words.len()));
+    let mut kept: Vec<(String, String)> = Vec::new();
+
+    for (words, name) in longest_first {
+        if !kept.iter().any(|(longer, _)| longer.contains(&words)) {
+            kept.push((words, name));
+        }
+    }
+
+    kept.into_iter().map(|(_, name)| name).collect()
+}
+
+// Returns the words of a name as the search reads them, with a space around
+// each word.
+fn spaced_words(name: &str) -> String {
+    format!(" {} ", alias_search::words(name).join(" "))
+}
+
+// If several items have the same road, the road's names are looked up once.
+fn search_list(items: &[InventoryItem], layout_railroads: &[Vec<String>]) -> SearchList {
+    let railroads = Railroads::new(layout_railroads);
+    let mut roads = BTreeMap::new();
+    SearchList::new(items.iter().map(|item| {
+        let road = roads
+            .entry(item.road_name.as_str())
+            .or_insert_with(|| RoadTexts::new(&item.road_name, &railroads));
+        searched_texts(item, road)
+    }))
+}
+
+fn searched_texts(item: &InventoryItem, road: &RoadTexts) -> Vec<String> {
+    let names = road.numbered.iter();
+    let mut texts: Vec<_> = names
+        .map(|name| format!("{name} {}", item.full_road_number))
+        .collect();
+    texts.extend([
         item.type_name.clone(),
         item.owner.clone(),
         item.color.clone(),
         // TODO: Leave out the HTML tags that a comment can have. A search for
         // "br" now finds every comment with a line break tag.
         item.comment.clone(),
-    ];
+    ]);
+    texts.extend(road.longer.iter().cloned());
     texts.extend(item.label_code.clone());
     // Some programs use the name of a locomotive as the key of its DCC record.
     texts.extend(item.dcc_key().map(str::to_owned));

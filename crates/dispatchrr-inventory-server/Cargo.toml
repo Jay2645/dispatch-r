@@ -13,6 +13,7 @@ categories.workspace = true
 alias-search = { path = "../alias-search" }
 dispatchrr-equipment = { path = "../dispatchrr-equipment" }
 dispatchrr-inventory = { path = "../dispatchrr-inventory" }
+railroad-names = { path = "../railroad-names" }
 
 [dev-dependencies]
 gungraun = "0.19.4"
