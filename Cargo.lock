@@ -1232,6 +1232,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dispatchrr-layout-save"
+version = "0.0.1"
+dependencies = [
+ "sha2",
+ "tempfile",
+]
+
+[[package]]
 name = "dispatchrr-look-friendly"
 version = "0.0.1"
 
