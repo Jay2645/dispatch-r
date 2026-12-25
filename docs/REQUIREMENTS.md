@@ -897,11 +897,14 @@ change any of them, but nobody reopens one without asking.
   that the timetable starts acts with the permissions of whoever last started
   the clock.
 - A stop from a valid source is never refused, whatever permissions the source
-  has. This rule covers stopping one train and making the emergency stop. A valid
-  source is anyone who holds a throttle, however limited, and any person or
-  program that comes in through a sign-in, an invite, a token, an adapter, or
+  has. This rule covers stopping one train and making the emergency stop. A
+  valid source is anyone who holds a throttle, however limited, and any person
+  or program that comes in through a sign-in, an invite, a token, an adapter, or
   an open throttle protocol. A token that was revoked or has run out is not a
-  valid source.
+  valid source. If an MQTT broker loses its connection to Dispatch-R, the broker
+  may hold a stop until the connection returns. Dispatch-R drops a stop that a
+  broker held back in this way, and every screen shows at once that a stop was
+  dropped.
 - Emergency stop is on every screen that can move a train through
   Dispatch-R (HW-10), and a press of the emergency-stop button in a throttle
   app is carried out as the same stop of every train.

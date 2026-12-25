@@ -272,15 +272,16 @@ and the work of a helper machine.
 
 - **Emergency stop is one button that sets the speed of every train to zero.**
   Every screen that can move a train has the button (HW-10). The stop is never
-  refused when it comes from a valid source (0001, section 1). Dispatch-R
-  makes the same stop itself when it has to stop its own trains (below).
-  When someone presses the emergency-stop button in a throttle app, and the
-  press arrives over an open protocol, Dispatch-R carries it out as this
-  stop, though the protocol itself asks only for that app's trains to stop.
+  refused when it comes from a valid source (0001, section 1). If a broker held
+  a stop back while its link to Dispatch-R was down, that stop is dropped
+  (below). Dispatch-R makes the same stop itself when it has to stop its own
+  trains (below). When someone presses the emergency-stop button in a throttle
+  app, and the press arrives over an open protocol, Dispatch-R carries it out as
+  this stop, though the protocol itself asks only for that app's trains to stop.
   A handheld throttle that talks straight to the command station is outside
-  Dispatch-R, and its stop button does whatever the command station
-  makes of it. Track power stays as it was, wherever the command station allows
-  (0001, section 6).
+  Dispatch-R, and its stop button does whatever the command station makes of it.
+  Track power stays as it was, wherever the command station allows (0001,
+  section 6).
 - **The stop does not wait in the line.** Like any request it comes in through
   one of the ways in (section 9), and only the line is skipped. The server
   shell checks that the stop comes from a valid source, from what the shell
@@ -357,12 +358,14 @@ and the work of a helper machine.
   section 4; HW-17). Section 4 of [0008](0008-hardware-connections.md) lists
   what trains depend on. A helper machine that loses the server stops its trains
   without waiting ([0008](0008-hardware-connections.md), section 8).
-- **A command that was waiting when a link came up is never acted on.** A
-  broker can hold a message and hand it over the moment Dispatch-R connects.
-  Such a message has no time on it. An adapter acts on a movement or power
-  command only if it saw it sent after both its link and Dispatch-R were up.
-  Anything held back from before is dropped and reported, which is what keeps a
-  restart from starting a train.
+- **A command that was waiting when a link came up is never acted on.** A broker
+  can hold a message and hand it over the moment Dispatch-R connects. Such a
+  message has no time on it. An adapter acts on a movement or power command only
+  if it saw it sent after both its link and Dispatch-R were up. Anything held
+  back from before is dropped and reported, which is what keeps a restart from
+  starting a train. A stop that was waiting when the link came up is dropped and
+  reported too. Every screen shows at once that a stop was dropped. Every other
+  stop is carried out, even if the sender's program may have sent it late.
 - **Every way in has to say what holds its lease.** A sender with no connection
   of its own to keep alive (a command over MQTT or from Home Assistant, a
   one-shot script, an assistant's single call) is covered by its adapter's link.
@@ -439,6 +442,10 @@ and the work of a helper machine.
   sets this throttle's speed to zero. Moving the handle out of it then
   starts nothing. The brake stops that train only. The emergency stop of
   every train is the button above (UI-4).
+
+TODO: decide what a throttle does while track power is off. A driver can turn
+the knob then. If the command station switches power back on by itself, that
+driver's train may start.
 
 See [0010](0010-train-safety.md) for the rules themselves: who may do what,
 speed caps, and time limits.

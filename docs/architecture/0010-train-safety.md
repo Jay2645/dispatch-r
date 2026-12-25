@@ -75,7 +75,7 @@ section 17. It fills in section 11 of
 | A throttle page | the page keeps its connection to the server open, and its game controller, if it uses one, stays connected |
 | A throttle app | the app keeps its connection open. If the app has turned its heartbeat on, the heartbeat also has to keep coming |
 | A program with a token of its own | it holds the event stream open, or renews the lease every few seconds |
-| A flow or a script | its token is good, and the link it works through is up |
+| A flow or a script | its token is good, and the link it works through is up. A script that Dispatch-R runs also loses its lease when it fails |
 | An assistant | the assistant interface is running, and its token is good |
 | A train that Dispatch-R runs by itself | the run has not ended, and whoever started the run may still move the train ([0014](0014-dispatching.md), section 6) |
 | Anything that sends through [MQTT](https://mqtt.org/) or [Home Assistant](https://www.home-assistant.io/) | that link is up |
@@ -89,6 +89,10 @@ section 17. It fills in section 11 of
 - **A command that comes over a shared link names no sender.** The link itself
   is the requester, with the permissions of its token, and counts as a program.
   Its first speed command for a free locomotive also takes the locomotive.
+- **If a script that Dispatch-R runs fails, its lease ends.** The lease also
+  ends if the script engine crashes. If a script finishes without an error, it
+  keeps its lease, and a train that it sent off keeps running (0004, section
+  11). If a script hangs, it keeps its lease.
 
 TODO: try the ten seconds with real phones. A phone that locks its screen or
 changes from one Wi-Fi point to another must not stop a train by mistake, and a
@@ -138,7 +142,12 @@ task or for a disk.
   given before the stop is refused.
 - Whoever holds the train can stop it and start it again on the same lease.
 - **If someone else stops a train that a person holds,** the person keeps the
-  lease at speed zero, and is told who stopped the train.
+  lease at speed zero, and is told who stopped the train. A command that the
+  person gave before they could see the stop is refused too. A throttle page
+  shows each stop of its train. When the page sends a speed, it also sends the
+  ID of the newest stop that it has shown. An adapter does the same for a
+  throttle app. If Dispatch-R stops the train by itself, a speed that the person
+  gave before they could see that stop is refused as well.
 - **If someone else stops a train that a program holds,** every later speed
   command from the program is refused. The program's lease ends once the train
   has stopped. No other train stops, because this one is already standing.
@@ -155,6 +164,10 @@ task or for a disk.
   the holder's, and programs do not wait.
 - If another program stops the train, the first program can ask for the
   locomotive again right away.
+
+TODO: decide how an adapter finds out what a throttle app has shown. If the app
+does not report it, a speed that was already on its way could start the train
+again after a stop.
 
 ### When a program loses its train
 
@@ -234,6 +247,8 @@ to a train that the program was driving:
 | A flow, a script, or Home Assistant, through an MQTT broker that also went down | Dispatch-R stops that train and every train that could reach it |
 | A flow, a script, or Home Assistant, through an MQTT broker that is still up | Dispatch-R cannot tell that the program stopped. The train keeps its last speed. If someone has set a time limit for the MQTT connection, Dispatch-R stops that train and every train that could reach it when the time runs out |
 | One automation in Home Assistant, while Home Assistant stays connected straight to Dispatch-R | Dispatch-R cannot tell that the automation stopped. The train keeps its last speed. If someone has set a time limit for the Home Assistant connection, Dispatch-R stops that train and every train that could reach it when the time runs out |
+| A script that Dispatch-R runs, if the script failed or the script engine crashed | Dispatch-R stops that train and every train that could reach it |
+| A script that Dispatch-R runs, if the script hangs | Dispatch-R cannot tell that the script hangs. The train keeps its last speed |
 | An assistant whose conversation has ended | The train keeps its last speed (0004, section 11). If someone has set a time limit for the assistant interface, Dispatch-R stops that train and every train that could reach it when the time runs out |
 | Dispatch-R, which was sending the train to a place that a program chose | The train goes on to the place it was sent to ([0014](0014-dispatching.md), section 6) |
 
@@ -291,6 +306,19 @@ the bridge and standing still ([0009](0009-track-model.md), section 2). If the
 bridge is occupied and Dispatch-R cannot tell whether the whole train is on it,
 someone allowed to dispatch has to confirm that first.
 
+A decoder with momentum keeps a locomotive rolling after the command station
+reports a speed of zero. A train on the bridge counts as standing still only if:
+
+- its measured speed is zero; or
+- its decoder has had time to stop it since the reported speed reached zero.
+  Dispatch-R works out that time from the momentum settings on record, starting
+  at full speed.
+
+If a speed above zero is reported or measured, the bridge does not move. If
+Dispatch-R cannot tell from either speed that the train is standing still,
+someone allowed to dispatch has to confirm it. The person who asks for the move
+may be the one who confirms it.
+
 ### Track with no detection
 
 | Who asks | What happens |
@@ -304,6 +332,7 @@ Dispatch-R then picks the track (HW-23). If that track has no detection, the
 train waits until someone allowed to dispatch confirms that the track is clear.
 
 If a camera shows the track, the live picture appears beside the Confirm button.
+If the pictures stop arriving, the screen shows when the last picture arrived.
 
 On track with no detection, a signal that works by itself follows the switches
 ([0013](0013-track-diagrams-and-signals.md), section 3).
@@ -320,7 +349,8 @@ See [0014](0014-dispatching.md), section 3, for how Dispatch-R finds a route.
 That section also covers conflicting and opposing routes.
 
 - **If a step fails, the signal stays at stop.** The switches stay where they
-  are, and the requester is told which step failed.
+  are, and the requester is told which step failed. The route then counts as
+  canceled.
 - **Setting a signal to stop is always allowed.** Dispatch-R also sets a signal
   to stop by itself when something changes in the route it protects.
 - **Each block and its switches are released once the train is clear of them.**
