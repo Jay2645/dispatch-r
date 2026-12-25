@@ -1,6 +1,7 @@
 //! Starts the Dispatch-R server. The server reads its settings from the files
 //! `install.toml` and `layout.toml` in the data folder. It then opens the
-//! layout and sends the web page to browsers.
+//! layout and sends the web page and the list of cars and locomotives to
+//! browsers.
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
 // Cargo.toml stops using the workspace lints.
@@ -21,6 +22,7 @@ use dispatchrr_server::layout_refresh::start_refreshing;
 use dispatchrr_server::open_layout::OpenLayout;
 use dispatchrr_server_shell::install_settings::read_install_settings;
 use dispatchrr_server_shell::layout_access::LayoutAccess;
+use dispatchrr_server_shell::prepared_answer::prepared_answer;
 use dispatchrr_server_shell::web_page::web_page;
 use dispatchrr_server_shell::web_server::serve;
 use rust_embed::RustEmbed;
@@ -73,9 +75,11 @@ async fn run() -> Result<(), Box<dyn Error>> {
     // computer. It can also save a path that starts with a prefix, such as
     // `home:`. If a layout uses either one, the server needs these values.
     let layout = OpenLayout::new(Box::new(JmriStorage::default()), access);
-    start_refreshing(layout, layout_settings)?;
+    let (items, items_router) = prepared_answer("/api/v0/equipment/items");
+    start_refreshing(layout, layout_settings, items)?;
+    let pages = web_page::<Page>().merge(items_router);
 
-    serve(listener, settings.plain_http, web_page::<Page>()).await?;
+    serve(listener, settings.plain_http, pages).await?;
     Ok(())
 }
 

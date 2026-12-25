@@ -1,6 +1,7 @@
-//! While the server runs, this module keeps reading the layout's files. It logs
-//! how many records it read. It also logs each new problem and each problem
-//! that is over. The module uses a separate thread because a network drive can
+//! While the server runs, this module keeps reading the layout's files. After
+//! each read, it gets the list of cars and locomotives ready for the browser.
+//! It logs how many records it read. If a problem starts or goes away, it logs
+//! the problem. The module uses a separate thread because a network drive can
 //! take a long time to answer.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -8,6 +9,8 @@ use std::time::Duration;
 use std::{io, thread};
 
 use dispatchrr_equipment::{LayoutSettings, PlaceLookup};
+use dispatchrr_inventory::ItemList;
+use dispatchrr_server_shell::prepared_answer::AnswerSource;
 
 use crate::open_layout::OpenLayout;
 
@@ -59,15 +62,20 @@ impl Logged {
     }
 }
 
-/// Starts a thread that reads the layout every ten seconds. If nobody has
-/// confirmed the layout's settings yet, pass `None`.
+/// Starts a thread that reads the layout every ten seconds. After each read,
+/// the thread puts the cars and locomotives in `items`. If nobody has confirmed
+/// the layout's settings yet, pass `None`.
 ///
 /// # Errors
 ///
 /// Returns an error if the thread cannot be started.
-pub fn start_refreshing(layout: OpenLayout, settings: Option<LayoutSettings>) -> io::Result<()> {
+pub fn start_refreshing(
+    layout: OpenLayout,
+    settings: Option<LayoutSettings>,
+    items: AnswerSource,
+) -> io::Result<()> {
     let thread = thread::Builder::new().name("layout".to_owned());
-    thread.spawn(move || refresh_forever(layout, settings.as_ref()))?;
+    thread.spawn(move || refresh_forever(layout, settings.as_ref(), &items))?;
     Ok(())
 }
 
@@ -75,11 +83,16 @@ pub fn start_refreshing(layout: OpenLayout, settings: Option<LayoutSettings>) ->
     clippy::disallowed_methods,
     reason = "another program can change a file at any time, and a network share does not always report the change"
 )]
-fn refresh_forever(mut layout: OpenLayout, settings: Option<&LayoutSettings>) -> ! {
+fn refresh_forever(
+    mut layout: OpenLayout,
+    settings: Option<&LayoutSettings>,
+    items: &AnswerSource,
+) -> ! {
     let mut logged = Logged::default();
 
     loop {
         layout.refresh();
+        prepare_items(items, &layout, settings);
         let problems = problems(&layout, settings);
 
         for problem in logged.solved_problems(&problems) {
@@ -98,17 +111,30 @@ fn refresh_forever(mut layout: OpenLayout, settings: Option<&LayoutSettings>) ->
     }
 }
 
+// Replaces the list that the browser gets. If the server has no copy of the
+// places, the cars, or the locomotives, this function removes the list.
+fn prepare_items(items: &AnswerSource, layout: &OpenLayout, settings: Option<&LayoutSettings>) {
+    let Some(inventory) = layout.inventory_items(settings) else {
+        items.remove();
+        return;
+    };
+
+    let list = ItemList {
+        items: inventory,
+        unreadable: layout.unreadable_parts(),
+    };
+
+    if let Err(error) = items.replace(&list) {
+        tracing::error!("cannot make the list of cars and locomotives: {error}");
+    }
+}
+
 // Lists each reason why the server could not read the places, the cars, the
 // locomotives, or the DCC records. Also lists each mistake in `layout.toml`. If
 // the same reason applies to the cars and the locomotives, it is listed once.
 fn problems(layout: &OpenLayout, settings: Option<&LayoutSettings>) -> BTreeSet<String> {
-    let errors = [
-        layout.places().error(),
-        layout.cars().error(),
-        layout.locomotives().error(),
-        layout.dcc().error(),
-    ];
-    let errors = errors.into_iter().flatten().map(ToString::to_string);
+    let errors = layout.errors().into_iter().filter_map(|(_, error)| error);
+    let errors = errors.map(ToString::to_string);
     let mistakes = settings.map_or_else(Vec::new, |settings| settings_mistakes(layout, settings));
     errors.chain(mistakes).collect()
 }
@@ -134,10 +160,15 @@ mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
 
+    use axum::body::Body;
     use dispatchrr_equipment::{EquipmentFolders, EquipmentResults, EquipmentStorage, LayoutFiles};
     use dispatchrr_equipment_server::read_settings;
     use dispatchrr_jmri_storage::JmriStorage;
     use dispatchrr_server_shell::layout_access::LayoutAccess;
+    use dispatchrr_server_shell::prepared_answer::prepared_answer;
+    use http::{Request, StatusCode};
+    use tokio::time::timeout;
+    use tower::ServiceExt;
 
     use super::*;
     use crate::open_layout::MissingFolder;
@@ -219,10 +250,18 @@ mod tests {
         }
     }
 
-    #[test]
-    fn the_server_does_not_wait_for_the_first_read() {
+    // The drive never answers, so the server has no list. The browser still
+    // gets an answer, which is status 503.
+    #[tokio::test]
+    async fn a_request_does_not_wait_for_a_slow_drive() {
+        let (items, pages) = prepared_answer("/items");
         let access = LayoutAccess::new(PathBuf::from("layout"), vec![]);
         let layout = OpenLayout::new(Box::new(SilentDrive), access);
-        start_refreshing(layout, None).unwrap();
+        start_refreshing(layout, None, items).unwrap();
+
+        let request = Request::get("/items").body(Body::empty()).unwrap();
+        let answer = timeout(Duration::from_secs(15), pages.oneshot(request));
+        let status = answer.await.unwrap().unwrap().status();
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     }
 }

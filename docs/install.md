@@ -84,11 +84,8 @@ prints the reason.
 
 ## Write the layout's settings
 
-You can add a second settings file named `layout.toml` to the data folder. For
-now, the server only checks the file for mistakes. A later version will use the
-settings in it.
-
-The file must have the `label_codes` line and the `copy_numbers` line. The
+You can add a second settings file named `layout.toml` to the data folder. The
+file must have the `label_codes` line and the `copy_numbers` line. The
 `label_codes` line sets where Dispatch-R looks for your label codes. They can be
 in the road number or in the comment that you typed for the car in JMRI. If you
 have several copies of the same car, the `copy_numbers` line sets how you number
@@ -188,7 +185,9 @@ server as above.
 
 ## Keep the server off the internet
 
-Dispatch-R has no sign-in yet. Anyone who can reach the server can open its page.
+Dispatch-R has no sign-in yet. Anyone who can reach the server can open its page
+and read the list of your cars and locomotives. The list shows who owns each one
+and where it is. The list also has your comments on them.
 
 - Do not forward the port in your router.
 - Do not put a proxy or a tunnel in front of the server. A proxy on another

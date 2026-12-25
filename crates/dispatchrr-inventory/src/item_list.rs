@@ -1,0 +1,21 @@
+//! The server sends the browser the whole list of cars and locomotives. The
+//! browser searches the list itself.
+
+use dispatchrr_equipment::InventoryItem;
+use serde::{Deserialize, Serialize};
+
+use crate::LayoutPart;
+
+/// The server sends this list if a browser asks for `equipment/items`. If the
+/// JSON has an unknown field, the browser ignores the field. A newer server can
+/// add fields.
+// TODO: Add the layout's ID and the other facts that a program needs to change
+// the layout or to follow its events. Section 5 of
+// `docs/architecture/0012-the-public-interface.md` lists these facts.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ItemList {
+    /// This list has every car and locomotive of the layout.
+    pub items: Vec<InventoryItem>,
+    /// When the server last read the layout, it could not read these parts.
+    pub unreadable: Vec<LayoutPart>,
+}

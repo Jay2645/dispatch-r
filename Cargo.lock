@@ -1270,13 +1270,18 @@ version = "0.0.1"
 name = "dispatchrr-server"
 version = "0.0.1"
 dependencies = [
+ "axum",
  "dispatchrr-equipment",
  "dispatchrr-equipment-server",
+ "dispatchrr-inventory",
  "dispatchrr-jmri-storage",
  "dispatchrr-server-shell",
+ "http",
  "rust-embed",
+ "serde_json",
  "tempfile",
  "tokio",
+ "tower",
  "tracing",
  "tracing-subscriber",
 ]
