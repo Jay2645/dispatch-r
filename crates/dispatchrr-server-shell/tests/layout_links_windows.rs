@@ -4,7 +4,7 @@
 
 use std::fs;
 use std::os::windows::fs::{symlink_dir, symlink_file};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use dispatchrr_server_shell::layout_access::{AccessError, LayoutAccess};
 
@@ -63,6 +63,24 @@ fn a_name_that_ends_in_a_space_does_not_hide_a_link() {
         let asked = [&file, &folder];
         assert!(matches!(error, AccessError::NotApproved(path, None) if asked.contains(&&path)));
     }
+}
+
+// The test looks for a drive letter that this computer does not use. A link to
+// that drive must give an error.
+#[test]
+fn a_link_to_a_drive_that_is_not_there_is_unreadable() {
+    let folder = tempfile::tempdir().unwrap();
+    let layout = folder.path();
+    let unused = ('D'..='Z')
+        .map(|letter| format!(r"{letter}:\"))
+        .find(|drive| !Path::new(drive).exists());
+    let unused = unused.expect("a drive letter that is not used");
+    symlink_dir(&unused, layout.join("operations")).unwrap();
+    let access = LayoutAccess::new(layout.to_owned(), vec![]);
+    let path = layout.join("operations");
+    let error = access.list(&path).unwrap_err();
+    assert!(matches!(&error, AccessError::Unreadable(asked, _) if *asked == path));
+    assert!(error.to_string().contains(&path.display().to_string()));
 }
 
 #[test]

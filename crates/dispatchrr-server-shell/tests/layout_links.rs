@@ -20,7 +20,7 @@ fn a_link_to_a_file_or_folder_on_this_computer_is_followed() {
     symlink("../shelf", layout.join("relative")).unwrap();
     symlink(&shelf, layout.join("absolute")).unwrap();
     symlink("relative/cars.txt", layout.join("cars.txt")).unwrap();
-    symlink("missing", layout.join("gone.txt")).unwrap();
+    symlink("relative", layout.join("again")).unwrap();
     let access = LayoutAccess::new(layout.clone(), vec![]);
 
     for file in ["relative/cars.txt", "absolute/cars.txt", "cars.txt"] {
@@ -31,9 +31,44 @@ fn a_link_to_a_file_or_folder_on_this_computer_is_followed() {
     let listed = access.list(&layout.join("relative")).unwrap();
     assert_eq!(listed.unwrap(), [layout.join("relative/cars.txt")]);
 
-    for missing in ["gone.txt", "gone.txt/cars.txt", "shelf/cars.txt"] {
+    for missing in [
+        "relative/gone.txt",
+        "again/gone.txt",
+        "absolute/gone.txt",
+        "shelf/cars.txt",
+    ] {
         assert_eq!(access.read(&layout.join(missing)).unwrap(), None);
         assert_eq!(access.list(&layout.join(missing)).unwrap(), None);
+    }
+}
+
+// The link `through` leads to the file `gone.txt` in the linked folder
+// `relative`. That folder is there, but the file `gone.txt` is missing.
+#[test]
+fn a_link_to_something_that_is_gone_is_unreadable() {
+    let folder = tempfile::tempdir().unwrap();
+    let layout = folder.path().to_owned();
+    fs::create_dir(layout.join("shelf")).unwrap();
+    symlink("shelf", layout.join("relative")).unwrap();
+    symlink("relative/gone.txt", layout.join("through")).unwrap();
+    symlink("gone", layout.join("end.txt")).unwrap();
+    symlink("end.txt", layout.join("chain")).unwrap();
+    symlink(".", layout.join("outer")).unwrap();
+    let access = LayoutAccess::new(layout.clone(), vec![]);
+    let broken = [("end.txt", "end.txt"), ("end.txt/cars.txt", "end.txt")];
+    let broken = broken
+        .into_iter()
+        .chain([("chain", "end.txt"), ("outer/end.txt", "end.txt")]);
+
+    for (name, link) in broken.chain([("through", "through"), ("through/cars.txt", "through")]) {
+        let path = layout.join(name);
+        let named = layout.join(link).display().to_string();
+
+        for error in [access.read(&path).err(), access.list(&path).err()] {
+            let error = error.unwrap();
+            assert!(matches!(&error, AccessError::Unreadable(asked, _) if *asked == path));
+            assert!(error.to_string().contains(&named));
+        }
     }
 }
 
@@ -77,7 +112,8 @@ fn a_link_to_a_network_folder_is_refused() {
 
     let (server, share) = ("server.invalid".to_owned(), "share".to_owned());
     let access = LayoutAccess::new(layout.clone(), vec![NetworkShare { server, share }]);
-    assert_eq!(access.read(&layout.join("second/cars.txt")).unwrap(), None);
+    let error = access.read(&layout.join("second/cars.txt")).unwrap_err();
+    assert!(matches!(error, AccessError::Unreadable(..)), "{error}");
 }
 
 // This test adds a second slash to the start of the temporary folder's path.
@@ -124,8 +160,10 @@ fn a_layout_folder_can_be_a_link_to_a_share() {
 
     let (server, share) = ("server.invalid".to_owned(), "share".to_owned());
     let access = LayoutAccess::new(layout, vec![NetworkShare { server, share }]);
-    assert_eq!(access.read(&cars).unwrap(), None);
-    assert_eq!(access.list(&cars).unwrap(), None);
+
+    for error in [access.read(&cars).err(), access.list(&cars).err()] {
+        assert!(matches!(error.unwrap(), AccessError::Unreadable(..)));
+    }
 }
 
 #[test]
