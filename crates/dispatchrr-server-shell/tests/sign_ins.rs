@@ -2,7 +2,7 @@
 //! sign-ins follows. The rules are in record 0011, sections 2, 4, 6, and 9.
 
 use std::error::Error;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::thread;
 use std::{fs, io};
@@ -420,6 +420,7 @@ fn changes_at_the_same_moment_are_all_kept() -> TestResult {
 #[test]
 fn other_accounts_cannot_read_the_file() -> TestResult {
     use std::os::unix::fs::PermissionsExt;
+    use std::path::Path;
 
     fn mode(file: &Path) -> TestResult<u32> {
         Ok(fs::metadata(file)?.permissions().mode() & 0o777)
