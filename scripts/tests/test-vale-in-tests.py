@@ -85,6 +85,7 @@ class ValeInTests(unittest.TestCase):
         (self.folder / ".vale").symlink_to(ROOT / ".vale")
         (self.folder / "scripts/tests").mkdir(parents=True)
         (self.folder / "crates/notes/tests/common").mkdir(parents=True)
+        (self.folder / "crates/notes/src").mkdir()
 
     def reports(self, name, line):
         (self.folder / name).write_text(line + "\n", encoding="utf-8")
@@ -123,6 +124,17 @@ class ValeInTests(unittest.TestCase):
     def test_the_name_of_an_assertion(self):
         line = 'fn notes() { assert_ne!(found, wanted, "The cars match."); }'
         self.assertEqual(self.reports("crates/notes/tests/notes.rs", line), "")
+
+    def test_a_key_in_rust_code(self):
+        for code, is_read in (
+            ('message("yard-previous");', False),
+            ('rsx! { button { "data-control": "previous-page" } }', False),
+            ('message("previous");', True),
+            ('message("Open the previous page.");', True),
+        ):
+            with self.subTest(code):
+                printed = self.reports("crates/notes/src/lib.rs", f"fn notes() {{ {code} }}")
+                self.assertEqual("PlainLanguage.SimpleWords" in printed, is_read)
 
     def test_comment_below_a_string(self):
         for name, lines in COMMENT_BELOW_STRING.items():
