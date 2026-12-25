@@ -2,7 +2,7 @@
 
 import json
 
-from .session import SETTLE_MS, each_view, go_to, js, wait_for_text
+from .session import SETTLE_MS, each_view, go_to, js, load_again
 
 ALL_SETTINGS = "[...document.querySelectorAll('[data-setting]')].map(e => e.getAttribute('data-setting'))"
 SAVED = "(key) => localStorage.getItem(key)"
@@ -18,9 +18,7 @@ def check_look_persists(run, target, views, place):
         for view in sorted(v for v in views if v):
             go_to(page, target.url + view)
             page.wait_for_timeout(80)
-        page.reload()
-        wait_for_text(page)
-        page.wait_for_timeout(SETTLE_MS)
+        load_again(page)
         stored = page.evaluate("(ks) => ks.map(k => [k, localStorage.getItem(k)])", run.args.person_look_keys)
     for key, value in stored:
         if value != place.look:
@@ -68,10 +66,9 @@ def pick_another(page, key, spec):
 def check_first_visit(run, target, ctx, place, keys):
     """[settings-persist]: a page saves nothing until a person changes a setting."""
     page = run.open(ctx, target, place)
+    # The checker saves a look before it opens the page. On a real first visit, the storage is empty.
     page.evaluate("localStorage.clear()")
-    page.reload()
-    wait_for_text(page)
-    page.wait_for_timeout(SETTLE_MS)
+    load_again(page)
     for key in keys:
         saved = page.evaluate(SAVED, key)
         if saved is not None:
@@ -109,9 +106,7 @@ def check_setting(run, target, ctx, place, spec_and_other_view):
     go_to(page, target.url + other_view)
     page.wait_for_timeout(100)
     after_view = page.evaluate(SAVED, key)
-    page.reload()
-    wait_for_text(page)
-    page.wait_for_timeout(SETTLE_MS)
+    load_again(page)
     after_reload = page.evaluate(SAVED, key)
     open_menus(page, until=f'[data-setting="{spec}"]')
     shown = js(page, f"pickedOptions({json.dumps(key)})")

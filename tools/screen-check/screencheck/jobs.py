@@ -21,7 +21,20 @@ from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
-from . import alfa, blank_start, colors, filters, long_language, phone_font, reading, states, steps, too_new, zoom
+from . import (
+    alfa,
+    blank_start,
+    colors,
+    filters,
+    long_language,
+    phone_font,
+    reading,
+    setting_shows,
+    states,
+    steps,
+    too_new,
+    zoom,
+)
 from .contract import contract_path, load_contract
 from .pages import read_pages
 from .report import Place, Report
@@ -105,6 +118,7 @@ LOOK_STEPS = (
     (("blank-start",), blank_start.check_blank_start),
     (("look-persists",), steps.check_look_persists),
     (("settings-persist",), steps.check_settings),
+    (("setting-shows",), setting_shows.check_settings_show),
     (("reflow",), _on_look(zoom.check_reflow)),
     (("text-spacing",), _on_look(zoom.check_text_spacing)),
     (("forced-colors", "color-blind"), _on_look(colors.check_forced_and_colorblind)),
