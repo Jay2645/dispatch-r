@@ -12,16 +12,19 @@ working for.
 The review is adversarial on purpose. A reviewer who hears the author's
 account of a change often agrees with it. The reviewer gets the work and the
 yardstick to measure it against. If someone read the comments first, the
-reviewer gets the reports of those readers too. The reviewer gets nothing else.
+reviewer gets the reports of those readers too. If an AI agent did the work, the
+second and the third reviewer also get findings of the reviewers before them. The
+reviewer gets nothing else.
 
 ## If you did the work
 
 1. **Find a reviewer who has not seen it.** Not you, and not someone you have
    been discussing it with.
 2. **Give them the brief below with only the bracketed parts filled in.** Say
-   nothing about what changed, what an earlier full review found, or the reasons
-   for your choices. If the work cannot stand without your explanation, the
-   explanation belongs in the work.
+   nothing about what changed or the reasons for your choices. If the work cannot
+   stand without your explanation, the explanation belongs in the work. An AI
+   agent also gives the later reviewers the earlier findings. See "Pass on the
+   earlier findings" below.
 3. **For code, show the reviewer exactly the changes** that are about to be
    committed.
    - **The comments get a read of their own first.** If an AI agent makes the
@@ -66,6 +69,17 @@ reviewer gets the reports of those readers too. The reviewer gets nothing else.
   input on the work starts three fresh rounds. If a finding would change a
   decision the person made, wait for their answer before you act on it. More
   rounds than three never hurt.
+- **Pass on the earlier findings.** Write one file for the second reviewer and
+  another file for the third reviewer. When you run `write-review-brief.py`, add
+  `--source` and the path of the file for that reviewer. The script copies the
+  file into the brief.
+  - If you did not act on one of the first reviewer's findings, put that finding
+    in the file for the second reviewer. Copy the finding word for word. Do not
+    explain why you did not act on it. The second reviewer confirms or rejects
+    the finding.
+  - Put the full replies of the first and the second reviewer in the file for the
+    third reviewer. Do not tell the third reviewer which findings you acted on or
+    why.
 - **Keep each round's fixes small.** If you make any edit at all, the whole
   change is reviewed again. If fixing a minor finding is not worth another
   review, leave the finding as it is.
@@ -160,6 +174,11 @@ missing comment read as a finding that matters.
   the reviewer cannot open those files.]
 - [any further primary sources specific to this work: a specification, a
   data file, the owner's exact words]
+
+If the list above holds findings from an earlier review, they are not part of
+the yardstick. An earlier reviewer can be wrong. Do a full review of your own,
+and check each of those findings against the work. Say in your reply whether each
+finding is right.
 
 **Leave the author's working notes closed.** They include notes handed over
 between work sessions, scratch notes, and logs. Judge the work without them,
