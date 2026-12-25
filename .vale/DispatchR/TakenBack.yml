@@ -1,0 +1,24 @@
+# This rule catches a condition that takes back part of an earlier statement. An
+# example is "If every item has a label, the screen hides the button. But if the
+# button is on, or if a person has clicked it, the screen still shows it." A
+# person has to read both sentences to learn when the button shows. To fix the
+# example, name every case at once: "The screen shows the button in three cases:
+# an item has no label, the button is on, or a person has clicked the button."
+#
+# The rule reads only statements with "hide" or "not show". It reports a
+# sentence with "but if" and "still" if the sentence is the opposite of the
+# statement before it. In the example, the screen hides the button, and then the
+# screen still shows it. Many good sentences use the same words. An example is
+# "The program writes a new file. But if the power fails, the old file is still
+# there."
+#
+# The rule misses a sentence that takes back an earlier one in any other way. An
+# example is "The page number is between two buttons. If all the items fit on
+# one page, there are no buttons." A reviewer has to look for these sentences.
+extends: existence
+message: "'%s' takes back an earlier statement. Rewrite the text so that each sentence is true by itself. For example, write 'The page shows the button in two cases: ...'."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '(?<=\b(?:an?|each|every|the)\s(?<who>\w+)\s(?:hides?|(?:does|do)\snot\sshow)\s(?:an?|the)\s(?:\w+\s)?(?<what>\w+)[.!?,;]\s)(?:but|however,?|yet,?)\s(?:if|unless|when)\sthe\s\k<what>\s[^.!?;:]+,\sthe\s\k<who>\sstill\sshows?\s(?:it|the\s\k<what>)(?=[.!?,;])'

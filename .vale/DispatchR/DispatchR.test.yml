@@ -2191,6 +2191,75 @@
   input: |
     Every car except the caboose has a load.
   want: ""
+- name: a sentence that takes back part of the sentence before it
+  format: rs
+  input: |
+    /// If every item has a label, the screen hides the button. But if the button is
+    /// on, or if a person has clicked it, the screen still shows it.
+    pub struct A;
+  contains: DispatchR.TakenBack
+- name: '"does not show" and then "still shows"'
+  format: md
+  input: |
+    The page does not show an empty yard. However, if the yard has a name, the page
+    still shows it.
+  contains: DispatchR.TakenBack
+- name: a sentence that takes back its own first part
+  format: md
+  input: |
+    The page hides an empty yard, but when the yard has a name, the page still shows
+    the yard.
+  contains: DispatchR.TakenBack
+- name: one sentence that names every case
+  format: rs
+  input: |
+    /// Draws the search box. The screen shows the button in three cases: an item has
+    /// no label, the button is on, or a person has clicked the button.
+    pub struct A;
+  want: ""
+- name: '"but if" that gives a reason, and "but if" for the opposite case'
+  format: md
+  input: |
+    The server could keep the file open. But if the file is open, another program
+    cannot save it. If one car is on the track, the page shows the car. But if the
+    track is empty, the page shows the name of the track.
+    If the file is missing, the page shows an error. But if the file is locked, or
+    if the file is empty, the page shows a warning.
+  want: ""
+- name: '"still" that takes nothing back'
+  format: md
+  input: |
+    The program writes a new file. But if the power fails, the old file is still
+    there. The page shows a red light. But if the train is moving, a person can still
+    press Stop. The train stops. But if the signal is green, the crew checks that the
+    track is still clear.
+  want: ""
+- name: '"still" after "but if", about another thing'
+  format: md
+  input: |
+    The page hides the map. But if the screen is small, the page still shows the
+    name of the yard. The page lists every car. But if a car has no number, the page
+    still lists it.
+    The page hides the photo of the car. But if the photo is missing, the page still
+    shows the car. The page does not show the photo of the car. But if the photo is
+    missing, the page still shows the car. The script skips a folder with a README.
+    But if the README is broken, the script still checks it. The server refuses the
+    change. But if the change has an ID, the server still lists it in the log. The
+    screen hides the password. But if the password is short, the screen still checks
+    it. The page hides the map. But if a car has no number, the page still shows it.
+    The page does not show every car. But if the car has a load, the page still shows
+    it. The page hides the car. But if the car is on a train, the page still shows
+    the car number. The page does not draw the yard. But if the yard has a name, the
+    page still lists it. The page does not list the photo. But if the photo is new,
+    the page still draws it. The map hides the siding. But if the siding has a car on
+    it, the map still lists the siding.
+  want: ""
+- name: 'two conditions and the word "still" without "but if"'
+  format: md
+  input: |
+    If the file is missing, or if the file is empty, the page shows an error. If the
+    car has moved, the page still shows the old track.
+  want: ""
 - name: '"one by one" between two actions'
   format: md
   input: |
