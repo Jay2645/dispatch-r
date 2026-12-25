@@ -1211,6 +1211,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dispatchrr-inventory-screens"
+version = "0.0.1"
+dependencies = [
+ "dioxus",
+ "dioxus-ssr",
+ "dispatchrr-core",
+ "dispatchrr-equipment",
+ "dispatchrr-look-friendly",
+ "dispatchrr-web-shell",
+]
+
+[[package]]
 name = "dispatchrr-jmri-storage"
 version = "0.0.1"
 dependencies = [

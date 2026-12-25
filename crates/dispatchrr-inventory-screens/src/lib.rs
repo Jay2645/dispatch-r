@@ -1,0 +1,30 @@
+//! Draws the screens that list a layout's cars and locomotives.
+
+// The workspace sets this too. Repeating it here keeps the rule if this crate's
+// Cargo.toml stops using the workspace lints.
+#![forbid(unsafe_code)]
+
+mod equipment_list;
+mod item_text;
+
+use dispatchrr_core::TextFile;
+
+pub use equipment_list::EquipmentList;
+
+/// Sets where each part of the screens goes on the page. Each look adds its own
+/// colors, font, and borders.
+pub const STYLE_SHEET: &str = include_str!("equipment.css");
+
+/// The text files of this crate.
+pub const TEXT_FILES: &[TextFile] = &[
+    TextFile {
+        language: "en-GB",
+        path: "crates/dispatchrr-inventory-screens/i18n/en-GB/dispatchrr-inventory-screens.ftl",
+        text: include_str!("../i18n/en-GB/dispatchrr-inventory-screens.ftl"),
+    },
+    TextFile {
+        language: "en-US",
+        path: "crates/dispatchrr-inventory-screens/i18n/en-US/dispatchrr-inventory-screens.ftl",
+        text: include_str!("../i18n/en-US/dispatchrr-inventory-screens.ftl"),
+    },
+];

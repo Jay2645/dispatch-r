@@ -1,0 +1,31 @@
+[package]
+name = "dispatchrr-inventory-screens"
+description = "The screens that list a layout's cars and locomotives."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+
+[dependencies]
+dioxus = { version = "0.7.10", default-features = false, features = ["lib"] }
+dispatchrr-core = { path = "../dispatchrr-core" }
+dispatchrr-equipment = { path = "../dispatchrr-equipment" }
+# TODO: Put the things that a screen needs from the web shell in a small crate.
+# We can then change the web shell without changing the screens. Record 0001 in
+# docs/architecture/ describes the crate.
+dispatchrr-web-shell = { path = "../dispatchrr-web-shell" }
+
+[dev-dependencies]
+# The example page runs in a browser.
+dioxus = { version = "0.7.10", default-features = false, features = [
+  "launch",
+  "web",
+] }
+dioxus-ssr = "0.7.10"
+dispatchrr-look-friendly = { path = "../dispatchrr-look-friendly" }
+
+[lints]
+workspace = true

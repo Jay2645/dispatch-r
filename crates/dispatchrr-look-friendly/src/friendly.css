@@ -10,6 +10,12 @@
   --link: light-dark(#1d5a93, #7db4ec);
   --focus: light-dark(#0b63ce, #8cc4ff);
   --mark: var(--text);
+  --plate: light-dark(#1d2630, #0b0f13);
+  --plate-text: #ffffff;
+  --plate-edge: light-dark(#1d2630, #8a97a6);
+  --label: #ffffff;
+  --label-text: #111111;
+  --label-edge: #8f969d;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -22,6 +28,10 @@
   --border: light-dark(#000000, #ffffff);
   --link: light-dark(#0030c0, #ffd400);
   --focus: light-dark(#0030c0, #ffd400);
+  --plate: light-dark(#000000, #ffffff);
+  --plate-text: light-dark(#ffffff, #000000);
+  --plate-edge: var(--plate);
+  --label-edge: var(--border);
 }
 
 body {
@@ -154,6 +164,39 @@ main:focus-visible {
 
 [data-contrast="more"] .job-link[aria-current="page"] {
   text-decoration: underline;
+}
+
+.equipment {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.equipment .plate {
+  border: 1px solid var(--plate-edge);
+  border-radius: 1.5rem;
+  background: var(--plate);
+  color: var(--plate-text);
+  letter-spacing: 0.05em;
+}
+
+.equipment .type {
+  font-weight: 600;
+}
+
+.equipment .label-code {
+  border: 1px solid var(--label-edge);
+  border-radius: 6px;
+  background: var(--label);
+  color: var(--label-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.equipment .place,
+.equipment .remarks {
+  color: var(--quiet-text);
+  font-size: 0.875rem;
 }
 
 /* Some people choose a few colors for everything on their screen. The browser
