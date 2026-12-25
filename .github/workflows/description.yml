@@ -17,12 +17,9 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   wording:
@@ -37,13 +34,15 @@ jobs:
       # commit of the pull request.
       - name: Look for the work of an LLM agent
         id: commits
-        # Anyone can write a shell command in a description. Reading the
-        # description from an environment variable keeps the shell from running
-        # that command.
+        # Someone can push a commit and edit the description in the same second.
+        # The push and the edit each start a run. The run that the push started
+        # may still have the old description. This step reads the current
+        # description from GitHub.
         env:
-          DESCRIPTION: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
         run: |
-          printf '%s\n' "$DESCRIPTION" > description.md
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST" --jq '.body // ""' > description.md
           by_agent=$(sh scripts/find-agent-description.sh description.md)
           if [ "$by_agent" = true ]; then
               echo agent=true

@@ -1,0 +1,46 @@
+# An event such as `edited` or `labeled` can start a workflow again on the same
+# commit. If two of these runs share a `concurrency` group, GitHub
+# (https://github.com/) can cancel either one. A canceled run counts as failed.
+# If the older run passes and GitHub cancels the newest one, the pull request
+# still shows a red X.
+#
+# GitHub cancels a waiting run even without `cancel-in-progress`. With
+# `queue: max`, up to 100 runs wait for their turn.
+#
+# An action can also have an input named `concurrency`. The rule skips an input
+# with that name.
+id: can-cancel-newest-check
+language: yaml
+severity: error
+message: Remove this `concurrency` setting. GitHub can start this workflow twice on one commit, and a canceled run shows as a failed check.
+files: [.github/workflows/*.yml]
+rule:
+  kind: block_mapping_pair
+  all:
+    - has: { field: key, regex: ^concurrency$ }
+    - not:
+        has:
+          stopBy: end
+          any: [{ kind: block_mapping_pair }, { kind: flow_pair }]
+          all:
+            - has: { field: key, regex: ^queue$ }
+            - has: { field: value, regex: ^max$ }
+    - not:
+        inside:
+          stopBy: end
+          kind: block_mapping_pair
+          has: { field: key, regex: ^(with|env|inputs|strategy)$ }
+  inside:
+    stopBy: end
+    kind: document
+    has:
+      stopBy: end
+      kind: block_mapping_pair
+      all:
+        - has: { field: key, regex: ^pull_request(_target)?$ }
+        - has:
+            stopBy: end
+            kind: block_mapping_pair
+            all:
+              - has: { field: key, regex: ^types$ }
+              - has: { field: value, regex: '\b(edited|(un)?labeled|(un)?assigned|ready_for_review|converted_to_draft|review_request(ed|_removed))\b' }

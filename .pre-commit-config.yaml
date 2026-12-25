@@ -375,7 +375,10 @@ repos:
         entry: ast-grep scan --config .ast-grep/sgconfig.yml
         language: python
         additional_dependencies: &ast-grep [ast-grep-cli==0.51.4]
-        types_or: [rust, shell, python, javascript]
+        types_or: [rust, shell, python, javascript, yaml]
+        # The next hook searches for the text `ast-grep-ignore`. If this hook
+        # read this file, it would report that text as an unused ignore comment.
+        exclude: ^\.pre-commit-config\.yaml$
 
       # ast-grep (https://ast-grep.github.io/) skips the code below an
       # `ast-grep-ignore` comment. This hook refuses those comments.
@@ -383,7 +386,8 @@ repos:
         name: no ast-grep-ignore comments
         entry: 'ast-grep-ignore'
         language: pygrep
-        types_or: [rust, shell, python]
+        types_or: [rust, shell, python, yaml]
+        exclude: ^\.pre-commit-config\.yaml$
 
       - id: ast-grep-tests
         name: the ast-grep rules' tests

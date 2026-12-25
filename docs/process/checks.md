@@ -123,7 +123,8 @@ on its own from the repository root:
   ast-grep refuses code that does so in any other crate.
   ast-grep also looks in `scripts/` for the common commands that delete, move, or
   overwrite files. It refuses a script that uses one of them and does not offer
-  `--dry-run`.
+  `--dry-run`. If a GitHub workflow starts again when someone edits or labels a
+  pull request, ast-grep refuses a `concurrency` setting that can cancel a run.
   `pre-commit run ast-grep --all-files` runs it on its own.
 - Words in page code: `cargo test -p dispatchrr-web-shell` reads the `rsx!` code
   in `crates/*/src`. If the text on a page is typed into the `rsx!` code, the test
