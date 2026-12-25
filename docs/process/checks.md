@@ -246,12 +246,13 @@ on its own from the repository root:
 - Tests: `cargo nextest run --workspace` ([cargo-nextest](https://nexte.st)) runs the
   tests. Run the doctests with `cargo test --doc --workspace`, because nextest skips them.
 - Finished checks: `python3 scripts/report-finished-checks.py` lists each draft
-  whose checks all passed. If a check on a pull request did not pass, that pull
-  request goes on the list half an hour after the check ended. To run the script,
-  install [gh](https://cli.github.com/) and sign in to GitHub. A workflow runs the
-  script about every ten minutes. If an LLM agent worked on a listed pull request,
-  the workflow writes a comment there. If GitHub does not answer, the script
-  prints a message and exits with status 0.
+  whose checks all passed. It also lists each pull request that conflicts with
+  its base branch. If a check on a pull request did not pass, that pull request
+  goes on the list half an hour after the check ended. To run the script, install
+  [gh](https://cli.github.com/) and sign in to GitHub. A workflow runs the script
+  about every ten minutes. If an LLM agent worked on a listed pull request, the
+  workflow writes a comment there. If GitHub does not answer, the script prints a
+  message and exits with status 0.
 - Workflow files: `zizmor --offline .github/workflows` ([zizmor](https://docs.zizmor.sh/)) and
   `actionlint` ([actionlint](https://github.com/rhysd/actionlint)) check them for
   mistakes and security weaknesses. Every action is pinned by commit.
