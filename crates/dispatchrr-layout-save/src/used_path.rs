@@ -4,14 +4,14 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use crate::Fingerprint;
+use crate::FileFingerprint;
 
 /// A file or folder that Dispatch-R read to prepare a change.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UsedPath {
     /// A file and the fingerprint that it had when Dispatch-R read it. If there
     /// was no such file, the fingerprint is `None`.
-    File(PathBuf, Option<Fingerprint>),
+    File(PathBuf, Option<FileFingerprint>),
     /// A folder and the paths that were directly inside it when Dispatch-R read
     /// it. If there was no such folder, the list is `None`.
     Folder(PathBuf, Option<BTreeSet<PathBuf>>),
@@ -65,9 +65,9 @@ pub fn check_unchanged<E>(
 
 fn is_same_file<E>(
     now: Result<Option<Vec<u8>>, E>,
-    before: Option<Fingerprint>,
+    before: Option<FileFingerprint>,
 ) -> Result<bool, E> {
-    Ok(now?.as_deref().map(Fingerprint::of) == before)
+    Ok(now?.as_deref().map(FileFingerprint::of) == before)
 }
 
 fn is_same_folder<E>(
