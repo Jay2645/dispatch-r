@@ -2,7 +2,9 @@
 
 mod file_change;
 mod folder;
-// With this line, Clippy (https://github.com/rust-lang/rust-clippy) lets the
-// helpers in `save` call `unwrap`.
+// Clippy (https://github.com/rust-lang/rust-clippy) lets the helpers in
+// `recover` and `save` call `unwrap` only under `#[cfg(test)]`.
+#[cfg(test)]
+mod recover;
 #[cfg(test)]
 mod save;

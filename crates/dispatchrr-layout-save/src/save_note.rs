@@ -17,6 +17,9 @@ use crate::{FileChange, FileFingerprint, SaveJob};
 /// partway, the note shows which files are old and which are new.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SaveNote {
+    /// The ID of the save. The temporary names of the note and of the copies
+    /// include this ID.
+    pub id: PermanentId,
     /// The save changes the files in the order of this list.
     pub files: Vec<NotedFile>,
 }
@@ -30,6 +33,9 @@ pub struct NotedFile {
     /// Where the copy of the old file goes. If the save creates the file, there
     /// is no copy.
     pub copy: Option<PathBuf>,
+    /// True if the old file stays under its temporary name after the save. If
+    /// the save creates the file, this is false.
+    pub is_kept: bool,
 }
 
 impl SaveNote {
@@ -43,9 +49,11 @@ impl SaveNote {
                 step.new.as_deref().map(FileFingerprint::of),
             ),
             copy: step.old.as_ref().map(|old| with_slashes(&old.copy)),
+            is_kept: step.old.as_ref().is_some_and(|old| old.is_kept),
         });
 
         Self {
+            id: job.id,
             files: files.collect(),
         }
     }

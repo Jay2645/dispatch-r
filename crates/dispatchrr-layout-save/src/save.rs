@@ -1,13 +1,12 @@
 //! Saves files by the rules in section 2 of
 //! `docs/architecture/0007-saving-changes-to-a-layout.md`.
 //!
-//! TODO: Finish a save that stopped partway, or put the old files back. Until
-//! then, the note of such a save blocks every later save.
-//!
 //! TODO: When a save starts, remove the old files that the last save kept.
 //! Check each file against its old fingerprint first. Another program may have
 //! written to the file. The change log has to keep the fingerprints for this
 //! check. Until the TODO is done, the old files pile up in the folder.
+
+mod recover;
 
 use std::path::{Path, PathBuf};
 
@@ -17,9 +16,11 @@ use crate::file_change::MOST_STEPS;
 use crate::save_note::change_with_temporary_names;
 use crate::temporary_name::{NEW, temporary_name};
 use crate::{
-    CheckFailure, FailureReason, FileChange, FileFingerprint, FileSteps, LeftBehind, OldFile,
+    CheckFailure, FailureReason, FileChange, FileFingerprint, FileSteps, LeftBehind, NotedFile,
     Outcome, SaveFailure, SaveJob, SaveNote, SaveStep, UsedPath, check_unchanged,
 };
+
+pub use recover::{Recovered, RecoveryFailure, recover};
 
 /// Saves all the files as one change, with its note at `note_path` in the
 /// extras. The result lists each file that could not be renamed or removed.
@@ -131,47 +132,39 @@ struct Save<'a, S: FileSteps> {
 
 impl<S: FileSteps> Save<'_, S> {
     fn run(&mut self, job_steps: &[SaveStep]) -> Result<(), FailureReason<S::Error>> {
-        let changes: Vec<_> = self
-            .note
-            .files
-            .iter()
-            .map(|file| file.change.clone())
-            .collect();
+        let files = self.note.files.clone();
         self.create(self.note_path, &self.note_contents.clone())?;
 
-        for (step, change) in job_steps.iter().zip(&changes) {
+        for (step, file) in job_steps.iter().zip(&files) {
             if let Some(contents) = &step.new {
-                self.write_in_full(&change.new_file, contents)?;
+                self.write_in_full(&file.change.new_file, contents)?;
             }
         }
 
-        for (step, change) in job_steps.iter().zip(&changes) {
-            self.make(step.old.as_ref(), change)?;
+        for file in &files {
+            self.make(file)?;
             self.finished += 1;
         }
 
         // Another program may have changed an already saved file.
-        let saved = changes
+        let saved = files
             .into_iter()
-            .map(|change| UsedPath::File(change.name, change.new));
+            .map(|file| UsedPath::File(file.change.name, file.change.new));
         check_for_a_while(self.steps, &saved.collect::<Vec<_>>())
     }
 
     /// Copies the old file and puts the new file in place.
-    fn make(
-        &mut self,
-        old: Option<&OldFile>,
-        change: &FileChange,
-    ) -> Result<(), FailureReason<S::Error>> {
+    fn make(&mut self, file: &NotedFile) -> Result<(), FailureReason<S::Error>> {
+        let change = &file.change;
         let contents =
             keep_trying(self.steps, || self.read_old_file(change)).map_err(FailureReason::Check)?;
 
-        if let (Some(old), Some(contents)) = (old, contents) {
-            self.create(&old.copy, &contents)?;
+        if let (Some(copy), Some(contents)) = (&file.copy, contents) {
+            self.create(copy, &contents)?;
         }
 
         self.has_started = true;
-        self.put_in_place(change, old.is_none_or(|old| old.is_kept))
+        self.put_in_place(change, file.is_kept || change.old.is_none())
     }
 
     fn read_old_file(
