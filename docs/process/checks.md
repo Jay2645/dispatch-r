@@ -117,8 +117,9 @@ on its own from the repository root:
 - Code structure: ast-grep refuses a Rust test whose
   only assertions are `is_ok()`, `is_some()`, or `!is_empty()`, and a Rust file
   that does not open with a `//!` comment. ast-grep refuses an `assert!` in library
-  code. A failed assertion would crash the program. In a stand-alone crate,
-  ast-grep refuses code that opens a file or a network connection.
+  code. A failed assertion would crash the program. Only the crates listed in
+  `.ast-grep/rules/crate-does-io.yml` may open files or network connections.
+  ast-grep refuses code that does so in any other crate.
   ast-grep also looks in `scripts/` for the common commands that delete, move, or
   overwrite files. It refuses a script that uses one of them and does not offer
   `--dry-run`.
@@ -266,6 +267,7 @@ on its own from the repository root:
   `pre-commit run changed-assertions-tests --all-files`,
   `python3 scripts/tests/test-check-change-size.py`,
   `pre-commit run ast-grep-tests --all-files`,
+  `pre-commit run ast-grep-path-tests --all-files`,
   `python3 scripts/tests/test-review-gate.py`,
   and `python3 scripts/tests/test-review-gate-callers.py`, which fails if any
   known caller of the review gate (`.claude/settings.json`,

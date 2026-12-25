@@ -1,4 +1,4 @@
-id: stand-alone-crate-does-io
+id: crate-does-io
 invalid:
   - |
     use std::fs;
@@ -26,6 +26,18 @@ invalid:
     use std::{fmt, process::{self, Command}};
   - |
     use std::io::{self, stdin};
+  - |
+    use tokio::{fs, time};
+  - |
+    async fn read(path: &Path) -> io::Result<Vec<u8>> { tokio::fs::read(path).await }
+  - |
+    use tokio::process::Command;
+  - |
+    use tokio::io::{self, stdin};
+  - |
+    fn read() -> Stdin { tokio::io::stdin() }
+  - |
+    struct Runner { command: tokio::process::Command }
 valid:
   - |
     use std::io::{self, BufRead, Read};

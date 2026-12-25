@@ -352,6 +352,14 @@ repos:
         pass_filenames: false
         files: ^\.ast-grep/
 
+      - id: ast-grep-path-tests
+        name: the test that only the listed crates may open files
+        entry: python scripts/tests/test-crate-does-io-paths.py
+        language: python
+        additional_dependencies: *ast-grep
+        pass_filenames: false
+        files: ^(\.ast-grep/rules/crate-does-io\.yml|scripts/tests/test-crate-does-io-paths\.py)$
+
       - id: taplo
         name: TOML formatting
         entry: taplo fmt --check
