@@ -14,7 +14,8 @@
   padding-inline: 1rem;
 }
 
-.filter-button {
+.filter-button,
+.page-button {
   min-block-size: 2.75rem;
   padding-inline: 0.875rem;
 }
@@ -83,4 +84,12 @@
 
 .equipment .remarks p {
   margin: 0;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
 }

@@ -8,10 +8,12 @@ use dioxus::core::Task;
 use dioxus::prelude::*;
 use dispatchrr_core::{FluentArgs, MessageError};
 use dispatchrr_inventory::{ITEMS_PER_PAGE, InventoryResults, InventorySearch};
+use dispatchrr_web_shell::browser::show_from_top;
 use dispatchrr_web_shell::words::{message, message_with};
 use futures_timer::Delay;
 
 use crate::EquipmentList;
+use crate::page_buttons::PageButtons;
 use crate::search_form::SearchForm;
 
 /// A search that the Find screen asks for.
@@ -43,8 +45,8 @@ impl SearchRequest {
 const TYPING_PAUSE: Duration = Duration::from_millis(250);
 
 /// Draws the Find screen. It passes each new search to `on_search`, and the
-/// rows of the list turn gray. When the caller passes in the `results` with the
-/// `number` of that request, the rows are no longer gray.
+/// rows of the list turn gray. If `results` comes back with the `number` of the
+/// newest request, the rows are no longer gray.
 ///
 /// TODO: If the server could not read part of the layout, show which part. The
 /// list can be out of date, and a person needs to know that.
@@ -55,9 +57,6 @@ const TYPING_PAUSE: Duration = Duration::from_millis(250);
 /// TODO: If the search box is empty, show the person's recent items above the
 /// list. Show the items that belong to the person there too. See UI-38 in
 /// docs/requirements/screens.md.
-///
-/// TODO: Add buttons that open the other pages of the list. Without them, a
-/// person sees only the first page.
 #[component]
 pub fn Find(
     results: InventoryResults,
@@ -103,18 +102,38 @@ pub fn Find(
             earlier.cancel();
         }
     };
-    let switch_still_to_label = move |still_to_label| {
+    let mut search_now = move |search| {
         if let Some(earlier) = waiting.take() {
             earlier.cancel();
         }
 
-        let search = InventorySearch {
+        wanted.set(wanted().next(search));
+        on_search.call(wanted());
+    };
+    let switch_still_to_label = move |still_to_label| {
+        search_now(InventorySearch {
             still_to_label,
             page: 1,
             ..wanted().search
-        };
-        wanted.set(wanted().next(search));
-        on_search.call(wanted());
+        });
+    };
+    let listed = results.search.clone();
+    let open_page = move |page| {
+        // `page` is the number of the page that the person asks for. The person
+        // picks it from the list on the screen. If that list is from an earlier
+        // search, the new search shows its page 1.
+        let search = wanted().search;
+        let is_same_search = InventorySearch {
+            page: listed.page,
+            ..search.clone()
+        } == listed;
+        let page = if is_same_search { page } else { 1 };
+        search_now(InventorySearch { page, ..search });
+
+        // The page buttons are below the list. If a person clicks a page
+        // button, the screen scrolls to the top of the list. The rows of the
+        // new page appear there when the answer comes.
+        show_from_top(".equipment-list");
     };
 
     rsx! {
@@ -126,7 +145,7 @@ pub fn Find(
             on_type: search_after_typing,
             on_switch: switch_still_to_label,
         }
-        Results { results, is_old }
+        Results { results, is_old, on_page: open_page }
     }
 }
 
@@ -136,7 +155,7 @@ pub fn Find(
 // TODO: The rows have no buttons or links yet. If you add one, turn it off
 // while the row is gray, so that nobody presses it just before the row changes.
 #[component]
-fn Results(results: InventoryResults, is_old: bool) -> Element {
+fn Results(results: InventoryResults, is_old: bool, on_page: EventHandler<usize>) -> Element {
     let status = describe(&results)?;
     let InventoryResults {
         search,
@@ -161,6 +180,7 @@ fn Results(results: InventoryResults, is_old: bool) -> Element {
             div { class: "results", "data-stale": is_old, aria_busy: is_old,
                 EquipmentList { items }
             }
+            PageButtons { page: search.page, total, on_page }
         }
     }
 }

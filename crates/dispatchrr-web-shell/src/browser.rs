@@ -150,9 +150,9 @@ pub(crate) fn focus_view() {
     }
 }
 
-/// Moves the keyboard focus to a part of the frame, such as a button. The page
+/// Moves the keyboard focus to a part of the page, such as a button. The page
 /// does not scroll.
-pub(crate) fn focus_in_frame(selector: &str) {
+pub(crate) fn focus_without_scrolling(selector: &str) {
     let Some(element) = find(selector) else {
         return;
     };
@@ -165,7 +165,24 @@ pub(crate) fn focus_in_frame(selector: &str) {
     }
 }
 
+/// Moves the keyboard focus to the element that matches `selector`. The page
+/// then scrolls to the top of that element. For example, a screen calls this
+/// function when a person opens the next page of a long list.
+pub fn show_from_top(selector: &str) {
+    focus_without_scrolling(selector);
+
+    if let Some(element) = find(selector) {
+        element.scroll_into_view();
+    }
+}
+
 fn find(selector: &str) -> Option<HtmlElement> {
+    // Without a browser, web-sys panics. The screen tests run without a
+    // browser.
+    if cfg!(not(target_family = "wasm")) {
+        return None;
+    }
+
     let document = web_sys::window()?.document()?;
     let element = document.query_selector(selector).ok()??;
     element.dyn_into().ok()

@@ -8,7 +8,7 @@
 use dioxus::core::queue_effect;
 use dioxus::prelude::*;
 
-use crate::browser::focus_in_frame;
+use crate::browser::focus_without_scrolling;
 use crate::icons::{MORE_ICON, PERSON_ICON, draw_icon};
 
 /// A list or a panel that opens on top of the page.
@@ -58,7 +58,7 @@ pub(crate) fn close_on_escape(key: &Key, mut open: Signal<Option<Popup>>) {
 
     if *key == Key::Escape {
         open.set(None);
-        queue_effect(move || focus_in_frame(&format!("[data-control={}]", popup.id())));
+        queue_effect(move || focus_without_scrolling(&format!("[data-control={}]", popup.id())));
     }
 }
 
@@ -91,7 +91,7 @@ pub(crate) fn popup_button(
                 }
 
                 open.set(Some(popup));
-                queue_effect(move || focus_in_frame(&format!("#{}", popup.id())));
+                queue_effect(move || focus_without_scrolling(&format!("#{}", popup.id())));
             },
             {draw_icon(popup.icon())}
             {label}

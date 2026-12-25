@@ -23,7 +23,7 @@ pub fn EquipmentList(items: Vec<InventoryItem>) -> Element {
     // The CSS draws each row as a card. Some screen readers then forget that
     // this is a table. The `role` attributes remind them.
     rsx! {
-        table { class: "equipment-list", role: "table",
+        table { class: "equipment-list", role: "table", tabindex: -1,
             caption { class: "hidden-text", {caption} }
             thead { class: "hidden-text", role: "rowgroup",
                 tr { role: "row",
