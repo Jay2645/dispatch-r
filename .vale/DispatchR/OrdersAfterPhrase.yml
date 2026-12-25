@@ -1,0 +1,22 @@
+# This rule catches an opening phrase with two orders after it. An example is
+# "Each time a train stops, check and set the brakes." To fix the example, put
+# the orders first: "Check and set the brakes anytime a train stops." You can
+# also say who acts, as in "But if the power drops, we stop the trains and
+# wait."
+#
+# The rule also finds an opening phrase that comes after "TODO:", "but",
+# "however", or a mark such as a colon, a semicolon, a dash, a bracket, or a
+# quotation mark.
+#
+# The rule lets a sentence pass if it opens with a linking word such as
+# "otherwise". The project's owner accepts "Otherwise, stop the train and wait."
+# The rule also lets a sentence pass if it starts with "if", "unless", or "after
+# that". The owner has not decided about such a sentence yet.
+extends: existence
+message: "'%s' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'."
+level: error
+ignorecase: true
+nonword: true
+scope: sentence
+tokens:
+  - '(?:(?<=\A\W*)(?:after(?!\s(?:that|this)\b)|any\stime|as\ssoon\sas|before|each\stime|even\sif|every\stime|once|right\safter|until|when|whenever|while|assuming|depending|first|given)\b|(?<=(?:[:;–—]\s|\s-\s|\(|[^\w\s]["“]|\s["“]|\b(?:but|however),?\s))(?:after|any\stime|as\slong\sas|as\ssoon\sas|assuming|before|depending|each\stime|even\sif|every\stime|given|if|once|right\safter|unless|until|when|whenever|while)\b)[^,.;:!?()]*,\s(?:add|ask|build|change|check|choose|close|compare|copy|count|delete|enter|find|go|install|keep|leave|list|load|look|make|move|open|pick|press|print|pull|push|put|read|remove|rename|replace|report|reset|restart|run|save|say|select|send|set|show|start|stop|switch|take|tell|throw|turn|type|use|wait|write)\b(?:\s[\w''’-]+){0,5}?\s(?:and|or)\s(?:then\s)?(?:add|ask|build|change|check|choose|close|compare|copy|count|delete|enter|find|go|install|keep|leave|list|load|look|make|move|open|pick|press|print|pull|push|put|read|remove|rename|replace|report|reset|restart|run|save|say|select|send|set|show|start|stop|switch|take|tell|throw|turn|type|use|wait|write)\b'

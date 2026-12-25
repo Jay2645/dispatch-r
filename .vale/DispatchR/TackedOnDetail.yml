@@ -1,0 +1,24 @@
+# This rule catches a sentence that ends with a comma and then a short phrase
+# with "and" or "or" in it. An example is "The signal stands on the main line,
+# between the yard and the station." To fix the example, make the phrase part of
+# the sentence: "The signal is on the main line between the yard and the
+# station." OwnerSentences.test.yml has more sentences of this shape that the
+# project's owner rejected.
+#
+# The rule skips a phrase that starts with "regardless of" or "depending on".
+# The owner writes sentences that end with such a phrase. An example is "Stop or
+# go, depending on the switch." The rule also skips a list of single words,
+# because SerialComma catches that list. An example is "The switch has on, off
+# and automatic positions."
+#
+# The rule misses a phrase with more than five words before the "and", or with
+# more than six words after it. The rule also misses a phrase without "and" or
+# "or". TackedOnPlace catches some of the phrases that this rule misses.
+extends: existence
+message: "The sentence ends with '%s'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'"
+level: error
+ignorecase: true
+nonword: true
+scope: sentence
+tokens:
+  - '(?<!\b(?:example|instance)),\s(?!(?:as\s(?:in|well\sas)|for\s(?:example|instance)|\w+\s(?:and|or))\b)(?=(?:about|above|across|after|against|along|alongside|amid|among|apart\sfrom|around|as|aside\sfrom|at|before|behind|below|beneath|beside|besides|between|beyond|both|by|despite|down|due\sto|during|excluding|for|from|in|inside|instead\sof|into|near|next\sto|of|off|on|onto|opposite|other\sthan|out\sof|outside|over|past|plus|prior\sto|rather\sthan|thanks\sto|through|throughout|to|together\swith|toward|towards|under|unlike|until|up\sto|upon|via|with|within|without)\s)(?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+\s){1,5}(?:and|or)\s(?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+\s){0,5}[\w''’-]+(?=[.!?]?\s*\z)'

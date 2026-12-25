@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# HABIT starts with a phrase that the rule ai-tells.SycophancyMarkers refuses.
+# HABIT starts with a phrase that the rule `ai-tells.SycophancyMarkers` refuses.
 HABIT = "Of course the roster is sorted."
 PLAIN = "The roster is sorted."
 # The options that let git commit where no name or address is set.
@@ -144,7 +144,7 @@ class AgentWording(unittest.TestCase):
     def test_each_of_our_rules_is_for_everyone_or_for_agents(self):
         settings = (ROOT / ".vale.ini").read_text(encoding="utf-8")
         for rule in (ROOT / ".vale/DispatchR").glob("*.yml"):
-            if rule.name == "DispatchR.test.yml":
+            if rule.name.endswith(".test.yml"):
                 continue
 
             with self.subTest(rule.stem):

@@ -1,0 +1,302 @@
+# These are sentences that the project's owner judged. The cases show which
+# sentences our rules let through and which ones the rules report. The other
+# cases for the rules are in DispatchR.test.yml. To run both files, use this
+# command:
+# `vale test --coverage .vale/DispatchR`
+#
+# Some of our rules refuse a phrase in a sentence that the owner accepted or
+# wrote. The cases leave out those sentences. The phrases are `Generally
+# speaking`, `That being said`, `It is unlikely that`, `a given road name`, and
+# `Print it if it does`. Only the owner can allow these phrases.
+#
+# The rules miss some sentences that the owner rejected. The cases leave out
+# those sentences too. An example is "The following day, the train leaves."
+# A rule cannot tell that sentence apart from "The next day, the train leaves."
+# The owner accepted the second sentence.
+
+# The owner accepted or wrote the sentences in these cases.
+- name: the name of the ai-tells package in backticks
+  format: md
+  input: |
+    The rules of `ai-tells` are only for agents.
+  want: ""
+- name: a sentence about a safe track or a safe command
+  format: md
+  input: |
+    The command was found to be safe. The crew waits until they know the track
+    is safe.
+  want: ""
+- name: sentences that put the orders first or say who acts
+  format: md
+  input: |
+    TODO: Check and remove the old files kept by the last save before we resave.
+
+    We have one rule for a save: check and remove old files before saving again.
+
+    The save is done. After a save, we make sure to check and remove the old
+    files.
+
+    `--clean`: When set, we check and remove the old files.
+
+    The clerk said: 'Check and remove the old files after a save.'
+
+    Assuming the track is clear, we can throw the switch and wait.
+
+    Stop or go, depending on the switch.
+
+    Check and set the brakes anytime a train stops.
+
+    Stop and look even if the light is green.
+
+    Check and remove the old files immediately after a save.
+
+    However - if the power drops, we stop the trains and wait. But if the power
+    drops, we stop the trains and wait.
+
+    First, stop the train. Then wait.
+  want: ""
+- name: a linking word and a comma
+  format: md
+  input: |
+    Otherwise, stop the train and wait. Either way, stop at the sign and look.
+  want: ""
+- name: a detail joined to its sentence without a comma
+  format: md
+  input: |
+    The tests pass.
+
+    430 tests pass with no failures.
+
+    The checks build the image on an x86_64 computer and an arm64 computer.
+
+    Until that check exists, I looked at light and dark mode variants of the
+    button in each browser.
+
+    The horn always sounds at each crossing, regardless of the time or road.
+
+    The track holds a short train: up to 20 cars and 2 engines.
+
+    Apart from the north and south leads, the yard stays open.
+
+    The crew uses the waybill to set out one car.
+
+    The signal is on the main line between the yard and the station.
+
+    The train passes the yard and the station to stop at the signal.
+
+    The clerk checks both the green and red tags.
+  want: ""
+- name: a phrase that starts with "followed by"
+  format: md
+  input: |
+    The engine leaves first, followed by the flat cars and the caboose.
+  want: ""
+- name: a sentence that opens with a short phrase
+  format: md
+  input: |
+    The rest of the time, the train waits. The second time, the server asks for
+    a name. An hour into the session, the server makes a backup. At this point,
+    the train stops. The next day, the train leaves. A minute later, the train
+    stops. In general, the server starts first. That way the crew sees the
+    signal. Most of the time, the train waits. The train leaves on time
+    regardless of the weather.
+  want: ""
+- name: an explanation in parentheses
+  format: md
+  input: |
+    The yard keeps the caboose (a car for the crew). The person cannot use the
+    throttle (which controls 1 train). The page doesn't show the roster (the
+    list of engines). The reader found the roster (the list of engines). The
+    crew chose the caboose (a car for the crew). The dispatcher left the yard
+    (where trains originate).
+  want: ""
+- name: a sentence with two halves that start with "the"
+  format: md
+  input: |
+    The heavier the train, the longer it takes to stop. The steeper the grade,
+    the slower the train. The longer the train, the more time needed to stop.
+  want: ""
+- name: an explanation without "for", "of", or "where"
+  format: md
+  input: |
+    The switch moves the points, the two rails that guide the wheels.
+  want: ""
+
+# The owner rejected the sentences in these cases, or sentences with the same
+# shape.
+- name: the name of the ai-tells package without backticks
+  format: md
+  input: |
+    The rules of ai-tells are only for agents.
+  contains: DispatchR.Personified
+- name: a track or a crew that is safe
+  format: md
+  input: |
+    The crew waits until the track is known to be safe.
+
+    A crew on a live track is unlikely to be safe.
+  want: |
+    1:41:DispatchR.Defensive:'to be safe' defends a choice; state the fact or the choice in a plain sentence.
+    3:36:DispatchR.Defensive:'to be safe' defends a choice; state the fact or the choice in a plain sentence.
+- name: two orders after an opening phrase
+  format: md
+  input: |
+    TODO: Before the next save, check and remove the old files that the last
+    save kept.
+
+    A save has one rule: before a save, check and remove the old files.
+
+    The save is done; after a save, check and remove the old files.
+
+    `--clean` - if set, check and remove the old files.
+
+    The clerk said: "After a save, check and remove the old files."
+
+    Given a road name, find and list the cars.
+
+    Assuming a clear track, throw the switch and wait.
+
+    Depending on the switch, stop or go.
+
+    Each time a train stops, check and set the brakes.
+
+    Even if the light is green, stop and look.
+
+    Right after a save, check and remove the old files.
+
+    However, if the power drops, stop the trains and wait. But if the power
+    drops, stop the trains and wait.
+
+    First, stop the train and wait.
+
+    After a save, check and remove the old files. After that, stop the train and
+    wait.
+
+    Before a save, check and remove the old files.
+
+    When the clerk in the yard office picks a new road number for a car that has
+    a tag or a label on its box, check and print the tag.
+
+    When the power drops, stop the trains and wait.
+  want: |
+    1:7:DispatchR.OrdersAfterPhrase:'Before the next save, check and remove' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    4:22:DispatchR.OrdersAfterPhrase:'before a save, check and remove' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    6:19:DispatchR.OrdersAfterPhrase:'after a save, check and remove' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    8:13:DispatchR.OrdersAfterPhrase:'if set, check and remove' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    10:18:DispatchR.OrdersAfterPhrase:'After a save, check and remove' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    12:1:DispatchR.OrdersAfterPhrase:'Given a road name, find and list' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    14:1:DispatchR.OrdersAfterPhrase:'Assuming a clear track, throw the switch and wait' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    16:1:DispatchR.OrdersAfterPhrase:'Depending on the switch, stop or go' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    18:1:DispatchR.OrdersAfterPhrase:'Each time a train stops, check and set' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    20:1:DispatchR.OrdersAfterPhrase:'Even if the light is green, stop and look' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    22:1:DispatchR.OrdersAfterPhrase:'Right after a save, check and remove' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    24:10:DispatchR.OrdersAfterPhrase:'if the power drops, stop the trains and wait' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    24:60:DispatchR.OrdersAfterPhrase:'if the power drops, stop the trains and wait' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    27:1:DispatchR.OrdersAfterPhrase:'First, stop the train and wait' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    29:1:DispatchR.OrdersAfterPhrase:'After a save, check and remove' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    32:1:DispatchR.OrdersAfterPhrase:'Before a save, check and remove' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    34:1:DispatchR.OrdersAfterPhrase:'When the clerk in the yard office picks a new road number for a car that has a tag or a label on its box, check and print' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+    37:1:DispatchR.OrdersAfterPhrase:'When the power drops, stop the trains and wait' puts two orders after an opening phrase. Put the orders first, as in 'Check and set the brakes anytime a train stops.' You can also say who acts, as in 'we stop the trains and wait'.
+- name: a phrase with "and" or "or" at the end of a sentence
+  format: md
+  input: |
+    The tests pass, with 430 passed and 0 failed.
+
+    The checks build the image on two computers, on an x86_64 computer and on an
+    arm64 computer.
+
+    A dispatcher can issue a warrant that names another train to share the track
+    with, as a helper or a switching job needs.
+
+    Until that check exists, I looked at pictures of the button in each browser,
+    in light and dark.
+
+    The track holds a short train, up to 20 cars and 2 engines.
+
+    The yard stays open, apart from the north and south leads.
+
+    The crew sets out one car, together with the waybill and the card.
+
+    The signal stands on the main line, between the yard and the station.
+
+    The train stops at the signal, past the yard and the station.
+
+    The crew moves one car, plus the waybill and the card.
+
+    The clerk checks the tags, both the red ones and the green ones.
+  want: |
+    1:15:DispatchR.TackedOnDetail:The sentence ends with ', with 430 passed and 0 failed'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+    3:44:DispatchR.TackedOnDetail:The sentence ends with ', on an x86_64 computer and on an arm64 computer'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+    7:5:DispatchR.TackedOnDetail:The sentence ends with ', as a helper or a switching job needs'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+    9:76:DispatchR.TackedOnDetail:The sentence ends with ', in light and dark'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+    12:30:DispatchR.TackedOnDetail:The sentence ends with ', up to 20 cars and 2 engines'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+    14:20:DispatchR.TackedOnDetail:The sentence ends with ', apart from the north and south leads'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+    16:26:DispatchR.TackedOnDetail:The sentence ends with ', together with the waybill and the card'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+    18:35:DispatchR.TackedOnDetail:The sentence ends with ', between the yard and the station'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+    20:30:DispatchR.TackedOnDetail:The sentence ends with ', past the yard and the station'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+    22:23:DispatchR.TackedOnDetail:The sentence ends with ', plus the waybill and the card'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+    24:26:DispatchR.TackedOnDetail:The sentence ends with ', both the red ones and the green ones'. Make this detail part of the sentence, as in 'The signal is on the main line between the yard and the station.'
+- name: an opening that says little
+  format: md
+  input: |
+    The light is red; instead, wait for a green or yellow light.
+
+    Roughly speaking, trains and cars roll well.
+
+    And in general, the server starts first.
+
+    That way, the crew sees the signal.
+
+    Most often, the train waits.
+
+    Regardless of the weather, the train leaves on time.
+  want: |
+    1:17:DispatchR.LooseOpening:'; instead,' is an opening that the project's owner rejected. See .vale/DispatchR/LooseOpening.yml for what to write instead.
+    3:1:DispatchR.LooseOpening:'Roughly speaking,' is an opening that the project's owner rejected. See .vale/DispatchR/LooseOpening.yml for what to write instead.
+    5:1:DispatchR.LooseOpening:'And in general,' is an opening that the project's owner rejected. See .vale/DispatchR/LooseOpening.yml for what to write instead.
+    7:1:DispatchR.LooseOpening:'That way,' is an opening that the project's owner rejected. See .vale/DispatchR/LooseOpening.yml for what to write instead.
+    9:1:DispatchR.LooseOpening:'Most often,' is an opening that the project's owner rejected. See .vale/DispatchR/LooseOpening.yml for what to write instead.
+    11:1:DispatchR.LooseOpening:'Regardless of the weather,' is an opening that the project's owner rejected. See .vale/DispatchR/LooseOpening.yml for what to write instead.
+- name: an explanation after a comma
+  format: md
+  input: |
+    The yard keeps the caboose, a car for the crew.
+
+    Each worker starts Chromium, the same browser the other checks start.
+
+    A person cannot use the throttle, a control for one train.
+
+    The page doesn't show the roster, the list of engines.
+
+    The reader found the roster, the list of engines.
+
+    The crew chose the caboose, a car for the crew.
+
+    The dispatcher left the yard, the place where trains start.
+  want: |
+    1:27:DispatchR.ExplanationAfterComma:', a car for the crew' explains the noun before the comma. Put the explanation in parentheses, as in 'the roster (the list of engines)'. If the sentence does not need the explanation, delete the explanation.
+    3:20:DispatchR.UnlinkedProject:'Chromium' is named here for the first time; link it to its website or GitHub repository.
+    3:28:DispatchR.ExplanationAfterComma:', the same browser the other checks start' explains the noun before the comma. Put the explanation in parentheses, as in 'the roster (the list of engines)'. If the sentence does not need the explanation, delete the explanation.
+    5:33:DispatchR.ExplanationAfterComma:', a control for one train' explains the noun before the comma. Put the explanation in parentheses, as in 'the roster (the list of engines)'. If the sentence does not need the explanation, delete the explanation.
+    7:33:DispatchR.ExplanationAfterComma:', the list of engines' explains the noun before the comma. Put the explanation in parentheses, as in 'the roster (the list of engines)'. If the sentence does not need the explanation, delete the explanation.
+    9:28:DispatchR.ExplanationAfterComma:', the list of engines' explains the noun before the comma. Put the explanation in parentheses, as in 'the roster (the list of engines)'. If the sentence does not need the explanation, delete the explanation.
+    11:27:DispatchR.ExplanationAfterComma:', a car for the crew' explains the noun before the comma. Put the explanation in parentheses, as in 'the roster (the list of engines)'. If the sentence does not need the explanation, delete the explanation.
+    13:29:DispatchR.ExplanationAfterComma:', the place where trains start' explains the noun before the comma. Put the explanation in parentheses, as in 'the roster (the list of engines)'. If the sentence does not need the explanation, delete the explanation.
+- name: a condition in parentheses that has a comma in it
+  format: md
+  input: |
+    A save takes a minute (if the disk is slow, two or three minutes).
+  want: |
+    1:23:DispatchR.TackedOnCondition:'(if the disk is slow, two or three minutes)' adds a condition to the end of a sentence. Open the sentence with the condition, such as 'If a car has no road number, ...'.
+- name: the value None without backticks
+  format: md
+  input: |
+    Text with no number also has None.
+  want: |
+    1:26:DispatchR.HasNone:'has None' leaves out what is missing. Name the missing thing, as in 'the item has no label code'. If you mean the value in Python, put `None` in backticks.
+- name: a question that opens with "Or" after a statement
+  format: md
+  input: |
+    The page loads. Or is the train at St. Louis still running?
+  want: |
+    1:17:DispatchR.OpensWithOr:The sentence that opens with 'Or is the train' finishes the thought of the sentence before it. Join the two sentences with a comma and 'or'. You can also rewrite the second sentence so that it makes sense by itself.

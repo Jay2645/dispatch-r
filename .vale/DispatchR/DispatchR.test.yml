@@ -96,11 +96,6 @@
   input: |
     /// Each one stands for a folder JMRI knows.
   contains: DispatchR.Personified
-- name: a sentence that names the ai-tells package is allowed
-  format: py
-  input: |
-    # The rules of ai-tells are only for agents.
-  want: ""
 - name: a person who knows
   format: rs
   input: |
@@ -274,12 +269,6 @@
     found no roster. A search for "caboose" found no cars. The operator
     found no tool to open the car.
   want: ""
-- name: a sentence about a safe track or a safe command
-  format: md
-  input: |
-    The crew waits until the track is known to be safe. The command was found to be
-    safe. A crew on a live track is unlikely to be safe.
-  want: ""
 - name: a possessive said twice
   format: rs
   input: |
@@ -340,56 +329,6 @@
   input: |
     The code is kept in the box's, the tub's or the tote's record.
   contains: DispatchR.SerialComma
-- name: an opening phrase after "TODO"
-  format: rs
-  input: |
-    // TODO: Before the next save, check and remove the old files that the last save
-    // kept.
-    pub struct A;
-  want: ""
-- name: an opening phrase after a colon, a semicolon, a dash, a bracket, or a
-    quotation mark
-  format: md
-  input: |
-    A save has one rule: before a save, check and remove the old files.
-
-    The save is done; after a save, check and remove the old files.
-
-    `--clean` - if set, check and remove the old files.
-
-    A save takes a minute (if the disk is slow, two or three minutes).
-
-    The clerk said: "After a save, check and remove the old files."
-  want: ""
-- name: a long opening phrase
-  format: md
-  input: |
-    The clerk prints a tag. When the clerk in the yard office picks a new road
-    number for a car that has a tag or a label on its box, check and print the tag.
-  want: ""
-- name: opening phrases that start with words such as "given", "each time", and "even if"
-  format: md
-  input: |
-    Given a road name, find and list the cars. Assuming a clear track, throw the
-    switch and wait. Depending on the switch, stop or go. Each time a train stops,
-    check and set the brakes. Even if the light is green, stop and look. Right
-    after a save, check and remove the old files.
-  want: ""
-- name: a linking word before an opening phrase
-  format: md
-  input: |
-    However, if the power drops, stop the trains and wait. But if the power
-    drops, stop the trains and wait.
-  want: ""
-- name: a linking word and a comma
-  format: md
-  input: |
-    Otherwise, stop the train and wait. First, stop the train and wait. The train,
-    however, stops at the yard and waits. The horn has a short sound (for example,
-    one toot or two toots). The light is red; instead, wait for a green or yellow
-    light. Either way, stop at the sign and look. Roughly speaking, trains and cars
-    roll well.
-  want: ""
 - name: a list that follows an opening phrase in brackets
   format: md
   input: |
@@ -400,44 +339,6 @@
   input: |
     First, second and last cars are red.
   contains: DispatchR.SerialComma
-- name: a phrase that starts with a preposition
-  format: md
-  input: |
-    The tests pass, with 430 passed and 0 failed.
-
-    The checks build the image on two computers, on an x86_64 computer and on an
-    arm64 computer.
-
-    A dispatcher can issue a warrant that names another train to share the track
-    with, as a helper or a switching job needs.
-
-    Until that check exists, I looked at pictures of the button in each browser, in
-    light and dark.
-
-    The horn sounds at each crossing, regardless of the road and the hour.
-
-    The track holds a short train, up to 20 cars and 2 engines.
-
-    The yard stays open, apart from the north and south leads.
-
-    The crew sets out one car, together with the waybill and the card.
-
-    The signal stands on the main line, between the yard and the station.
-
-    The train stops at the signal, past the yard and the station.
-  want: ""
-- name: a phrase that starts with "plus" or "followed by"
-  format: md
-  input: |
-    The crew moves one car, plus the waybill and the card.
-
-    The engine leaves first, followed by the flat cars and the caboose.
-  want: ""
-- name: a phrase that starts with "both"
-  format: md
-  input: |
-    The clerk checks the tags, both the red ones and the green ones.
-  want: ""
 - name: a list with a hyphenated word that starts with a preposition
   format: md
   input: |
@@ -481,7 +382,6 @@
     The core holds no trains, cars, or track.
     Commits made by merge, cherry-pick, or rebase skip the commit check.
     When the train stops, throw the switch or the derail.
-    When the power drops, stop the trains and wait.
     Trains, not cars or track are kept here.
     Speed, whether forward or backward is kept.
     Cars, even boxcars or hoppers are counted.
@@ -1031,7 +931,7 @@
   input: |
     ## Safe Rust
 
-    ## The cars on the Find screen
+    ## The cars on the `Find` screen
 
     ## The looks: Realistic and Friendly
 
@@ -2092,45 +1992,10 @@
 - name: a clause with a verb after "the only"
   format: rs
   input: |
-    /// While a file is saved, the only copy is the backup. When a save fails, the
-    /// only safe choice is to stop. While `cars.xml` is saved, the only program
-    /// that may write is the server. On a phone, the only copy stays on the
-    /// server. The save failed, and the only copy is the backup. For now, the
-    /// only track that a train can use is the main track.
-  want: ""
-- name: a sentence that opens with a short phrase
-  format: md
-  input: |
-    And in general, the server starts first. At this point, the train stops. That
-    way, the crew sees the signal. Most often, the train waits. The next day, the
-    train leaves. A minute later, the train stops. Regardless of the weather, the
-    train leaves on time. The same day, the train leaves. The rest of the time,
-    the train waits. The day before the show, the crew cleans the track. An hour
-    after the session, the server makes a backup. The second time, the server
-    asks for a name. The following day, the train leaves. The whole time, the crew
-    waits. A mile down the line, the train stops. The day of the show, the crew
-    cleans the track. An hour into the session, the server makes a backup.
-  want: ""
-- name: a sentence with an irregular verb or a contraction
-  format: md
-  input: |
-    A person cannot use the throttle, a control for one train. The page doesn't
-    show the roster, the list of engines. The reader found the roster, the list of
-    engines. The crew chose the caboose, a car for the crew. The dispatcher left
-    the yard, the place where trains start.
-  want: ""
-- name: a sentence with two halves that start with "the"
-  format: md
-  input: |
-    The longer the train, the more time the train needs to stop. The heavier the
-    train, the longer it takes to stop. The steeper the grade, the slower the
-    train.
-  want: ""
-- name: a noun with a short explanation after it
-  format: md
-  input: |
-    The yard keeps the caboose, a car for the crew. The switch moves the points,
-    the two rails that guide the wheels.
+    /// While a file is saved, the only copy is the backup. When a save fails,
+    /// the only safe choice is to stop. While `cars.xml` is saved, the only
+    /// program that may write is the server. On a phone, the only copy stays on
+    /// the server.
   want: ""
 - name: a comparison with "the same"
   format: md
@@ -2337,39 +2202,36 @@
 - name: '"but if" that gives a reason, and "but if" for the opposite case'
   format: md
   input: |
-    The server could keep the file open. But if the file is open, another program
-    cannot save it. If one car is on the track, the page shows the car. But if the
-    track is empty, the page shows the name of the track.
-    If the file is missing, the page shows an error. But if the file is locked, or
-    if the file is empty, the page shows a warning.
+    The server could keep the file open. But if the file is open, another
+    program cannot save it. If one car is on the track, the page shows the car.
+    If the file is missing, the page shows an error. But if the file is locked,
+    or if the file is empty, the page shows a warning.
   want: ""
 - name: '"still" that takes nothing back'
   format: md
   input: |
-    The program writes a new file. But if the power fails, the old file is still
-    there. The page shows a red light. But if the train is moving, a person can still
-    press Stop. The train stops. But if the signal is green, the crew checks that the
-    track is still clear.
+    The program writes a new file. The page shows a red light. But if the train
+    is moving, a person can still press Stop. The train stops. But if the signal
+    is green, the crew checks that the track is still clear.
   want: ""
 - name: '"still" after "but if", about another thing'
   format: md
   input: |
     The page hides the map. But if the screen is small, the page still shows the
-    name of the yard. The page lists every car. But if a car has no number, the page
-    still lists it.
-    The page hides the photo of the car. But if the photo is missing, the page still
-    shows the car. The page does not show the photo of the car. But if the photo is
-    missing, the page still shows the car. The script skips a folder with a README.
-    But if the README is broken, the script still checks it. The server refuses the
-    change. But if the change has an ID, the server still lists it in the log. The
-    screen hides the password. But if the password is short, the screen still checks
-    it. The page hides the map. But if a car has no number, the page still shows it.
-    The page does not show every car. But if the car has a load, the page still shows
-    it. The page hides the car. But if the car is on a train, the page still shows
-    the car number. The page does not draw the yard. But if the yard has a name, the
-    page still lists it. The page does not list the photo. But if the photo is new,
-    the page still draws it. The map hides the siding. But if the siding has a car on
-    it, the map still lists the siding.
+    name of the yard. The page lists every car. The page hides the photo of the
+    car. But if the photo is missing, the page still shows the car. The page
+    does not show the photo of the car. But if the photo is missing, the page
+    still shows the car. The script skips a folder with a README. But if the
+    README is broken, the script still checks it. The server refuses the change.
+    But if the change has an ID, the server still lists it in the log. The
+    screen hides the password. But if the password is short, the screen still
+    checks it. The page hides the map. The page does not show every car. But if
+    the car has a load, the page still shows it. The page hides the car. But if
+    the car is on a train, the page still shows the car number. The page does
+    not draw the yard. But if the yard has a name, the page still lists it. The
+    page does not list the photo. But if the photo is new, the page still draws
+    it. The map hides the siding. But if the siding has a car on it, the map
+    still lists the siding.
   want: ""
 - name: 'two conditions and the word "still" without "but if"'
   format: md
@@ -2654,11 +2516,11 @@
     A block has one detector or none. If there is none, the list is empty. The
     car takes none of the loads. If the car is in none, the field is empty.
   want: ""
-- name: the value None in Python
+- name: the value `None` in backticks
   format: py
   input: |
-    # If the key is missing, the caller gets None. Text with no number also has None.
-    """Reads the file. If the file is missing, the function returns None."""
+    # If the key is missing, the caller gets `None`. Text with no number also has `None`.
+    """Reads the file. If the file is missing, the function returns `None`."""
   want: ""
 - name: a sentence with "as none" or "means none" in it
   format: md
@@ -2753,17 +2615,10 @@
     /// deleted it. Wait a moment.
     pub struct A;
   want: ""
-- name: a question that opens with "Or"
+- name: a question that opens with "Or" after another question
   format: md
   input: |
-    Did the train stop? Or is the train still moving? The light is red. Or is the
-    light broken? The train stops. Or not? The page loads. Or is version 5.14 still
-    running?
-  want: ""
-- name: a question that opens with "Or" and has an abbreviation in it
-  format: md
-  input: |
-    The page loads. Or is the train at St. Louis still running?
+    Did the train stop? Or is the train still moving?
   want: ""
 - name: '"Or" that opens a paragraph or a list item, and "Or" in quotation marks'
   format: md

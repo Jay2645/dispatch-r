@@ -1,0 +1,21 @@
+# This rule catches a sentence that explains its last noun after a comma. An
+# example is "The page doesn't show the roster, the list of engines." To fix the
+# example, put the explanation in parentheses: "The page doesn't show the roster
+# (the list of engines)."
+#
+# The rule looks for a comma with "a", "an", or "the" after it. The next word
+# can be any word. The word after that is "for", "of", or "where". The rule also
+# looks for a comma with "the same" after it.
+#
+# The project's owner accepts "The switch moves the points, the two rails that
+# guide the wheels." The rule lets that sentence pass, because "rails" comes
+# after "the two". The rule also skips a sentence that starts with a phrase such
+# as "after the show", because the comma can mark the end of that phrase.
+extends: existence
+message: "'%s' explains the noun before the comma. Put the explanation in parentheses, as in 'the roster (the list of engines)'. If the sentence does not need the explanation, delete the explanation."
+level: error
+ignorecase: true
+nonword: true
+scope: sentence
+tokens:
+  - '(?<=\A\W*(?!(?:(?:and|but|so|then),?\s)?(?:after|although|among|as|at|based|because|before|between|by|despite|during|each\s(?:day|night|time)|every\s(?:day|night|time)|either|even|except|for|from|given|if|in|instead|like|on|once|otherwise|outside|over|rather|since|through|to|under|unless|unlike|until|when|whenever|where|wherever|whether|while|with|within|without|\w+ing|an?\s\w+\s(?:after|before|down|earlier|into|later)|the\s(?:day|first|following|last|next|night|other|rest|same|second|third|whole))\b)[^\s,;:.!?]+(?:\s[^\s,;:.!?]+){2,}),\s(?:(?:an?|the)\s[\w-]+\s(?:for|of|where)|the\ssame\s\w+)\s[^,.;:!?()]{1,80}(?=[.!?]?\s*\z)'

@@ -14,7 +14,6 @@ tokens:
   - 'deliberately'
   - 'by design'
   - 'just in case'
-  - 'just to be safe'
-  - '(?:(?<=\A|[.!?] )|, )to be safe(?=[,.])'
+  - '(?<!\bfound )to be safe'
   - 'for completeness'
   - 'there has to be a way'

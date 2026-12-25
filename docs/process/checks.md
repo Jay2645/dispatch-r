@@ -71,10 +71,10 @@ on its own from the repository root:
   summary must end without a period. The reason for the change goes below a blank
   line. To check a message, save the message in a file. Then run
   `python3 scripts/check-commit-form.py FILE` for the form and
-  `sh scripts/check-commit-wording.sh FILE` for the wording. Before the first
-  wording check, install [Vale](https://vale.sh/) yourself and run
-  `pre-commit run vale-sync`. The copy of Vale that the commit hooks install works
-  only inside the hooks. In an LLM agent's clone, the hooks run both commands on
+  `sh scripts/check-commit-wording.sh FILE` for the wording. Install
+  [Vale](https://vale.sh/) yourself and run `pre-commit run vale-sync` before the
+  first wording check. The copy of Vale that the commit hooks install works only
+  inside the hooks. In an LLM agent's clone, the hooks run both commands on
   every message. The agent switches them on with `git config dispatchr.agent true`.
   The hooks also refuse an agent's message that does not end with a line such as
   `Assisted-by: LLM`.

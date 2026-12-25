@@ -386,8 +386,8 @@ on [Tangled](https://tangled.org/). The README has its address.
    Tangled from that branch. Leave Tangled's main branch as it is.
 3. The review takes place on Tangled. To show new commits to the reviewer, push
    them to the same branch, then choose "Resubmit" on the pull request.
-4. When GitHub is back, push the same branch to GitHub and open a pull request
-   there. In its description, add a link to the pull request on Tangled. The owner
+4. Push the same branch to GitHub and open a pull request there when GitHub is
+   back. In its description, add a link to the pull request on Tangled. The owner
    can then read the review that took place there. The owner merges the pull
    request on GitHub after the checks pass.
 

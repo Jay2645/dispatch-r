@@ -1,7 +1,8 @@
 # "Each one stands for a folder the server knows" gives a program a mind. People
 # do know, want, and see things. The second pattern allows these verbs after a
-# word such as "reader" or "owner". It also lets the package name "ai-tells"
-# through.
+# word such as "reader" or "owner". If you write the
+# package name `ai-tells`, put the name in backticks. Vale (https://vale.sh/) skips
+# a name in backticks.
 #
 # Similar tools: Google.Anthropomorphism refuses two verbs, "sees" and "tells".
 # It also refuses them in a sentence about a person.
@@ -12,5 +13,5 @@ ignorecase: true
 nonword: true
 tokens:
   - '\b(?:JMRI|Dispatch-R|it|the (?:program|code|crate|server|client|check|tool|script|computer|decoder|command station))\s+(?:knows?|wants?|thinks?|believes?|understands?|cares?|remembers?|sees|hears|notices|tells)\b'
-  - '(?<!\b(?:agent|anybody|anyone|author|brakeman|child|children|conductor|contributor|crew|dispatcher|engineer|everybody|everyone|friend|guest|human|maintainer|member|modeler|nobody|operator|owner|people|person|programmer|railroader|reader|reviewer|she|he|someone|somebody|superintendent|trainmaster|user|visitor|who|whoever|yardmaster|you|they|we)s?\b[^.,;:?!]{0,35})\b(?<!\bai-)(?:knows|wants|thinks|believes|understands|cares|remembers|sees|hears|notices|tells|(?:does\snot|doesn''t)\s(?:see|hear|notice|tell)|(?:does|does\snot|doesn''t|can|cannot|can''t|must|needs\sto)\s(?:know|want|think|believe|understand|care|remember)|(?:crates|modules|programs|screens|shells|tools|that|which)\s(?:know|want|think|believe|understand|care|remember|see|hear|tell)|(?:crates|modules|programs|screens|shells|tests|tools)\s(?:that\s|which\s)?notice)\b'
+  - '(?<!\b(?:agent|anybody|anyone|author|brakeman|child|children|conductor|contributor|crew|dispatcher|engineer|everybody|everyone|friend|guest|human|maintainer|member|modeler|nobody|operator|owner|people|person|programmer|railroader|reader|reviewer|she|he|someone|somebody|superintendent|trainmaster|user|visitor|who|whoever|yardmaster|you|they|we)s?\b[^.,;:?!]{0,35})\b(?:knows|wants|thinks|believes|understands|cares|remembers|sees|hears|notices|tells|(?:does\snot|doesn''t)\s(?:see|hear|notice|tell)|(?:does|does\snot|doesn''t|can|cannot|can''t|must|needs\sto)\s(?:know|want|think|believe|understand|care|remember)|(?:crates|modules|programs|screens|shells|tools|that|which)\s(?:know|want|think|believe|understand|care|remember|see|hear|tell)|(?:crates|modules|programs|screens|shells|tests|tools)\s(?:that\s|which\s)?notice)\b'
   - '\b(?:check|crate|file|module|page|program|screen|script|server|test|tool)s?\s(?:has|have|had)\sno\sreason\sto\b(?!\sexist)'
