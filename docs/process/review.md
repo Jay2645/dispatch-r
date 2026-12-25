@@ -505,6 +505,8 @@ Mark every sentence that:
 - a person would not write or say;
 - leaves you asking "which one?" or "of what?", such as
   `Each comes from the last one`;
+- is only a part of a sentence, such as `Or someone may have reset Operations.`
+  Suggest one whole sentence;
 - describes something by what it is not;
 - ends with a comma and then a condition, an exception, or a second fact.
   Suggest a sentence that opens with "If" and gives the condition first;
@@ -516,7 +518,9 @@ Mark every sentence that:
   sentence that describes what the program does, step by step.
 
 Prefer one fact in each sentence. A sentence can join two facts with a word such
-as "and" or "because". You can still suggest two sentences.
+as "and", "or", or "because". If such a sentence is easy to read, leave the
+sentence whole. If you split a sentence, make each part a whole sentence that
+does not open with "Or".
 
 Then ask one more question of each sentence. Picture a programmer who runs
 model trains, explaining the code to a friend. Would that person write this
@@ -539,6 +543,7 @@ one of them:
 - `Dispatch-R stops writing until a person has looked`
 - `The server could send pages but had none to send.`
 - `The pairs of ends that connect`
+- `JMRI may be saving the file now. Or someone may have reset Operations.`
 - `Returns the cars and then the locomotives. The ones with only a DCC record come last.`
 - `The role of an item comes from the smallest place around it that has a role.`
 - `The check then reported the setting as lost, on a page that works.`

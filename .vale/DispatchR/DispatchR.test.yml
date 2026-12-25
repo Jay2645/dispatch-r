@@ -2617,6 +2617,43 @@
     The clerk checks the card, if necessary by phone. The crew leaves at noon, if
     possible with the caboose.
   want: ""
+- name: a sentence that opens with "Or"
+  format: rs
+  input: |
+    /// This file is missing. A person may be saving the file now. Or someone may
+    /// have deleted it. Wait a moment.
+    pub struct A;
+  contains: DispatchR.OpensWithOr
+- name: '"Or" after a sentence that ends with a bracket'
+  format: md
+  input: |
+    Pick a yard (the map shows each one). Or, type the name of the yard.
+  contains: DispatchR.OpensWithOr
+- name: '"or" in the middle of a sentence'
+  format: rs
+  input: |
+    /// This file is missing. A person may be saving the file now, or someone may have
+    /// deleted it. Wait a moment.
+    pub struct A;
+  want: ""
+- name: a question that opens with "Or"
+  format: md
+  input: |
+    Did the train stop? Or is the train still moving? The light is red. Or is the
+    light broken? The train stops. Or not? The page loads. Or is version 5.14 still
+    running?
+  want: ""
+- name: '"Or" that opens a paragraph or a list item, and "Or" in quotation marks'
+  format: md
+  input: |
+    Open the page on your phone.
+
+    Or type the address of the page.
+
+    - Or ask the crew.
+
+    The list has the word "Or" in it. ORD is an airport.
+  want: ""
 - name: a shell file may use the name `Assisted-by`
   format: sh
   input: |
