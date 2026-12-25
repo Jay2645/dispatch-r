@@ -18,9 +18,10 @@ use tokio::time::timeout;
 
 type TestResult<T = ()> = Result<T, Box<dyn Error>>;
 
-// Each test waits this long for the server. If the server has not answered by
-// then, the test fails.
-const LONGEST_WAIT: Duration = Duration::from_secs(30);
+// A test waits at most this long for the server.
+const LONGEST_WAIT: Duration = Duration::from_secs(15);
+// The server reads the layout again after this time.
+const TIME_BETWEEN_READS: Duration = Duration::from_secs(10);
 
 struct Server {
     program: Child,
@@ -51,7 +52,11 @@ fn start(data_folder: &Path) -> TestResult<Server> {
 
 impl Server {
     async fn wait_for(&mut self, words: &str) -> TestResult {
-        while let Some(line) = timeout(LONGEST_WAIT, self.log.next_line()).await?? {
+        self.wait_at_most(LONGEST_WAIT, words).await
+    }
+
+    async fn wait_at_most(&mut self, longest_wait: Duration, words: &str) -> TestResult {
+        while let Some(line) = timeout(longest_wait, self.log.next_line()).await?? {
             if line.contains(words) {
                 return Ok(());
             }
@@ -120,7 +125,8 @@ async fn the_server_stops_if_a_settings_file_has_a_mistake() -> TestResult {
         fs::write(folder.path().join(file), text)?;
         let mut server = start(folder.path())?;
         server.wait_for(problem).await?;
-        assert!(!server.program.wait().await?.success());
+        let status = timeout(LONGEST_WAIT, server.program.wait()).await??;
+        assert!(!status.success());
     }
 
     Ok(())
@@ -215,8 +221,9 @@ async fn the_server_finds_a_layout_that_appears_later() -> TestResult {
 
     let layout = folder.path().join("layout");
     fs::rename(unplugged, &layout)?;
+    let solved = format!("solved: {} is missing", layout.display());
     server
-        .wait_for(&format!("solved: {} is missing", layout.display()))
+        .wait_at_most(TIME_BETWEEN_READS + LONGEST_WAIT, &solved)
         .await?;
     server.wait_for("read 6 cars").await
 }
