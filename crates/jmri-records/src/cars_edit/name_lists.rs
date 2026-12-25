@@ -1,21 +1,21 @@
-//! The lists of names that [JMRI](https://www.jmri.org/) offers for a car, such
-//! as its list of roads. See "Lists of names" in
+//! The lists of names that [JMRI](https://www.jmri.org/) offers for cars and
+//! locomotives, such as its list of roads. See "Lists of names" in
 //! `docs/reference/jmri-inventory-files.md`.
 
 use roxmltree::Node;
 
-use super::{CarEditError, value_of};
-use crate::cars::CAR_FILE;
-use crate::edit::{Edits, NewElement};
+use super::value_of;
+use crate::edit::{EditError, Edits, NewElement};
 use crate::record_file::{RecordFileError, children};
 
-/// If a list is missing one of the names, adds the name to the list. The name
-/// goes where JMRI would sort it.
-pub(super) fn add_names(
+/// Adds new names to JMRI's lists, in JMRI's order. A list never gets one name
+/// twice. `root` is the top element of the file named `file`.
+pub(crate) fn add_names<E: From<RecordFileError> + From<EditError>>(
     edits: &mut Edits<'_>,
     root: Node<'_, '_>,
+    file: &'static str,
     mut names: Vec<(NameList, String)>,
-) -> Result<(), CarEditError> {
+) -> Result<(), E> {
     // If several new names belong at the same spot in a list, they are written
     // in the order of this sort.
     names.sort_by(|(list, name), (other_list, other)| {
@@ -26,12 +26,10 @@ pub(super) fn add_names(
     for (list, name) in names {
         let (list_tag, tag, attribute) = list.tags();
         let missing = RecordFileError::MissingList {
-            file: CAR_FILE.name,
+            file,
             element: list_tag,
         };
-        let element = children(root, list_tag)
-            .next()
-            .ok_or(CarEditError::File(missing))?;
+        let element = children(root, list_tag).next().ok_or(missing)?;
 
         if children(element, tag).any(|entry| value_of(entry, attribute) == name) {
             continue;
@@ -53,9 +51,9 @@ pub(super) fn add_names(
     Ok(())
 }
 
-/// One of the lists of names that JMRI offers for a car.
+/// One of the lists of names that JMRI offers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum NameList {
+pub(crate) enum NameList {
     Roads,
     Types,
     Colors,
