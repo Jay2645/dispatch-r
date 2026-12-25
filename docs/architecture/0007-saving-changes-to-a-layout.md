@@ -214,7 +214,9 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   writes in the folder or copies it, and reads only the files that the storage
   module asks for. If the path changes, Dispatch-R asks again. If Dispatch-R
   cannot find the folder, it asks where the folder is on this computer. Both
-  answers are kept with the install.
+  answers are kept with the install. Dispatch-R does not read a folder on another
+  computer before someone approves it
+  ([0006](0006-reading-and-saving-a-layout.md), section 2).
 - **While an area is read-only, people can still ask to add a new item, a bad
   order, a note, or a photo link.** Dispatch-R holds each request until the area
   is no longer read-only (0004, section 12). The item shows that the request is

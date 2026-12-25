@@ -98,10 +98,10 @@ another program follows the files and behavior of that program instead.
   network folder can send the person's sign-in to the computer that holds the
   folder. Dispatch-R does not open a network folder before someone approves it.
   Until then, Dispatch-R treats the folder like a drive that is not connected.
-  The share that holds the layout itself needs no approval. Dispatch-R checks a
-  path and every link in the path before opening anything. The rule is the same
-  on every operating system. A mapped drive or a mounted share counts as a
-  folder on this computer, because a person set it up.
+  If the person opens a layout by a path that names a share, that share needs no
+  approval. Dispatch-R checks a path and every link in the path before opening
+  anything. The rule is the same on every operating system. A mapped drive or a
+  mounted share counts as a folder on this computer, because a person set it up.
 - **An approval covers one share on one server.** At first, only the install's
   owner can approve a share. The owner can let other people approve shares.
   Dispatch-R saves approvals with the install. A layout from a stranger cannot
