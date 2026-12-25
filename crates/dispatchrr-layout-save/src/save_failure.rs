@@ -17,7 +17,7 @@ pub struct SaveFailure<E> {
     pub reason: FailureReason<E>,
     /// If a save stopped partway, this is the number of files that it had
     /// finished changing. The note and temporary files are then left on the
-    /// disk. `None` means that the save changed no file of the layout.
+    /// disk. `None` means that the save never tried to change a file.
     pub stopped_after: Option<usize>,
     /// The files that could not be cleaned up after the save failed.
     pub left_behind: LeftBehind<E>,

@@ -249,12 +249,29 @@ fn nothing_is_lost_if_steps_keep_failing() {
 }
 
 #[test]
-fn a_save_that_fails_before_the_first_change_cleans_up() {
+fn a_save_that_fails_before_it_moves_a_file_cleans_up() {
     for can_exchange in [true, false] {
         let mut folder = layout(can_exchange);
-        // The save takes five steps to write the note and the temporary files.
-        // Then it takes two steps to copy the first old file. Every try to
-        // change the first file then fails.
+        // The note and the temporary files take five steps. Each of the six
+        // tries to write the first copy then takes two steps.
+        folder.fails = Some((5..17, Fault::BeforeTheStep));
+
+        let failure = run(&folder).unwrap_err();
+
+        assert!(matches!(failure.reason, FailureReason::NotWritten(..)));
+        assert_eq!(failure.stopped_after, None);
+        assert_eq!(failure.left_behind, []);
+        assert_eq!(temporary_names(&folder), BTreeSet::new());
+        assert_all_old(&folder, "");
+    }
+}
+
+#[test]
+fn a_save_that_fails_while_it_moves_the_first_file_keeps_everything() {
+    for can_exchange in [true, false] {
+        let mut folder = layout(can_exchange);
+        // The note and the temporary files take five steps, and the first copy
+        // takes two. Every try to change the first file then fails.
         folder.fails = Some((7..13, Fault::BeforeTheStep));
 
         let failure = run(&folder).unwrap_err();
@@ -263,11 +280,35 @@ fn a_save_that_fails_before_the_first_change_cleans_up() {
             failure.reason,
             FailureReason::NotInPlace(name, Outcome::GaveUp("refused")) if name == Path::new(NAME)
         ));
-        assert_eq!(failure.stopped_after, None);
-        assert_eq!(failure.left_behind, []);
-        assert_eq!(temporary_names(&folder), BTreeSet::new());
+        assert_eq!(failure.stopped_after, Some(0));
+        assert_note_lists_every_file(&folder, "");
         assert_all_old(&folder, "");
     }
+}
+
+#[test]
+fn an_old_file_is_never_lost_on_a_share_that_stays_wrong() {
+    at_every_step(|can_exchange, step| {
+        for fault in FAULTS {
+            let mut folder = layout(can_exchange);
+            folder.late_old_names = Some(1000);
+            folder.fails = Some((step..step + 1, fault));
+
+            let result = run(&folder);
+
+            let case = format!("{fault:?} at {step}, {can_exchange}");
+            assert!(folder.still_has_the_first_file(), "{case}: {result:?}");
+        }
+
+        let mut folder = layout(can_exchange);
+        folder.late_old_names = Some(1000);
+        folder.write = Some((step, Write::AtTheName));
+
+        let result = run(&folder);
+
+        let case = format!("another program saves at {step}, {can_exchange}");
+        assert!(folder.still_has_the_first_file(), "{case}: {result:?}");
+    });
 }
 
 #[test]

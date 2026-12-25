@@ -69,6 +69,9 @@ pub struct Folder {
     pub read_while_missing: Cell<bool>,
     pub waits: Cell<usize>,
     pub missing_until: RefCell<BTreeMap<PathBuf, usize>>,
+    /// The number of waits for which the share reports an old file's name as
+    /// missing, after the share once found no file there.
+    pub late_old_names: Option<usize>,
     unreadable_until: Cell<usize>,
     /// Another program is still writing the target file. The file is complete
     /// after this number of waits.
@@ -275,7 +278,12 @@ impl FileSteps for Folder {
         }
 
         let Some(file) = files.get(name) else {
-            missing_until.insert(name.to_owned(), waits + LATE_ANSWERS);
+            let is_old = name.extension().is_some_and(|end| end == "dispatch-r-old");
+            let late = self
+                .late_old_names
+                .filter(|_| is_old)
+                .unwrap_or(LATE_ANSWERS);
+            missing_until.insert(name.to_owned(), waits + late);
             return Ok(None);
         };
 

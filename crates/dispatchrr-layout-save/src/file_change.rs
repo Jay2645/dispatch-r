@@ -175,16 +175,6 @@ impl FileChange {
         Ok(self.has_another_file(&self.find(steps)?))
     }
 
-    /// Returns true if Dispatch-R's failed change did not change the layout. In
-    /// that case, the temporary names are safe to remove.
-    pub(crate) fn changed_nothing<S: FileSteps>(&self, steps: &S) -> Result<bool, S::Error> {
-        let found = self.find(steps)?;
-        let is_in_place = self.new.is_some() && found.name == self.new;
-        let mut files = [found.new_file, found.kept_file].into_iter().flatten();
-        let has_only_copies = files.all(|file| Some(file) == self.new || Some(file) == found.name);
-        Ok(!is_in_place && has_only_copies)
-    }
-
     fn next<S: FileSteps>(&self, steps: &S) -> Result<Next, S::Error> {
         Ok(self.choose(&self.find(steps)?))
     }

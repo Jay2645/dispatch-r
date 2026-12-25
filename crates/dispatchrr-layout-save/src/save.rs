@@ -123,7 +123,7 @@ struct Save<'a, S: FileSteps> {
     note: SaveNote,
     note_contents: Vec<u8>,
     id: PermanentId,
-    /// Turns true at the first step that can change a file of the layout.
+    /// Turns true at the first try to move a file of the layout.
     has_started: bool,
     finished: usize,
     left_behind: LeftBehind<S::Error>,
@@ -277,10 +277,11 @@ impl<S: FileSteps> Save<'_, S> {
         }
     }
 
-    /// If the save changed no file of the layout, this removes the temporary
-    /// files and the note. If the save changed a file, this keeps them.
+    /// Removes what the save wrote only if the save never tried to move a file
+    /// of the layout. After a try, a network share can report that the old file
+    /// is missing although the file is there.
     fn stop(mut self, reason: FailureReason<S::Error>) -> SaveFailure<S::Error> {
-        let stopped_after = (!self.changed_nothing()).then_some(self.finished);
+        let stopped_after = self.has_started.then_some(self.finished);
 
         if stopped_after.is_none() {
             self.clean_up();
@@ -293,26 +294,12 @@ impl<S: FileSteps> Save<'_, S> {
         }
     }
 
-    fn changed_nothing(&self) -> bool {
-        if !self.has_started {
-            return true;
-        }
-
-        let first = self.note.files.first().filter(|_| self.finished == 0);
-        first.is_some_and(|file| {
-            // A share can report a moved file as missing for a moment.
-            (0..MOST_STEPS).for_each(|_| self.steps.wait());
-            let changed_nothing = || file.change.changed_nothing(self.steps);
-            matches!(keep_trying(self.steps, changed_nothing), Ok(true))
-        })
-    }
-
     fn clean_up(&mut self) {
         self.left_behind.clear();
         let mut files = vec![temporary_name(self.note_path, self.id, NEW)];
 
         for file in &self.note.files {
-            files.extend([file.change.new_file.clone(), file.change.kept_file.clone()]);
+            files.push(file.change.new_file.clone());
             files.extend(
                 file.copy
                     .iter()
