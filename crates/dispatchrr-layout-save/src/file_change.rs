@@ -18,7 +18,7 @@ use crate::{FileFingerprint, FileSteps};
 
 /// Dispatch-R tries this many steps to make a change, and then this many to put
 /// the old file back. A try that has to wait takes about half a second.
-const MOST_STEPS: usize = 6;
+pub(crate) const MOST_STEPS: usize = 6;
 
 /// One file that a save creates, replaces, or removes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -167,6 +167,22 @@ impl FileChange {
     fn has_another_file(&self, found: &Found) -> bool {
         let mut files = [found.new_file, found.kept_file].into_iter().flatten();
         files.any(|file| Some(file) != self.old && Some(file) != self.new)
+    }
+
+    /// Reads the files again. Returns true if a file under a temporary name has
+    /// contents that another program wrote.
+    pub(crate) fn finds_another_file<S: FileSteps>(&self, steps: &S) -> Result<bool, S::Error> {
+        Ok(self.has_another_file(&self.find(steps)?))
+    }
+
+    /// Returns true if Dispatch-R's failed change did not change the layout. In
+    /// that case, the temporary names are safe to remove.
+    pub(crate) fn changed_nothing<S: FileSteps>(&self, steps: &S) -> Result<bool, S::Error> {
+        let found = self.find(steps)?;
+        let is_in_place = self.new.is_some() && found.name == self.new;
+        let mut files = [found.new_file, found.kept_file].into_iter().flatten();
+        let has_only_copies = files.all(|file| Some(file) == self.new || Some(file) == found.name);
+        Ok(!is_in_place && has_only_copies)
     }
 
     fn next<S: FileSteps>(&self, steps: &S) -> Result<Next, S::Error> {

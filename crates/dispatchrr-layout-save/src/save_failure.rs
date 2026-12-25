@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use crate::{CheckFailure, Outcome};
 
-/// Lists the temporary files and notes that could not be removed. Each entry
+/// Lists the temporary files and notes that could not be cleaned up. Each entry
 /// has the reason.
 pub type LeftBehind<E> = Vec<(PathBuf, E)>;
 
@@ -15,11 +15,11 @@ pub type LeftBehind<E> = Vec<(PathBuf, E)>;
 pub struct SaveFailure<E> {
     /// Why the save failed.
     pub reason: FailureReason<E>,
-    /// If the save stopped partway, this is how many files it had already
-    /// changed, and the note and the temporary files are still on the disk. If
-    /// this is `None`, the save did not change any file of the layout.
+    /// If a save stopped partway, this is the number of files that it had
+    /// finished changing. The note and temporary files are then left on the
+    /// disk. `None` means that the save changed no file of the layout.
     pub stopped_after: Option<usize>,
-    /// The files that could not be removed after the save failed.
+    /// The files that could not be cleaned up after the save failed.
     pub left_behind: LeftBehind<E>,
 }
 

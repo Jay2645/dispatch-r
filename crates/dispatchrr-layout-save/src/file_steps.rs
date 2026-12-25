@@ -1,7 +1,7 @@
 //! The steps that a save uses to read and write files. The caller does the
 //! reading and writing. This crate never opens a file.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Carries out one step on a layout's files. The reply of a network share can
 /// get lost. The step then reports an error even though it worked.
@@ -16,6 +16,24 @@ pub trait FileSteps {
     ///
     /// Returns an error if the file exists but cannot be read.
     fn read(&self, file: &Path) -> Result<Option<Vec<u8>>, Self::Error>;
+
+    /// Returns the paths directly inside a folder. If there is no such folder,
+    /// the result is `None`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the folder exists but cannot be read.
+    fn list(&self, folder: &Path) -> Result<Option<Vec<PathBuf>>, Self::Error>;
+
+    /// Writes a new file in full, flushes it to the disk, and makes any missing
+    /// folder first. If a file already has the name, the step must fail and
+    /// leave that file as it is.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the name is in use or the write fails. After an
+    /// error, part of the new file may still be on the disk.
+    fn write_new(&self, file: &Path, contents: &[u8]) -> Result<(), Self::Error>;
 
     /// Swaps two files in one step. Both names have a file the whole time. If
     /// the disk or share cannot swap files, the result is `Ok(false)`.
@@ -45,7 +63,8 @@ pub trait FileSteps {
     /// new name.
     fn put_at_free_name(&self, file: &Path, name: &Path) -> Result<(), Self::Error>;
 
-    /// Removes one of Dispatch-R's temporary names.
+    /// Removes a temporary name or the note of a save. If the name is already
+    /// gone, the step succeeds.
     ///
     /// # Errors
     ///

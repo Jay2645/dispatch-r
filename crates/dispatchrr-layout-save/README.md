@@ -1,19 +1,27 @@
 # dispatchrr-layout-save
 
-Another program can change a layout's files after Dispatch-R reads them. This
-crate finds such a change. Dispatch-R can then leave the other program's work
-alone. The crate also puts a new file in place and keeps the old file beside it.
-The types for saving several files are in this crate. One of them is for the
-note that a save writes before it changes anything. See
+This crate saves several files of a layout as one change. Another program can
+change the files after Dispatch-R reads them. The crate finds such a change and
+leaves the other program's work alone. See
 [record 0007](../../docs/architecture/0007-saving-changes-to-a-layout.md) for the
 rules of a save.
 
+A save checks the files, writes a note that lists them, and writes every new file
+under a temporary name. Then it copies each old file and puts the new file in its
+place. At the end, the save removes the note. The old files of a home program
+stay in the folder under temporary names.
+
 The crate never opens a file. The caller hands over the functions that read and
-move files. An automatic check refuses code that opens a file in this crate. See
+write files. An automatic check refuses code that opens a file in this crate. See
 `.ast-grep/rules/crate-does-io.yml` for the check.
 
-TODO: Save several files as one change. Before each save, check whether
-another program changed the files. Dispatch-R cannot save a layout yet.
+TODO: Finish a save that stopped partway, or put the old files back. Until then,
+the note of such a save blocks every later save.
+
+TODO: When a save starts, remove the old files that the last save kept. Check
+each file against its old fingerprint first. Another program may have written to
+the file. The change log has to keep the fingerprints for this check. Until the
+TODO is done, the old files pile up in the folder.
 
 ## Crates we compared
 

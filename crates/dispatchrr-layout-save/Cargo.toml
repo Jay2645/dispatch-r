@@ -1,6 +1,6 @@
 [package]
 name = "dispatchrr-layout-save"
-description = "Checks whether another program changed a layout's files after Dispatch-R read them."
+description = "Saves several files of a layout as one change. Never writes over another program's work."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
