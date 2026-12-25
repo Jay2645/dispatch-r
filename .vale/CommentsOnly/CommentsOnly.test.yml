@@ -57,6 +57,22 @@
     cars = 3
   want: |
     1:3:CommentsOnly.Text:Reads the `cars` list.
+- name: a Dockerfile
+  format: Dockerfile
+  input: |
+    # Reads the list,
+    # one car at a time.
+    RUN echo "no cars"
+  want: |
+    1:3:CommentsOnly.Text:Reads the list, one car at a time.
+- name: a .dockerignore file
+  format: dockerignore
+  input: |
+    # Reads the list,
+    # one car at a time.
+    target
+  want: |
+    1:3:CommentsOnly.Text:Reads the list, one car at a time.
 - name: a Vale rule
   format: yml
   input: |

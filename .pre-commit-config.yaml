@@ -49,7 +49,7 @@ repos:
         entry: sh scripts/vale-sync.sh
       - id: vale
         args: [--output=line]
-        types_or: [rust, markdown, python, shell, javascript, yaml, toml]
+        types_or: [rust, markdown, python, shell, javascript, yaml, toml, dockerfile, dockerignore]
       - id: vale
         alias: vale-rules-tests
         name: the wording rules' tests
@@ -86,7 +86,7 @@ repos:
         alias: comments-only
         name: the comments and messages of the staged code
         args: [--config=.vale/comments-only.ini, --output=line]
-        types_or: [rust, python, shell, javascript, yaml, toml, ini, gitignore, gitattributes, editorconfig]
+        types_or: [rust, python, shell, javascript, yaml, toml, ini, gitignore, gitattributes, editorconfig, dockerfile, dockerignore]
         exclude: \.lock$
         stages: [manual]
         require_serial: true
