@@ -1197,6 +1197,7 @@ version = "0.0.1"
 dependencies = [
  "dispatchrr-core",
  "petgraph",
+ "serde",
 ]
 
 [[package]]
@@ -1206,6 +1207,15 @@ dependencies = [
  "dispatchrr-equipment",
  "serde",
  "toml",
+]
+
+[[package]]
+name = "dispatchrr-inventory"
+version = "0.0.1"
+dependencies = [
+ "dispatchrr-equipment",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1226,6 +1236,7 @@ version = "0.0.1"
 dependencies = [
  "alias-search",
  "dispatchrr-equipment",
+ "dispatchrr-inventory",
  "gungraun",
 ]
 

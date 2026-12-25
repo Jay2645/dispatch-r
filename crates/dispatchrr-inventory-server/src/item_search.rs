@@ -4,11 +4,7 @@
 
 use alias_search::SearchList;
 use dispatchrr_equipment::{InventoryItem, NamedPlace, ShopState};
-
-/// The number of cars and locomotives on one page of the Find screen.
-// TODO: Move this constant to a crate that the browser can use. The browser
-// needs the number to work out how many pages there are.
-pub const ITEMS_PER_PAGE: usize = 20;
+use dispatchrr_inventory::ITEMS_PER_PAGE;
 
 /// Holds a layout's cars and locomotives, and searches them. When the layout's
 /// files are read again, make a new `ItemSearch`.

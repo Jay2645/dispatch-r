@@ -4,7 +4,8 @@
 use dispatchrr_equipment::{
     InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, ShopState,
 };
-use dispatchrr_inventory_server::{ITEMS_PER_PAGE, ItemSearch};
+use dispatchrr_inventory::ITEMS_PER_PAGE;
+use dispatchrr_inventory_server::ItemSearch;
 
 fn item(road: &str, number: &str) -> InventoryItem {
     InventoryItem {

@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::iter;
 use std::num::NonZeroU8;
 
+use serde::{Deserialize, Serialize};
+
 use crate::suggested_codes::could_be_base_number;
 use crate::{
     CopyForm, NamedPlace, Place, PlaceLookup, RoadNumber, RoadNumberSettings, code_in_comment,
@@ -54,7 +56,8 @@ pub enum SettingsMistake {
 }
 
 /// What a location or track is used for.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Role {
     /// Trains run here.
     Layout,
