@@ -1,4 +1,4 @@
-//! Adds and changes cars in [JMRI](https://www.jmri.org/)'s
+//! Adds, changes, and deletes cars in [JMRI](https://www.jmri.org/)'s
 //! `operations/OperationsCarRoster.xml`. See "A new car" in
 //! `docs/reference/jmri-inventory-files.md` for what JMRI writes. New roads,
 //! types, colors, lengths, and owners are added to JMRI's lists.
@@ -17,7 +17,7 @@ use crate::rolling_stock::joined_key;
 mod change;
 pub(crate) mod name_lists;
 
-pub use change::{CarChange, CarValue, change_cars};
+pub use change::{CarChange, CarValue, change_cars, delete_cars};
 use name_lists::{NameList, add_names};
 
 /// The location and the track where a car is.

@@ -1,6 +1,6 @@
-//! Makes a test edit for [JMRI](https://www.jmri.org/) to open. The edit adds
-//! and changes cars. The program reads a car file and prints the edited text.
-//! Usage:
+//! This program edits a car file so that you can open the result in
+//! [JMRI](https://www.jmri.org/). The edit adds, changes, and deletes cars. The
+//! program reads a car file and prints the edited text. Usage:
 //!
 //! ```sh
 //! cargo run -p jmri-records --example edit_sample -- <car file>
@@ -9,7 +9,7 @@
 use std::error::Error;
 use std::io::Write as _;
 
-use jmri_records::{CarChange, CarPlace, CarValue, NewCar, add_cars, change_cars};
+use jmri_records::{CarChange, CarPlace, CarValue, NewCar, add_cars, change_cars, delete_cars};
 
 /// The sample layout is in HO scale.
 const SCALE: u32 = 6;
@@ -73,7 +73,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             ],
         }],
     )?;
-    // JMRI saved this car. The edit takes its comment off.
+    // The entry for PHW12345-7 comes from a file that JMRI saved. The edit
+    // takes its comment off.
     let cleared = change_cars(
         changed.as_bytes(),
         &[CarChange {
@@ -82,6 +83,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         }],
     )?;
 
-    std::io::stdout().write_all(cleared.as_bytes())?;
+    // C&E101 also comes from that file. It leads a kernel, so the kernel gets a
+    // new lead. ZZX2 is the caboose that was added above.
+    let deleted = delete_cars(cleared.as_bytes(), &["ZZX2", "C&E101"])?;
+
+    std::io::stdout().write_all(deleted.as_bytes())?;
     Ok(())
 }

@@ -1,5 +1,5 @@
-//! Changes the cars that are in the car file. See "A changed car or locomotive"
-//! in `docs/reference/jmri-inventory-files.md`.
+//! Changes and deletes the cars that are in the car file. See "A changed car or
+//! locomotive" in `docs/reference/jmri-inventory-files.md`.
 
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use roxmltree::Node;
 
 use super::name_lists::{NameList, add_names};
-use super::{ATTRIBUTE_ORDER, CarEditError, CarPlace, flag, joined, ounces};
+use super::{ATTRIBUTE_ORDER, CarEditError, CarPlace, flag, joined, ounces, value_of};
 use crate::cars::CAR_FILE;
 use crate::edit::{EditError, Edits, NewElement};
 use crate::record_file::{children, is_true};
@@ -102,6 +102,79 @@ pub fn change_cars(contents: &[u8], changes: &[CarChange<'_>]) -> Result<String,
     let root = document.root_element();
     add_names::<CarEditError>(&mut edits, root, CAR_FILE.name, names)?;
     Ok(edits.apply()?)
+}
+
+/// Deletes cars from the text of the car file. If you delete the lead car of a
+/// kernel, another car in the kernel becomes the lead.
+///
+/// # Errors
+///
+/// If you give a key that no car in the file has, the function returns
+/// [`CarEditError::NoSuchCar`]. If the file cannot be read, returns
+/// [`CarEditError::File`]. If the new lead car's entry in the file has anything
+/// inside it, such as a comment, the function returns
+/// [`CarEditError::HasChildren`].
+///
+/// Before you delete a car with this function, make sure that no JMRI train
+/// uses that car. If the car is in a kernel, ask your program's user before you
+/// delete it. JMRI's clones of a deleted car stay in the file.
+pub fn delete_cars(contents: &[u8], keys: &[&str]) -> Result<String, CarEditError> {
+    let document = CAR_FILE.parse(contents)?;
+    let list = CAR_FILE.find_list(&document)?;
+    let mut cars = cars_by_key(list);
+    let mut edits = Edits::new(&document);
+    // The entry that JMRI loads for each deleted car.
+    let mut loaded = Vec::new();
+    let mut removed = Vec::new();
+
+    for key in keys {
+        let car = cars
+            .remove(*key)
+            .ok_or_else(|| CarEditError::NoSuchCar((*key).to_owned()))?;
+        loaded.push(car);
+
+        // If only the first of two entries for one car went, JMRI would load
+        // the second entry. Another car can have the same ID, and it stays.
+        for entry in originals(list).filter(|entry| same_car(*entry, car)) {
+            edits.remove(entry)?;
+            removed.push(entry);
+        }
+    }
+
+    let leads = new_leads(list, &loaded, &removed)?;
+    write_back(&mut edits, list, leads)?;
+    Ok(edits.apply()?)
+}
+
+fn same_car(entry: Node<'_, '_>, other: Node<'_, '_>) -> bool {
+    ["roadName", "roadNumber"]
+        .iter()
+        .all(|name| value_of(entry, name) == value_of(other, name))
+}
+
+/// If the lead car of a kernel is deleted, JMRI makes the first car left in the
+/// kernel its lead.
+fn new_leads<'a, 'input>(
+    list: Node<'a, 'input>,
+    loaded: &[Node<'a, 'input>],
+    removed: &[Node<'a, 'input>],
+) -> Result<Vec<Rewrite<'a, 'input>>, CarEditError> {
+    let mut leaderless: HashSet<&str> = loaded
+        .iter()
+        .filter(|car| is_true(**car, "leadKernel"))
+        .map(|car| value_of(*car, "kernel"))
+        .filter(|kernel| !kernel.is_empty())
+        .collect();
+
+    children(list, "car")
+        .filter(|car| !removed.contains(car))
+        .filter(|car| leaderless.remove(value_of(*car, "kernel")))
+        .map(|car| {
+            let mut rewrite = Rewrite::of(car)?;
+            rewrite.set("leadKernel", "true");
+            Ok(rewrite)
+        })
+        .collect()
 }
 
 /// Every car in the list except JMRI's clones. A clone is the copy that JMRI
