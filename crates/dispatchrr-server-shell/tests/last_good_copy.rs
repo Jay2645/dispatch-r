@@ -53,8 +53,10 @@ fn a_missing_file_keeps_the_earlier_contents() {
 
     let error = copy.error().unwrap();
     assert_eq!(copy.contents().unwrap()[0].name, "Pine Hollow");
-    assert!(matches!(error, ReadError::Unreadable(path, cause)
-        if *path == file && cause.kind() == io::ErrorKind::NotFound));
+    assert!(
+        matches!(error.downcast_ref(), Some(ReadError::Unreadable(path, cause))
+        if *path == file && cause.kind() == io::ErrorKind::NotFound)
+    );
     assert!(error.to_string().starts_with(file.to_str().unwrap()));
     assert!(error.source().unwrap().is::<io::Error>());
 }
@@ -73,7 +75,7 @@ fn an_empty_or_cut_short_file_keeps_the_earlier_contents() {
 
         let error = copy.error().unwrap();
         assert_eq!(copy.contents().unwrap()[0].name, "Pine Hollow");
-        assert!(matches!(error, ReadError::Invalid(path, _) if *path == file));
+        assert!(matches!(error.downcast_ref(), Some(ReadError::Invalid(path, _)) if *path == file));
         assert!(error.to_string().starts_with(file.to_str().unwrap()));
         assert!(error.source().unwrap().is::<RecordFileError>());
     }
@@ -125,7 +127,9 @@ fn a_file_that_is_there_but_cannot_be_read_is_an_error() {
     copy.read(folder.path(), read_locations);
 
     assert!(copy.contents().is_none());
-    assert!(matches!(copy.error(), Some(ReadError::Unreadable(path, _)) if path == folder.path()));
+    assert!(
+        matches!(copy.error().unwrap().downcast_ref(), Some(ReadError::Unreadable(path, _)) if path == folder.path())
+    );
 }
 
 // The .bak file here is a link that points to itself. The system reports an
@@ -141,8 +145,10 @@ fn a_backup_that_cannot_be_checked_is_an_error() {
     copy.read(&folder.path().join("locations.xml"), read_locations);
 
     assert!(copy.contents().is_none());
-    assert!(matches!(copy.error(), Some(ReadError::Unreadable(_, cause))
-        if cause.kind() != io::ErrorKind::NotFound));
+    assert!(
+        matches!(copy.error().unwrap().downcast_ref(), Some(ReadError::Unreadable(_, cause))
+        if cause.kind() != io::ErrorKind::NotFound)
+    );
 }
 
 // This test saves a file 100 times. Each save starts without a .bak. The test
@@ -192,7 +198,9 @@ fn a_new_path_does_not_show_the_contents_of_the_old_one() {
 
     copy.read(&empty, read_locations);
     assert!(copy.contents().is_none());
-    assert!(matches!(copy.error(), Some(ReadError::Invalid(path, _)) if *path == empty));
+    assert!(
+        matches!(copy.error().unwrap().downcast_ref(), Some(ReadError::Invalid(path, _)) if *path == empty)
+    );
 
     copy.read(&file, read_locations);
     assert_eq!(copy.contents().unwrap()[0].name, "Pine Hollow");
