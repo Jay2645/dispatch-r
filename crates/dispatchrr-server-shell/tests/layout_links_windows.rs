@@ -1,0 +1,51 @@
+//! These tests follow links on Windows. If Windows does not let you make links,
+//! some of these tests fail at `unwrap`.
+#![cfg(windows)]
+
+use std::fs;
+use std::os::windows::fs::{symlink_dir, symlink_file};
+use std::path::PathBuf;
+
+use dispatchrr_server_shell::layout_access::{AccessError, LayoutAccess};
+
+// On Windows, a file can hold extra contents under a name such as `cars.txt:a`.
+// In this test, `cars.txt` is a link to a file in the `shelf` folder, and that
+// file has extra contents. The test asks for the extra contents through the
+// link and must get nothing.
+#[test]
+fn a_stream_that_a_link_does_not_have_is_not_opened() {
+    let folder = tempfile::tempdir().unwrap();
+    let layout = folder.path();
+    let shelf = layout.join("shelf");
+    fs::create_dir(&shelf).unwrap();
+    fs::write(shelf.join("cars.txt:a"), "PHW 11").unwrap();
+    symlink_file(shelf.join("cars.txt"), layout.join("cars.txt")).unwrap();
+    let access = LayoutAccess::new(layout.to_owned(), vec![]);
+    assert!(access.read(&layout.join("cars.txt")).unwrap().is_some());
+    assert_eq!(access.read(&layout.join("cars.txt:a")).unwrap(), None);
+}
+
+// `j::$INDEX_ALLOCATION` is another name for the folder `j`. `join` would read
+// this name as a path on drive J and drop the layout's folder. The test uses
+// `format!` to make the path.
+#[test]
+fn a_name_that_looks_like_a_drive_does_not_hide_a_link() {
+    let folder = tempfile::tempdir().unwrap();
+    let layout = folder.path();
+    symlink_dir(r"\\server.invalid\share", layout.join("j")).unwrap();
+    let access = LayoutAccess::new(layout.to_owned(), vec![]);
+    let path = format!(r"{}\j::$INDEX_ALLOCATION\cars.txt", layout.display());
+    let error = access.read(&PathBuf::from(path)).unwrap_err();
+    assert!(matches!(error, AccessError::NotApproved(_, Some(share))
+        if share.to_string() == r"\\server.invalid\share"));
+}
+
+#[test]
+fn a_name_with_a_forward_slash_is_refused() {
+    let folder = tempfile::tempdir().unwrap();
+    let layout = format!(r"\\?\{}", folder.path().display());
+    let access = LayoutAccess::new(PathBuf::from(&layout), vec![]);
+    let path = PathBuf::from(format!(r"{layout}\shelf/cars.txt"));
+    let error = access.read(&path).unwrap_err();
+    assert!(matches!(error, AccessError::Outside(asked) if asked == path));
+}

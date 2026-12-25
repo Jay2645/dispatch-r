@@ -41,8 +41,8 @@ pub enum PathTarget {
     /// The path is in this shared folder.
     Network(NetworkShare),
     /// The path starts with two slashes or with `\??\`, but it does not clearly
-    /// name a share or drive letter. The path may still lead to another
-    /// computer.
+    /// name a share, a drive letter, or a volume. The path may still lead to
+    /// another computer.
     Unknown,
 }
 
@@ -86,8 +86,17 @@ fn device_target(device: &str) -> PathTarget {
     match name.as_bytes() {
         [letter, b':'] if letter.is_ascii_alphabetic() => PathTarget::Local,
         name if name.eq_ignore_ascii_case(b"UNC") => share_target(rest),
+        _ if is_volume(name) => PathTarget::Local,
         _ => PathTarget::Unknown,
     }
+}
+
+// Windows also gives every drive a long name in the form shown below.
+fn is_volume(name: &str) -> bool {
+    let example = "Volume{00000000-0000-0000-0000-000000000000}";
+    let mut pairs = name.bytes().zip(example.bytes());
+    name.len() == example.len()
+        && pairs.all(|(byte, wanted)| byte == wanted || wanted == b'0' && byte.is_ascii_hexdigit())
 }
 
 // Reads the server and share from `server\share\file`. Windows ignores a `..`

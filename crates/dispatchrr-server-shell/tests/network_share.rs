@@ -70,6 +70,8 @@ fn a_drive_letter_or_an_ordinary_path_is_local() {
         r"C:\Trains\cars.xml:notes",
         r"C:\..\..\server\share",
         r"\\?\C:\Trains\.hidden\Club.",
+        r"\\?\Volume{b75e2c83-0000-0000-0000-602f00000000}\",
+        r"\\.\Volume{B75E2C83-0000-0000-0000-602F00000000}\Trains",
         "/mnt/nas/Club.jmri",
         "/home/someone/Club.jmri",
         r"C:\Trains\\server\share",
@@ -101,7 +103,9 @@ fn a_path_that_only_looks_like_a_network_path_is_unknown() {
         r"\\?\CC:\Trains",
         r"\\?\1:\Trains",
         r"\\?\",
-        r"\\.\Volume{b75e2c83-0000-0000-0000-602f00000000}\Trains",
+        r"\\?\Volumes\x",
+        r"\\?\Volume{b75e2c83-0000-0000-0000-602f0000000g}\Trains",
+        r"\\?\Volume{b75e2c83-0000-0000-0000-602f00000000}x\Trains",
         r"\\.\C:x",
     ];
 
@@ -135,6 +139,8 @@ fn a_device_path_that_can_climb_is_unknown() {
         r"\\.\C:\...\UNC\evil\share",
         r"\\.\C:\. .\UNC\evil\share",
         r"\\.\C:\Trains\.",
+        r"\\?\Volume{x}\..\UNC\evil\share",
+        r"\\?\Volume{b75e2c83-0000-0000-0000-602f00000000}\..\UNC\evil\share",
         r"\\.\C:\ ",
     ];
 
