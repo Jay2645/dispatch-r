@@ -248,10 +248,12 @@ can also come earlier if wanted.
 ## Living with JMRI
 
 - Anything JMRI has a concept for is saved in the files JMRI keeps, where JMRI
-  expects them, all the time. The one exception is the drawing of a track
-  diagram (see "If you are coming from JMRI"). Dispatch-R's extras live in a
-  subfolder JMRI ignores. Anything in the files that Dispatch-R does not use is
-  left alone.
+  expects them. The one exception is the drawing of a track diagram (see "If you
+  are coming from JMRI"). If JMRI's files cannot take a change now, for example
+  because JMRI is using them, Dispatch-R still saves your change. Dispatch-R
+  writes the change to JMRI's files when they can take it. Until then, JMRI
+  shows the old value. Dispatch-R's extras live in a subfolder JMRI ignores.
+  Anything in the files that Dispatch-R does not use is left alone.
 - The folder can sit on a network share.
 - JMRI's decoder and signal definitions are converted into formats made for
   Dispatch-R and shipped with it under the project's license, so they are there
@@ -264,22 +266,29 @@ can also come earlier if wanted.
   it warns you at once. You can find a list of these things below, in the
   section "If you are coming from JMRI".
 - **You can lose changes in these ways:**
-  - Running both programs on the same folder at the same moment. If
-    JMRI changes a file that Dispatch-R was about to save, Dispatch-R saves
-    nothing until JMRI is closed and you confirm which version is accurate.
+  - Running both programs on the same folder at the same moment. If JMRI changes
+    a file that Dispatch-R was about to save, Dispatch-R writes nothing to
+    JMRI's files until JMRI is closed and you confirm which version is accurate.
     Dispatch-R checks for changes just before every save, but a save by JMRI in
     the instant between that check and the write can still be lost.
   - Opening the folder in Dispatch-R again after you used it in JMRI. Dispatch-R
     loads the values in JMRI's files. If a value in the files is different from
     the one you set in Dispatch-R, Dispatch-R uses the value in the files.
     Dispatch-R also lists your changes that were undone. You can apply them
-    again.
+    again. If JMRI changed a value while your own change to it was still
+    waiting, you pick one of the two.
   - A layout checked out to a show laptop replaces the home copy when it is
-    checked back in, and the home copy is read-only in the meantime. If the
-    laptop is lost, you can cancel the check-out and work on the home copy
-    again. You then lose the changes that were made on the laptop. JMRI has no
-    record of a check-out, so if the home copy was changed in JMRI while the
-    layout was away, Dispatch-R warns before the check-in replaces it.
+    checked back in. In the meantime, Dispatch-R does not write in the home
+    copy, and the changes that you make at home wait. If the laptop is lost, you
+    can cancel the check-out and work on the home copy again. You then lose the
+    changes that were made on the laptop. JMRI has no record of a check-out, so
+    if the home copy was changed in JMRI while the layout was away, Dispatch-R
+    warns before the check-in replaces it.
+  - Making a change while Dispatch-R cannot write in the layout's folder, for
+    example because a network share is down or because you handed the layout to
+    JMRI. Dispatch-R keeps that change on the disk of the computer that it runs
+    on. If that disk fails before Dispatch-R can write in the folder again, the
+    change is lost.
 
 ## Hardware
 
@@ -403,7 +412,8 @@ Easy operation for train clubs at shows is a design goal.
 
 - No internet and no venue Wi-Fi needed: a travel router and a laptop.
 - The layout goes to the show as one folder that is checked out to the laptop
-  and checked back in afterwards. While it is out, the home copy is read-only.
+  and checked back in afterwards. While it is out, the changes that you make at
+  home wait.
 - Members check a locomotive in for the day, keep the throttle apps they know,
   or skip signing in altogether and use the throttles the club already has.
 - The public can get a supervised "drive this train" throttle with a speed cap

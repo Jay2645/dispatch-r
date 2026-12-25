@@ -459,20 +459,19 @@ detail:
 
 - For anything the layout's home program can represent, the home program's data
   is the record, written the way that makes the most sense to that program
-  ([0006](0006-reading-and-saving-a-layout.md)). The rest of this section
-  uses JMRI as the example. The rules in this section hold for every home
-  program.
-- **An area set read-only is never written, whatever is asked.** Dispatch-R
-  refuses requests that would write in a read-only area, and explains that
-  the area is read-only. The exception is a request that only adds something,
-  such as a new bad order. Dispatch-R holds that request until the area is
-  no longer read-only, and then saves it. While another program still owns
-  the roster, Dispatch-R also holds requests to add a locomotive. A track
-  warrant is never held, and is refused (0001, section 5). Dispatch-R keeps a
-  held request in the extras. The sender also keeps a copy of every held request
-  until Dispatch-R reports that the request is saved. If the extras cannot be
-  written, the sender has the only copy. Record 0007, section 7 lists the
-  requests that are held.
+  ([0006](0006-reading-and-saving-a-layout.md)). While a change waits, the new
+  value that Dispatch-R saved is the record. The next point explains when a
+  change waits. The rest of this section uses JMRI as the example. The rules in
+  this section hold for every home program.
+- **An area set read-only is never written, whatever is asked.** If a change
+  needs the home program's files and those files cannot be written now,
+  Dispatch-R saves the change in files that only Dispatch-R uses. The change
+  waits there until Dispatch-R can write it to the home program's files. An
+  addition, a change, and a deletion can all wait. Dispatch-R never refuses a
+  change only because the home program's files cannot take it now. A track
+  warrant never waits. If Dispatch-R cannot save it in the extras at once, the
+  warrant is refused (0001, section 5). Record 0007, section 7 has the rules for
+  a change that waits.
 - **When a file changes outside Dispatch-R, what happens depends on what
   Dispatch-R was doing with it:**
   - If Dispatch-R only reads the file, Dispatch-R loads the new version.
@@ -497,9 +496,10 @@ detail:
   and its user files in a different place on each computer. Dispatch-R reads
   where they are from the profile and never assumes. Record 0007, sections 7
   to 9 cover a layout whose parts lie outside its folder.
-- **A save that fails is never hidden.** The layout goes read-only, the
-  person is told, and the change is listed as not saved. No screen shows a
-  layout change as done until the change is on disk.
+- **A save that fails is never hidden.** The layout goes read-only, the person
+  is told, and the change waits. If Dispatch-R cannot save the waiting change
+  either, the change is listed as not saved. No screen shows a layout change as
+  done until the change is on disk.
 - The facts that only Dispatch-R keeps go in the extras subfolder, as plain
   files.
 - **A folder stays in the version of JMRI's file formats it was found in.**
@@ -515,9 +515,11 @@ detail:
   Dispatch-R checks the files again.
 - Changes are gathered for a moment and written together, and always written
   before the folder is handed over or the program stops. A request is answered
-  only once its change has been written (0001, section 1).
-- **While a layout is checked out, the home copy is read-only** to
-  Dispatch-R, and a phone's queued changes wait until it is back.
+  only once its change is on disk (0001, section 1). A change that waits is on
+  disk too.
+- **While a layout is checked out, the home copy is read-only** to Dispatch-R.
+  If someone makes a change in Dispatch-R during that time, the change waits
+  until the layout is back.
 - **Checking a layout back in never replaces a home copy that changed
   unnoticed.** JMRI has no record of a check-out. The home copy may have been
   edited while the layout was away. Check-in compares it with what was checked
@@ -527,8 +529,9 @@ detail:
   divides a layout into these areas itself, and they do not follow from how JMRI
   lays out its files. A file is written only when every area in it can be
   written. Record 0007, section 9 lists the files of each area in JMRI. The
-  extras are read-only only when the whole folder is. To share a folder with a
-  JMRI that is still running, Dispatch-R writes only the areas it has been given.
+  extras are read-only only when the layout is handed over or checked out, or
+  when another Dispatch-R has it. To share a folder with a JMRI that is still
+  running, Dispatch-R writes only the areas it has been given.
 - The whole layout is small enough to hold in memory: tens of thousands of
   items at the largest (ARCH-8). No database is needed, and a database file,
   which needs locking, never appears in the folder.

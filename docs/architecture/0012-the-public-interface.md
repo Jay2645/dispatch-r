@@ -89,15 +89,16 @@ This request moves a car from one shelf to another:
   trash.
 - **If a request has a field that the server does not recognize, the server
   refuses the request.** The sender then finds out about a misspelled field.
-- **A thing without an ID cannot be changed.** If someone adds a car in the home
-  program, the car has no ID until Dispatch-R can write to the folder (0001,
-  section 5). Until then, if an answer lists the car, it has the home program's
-  key for the car instead of an ID.
+- **If someone adds a car in the home program, Dispatch-R gives the car an ID
+  when it next reads the files** (0001, section 5). A program can then change
+  the car, also while Dispatch-R cannot write in the folder.
 - **If Dispatch-R has never written to a folder, the layout in it has no ID.**
-  One type of change sets the folder up for Dispatch-R (section 4). The program
-  that sends this change makes the layout's ID and puts it in `layout`.
-  Dispatch-R refuses every other change to a folder without an ID. If a phone
-  sends an old request for another layout, Dispatch-R refuses it.
+  The things in the folder have no IDs either. An answer that lists them has the
+  home program's key for each thing. One type of change sets the folder up for
+  Dispatch-R (section 4). The program that sends this change makes the layout's
+  ID and puts it in `layout`. Dispatch-R refuses every other change to a folder
+  without an ID. If a phone sends an old request for another layout, Dispatch-R
+  refuses it.
 - **An item on a shop track also has a place.** The shop track gives only the
   fault or the stage of the item ([0005](0005-inventory.md), section 3). A
   separate type of change records where the item is. For example, a person
@@ -111,13 +112,12 @@ This request moves a car from one shelf to another:
 
 | Answer | Meaning | HTTP status |
 |---|---|---|
-| `saved` | The change is on disk. The answer has the new values of each record that changed | 200 |
+| `saved` | The change is on disk. The answer has the new values of each record that changed. If a value waits for the home program's files, the record has the field `waiting` ([0007](0007-saving-changes-to-a-layout.md), section 7) | 200 |
 | `done` | Dispatch-R carried out this request before, or the layout is already as the request asks | 200 |
-| `held` | The change is not saved yet, because part of the layout is read-only. Dispatch-R saves the change when that part can be written again ([0007](0007-saving-changes-to-a-layout.md), section 7) | 202 |
 | `conflict` | A value in `was` is out of date. The answer has the values that the layout has now | 409 |
 | `needs-agreement` | Saving this change would make the home program act. For example, a train would no longer pick up a car. The answer lists what the home program would do | 409 |
 | `refused` | The change cannot be made. The answer has the reason | 403 if the sender lacks the permission, and 422 for any other reason |
-| `not-saved` | The save failed. If Dispatch-R cannot undo a part of the save, that part stays on disk and the answer lists it | 500 |
+| `not-saved` | The save failed, and Dispatch-R could not save the change as a waiting change either. If Dispatch-R cannot undo a part of the save, that part stays on disk and the answer lists it | 500 |
 
 - **If the HTTP status is not in the table, the answer has no name.** For
   example, the server answers 400 if it cannot read the request. It answers 401
@@ -130,8 +130,7 @@ This request moves a car from one shelf to another:
   explains each reason for people who write programs.
 - **Successful answers and errors have the same format.** [RFC
   9457](https://www.rfc-editor.org/rfc/rfc9457) is a standard format for errors.
-  Dispatch-R does not use it, because `saved`, `done`, and `held` are not
-  errors.
+  Dispatch-R does not use it, because `saved` and `done` are not errors.
 - **An answer shows only what the sender may see.** If the sender may not see
   the current values, a `conflict` comes without them.
 - **To agree to what the home program would do,** the sender sends the same
@@ -143,8 +142,9 @@ This request moves a car from one shelf to another:
 - **If no answer arrives, the sender cannot tell if the change was saved.** The
   sender sends the request again with the same ID. If the change was saved, the
   answer is `done`.
-- **To find out if a held request is saved, the sender sends it again.** The
-  answer is `held` until the change is saved.
+- **To find out if a change is in the home program's files, read the record.**
+  For each value that waits, the record has the field `waiting` with the home
+  program's value.
 - **Dispatch-R records the ID of a request only when the change is saved.** If a
   request was refused, it can be sent again.
 - **If the answer is `not-saved`, the sender can send the request again.** If a
@@ -218,7 +218,9 @@ never wait for a save. The rules are in 0001, section 1, and in
 - **If a program asks about the layout, the answer has the records and these
   facts:**
   - the layout's ID;
-  - whether the layout can be changed now, and the reason if it is read-only;
+  - whether Dispatch-R accepts changes to the layout now;
+  - if Dispatch-R refuses changes, the reason;
+  - whether any change waits for the home program's files;
   - the run marker (section 6);
   - the number of the newest event. The records in the answer already show what
     that event changed.
@@ -295,6 +297,10 @@ Each event looks like this:
   that is not in `was`.
 - For each type of change, a test sends the request without the permission. The
   test checks that the answer is `refused` and that nothing has changed.
+- A test makes the home program's files read-only and sends a change, an
+  addition, and a deletion. Each answer is `saved`, and the home program's files
+  stay as they were. When the files can be written again, the test checks that
+  they have the change, the addition, and the deletion.
 - A test sends a request that changes a value but does not have the old value in
   `was`. The test checks that the answer is `refused` and that nothing has
   changed.

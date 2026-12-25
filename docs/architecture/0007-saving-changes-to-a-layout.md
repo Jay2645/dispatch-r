@@ -13,18 +13,21 @@
    before it is replaced.
 3. **A person decides when two programs change the same file.** If another
    program changes a file that Dispatch-R was about to save, Dispatch-R does not
-   write any file until that program has stopped using the files and a person
-   confirms which version is accurate. Before Dispatch-R stops writing, it gives
-   that program's file its name back if a save has moved the file aside (section
-   2).
+   write any of that program's files until that program has stopped using the
+   files and a person confirms which version is accurate. If a save has moved
+   one of those files aside, Dispatch-R puts the file back under its own name
+   before it stops writing (section 2).
 4. **One Dispatch-R at a time writes to a layout.** A second one opens the
    layout read-only.
 5. **Old versions of files are kept for 30 days.** A full copy is made before
    the first save to a folder that already existed.
 6. **A person can undo a saved change.** The undo is a new change with the old
    values.
-7. **Handing a layout to its home program stops all writing** until a person
-   takes the layout back.
+7. **Handing a layout to its home program stops all writing** in the layout's
+   folder until a person takes the layout back.
+8. **If the home program's files cannot take a change now, Dispatch-R saves the
+   change in files that only Dispatch-R uses.** When the home program's files
+   can take the change, Dispatch-R writes it there (section 7).
 
 The requirements this answers are JMRI-2 to JMRI-5, JMRI-8, INV-48, INV-57,
 ARCH-8, ARCH-9, and the folder and backup rules in section 17 of
@@ -49,8 +52,7 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   - **A refusal, with the reason.** For example, a road and number are already
     in use.
   - **A file cannot be read now.** The service waits and asks again. If the file
-    stays unreadable, the service does not save the change, and the person gets
-    a message that the change was not saved.
+    stays unreadable, the change waits (section 7).
 - **A person agrees to exactly what is saved.** After the person agrees to the
   effects, the service asks the module again. If the effects are now different,
   the service shows the new ones and asks the person again.
@@ -103,7 +105,8 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   put back from the copies. If a file has contents that are not in the note,
   another program has changed it. The service then leaves every file as it is,
   and section 3 applies. If the save can be neither finished nor put back, the
-  person sees which parts were saved.
+  person sees which parts were saved. If the old files are put back, the changes
+  in that save wait (section 7).
 - **To replace a file, the service swaps the new file with the old file. If the
   service cannot swap the two files, the service moves the old file aside and
   then gives the new file the old file's name.** The rule covers every file that
@@ -191,11 +194,11 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 - **A changed file that Dispatch-R only reads is loaded again.** If the module
   used the old contents to prepare a change, the service asks the module again.
 - **A changed file that Dispatch-R writes trips the write guard.** Every area
-  becomes read-only. Dispatch-R lists the changes that were waiting as not
-  saved, and the people who asked for those changes get a message. The write
-  guard compares files. The check in 0001, section 1 compares the thing being
-  changed, such as a car, and refuses a late request to move a car that has
-  moved since. That check still applies when every file is unchanged.
+  becomes read-only. The changes in the save that was under way wait (section
+  7). New changes wait too. The write guard compares files. The check in 0001,
+  section 1 compares the thing being changed, such as a car, and refuses a late
+  request to move a car that has moved since. That check still applies when
+  every file is unchanged.
 - A storage module can also list signs that the home program has just opened
   files that Dispatch-R writes. Such a sign trips the guard too, because the
   home program may later save an old copy from its memory.
@@ -203,7 +206,7 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   is closed.** In a layout shared by area (0004, section 12), the person instead
   confirms that the other program is not using the areas that Dispatch-R writes.
   Dispatch-R then catches up. Restarting Dispatch-R keeps the read-only state
-  and the list of changes that were not saved.
+  and the changes that wait.
 - **Catching up means reading everything again.** Dispatch-R takes the home
   program's values, compares them with the values it last read or wrote, matches
   the entries by the rules in [0005](0005-inventory.md), section 8, and enters
@@ -215,15 +218,16 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   value, or accepts every value from the home program with one button. The
   layout stays read-only until every value in the list has been settled. A
   version picked from Dispatch-R is saved as an ordinary new change.
-- **A value has two versions in any of three cases.** In the first, the change
-  that was waiting to be saved has a different value from the home program's
-  files. In the second, the home program has changed a value that Dispatch-R
-  saved after it last caught up. In the third, the home program has gone back to
-  a value from before a change in the log, so that change and every later change
-  to the same value were undone. Dispatch-R offers the newest of its own values.
+- **A value has two versions in any of three cases.** In the first, the home
+  program has changed a value that a waiting change also changes. In the second,
+  the home program has changed a value that Dispatch-R saved after it last
+  caught up. In the third, the home program has gone back to a value from before
+  a change in the log, so that change and every later change to the same value
+  were undone. Dispatch-R offers the newest of its own values.
 - **When Dispatch-R catches up at an ordinary start, or when a person takes the
   layout back,** it uses the home program's values and stays writable. Changes
-  that were undone are listed, and the person can apply them again.
+  that were undone are listed, and the person can apply them again. Dispatch-R
+  then goes through the waiting changes (section 7).
 
 ## 4. One Dispatch-R at a time
 
@@ -267,8 +271,8 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   one after 30 days.
 - **Before its first save to a folder that already existed, Dispatch-R copies
   the whole folder.** An outside folder (section 7) is copied before the first
-  save there. If there is no room for that copy, nothing is saved. The copy
-  stays until a person deletes it.
+  save there. If there is no room for that copy, Dispatch-R writes nothing in
+  the folder. The copy stays until a person deletes it.
 - **Restoring is a save like any other.** The person sees the difference first,
   and the versions being replaced are kept.
 - Backups are ordinary files in the extras, so a person can restore them without
@@ -287,9 +291,9 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
 | `in-use.json` | the in-use mark (section 4) |
 | `settings.toml` | the layout's settings |
 | `records/` | one file for each type of record, with the values last read from the home program or written to it |
-| `history/` and `changes/` | the history and the change log, with one file for each day, and the changes that were not saved (section 3) |
+| `history/` and `changes/` | the history and the change log, with one file for each day |
 | `saving/` | the note for the save that is under way |
-| `waiting/` | held requests |
+| `waiting/` | the changes that wait for the home program's files |
 | `trash/`, `documents/`, and `backups/` | deleted records, documents kept with a record (INV-55), and old versions of files |
 
 - With one file for each type of record, 18,000 cars and locomotives load
@@ -307,25 +311,69 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   answers are kept with the install. Dispatch-R does not read a folder on another
   computer before someone approves it
   ([0006](0006-reading-and-saving-a-layout.md), section 2).
-- **While an area is read-only, people can still ask to add a new item, a bad
-  order, a note, or a photo link.** Dispatch-R holds each request until the area
-  is no longer read-only (0004, section 12). The item shows that the request is
-  waiting, and the office lists every one. The sender can cancel a request that
-  waits. When the area is no longer read-only, Dispatch-R goes through the
-  waiting requests, oldest first. It runs every check on each request again. If a
-  request does not pass a check, Dispatch-R shows the reason to the sender.
 - An observation that cannot be saved waits in the install's data folder (0001,
   section 4) and goes into the history with the next save. Its ID keeps it from
   being added twice.
 
+### Changes that wait
+
+- **A change waits if the home program's files cannot take it now.** For
+  example, another program owns the roster, the layout is handed over, the write
+  guard has tripped, or the folder's drive is not connected. The change is
+  saved, and every screen shows the new value. A mark on the item shows that the
+  home program does not have the value yet. The office lists every waiting
+  change.
+- **Only the areas that cannot be written wait** (0004, section 12). For
+  example, a new locomotive belongs in JMRI's Operations and in its roster. If
+  only Operations can be written, Dispatch-R writes the locomotive there, and
+  the roster entry waits. All files of one area are written together.
+- **Waiting changes are kept in `waiting/`.** Dispatch-R also writes there after
+  the write guard has tripped, because only Dispatch-R uses the extras. If
+  Dispatch-R cannot write in the layout's folder, Dispatch-R keeps the change in
+  the install's data folder (0001, section 4). While the layout is handed over
+  or checked out, Dispatch-R keeps the change in the install's data folder too.
+  If the server's disk fails before the change is written to the layout's
+  folder, the change is lost.
+- **The changes in `waiting/` belong to the layout's folder.** A check-out takes
+  them along, and they come back when the layout is checked in. A change in the
+  install's data folder stays with the install. When that install can write in
+  the folder again, it writes the change. If another install has the layout by
+  then, the office of the first install still lists the change, and nobody can
+  write it from there. A person can then make the change again in the other
+  install.
+- **When the home program's files can be written again, Dispatch-R writes the
+  waiting changes,** oldest first. Dispatch-R runs every check on each change
+  again. If a change does not pass a check, the change keeps waiting, and
+  Dispatch-R shows the reason to the person who made it. If the home program
+  would now act on the change in a new way, a person has to agree first (section
+  1).
+- **If the home program has changed the same value in the meantime,** the person
+  picks one of the two versions. Until then, the item shows both versions, and
+  the change waits. If the write guard has not tripped (section 3), every other
+  change is saved as usual.
+- **Anyone with the permission for a change can cancel it while it waits.** The
+  item then has the home program's value again.
+- **A planned move in the home program does not make a change wait.** Suppose
+  that a car is on one of JMRI's trains. The screen shows what the train will
+  do. When the person agrees, Dispatch-R writes the change
+  ([0005](0005-inventory.md), section 2).
+- **In these cases, Dispatch-R refuses changes to the layout:**
+  - Nobody has set the folder up in Dispatch-R yet.
+  - Another install has the layout (section 4).
+  - A newer Dispatch-R wrote the extras.
+  - Nobody has answered yet whether the folder is a copy (section 8).
+
 ## 8. Handing over, checking out, and copies
 
-- **Handing over:** Dispatch-R finishes the save under way, deletes the old
-  files that it kept (section 2), records in `layout.json` that the layout is
-  handed over, removes the in-use mark, and then writes nothing at all, not even
-  in the extras. The layout stays handed over after a restart. When a person
-  takes it back, Dispatch-R catches up. Quitting Dispatch-R also leaves the
-  folder ready for the home program, and starting it again needs no extra step.
+- **Handing over:** Dispatch-R finishes the save under way. It writes each
+  waiting change that the home program's files can take, and shows the changes
+  that still wait. Then it deletes the old files that it kept (section 2),
+  records in `layout.json` that the layout is handed over, and removes the
+  in-use mark. After that, Dispatch-R writes nothing at all in the layout's
+  folder, not even in the extras. The layout stays handed over after a restart.
+  When a person takes it back, Dispatch-R catches up. Quitting Dispatch-R also
+  leaves the folder ready for the home program, and starting it again needs no
+  extra step.
 - **Checking out** makes a full copy for another computer and gives the
   check-out an ID. The home copy keeps that ID with a fingerprint of every file
   except `layout.json` and `in-use.json`. Files from outside the layout's folder

@@ -68,6 +68,22 @@ section 17. It fills in section 11 of
   lease covers all its locomotives.
 - A lease on a locomotive that a handheld throttle takes over ends quietly
   (0001, section 4).
+- **If someone changes the DCC address of a locomotive that has a lease, the
+  throttle stays on the old address.** Until the lease ends, every command goes
+  to the old address. Every stop goes there until the train has been seen at
+  zero, even if the lease has already ended. Until then, a decoder write that
+  reaches the old address counts as a write to this locomotive (section 7). If
+  another throttle takes the locomotive over, that throttle uses the old address
+  too. The throttle offers to take the locomotive at its new address. If the
+  driver accepts, Dispatch-R first sends a stop to the old address.
+- **If someone deletes a locomotive that has a lease, the lease goes on.** The
+  throttle can still drive the locomotive until the lease ends. Every stop still
+  goes to the address that the locomotive had.
+- **A locomotive that has a lease holds the address that its throttle uses.**
+  Every other locomotive with that address shows the same holder (UI-26). If the
+  lease ends while the train is moving, the locomotive holds the address until
+  the train has been seen at zero. To drive at that address, a driver first has
+  to take over the locomotive that holds the address (0004, section 11).
 - **A lease lasts as long as its holder can be reached:**
 
 | Holder | The lease lasts while |
