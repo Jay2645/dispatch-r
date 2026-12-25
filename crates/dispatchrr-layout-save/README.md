@@ -15,6 +15,10 @@ The crate never opens a file. The caller hands over the functions that read and
 write files. An automatic check refuses code that opens a file in this crate. See
 `.ast-grep/rules/crate-does-io.yml` for the check.
 
+The `write_file` function writes one file of the extras without a note. Use it
+for a file such as `layout.json` when there is nothing else to save. The function
+first copies the old file to the backup path that the caller gives.
+
 If a write stops partway, a file of the extras can be missing. The
 `put_extras_back` function finds the old file under its temporary name and
 renames the old file to the real name. The function also reports each file that
@@ -45,8 +49,8 @@ TODO: If a crash left a temporary note behind, remove that file. A recovery gets
 every temporary name from the note. If the note was never completed, that file
 stays.
 
-TODO: Add a way to write one file of the extras without a full save. Dispatch-R
-sometimes has to write only `layout.json` or only `in-use.json`.
+TODO: Delete the `.dispatch-r-new` files that a stopped write leaves behind.
+Until then, they stay in the folder.
 
 TODO: Delete a `.dispatch-r-removed` file that a save could not delete. Until
 then, the file stays in the folder.

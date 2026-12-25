@@ -69,6 +69,10 @@ pub struct Folder {
     pub read_while_missing: Cell<bool>,
     pub waits: Cell<usize>,
     pub missing_until: RefCell<BTreeMap<PathBuf, usize>>,
+    /// The parts are a file, a step, and a count of waits. Once the step is
+    /// reached, the next read of the file finds nothing. The share finds the
+    /// file again after that many waits.
+    pub goes_missing: RefCell<Option<(PathBuf, usize, usize)>>,
     /// The number of waits for which the share reports an old file's name as
     /// missing, after the share once found no file there.
     pub late_old_names: Option<usize>,
@@ -332,6 +336,14 @@ impl FileSteps for Folder {
         }
 
         let mut missing_until = self.missing_until.borrow_mut();
+        let mut goes_missing = self.goes_missing.borrow_mut();
+        let starts_now = |(file, step, _): &mut (PathBuf, usize, usize)| {
+            file == name && self.steps_taken.get() >= *step
+        };
+
+        if let Some((file, _, late)) = goes_missing.take_if(starts_now) {
+            missing_until.insert(file, waits + late);
+        }
 
         if missing_until.get(name).is_some_and(|until| waits < *until) {
             return Ok(None);

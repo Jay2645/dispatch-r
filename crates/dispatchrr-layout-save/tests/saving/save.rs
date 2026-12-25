@@ -445,6 +445,23 @@ fn a_file_that_is_missing_or_incomplete_for_a_moment_does_not_stop_the_save() {
 }
 
 #[test]
+fn a_new_file_that_goes_missing_for_a_moment_does_not_stop_the_save() {
+    for can_exchange in [true, false] {
+        for name in [NAME, LOG] {
+            let folder = layout(can_exchange);
+            let new_file = format!("{name}.{}.dispatch-r-new", job().id);
+            folder.goes_missing.replace(Some((new_file.into(), 0, 3)));
+
+            let result = run(&folder);
+
+            let case = format!("{name}, {can_exchange}");
+            assert!(result.is_ok(), "{case}: {result:?}");
+            assert_nothing_is_lost(&folder, &result, &case);
+        }
+    }
+}
+
+#[test]
 fn a_file_that_stays_missing_or_unreadable_stops_the_save_before_it_starts() {
     let mut folder = layout(true);
     folder

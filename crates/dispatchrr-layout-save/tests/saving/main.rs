@@ -10,3 +10,5 @@ mod missing_files;
 mod recover;
 #[cfg(test)]
 mod save;
+#[cfg(test)]
+mod write_file;

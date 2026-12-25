@@ -209,6 +209,10 @@ impl FileChange {
             return Next::RemoveSpareKeptName;
         }
 
+        if found.name == self.old && found.new_file.is_none() && self.new.is_some() {
+            return Next::LookAgain;
+        }
+
         if found.name != self.old || found.new_file != self.new {
             return Next::StopChanged;
         }

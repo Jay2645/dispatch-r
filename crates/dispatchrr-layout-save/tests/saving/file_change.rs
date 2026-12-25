@@ -358,6 +358,20 @@ fn a_file_that_another_program_removed_stays_removed() {
 }
 
 #[test]
+fn the_old_file_stays_if_the_new_file_is_really_gone() {
+    for fails in [None, Some((0..usize::MAX, Fault::BeforeTheStep))] {
+        let mut folder = Folder::new(&[(NAME, "old")], true);
+        folder.fails = fails;
+
+        assert_eq!(replace().make(&folder), Outcome::ChangedByAnotherProgram);
+
+        assert_eq!(folder.names(), [NAME]);
+        assert_eq!(folder.contents(NAME).unwrap(), "old");
+        assert_eq!(folder.steps_taken.get(), 0);
+    }
+}
+
+#[test]
 fn a_changed_old_file_gets_its_name_back_if_the_name_is_missing() {
     let mut folder = both_files(true);
     folder.fails = Some((1..2, Fault::BeforeTheStep));

@@ -638,6 +638,31 @@ fn a_file_that_is_reported_missing_for_a_moment_does_not_stop_a_recovery() {
 }
 
 #[test]
+fn a_new_file_that_goes_missing_for_a_moment_does_not_stop_a_recovery() {
+    for can_exchange in [true, false] {
+        let stop = Stop {
+            target: NAME,
+            can_exchange,
+            step: ALL_WRITTEN,
+            fault: Fault::BeforeTheStep,
+        };
+        let folder = stop.folder();
+        // The recovery has already found every new file when it takes its first
+        // step.
+        folder
+            .goes_missing
+            .replace(Some((new_file(NAME).into(), 1, 3)));
+
+        let result = run_recovery(&folder);
+
+        let is_finished = matches!(&result, Ok(Recovered::Finished(left)) if left.is_empty());
+        assert!(is_finished, "{can_exchange}: {result:?}");
+        assert_all_new(&folder, "");
+        assert_old_files_are_kept(&folder, "");
+    }
+}
+
+#[test]
 fn a_folder_that_cannot_be_read_is_not_changed() {
     for (_, mut folder) in stopped_saves(NAME, false) {
         folder.unreadable_from = Some((0, usize::MAX));

@@ -7,7 +7,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::{Save, keep_trying, unreadable};
+use super::{Save, Writer, keep_trying, unreadable};
 use crate::file_change::Found;
 use crate::save_note::change_with_temporary_names;
 use crate::temporary_name::{NEW, temporary_name};
@@ -63,12 +63,11 @@ pub fn recover<S: FileSteps>(
     let mut save = Save {
         steps,
         note_path,
-        id: note.id,
+        writer: Writer::new(steps, note.id),
         note,
         note_contents,
         has_started: true,
         finished: 0,
-        left_behind: Vec::new(),
     };
     save.recover().map_err(|reason| save.report(reason))
 }
@@ -179,7 +178,9 @@ impl<S: FileSteps> Save<'_, S> {
         self.delete_older_files()?;
         self.finish(&files)?;
         self.remove_temporary_files()?;
-        Ok(Recovered::Finished(std::mem::take(&mut self.left_behind)))
+        Ok(Recovered::Finished(std::mem::take(
+            &mut self.writer.left_behind,
+        )))
     }
 
     /// Puts back each file that the save left missing.
@@ -264,7 +265,7 @@ impl<S: FileSteps> Save<'_, S> {
             } else if seen.found.new_file.is_some() {
                 // After a swap, the old file still has the temporary name of
                 // the new file.
-                self.put_in_place(&seen.file.change, true)?;
+                self.writer.put_in_place(&seen.file.change, true)?;
             }
         }
 
@@ -288,13 +289,15 @@ impl<S: FileSteps> Save<'_, S> {
         let copies = files.iter().filter_map(|seen| seen.file.copy.as_deref());
         let mut spare: Vec<_> = copies
             .chain([self.note_path])
-            .map(|path| temporary_name(path, self.id, NEW))
+            .map(|path| temporary_name(path, self.note.id, NEW))
             .collect();
         spare.extend(files.iter().flat_map(Seen::spare_files));
 
-        self.left_behind.retain(|(path, _)| !spare.contains(path));
-        self.remove(spare);
-        self.remove(vec![self.note_path.to_owned()]);
+        self.writer
+            .left_behind
+            .retain(|(path, _)| !spare.contains(path));
+        self.writer.remove(spare);
+        self.writer.remove(vec![self.note_path.to_owned()]);
         Ok(())
     }
 

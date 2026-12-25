@@ -8,6 +8,7 @@
 
 mod put_extras_back;
 mod recover;
+mod write_file;
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -24,6 +25,7 @@ use crate::{
 
 pub use put_extras_back::{MissingFile, PutBackFailure, put_extras_back};
 pub use recover::{Recovered, RecoveryFailure, recover};
+pub use write_file::write_file;
 
 /// Saves all the files as one change, with its note at `note_path` in the
 /// extras. The result lists each file that could not be renamed or removed.
@@ -50,18 +52,17 @@ pub fn save<S: FileSteps>(
         note_path,
         note,
         note_contents,
-        id: job.id,
         has_started: false,
         finished: 0,
-        left_behind: Vec::new(),
+        writer: Writer::new(steps, job.id),
     };
 
     if let Err(reason) = save.run(&job.steps) {
         return Err(save.stop(reason));
     }
 
-    save.remove(vec![note_path.to_owned()]);
-    Ok(save.left_behind)
+    save.writer.remove(vec![note_path.to_owned()]);
+    Ok(save.writer.left_behind)
 }
 
 /// Checks that the save can start. Returns the contents of the save's note.
@@ -174,21 +175,29 @@ struct Save<'a, S: FileSteps> {
     note_path: &'a Path,
     note: SaveNote,
     note_contents: Vec<u8>,
-    id: PermanentId,
     /// Turns true at the first try to move a file of the layout.
     has_started: bool,
     finished: usize,
+    writer: Writer<'a, S>,
+}
+
+/// Writes files for a save or for `write_file`. If it cannot clean up a
+/// temporary file or a note, it adds that file to a list.
+struct Writer<'a, S: FileSteps> {
+    steps: &'a S,
+    /// Part of every temporary name that the writer makes.
+    id: PermanentId,
     left_behind: LeftBehind<S::Error>,
 }
 
 impl<S: FileSteps> Save<'_, S> {
     fn run(&mut self, job_steps: &[SaveStep]) -> Result<(), FailureReason<S::Error>> {
         let files = self.note.files.clone();
-        self.create(self.note_path, &self.note_contents.clone())?;
+        self.writer.create(self.note_path, &self.note_contents)?;
 
         for (step, file) in job_steps.iter().zip(&files) {
             if let Some(contents) = &step.new {
-                self.write_in_full(&file.change.new_file, contents)?;
+                self.writer.write_in_full(&file.change.new_file, contents)?;
             }
         }
 
@@ -275,15 +284,81 @@ impl<S: FileSteps> Save<'_, S> {
     /// Copies the old file and puts the new file in place.
     fn make(&mut self, file: &NotedFile) -> Result<(), FailureReason<S::Error>> {
         let change = &file.change;
+        self.writer.copy_old_file(change, file.copy.as_deref())?;
+        self.has_started = true;
+        self.writer
+            .put_in_place(change, file.is_kept || change.old.is_none())
+    }
+
+    /// Removes what the save wrote only if the save never tried to move a file
+    /// of the layout. After a try, a network share can report that the old file
+    /// is missing although the file is there.
+    fn stop(mut self, reason: FailureReason<S::Error>) -> SaveFailure<S::Error> {
+        let stopped_after = self.has_started.then_some(self.finished);
+
+        if stopped_after.is_none() {
+            self.clean_up();
+        }
+
+        SaveFailure {
+            reason,
+            stopped_after,
+            left_behind: self.writer.left_behind,
+        }
+    }
+
+    fn clean_up(&mut self) {
+        self.writer.left_behind.clear();
+        let mut files = vec![temporary_name(self.note_path, self.note.id, NEW)];
+
+        for file in &self.note.files {
+            files.push(file.change.new_file.clone());
+            files.extend(
+                file.copy
+                    .iter()
+                    .map(|copy| temporary_name(copy, self.note.id, NEW)),
+            );
+        }
+
+        self.writer.remove(files);
+
+        match keep_trying(self.steps, || self.steps.read(self.note_path)) {
+            Ok(Some(contents)) if contents == self.note_contents => {
+                self.writer.remove(vec![self.note_path.to_owned()]);
+            }
+            Ok(_) => {}
+            Err(error) => self
+                .writer
+                .left_behind
+                .push((self.note_path.to_owned(), error)),
+        }
+    }
+}
+
+impl<'a, S: FileSteps> Writer<'a, S> {
+    fn new(steps: &'a S, id: PermanentId) -> Self {
+        Self {
+            steps,
+            id,
+            left_behind: Vec::new(),
+        }
+    }
+
+    /// Checks that the old file still has its old contents. Then copies the
+    /// file to `copy` if there is an old file and `copy` is a path.
+    fn copy_old_file(
+        &mut self,
+        change: &FileChange,
+        copy: Option<&Path>,
+    ) -> Result<(), FailureReason<S::Error>> {
         let contents =
             keep_trying(self.steps, || self.read_old_file(change)).map_err(FailureReason::Check)?;
 
-        if let (Some(copy), Some(contents)) = (&file.copy, contents) {
+        if let (Some(copy), Some(contents)) = (copy, contents) {
             self.create(copy, &contents)?;
         }
 
-        self.has_started = true;
-        self.put_in_place(change, file.is_kept || change.old.is_none())
+        Ok(())
     }
 
     fn read_old_file(
@@ -329,6 +404,7 @@ impl<S: FileSteps> Save<'_, S> {
             .map_err(|error| FailureReason::NotWritten(new_file.to_owned(), error))
     }
 
+    /// Makes the change. Removes the old file unless `keeps_old_file` is true.
     fn put_in_place(
         &mut self,
         change: &FileChange,
@@ -383,47 +459,6 @@ impl<S: FileSteps> Save<'_, S> {
             if let Err(error) = self.steps.remove(&file) {
                 self.left_behind.push((file, error));
             }
-        }
-    }
-
-    /// Removes what the save wrote only if the save never tried to move a file
-    /// of the layout. After a try, a network share can report that the old file
-    /// is missing although the file is there.
-    fn stop(mut self, reason: FailureReason<S::Error>) -> SaveFailure<S::Error> {
-        let stopped_after = self.has_started.then_some(self.finished);
-
-        if stopped_after.is_none() {
-            self.clean_up();
-        }
-
-        SaveFailure {
-            reason,
-            stopped_after,
-            left_behind: self.left_behind,
-        }
-    }
-
-    fn clean_up(&mut self) {
-        self.left_behind.clear();
-        let mut files = vec![temporary_name(self.note_path, self.id, NEW)];
-
-        for file in &self.note.files {
-            files.push(file.change.new_file.clone());
-            files.extend(
-                file.copy
-                    .iter()
-                    .map(|copy| temporary_name(copy, self.id, NEW)),
-            );
-        }
-
-        self.remove(files);
-
-        match keep_trying(self.steps, || self.steps.read(self.note_path)) {
-            Ok(Some(contents)) if contents == self.note_contents => {
-                self.remove(vec![self.note_path.to_owned()]);
-            }
-            Ok(_) => {}
-            Err(error) => self.left_behind.push((self.note_path.to_owned(), error)),
         }
     }
 }

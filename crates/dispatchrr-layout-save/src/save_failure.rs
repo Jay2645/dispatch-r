@@ -15,9 +15,9 @@ pub type LeftBehind<E> = Vec<(PathBuf, E)>;
 pub struct SaveFailure<E> {
     /// Why the save failed.
     pub reason: FailureReason<E>,
-    /// If a save stopped partway, this is the number of files that it had
-    /// finished changing. The note and temporary files are then left on the
-    /// disk. `None` means that the save never tried to change a file.
+    /// If a save or `write_file` stopped partway, this is the number of files
+    /// that it had finished changing. Its temporary files and any note stay on
+    /// the disk. `None` means that it never tried to change a file.
     pub stopped_after: Option<usize>,
     /// The files that could not be cleaned up after the save failed.
     pub left_behind: LeftBehind<E>,
