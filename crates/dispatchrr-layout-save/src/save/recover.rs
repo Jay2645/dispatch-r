@@ -262,7 +262,7 @@ impl<S: FileSteps> Save<'_, S> {
         for seen in files {
             if !seen.is_new() {
                 self.make(&seen.file)?;
-            } else if seen.found.new_file.is_some() {
+            } else if seen.found.new_file.is_some() && seen.found.new_file == seen.file.change.old {
                 // After a swap, the old file still has the temporary name of
                 // the new file.
                 self.writer.put_in_place(&seen.file.change, true)?;
