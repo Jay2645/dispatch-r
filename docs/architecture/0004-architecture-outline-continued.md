@@ -347,31 +347,33 @@ and the work of a helper machine.
 - **How much is stopped depends on who was driving.** Driving a train means
   having last commanded it through Dispatch-R, until it is next seen at zero,
   however it came to stop, or is seen to have been taken over by a handheld
-  throttle. The list in 0001, section 4 records the locomotives driven in this
-  sense. A lease on a locomotive that is standing still ends quietly, and
-  nothing is stopped. If a program's lease ends while the program is driving a
-  train, Dispatch-R stops that train. The train may stop where nobody can see
-  it. Another train could then run into it. Dispatch-R also stops each train
-  that could reach the program's train. All the other trains keep running. If
-  Dispatch-R cannot tell which trains could reach the program's train,
-  Dispatch-R makes the emergency stop. See [0010](0010-train-safety.md), section
-  3, for this stop. When the lease was a person's, only that person's trains are
-  stopped by default. Someone in the room knows where their train is and can
-  tell the others. A setting makes that the full stop as well. Remote operators
-  are not in the room to see where their train is, so the full stop is the
-  default for them. Remote here means a controller whose connection is arriving
-  through the internet entry point at the time, wherever its session was first
-  made. Someone out of sight but on the local network counts as in the room.
+  throttle. After a crash, it also ends when someone closes the message about
+  the train (0001, section 4). The list in 0001, section 4 records the
+  locomotives driven in this sense. A lease on a locomotive that is standing
+  still ends quietly, and nothing is stopped. If a program's lease ends while
+  the program is driving a train, Dispatch-R stops that train. The train may
+  stop where nobody can see it. Another train could then run into it. Dispatch-R
+  also stops each train that could reach the program's train. All the other
+  trains keep running. If Dispatch-R cannot tell which trains could reach the
+  program's train, Dispatch-R makes the emergency stop. See
+  [0010](0010-train-safety.md), section 3, for this stop. When the lease was a
+  person's, only that person's trains are stopped by default. Someone in the
+  room knows where their train is and can tell the others. A setting makes that
+  the full stop as well. Remote operators are not in the room to see where their
+  train is, so the full stop is the default for them. Remote here means a
+  controller whose connection is arriving through the internet entry point at
+  the time, wherever its session was first made. Someone out of sight but on the
+  local network counts as in the room.
 - **A connection that drops while Dispatch-R is driving trains through it leaves
   them running where no throttle and no stop button can reach them.** If
   Dispatch-R loses a connection to the layout while it is driving a train, every
   screen shows at once what was lost. If trains depend on a device on the lost
   connection, Dispatch-R makes the emergency stop at once. The stop goes out
   through every connection that still works. The lost one gets the stop the
-  moment it is back, before it accepts anything else, as after a crash (0001,
-  section 4; HW-17). Section 4 of [0008](0008-hardware-connections.md) lists
-  what trains depend on. A helper machine that loses the server stops its trains
-  without waiting ([0008](0008-hardware-connections.md), section 8).
+  moment it is back, before it accepts anything else (HW-17). Section 4 of
+  [0008](0008-hardware-connections.md) lists what trains depend on. A helper
+  machine that loses the server stops its trains without waiting
+  ([0008](0008-hardware-connections.md), section 8).
 - **A command that was waiting when a link came up is never acted on.** A broker
   can hold a message and hand it over the moment Dispatch-R connects. Such a
   message has no time on it. An adapter acts on a movement or power command only
@@ -414,19 +416,22 @@ and the work of a helper machine.
   - Track power goes off while a program is driving a train on that track
     (below).
   - Dispatch-R is told to shut down or restart while it is driving any train.
-  - Dispatch-R comes back from a crash and finds that it had been driving a
-    train (0001, section 4).
+  - The computer gives notice that it is about to go to sleep while Dispatch-R
+    is driving any train.
+  - Dispatch-R comes back from a crash within the time limit and finds that it
+    had been driving a train (0001, section 4).
 
   If the last command to a train came through Dispatch-R, Dispatch-R counts that
   train as its own. The command can come through any entry point or any adapter.
   If Dispatch-R is not driving any train, it does not stop any train. In that
-  case, a shutdown or a crash leaves the layout as it was. If a program's lease
-  ends while the program is driving a train, Dispatch-R stops that train and the
-  trains that could reach it (above). One setting makes Dispatch-R stop every
-  train when a person's controller drops off. If that setting is off, Dispatch-R
-  stops only that person's trains. If track power goes off under a train that a
-  person is driving, Dispatch-R sets the speed of that train to zero (below).
-  Dispatch-R leaves the other trains alone.
+  case, a shutdown or a crash leaves the layout as it was. A computer that goes
+  to sleep changes nothing either. If a program's lease ends while the program
+  is driving a train, Dispatch-R stops that train and the trains that could
+  reach it (above). One setting makes Dispatch-R stop every train when a
+  person's controller drops off. If that setting is off, Dispatch-R stops only
+  that person's trains. If track power goes off under a train that a person is
+  driving, Dispatch-R sets the speed of that train to zero (below). Dispatch-R
+  leaves the other trains alone.
 - **Dispatch-R does not update or restart itself while a train is moving,**
   whether it moves that train itself or detects the train being run from a
   handheld throttle. When something outside it orders it to stop while it is

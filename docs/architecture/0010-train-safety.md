@@ -35,7 +35,7 @@ section 17. It fills in section 11 of
 | Work every area | The same in an area that someone else holds |
 | Manage areas | Set up and change the areas |
 | Stop the clock | Stop the fast clock |
-| Clear a stop | Clear an emergency stop. Clear the stop that Dispatch-R makes when a program loses its train (section 3) |
+| Clear a stop | Clear an emergency stop. Close the message about trains that got no stop after a crash (0001, section 4). Clear the stop that Dispatch-R makes when a program loses its train (section 3) |
 | Give a train back | Let programs take a train again after a person stopped it (section 3) |
 | Release a lock | Free track that a false reading holds (section 5). Confirm the layout when the locks cannot be read (section 6) |
 | Program decoders | Write to a decoder |
@@ -149,8 +149,10 @@ task or for a disk.
   a request that names it. If another emergency stop has been made since,
   nothing is cleared.
 - The answer lists every connection that has not confirmed the stop. Such a
-  connection still gets its stop when it comes back.
-- Clearing starts nothing. It lets programs ask for locomotives again.
+  connection still gets its stop when it comes back. The stop that Dispatch-R
+  makes after a crash has a time limit (0001, section 4).
+- Clearing starts nothing. It lets programs ask for locomotives again. After a
+  crash, programs may have to wait for more than that (0001, section 4).
 
 ### A stop for one train
 
