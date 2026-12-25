@@ -175,21 +175,22 @@ These decisions follow the standing rules below:
   screen can hide a control the person may not use.
 - **The permission check is the only way in.** Only a hardware connection talks
   to hardware, and only to carry out what the permission check has passed. Only
-  the storage service touches the layout's folder.
-  These two limits make "one set of permissions for every way of moving a train"
-  true in the code and not just on paper. The exception is stopping. A request
-  whose only effect is to stop a train or bring its speed to zero is never
-  refused when it comes from a valid source, whatever permissions that source
-  has. The stop still has to come in the way every request does: through
-  sign-in, an invite, a token, an adapter, or an open throttle protocol. A guest
-  whose time has run out still holds the throttle, and is still a valid source.
-  A token that was taken away or has run out is not one, so a stop sent with
-  that token is refused (ACC-6). An emergency stop, the stop when a controller
-  drops off and the stop after a crash are never held up by anything (0004,
-  section 11). If a program loses its train, Dispatch-R stops that train right
-  away. Dispatch-R also stops every other train that could reach it
-  ([0010](0010-train-safety.md), section 3). The way Dispatch-R is put together
-  helps hold the line (section 6).
+  the storage service touches the layout's folder. These two limits make "one
+  set of permissions for every way of moving a train" true in the code and not
+  just on paper. The exception is stopping. A request whose only effect is to
+  stop a train or bring its speed to zero is never refused when it comes from a
+  valid source, whatever permissions that source has. The stop still has to come
+  in the way every request does: through sign-in, an invite, a token, an
+  adapter, or an open throttle protocol. A guest whose time has run out still
+  holds the throttle, and is still a valid source. A token that was taken away
+  or has run out is not one, so a stop sent with that token is refused (ACC-6).
+  If a broker's link to Dispatch-R was down and the broker held a stop back,
+  Dispatch-R drops that stop, and every screen shows it (0004, section 11). An
+  emergency stop, the stop when a controller drops off and the stop after a
+  crash are never held up by anything (0004, section 11). If a program loses its
+  train, Dispatch-R stops that train right away. Dispatch-R also stops every
+  other train that could reach it ([0010](0010-train-safety.md), section 3). The
+  way Dispatch-R is put together helps hold the line (section 6).
 - **Some paths to the track do not pass through Dispatch-R at all,** and it
   cannot police them: a handheld throttle that talks by cable or by radio
   straight to the command station, a network port built into the command
@@ -355,8 +356,8 @@ other way it is the opposite.
 
 - A live-control request is acted on at once or not at all. Such a request is
   **never queued for later, never retried by the server, never replayed** from a
-  phone's queue, and it goes stale within moments. Only a stop may be sent again,
-  until the hardware confirms it.
+  phone's queue, and it goes stale within moments. Only a stop may be sent
+  again, until the hardware confirms it. A speed of zero counts as a stop.
 - **Anything sent to hardware is live control, whatever it also saves.**
   Writing to a decoder is the case in point. The write is live control. Saving
   the new values is a separate layout change, made only after the write is
@@ -400,11 +401,13 @@ other way it is the opposite.
   what is being driven (section 4) are the shell's. Every movement command
   carries the stop count it was checked under, and a connection refuses one
   whose count is lower than the shell's. A command checked before a stop is
-  never sent after the stop, whichever task the command came from. The list is
-  written by the shell before a command is handed to a connection, so that disk
-  write never happens in the layout's task. The line also hands route locks to
-  another task to be written. The route is not given until the write is done.
-  See [0010](0010-train-safety.md) for the detail.
+  never sent after the stop, whichever task the command came from. If someone
+  stops one train, the connection refuses any speed for that train that was
+  checked before that stop. The list is written by the shell before a command is
+  handed to a connection, so that disk write never happens in the layout's task.
+  The line also hands route locks to another task to be written. The route is
+  not given until the write is done. See [0010](0010-train-safety.md) for the
+  detail.
 - **Nothing slow happens in that task.** Saving files and talking to hardware
   are handed to other tasks. Even at the size of the largest layouts
   (ARCH-8), with about 1,300 trains reporting where they are (HW-17), changes
@@ -419,9 +422,11 @@ other way it is the opposite.
   back in line with what is on disk, and each request is told what became of
   it. For a change that was requested, memory never shows anyone something the
   disk does not have.
-- The logic that decides things has no clock and makes no random numbers of
-  its own. The time and any new ID are handed in from outside, so the same
-  code runs in the server, in the browser, and in tests.
+- The logic that decides things has no clock and makes no random numbers of its
+  own. The time and any new ID are handed in from outside, so the same code runs
+  in the server, in the browser, and in tests. Time limits in seconds or minutes
+  are measured with a clock that only runs forward. If someone corrects the
+  computer's time, a limit of ten seconds still lasts ten seconds.
 
 ## 4. Types of state
 
@@ -488,6 +493,16 @@ other way it is the opposite.
   kept beside the list too. The trains that programs have to wait for, because a
   person stopped them, are kept there too and do not count as being driven
   ([0010](0010-train-safety.md), section 3).
+- **If Dispatch-R cannot read one of these notes after a restart, it assumes
+  that it was driving trains and that an emergency stop is standing.** The notes
+  are the list of trains being driven, the marks for stops, and the list of
+  trains that programs have to wait for. Dispatch-R writes every note when it is
+  set up. If a note is missing later, Dispatch-R treats it as a note that it
+  cannot read. After Dispatch-R has made the emergency stop, it writes the notes
+  again. If it could not read which trains programs have to wait for, programs
+  have to wait for every locomotive. Someone can then give back one locomotive,
+  or give them all back in one step. If Dispatch-R cannot write the mark for a
+  stop, every screen warns that a restart would clear the stop.
 - **A second scrap is written down: the route locks in force,** in the install's
   data folder, so that a restart never releases a route a train has been given.
   A lock is on disk before its route is given. See [0010](0010-train-safety.md),
@@ -1099,7 +1114,7 @@ depends on it.
 |---|---|
 | **The sign-in record.** Sign-in, sessions, pairing, invites, the setup code; roles, and who may see or change the layout's data; what counts as a local address, IPv6 included; what protects sign-in from outside when a password may have been typed, and overheard, on a local network | Any code that writes to a layout's folder, apart from the early experiment that checks JMRI accepts what Dispatch-R writes; and reviewed for security before Dispatch-R is opened to the internet |
 | **The token record.** API tokens, and the permissions given to automations and scripts; tokens that make tokens are part of the security review before Dispatch-R is opened to the internet | The first release that runs a train, which is the first to offer the interface to other programs |
-| **The live-control record.** How the public interface carries live control, including a group of switches and signals that is sent together. See [0012](0012-the-public-interface.md) for questions, events, and all other requests | The first version that sends a command to the hardware |
+| **The live-control record.** How the public interface carries live control, including a group of switches and signals that is sent together; how an adapter can tell that a broker or the sending program held a command back. See [0012](0012-the-public-interface.md) for questions, events, and all other requests | The first version that sends a command to the hardware |
 | **The module-contract record.** The module contract, including how a module declares itself to the two shells and how its requests are described | Section 6 lists the modules that can be started early. Every other module waits for this record. The contract is drawn from inventory and the first connection to real hardware |
 | **The operations record.** Routes, trains, and building a train and its paperwork, written from a description of what JMRI does | Any work on building trains |
 | **The decoder record.** Reading and writing decoders, and the format of decoder definitions and their conversion from JMRI's | Any work on decoder programming |
