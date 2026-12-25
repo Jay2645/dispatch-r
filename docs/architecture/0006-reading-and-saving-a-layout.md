@@ -163,9 +163,9 @@ two JMRI crates, the XML library, and the properties library in any crate that
 the table above does not allow to use them. Otherwise a later change could bring
 one back unnoticed.
 
-TODO: run the server's tests with a second storage module as well. The module
-reads a made-up program with one level of places and one entry for each
-locomotive. If the interface fits only JMRI, those tests fail.
+The server's tests also use a storage module for a made-up program. The made-up
+program keeps one flat list of places. Each type of record has its own file in
+its own folder. If the interface fits only JMRI, those tests fail.
 
 The first version of the interface only reads. Record
 [0007](0007-saving-changes-to-a-layout.md) covers saving.
