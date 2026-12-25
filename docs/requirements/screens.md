@@ -301,12 +301,20 @@ this file" there covers this file too.
   a warrant that is still in force. A warrant is also refused if it overlaps a
   route that is set, locked, or signaled for another train. If detection shows
   another train on the track, a warrant for that track is refused. If detection
-  has lost its reading on the track, the warrant is refused as well. When a
-  warrant is issued, Dispatch-R holds the track that the warrant covers.
-  Releasing the warrant frees the track. While the track is held, Dispatch-R
-  does not line a route, clear a signal, or send a train into it (HW-18). When
-  the dispatcher issues or releases a warrant, Dispatch-R carries out the
-  request at once or refuses it. The request is never carried out late.
+  has lost its reading on the track, the warrant is refused as well. If a
+  warrant would send its train toward a route of another train on track where
+  the two trains cannot pass, the warrant is refused. A dispatcher can issue a
+  warrant that names one or more other trains to share the track with. The
+  dispatcher does this for jobs such as a helper or a switching job. Those
+  trains are then no reason to refuse the warrant. If a warrant in force already
+  lets a train share any of that track, the new warrant has to name that train
+  too. Each crew is told which trains share the track. When a warrant is issued,
+  Dispatch-R holds the track that the warrant covers. Releasing the warrant
+  frees the track. While the track is held, Dispatch-R does not line a route,
+  clear a signal, or send a train into it for any other train (HW-18). If two
+  trains share track, neither train's warrant keeps the other train off that
+  track. When the dispatcher issues or releases a warrant, Dispatch-R carries
+  out the request at once or refuses it. The request is never carried out late.
 - **UI-32.** The yardmaster's job has a list for each yard track. The list shows
   everything on the track, the number of cars, and the destination of each car.
   The same job makes up and breaks down trains. Each make-up or break-down lists

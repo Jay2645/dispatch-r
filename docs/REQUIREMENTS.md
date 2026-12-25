@@ -368,7 +368,8 @@ The inventory and shop requirements, INV-1 onward, are in
   state, and when Dispatch-R last heard from it.
 - **HW-18.** Dispatch-R interlocks the switches and signals it controls the way
   real railways do: a switch does not move under a train, in a locked route, or
-  inside a track warrant in force (other than for the crew holding it); a signal
+  inside a track warrant in force (other than for the crew holding it, or for a
+  crew that shares that track under UI-31); a signal
   clears only over a route that is lined, clear, and free of any conflicting or
   opposing route or warrant; a route a train has been given stays locked ahead
   of it until the train has cleared it, and only a route no train has yet
@@ -388,7 +389,8 @@ The inventory and shop requirements, INV-1 onward, are in
   script once approved (AUTO-8), any other program once the layout's setup lets
   it act there. If Dispatch-R picks the track for the program, someone has to
   confirm that the track is clear (HW-23). On track with no detection, a signal
-  that works by itself follows the switches. All the other rules above still
+  that works by itself follows the switches. If trains share that track under
+  UI-31, a signal there stays at stop. All the other rules above still
   apply. A switch without feedback counts as lined once the command station
   accepts the command. If a false occupancy reading holds a lock, someone with
   the permission to release locks can release that lock for a limited time.

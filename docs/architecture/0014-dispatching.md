@@ -13,7 +13,8 @@
    where they cannot pass.**
 4. **A track warrant keeps every other train off the track that the warrant
    covers.** Dispatch-R gives no other train a route or a clear signal onto that
-   track.
+   track. If the dispatcher wants trains to share track, the dispatcher issues a
+   warrant for one train and names the other trains in that warrant.
 5. **Dispatch-R can drive a train by itself.** Such a train moves only over a
    route that is locked for it, and stops before the end of that route.
 6. **A train that runs itself asks for its routes the way a crew does.** If
@@ -73,7 +74,8 @@ A person can drive a train by hand before taking any of these steps.
   (UI-27). The holder makes a list of who may do this. The setup of the area has
   a list too. Both lists can name people, roles, and approved automations. In a
   new area, a crew may set the switches on the track that the crew's track
-  warrant covers.
+  warrant covers. A crew that shares track by a warrant may set the switches on
+  the shared track too (section 4).
 - **Each area has a train sheet** (UI-30), and can have a radio channel of its
   own (HW-13).
 
@@ -87,6 +89,13 @@ These rules apply while nobody holds an area:
   switch or asking for a route there. Someone with the permission to work every
   area can do both without taking the area (UI-27). Anyone on the list in the
   area's setup can still set switches there.
+
+TODO: let someone mark track as yard limits. Inside yard limits, crews switch on
+sight and need no track warrant. A warrant for a through train holds no track
+there. Real railroads work their yards that way. Today such a warrant keeps the
+yard crews from setting the switches on the main track. A stretch of track can
+be run by signals, by track warrants, or as yard limits. First decide where the
+layout stores that choice.
 
 The areas and their setup are kept in the extras
 ([0006](0006-reading-and-saving-a-layout.md), section 3). The name of the person
@@ -136,7 +145,9 @@ also explains the words "conflicting" and "opposing" that record 0010 uses.
 - **Routes for different trains conflict if the routes share a piece or a
   block** ([0009](0009-track-model.md), section 6). A route also conflicts with
   a track warrant of another train that shares a piece or a block with the
-  route.
+  route. If the dispatcher has let two trains share track (section 4), the
+  warrant of one train does not conflict with a route of the other train on the
+  shared track.
 - **Trains that meet on track with no switch between them cannot pass.** If
   every switch between two trains leads only to dead-end track, the two trains
   cannot pass either. Before Dispatch-R gives a route, Dispatch-R looks at the
@@ -151,18 +162,23 @@ also explains the words "conflicting" and "opposing" that record 0010 uses.
 - **A track warrant can oppose a route too.** If another train holds a warrant
   on that stretch of track, Dispatch-R refuses the request. A warrant that lets
   the other train move only in the direction of the route does not oppose the
-  route.
+  route. This rule applies between trains that share track too (section 4).
 - **A route in the same direction does not oppose.** One train can follow
   another once the blocks between the two trains are free.
 - **Dispatch-R makes the same test for a signal that works by itself.** The test
   starts at the end of the track that the signal protects
   ([0013](0013-track-diagrams-and-signals.md), section 3).
-
-TODO: refuse a new track warrant that opposes a route. First give the dispatcher
-a way to put two trains on the same track on purpose. A helper that couples onto
-a train needs that way. A local that switches where another train is coming
-needs that way too. UI-31 lists the reasons to refuse a warrant. Opposing a
-route is not on that list.
+- **Dispatch-R makes the same test before a dispatcher issues a track warrant**
+  (UI-31). The train moves toward one end of the warrant's track. The test
+  starts at that end. From that end, Dispatch-R follows the track to the first
+  switch that leads to more than dead-end track. If another train has a route
+  that comes the other way on that stretch of track, Dispatch-R refuses the
+  warrant. If the warrant names that other train, Dispatch-R leaves that train's
+  route out of this test (section 4). If the warrant gives both directions,
+  Dispatch-R makes the test at each end.
+- **If two warrants cover different track, the two trains may run toward each
+  other.** Each train stops at the end of its own warrant. A dispatcher uses
+  such warrants to set up a meet.
 
 ## 4. Track warrants
 
@@ -172,9 +188,11 @@ A track warrant is written permission for a train to occupy a stretch of track
 - **A warrant names its train, its track, and its direction.** The track lies
   between two places that the dispatcher picks. The direction is one way or both
   ways.
-- **Dispatch-R reads only those three facts from the form.** Every other line
-  of the form is text for the crew. A region's presentation gives the form of
-  its railroads and era ([0001](0001-architecture-outline.md), section 8).
+- **A warrant can also name other trains that share the track** (UI-31). See
+  "Trains that share track" below.
+- **Dispatch-R reads only those facts from the form.** Every other line of the
+  form is text for the crew. A region's presentation gives the form of its
+  railroads and era ([0001](0001-architecture-outline.md), section 8).
 - **UI-31 lists the cases in which a warrant is refused.** On track with no
   detection, the dispatcher's request counts as the dispatcher's word that the
   track is clear ([0010](0010-train-safety.md), section 5).
@@ -185,16 +203,110 @@ A track warrant is written permission for a train to occupy a stretch of track
   warrant. A restart of Dispatch-R keeps the warrant in force
   ([0010](0010-train-safety.md), section 6). While the warrant holds the track,
   no other train gets a route there, and no signal lets another train onto that
-  track.
-- **The train named in a warrant can move on the track that the warrant
-  covers.** The train can move only in the direction that the warrant gives.
-  The warrant does not keep a signal at stop for that train
+  track. The trains that share that track do not count as other trains (see
+  "Trains that share track" below).
+- **A warrant's train can move on the track that the warrant covers.** The train
+  can move only in the direction that the warrant gives. The warrant does not
+  keep a signal at stop for that train
   ([0013](0013-track-diagrams-and-signals.md), section 3). A signal that a
   dispatcher works still clears only over a locked route. The crew sets the
   switches there. The crew can also ask for a route on that track.
 - **When a dispatcher asks to issue or release a warrant, Dispatch-R carries out
   the request at once or refuses the request.** Dispatch-R never carries out
   such a request late (UI-31).
+
+### Trains that share track
+
+A helper couples onto a train. A local switches cars where another train is due.
+One train follows another. In each of these jobs, several trains are on the same
+track on purpose.
+
+- **The dispatcher issues a warrant that names the other trains** (UI-31). The
+  warrant's train and the named trains then share the track that the warrant
+  covers. Those trains share that track until the dispatcher releases the
+  warrant.
+- **A named train is no reason to refuse the warrant.** When the dispatcher
+  issues the warrant, Dispatch-R makes the checks in UI-31. In those checks, the
+  warrants and the routes of the named trains do not count. A named train in a
+  block is no reason to refuse the warrant either. Any other train in that block
+  still is. Every other check in UI-31 still applies.
+- **A new warrant has to name every train that already shares that track.** If a
+  warrant in force lets another train share any of that track, the new warrant
+  has to name that train too. Otherwise Dispatch-R refuses the new warrant. Each
+  crew then hears of every train that shares the track, as a real dispatcher
+  tells each crew who is already there.
+- **If a block on that track holds a train with no name, Dispatch-R refuses the
+  warrant** ([0009](0009-track-model.md), section 5). Dispatch-R cannot tell
+  whether that train is one of the trains that the warrant names. A person first
+  corrects the name of that train. On track with no detection, the warrant
+  counts as the dispatcher's word that only the named trains are there
+  ([0010](0010-train-safety.md), section 5).
+- **Each crew is told which trains share the track.** Each train's card lists
+  the other trains and the shared track. Each train's row on the train sheet
+  lists them too. If the radio module is on, each crew also gets a ready-made
+  message (HW-13).
+- **Sharing goes both ways.** If two trains share track, neither train's warrant
+  keeps the other train off the shared track. For example, a freight train holds
+  a warrant, and a helper follows that train. The helper's warrant names the
+  freight train. The freight train's warrant then does not keep a signal at stop
+  for the helper. The helper can also get a route there (section 3). The other
+  rules still apply ([0013](0013-track-diagrams-and-signals.md), section 3). A
+  signal stays at stop over an occupied block. If the other train holds a route
+  or a warrant in the other direction on track where the two trains cannot pass,
+  the signal stays at stop too. Dispatch-R also refuses a route toward that
+  train (section 3).
+- **On any part of the shared track where a named train holds no warrant of its
+  own, that train counts as holding a warrant in both directions.** The rules on
+  a train that comes the other way then apply to that train (section 3, and
+  [0013](0013-track-diagrams-and-signals.md), section 3). On track where two
+  trains cannot pass, a signal toward that train stays at stop, and both crews
+  move on sight.
+- **If one train follows another, the crew of the second train obeys the
+  signals.** If both trains hold warrants in the same direction, the signal
+  behind the first train can clear once that train leaves a block. If the first
+  train holds no warrant of its own there, the rule above applies.
+- **A signal stays at stop over a shared block with no detection** (HW-18). This
+  rule covers a signal that works by itself and a signal that a dispatcher works
+  ([0013](0013-track-diagrams-and-signals.md), section 3). Without a detector,
+  Dispatch-R cannot tell where the other train is.
+- **If no signal lets a train pass, the crew moves on sight.** The crew runs
+  slowly enough to stop short of another train. If a crew shares the track, the
+  warrant gives that crew permission to pass a signal at stop there
+  ([0013](0013-track-diagrams-and-signals.md), section 4). If someone holds a
+  signal at stop, the crew still stops at that signal. On shared track that has
+  no signals, every crew moves on sight.
+- **A crew that shares the track can set the switches on the shared track**
+  (HW-18). That crew needs the same permission in the area as the crew that
+  holds the warrant (section 2, and [0010](0010-train-safety.md), section 5).
+- **If a warrant is refused only because other trains are in the way, the answer
+  offers to add those trains to the warrant** (section 5). The answer makes no
+  such offer if one of those trains runs itself.
+- **A train that runs itself never shares track.** If a train runs itself, the
+  warrant for that train cannot name other trains. No other warrant can name a
+  train that runs itself. On shared track, a crew has to watch for the other
+  trains (section 6). If the dispatcher wants that train to share track, someone
+  ends the run first. Dispatch-R does not start a run for a train that shares
+  track.
+- **Both looks let the dispatcher issue a warrant that names other trains**
+  (UI-2). In the Realistic look, the dispatcher fills in the line of the form
+  that names the other trains. In the Friendly look, the person picks the train
+  and the track. If other trains are in the way, the screen shows one key for
+  sharing the track. That key adds those trains to the warrant.
+
+TODO: let a warrant wait for a named train to arrive at a named place. On track
+with no signals, a real dispatcher uses such a warrant to set up a meet. Today
+the dispatcher waits for the first train and then issues the second warrant.
+
+TODO: let a crew release the track that the crew's train has already passed. A
+real crew tells the dispatcher when the train has passed a named place. The
+dispatcher can then give the track behind the train to the next train. Today a
+warrant holds all its track until the dispatcher releases the warrant. If a
+warrant covers a lot of track, the trains behind have to wait.
+
+TODO: let each railroad on a layout follow the rules of its own rulebook and
+era. Real rulebooks differ on whether trains may share track and on whether the
+warrant names the other train. Today Dispatch-R has one set of rules for every
+railroad.
 
 Track warrants are part of the layout, and are kept in the extras
 ([0006](0006-reading-and-saving-a-layout.md), section 3).
@@ -300,6 +412,14 @@ the named track where the train is to go. A run can also name stops on the way.
 
 - **A train that runs itself moves only over a route that is locked for that
   train.** The run stops the train before the end of the route.
+- **If a signal is at stop, a run stops there. A run never enters occupied track
+  or shared track** (section 4). If a real crew has permission, the crew can
+  pass a signal at stop. The crew can also enter occupied track or shared track.
+  The crew watches the track ahead and stops short of anything on that track.
+  Dispatch-R cannot see the track. A run works from what the detectors and the
+  switches report. A run also works from the lengths that someone recorded for
+  the trains and the track. If a person takes the throttle, that person can
+  drive the same train past the signal or onto that track.
 - **A run asks for a route toward its next stop.** Dispatch-R finds the way
   (section 3). The route goes as far as the next signal on that way that faces
   the train. If the way has no signal, the route goes all the way to the stop.
@@ -313,6 +433,11 @@ the named track where the train is to go. A run can also name stops on the way.
   the run also makes a ready-made call on the radio (HW-13).
 - **The holder of an area has one setting that lets Dispatch-R line the routes
   for runs there.** The holder can turn that setting off again.
+- **If Dispatch-R lines a route for a run, the run passes the check on who may
+  work in that area** (UI-27, and [0010](0010-train-safety.md), section 5).
+  Dispatch-R lines such a route only if nobody holds the area or the holder's
+  setting is on. The person who started the run needs no permission in that
+  area.
 - **If Dispatch-R lines a route for a run over track with no detection,
   whoever started the run is the requester** (HW-18). If the timetable started
   the run, the requester is whoever last started the fast clock. A person's
@@ -345,7 +470,9 @@ back one train up.
 ### Checks before a train is sent
 
 - **Dispatch-R checks that the whole train fits on the track where the train
-  will stop** (HW-22).
+  will stop** (HW-22). A real crew can leave the rear of a long train past the
+  switch and warn other trains. A run has no crew to do that. If the train is
+  too long, Dispatch-R does not send the train.
 - **If a stop is a place with several tracks, Dispatch-R picks the track**
   (HW-23). If that track has no detection, the train waits until someone allowed
   to dispatch confirms that the track is clear ([0010](0010-train-safety.md),

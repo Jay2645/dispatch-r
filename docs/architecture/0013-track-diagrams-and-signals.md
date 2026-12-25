@@ -12,7 +12,8 @@
    signal works by itself.
 4. **A signal lets a train pass only over track that is lined and free.** If a
    fact that the signal needs is missing, the signal shows stop. On track with
-   no detection, a signal that works by itself follows the switches.
+   no detection, a signal that works by itself follows the switches. If trains
+   share that track by a track warrant, the signal stays at stop.
 5. **Dispatch-R works out what a crew has to learn at a signal, and then picks
    the aspect with that meaning.** A crew learns how fast the train may pass the
    signal. A crew also learns what to expect at the next signal.
@@ -126,12 +127,18 @@ A signal lets a train pass only if every statement in this list is true:
   section 6).
 - No locked route holds any of the protected track. A locked route that passes
   the signal itself does not keep the signal at stop.
-- No track warrant holds any of the protected track. If the train at the signal
-  is the train named in a warrant, that warrant does not keep the signal at
-  stop.
+- No track warrant holds any of the protected track. The warrant of the train at
+  the signal does not keep the signal at stop. If other trains share that track
+  with the train at the signal, the warrants of those trains do not count as
+  holding that track ([0014](0014-dispatching.md), section 4).
+- If the train at the signal shares a protected block with another train, that
+  block has detection.
 - No other train is coming the other way on track where two trains cannot pass.
   A train that holds a route or a track warrant in the other direction counts as
-  coming the other way ([0014](0014-dispatching.md), section 3).
+  coming the other way ([0014](0014-dispatching.md), section 3). This statement
+  applies to trains that share track too. If a train that shares track holds no
+  warrant of its own there, that train counts as holding a warrant in both
+  directions ([0014](0014-dispatching.md), section 4).
 - Nobody is holding the signal at stop.
 - If a dispatcher works the signal, a locked route passes the signal.
 
@@ -145,7 +152,9 @@ Many layouts have signals and no detection.
 
 - **On a block with no detection, a signal that works by itself follows the
   switches.** That block counts as free for the signal. Every block with
-  detection on the same track still has to be free.
+  detection on the same track still has to be free. If trains share that block
+  by a track warrant, the signal stays at stop ([0014](0014-dispatching.md),
+  section 4).
 - **Nothing reports a train on track with no detection.** A signal that works by
   itself stays clear there while a train passes.
 - **A piece that belongs to no block counts as a block with no detection.**
@@ -154,7 +163,8 @@ Many layouts have signals and no detection.
 - **If a dispatcher works a signal over track with no detection, the signal
   clears once a route is locked past the signal.** The route counts as the
   requester's word that the track is clear ([0010](0010-train-safety.md),
-  section 5).
+  section 5). If trains share that track by a track warrant, the signal stays at
+  stop ([0014](0014-dispatching.md), section 4).
 
 ### Who works a signal
 
@@ -245,7 +255,17 @@ colors.
 Some railroads have a call-on, which is an aspect that lets a train onto
 occupied track. Dispatch-R has no call-on. To let a train onto occupied track,
 the dispatcher gives the crew permission to pass the signal at stop. A real
-dispatcher does the same. A train that runs itself never enters occupied track.
+dispatcher does the same. If a track warrant lets the crew share that track with
+the train that is already there, the warrant gives the crew the same permission
+([0014](0014-dispatching.md), section 4). A train that runs itself never enters
+occupied track. Dispatch-R cannot see what stands there
+([0014](0014-dispatching.md), section 6).
+
+TODO: let a dispatcher give a train a route onto track that is occupied, or onto
+track whose reading is lost. The signal for that route shows no more than
+restricted speed. Real railroads allow that move for a helper, for switching,
+and past a failed detector. Today the signal stays at stop. Dispatch-R does not
+lock the switches ahead of the train.
 
 ## 5. Signal definitions
 
