@@ -1,4 +1,35 @@
-### This file has the text for the list of a layout's cars and locomotives.
+### This file has the text for the Find screen. The screen lists the layout's
+### cars and locomotives.
+
+# The browser's tab shows this title.
+inventory-find-title = Find - Dispatch-R
+
+# Screen readers announce this name for the screen and for its search box.
+inventory-find = Find
+
+# This hint is inside the empty search box.
+inventory-find-hint = Find…
+
+# A car or locomotive can have a label with a code on it. This button lists the
+# cars and locomotives that still need a label. $count is how many of them there
+# are.
+inventory-still-to-label = Still to label { $count }
+
+# If a search finds nothing, people see one of these messages. $text is the text
+# in the search box.
+inventory-nothing-matches = Nothing matches “{ $text }”.
+inventory-no-items = This layout has no cars or locomotives yet.
+# If the Still to label button is on, people see one of these messages instead.
+inventory-nothing-to-label-matches = Nothing that is still to label matches “{ $text }”.
+inventory-nothing-to-label = Nothing is left to label.
+
+# If a search has more matches than fit on one page, this message is above the
+# list. If the number changes, screen readers announce this message.
+inventory-matches =
+    { $count ->
+        [one] { $count } match
+       *[other] { $count } matches
+    }
 
 # The name of the list and the headings of the columns are hidden on the screen.
 # A screen reader still reads them out loud.

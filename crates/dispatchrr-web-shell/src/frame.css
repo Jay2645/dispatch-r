@@ -91,6 +91,17 @@ body {
   pointer-events: auto;
 }
 
+/* Only screen readers read this text. */
+.hidden-text {
+  position: absolute;
+  overflow: hidden;
+  margin: 0;
+  block-size: 1px;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  white-space: nowrap;
+}
+
 .jobs,
 .frame > main {
   grid-column: 2;
