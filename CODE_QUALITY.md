@@ -10,7 +10,9 @@ work, fix the check. Then add a test that fails without the fix. If the check
 comes from another project, change its settings, and write the reason beside the
 setting. Never ask a person or an LLM to judge which reports to ignore. That
 judgment can be wrong. If a check often gives false reports, people and LLMs
-learn to overlook the real problems too.
+learn to overlook the real problems too. If a wording rule reports a sentence,
+reword the sentence. Only the project's owner decides that a wording rule is
+wrong.
 
 ## Write for people
 
