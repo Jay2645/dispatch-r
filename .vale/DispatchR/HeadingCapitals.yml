@@ -38,6 +38,7 @@ exceptions:
   - axe-core
   - dispatchrr-equipment-server
   - dispatchrr-jmri-storage
+  - dispatchrr-layout-save
   - jmri-records
   - omrif
   - railroad-names
