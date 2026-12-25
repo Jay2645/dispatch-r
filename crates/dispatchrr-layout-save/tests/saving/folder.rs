@@ -1,0 +1,380 @@
+//! A pretend folder for the tests. A test can choose a step that changes a file
+//! and make that step fail. A test can also make reads fail. A test can have
+//! another program write a file between any two steps.
+
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use dispatchrr_layout_save::FileSteps;
+
+/// Each test of one file changes this file. In a test of a save, the save
+/// changes this file first.
+pub const NAME: &str = "cars.xml";
+/// The number of waits until the pretend share answers correctly. A real share
+/// can answer for a second that a new name is missing. A real share can also
+/// refuse for a while to read a file that has two names.
+const LATE_ANSWERS: usize = 2;
+
+/// A hard link gives one file a second name.
+pub type File = Rc<RefCell<String>>;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Fault {
+    BeforeTheStep,
+    AfterTheStep,
+    /// If the step moves a file, the file ends up with the old name and the new
+    /// name. If the step writes a file, only half of the file is written.
+    HalfwayThroughAMove,
+}
+
+pub const FAULTS: [Fault; 3] = [
+    Fault::BeforeTheStep,
+    Fault::AfterTheStep,
+    Fault::HalfwayThroughAMove,
+];
+
+/// A write that another program makes just before a step.
+#[derive(Debug, Clone, Copy)]
+pub enum Write {
+    /// The program writes to a file that it opened before the change started.
+    IntoTheOpenFile(&'static str),
+    /// The program creates a new file under the real name.
+    AtTheName,
+    /// The program writes to a file that it opened before the change started,
+    /// and it removes the file under the real name.
+    IntoTheOpenFileAndRemoveTheName,
+    /// The program removes the file under the real name.
+    RemoveTheName,
+}
+
+#[derive(Default)]
+pub struct Folder {
+    /// The file that the other program writes to or removes.
+    target: PathBuf,
+    files: RefCell<BTreeMap<PathBuf, File>>,
+    can_exchange: bool,
+    pub steps_taken: Cell<usize>,
+    pub fails: Option<(std::ops::Range<usize>, Fault)>,
+    /// One more step that goes wrong, in its own way.
+    pub also_fails: Option<(usize, Fault)>,
+    /// The first number is a step. From that step on, the share does not answer
+    /// a read. The share answers again after the second number of waits.
+    pub unreadable_from: Option<(usize, usize)>,
+    pub write: Option<(usize, Write)>,
+    open_file: Option<File>,
+    they_replaced_it: Cell<bool>,
+    pub was_missing: Cell<bool>,
+    pub read_while_missing: Cell<bool>,
+    pub waits: Cell<usize>,
+    pub missing_until: RefCell<BTreeMap<PathBuf, usize>>,
+    unreadable_until: Cell<usize>,
+    /// Another program is still writing the target file. The file is complete
+    /// after this number of waits.
+    pub incomplete_until: usize,
+    /// Every read and every step, in order.
+    pub log: RefCell<Vec<String>>,
+}
+
+impl Folder {
+    pub fn new(files: &[(&str, &str)], can_exchange: bool) -> Self {
+        Self::with_target(NAME, files, can_exchange)
+    }
+
+    pub fn with_target(target: &str, files: &[(&str, &str)], can_exchange: bool) -> Self {
+        let files: BTreeMap<_, _> = files
+            .iter()
+            .map(|(name, contents)| (PathBuf::from(name), file(contents)))
+            .collect();
+
+        Self {
+            open_file: files.get(Path::new(target)).cloned(),
+            target: target.into(),
+            files: RefCell::new(files),
+            can_exchange,
+            ..Self::default()
+        }
+    }
+
+    pub fn contents(&self, name: &str) -> Option<String> {
+        let files = self.files.borrow();
+        files.get(Path::new(name)).map(|file| file.borrow().clone())
+    }
+
+    pub fn names(&self) -> Vec<String> {
+        let files = self.files.borrow();
+        files
+            .keys()
+            .map(|name| name.display().to_string())
+            .collect()
+    }
+
+    /// Returns true if any file in the folder has these contents.
+    pub fn holds(&self, contents: &str) -> bool {
+        let files = self.files.borrow();
+        files.values().any(|file| *file.borrow() == contents)
+    }
+
+    /// Returns false if the file that was under the target name at the start is
+    /// gone, and the other program did not replace that file itself.
+    pub fn still_has_the_first_file(&self) -> bool {
+        let Some(open) = &self.open_file else {
+            return true;
+        };
+
+        let files = self.files.borrow();
+        self.they_replaced_it.get() || files.values().any(|file| Rc::ptr_eq(file, open))
+    }
+
+    fn step(
+        &self,
+        text: String,
+        act: impl FnOnce(Option<Fault>) -> bool,
+    ) -> Result<bool, &'static str> {
+        self.log.borrow_mut().push(text);
+        let number = self.steps_taken.get();
+        self.steps_taken.set(number + 1);
+        self.let_the_other_program_write(number);
+
+        let fault = self
+            .fails
+            .as_ref()
+            .filter(|(steps, _)| steps.contains(&number))
+            .map(|(_, fault)| *fault);
+        let fault = self
+            .also_fails
+            .filter(|(at, _)| *at == number)
+            .map_or(fault, |(_, fault)| Some(fault));
+
+        if fault == Some(Fault::BeforeTheStep) {
+            return Err("refused");
+        }
+
+        let result = act(fault);
+
+        if !self.files.borrow().contains_key(&self.target) {
+            self.was_missing.set(true);
+        }
+
+        match fault {
+            Some(_) => Err("no answer"),
+            None => Ok(result),
+        }
+    }
+
+    fn let_the_other_program_write(&self, number: usize) {
+        match (&self.write, &self.open_file) {
+            (Some((at, Write::IntoTheOpenFile(contents))), Some(open)) if *at == number => {
+                open.replace((*contents).to_owned());
+            }
+            (Some((at, Write::AtTheName)), _) if *at == number => {
+                let mut files = self.files.borrow_mut();
+                let replaced = files.insert(self.target.clone(), file("theirs"));
+                let was_first = |found: File| {
+                    let open = self.open_file.as_ref();
+                    open.is_some_and(|open| Rc::ptr_eq(open, &found))
+                };
+
+                if replaced.is_some_and(was_first) {
+                    self.they_replaced_it.set(true);
+                }
+            }
+            (Some((at, Write::IntoTheOpenFileAndRemoveTheName)), Some(open)) if *at == number => {
+                open.replace("theirs".to_owned());
+                self.files.borrow_mut().remove(&self.target);
+            }
+            (Some((at, Write::RemoveTheName)), _) if *at == number => {
+                self.files.borrow_mut().remove(&self.target);
+            }
+            _ => {}
+        }
+    }
+
+    fn rename(&self, from: &Path, to: &Path, fault: Option<Fault>) -> bool {
+        let mut files = self.files.borrow_mut();
+        let file = existing_file(&files, from);
+        assert!(!files.contains_key(to), "a move replaced {}", to.display());
+        files.insert(to.to_owned(), file);
+
+        if fault == Some(Fault::HalfwayThroughAMove) {
+            let waits = self.waits.get();
+            self.unreadable_until.set(waits + LATE_ANSWERS);
+            return true;
+        }
+
+        files.remove(from);
+
+        true
+    }
+
+    /// Moves a file, and refuses if a file already has the new name. A hard
+    /// link can fail halfway, so only that way of moving can leave two names.
+    fn rename_to_free_name(
+        &self,
+        from: &Path,
+        to: &Path,
+        can_fail_halfway: bool,
+    ) -> Result<(), &'static str> {
+        let in_use = Cell::new(false);
+        let text = format!("move {} to {}", from.display(), to.display());
+        let is_gone = Cell::new(false);
+        self.step(text, |fault| {
+            is_gone.set(self.the_other_program_removed(from));
+
+            if is_gone.get() {
+                return false;
+            }
+
+            in_use.set(self.files.borrow().contains_key(to));
+            !in_use.get() && self.rename(from, to, fault.filter(|_| can_fail_halfway))
+        })?;
+
+        if is_gone.get() {
+            return Err("the file is missing");
+        }
+
+        if in_use.get() {
+            return Err("the name is in use");
+        }
+
+        Ok(())
+    }
+
+    fn the_other_program_removed(&self, name: &Path) -> bool {
+        let can_remove = matches!(self.write, Some((_, Write::RemoveTheName)));
+        can_remove && name == self.target && !self.files.borrow().contains_key(name)
+    }
+}
+
+impl FileSteps for Folder {
+    type Error = &'static str;
+
+    fn read(&self, name: &Path) -> Result<Option<Vec<u8>>, Self::Error> {
+        let files = self.files.borrow();
+        let waits = self.waits.get();
+
+        if !files.contains_key(&self.target) {
+            self.read_while_missing.set(true);
+        }
+
+        let is_silent = |(from, until)| self.steps_taken.get() >= from && waits < until;
+
+        if self.unreadable_from.is_some_and(is_silent) {
+            return Err("no answer");
+        }
+
+        if name == self.target && waits < self.unreadable_until.get() {
+            return Err("cannot be read yet");
+        }
+
+        let mut missing_until = self.missing_until.borrow_mut();
+
+        if missing_until.get(name).is_some_and(|until| waits < *until) {
+            return Ok(None);
+        }
+
+        let Some(file) = files.get(name) else {
+            missing_until.insert(name.to_owned(), waits + LATE_ANSWERS);
+            return Ok(None);
+        };
+
+        if name == self.target && waits < self.incomplete_until {
+            return Ok(Some(Vec::new()));
+        }
+
+        let contents = file.borrow().clone();
+        let mut log = self.log.borrow_mut();
+        log.push(format!("read {}: {contents}", name.display()));
+
+        Ok(Some(contents.into()))
+    }
+
+    fn list(&self, folder: &Path) -> Result<Option<Vec<PathBuf>>, Self::Error> {
+        let files = self.files.borrow();
+        let inside = files.keys().filter(|name| name.parent() == Some(folder));
+        Ok(Some(inside.cloned().collect()))
+    }
+
+    fn write_new(&self, name: &Path, contents: &[u8]) -> Result<(), Self::Error> {
+        let in_use = Cell::new(false);
+        let contents = String::from_utf8_lossy(contents);
+        self.step(format!("write {}", name.display()), |fault| {
+            let mut files = self.files.borrow_mut();
+            in_use.set(files.contains_key(name));
+
+            let written = match fault {
+                Some(Fault::HalfwayThroughAMove) => contents.split_at(contents.len() / 2).0,
+                _ => &contents,
+            };
+
+            if !in_use.get() {
+                files.insert(name.to_owned(), file(written));
+            }
+
+            true
+        })?;
+
+        if in_use.get() {
+            return Err("the name is in use");
+        }
+
+        Ok(())
+    }
+
+    fn exchange(&self, one: &Path, other: &Path) -> Result<bool, Self::Error> {
+        let text = format!("exchange {} and {}", one.display(), other.display());
+        let is_gone = Cell::new(false);
+        let is_swapped = self.step(text, |_| {
+            if !self.can_exchange {
+                return false;
+            }
+
+            if self.the_other_program_removed(one) {
+                is_gone.set(true);
+                return false;
+            }
+
+            let mut files = self.files.borrow_mut();
+            let first = existing_file(&files, one);
+            let second = existing_file(&files, other);
+            files.insert(one.to_owned(), second);
+            files.insert(other.to_owned(), first);
+            true
+        })?;
+
+        if is_gone.get() {
+            return Err("the file is missing");
+        }
+
+        Ok(is_swapped)
+    }
+
+    fn move_aside(&self, from: &Path, to: &Path) -> Result<(), Self::Error> {
+        // After an ordinary rename, the old name is gone.
+        self.rename_to_free_name(from, to, false)
+    }
+
+    fn put_at_free_name(&self, from: &Path, to: &Path) -> Result<(), Self::Error> {
+        self.rename_to_free_name(from, to, true)
+    }
+
+    fn remove(&self, name: &Path) -> Result<(), Self::Error> {
+        let text = format!("remove {}", name.display());
+        self.step(text, |_| self.files.borrow_mut().remove(name).is_some())
+            .map(drop)
+    }
+
+    fn wait(&self) {
+        self.waits.set(self.waits.get() + 1);
+    }
+}
+
+fn existing_file(files: &BTreeMap<PathBuf, File>, name: &Path) -> File {
+    assert!(files.contains_key(name), "{} is missing", name.display());
+    files.get(name).cloned().unwrap_or_default()
+}
+
+fn file(contents: &str) -> File {
+    Rc::new(RefCell::new(contents.to_owned()))
+}
