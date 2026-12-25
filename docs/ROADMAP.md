@@ -119,7 +119,11 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
-| Installers and automatic updates | later |
+| Opening Dispatch-R from an icon with nothing set up, a visible Quit, and running from a USB stick (SETUP-2, SETUP-3, SETUP-6, SETUP-7, SETUP-8) | later |
+| The Windows installer, the Dispatch-R window, and the icon near the clock (SETUP-4, SETUP-5, SETUP-10) | later |
+| Starting a new layout from nothing (SETUP-3) | later |
+| The Linux packages, the window, and the icon near the clock there (SETUP-4, SETUP-9, SETUP-10) | later |
+| Automatic updates (HW-6) | later |
 | Finding and installing other people's extensions (ARCH-7): files such as scripts, flows, and translations first | later |
 | Loadable plugins, and then compiled plugins from the extension catalog | later |
 | More LocoNet USB interfaces, and programming Digitrax boards | later |

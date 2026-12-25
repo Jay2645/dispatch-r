@@ -12,10 +12,10 @@ requirements are kept current: when the direction changes, they change with it.
 
 ## The idea in brief
 
-- **One program, always on, that you use from a web browser.** It holds your
-  layout's data, talks to its hardware, and serves every screen as a web page:
-  on the PC, on your phone, on a guest's phone. Nothing has to be installed on
-  a phone.
+- **One program that you open like any other, or leave on all the time.** It
+  holds your layout's data, talks to its hardware, and serves every screen as a
+  web page: on the PC, on your phone, on a guest's phone. Nothing has to be
+  installed on a phone.
 - **Dispatch-R keeps working when the layout's power is off.** Inventory, the
   roster, and operations planning work with no command station connected. When
   the layout powers up, Dispatch-R reconnects by itself.
@@ -23,10 +23,10 @@ requirements are kept current: when the direction changes, they change with it.
   and you can stop Dispatch-R and carry on in JMRI with nothing to export. If you
   use a different program, someone can write a module that lets Dispatch-R work
   with that program's data instead.
-- **It runs where you run trains:** a Linux PC, a
-  [Raspberry Pi](https://www.raspberrypi.com/), a Windows laptop at a show, or
-  a container on a home server. It may well build on a Mac, but it is not
-  tested there.
+- **It runs where you run trains:** a Linux PC, a [Raspberry
+  Pi](https://www.raspberrypi.com/), a Windows laptop at a show, a USB stick in
+  a Windows PC, or a container on a home server. It may well build on a Mac, but
+  it is not tested there.
 
 ## Guiding principles
 

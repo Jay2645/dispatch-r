@@ -502,6 +502,76 @@ The inventory and shop requirements, INV-1 onward, are in
 - **SETUP-1.** Inventory, the roster, and planning work with the layout
   switched off. Nobody should need a second copy of the software, and a shared
   folder between the two, just to do inventory.
+- **SETUP-2. Dispatch-R opens like any other program.** A person double-clicks
+  its icon, and the screen appears. The person types no command, edits no
+  settings file, and never has to deal with a server or a network address. While
+  Dispatch-R is open, phones and other computers on the network can use it too.
+  If this copy of Dispatch-R is already open, the icon shows it again. If
+  Dispatch-R cannot start, the reason appears on the screen in plain words.
+- **SETUP-3. The first start works with nothing set up.** Dispatch-R chooses its
+  own settings. The setup page comes first. There, a person chooses how to sign
+  in. Dispatch-R then asks only what it cannot work out. For example, it asks
+  which layout to open and whether closing the window quits it. A person picks
+  an existing layout from a list or a folder, or starts a new layout.
+- **SETUP-4. On Windows and Linux, Dispatch-R opens in a separate window.** An
+  installed copy has this window. A copy on a USB stick for Windows has it too.
+  The window has the Dispatch-R icon and no address bar or tabs. The window
+  shows the same pages that a phone gets. If the computer lacks a part that the
+  window needs, or the part is too old, Dispatch-R opens in the browser instead.
+  On a computer with no screen, nothing opens.
+- **SETUP-5. Installing on Windows is ordinary.** One downloaded file installs
+  Dispatch-R. No internet connection is needed. Dispatch-R then has an icon on
+  the desktop and in the Start menu. A person removes Dispatch-R in the Windows
+  settings, as with any other program. Removing it never deletes a layout.
+- **SETUP-6. Dispatch-R runs from a USB stick on a Windows computer, with
+  nothing to install.** The stick holds the program, the layout, and the
+  install's data folder. A person opens the stick and double-clicks one icon. On
+  a computer that is new to the stick, Dispatch-R opens without a password. If
+  the person signed out, or someone ended that sign-in, the sign-in page opens
+  instead. On such a computer, a person who is signed in chooses which hardware
+  to connect to. Until then, Dispatch-R connects to none. While Dispatch-R runs
+  from a stick, a reminder beside Quit asks the person to quit before taking the
+  stick out. After a person quits, a message shows when the stick can be taken
+  out. The message stays until the person closes it. The setup page of a copy on
+  a stick shows a warning: whoever holds the stick can do everything in that
+  copy of Dispatch-R.
+- **SETUP-7. Every screen on the computer that runs Dispatch-R has a visible
+  Quit.** If someone else is connected, or if Dispatch-R is driving a train,
+  Quit first shows how many people are connected and which trains Dispatch-R is
+  driving. If it is driving any trains, Quit also shows that quitting stops
+  every train. On the setup and sign-in pages, it shows how many trains instead
+  of which ones. The person then quits or keeps Dispatch-R running. The window
+  stays until everything is saved. If a save fails, the window shows that in
+  plain words. The person can still quit. Anyone at that computer can quit from
+  the window, from the icon near the clock, or from the page that Dispatch-R
+  opened. They do not have to sign in. Some other page may be open with nobody
+  signed in. Quit on that page shows how to get back to the page that Dispatch-R
+  opened. A web page from somewhere else cannot quit Dispatch-R by sending it a
+  request.
+- **SETUP-8. Dispatch-R helps a person connect a phone.** Windows may ask
+  whether Dispatch-R can use the network. Before Windows asks, Dispatch-R shows
+  which answer lets phones connect. It also shows that an administrator of the
+  computer may have to give that answer. If a phone cannot reach Dispatch-R, the
+  page for connecting a phone lists the steps to try.
+- **SETUP-9. Dispatch-R comes as a `.deb`, an `.rpm`, and a
+  [Flatpak](https://flatpak.org/) for Linux.** Each package adds Dispatch-R to
+  the menu of programs. A person can also set Dispatch-R to start with the
+  computer. Removing the package never deletes a layout.
+- **SETUP-10. An installed copy keeps running when its window closes.** Its icon
+  stays near the clock, and a message shows that Dispatch-R is still running,
+  and how to quit it. The icon is there even when Dispatch-R opens in the
+  browser instead. The icon opens the window again. The icon also has a menu
+  with "Open Dispatch-R", "Open in the browser", and "Quit Dispatch-R". Setup in
+  the window asks whether closing the window keeps Dispatch-R running or quits
+  it. "Keep running" is already chosen, and a person can change the answer
+  later. A person may be driving a train in the window. If that person closes
+  the window, Dispatch-R does what it does when a phone drops off the network
+  (section 17). If closing the window quits Dispatch-R, the window first asks
+  the same question as Quit (SETUP-7). If Dispatch-R is set to start with the
+  computer, closing the window never quits it. The settings show that. In every
+  other case, closing the window quits Dispatch-R if the desktop shows no such
+  icons. Some Linux desktops do not. Setup then does not ask. A copy on a USB
+  stick always quits when its window closes. It offers no choice.
 
 ## 10. Clubs and shows
 
@@ -741,7 +811,9 @@ change any of them, but nobody reopens one without asking.
 
 ### The program
 
-- One always-on server program with a web interface. No desktop-app shell.
+- One server program with a web interface. It can run all the time, or only
+  while someone has it open (SETUP-2). Every screen is a web page. The
+  Dispatch-R window on Windows and Linux shows those same pages (SETUP-4).
 - The phone side is a web page in the phone's browser. Dispatch-R has no phone
   app of its own and needs no change to Engine Driver; existing throttle apps
   simply connect.
@@ -881,6 +953,10 @@ change any of them, but nobody reopens one without asking.
   - the web addresses that Dispatch-R offers for signing in an assistant
     (ACC-13). These addresses work only over HTTPS;
   - the files AT Protocol sign-in needs;
+  - Quit, from the page that Dispatch-R opened itself on its own computer
+    (SETUP-7);
+  - the page that a copy on a USB stick opens itself on its own computer, for
+    the person who was signed in there last (SETUP-6);
   - until sign-in is built, the read-only inventory screen. That screen is
     offered on the local network only and never through a reverse proxy or a
     tunnel. The exception ends with the first version that has sign-in.
