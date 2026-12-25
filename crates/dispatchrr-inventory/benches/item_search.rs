@@ -1,5 +1,5 @@
 //! Measures the work it takes to search 13,000 made-up cars and 5,000 made-up
-//! locomotives. One benchmark measures `ItemSearch::new`, and the other
+//! locomotives. One benchmark measures `ItemSearch::prepare`, and the other
 //! measures one search. ARCH-8 in `docs/REQUIREMENTS.md` gives the numbers of
 //! cars and locomotives. [Gungraun](https://github.com/gungraun/gungraun)
 //! counts the instructions that the processor runs.
@@ -96,9 +96,10 @@ fn made_up_search() -> ItemSearch {
 }
 
 #[library_benchmark(config = at_most(3_990))]
-#[bench::largest_layout(made_up_items())]
-fn make_the_search(items: Vec<InventoryItem>) -> ItemSearch {
-    ItemSearch::new(items, &[])
+#[bench::largest_layout(ItemSearch::new(made_up_items(), &[]))]
+fn prepare_the_search(search: ItemSearch) -> ItemSearch {
+    search.prepare();
+    search
 }
 
 #[library_benchmark(config = at_most(140))]
@@ -112,6 +113,6 @@ fn find_three_words_with_a_mistake(search: ItemSearch) -> (ItemSearch, usize) {
 
 library_benchmark_group!(
     name = items;
-    benchmarks = make_the_search, find_three_words_with_a_mistake
+    benchmarks = prepare_the_search, find_three_words_with_a_mistake
 );
 main!(library_benchmark_groups = items);

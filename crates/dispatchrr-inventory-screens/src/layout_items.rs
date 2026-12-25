@@ -15,6 +15,10 @@ use futures_util::future::{Either, select};
 
 const ADDRESS: &str = "/api/v0/equipment/items";
 
+// The browser needs a moment to draw a new list. If the page prepared the
+// search at once, the person would see the list later.
+const DRAWING_TIME: Duration = Duration::from_millis(100);
+
 // These are HTTP statuses. The server sends 503 while it reads the layout for
 // the first time.
 const OK: u16 = 200;
@@ -143,6 +147,13 @@ impl LayoutItems {
         Delay::new(self.times.pause).await;
     }
 
+    /// Gives the browser a moment to draw the list. Then gets the list ready
+    /// for searches.
+    pub(crate) async fn prepare_search(self) {
+        Delay::new(DRAWING_TIME).await;
+        self.list.peek().prepare();
+    }
+
     /// Asks the server for the list once.
     pub(crate) async fn ask(mut self) {
         let answer = pin!(self.read_answer());
@@ -176,8 +187,9 @@ impl LayoutItems {
         let held = self.held.peek().clone();
         let unchanged = held.is_some_and(|held| held.etag.is_some() && held.etag == answer.etag);
 
-        // With 18,000 items, the page stops for about four seconds here on a
-        // slow phone. If the page has the list, it does not read it again.
+        // With 18,000 items, this work and `prepare_search` stop the page for
+        // seconds on a slow phone. If the page has the list, it does not read
+        // it again.
         //
         // TODO: Split this work up, or move it off the browser's main thread.
         // While cars move, the page can stop again after every request.

@@ -29,4 +29,8 @@ exclude_re = [
   # The order that JMRI (https://www.jmri.org/) writes lists each of them once,
   # so two ranks are never equal.
   "replace > with >= in Rewrite<'a, 'input>::set",
+  # Skip the removal of all the code in `LayoutItems::prepare_search`. The first
+  # search does that work if nobody did it before. A test without a browser
+  # cannot see when the work happens.
+  "replace LayoutItems::prepare_search with \\(\\)",
 ]
