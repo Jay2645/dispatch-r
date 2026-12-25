@@ -42,12 +42,12 @@ fn added_by_script(count: usize, first_number: usize) -> Vec<Entry> {
 fn found(stock: impl Iterator<Item = RollingStock>) -> Vec<Entry> {
     let mut found: Vec<_> = stock
         .map(|item| {
-            (
-                item.road_name,
-                item.road_number,
-                item.location_id,
-                item.track_id,
-            )
+            let (location_id, track_id) = match item.place {
+                Some(place) => (Some(place.location_id), place.track_id),
+                None => (None, None),
+            };
+
+            (item.road_name, item.road_number, location_id, track_id)
         })
         .collect();
     found.sort();

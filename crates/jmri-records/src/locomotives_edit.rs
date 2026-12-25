@@ -15,46 +15,26 @@ use roxmltree::Node;
 
 use crate::cars::CAR_FILE;
 use crate::cars_edit::name_lists::{NameList, add_names};
-use crate::cars_edit::{CarPlace, flag, joined, value_of};
+use crate::cars_edit::{flag, joined, value_of};
 use crate::edit::{EditError, Edits, NewElement};
 use crate::locomotives::LOCOMOTIVE_FILE;
 use crate::record_file::{RecordFileError, children};
-use crate::rolling_stock::joined_key;
+use crate::rolling_stock::RollingStock;
 
-/// A locomotive to add. If you have nothing to record in a field, set it to
-/// empty text or `None`. If a type, length, horsepower, weight, or B-unit
+/// A locomotive to add. If a type, length, horsepower, weight, or B-unit
 /// setting is left out, the model's value is used.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Default)]
 pub struct NewLocomotive<'a> {
-    /// The road name, such as `ATSF`.
-    pub road_name: &'a str,
-    /// The road number. If the number has a suffix such as `-7`, include the
-    /// suffix.
-    pub road_number: &'a str,
+    /// The values that cars and locomotives have in common.
+    pub common: RollingStock,
     /// The model, such as `GP7`.
     pub model: &'a str,
-    /// The type, such as Diesel.
-    pub type_name: &'a str,
-    /// The scale length, in the layout's length unit.
-    pub length: Option<u32>,
     /// The horsepower of the real locomotive.
     pub horsepower: Option<u32>,
     /// The weight of the real locomotive in tons.
     pub weight_tons: Option<u32>,
     /// Whether the locomotive is a B unit, which has no cab.
     pub b_unit: Option<bool>,
-    /// The name of a color, such as `Silver`.
-    pub color: &'a str,
-    /// When the locomotive was built, such as `1957`.
-    pub built: &'a str,
-    /// The name of the person who owns the model locomotive.
-    pub owner: &'a str,
-    /// Any note about the locomotive.
-    pub comment: &'a str,
-    /// The locomotive's location. If it is at no location, this is `None`.
-    pub place: Option<CarPlace<'a>>,
-    /// Whether the locomotive is out of service.
-    pub out_of_service: bool,
 }
 
 /// The new text of the two files that hold JMRI's locomotives and lists.
@@ -174,7 +154,7 @@ pub fn add_locomotives(
     // the same spot in the file, they are written in the order of their IDs.
     let mut locomotives: Vec<_> = locomotives
         .iter()
-        .map(|new| (joined_key(new.road_name, new.road_number), new))
+        .map(|new| (new.common.key(), new))
         .collect();
     locomotives.sort_by(|(id, _), (other, _)| id.cmp(other));
 
@@ -201,11 +181,11 @@ pub fn add_locomotives(
         engine_names.extend(listed(NameList::Models, new.model));
         engine_names.extend(listed(NameList::Types, value(&values, "type")));
         engine_names.extend(listed(NameList::Lengths, value(&values, "length")));
-        car_names.extend(listed(NameList::Roads, new.road_name));
-        car_names.extend(listed(NameList::Colors, new.color));
+        car_names.extend(listed(NameList::Roads, &new.common.road_name));
+        car_names.extend(listed(NameList::Colors, &new.common.color));
         // If a new locomotive has no owner, the list of owners gets an empty
         // name.
-        car_names.push((NameList::Owners, new.owner.to_owned()));
+        car_names.push((NameList::Owners, new.common.owner.clone()));
     }
 
     let mut car_edits = Edits::new(&car_document);
@@ -230,8 +210,8 @@ pub fn add_locomotives(
 /// The model values of one new locomotive, such as its weight.
 fn own_values(new: &NewLocomotive<'_>) -> ModelValues {
     let values = [
-        Some(new.type_name.to_owned()).filter(|name| !name.is_empty()),
-        new.length.map(|length| length.to_string()),
+        Some(new.common.type_name.clone()).filter(|name| !name.is_empty()),
+        new.common.length.map(|length| length.to_string()),
         new.weight_tons.map(|tons| tons.to_string()),
         new.horsepower.map(|horsepower| horsepower.to_string()),
         new.b_unit.map(|b_unit| b_unit.to_string()),
@@ -276,7 +256,7 @@ fn check_no_model(new: &NewLocomotive<'_>) -> Result<(), LocomotiveEditError> {
     let dropped = new.horsepower.is_some() || new.weight_tons.is_some() || new.b_unit == Some(true);
 
     if dropped {
-        let id = joined_key(new.road_name, new.road_number);
+        let id = new.common.key();
         return Err(LocomotiveEditError::NeedsModel(id));
     }
 
@@ -337,31 +317,31 @@ fn listed(list: NameList, name: &str) -> Option<(NameList, String)> {
 /// The attributes of a new locomotive, in the order JMRI writes them.
 fn attributes<'a>(
     id: &'a str,
-    new: &NewLocomotive<'a>,
+    new: &'a NewLocomotive<'a>,
     values: &'a ModelValues,
 ) -> Vec<(&'static str, &'a str)> {
     let of_model = |name| values.get(name).map(String::as_str);
     let filled = |text: &'a str| Some(text).filter(|text| !text.is_empty());
-    let location = new.place.and_then(|place| filled(place.location_id));
-    let track = new.place.and_then(|place| place.track_id).and_then(filled);
+    let common = &new.common;
 
     let attributes = [
         ("id", Some(id)),
-        ("roadName", Some(new.road_name)),
-        ("roadNumber", Some(new.road_number)),
+        ("roadName", Some(common.road_name.as_str())),
+        ("roadNumber", Some(common.road_number.as_str())),
         ("type", of_model("type")),
         ("length", of_model("length")),
-        ("color", filled(new.color)),
+        ("color", filled(&common.color)),
         ("weightTons", of_model("weightTons").and_then(filled)),
-        ("built", filled(new.built)),
-        ("locationId", location),
-        ("secLocationId", track),
+        ("built", filled(&common.built)),
+        ("locationId", filled(common.location_id())),
+        ("secLocationId", filled(common.track_id())),
         ("moves", Some("0")),
         ("date", Some("")),
         ("selected", Some("false")),
-        ("owner", filled(new.owner)),
-        ("outOfService", filled(flag(new.out_of_service))),
-        ("comment", filled(new.comment)),
+        ("owner", filled(&common.owner)),
+        ("locUnknown", filled(flag(common.location_unknown))),
+        ("outOfService", filled(flag(common.out_of_service))),
+        ("comment", filled(&common.comment)),
         ("model", Some(new.model)),
         ("hp", of_model("hp")),
         ("bUnit", of_model("bUnit")),

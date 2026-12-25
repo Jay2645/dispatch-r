@@ -109,17 +109,19 @@ fn equipment_record(
 // track.
 fn place_key(item: &RollingStock, locations: Option<&HashMap<&str, &Location>>) -> Option<String> {
     let Some(locations) = locations else {
-        let location = item.location_id.as_ref()?;
-        let track = item.track_id.as_ref().filter(|track| {
+        let place = item.place.as_ref()?;
+        let location = &place.location_id;
+        let track = place.track_id.as_ref().filter(|track| {
             let rest = track.strip_prefix(location.as_str());
             rest.is_some_and(|rest| rest.starts_with('s'))
         });
         return Some(track.unwrap_or(location).clone());
     };
 
-    let location = locations.get(item.location_id.as_deref()?)?;
+    let place = item.place.as_ref()?;
+    let location = locations.get(place.location_id.as_str())?;
     let mut tracks = location.tracks.iter();
-    let track = tracks.find(|track| Some(&track.id) == item.track_id.as_ref());
+    let track = tracks.find(|track| Some(&track.id) == place.track_id.as_ref());
     Some(track.map_or(&location.id, |track| &track.id).clone())
 }
 

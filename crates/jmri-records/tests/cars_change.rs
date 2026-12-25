@@ -5,7 +5,7 @@
 mod car_file;
 
 use car_file::{FILE, car_ids, line};
-use jmri_records::{CarChange, CarEditError, CarPlace, CarValue, EditError, change_cars};
+use jmri_records::{CarChange, CarEditError, CarValue, EditError, Place, change_cars};
 
 fn changed(key: &str, values: &[CarValue<'_>]) -> Result<String, CarEditError> {
     change_cars(FILE.as_bytes(), &[CarChange { key, values }])
@@ -28,8 +28,8 @@ fn a_new_road_number_changes_the_id() {
 fn moving_a_car_changes_only_where_it_is() {
     let text = changed(
         "ATSF2",
-        &[CarValue::Place(Some(CarPlace {
-            location_id: "2",
+        &[CarValue::Place(Some(&Place {
+            location_id: "2".to_owned(),
             track_id: None,
         }))],
     )

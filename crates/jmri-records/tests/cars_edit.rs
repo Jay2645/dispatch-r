@@ -4,27 +4,30 @@
 mod car_file;
 
 use car_file::{FILE, car_ids, line};
-use jmri_records::{CarEditError, CarPlace, EditError, NewCar, add_cars, read_cars};
+use jmri_records::{CarEditError, EditError, NewCar, Place, RollingStock, add_cars, read_cars};
 
 /// [JMRI](https://www.jmri.org/) gives HO scale the number 6.
 const HO: u32 = 6;
 
 fn tank_car() -> NewCar<'static> {
     NewCar {
-        road_name: "PHW",
-        road_number: "9-0081",
-        type_name: "Tank Car",
-        length: 36,
-        color: "Silver",
+        common: RollingStock {
+            road_name: "PHW".to_owned(),
+            road_number: "9-0081".to_owned(),
+            type_name: "Tank Car".to_owned(),
+            length: Some(36),
+            color: "Silver".to_owned(),
+            built: "1957".to_owned(),
+            owner: "Kim".to_owned(),
+            comment: "Needs a coupler".to_owned(),
+            place: Some(Place {
+                location_id: "4".to_owned(),
+                track_id: Some("4s1".to_owned()),
+            }),
+            out_of_service: true,
+            ..RollingStock::default()
+        },
         weight: "2.5",
-        built: "1957",
-        owner: "Kim",
-        comment: "Needs a coupler",
-        place: Some(CarPlace {
-            location_id: "4",
-            track_id: Some("4s1"),
-        }),
-        out_of_service: true,
         caboose: false,
         passenger: false,
     }
@@ -33,19 +36,14 @@ fn tank_car() -> NewCar<'static> {
 /// A car with only the values that JMRI always writes.
 fn bare_car<'a>(road_name: &'a str, road_number: &'a str) -> NewCar<'a> {
     NewCar {
-        road_name,
-        road_number,
-        type_name: "Boxcar",
-        length: 40,
-        color: "",
-        weight: "",
-        built: "",
-        owner: "",
-        comment: "",
-        place: None,
-        out_of_service: false,
-        caboose: false,
-        passenger: false,
+        common: RollingStock {
+            road_name: road_name.to_owned(),
+            road_number: road_number.to_owned(),
+            type_name: "Boxcar".to_owned(),
+            length: Some(40),
+            ..RollingStock::default()
+        },
+        ..NewCar::default()
     }
 }
 
@@ -78,7 +76,7 @@ fn a_new_car_with_few_values_gets_only_what_jmri_always_writes() {
 fn a_caboose_or_passenger_car_weighs_nine_tenths_of_its_length() {
     let mut caboose = bare_car("UP", "8");
     caboose.caboose = true;
-    caboose.length = 36;
+    caboose.common.length = Some(36);
     let mut coach = bare_car("UP", "9");
     coach.passenger = true;
     coach.weight = "4";
@@ -152,12 +150,12 @@ fn new_cars_go_where_their_ids_sort() {
 #[test]
 fn new_names_go_into_their_lists_in_order_and_only_once() {
     let mut first = tank_car();
-    first.road_name = "CN";
-    first.length = 50;
+    first.common.road_name = "CN".to_owned();
+    first.common.length = Some(50);
     let mut second = tank_car();
-    second.road_name = "CN";
-    second.road_number = "2";
-    second.length = 50;
+    second.common.road_name = "CN".to_owned();
+    second.common.road_number = "2".to_owned();
+    second.common.length = Some(50);
 
     let text = added(FILE, &[first, second]).unwrap();
 
@@ -213,7 +211,7 @@ fn a_car_with_no_owner_puts_the_empty_name_in_the_list_of_owners() {
 #[test]
 fn a_car_of_no_length_puts_zero_in_the_list_of_lengths() {
     let mut car = bare_car("UP", "8");
-    car.length = 0;
+    car.common.length = Some(0);
     let text = added(FILE, &[car]).unwrap();
 
     assert!(text.contains("<length value=\"0\" />\n    <length value=\"40\" />"));
@@ -236,7 +234,7 @@ fn an_id_already_in_use_is_refused() {
 #[test]
 fn a_character_that_xml_does_not_allow_is_refused() {
     let mut car = bare_car("UP", "8");
-    car.comment = "\u{1}";
+    car.common.comment = "\u{1}".to_owned();
     let result = add_cars(FILE.as_bytes(), HO, &[car]);
 
     assert!(matches!(
@@ -265,7 +263,7 @@ fn each_error_says_what_is_wrong() {
     let twice = added(FILE, &[bare_car("ATSF", "1")]).unwrap_err();
     let no_file = added("", &[]).unwrap_err();
     let mut car = bare_car("UP", "8");
-    car.comment = "\u{1}";
+    car.common.comment = "\u{1}".to_owned();
     let bad_text = added(FILE, &[car]).unwrap_err();
 
     assert_eq!(
@@ -312,7 +310,35 @@ fn a_new_car_can_be_read_back_from_each_sample_file() {
 
         assert_eq!(car.common.type_name, "Tank Car");
         assert_eq!(car.common.owner, "Kim");
-        assert_eq!(car.common.track_id.as_deref(), Some("4s1"));
+        assert_eq!(
+            car.common
+                .place
+                .as_ref()
+                .and_then(|place| place.track_id.as_deref()),
+            Some("4s1")
+        );
         assert_eq!(car.weight, "2.5");
     }
+}
+
+#[test]
+fn a_new_car_with_an_unknown_location_is_marked() {
+    let mut car = bare_car("UP", "8");
+    car.common.location_unknown = true;
+
+    let text = added(FILE, &[car]).unwrap();
+
+    assert!(line(&text, "UP8").unwrap().contains(r#"locUnknown="true""#));
+}
+
+#[test]
+fn a_new_car_with_no_length_is_saved_with_the_length_0() {
+    let mut car = bare_car("UP", "8");
+    car.common.length = None;
+
+    let text = added(FILE, &[car]).unwrap();
+
+    let read = read_cars(text.as_bytes()).unwrap();
+    let saved = read.entries.iter().find(|car| car.common.key() == "UP8");
+    assert_eq!(saved.unwrap().common.length, Some(0));
 }

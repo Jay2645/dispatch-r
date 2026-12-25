@@ -8,8 +8,39 @@ use roxmltree::Node;
 
 use crate::record_file::{children, is_true, text_or_empty, whole_number};
 
-/// The values JMRI's Operations files hold for every car and locomotive.
+/// The location and track where a car or locomotive is.
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Place {
+    /// The ID of the location, such as `4`. If no location has this ID, JMRI
+    /// ignores the ID.
+    pub location_id: String,
+    /// The ID of the track. If there is no track, this value is `None`. If the
+    /// location has no track with this ID, JMRI ignores the ID.
+    pub track_id: Option<String>,
+}
+
+/// The train and destination that JMRI has for a car or locomotive. A car or
+/// locomotive can have a destination without a train.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TrainStatus {
+    /// The ID of the train that the car or locomotive is on. If the file has no
+    /// train ID, this value is `None`.
+    pub train_id: Option<String>,
+    /// The name of the car's or locomotive's train. If the car or locomotive is
+    /// not on a train, the name is empty.
+    pub train_name: String,
+    /// The ID of the location where the car or locomotive will be set out next.
+    /// If there is no destination, this value is `None`.
+    pub destination_id: Option<String>,
+    /// The ID of the track where the car or locomotive will be set out next. If
+    /// no track is chosen, this value is `None`.
+    pub destination_track_id: Option<String>,
+}
+
+/// A car or locomotive that you read from a file has these values. A car or
+/// locomotive that you add has them too. An empty text field means that nothing
+/// is recorded.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RollingStock {
     /// The road name, such as `ATSF`.
     pub road_name: String,
@@ -18,8 +49,9 @@ pub struct RollingStock {
     pub road_number: String,
     /// The type, such as Boxcar or Diesel.
     pub type_name: String,
-    /// The scale length, in the layout's length unit, or `None` if the file
-    /// gives no whole number.
+    /// The scale length in the layout's length unit. If a file gives no whole
+    /// number, this value is `None`. A new car with `None` is saved with the
+    /// length 0, which JMRI writes for a car with no length.
     pub length: Option<u32>,
     /// The color, usually one from the color list JMRI offers.
     pub color: String,
@@ -30,39 +62,36 @@ pub struct RollingStock {
     pub owner: String,
     /// The comment typed in JMRI, which may contain simple HTML formatting.
     pub comment: String,
-    /// The ID of the current location, or `None` if there is none. If no
-    /// location has this ID, JMRI treats the car or locomotive as being at no
-    /// location.
-    pub location_id: Option<String>,
-    /// The ID of the current track, or `None` if there is none. If the location
-    /// has no track with this ID, JMRI treats the car or locomotive as being on
-    /// no track.
-    pub track_id: Option<String>,
-    /// The ID of the train that the car or locomotive is on, or `None` if the
-    /// file has no train ID.
-    pub train_id: Option<String>,
-    /// The name of the train that the car or locomotive is on, or empty if it
-    /// is not on a train.
-    pub train_name: String,
-    /// The ID of the location where the car or locomotive will be set out next,
-    /// or `None` if it has no destination.
-    pub destination_id: Option<String>,
-    /// The ID of the track where the car or locomotive will be set out next, or
-    /// `None` if no track is chosen.
-    pub destination_track_id: Option<String>,
+    /// Where the car or locomotive is. If it has no location, this value is
+    /// `None`.
+    pub place: Option<Place>,
     /// Whether JMRI marks the location as unknown.
     pub location_unknown: bool,
     /// Whether JMRI marks the car or locomotive as out of service.
     pub out_of_service: bool,
 }
 
+impl TrainStatus {
+    // `current` is the entry that shows where the car or locomotive is now.
+    pub(crate) fn from_element(current: Node<'_, '_>) -> TrainStatus {
+        TrainStatus {
+            train_id: id(current, "trainId"),
+            train_name: text_or_empty(current, "train"),
+            destination_id: id(current, "destinationId"),
+            destination_track_id: id(current, "secDestinationId"),
+        }
+    }
+}
+
 impl RollingStock {
-    // `element` is the entry for the car or locomotive. JMRI numbers its clones
-    // in the order it makes them, and deletes each one after a train delivers
-    // it. The clone with the lowest number shows where the car or locomotive is
-    // now. `current` is that clone, or `element` if there are no clones.
-    // `locUnknown` is how JMRI marks a car or locomotive that has gone missing.
-    // JMRI leaves `locUnknown` off the clones, so we check `element` as well.
+    // `element` is the entry for the car or locomotive. JMRI numbers the clones
+    // of a car or locomotive in the order it makes them. JMRI deletes each
+    // clone after a train delivers it. If there are clones, `current` is the
+    // clone with the lowest number. If there are no clones, `current` is
+    // `element`. `locUnknown` is how JMRI marks a car or locomotive that has
+    // gone missing. JMRI does not write `locUnknown` on a clone. We look for
+    // `locUnknown` on both `current` and `element`. A track ID means nothing
+    // without a location ID. If there is no location ID, we drop the track ID.
     pub(crate) fn from_elements(element: Node<'_, '_>, current: Node<'_, '_>) -> RollingStock {
         RollingStock {
             road_name: text_or_empty(element, "roadName"),
@@ -73,15 +102,27 @@ impl RollingStock {
             built: text_or_empty(element, "built"),
             owner: text_or_empty(element, "owner"),
             comment: text_or_empty(element, "comment"),
-            location_id: id(current, "locationId"),
-            track_id: id(current, "secLocationId"),
-            train_id: id(current, "trainId"),
-            train_name: text_or_empty(current, "train"),
-            destination_id: id(current, "destinationId"),
-            destination_track_id: id(current, "secDestinationId"),
+            place: id(current, "locationId").map(|location_id| Place {
+                location_id,
+                track_id: id(current, "secLocationId"),
+            }),
             location_unknown: is_true(element, "locUnknown") || is_true(current, "locUnknown"),
             out_of_service: is_true(element, "outOfService"),
         }
+    }
+
+    // The location and track IDs to write to the file. If an ID is empty, we
+    // leave it out of the file.
+    pub(crate) fn location_id(&self) -> &str {
+        self.place.as_ref().map_or("", |place| &place.location_id)
+    }
+
+    pub(crate) fn track_id(&self) -> &str {
+        let track = self
+            .place
+            .as_ref()
+            .and_then(|place| place.track_id.as_deref());
+        track.unwrap_or_default()
     }
 
     /// The road name and road number joined, such as `ATSF12345-7`. JMRI uses

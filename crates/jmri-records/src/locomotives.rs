@@ -17,7 +17,7 @@ use roxmltree::Node;
 use crate::record_file::{
     OPERATIONS_ROOT, RecordFile, RecordFileError, children, is_true, text_or_empty, whole_number,
 };
-use crate::rolling_stock::{RollingStock, RollingStockList};
+use crate::rolling_stock::{RollingStock, RollingStockList, TrainStatus};
 
 pub(crate) const LOCOMOTIVE_FILE: RecordFile = RecordFile {
     name: "OperationsEngineRoster.xml",
@@ -31,6 +31,8 @@ pub struct Locomotive {
     /// The values that both cars and locomotives have, such as the road number.
     /// If the locomotive has a model, the type and length come from the model.
     pub common: RollingStock,
+    /// The train and destination that JMRI has for this locomotive.
+    pub train: TrainStatus,
     /// The model name, such as `GP7`, or empty if there is none.
     pub model: String,
     /// The horsepower of the model, or `None` if the file does not give one.
@@ -126,6 +128,7 @@ fn locomotive(
 ) -> Locomotive {
     let mut locomotive = Locomotive {
         common: RollingStock::from_elements(engine, current),
+        train: TrainStatus::from_element(current),
         model: text_or_empty(engine, "model"),
         horsepower: None,
         weight_tons: None,

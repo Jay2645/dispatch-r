@@ -7,11 +7,11 @@ use std::collections::{HashMap, HashSet};
 use roxmltree::Node;
 
 use super::name_lists::{NameList, add_names};
-use super::{ATTRIBUTE_ORDER, CarEditError, CarPlace, flag, joined, ounces, value_of};
+use super::{ATTRIBUTE_ORDER, CarEditError, flag, joined, ounces, value_of};
 use crate::cars::CAR_FILE;
 use crate::edit::{EditError, Edits, NewElement};
 use crate::record_file::{children, is_true};
-use crate::rolling_stock::joined_key;
+use crate::rolling_stock::{Place, joined_key};
 
 /// A new value for one field of a car. To clear the field, give empty text.
 #[derive(Debug, Clone, Copy)]
@@ -37,7 +37,7 @@ pub enum CarValue<'a> {
     /// Any note about the car.
     Comment(&'a str),
     /// The car's location, or `None` for no location.
-    Place(Option<CarPlace<'a>>),
+    Place(Option<&'a Place>),
     /// Whether the car is out of service.
     OutOfService(bool),
     /// Whether nobody knows where the car is.
@@ -265,9 +265,9 @@ impl<'a, 'input> Rewrite<'a, 'input> {
             CarValue::OutOfService(out) => self.give("outOfService", flag(out)),
             CarValue::LocationUnknown(unknown) => self.give("locUnknown", flag(unknown)),
             CarValue::Place(place) => {
-                let track = place.and_then(|place| place.track_id);
+                let track = place.and_then(|place| place.track_id.as_deref());
                 self.give("secLocationId", track.unwrap_or_default())?;
-                self.give("locationId", place.map_or("", |place| place.location_id))
+                self.give("locationId", place.map_or("", |place| &place.location_id))
             }
         }
     }
