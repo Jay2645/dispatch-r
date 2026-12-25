@@ -45,7 +45,9 @@ impl fmt::Display for Permission {
 pub struct Permissions(BTreeSet<Permission>);
 
 impl Permissions {
-    fn hold(&self, permission: &Permission) -> bool {
+    /// Returns true if these permissions include `permission` or "Everything".
+    /// To decide on a request, use [`check_permission`] instead.
+    pub fn hold(&self, permission: &Permission) -> bool {
         self.0.contains(&Permission::EVERYTHING) || self.0.contains(permission)
     }
 }

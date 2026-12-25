@@ -1,5 +1,5 @@
 //! This crate has the parts of the Dispatch-R server that open files, send web
-//! pages, and check passwords. [`last_good_copy`] keeps the records from the
+//! pages, and handle sign-ins. [`last_good_copy`] keeps the records from the
 //! last read that worked. [`layout_access`] opens the files in a layout's
 //! folders and refuses any file outside them. [`network_share`] finds out if a
 //! path leads to another computer.
@@ -10,7 +10,8 @@
 //! come from outside the local network. [`install_settings`] reads the server's
 //! port, its addresses, and the path of the layout's folder.
 //!
-//! [`password`] checks passwords.
+//! [`sign_ins`] keeps the names and permissions of the people and computers
+//! that may use Dispatch-R. [`password`] checks passwords.
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
 // Cargo.toml stops using the workspace lints.
@@ -23,5 +24,6 @@ pub mod layout_access;
 pub mod network_share;
 pub mod password;
 pub mod prepared_answer;
+pub mod sign_ins;
 pub mod web_page;
 pub mod web_server;

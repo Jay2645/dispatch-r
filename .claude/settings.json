@@ -23,6 +23,8 @@
       "Edit(/crates/dispatchrr-core/tests/permission.rs)",
       "Edit(/crates/dispatchrr-server-shell/src/password.rs)",
       "Edit(/crates/dispatchrr-server-shell/tests/password.rs)",
+      "Edit(/crates/dispatchrr-server-shell/src/sign_ins.rs)",
+      "Edit(/crates/dispatchrr-server-shell/tests/sign_ins.rs)",
       "Edit(/docs/process/protected-files.txt)",
       "Edit(/scripts/check-protected-files.sh)"
     ]
