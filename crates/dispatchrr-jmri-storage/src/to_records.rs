@@ -47,16 +47,18 @@ fn track_type(written: jmri_records::TrackType) -> TrackType {
 }
 
 /// Turns each car into a record. `locations` holds the places where the cars
-/// can be.
-pub fn car_records(cars: &[Car], locations: &[Location]) -> Vec<EquipmentRecord> {
+/// can be. If the locations file cannot be read, pass `None`. Each car then
+/// keeps its saved place. Someone may have deleted that place since.
+pub fn car_records(cars: &[Car], locations: Option<&[Location]>) -> Vec<EquipmentRecord> {
     equipment(cars.iter().map(|car| &car.common), locations)
 }
 
 /// Turns each locomotive in Operations into a record. `locations` holds the
-/// places where the locomotives can be.
+/// places where the locomotives can be. See [`car_records`] for when to pass
+/// `None`.
 pub fn locomotive_records(
     locomotives: &[Locomotive],
-    locations: &[Location],
+    locations: Option<&[Location]>,
 ) -> Vec<EquipmentRecord> {
     let locomotives = locomotives.iter().map(|locomotive| &locomotive.common);
     equipment(locomotives, locations)
@@ -64,17 +66,23 @@ pub fn locomotive_records(
 
 fn equipment<'a>(
     items: impl Iterator<Item = &'a RollingStock>,
-    locations: &[Location],
+    locations: Option<&'a [Location]>,
 ) -> Vec<EquipmentRecord> {
-    let locations = locations.iter();
-    let locations = locations.map(|location| (location.id.as_str(), location));
-    let locations = locations.collect();
+    let locations = locations.map(|locations| {
+        let locations = locations.iter();
+        locations
+            .map(|location| (location.id.as_str(), location))
+            .collect()
+    });
     items
-        .map(|item| equipment_record(item, &locations))
+        .map(|item| equipment_record(item, locations.as_ref()))
         .collect()
 }
 
-fn equipment_record(item: &RollingStock, locations: &HashMap<&str, &Location>) -> EquipmentRecord {
+fn equipment_record(
+    item: &RollingStock,
+    locations: Option<&HashMap<&str, &Location>>,
+) -> EquipmentRecord {
     EquipmentRecord {
         key: item.key(),
         road_name: item.road_name.clone(),
@@ -94,7 +102,21 @@ fn equipment_record(item: &RollingStock, locations: &HashMap<&str, &Location>) -
 // JMRI saves a location ID and a track ID for each car and locomotive. JMRI
 // ignores an ID if someone deleted that location or track. JMRI also ignores
 // the track ID if that track is at a different location.
-fn place_key(item: &RollingStock, locations: &HashMap<&str, &Location>) -> Option<String> {
+//
+// If we could not read the locations, we cannot tell if someone deleted one. We
+// can still compare the two IDs. In JMRI, track `12s1` is at location `12`. If
+// a car's track ID does not match its location ID in this way, we ignore the
+// track.
+fn place_key(item: &RollingStock, locations: Option<&HashMap<&str, &Location>>) -> Option<String> {
+    let Some(locations) = locations else {
+        let location = item.location_id.as_ref()?;
+        let track = item.track_id.as_ref().filter(|track| {
+            let rest = track.strip_prefix(location.as_str());
+            rest.is_some_and(|rest| rest.starts_with('s'))
+        });
+        return Some(track.unwrap_or(location).clone());
+    };
+
     let location = locations.get(item.location_id.as_deref()?)?;
     let mut tracks = location.tracks.iter();
     let track = tracks.find(|track| Some(&track.id) == item.track_id.as_ref());

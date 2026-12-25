@@ -125,8 +125,8 @@ impl OpenLayout {
         let roster = self.roster.contents();
         let records = InventoryRecords {
             places: places(locations),
-            cars: car_records(&self.cars.contents()?.entries, locations),
-            locomotives: locomotive_records(&self.locomotives.contents()?.entries, locations),
+            cars: car_records(&self.cars.contents()?.entries, Some(locations)),
+            locomotives: locomotive_records(&self.locomotives.contents()?.entries, Some(locations)),
             dcc: roster.map(|roster| dcc_records(roster)),
             // Some programs save a key with a car or locomotive to link it to
             // its DCC record. The Operations files in JMRI do not have these
