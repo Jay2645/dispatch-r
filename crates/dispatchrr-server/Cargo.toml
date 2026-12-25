@@ -21,7 +21,6 @@ tracing = "0.1"
 tracing-subscriber = "0.3"
 
 [dev-dependencies]
-axum = { version = "0.8.9", default-features = false }
 http = "1"
 serde_json = "1"
 tempfile = "3"

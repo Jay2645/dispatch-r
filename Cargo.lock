@@ -1270,7 +1270,6 @@ version = "0.0.1"
 name = "dispatchrr-server"
 version = "0.0.1"
 dependencies = [
- "axum",
  "dispatchrr-equipment",
  "dispatchrr-equipment-server",
  "dispatchrr-inventory",
