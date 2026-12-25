@@ -173,24 +173,32 @@ fn a_row_shows_where_an_item_is_and_what_is_wrong_with_it() {
         place: None,
         ..boxcar()
     };
-    let in_shop = |shop| InventoryItem {
-        shop: Some(shop),
-        // A program can also mark an item in the shop as out of service.
-        out_of_service: true,
-        ..nowhere.clone()
-    };
-    let broken = in_shop(ShopState::Fault(shop_track("Broken coupler")));
-    let unpainted = in_shop(ShopState::Stage(shop_track("Needs paint")));
-    let on_the_bench = in_shop(ShopState::Other(in_a_case()));
+    assert_eq!(row(nowhere.clone())[3..], ["No place recorded", ""]);
+
     let cases = [
-        (nowhere, ["No place recorded yet", ""]),
-        (broken, ["In the shop", "Broken coupler"]),
-        (unpainted, ["In the shop", "Needs paint"]),
-        (on_the_bench, [PLACE, "In the shop"]),
+        (
+            ShopState::Fault(shop_track("Broken coupler")),
+            "Broken coupler",
+        ),
+        (ShopState::Stage(shop_track("Needs paint")), "Needs paint"),
+        (ShopState::Other(shop_track("Workbench")), "Workbench"),
     ];
 
-    for (item, expected) in cases {
-        assert_eq!(row(item)[3..], expected);
+    for (shop, name) in cases {
+        let not_placed = InventoryItem {
+            shop: Some(shop),
+            // If a car in the shop is also out of service, the Remarks column
+            // still shows only the shop track.
+            out_of_service: true,
+            ..nowhere.clone()
+        };
+        let placed = InventoryItem {
+            place: Some(in_a_case()),
+            ..not_placed.clone()
+        };
+        let remark = format!("In the shop: {name}");
+        assert_eq!(row(not_placed)[3..], ["No place recorded", &remark]);
+        assert_eq!(row(placed)[3..], [PLACE, &remark]);
     }
 }
 
@@ -213,8 +221,8 @@ fn a_lost_item_shows_the_last_place_that_was_recorded() {
         shop: Some(ShopState::Stage(shop_track("Needs paint"))),
         ..never_placed
     };
-    let last_place = "Place unknown. Last recorded place: In the shop";
-    assert_eq!(row(last_in_the_shop)[3], last_place);
+    let last_place = "Last recorded in the shop: Needs paint";
+    assert_eq!(row(last_in_the_shop)[3..], ["Place unknown", last_place]);
 }
 
 // See section 3 of docs/architecture/0005-inventory.md for how to show an item

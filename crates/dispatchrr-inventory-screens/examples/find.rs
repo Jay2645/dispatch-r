@@ -43,12 +43,15 @@ fn make_up_items() -> Vec<InventoryItem> {
         .map(|((road, type_name), index)| make_up_item(road, type_name, index))
         .collect();
 
-    if let [_, broken, in_shop, not_placed, lost, unused, engine, ..] = items.as_mut_slice() {
+    if let [_, broken, in_shop, lost, lost_in_shop, unused, engine, ..] = items.as_mut_slice() {
         broken.shop = Some(ShopState::Fault(shop_track("Broken coupler")));
+        broken.place = None;
         broken.out_of_service = true;
         in_shop.shop = Some(ShopState::Other(shop_track("Workbench")));
-        not_placed.place = None;
         lost.location_unknown = true;
+        lost_in_shop.shop = Some(ShopState::Stage(shop_track("Needs paint")));
+        lost_in_shop.place = None;
+        lost_in_shop.location_unknown = true;
         unused.out_of_service = true;
         engine.keys = ItemKeys::Locomotive(RecordKeys::Equipment("engine".to_owned()));
         "Diesel".clone_into(&mut engine.type_name);
