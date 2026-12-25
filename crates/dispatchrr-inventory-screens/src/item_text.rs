@@ -32,12 +32,15 @@ pub(crate) fn label_code(item: &InventoryItem) -> Option<String> {
 }
 
 /// Describes where the item is, such as `Storage bin 1 › Case A1`.
+///
+/// TODO: If a person puts a car in the shop and does not enter where the car is
+/// now, show its earlier place as the place before the shop. People can then
+/// look for the car there. The server has to save the earlier place first.
 pub(crate) fn place(item: &InventoryItem) -> Result<String, MessageError> {
-    let place = match (&item.shop, &item.place) {
-        (Some(ShopState::Other(place)), _) | (None, Some(place)) => path(place)?,
-        (Some(_), _) => message("inventory-in-the-shop")?,
-        (None, None) if item.location_unknown => return message("inventory-place-unknown"),
-        (None, None) => return message("inventory-no-place"),
+    let place = match &item.place {
+        Some(place) => path(place)?,
+        None if item.location_unknown => return message("inventory-place-unknown"),
+        None => return message("inventory-no-place"),
     };
 
     if !item.location_unknown {
@@ -62,15 +65,23 @@ fn path(place: &ItemPlace) -> Result<String, MessageError> {
     Ok(path)
 }
 
-/// Lists what a person should know about an item, such as `Broken coupler`.
+/// Lists what a person should know about an item, such as `Out of service`.
 pub(crate) fn remarks(item: &InventoryItem) -> Result<Vec<String>, MessageError> {
     let mut remarks = Vec::new();
 
     match &item.shop {
-        Some(ShopState::Fault(place) | ShopState::Stage(place)) => {
-            remarks.push(place.place.name.clone());
+        Some(ShopState::Fault(shop) | ShopState::Stage(shop) | ShopState::Other(shop)) => {
+            let mut args = FluentArgs::new();
+            args.set("shop", shop.place.name.as_str());
+
+            let remark = if item.location_unknown {
+                message_with("inventory-last-in-the-shop", &args)?
+            } else {
+                message_with("inventory-in-the-shop", &args)?
+            };
+
+            remarks.push(remark);
         }
-        Some(ShopState::Other(_)) => remarks.push(message("inventory-in-the-shop")?),
         // Some people mark every item in storage as out of service. A remark on
         // each of those items would hide the remarks that need attention.
         None if item.role == Some(Role::Storage) => {}
