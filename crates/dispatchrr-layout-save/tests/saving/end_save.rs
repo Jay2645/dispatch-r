@@ -767,6 +767,110 @@ fn a_missing_file_that_the_save_never_removed_is_listed() {
 }
 
 #[test]
+fn a_person_can_delete_two_files_that_the_save_was_going_to_remove() {
+    let second = ("extras/notes.json", Some("old notes"), None);
+    let files = [FILES[0], FILES[2], second, FILES[3]];
+    let names = [TRASH, second.0];
+    let mut cases = 0;
+
+    for step in 0..EVERY_STEP {
+        let mut folder = folder_before(&files, CARS, true);
+        folder.stop_at(step, Fault::BeforeTheStep);
+        drop(save(&folder, Path::new(NOTE), &job_of(&files)));
+        folder.restart();
+        let has_copy = |name| folder.contents(&copy_of(name)).is_some();
+
+        // The test needs a save that left its note and has not copied either
+        // file.
+        if folder.contents(NOTE).is_none() || names.iter().any(|name| has_copy(name)) {
+            continue;
+        }
+
+        for name in names {
+            folder.set(name, None);
+        }
+
+        cases += 1;
+
+        let result = end(&folder).unwrap_or_else(|failure| panic!("{step}: {failure:?}"));
+
+        assert_eq!(result.ended, ended([SAVE]), "{step}");
+        assert_eq!(result.changed, names.map(PathBuf::from), "{step}");
+        assert_eq!(folder.contents(NOTE), None, "{step}");
+        assert!(is(&folder, CARS, Some("old cars")), "{step}");
+    }
+
+    assert!(cases > 0);
+}
+
+const NOTES: &str = "extras/notes.json";
+
+/// The save removes `TRASH` and then `NOTES`, and stops before the change log.
+/// Only the copies still hold the old contents.
+fn stopped_after_two_removals() -> Folder {
+    let files = [
+        FILES[2],
+        (NOTES, Some("old notes"), None),
+        FILES[1],
+        FILES[3],
+    ];
+    let is_gone = |folder: &Folder| {
+        let removed = temporary(NOTES, SAVE, "removed");
+        is(folder, NOTES, None) && is(folder, &removed, None)
+    };
+    (0..EVERY_STEP)
+        .map(|step| {
+            let mut folder = folder_before(&files, CARS, true);
+            folder.stop_at(step, Fault::BeforeTheStep);
+            drop(save(&folder, Path::new(NOTE), &job_of(&files)));
+            folder.restart();
+            folder
+        })
+        .find(|folder| is_gone(folder) && !is_logged(folder))
+        .unwrap()
+}
+
+#[test]
+fn a_lost_copy_keeps_the_note_if_the_save_removed_a_later_file() {
+    let folder = stopped_after_two_removals();
+    folder.set(&copy_of(TRASH), None);
+
+    let failure = end(&folder).unwrap_err();
+
+    assert!(matches!(
+        failure.reason,
+        FailureReason::Check(check) if check.changed == [Path::new(&copy_of(TRASH))]
+    ));
+    assert!(folder.contents(NOTE).is_some());
+}
+
+/// Without a copy, nothing shows whether the save or a person removed a file.
+#[test]
+fn a_save_is_ended_if_the_copies_of_all_its_removed_files_are_lost() {
+    let folder = stopped_after_two_removals();
+    folder.set(&copy_of(TRASH), None);
+    folder.set(&copy_of(NOTES), None);
+
+    let result = end(&folder).unwrap();
+
+    assert_eq!(result.changed, [TRASH, NOTES].map(PathBuf::from));
+    assert_eq!(result.ended, ended([SAVE]));
+    assert_eq!(folder.contents(NOTE), None);
+}
+
+#[test]
+fn a_copy_that_cannot_be_read_keeps_the_note() {
+    let mut folder = stopped_after_two_removals();
+    folder.set(&copy_of(TRASH), None);
+    folder.silent = Some((copy_of(NOTES).into(), 0..FOREVER));
+    let before = folder.all_contents();
+
+    end(&folder).unwrap_err();
+
+    assert_eq!(folder.all_contents(), before);
+}
+
+#[test]
 fn a_last_file_that_does_not_change_does_not_count_as_a_log_entry() {
     let mut files = FILES;
     files[3].2 = files[3].1;

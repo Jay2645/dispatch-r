@@ -31,9 +31,9 @@ pub struct EndedSaves<E> {
     /// Each renamed note that could not be read. Its changes are not in
     /// `ended`.
     pub unread: Vec<PathBuf>,
-    /// Lists each file that someone else changed or removed. The function
-    /// leaves those files as they are. If an earlier call renamed the note,
-    /// this list is empty.
+    /// Lists each file that someone changed or removed, or whose copy is lost.
+    /// The function leaves those files as they are. If an earlier call renamed
+    /// the note, this list is empty.
     pub changed: Vec<PathBuf>,
     /// The temporary files that could not be renamed or removed.
     pub left_behind: LeftBehind<E>,
@@ -138,15 +138,21 @@ impl<S: FileSteps> Save<'_, S> {
         // Each copy of a file that is back may have a temporary name left over.
         let mut spare = Vec::new();
 
-        for (place, seen) in files.iter().enumerate() {
+        let mut rest = files.iter();
+
+        while let Some(seen) = rest.next() {
             let unexpected = seen.changed_files();
-            // The save goes in order, so a later change shows that the save got
-            // past this file.
-            let is_passed = files.iter().skip(place + 1).any(Seen::is_saved);
 
             if is_logged || !unexpected.is_empty() {
                 changed.extend(unexpected);
-            } else if !self.take_back(seen, is_passed)? {
+                continue;
+            }
+
+            // The save changes the files one after another. If the save has
+            // reached a later file, the save has already finished this file.
+            let is_passed = rest.clone().any(|it| self.has_reached(it));
+
+            if !self.take_back(seen, is_passed)? {
                 changed.push(seen.file.change.name.clone());
             } else if let Some(copy) = &seen.file.copy {
                 spare.push(temporary_name(copy, self.note.id, NEW));
@@ -219,6 +225,18 @@ impl<S: FileSteps> Save<'_, S> {
             Outcome::Done | Outcome::ChangedByAnotherProgram => Ok(()),
             outcome => Err(FailureReason::NotInPlace(change.name.clone(), outcome)),
         }
+    }
+
+    /// Returns true if this file shows that the save changed it. Anyone can
+    /// delete a file, so a missing file shows this only if the old file or the
+    /// copy is there.
+    fn has_reached(&self, seen: &Seen) -> bool {
+        if !seen.is_saved() {
+            return false;
+        }
+
+        seen.found.name.is_some()
+            || keep_trying(self.steps, || self.read_old_contents(&seen.file)).is_ok()
     }
 
     /// Puts one file back as it was before the save. Returns false if somebody
