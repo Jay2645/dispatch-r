@@ -10,6 +10,30 @@ inventory-find = Find
 # This hint is inside the empty search box.
 inventory-find-hint = Find…
 
+# The page downloads the list of cars and locomotives from the computer that runs
+# Dispatch-R. People see this while they wait for the list.
+inventory-getting-list = Getting your cars and locomotives…
+
+# If the server answers but the page gets no list, people see the first of these
+# two paragraphs. If the page gets no answer, people see both paragraphs and the
+# button.
+inventory-no-list = Can't get your list.
+inventory-check-connection = Check that this device is online and that the computer running Dispatch-R is on.
+inventory-try-again = Try again
+
+# If the page cannot get a newer list, the list stays on the screen and one of
+# these messages is above it. The first message is for a broken connection. The
+# second message is for a server that answers without a list. $date is the date of
+# the list, such as Wednesday, November 25. $time is the time of day, such as
+# 8:15 PM.
+inventory-no-connection = No connection. This list is from { $date }, { $time }.
+inventory-no-newer-list = Can't get a newer list. This list is from { $date }, { $time }.
+
+# If the server cannot open the folder with the layout's records, people see
+# these two paragraphs in place of the list.
+inventory-no-folder = Can't open the layout's folder. Check that its drive or shared folder is connected.
+inventory-no-folder-yet = Your cars will show here once it can be read.
+
 # A car or locomotive can have a label with a code on it. This button lists the
 # cars and locomotives that still need a label. $count is how many of them there
 # are.

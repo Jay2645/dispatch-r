@@ -1310,6 +1310,8 @@ dependencies = [
  "dispatchrr-look-friendly",
  "dispatchrr-web-shell",
  "futures-timer",
+ "futures-util",
+ "serde_json",
  "tokio",
 ]
 
