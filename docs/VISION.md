@@ -356,8 +356,11 @@ can also come earlier if wanted.
   - Someone switches off a module that is driving trains.
   - The operating system, a container, or a person tells Dispatch-R to stop or
     restart while it is driving trains.
-  - Dispatch-R comes back from a crash and finds that it had been driving
-    trains.
+  - Dispatch-R comes back from a crash within a short time limit and finds that
+    it had been driving trains. If it comes back later, the screen names those
+    trains and shows the emergency stop beside them.
+  - The computer gives notice that it is about to go to sleep while Dispatch-R
+    is driving trains.
   - While it is driving trains, Dispatch-R loses its connection to something
     that trains depend on. For example, trains depend on command stations,
     detectors, and switches. If the lost connection has only lights or sound on

@@ -452,7 +452,9 @@ other way it is the opposite.
   own. The time and any new ID are handed in from outside, so the same code runs
   in the server, in the browser, and in tests. Time limits in seconds or minutes
   are measured with a clock that only runs forward. If someone corrects the
-  computer's time, a limit of ten seconds still lasts ten seconds.
+  computer's time, a limit of ten seconds still lasts ten seconds. The one
+  exception is the limit after a crash, which has to outlast a restart of the
+  computer (section 4).
 
 ## 4. Types of state
 
@@ -502,42 +504,84 @@ other way it is the opposite.
   address while the locomotive runs (0010, section 2). The locomotive comes off
   the list when it is next seen at zero, however it came to stop, or when
   Dispatch-R can see that a handheld throttle has taken it over, since it is
-  then no longer Dispatch-R's to stop. While the locomotive runs, a change of
-  speed does not touch the list. Switching track power on through Dispatch-R
-  counts as driving too, because a command station can start trains again when
-  it powers up: a mark that Dispatch-R switched power on goes on the list before
-  that command is sent. It comes off once Dispatch-R has seen what that power-up
-  set moving. Each train that started goes on the list in its own right. The
-  mark itself is cleared, so that power switched on for a session in which
-  Dispatch-R drives nothing leaves the list empty. The list goes by what a
-  locomotive was last told, whoever holds a lease on it. A container can restart
-  the program within seconds of a crash. If the list is not empty when the
-  program comes back, the program makes an emergency stop before doing anything
-  else. The emergency stop covers every train on the layout, even a train that
-  is not on the list (0004, section 11). With an empty list it does nothing.
-  Without the list, a crash would leave a train running with nobody holding it
-  and a fresh server with no record of it. This only helps if the program comes
-  back. It does not replace a stop that works without Dispatch-R (a button on
-  the command station, a handheld throttle, the power switch), which every
-  layout should have within reach. The stopping is done as each hardware
-  connection comes up, before that connection accepts any request. A mark that
-  an emergency stop is standing is kept beside the list. The mark does not count
-  as a train being driven, and it keeps programs from driving after a restart
-  until someone clears the stop. If a program loses its train, Dispatch-R stops
-  that train and the trains that could reach it ([0010](0010-train-safety.md),
-  section 3). A mark for that stop is kept beside the list too. The trains that
-  programs have to wait for, because a person stopped them, are kept there too
-  and do not count as being driven ([0010](0010-train-safety.md), section 3).
+  then no longer Dispatch-R's to stop. A train from before a crash also comes
+  off when someone closes the message about it (below). While the locomotive
+  runs, a change of speed does not touch the list. Switching track power on
+  through Dispatch-R counts as driving too, because a command station can start
+  trains again when it powers up: a mark that Dispatch-R switched power on goes
+  on the list before that command is sent. It comes off once Dispatch-R has seen
+  what that power-up set moving. Each train that started goes on the list in its
+  own right. The mark itself is cleared, so that power switched on for a session
+  in which Dispatch-R drives nothing leaves the list empty. The list goes by
+  what a locomotive was last told, whoever holds a lease on it. A container can
+  restart the program within seconds of a crash. If the list is not empty when
+  the program comes back, and the time limit below has not passed, the program
+  makes an emergency stop before doing anything else. The emergency stop covers
+  every train on the layout, even a train that is not on the list (0004, section
+  11). With an empty list it does nothing. Without the list, a crash would leave
+  a train running with nobody holding it and a fresh server with no record of
+  it. This only helps if the program comes back. It does not replace a stop that
+  works without Dispatch-R (a button on the command station, a handheld
+  throttle, the power switch), which every layout should have within reach. The
+  stopping is done as each hardware connection comes up, before that connection
+  accepts any request. A mark that an emergency stop is standing is kept beside
+  the list. The mark does not count as a train being driven, and it keeps
+  programs from driving after a restart until someone clears the stop. If a
+  program loses its train, Dispatch-R stops that train and the trains that could
+  reach it ([0010](0010-train-safety.md), section 3). A mark for that stop is
+  kept beside the list too. The trains that programs have to wait for, because a
+  person stopped them, are kept there too and do not count as being driven
+  ([0010](0010-train-safety.md), section 3).
 - **If Dispatch-R cannot read one of these notes after a restart, it assumes
   that it was driving trains and that an emergency stop is standing.** The notes
   are the list of trains being driven, the marks for stops, and the list of
   trains that programs have to wait for. Dispatch-R writes every note when it is
   set up. If a note is missing later, Dispatch-R treats it as a note that it
-  cannot read. After Dispatch-R has made the emergency stop, it writes the notes
-  again. If it could not read which trains programs have to wait for, programs
-  have to wait for every locomotive. Someone can then give back one locomotive,
-  or give them all back in one step. If Dispatch-R cannot write the mark for a
-  stop, every screen warns that a restart would clear the stop.
+  cannot read. After Dispatch-R has made the emergency stop, or after someone
+  closes the message below, it writes the notes again. If it could not read
+  which trains programs have to wait for, programs have to wait for every
+  locomotive. Someone can then give back one locomotive, or give them all back
+  in one step. If Dispatch-R cannot write the mark for a stop, every screen
+  warns that a restart would clear the stop.
+- **The emergency stop after a crash has a time limit of five minutes.** After
+  five minutes, people have usually dealt with the trains. A stop would then
+  surprise whoever is driving.
+  - **The time of the crash.** While Dispatch-R drives a train, it saves the
+    time beside that train on the list every five seconds. The mark for track
+    power has a time beside it too. After a crash, that time stays as it is
+    until someone drives the train again. If Dispatch-R cannot save the time,
+    every screen warns that a restart may not stop the trains.
+  - **What the limit covers.** It starts at the newest time that was on the list
+    when Dispatch-R started again. Driving a train after that does not move it.
+    If a connection comes up after the limit, it does not get that stop. The
+    limit also covers a stop that Dispatch-R made because it was shutting down,
+    or because the computer was going to sleep. It covers no other stop. If
+    someone had already made an emergency stop, a connection that missed it
+    still gets it, however late it is back (HW-17).
+  - **After the limit,** a message on every screen names the trains that got no
+    stop. The emergency stop is beside their names. If the mark for track power
+    is on the list, the message shows that trains may have started. If the list
+    cannot be read, the message shows that the names are lost. The message
+    stays, also through a restart, until someone who may clear an emergency stop
+    closes it. If nobody has driven those trains since the crash, closing the
+    message takes them off the list.
+  - **Programs wait.** After a crash, programs get no locomotive and cannot
+    switch track power on until each connection that had a train on the list has
+    the stop. If the limit passes first, programs wait until someone closes the
+    message. Clearing the emergency stop does not end that wait.
+  - **If Dispatch-R cannot tell how long ago the crash was,** it counts the five
+    minutes from its own start, with the clock that only runs forward (section
+    3). A [Raspberry Pi](https://www.raspberrypi.com/) without a clock battery
+    can start with an old time.
+  - **On a USB stick,** the limit is 60 seconds if the stick has moved to a
+    different computer. The copy saves the ID that the operating system gives
+    the computer. The stick has moved only if that ID can be read and is a
+    different one. The copy saves a new ID only when no train from before the
+    crash is left on the list. If the stick has moved and Dispatch-R cannot tell
+    how long ago the crash was, it makes no stop and shows the message.
+  - **Waking from sleep** counts as a start after a crash if a train is still on
+    the list. Every lease then ends. A lease that ends this way makes no stop of
+    its own. A connection that was lost during the sleep makes none either.
 - **A second scrap is written down: the route locks in force,** in the install's
   data folder, so that a restart never releases a route a train has been given.
   A lock is on disk before its route is given. See [0010](0010-train-safety.md),

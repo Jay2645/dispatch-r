@@ -982,11 +982,20 @@ change any of them, but nobody reopens one without asking.
   also makes the emergency stop if a module that is driving trains is switched
   off. The operating system, a container, or a person can tell Dispatch-R to
   stop or restart. If Dispatch-R is driving any train at that moment, it makes
-  the emergency stop. If Dispatch-R comes back from a crash and finds that it
-  had been driving trains, it makes the emergency stop too. If Dispatch-R is
-  driving nothing, it stops nothing. After any restart it never turns track
-  power on or resumes a train by itself, and the fast clock comes back stopped
-  (HW-6, UI-20).
+  the emergency stop. Dispatch-R does the same if the computer gives notice that
+  it is about to go to sleep. If Dispatch-R comes back from a crash and finds
+  that it had been driving trains, it makes the emergency stop too. That stop
+  goes only to a connection that is up within five minutes of the crash. After
+  five minutes, people have usually dealt with those trains. A stop would then
+  surprise whoever is driving. The screen instead shows a message that names
+  those trains. The emergency stop is beside their names. Programs may drive
+  again after someone who may clear an emergency stop closes that message. If a
+  copy on a USB stick comes back on a different computer, the limit is 60
+  seconds. Waking from sleep counts as coming back from a crash. While
+  Dispatch-R is driving a train, it does not let the computer go to sleep just
+  because nobody is using it. If Dispatch-R is driving nothing, it stops
+  nothing. After any restart it never turns track power on or resumes a train by
+  itself, and the fast clock comes back stopped (HW-6, UI-20).
 
 ### Where Dispatch-R parts ways with JMRI
 

@@ -226,8 +226,8 @@ seconds, every screen names it.
 - If Dispatch-R shuts down while it is driving a train, it makes the emergency
   stop first. It waits up to three seconds for the stop to be confirmed, and
   then ends. If a train's stop was not confirmed, that train stays on the list
-  of trains being driven. Dispatch-R stops it at the next start (0001, section
-  4).
+  of trains being driven. At the next start, Dispatch-R does the same as after a
+  crash (0001, section 4).
 - **Opening a USB connection restarts some command stations,** such as DCC-EX on
   an [Arduino](https://www.arduino.cc/) board. After any gap, the connection
   reads everything again. Before the person connects such a command station, the
