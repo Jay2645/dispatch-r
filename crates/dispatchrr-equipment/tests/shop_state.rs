@@ -78,39 +78,19 @@ fn a_place_names_a_fault_only_if_it_is_marked_and_contains_nothing() {
         ("tests", Role::Stage),
         ("attic", Role::Fault),
     ];
+    let on_bench = |key| item_place(key, &["bench", "workshop", "house"]);
+    let in_workshop = |key| item_place(key, &["workshop", "house"]);
+    let tray = item_place("tray", &["wheels", "workshop", "house"]);
+    let rack = item_place("rack", &["tests", "workshop", "house"]);
     let cases = [
         ("shelf", None),
         ("attic", None),
-        ("couplers", Some(ShopState::Fault(named("couplers")))),
-        ("paint", Some(ShopState::Stage(named("paint")))),
-        (
-            "bench",
-            Some(ShopState::Other(item_place(
-                "bench",
-                &["workshop", "house"],
-            ))),
-        ),
-        (
-            "wheels",
-            Some(ShopState::Other(item_place(
-                "wheels",
-                &["workshop", "house"],
-            ))),
-        ),
-        (
-            "tray",
-            Some(ShopState::Other(item_place(
-                "tray",
-                &["wheels", "workshop", "house"],
-            ))),
-        ),
-        (
-            "rack",
-            Some(ShopState::Other(item_place(
-                "rack",
-                &["tests", "workshop", "house"],
-            ))),
-        ),
+        ("couplers", Some(ShopState::Fault(on_bench("couplers")))),
+        ("paint", Some(ShopState::Stage(on_bench("paint")))),
+        ("bench", Some(ShopState::Other(in_workshop("bench")))),
+        ("wheels", Some(ShopState::Other(in_workshop("wheels")))),
+        ("tray", Some(ShopState::Other(tray))),
+        ("rack", Some(ShopState::Other(rack))),
     ];
 
     for (key, expected) in cases {
@@ -121,7 +101,7 @@ fn a_place_names_a_fault_only_if_it_is_marked_and_contains_nothing() {
 #[test]
 fn a_place_at_the_top_can_name_a_fault() {
     let couplers = [place("couplers", None)];
-    let expected = ShopState::Fault(named("couplers"));
+    let expected = ShopState::Fault(item_place("couplers", &[]));
     let found = shop_state(&couplers, &[("couplers", Role::Fault)], "couplers");
     assert_eq!(found, Some(expected));
     assert_eq!(shop_state(&couplers, &[], "couplers"), None);

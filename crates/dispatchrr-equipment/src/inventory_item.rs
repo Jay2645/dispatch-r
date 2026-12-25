@@ -131,13 +131,15 @@ pub struct NamedPlace {
     pub name: String,
 }
 
-/// The reason that an item is in the shop.
+/// Why an item is in the shop. The layout's program lists the item on a shop
+/// track or at a shop location. The [`ItemPlace`] has this track or location
+/// and every place around it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ShopState {
     /// The item is in a place for one fault, such as "Broken coupler".
-    Fault(NamedPlace),
+    Fault(ItemPlace),
     /// The item is in a place for one stage of work, such as "Needs paint".
-    Stage(NamedPlace),
+    Stage(ItemPlace),
     /// We do not know why the item is in the shop. Nobody has marked its place
     /// as a fault or a stage, or the place contains other places.
     Other(ItemPlace),

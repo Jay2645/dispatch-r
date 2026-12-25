@@ -87,21 +87,16 @@ fn searched_texts(item: &InventoryItem) -> Vec<String> {
 }
 
 // If an item is in the shop, its `place` field is `None`. The `shop` field then
-// holds the name of the place.
-//
-// TODO: If a person searches for the name of the repair shop, find every car in
-// the shop. A shop can have a separate track for each fault or each stage of
-// work. If a car is on one of those tracks, `ShopState` holds only the name of
-// the track. A search for the name of the shop does not find that car.
+// holds the place.
 fn place_names(item: &InventoryItem) -> impl Iterator<Item = &NamedPlace> {
-    let (place, shop_place) = match &item.shop {
-        Some(ShopState::Fault(place) | ShopState::Stage(place)) => (None, Some(place)),
-        Some(ShopState::Other(place)) => (Some(place), None),
-        None => (item.place.as_ref(), None),
+    let place = match &item.shop {
+        Some(ShopState::Fault(place) | ShopState::Stage(place) | ShopState::Other(place)) => {
+            Some(place)
+        }
+        None => item.place.as_ref(),
     };
 
-    let place_and_outer = place
+    place
         .into_iter()
-        .flat_map(|found| [&found.place].into_iter().chain(&found.inside));
-    place_and_outer.chain(shop_place)
+        .flat_map(|found| [&found.place].into_iter().chain(&found.inside))
 }

@@ -229,8 +229,8 @@ fn without_settings_an_item_keeps_the_values_from_its_record() {
 #[test]
 fn an_item_in_the_shop_has_a_fault_or_a_stage_instead_of_a_place() {
     let items = made_up().items(Some(&confirmed()));
-    let coupler = named("3s1", "Broken coupler");
-    let paint = named("3s2", "Needs paint");
+    let coupler = place(("3", "Workshop"), Some(("3s1", "Broken coupler")));
+    let paint = place(("3", "Workshop"), Some(("3s2", "Needs paint")));
     let bench = place(("3", "Workshop"), Some(("3s3", "Bench")));
     let workshop = place(("3", "Workshop"), None);
     let expected = [

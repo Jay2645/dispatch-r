@@ -67,7 +67,9 @@ pub(crate) fn remarks(item: &InventoryItem) -> Result<Vec<String>, MessageError>
     let mut remarks = Vec::new();
 
     match &item.shop {
-        Some(ShopState::Fault(place) | ShopState::Stage(place)) => remarks.push(place.name.clone()),
+        Some(ShopState::Fault(place) | ShopState::Stage(place)) => {
+            remarks.push(place.place.name.clone());
+        }
         Some(ShopState::Other(_)) => remarks.push(message("inventory-in-the-shop")?),
         // Some people mark every item in storage as out of service. A remark on
         // each of those items would hide the remarks that need attention.
