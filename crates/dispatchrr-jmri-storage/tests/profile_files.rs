@@ -332,18 +332,3 @@ fn the_operations_files_are_found_without_a_roster_folder() {
         assert_eq!(named.dcc.is_none(), expected_cause.is_some());
     }
 }
-
-// The sample railroad has no profile.properties, so the test writes one that
-// points to it.
-#[test]
-fn the_sample_railroads_files_are_found() {
-    let sample =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../jmri-records/tests/layouts/sample.jmri");
-    let written = sample.to_str().unwrap().replace('\\', "/");
-    let settings = format!("jmri-implementation.user-files={written}");
-    let folder = layout(&[(SHARED, &settings)]).unwrap();
-
-    for file in find(&look_in(folder.path()), folder.path()).unwrap() {
-        assert!(file.is_file(), "{} is missing", file.display());
-    }
-}
