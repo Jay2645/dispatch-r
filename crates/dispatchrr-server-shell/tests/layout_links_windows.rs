@@ -40,6 +40,31 @@ fn a_name_that_looks_like_a_drive_does_not_hide_a_link() {
         if share.to_string() == r"\\server.invalid\share"));
 }
 
+// This layout has an ordinary folder named `link`. It also has a link named
+// `link ` with a space at the end, and that link leads to a share. The test
+// creates the link with a path that starts with `\\?\`, because Windows would
+// remove the space from any other path. The test then asks for a file inside
+// `link `. The server shell must refuse before Windows connects to the share.
+#[test]
+fn a_name_that_ends_in_a_space_does_not_hide_a_link() {
+    let folder = tempfile::tempdir().unwrap();
+    let layout = folder.path();
+    fs::create_dir(layout.join("link")).unwrap();
+    let exact = format!(r"\\?\{}\link ", layout.display());
+    symlink_dir(r"\\server.invalid\share", exact).unwrap();
+    let access = LayoutAccess::new(layout.to_owned(), vec![]);
+    let file = PathBuf::from(format!(r"{}\link \cars.txt", layout.display()));
+    let folder = PathBuf::from(format!(r"{}\link \", layout.display()));
+
+    for error in [
+        access.read(&file).unwrap_err(),
+        access.list(&folder).unwrap_err(),
+    ] {
+        let asked = [&file, &folder];
+        assert!(matches!(error, AccessError::NotApproved(path, None) if asked.contains(&&path)));
+    }
+}
+
 #[test]
 fn a_name_with_a_forward_slash_is_refused() {
     let folder = tempfile::tempdir().unwrap();

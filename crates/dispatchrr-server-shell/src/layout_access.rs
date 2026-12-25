@@ -182,6 +182,10 @@ fn follow_links(
         // The share can be on another computer.
         check(&next)?;
 
+        if cfg!(windows) && has_name_windows_trims(&next) {
+            return Err(AccessError::NotApproved(path.to_owned(), None));
+        }
+
         // On Windows, `cars.txt:a` is extra data stored with the file
         // `cars.txt`. If `cars.txt` is a link, Windows can report that
         // `cars.txt:a` is missing. If we opened that path, Windows would still
@@ -196,6 +200,22 @@ fn follow_links(
     }
 
     Err(unreadable(path, io::Error::other("too many links")))
+}
+
+// Returns `true` if a name in the path ends with a dot or a space.
+// `follow_links` checks one name at a time. If it asked Windows about `link `
+// with a space at the end, Windows would remove the space and answer about
+// `link` instead. If we then opened `link \cars.txt`, Windows would keep the
+// space and go through `link `. If a path starts with `\\?\`, Windows keeps
+// every dot and space, and this function returns `false`.
+fn has_name_windows_trims(path: &Path) -> bool {
+    let text = path.to_string_lossy();
+    let is_dots = |name: &str| name == "." || name == "..";
+
+    !text.starts_with(r"\\?\")
+        && text
+            .split(['/', '\\'])
+            .any(|name| !is_dots(name) && name.ends_with(['.', ' ']))
 }
 
 // Replaces the first link in the path with its target, without opening the
@@ -294,6 +314,50 @@ impl Error for AccessError {
         match self {
             AccessError::Outside(_) | AccessError::NotApproved(..) => None,
             AccessError::Unreadable(_, error) => Some(error),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::has_name_windows_trims;
+
+    #[test]
+    fn a_name_that_ends_in_a_dot_or_a_space_is_found_in_any_place_of_the_path() {
+        let paths = [
+            r"C:\Club\link \cars.txt",
+            r"C:\Club\link \",
+            r"C:\Club\link ",
+            r"C:\Club\link.\cars.txt",
+            r"C:\Club\...\cars.txt",
+            r"C:\Club\.. \cars.txt",
+            r"\\server\share\link \cars.txt",
+            "/club/link /cars.txt",
+            r"//?/C:/Club/link /cars.txt",
+            r"\??\C:\Club\link \cars.txt",
+            r"\\.\C:\Club\link \cars.txt",
+        ];
+
+        for path in paths {
+            assert!(has_name_windows_trims(Path::new(path)), "{path}");
+        }
+    }
+
+    #[test]
+    fn a_path_without_such_a_name_or_with_the_exact_prefix_is_not_refused() {
+        let paths = [
+            r"C:\Club\link\cars.txt",
+            r"C:\Club\.\..\cars.txt",
+            r"C:\Club\.cars\a b",
+            r"\\?\C:\Club\link \cars.txt",
+            r"\\?\C:\Club\link.\",
+            "",
+        ];
+
+        for path in paths {
+            assert!(!has_name_windows_trims(Path::new(path)), "{path}");
         }
     }
 }

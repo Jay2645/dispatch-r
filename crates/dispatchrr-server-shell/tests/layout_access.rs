@@ -45,6 +45,21 @@ fn a_file_gives_its_contents_even_if_it_is_empty() {
     assert_eq!(access.layout_folder(), folder.path());
 }
 
+// Only Windows removes dots and spaces from the end of a name.
+#[cfg(unix)]
+#[test]
+fn a_name_that_ends_in_a_dot_or_a_space_is_read_where_the_system_keeps_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let access = LayoutAccess::new(folder.path().to_owned(), vec![]);
+    fs::create_dir(folder.path().join("folder ")).unwrap();
+
+    for name in ["folder /cars.", "folder /cars.txt "] {
+        fs::write(folder.path().join(name), "PHW 10").unwrap();
+        let contents = access.read(&folder.path().join(name)).unwrap();
+        assert_eq!(contents.unwrap(), b"PHW 10", "{name}");
+    }
+}
+
 #[test]
 fn a_folder_gives_the_paths_of_its_entries() {
     let folder = tempfile::tempdir().unwrap();
