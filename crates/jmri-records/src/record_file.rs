@@ -147,6 +147,12 @@ pub(crate) fn whole_number(element: Node<'_, '_>, attribute: &str) -> Option<u32
     element.attribute(attribute)?.parse().ok()
 }
 
+/// JMRI writes some attributes only if they are true. The function returns the
+/// value to write for one of them.
+pub(crate) fn flag(set: bool) -> &'static str {
+    if set { "true" } else { "" }
+}
+
 pub(crate) fn is_true(element: Node<'_, '_>, attribute: &str) -> bool {
     element.attribute(attribute) == Some("true")
 }

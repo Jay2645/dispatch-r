@@ -7,50 +7,44 @@ use std::collections::{HashMap, HashSet};
 use roxmltree::Node;
 
 use super::name_lists::{NameList, add_names};
-use super::{ATTRIBUTE_ORDER, CarEditError, flag, joined, ounces, value_of};
-use crate::cars::CAR_FILE;
+use super::{ATTRIBUTE_ORDER, CarEditError, KEPT_WHEN_EMPTY, joined, ounces, value_of};
+use crate::cars::{CAR_FILE, Car};
 use crate::edit::{EditError, Edits, NewElement};
 use crate::record_file::{children, is_true};
-use crate::rolling_stock::{Place, joined_key};
+use crate::rolling_stock::{RollingStock, joined_key};
 
-/// A new value for one field of a car. To clear the field, give empty text.
-#[derive(Debug, Clone, Copy)]
-pub enum CarValue<'a> {
-    /// The railroad that the car belongs to.
-    RoadName(&'a str),
-    /// The number that is painted on the car.
-    RoadNumber(&'a str),
-    /// What sort of car this is, such as a boxcar.
-    Type(&'a str),
-    /// The scale length.
-    Length(u32),
-    /// The weight of the real car in tons.
-    WeightTons(u32),
-    /// The name of a color.
-    Color(&'a str),
-    /// The weight of the model car in ounces.
-    Weight(&'a str),
-    /// When the car was built.
-    Built(&'a str),
-    /// The name of the person who owns the model car.
-    Owner(&'a str),
-    /// Any note about the car.
-    Comment(&'a str),
-    /// The car's location, or `None` for no location.
-    Place(Option<&'a Place>),
-    /// Whether the car is out of service.
-    OutOfService(bool),
-    /// Whether nobody knows where the car is.
-    LocationUnknown(bool),
+/// The values that you can change on a car.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CarDetails {
+    /// The values that cars and locomotives have in common.
+    pub common: RollingStock,
+    /// The weight of the model car in ounces, such as `2.5`.
+    pub weight: String,
+    /// The weight of the real car in tons. [`read_cars`](crate::read_cars) does
+    /// not read it. If this value is `None` before and after a change, the file
+    /// keeps the weight it has.
+    pub weight_tons: Option<u32>,
 }
 
-/// The new values for one car.
+impl From<&Car> for CarDetails {
+    fn from(car: &Car) -> Self {
+        CarDetails {
+            common: car.common.clone(),
+            weight: car.weight.clone(),
+            weight_tons: None,
+        }
+    }
+}
+
+/// A change to one car.
 #[derive(Debug, Clone, Copy)]
 pub struct CarChange<'a> {
-    /// The car's road name and road number written together, as in `ATSF1`.
-    pub key: &'a str,
-    /// The values to set. The car keeps its other values.
-    pub values: &'a [CarValue<'a>],
+    /// The values that the car had when the person started to edit it. The road
+    /// name and road number in them say which car to change.
+    pub before: &'a CarDetails,
+    /// The new values for the car. Only the values that differ from `before`
+    /// are written. To clear a value, give empty text or `None`.
+    pub after: &'a CarDetails,
 }
 
 /// Gives cars new values in the text of `operations/OperationsCarRoster.xml`
@@ -59,19 +53,23 @@ pub struct CarChange<'a> {
 ///
 /// # Errors
 ///
-/// If the file has no car with one of the keys, returns
+/// If the file has no car for one of the changes, returns
 /// [`CarEditError::NoSuchCar`]. If another car already has the new road name
-/// and number, returns [`CarEditError::IdInUse`]. If one field of a car gets
-/// two values, returns [`CarEditError::Edit`]. The other errors are the same as
-/// those of [`add_cars`](super::add_cars). If a changed car has entries inside
-/// it, returns [`CarEditError::HasChildren`].
+/// and number, returns [`CarEditError::IdInUse`]. If two changes are for the
+/// same car, the function returns [`CarEditError::Edit`]. The other errors are
+/// the same as those of [`add_cars`](super::add_cars). If a changed car has
+/// entries inside it, returns [`CarEditError::HasChildren`].
 ///
-/// If you change a car's weight or length, its `weightTons` stays as it was. If
-/// a JMRI train uses a car that you rename, JMRI's clone of the car keeps the
-/// old road name and number. Before you call this function, make sure that no
-/// locomotive has a new road name and number. Make sure that JMRI accepts each
-/// new road number, and that JMRI's trains can handle each changed car. If you
-/// keep your own record of a car by its key, give the record the new key.
+/// If you change a car's weight or length but not its `weight_tons`, the file's
+/// `weightTons` stays as it was. If a JMRI train uses a car that you rename,
+/// JMRI's clone of the car keeps the old road name and number. Before you call
+/// this function, make sure that no locomotive has a new road name and number.
+/// Make sure that JMRI accepts each new road number, and that JMRI's trains can
+/// handle each changed car. If you keep your own record of a car by its key,
+/// give the record the new key.
+///
+/// The function does not compare `before` with the file. If someone else may
+/// have changed the car, compare the two before you call this function.
 pub fn change_cars(contents: &[u8], changes: &[CarChange<'_>]) -> Result<String, CarEditError> {
     let document = CAR_FILE.parse(contents)?;
     let list = CAR_FILE.find_list(&document)?;
@@ -80,18 +78,22 @@ pub fn change_cars(contents: &[u8], changes: &[CarChange<'_>]) -> Result<String,
     let mut names = Vec::new();
 
     for change in changes {
-        let car = *cars
-            .get(change.key)
-            .ok_or_else(|| CarEditError::NoSuchCar(change.key.to_owned()))?;
+        let key = change.before.common.key();
+        let car = *cars.get(&key).ok_or(CarEditError::NoSuchCar(key))?;
 
-        let rewrite = match rewrites.entry(car.id()) {
-            Entry::Occupied(entry) => entry.into_mut(),
-            Entry::Vacant(entry) => entry.insert(Rewrite::of(car)?),
+        let Entry::Vacant(entry) = rewrites.entry(car.id()) else {
+            return Err(EditError::Overlap.into());
         };
 
-        for value in change.values {
-            rewrite.apply(*value)?;
-            names.extend(listed_name(*value));
+        let rewrite = entry.insert(Rewrite::of(car)?);
+
+        for (name, value) in changed(change) {
+            if name == "weight" && ounces(&value).is_none() {
+                return Err(CarEditError::BadWeight(value));
+            }
+
+            rewrite.give(name, &value);
+            names.extend(listed_name(name, value));
         }
     }
 
@@ -198,8 +200,6 @@ fn cars_by_key<'a, 'input>(list: Node<'a, 'input>) -> HashMap<String, Node<'a, '
 struct Rewrite<'a, 'input> {
     car: Node<'a, 'input>,
     attributes: Vec<(&'a str, String)>,
-    /// The attributes that have been given a new value.
-    given: HashSet<&'static str>,
 }
 
 impl<'a, 'input> Rewrite<'a, 'input> {
@@ -218,11 +218,7 @@ impl<'a, 'input> Rewrite<'a, 'input> {
             .attributes()
             .map(|attribute| (attribute.name(), attribute.value().to_owned()))
             .collect();
-        Ok(Rewrite {
-            car,
-            attributes,
-            given: HashSet::new(),
-        })
+        Ok(Rewrite { car, attributes })
     }
 
     fn get(&self, name: &str) -> &str {
@@ -246,45 +242,15 @@ impl<'a, 'input> Rewrite<'a, 'input> {
         self.attributes.insert(at, (name, value.to_owned()));
     }
 
-    /// Gives the car one new value. A second value for one field is refused.
-    fn apply(&mut self, value: CarValue<'_>) -> Result<(), CarEditError> {
-        match value {
-            CarValue::RoadName(name) => self.give("roadName", name),
-            CarValue::RoadNumber(number) => self.give("roadNumber", number),
-            CarValue::Type(name) => self.give("type", name),
-            CarValue::Length(length) => self.give("length", &length.to_string()),
-            CarValue::WeightTons(tons) => self.give("weightTons", &tons.to_string()),
-            CarValue::Weight(weight) if ounces(weight).is_none() => {
-                Err(CarEditError::BadWeight(weight.to_owned()))
-            }
-            CarValue::Weight(weight) => self.give("weight", weight),
-            CarValue::Color(name) => self.give("color", name),
-            CarValue::Built(built) => self.give("built", built),
-            CarValue::Owner(name) => self.give("owner", name),
-            CarValue::Comment(comment) => self.give("comment", comment),
-            CarValue::OutOfService(out) => self.give("outOfService", flag(out)),
-            CarValue::LocationUnknown(unknown) => self.give("locUnknown", flag(unknown)),
-            CarValue::Place(place) => {
-                let track = place.and_then(|place| place.track_id.as_deref());
-                self.give("secLocationId", track.unwrap_or_default())?;
-                self.give("locationId", place.map_or("", |place| &place.location_id))
-            }
-        }
-    }
-
-    fn give(&mut self, name: &'static str, value: &str) -> Result<(), CarEditError> {
-        if !self.given.insert(name) {
-            return Err(EditError::Overlap.into());
-        }
-
-        // JMRI writes these three and the length even if they are empty.
-        if value.is_empty() && !["roadName", "roadNumber", "type"].contains(&name) {
+    /// Sets an attribute to its new value. If the value is empty and JMRI does
+    /// not always write the attribute, removes it.
+    fn give(&mut self, name: &'static str, value: &str) {
+        if value.is_empty() && !KEPT_WHEN_EMPTY.contains(&name) {
             self.attributes.retain(|(other, _)| *other != name);
-            return Ok(());
+            return;
         }
 
         self.set(name, value);
-        Ok(())
     }
 
     fn borrowed(&self) -> Vec<(&str, &str)> {
@@ -357,15 +323,39 @@ fn write_back(
     Ok(())
 }
 
+/// The attributes that get a new value.
+fn changed(change: &CarChange<'_>) -> impl Iterator<Item = (&'static str, String)> {
+    let moved = change.before.common.place != change.after.common.place;
+    let before = attributes_of(change.before);
+
+    attributes_of(change.after)
+        .into_iter()
+        .zip(before)
+        .filter(move |((name, new), (_, old))| {
+            // A track belongs to one location. If a car moves, we write both
+            // the location and the track.
+            new != old || moved && ["locationId", "secLocationId"].contains(name)
+        })
+        .map(|(new, _)| new)
+}
+
+fn attributes_of(details: &CarDetails) -> Vec<(&'static str, String)> {
+    let tons = details.weight_tons.map(|tons| tons.to_string());
+    let mut attributes = details.common.attributes().to_vec();
+    attributes.push(("weight", details.weight.clone()));
+    attributes.push(("weightTons", tons.unwrap_or_default()));
+    attributes
+}
+
 /// The name to add to one of JMRI's lists for a new value. If the new owner is
 /// empty, the name is empty, as it is for a new car.
-fn listed_name(value: CarValue<'_>) -> Option<(NameList, String)> {
-    let (list, name) = match value {
-        CarValue::RoadName(name) => (NameList::Roads, name.to_owned()),
-        CarValue::Type(name) => (NameList::Types, name.to_owned()),
-        CarValue::Color(name) => (NameList::Colors, name.to_owned()),
-        CarValue::Length(length) => (NameList::Lengths, length.to_string()),
-        CarValue::Owner(name) => (NameList::Owners, name.to_owned()),
+fn listed_name(attribute: &str, name: String) -> Option<(NameList, String)> {
+    let list = match attribute {
+        "roadName" => NameList::Roads,
+        "type" => NameList::Types,
+        "color" => NameList::Colors,
+        "length" => NameList::Lengths,
+        "owner" => NameList::Owners,
         _ => return None,
     };
 

@@ -30,7 +30,7 @@ mod roster;
 
 pub use cars::{Car, read_cars};
 pub use cars_edit::{
-    CarChange, CarEditError, CarValue, NewCar, add_cars, change_cars, delete_cars,
+    CarChange, CarDetails, CarEditError, NewCar, add_cars, change_cars, delete_cars,
 };
 pub use edit::{EditError, Edits, NewElement};
 pub use locations::{Location, Track, TrackType, read_locations};
