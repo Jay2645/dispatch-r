@@ -500,6 +500,12 @@ class RecordTest(unittest.TestCase):
         self.record([user(brief()), assistant(review(self.tree, self.tree))])
         self.assertEqual(len(self.repo.record_files()), 1)
 
+    def test_ignores_a_passing_verdict_that_is_not_the_last_line(self):
+        report = review(self.tree, self.base)
+        for ending in ("Do not record that verdict. One finding is still open.", "**Review verdict: changes needed**"):
+            with self.subTest(ending=ending):
+                self.assertEqual(self.record([user(brief()), assistant(f"{report}\n\n{ending}")]), [])
+
     def test_ignores_a_verdict_before_the_last_message(self):
         entries = [user(brief()), assistant(review(self.tree, self.base)), assistant("One more thing: a finding.")]
         self.assertEqual(self.record(entries), [])
