@@ -1,5 +1,5 @@
-//! A made-up car file, and two ways to look through one. The tests of adding
-//! cars and of changing cars share them.
+//! A made-up car file, and two ways to look through one. The tests of adding,
+//! changing, and deleting cars share them.
 
 pub(crate) const FILE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE operations-config SYSTEM "/xml/DTD/operations-cars.dtd">
