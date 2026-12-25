@@ -18,7 +18,7 @@ Friendly look each job also goes by a plain name (`UI-18`).
 | Job | Friendly name | Contents |
 |---|---|---|
 | **The cab** | Drive | The throttle. If the locomotive has a camera, its view is on the same screen. |
-| **Conductor** | Train paperwork | A train's paperwork: its switch list, its work, reporting in |
+| **Conductor** | Switch list | A train's paperwork: its switch list, its work, reporting in |
 | **Dispatcher** | Dispatch | One or more areas of the railroad, each from one spot to the whole line: lining routes, clearing signals, track warrants, the train sheet, the emergency stop |
 | **Yardmaster** | Yard | Yards: making up and breaking down trains, what is on each track |
 | **Superintendent** | Trains & schedules | Planning operations: planning routes, trains, timetables, schedules, and automated trains |
