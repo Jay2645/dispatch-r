@@ -14,7 +14,7 @@ deunicode = "1.6.2"
 strsim = "0.11.1"
 
 [dev-dependencies]
-gungraun = "0.19.4"
+gungraun = "0.20.2"
 
 [[bench]]
 name = "search"
