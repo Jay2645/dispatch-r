@@ -1,6 +1,6 @@
 # 0011. Sign-in, sessions, and roles
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## The decision
 

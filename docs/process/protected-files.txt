@@ -10,6 +10,10 @@ crates/dispatchrr-server-shell/tests/entry_point.rs
 crates/dispatchrr-server-shell/src/web_server.rs
 crates/dispatchrr-server-shell/tests/web_server.rs
 
+# These files decide who may do what.
+crates/dispatchrr-core/src/permission.rs
+crates/dispatchrr-core/tests/permission.rs
+
 # These two files protect the files above. Anyone who changes them can turn that
 # protection off.
 docs/process/protected-files.txt
