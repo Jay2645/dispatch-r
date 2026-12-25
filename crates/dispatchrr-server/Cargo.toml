@@ -12,6 +12,7 @@ categories.workspace = true
 [dependencies]
 dispatchrr-equipment = { path = "../dispatchrr-equipment" }
 dispatchrr-equipment-server = { path = "../dispatchrr-equipment-server" }
+dispatchrr-inventory = { path = "../dispatchrr-inventory" }
 dispatchrr-jmri-storage = { path = "../dispatchrr-jmri-storage" }
 dispatchrr-server-shell = { path = "../dispatchrr-server-shell" }
 rust-embed = { version = "8.14", features = ["debug-embed"] }
@@ -20,8 +21,12 @@ tracing = "0.1"
 tracing-subscriber = "0.3"
 
 [dev-dependencies]
+axum = { version = "0.8.9", default-features = false }
+http = "1"
+serde_json = "1"
 tempfile = "3"
 tokio = { version = "1", features = ["io-util", "net", "process", "time"] }
+tower = { version = "0.5", features = ["util"] }
 
 [lints]
 workspace = true

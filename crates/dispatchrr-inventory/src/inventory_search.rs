@@ -42,8 +42,9 @@ pub struct InventoryResults {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LayoutPart {
-    /// The layout's folder and the settings in that folder. The server needs
-    /// both to find the other parts.
+    /// This part is the layout's folder. It also covers the settings in that
+    /// folder. If a drive is unplugged, the server may not be able to read any
+    /// records. The server then lists only this part.
     Folder,
     /// The places, such as towns, shelves, and tracks.
     Places,
