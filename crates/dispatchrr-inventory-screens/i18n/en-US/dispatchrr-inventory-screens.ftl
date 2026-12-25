@@ -15,11 +15,18 @@ inventory-no-label = No label
 # The Kept at column shows where a car or locomotive is. For a case in a storage
 # bin, $outside is the bin and $inside is the case.
 inventory-place-inside = { $outside } › { $inside }
-inventory-in-the-shop = In the shop
 inventory-place-unknown = Place unknown
 # If a car or locomotive is lost, $place is the last place that was recorded.
 inventory-last-place = Place unknown. Last recorded place: { $place }
-inventory-no-place = No place recorded yet
+inventory-no-place = No place recorded
+
+# The Remarks column shows this for a car or locomotive in the shop. $shop is
+# the name of the shop or of a track in it. People often name a shop track after
+# a problem, such as Broken coupler.
+inventory-in-the-shop = In the shop: { $shop }
+# If a car or locomotive is lost, the Remarks column shows this in place of the
+# message above.
+inventory-last-in-the-shop = Last recorded in the shop: { $shop }
 
 # The Remarks column shows this if a car or locomotive is marked as out of
 # service but is not in storage or in the shop.
