@@ -40,8 +40,9 @@ another program follows the files and behavior of that program instead.
   that contain it. Renaming the place then looks like one place gone and a new
   one, and a person pairs them (0005, section 8). The extras hold the permanent
   ID that belongs to each key (0001, section 5).
-- **The key is separate from the road number.** JMRI makes one from the other,
-  but another program may not.
+- **The key is separate from the road number.** JMRI makes the key from the road
+  name and the road number. Another program can make its keys in a different
+  way.
 - **Places have any number of levels.** The record of a place names the place
   that contains it. The record of a place at the top of the tree leaves that
   name out. If the program has types of track, such as a spur or a yard track,
@@ -131,9 +132,9 @@ TODO: have the server program ask for the approval and save it.
 
 A layout is one folder, whatever its home program is. The folder holds the home
 program's files, laid out as that program expects, and the extras. The extras go
-where the home program ignores them. A program that keeps its data in a database
-or on a server needs a record first, because a copy or a check-out of the folder
-would leave that data behind.
+where the home program ignores them. If a program keeps its data in a database
+or on a server, write a decision record before you add support for that program.
+A copy or a check-out of the folder would leave that data behind.
 
 ## 5. Crates
 

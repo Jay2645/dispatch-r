@@ -12,8 +12,12 @@ FRAME_MS = 34  # two frames: long enough for a transition a click started to be 
 SETTLE_TRIES = 10
 CLICK_TRIES = 5  # so a control has 500ms to change something
 TAB_LIMIT = 80
-# How far the click pass goes. Each state costs a page load and a full check, so a quick run looks at
-# fewer (about 3 levels: a sheet, a choice in it, the next step; pictures and axe only for the first) and a full run at more.
+# The click pass clicks the controls on each view and checks what opens. These
+# limits set how long the pass runs, how many states it checks, and how many
+# levels deep it goes. For each state, the tool has to load the page and run a
+# full check. To save time, a quick run looks at fewer states than a full run. A
+# quick run goes about 3 levels deep: a sheet, a choice in the sheet, and the
+# next step. It takes pictures and runs axe only on the first level.
 QUICK_LIMITS = {"seconds": 30, "depth": 3, "children": 3, "states": 15, "picture_depth": 1}
 FULL_LIMITS = {"seconds": 120, "depth": 4, "children": 8, "states": 80, "picture_depth": 4}
 MAX_TOP_CLICKS = 15  # controls clicked on a view besides the openers, in quick mode
@@ -22,7 +26,8 @@ DOUBLE_TAP_GAP_MS = 50
 ANIMATION_WAIT_MS = 150  # long enough for a replayed entrance animation to have started
 MAX_TOGGLES = 6  # on/off controls activated on each view
 MAX_TYPED_FIELDS = 4  # text fields typed in on each view
-TRAP_REPEATS = 2  # focus staying put for this many presses in a row is a trap
+# If this many Tab presses in a row do not move the focus, the focus is trapped.
+TRAP_REPEATS = 2
 
 
 def wait_until_still(page):
@@ -115,7 +120,11 @@ class Explorer:
         return js(page, "snapshot()") != before
 
     def out_of_time(self):
-        """True once this view's click pass has used its time (said once, so the cut is not silent)."""
+        """Returns true if the time limit for clicking through this view has run out.
+
+        The first call that returns true also reports that some states were left
+        unopened.
+        """
         if time.monotonic() <= self.deadline:
             return False
         if not self.told:

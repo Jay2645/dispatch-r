@@ -220,7 +220,11 @@ PAPER = "repeating-linear-gradient(0deg, #f4efe0 0 10px, #ece6d4 10px 20px)"
 
 
 class FieldEdges(unittest.TestCase):
-    """An empty field must show where it is: a border or fill 3:1 against what is around it (WCAG 1.4.11)."""
+    """A person must be able to see where an empty field is.
+
+    The border or the fill needs 3:1 contrast with what is around the field
+    (WCAG 1.4.11).
+    """
 
     def test_a_dark_border_on_paper_passes(self):
         self.assertEqual(edge_lines(field_with_border("#333", PAPER)), [])

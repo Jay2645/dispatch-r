@@ -52,22 +52,23 @@ reviewer gets the reports of those readers too. The reviewer gets nothing else.
 - **Three rounds, each on the work as the last round left it.** After every
   round, make the changes, then start the next round. The only way to stop early
   is a round in which the reviewer gives the verdict "nothing needs changing".
-  The verdict is the reviewer's call, never yours. You decide what to
-  do about each finding. After every round, tell the person the work is for what
-  it found and what you did about it, so that they can object while it is cheap.
-  If they agree, or say nothing, the count carries on. If they overrule one of
-  your decisions, or volunteer guidance of their own that changes the work under
-  review, the count starts again from zero. Guidance that leaves that work
-  untouched does not restart it. After the third round, you make the judgment
-  call on what is still open (see "After the last round"). Decide whether the
-  remaining findings need fixing. Then decide whether to get more reviews or
-  commit the change as it stands. Tell the person what you decided; they can
-  still object, and their input on the work starts three fresh rounds. A finding
-  that would change a decision the person made waits for them. More
+  The verdict is the reviewer's call, never yours. You decide what to do about
+  each finding. After every round, report to the person the work is for. Tell
+  them what the reviewer found and what you did about each finding. Then they
+  can object while the work is still cheap to change. If they agree, or say
+  nothing, the count carries on. If they overrule one of your decisions, or
+  volunteer guidance of their own that changes the work under review, the count
+  starts again from zero. Guidance that leaves that work untouched does not
+  restart it. After the third round, you make the judgment call on what is still
+  open (see "After the last round"). Decide whether the remaining findings need
+  fixing. Then decide whether to get more reviews or commit the change as it
+  stands. Tell the person what you decided; they can still object, and their
+  input on the work starts three fresh rounds. If a finding would change a
+  decision the person made, wait for their answer before you act on it. More
   rounds than three never hurt.
-- **Keep each round's fixes small.** Every edit, however small, means the
-  whole change is reviewed again, so a minor finding is left as it is unless
-  fixing it is worth that.
+- **Keep each round's fixes small.** If you make any edit at all, the whole
+  change is reviewed again. If fixing a minor finding is not worth another
+  review, leave the finding as it is.
 - **Keep the change the same size.** Your own new ideas that arrive during
   review go in a change of their own when they can stand alone, not into
   the one under review.
@@ -98,11 +99,11 @@ reviewer gets the reports of those readers too. The reviewer gets nothing else.
 - If a reviewer's reply has a line that starts with "Escalate:", pass the line on
   to the person the work is for. The reviewer is asking for a stronger model to
   take over. Do not turn the request down yourself.
-- If the work rests on what the person said, give the reviewer their own
-  words, quoted exactly, never your summary of them. Read those words again
-  yourself before deciding what to do about a finding that touches them; a
-  summary loses the detail that decided the point. Never turn one person's
-  setup into a rule for everyone.
+- If the work rests on what the person said, give the reviewer their own words,
+  quoted exactly, never your summary of them. If a finding is about something
+  the person said, read their exact words again yourself before you decide what
+  to do. A summary can leave out the detail that you need to settle the finding.
+  Never turn one person's setup into a rule for everyone.
 - A security review of code works the same way: a fresh reviewer that did not
   write the code and is not told what to expect.
 
@@ -298,7 +299,8 @@ outside it:
   is meant, the wrong field checked, a value from the client trusted). Look for
   a test that a person without the permission is refused.
 - A setting with no real second value, or an unexplained number in the code
-  (a timeout of 37, a sleep of 1.5): inline the one, name the other.
+  (a timeout of 37, a sleep of 1.5). Ask the author to replace the setting with
+  its value, or to give the number a name.
 - A function whose success path is buried in nested branches instead of
   running down the left margin with early exits for each bad condition.
 - A fix made where the problem showed up instead of where it starts (the

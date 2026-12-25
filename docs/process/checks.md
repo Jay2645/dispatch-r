@@ -64,8 +64,8 @@ on its own from the repository root:
   addresses. The list is one word per line, below a line holding only `---`, in
   `docs/process/private-terms.local.md` or the file named by
   `DISPATCH_R_PRIVATE_TERMS`. The automatic checks do not have the list, so run
-  this one yourself. `sh scripts/check-plain-text.sh` catches the common slips
-  without a list, such as a link to a chat with an LLM. The commit hooks run
+  this one yourself. `sh scripts/check-plain-text.sh` needs no list. It catches
+  common slips, such as a link to a chat with an LLM. The commit hooks run
   both on the commit message too. The review looks for what both miss.
 - Commit messages: the summary must open with a word such as "Add" or "Fix". The
   summary must end without a period. The reason for the change goes below a blank
@@ -80,7 +80,7 @@ on its own from the repository root:
   `Assisted-by: LLM`.
 - Personal details: `python3 scripts/check-personal-details.py` refuses an e-mail
   address, an IPv4 address, a home folder, and a web address or login on a home
-  network. Those reserved for examples pass, and so does `/home/someone`.
+  network. Addresses reserved for examples pass, and so does `/home/someone`.
 - Notes that text was replaced: [Vale](https://vale.sh/) refuses the usual wording of such notes
   (`.vale/DispatchR/HistoryNote.yml`).
 - Links to other projects: Vale refuses the first mention of another project if
@@ -187,7 +187,7 @@ on its own from the repository root:
   `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_QUALITY.md`, this file, or a workflow is not tracked by git,
   or if a heading named beside a Markdown file's name does not exist.
 - Source lint: `npm ci --prefix tools/screen-check/lint` once. The screen check then runs [html-validate](https://html-validate.org/) and [stylelint](https://stylelint.io/) on a page file before it starts any browser (`--checks html-validate,stylelint` runs only those, in seconds). A GitHub job also runs stylelint on every style sheet in `crates/`. To run that lint yourself, run `npx --prefix tools/screen-check/lint stylelint --config tools/screen-check/lint/stylelint.config.mjs "crates/**/*.css"`.
-- The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli), and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up). Alfa runs `node` from the path.
+- The screen check's other outside tools come with the same `npm ci`: [Lighthouse](https://github.com/GoogleChrome/lighthouse), [Siteimprove Alfa](https://github.com/Siteimprove/alfa), [odiff](https://github.com/dmtrKovalenko/odiff), [reg-cli](https://github.com/reg-viz/reg-cli), and [pseudo-localization](https://github.com/tryggvigy/pseudo-localization) (Node 22.22.2 or a later 22, 24.15 or later, or 26 and up). Alfa runs the `node` that it finds on your `PATH`.
 - Change size: if you staged changes to more than 400 lines of the program,
   `python3 scripts/check-change-size.py` fails. To see which files count, read
   CONTRIBUTING.md. `python3 scripts/check-change-size.py origin/main` measures a branch the way
@@ -207,12 +207,14 @@ on its own from the repository root:
   run the hook either. On a pull request, each protected file that changed gets a
   note. The pull request can still be merged.
 - Old backups: after every commit by an LLM agent, a hook removes backups older
-  than 14 days, but only while no tracked file has an uncommitted change and every
-  commit made before the backup is already on a remote.
-  `sh scripts/clean-backups.sh` lists what it would remove. Copies of files git never tracks are not kept
-  past 14 days, so those rely on the backups the computer makes. Adding to
-  an old backup folder keeps it alive, and a file left loose in the backups
-  folder is never removed.
+  than 14 days. If a tracked file has an uncommitted change, the hook removes
+  nothing. If a commit made before a backup is not on a remote yet, the hook
+  keeps that backup. `sh scripts/clean-backups.sh` lists what it would remove. A
+  backup may hold a copy of a file that git never tracks. The hook removes that
+  copy with the rest of the backup. If you need the copy for more than 14 days,
+  rely on the backups that your computer makes. If you add a file to an old
+  backup folder, the 14 days start again for that folder. A file left loose in
+  the backups folder is never removed.
 - Secrets: `gitleaks git --redact --no-banner .` (install [gitleaks](https://github.com/gitleaks/gitleaks))
   looks for passwords, tokens, and keys, in the history too.
 - Dependencies and features: `cargo machete` ([cargo-machete](https://github.com/bnjbvr/cargo-machete))
@@ -224,9 +226,13 @@ on its own from the repository root:
   American English files have each message the code uses. It uses Mozilla's
   [compare-locales](https://github.com/mozilla/compare-locales). `l10n.toml`
   lists the languages.
-- Words, TOML, and links: `pre-commit run typos --all-files` ([typos](https://github.com/crate-ci/typos), at the version the commit hooks pin; American English; project words in `_typos.toml`),
-  `taplo fmt --check` ([Taplo](https://taplo.tamasfe.dev/)) for TOML formatting, and `git ls-files -z -- '*.md' | xargs -0 lychee --offline --no-progress`
-  ([lychee](https://lychee.cli.rs/)) for links
+- Words, TOML, and links: `pre-commit run typos --all-files` runs
+  [typos](https://github.com/crate-ci/typos) at the version that the commit
+  hooks pin. It checks for American English spelling. `_typos.toml` lists
+  names and terms that the project uses, and typos accepts them.
+  `taplo fmt --check` ([Taplo](https://taplo.tamasfe.dev/))
+  checks TOML formatting. `git ls-files -z -- '*.md' | xargs -0 lychee --offline --no-progress`
+  ([lychee](https://lychee.cli.rs/)) checks links
   to files in the repository. The nightly run also follows links to other sites
   with `python3 scripts/check-outside-links.py lychee unanswered-links.json`. If
   a page is gone, the script reports the link that night. If a site does not
