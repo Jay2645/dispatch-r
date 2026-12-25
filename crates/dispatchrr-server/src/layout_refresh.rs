@@ -111,16 +111,10 @@ fn refresh_forever(
     }
 }
 
-// Replaces the list that the browser gets. If the server has no copy of the
-// places, the cars, or the locomotives, this function removes the list.
+// Replaces the list that the browser gets.
 fn prepare_items(items: &AnswerSource, layout: &OpenLayout, settings: Option<&LayoutSettings>) {
-    let Some(inventory) = layout.inventory_items(settings) else {
-        items.remove();
-        return;
-    };
-
     let list = ItemList {
-        items: inventory,
+        items: layout.inventory_items(settings),
         unreadable: layout.unreadable_parts(),
     };
 
@@ -162,10 +156,12 @@ mod tests {
 
     use dispatchrr_equipment::{EquipmentFolders, EquipmentResults, EquipmentStorage, LayoutFiles};
     use dispatchrr_equipment_server::read_settings;
+    use dispatchrr_inventory::LayoutPart;
     use dispatchrr_jmri_storage::JmriStorage;
     use dispatchrr_server_shell::layout_access::LayoutAccess;
     use dispatchrr_server_shell::prepared_answer::prepared_answer;
     use http::{Request, StatusCode};
+    use http_body_util::BodyExt;
     use tokio::time::timeout;
     use tower::ServiceExt;
 
@@ -174,6 +170,14 @@ mod tests {
 
     const SAMPLE: &str = "../jmri-records/tests/layouts/sample.jmri";
     const CARS: &str = "operations/OperationsCarRoster.xml";
+    const LONGEST_WAIT: Duration = Duration::from_secs(15);
+
+    fn make_layout_without_records(profile: &Path) {
+        fs::create_dir_all(profile.join("operations")).unwrap();
+        fs::create_dir(profile.join("profile")).unwrap();
+        let settings = "jmri-implementation.user-files=profile:";
+        fs::write(profile.join("profile/profile.properties"), settings).unwrap();
+    }
 
     // The sample layout has 6 cars. This test leaves out the files for the
     // locomotives and the DCC records.
@@ -182,10 +186,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let profile = folder.path().join("layout");
         let unplugged = folder.path().join("unplugged");
-        fs::create_dir_all(unplugged.join("operations")).unwrap();
-        fs::create_dir(unplugged.join("profile")).unwrap();
-        let settings = "jmri-implementation.user-files=profile:";
-        fs::write(unplugged.join("profile/profile.properties"), settings).unwrap();
+        make_layout_without_records(&unplugged);
         fs::copy(Path::new(SAMPLE).join(CARS), unplugged.join(CARS)).unwrap();
 
         let access = LayoutAccess::new(profile.clone(), vec![]);
@@ -228,6 +229,40 @@ mod tests {
         assert_eq!(settings_mistakes(&layout, &settings), Vec::<String>::new());
     }
 
+    // At first, the layout has no file for its cars. Then a file appears that
+    // the server cannot read, and the browser gets no list. After that, the
+    // server reads a good file. If the server then cannot read the file again,
+    // the browser gets the cars from the good file.
+    #[tokio::test]
+    async fn a_browser_gets_no_list_if_the_server_has_no_copy() {
+        let folder = tempfile::tempdir().unwrap();
+        make_layout_without_records(folder.path());
+        let cars = folder.path().join(CARS);
+        let access = LayoutAccess::new(folder.path().to_owned(), vec![]);
+        let mut layout = OpenLayout::new(Box::new(JmriStorage::default()), access);
+        let (items, pages) = prepared_answer("/items");
+        let mut read_and_ask = async || {
+            layout.refresh();
+            prepare_items(&items, &layout, None);
+            let request = Request::get("/items").body(String::new()).unwrap();
+            let answer = pages.clone().oneshot(request).await.unwrap();
+            assert_eq!(answer.status(), StatusCode::OK);
+            let json = answer.into_body().collect().await.unwrap().to_bytes();
+            let list: ItemList = serde_json::from_slice(&json).unwrap();
+            (list.items.map(|items| items.len()), list.unreadable)
+        };
+        assert_eq!(read_and_ask().await, (Some(0), vec![]));
+
+        fs::write(&cars, "").unwrap();
+        assert_eq!(read_and_ask().await, (None, vec![LayoutPart::Cars]));
+
+        fs::copy(Path::new(SAMPLE).join(CARS), &cars).unwrap();
+        assert_eq!(read_and_ask().await, (Some(6), vec![]));
+
+        fs::write(&cars, "").unwrap();
+        assert_eq!(read_and_ask().await, (Some(6), vec![LayoutPart::Cars]));
+    }
+
     // A network drive can take a long time to answer. In this test, the drive
     // never answers.
     #[derive(Debug)]
@@ -249,8 +284,8 @@ mod tests {
         }
     }
 
-    // The drive never answers, so the server has no list. The browser still
-    // gets an answer, which is status 503.
+    // If the server's first read of a layout never ends, the browser gets
+    // status 503.
     #[tokio::test]
     async fn a_request_does_not_wait_for_a_slow_drive() {
         let (items, pages) = prepared_answer("/items");
@@ -259,7 +294,7 @@ mod tests {
         start_refreshing(layout, None, items).unwrap();
 
         let request = Request::get("/items").body(String::new()).unwrap();
-        let answer = timeout(Duration::from_secs(15), pages.oneshot(request));
+        let answer = timeout(LONGEST_WAIT, pages.oneshot(request));
         let status = answer.await.unwrap().unwrap().status();
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     }

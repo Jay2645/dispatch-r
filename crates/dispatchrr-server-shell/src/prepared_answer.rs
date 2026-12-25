@@ -59,7 +59,8 @@ impl Prepared {
     }
 }
 
-/// A module uses this type to replace or remove its answer.
+/// A module uses this type to replace its answer. Until the first
+/// [`replace`](Self::replace), a browser gets status 503.
 #[derive(Debug)]
 pub struct AnswerSource(watch::Sender<Answer>);
 
@@ -76,12 +77,6 @@ impl AnswerSource {
         let json = Bytes::from(serde_json::to_vec(value)?);
         self.0.send_replace(Some(Prepared::new(json)?));
         Ok(())
-    }
-
-    /// Removes the answer. Until the next [`replace`](Self::replace), a browser
-    /// gets status 503.
-    pub fn remove(&self) {
-        self.0.send_replace(None);
     }
 }
 

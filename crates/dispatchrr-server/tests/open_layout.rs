@@ -367,6 +367,23 @@ fn each_part_that_cannot_be_read_is_named() {
 }
 
 #[test]
+fn there_is_no_list_without_the_places_the_cars_or_the_locomotives() {
+    let parts = [
+        LayoutPart::Places,
+        LayoutPart::Cars,
+        LayoutPart::Locomotives,
+    ];
+
+    for (file, part) in FILES.iter().zip(parts) {
+        let (folder, mut layout) = copy_sample().unwrap();
+        fs::write(folder.path().join("drive").join(file), "").unwrap();
+        layout.refresh();
+        assert_eq!(count_items(&layout), None);
+        assert_eq!(layout.unreadable_parts(), [part]);
+    }
+}
+
+#[test]
 fn one_problem_with_every_part_names_only_the_folder() {
     let (folder, mut layout) = copy_sample().unwrap();
     layout.refresh();
