@@ -1,39 +1,13 @@
 //! These tests add cars to a car file. The expected text comes from "Lists of
 //! names" and "A new car" in `docs/reference/jmri-inventory-files.md`.
 
+mod car_file;
+
+use car_file::{FILE, car_ids, line};
 use jmri_records::{CarEditError, CarPlace, EditError, NewCar, add_cars, read_cars};
 
 /// [JMRI](https://www.jmri.org/) gives HO scale the number 6.
 const HO: u32 = 6;
-
-const FILE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE operations-config SYSTEM "/xml/DTD/operations-cars.dtd">
-<operations-config>
-  <roads>
-    <road name="ATSF" />
-    <road name="UP" />
-  </roads>
-  <types>
-    <type name="Boxcar" />
-  </types>
-  <colors />
-  <lengths>
-    <length value="40" />
-    <length value="100" />
-  </lengths>
-  <owners>
-    <owner name="Sam" />
-  </owners>
-  <loads>
-    <defaults empty="MT" load="L" />
-  </loads>
-  <cars>
-    <car id="ATSF1" roadName="ATSF" roadNumber="1" type="Boxcar" length="40" kernel="Pair" leadKernel="true" load="MT" />
-    <car id="ATSF2" roadName="ATSF" roadNumber="2" type="Boxcar" length="40" locationId="1" secLocationId="1s1" locUnknown="true" comment="Old" kernel="Pair" load="MT" />
-    <car id="UP7" roadName="UP" roadNumber="7" type="Boxcar" length="40" outOfService="true" load="MT" />
-  </cars>
-</operations-config>
-"#;
 
 fn tank_car() -> NewCar<'static> {
     NewCar {
@@ -77,20 +51,6 @@ fn bare_car<'a>(road_name: &'a str, road_number: &'a str) -> NewCar<'a> {
 
 fn added(file: &str, cars: &[NewCar<'_>]) -> Result<String, CarEditError> {
     add_cars(file.as_bytes(), HO, cars)
-}
-
-fn line<'a>(text: &'a str, id: &str) -> Option<&'a str> {
-    let start = format!("<car id=\"{id}\"");
-    text.lines()
-        .map(str::trim_start)
-        .find(|line| line.starts_with(&start))
-}
-
-fn car_ids(text: &str) -> Vec<&str> {
-    text.lines()
-        .filter_map(|line| line.trim_start().strip_prefix("<car id=\""))
-        .filter_map(|rest| rest.split('"').next())
-        .collect()
 }
 
 #[test]

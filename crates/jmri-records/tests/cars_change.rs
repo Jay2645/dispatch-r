@@ -2,53 +2,13 @@
 //! of names" and "A changed car or locomotive" in
 //! `docs/reference/jmri-inventory-files.md`.
 
-use jmri_records::{CarChange, CarEditError, CarPlace, CarValue, EditError, change_cars};
+mod car_file;
 
-const FILE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE operations-config SYSTEM "/xml/DTD/operations-cars.dtd">
-<operations-config>
-  <roads>
-    <road name="ATSF" />
-    <road name="UP" />
-  </roads>
-  <types>
-    <type name="Boxcar" />
-  </types>
-  <colors />
-  <lengths>
-    <length value="40" />
-    <length value="100" />
-  </lengths>
-  <owners>
-    <owner name="Sam" />
-  </owners>
-  <loads>
-    <defaults empty="MT" load="L" />
-  </loads>
-  <cars>
-    <car id="ATSF1" roadName="ATSF" roadNumber="1" type="Boxcar" length="40" kernel="Pair" leadKernel="true" load="MT" />
-    <car id="ATSF2" roadName="ATSF" roadNumber="2" type="Boxcar" length="40" locationId="1" secLocationId="1s1" locUnknown="true" comment="Old" kernel="Pair" load="MT" />
-    <car id="UP7" roadName="UP" roadNumber="7" type="Boxcar" length="40" outOfService="true" load="MT" />
-  </cars>
-</operations-config>
-"#;
+use car_file::{FILE, car_ids, line};
+use jmri_records::{CarChange, CarEditError, CarPlace, CarValue, EditError, change_cars};
 
 fn changed(key: &str, values: &[CarValue<'_>]) -> Result<String, CarEditError> {
     change_cars(FILE.as_bytes(), &[CarChange { key, values }])
-}
-
-fn line<'a>(text: &'a str, id: &str) -> Option<&'a str> {
-    let start = format!("<car id=\"{id}\"");
-    text.lines()
-        .map(str::trim_start)
-        .find(|line| line.starts_with(&start))
-}
-
-fn car_ids(text: &str) -> Vec<&str> {
-    text.lines()
-        .filter_map(|line| line.trim_start().strip_prefix("<car id=\""))
-        .filter_map(|rest| rest.split('"').next())
-        .collect()
 }
 
 #[test]
@@ -247,22 +207,6 @@ fn the_mark_of_an_unknown_location_is_changed_only_when_asked() {
     assert!(!line(&text, "ATSF2").unwrap().contains("locUnknown"));
 }
 
-#[test]
-fn a_car_that_holds_other_entries_is_refused() {
-    let file = FILE.replace(
-        r#"<car id="UP7""#,
-        r#"<car id="UP8" roadName="UP" roadNumber="8"><extra /></car>
-    <car id="UP7""#,
-    );
-    let change = CarChange {
-        key: "UP8",
-        values: &[CarValue::Built("1")],
-    };
-    let result = change_cars(file.as_bytes(), &[change]);
-
-    assert!(matches!(result, Err(CarEditError::HasChildren(key)) if key == "UP8"));
-}
-
 // [JMRI](https://www.jmri.org/) keeps the first of two entries with one ID, so
 // that entry has to stay first.
 #[test]
@@ -282,19 +226,18 @@ fn the_first_of_two_cars_with_one_id_stays_first() {
 }
 
 #[test]
-fn a_car_with_a_note_inside_it_is_refused() {
-    let file = FILE.replace(
-        r#"<car id="UP7""#,
-        r#"<car id="UP8" roadName="UP" roadNumber="8"><!-- note --></car>
-    <car id="UP7""#,
-    );
-    let change = CarChange {
-        key: "UP8",
-        values: &[CarValue::Built("1")],
-    };
-    let result = change_cars(file.as_bytes(), &[change]);
+fn a_car_with_something_inside_it_is_refused() {
+    for inside in ["<extra />", "<!-- note -->"] {
+        let car = format!(r#"<car id="UP8" roadName="UP" roadNumber="8">{inside}</car>"#);
+        let file = FILE.replace(r#"<car id="UP7""#, &format!("{car}\n    <car id=\"UP7\""));
+        let change = CarChange {
+            key: "UP8",
+            values: &[CarValue::Built("1")],
+        };
+        let result = change_cars(file.as_bytes(), &[change]);
 
-    assert!(matches!(result, Err(CarEditError::HasChildren(key)) if key == "UP8"));
+        assert!(matches!(result, Err(CarEditError::HasChildren(key)) if key == "UP8"));
+    }
 }
 
 // The expected number comes from "How JMRI lays out the Operations files".
