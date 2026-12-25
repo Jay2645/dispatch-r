@@ -16,6 +16,8 @@ import { Rules } from '@siteimprove/alfa-rules';
 import { chromium } from 'playwright';
 
 const SETTLE_MS = 150;
+const LOADING_TIMEOUT_MS = 30_000;
+const LOADING_POLL_MS = 50;
 
 async function readInput() {
   let text = '';
@@ -70,14 +72,22 @@ async function findings(page, outcomes, input) {
   return out;
 }
 
+// Some pages are blank or show a loading screen until a script fills them in. `waitForFunction` cannot run the screen
+// check's code on a page that forbids `eval`, so this function asks the page again and again.
+async function waitUntilLoaded(page, input) {
+  const waiting = `!document.body.innerText.trim() || ${input.call}.loading()`;
+  const end = Date.now() + LOADING_TIMEOUT_MS;
+  while (await page.evaluate(waiting)) {
+    if (Date.now() > end) throw new Error('the page kept showing its loading screen');
+    await page.waitForTimeout(LOADING_POLL_MS);
+  }
+}
+
 async function auditView(context, url, rules, input) {
   const page = await context.newPage();
   try {
     await page.goto(url);
-    // Some pages are blank or show a loading screen until a script fills them in.
-    // Some pages forbid `eval`. If a script gives Playwright a string, Playwright runs the string with `eval`. This
-    // script gives Playwright a function, because a function runs on every page.
-    await page.waitForFunction(new Function(`return document.body.innerText.trim() && !${input.call}.loading()`));
+    await waitUntilLoaded(page, input);
     await page.waitForTimeout(SETTLE_MS);
     const document = await page.evaluateHandle(() => window.document);
     // Alfa makes its element IDs with crypto.randomUUID, which a browser offers
