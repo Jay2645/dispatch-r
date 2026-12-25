@@ -1287,6 +1287,8 @@ version = "0.0.1"
 dependencies = [
  "axum",
  "axum-server",
+ "bytes",
+ "headers",
  "http",
  "hyper",
  "hyper-util",
@@ -1294,6 +1296,7 @@ dependencies = [
  "jmri-records",
  "rust-embed",
  "serde",
+ "serde_json",
  "tempfile",
  "tokio",
  "toml",
