@@ -11,16 +11,23 @@
 # - If "and" comes before the last item, another item can have "or" in it. An
 #   example is "a signal, a plugin or an extension, and a flow".
 #
-# Some sentences use a comma for another reason. The rule skips a sentence if one
+# Some sentences use a comma for another reason. The rule skips a comma if one
 # of these is true:
 #
-# - The sentence starts with an introduction. An example is "When the power
-#   drops, stop the trains and wait."
+# - An opening phrase ends at the comma. An example is "When the power drops,
+#   stop the trains and wait." The phrase can start a sentence. The phrase can
+#   also follow a colon, a semicolon, a dash, a bracket, or a quotation mark.
+# - The comma comes right after a linking word. An example is "Otherwise, stop
+#   the train and wait."
 # - A word such as "which", "whether", or "not" follows the comma.
 # - A pronoun and a verb follow the comma. An example is "At noon, you stop the
 #   train and wait."
 # - The words after the comma contain a helping verb such as "is", "has", or
 #   "can".
+#
+# The rule misses some lists. If a sentence starts with a word such as "for" or
+# "when", the rule skips the first comma of the sentence. That comma can belong
+# to a list, as in "When a day starts the clerk counts trains, cars and tags".
 #
 # MIT License
 #
@@ -48,5 +55,22 @@ message: "Use a serial comma before the last item in '%s'."
 level: error
 scope: sentence
 nonword: true
-tokens:
-  - '(?<!\A(?i:when|whenever|while|if|unless|until|although|though|because|since|after|before|once|whereas|whether|as|in|on|at|by|for|with|without|within|from|to|of|under|over|during|via|per|between|among|across|around|near|inside|outside|beyond|behind|above|below|despite|regardless|according|unlike|like|through|throughout|toward|towards|upon|against|amid|beside|besides|except|versus|onto|into|about|along)\b[^,]{0,80}),\s(?!(?:which|who|whom|whose|that|where|when|while|because|since|although|though|if|unless|so|but|and|or|however|therefore|thus|specifically|especially|namely|then|take|see|note|consider|make|use|either|neither|such as|for example|for instance|including|like|to|in order to|not|never|too|whatever|whichever|whether|even)\b)(?!(?i:i|you|we|they|he|she|it)\s+(?!(?:and|or)\b))(?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+ ){0,4}[\w''’-]+ (?:and(?![^,.;:]*, or\b)|or(?![^,.;:]*, and\b)) (?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+ ){0,4}[\w''’-]+'
+raw:
+  # Skip a comma after an opening phrase or a linking word. This part finds the
+  # start of the phrase.
+  - '(?<!(?:\A|[:;]\s|\s[-–—]+\s|(?<!\w)["“]|\((?![^,)]*\)))(?i:'
+  # The linking words. A linking word can also come before an opening phrase.
+  - '(?:(?:additionally|afterwards?|again|also|alternatively|consequently|conversely|currently|either\s+way|essentially|eventually|finally|first(?!,\s(?:second|last)\b)|furthermore|hence|here|however|importantly|initially|instead|internally|lastly|likewise|meanwhile|moreover|namely|next|normally|notably|now|often|optionally|otherwise|perhaps|(?:more\s)?precisely|roughly\s+speaking|similarly|so|sometimes|(?:more\s)?specifically|stated\s+differently|still|then|therefore|thus|today|usually|that\s+is|in\s+other\s+words|for\s+example|for\s+instance|and|but|or)\b,?\s?)?'
+  # The words that can start an opening phrase, and then the rest of the phrase.
+  - '(?:(?:(?:even|just|only|right|shortly)\s)?(?:when|whenever|while|if|unless|until|although|though|because|since|after|before|once|whereas|whether|as|in|on|at|by|for|with|without|within|from|to|of|under|over|during|via|per|between|among|across|around|near|inside|outside|beyond|behind|above|below|despite|regardless|according|unlike|like|through|throughout|toward|towards|upon|against|amid|beside|besides|except|versus|onto|into|about|along|assuming|depending|given|(?:any|each|every|the\s+next)\stime)\b[^,]*)?))'
+  # Skip a comma after a linking word that has a comma on both sides.
+  - '(?<!,\s(?:for\s+example|for\s+instance|however|instead|that\s+is|then|therefore))'
+  # The comma, and the words that cannot start a list item.
+  - ',\s(?!(?:which|who|whom|whose|that|where|when|while|because|since|although|though|if|unless|so|but|and|or|however|therefore|thus|specifically|especially|namely|then|take|see|note|consider|make|use|either|neither|such\s+as|for\s+example|for\s+instance|including|like|to|in\s+order\s+to|not|never|too|whatever|whichever|whether|even)\b)(?!(?i:i|you|we|they|he|she|it)\s+(?!(?:and|or)\b))'
+  # The item before the last "and" or "or". It has at most five words. The first
+  # four words cannot be helping verbs.
+  - '(?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+\s+){0,4}[\w''’-]+\s+'
+  # The word "and" or "or".
+  - '(?:and(?![^,.;:]*,\s+or\b)|or(?![^,.;:]*,\s+and\b))\s+'
+  # The last item, with the same limits.
+  - '(?:(?!\b(?:is|are|was|were|has|have|had|be|been|being|will|would|can|could|should|may|might|must|do|does|did)\b)[\w''’-]+\s+){0,4}[\w''’-]+'
