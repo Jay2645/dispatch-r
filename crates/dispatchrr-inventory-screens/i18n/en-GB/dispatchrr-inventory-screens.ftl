@@ -66,8 +66,7 @@ inventory-matches =
 # The name of the list and the headings of the columns are hidden on the screen.
 # A screen reader still reads them out loud.
 inventory-list = Rolling stock
-inventory-road-number = Road number
-inventory-type = Type
+inventory-road-number-and-type = Road number and type
 inventory-label = Label
 inventory-kept-at = Kept at
 inventory-remarks = Remarks

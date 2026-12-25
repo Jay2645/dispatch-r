@@ -12,8 +12,7 @@ use crate::item_text::{label_code, name, place, remarks};
 pub fn EquipmentList(items: Vec<InventoryItem>) -> Element {
     let caption = message("inventory-list")?;
     let columns = [
-        message("inventory-road-number")?,
-        message("inventory-type")?,
+        message("inventory-road-number-and-type")?,
         message("inventory-label")?,
         message("inventory-kept-at")?,
         message("inventory-remarks")?,
@@ -45,10 +44,10 @@ fn draw_row(item: &InventoryItem) -> Element {
 
     rsx! {
         tr { class: "equipment", role: "row",
-            th { scope: "row", role: "rowheader",
+            th { class: "item", scope: "row", role: "rowheader",
                 span { class: "plate", translate: "no", "data-value": "road-number", {name(item)} }
+                span { class: "type", {item.type_name.clone()} }
             }
-            td { class: "type", role: "cell", {item.type_name.clone()} }
             td { class: "label", role: "cell",
                 if let Some(label) = label {
                     span { class: "label-code", translate: "no", "data-value": "box-code", {label} }

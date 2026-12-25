@@ -48,8 +48,8 @@ fn draw(items: Vec<InventoryItem>) -> String {
     page.replace(['\u{2068}', '\u{2069}'], "")
 }
 
-// Returns the text in each cell. If a cell has several paragraphs, there is a
-// line break between them.
+// Returns the text in each cell. If a cell has several parts, there is a line
+// break between them.
 fn cells(rows: &str) -> Vec<String> {
     let rows = rows.replace("</th>", "</td>");
     let cells = rows.split_inclusive("</td>");
@@ -66,7 +66,7 @@ const PLACE: &str = "Bookcase › Shelf 2 › Case A1";
 
 #[test]
 fn a_row_shows_the_number_type_label_and_place_of_a_car() {
-    let expected = ["ATSF 12345", "Boxcar", "0042", PLACE, ""];
+    let expected = ["ATSF 12345\nBoxcar", "0042", PLACE, ""];
     assert_eq!(row(boxcar()), expected);
 }
 
@@ -74,7 +74,7 @@ fn a_row_shows_the_number_type_label_and_place_of_a_car() {
 fn each_column_has_a_heading() {
     let page = draw(vec![boxcar()]);
     let (headings, _) = page.split_once("</thead>").unwrap();
-    let expected = ["Road number", "Type", "Label", "Kept at", "Remarks"];
+    let expected = ["Road number and type", "Label", "Kept at", "Remarks"];
     let headings = headings.split_once("</caption>").unwrap().1;
     assert_eq!(cells(headings), expected);
 }
@@ -89,7 +89,7 @@ fn a_road_number_without_a_label_code_is_shown_in_full() {
         },
         ..boxcar()
     };
-    assert_eq!(row(copy)[0], "ATSF 3150-1");
+    assert_eq!(row(copy)[0], "ATSF 3150-1\nBoxcar");
 }
 
 #[test]
@@ -105,7 +105,7 @@ fn a_locomotive_without_a_number_has_the_name_of_its_dcc_record() {
     };
 
     for locomotive in [with_road_name, without] {
-        assert_eq!(row(locomotive)[0], "Big Boy");
+        assert_eq!(row(locomotive)[0], "Big Boy\nBoxcar");
     }
 }
 
@@ -113,7 +113,7 @@ fn a_locomotive_without_a_number_has_the_name_of_its_dcc_record() {
 fn a_label_that_several_items_share_shows_the_number_of_the_item() {
     let mut second = boxcar();
     second.road_number.item_number = Some("2".to_owned());
-    assert_eq!(row(second)[2], "0042-2");
+    assert_eq!(row(second)[1], "0042-2");
 }
 
 #[test]
@@ -122,13 +122,13 @@ fn a_missing_label_is_shown_only_if_the_item_needs_one() {
         label_code: None,
         ..boxcar()
     };
-    assert_eq!(row(unlabeled.clone())[2], "");
+    assert_eq!(row(unlabeled.clone())[1], "");
 
     let still_to_label = InventoryItem {
         needs_label_code: true,
         ..unlabeled
     };
-    assert_eq!(row(still_to_label)[2], "No label");
+    assert_eq!(row(still_to_label)[1], "No label");
 }
 
 #[test]
@@ -137,7 +137,7 @@ fn a_row_shows_where_an_item_is_and_what_is_wrong_with_it() {
         place: None,
         ..boxcar()
     };
-    assert_eq!(row(nowhere.clone())[3..], ["No place recorded", ""]);
+    assert_eq!(row(nowhere.clone())[2..], ["No place recorded", ""]);
 
     let cases = [
         (
@@ -161,8 +161,8 @@ fn a_row_shows_where_an_item_is_and_what_is_wrong_with_it() {
             ..not_placed.clone()
         };
         let remark = format!("In the shop: {name}");
-        assert_eq!(row(not_placed)[3..], ["No place recorded", &remark]);
-        assert_eq!(row(placed)[3..], [PLACE, &remark]);
+        assert_eq!(row(not_placed)[2..], ["No place recorded", &remark]);
+        assert_eq!(row(placed)[2..], [PLACE, &remark]);
     }
 }
 
@@ -173,20 +173,20 @@ fn a_lost_item_shows_the_last_place_that_was_recorded() {
         ..boxcar()
     };
     let last_place = format!("Place unknown. Last recorded place: {PLACE}");
-    assert_eq!(row(lost.clone())[3], last_place);
+    assert_eq!(row(lost.clone())[2], last_place);
 
     let never_placed = InventoryItem {
         place: None,
         ..lost
     };
-    assert_eq!(row(never_placed.clone())[3], "Place unknown");
+    assert_eq!(row(never_placed.clone())[2], "Place unknown");
 
     let last_in_the_shop = InventoryItem {
         shop: Some(ShopState::Stage(shop_track("Needs paint"))),
         ..never_placed
     };
     let last_place = "Last recorded in the shop: Needs paint";
-    assert_eq!(row(last_in_the_shop)[3..], ["Place unknown", last_place]);
+    assert_eq!(row(last_in_the_shop)[2..], ["Place unknown", last_place]);
 }
 
 // See section 3 of docs/architecture/0005-inventory.md for how to show an item
@@ -199,11 +199,11 @@ fn an_item_out_of_service_has_a_remark_unless_it_is_in_storage() {
         ..boxcar()
     };
     assert_eq!(
-        row(on_a_track_with(Some(Role::Layout)))[4],
+        row(on_a_track_with(Some(Role::Layout)))[3],
         "Out of service"
     );
-    assert_eq!(row(on_a_track_with(None))[4], "Out of service");
-    assert_eq!(row(on_a_track_with(Some(Role::Storage)))[4], "");
+    assert_eq!(row(on_a_track_with(None))[3], "Out of service");
+    assert_eq!(row(on_a_track_with(Some(Role::Storage)))[3], "");
 }
 
 // See section 5 of docs/architecture/0005-inventory.md for how an equipment
@@ -222,10 +222,10 @@ fn a_locomotive_shows_what_we_know_about_its_dcc_record() {
     };
     let no_dcc_record = locomotive(RecordKeys::Equipment(equipment()));
     let only_dcc_record = locomotive(RecordKeys::Dcc(dcc()));
-    assert_eq!(row(unread)[4], "DCC record cannot be read");
-    assert_eq!(row(no_dcc_record)[4], "No matching DCC record");
-    assert_eq!(row(only_dcc_record)[4], "Only a DCC record");
-    assert_eq!(row(locomotive(both))[4], "");
+    assert_eq!(row(unread)[3], "DCC record cannot be read");
+    assert_eq!(row(no_dcc_record)[3], "No matching DCC record");
+    assert_eq!(row(only_dcc_record)[3], "Only a DCC record");
+    assert_eq!(row(locomotive(both))[3], "");
 }
 
 // The made-up names in this test are in brackets. If the page has a word
