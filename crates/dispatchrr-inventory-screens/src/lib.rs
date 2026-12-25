@@ -11,6 +11,7 @@ mod item_text;
 mod layout_items;
 mod page_buttons;
 mod search_form;
+mod shop;
 
 use dispatchrr_core::TextFile;
 
@@ -18,6 +19,7 @@ pub use equipment_list::EquipmentList;
 pub use find::Find;
 pub use find_page::FindPage;
 pub use layout_items::{LayoutItems, RequestTimes};
+pub use shop::SHOP;
 
 /// Sets where each part of the screens goes on the page. Each look adds its own
 /// colors, font, and borders.

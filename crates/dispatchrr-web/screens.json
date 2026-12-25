@@ -1,6 +1,7 @@
 {
   "views": {
-    "#start": ["home", "your-settings"],
-    "#home": ["home", "your-settings"]
+    "#start": ["home", "job-shop", "card-shop", "your-settings"],
+    "#home": ["home", "job-shop", "card-shop", "your-settings"],
+    "#shop": ["home", "job-shop", "find", "still-to-label", "your-settings"]
   }
 }

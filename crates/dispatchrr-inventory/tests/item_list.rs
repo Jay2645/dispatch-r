@@ -9,6 +9,14 @@ fn a_field_that_the_browser_does_not_know_is_ignored() {
     assert_eq!(list.unreadable, [LayoutPart::Cars]);
 }
 
+// The screen check on a pull request has no real server. The page there
+// downloads `made-up-list.json` as its list.
+#[test]
+fn the_list_for_the_screen_check_can_be_read() {
+    let list: ItemList = serde_json::from_str(include_str!("made-up-list.json")).unwrap();
+    assert_eq!(list.items.map(|items| items.len()), Some(3));
+}
+
 #[test]
 fn a_missing_list_is_not_an_empty_list() {
     let cases = [

@@ -1,0 +1,126 @@
+{
+  "items": [
+    {
+      "keys": {
+        "car": {
+          "equipment": "ATSF12345-0042"
+        }
+      },
+      "dcc_unreadable": false,
+      "road_name": "ATSF",
+      "full_road_number": "12345-0042",
+      "type_name": "Boxcar",
+      "road_number": {
+        "base": "12345",
+        "code": "0042",
+        "item_number": null,
+        "copy_number": null
+      },
+      "label_code": "0042",
+      "needs_label_code": false,
+      "place": {
+        "place": {
+          "key": "Case A1",
+          "name": "Case A1"
+        },
+        "inside": [
+          {
+            "key": "Shelf 2",
+            "name": "Shelf 2"
+          },
+          {
+            "key": "Bookcase",
+            "name": "Bookcase"
+          }
+        ]
+      },
+      "location_unknown": false,
+      "role": "storage",
+      "shop": null,
+      "out_of_service": false,
+      "owner": "",
+      "color": "Red",
+      "comment": ""
+    },
+    {
+      "keys": {
+        "car": {
+          "equipment": "SP4567"
+        }
+      },
+      "dcc_unreadable": false,
+      "road_name": "SP",
+      "full_road_number": "4567",
+      "type_name": "Hopper",
+      "road_number": {
+        "base": "4567",
+        "code": null,
+        "item_number": null,
+        "copy_number": null
+      },
+      "label_code": null,
+      "needs_label_code": true,
+      "place": {
+        "place": {
+          "key": "Drawer F",
+          "name": "Drawer F"
+        },
+        "inside": [
+          {
+            "key": "Workbench",
+            "name": "Workbench"
+          }
+        ]
+      },
+      "location_unknown": false,
+      "role": "storage",
+      "shop": null,
+      "out_of_service": false,
+      "owner": "",
+      "color": "Gray",
+      "comment": ""
+    },
+    {
+      "keys": {
+        "locomotive": {
+          "equipment_and_dcc": {
+            "equipment": "SP9010-0043",
+            "dcc": "SP 9010"
+          }
+        }
+      },
+      "dcc_unreadable": false,
+      "road_name": "SP",
+      "full_road_number": "9010-0043",
+      "type_name": "Diesel",
+      "road_number": {
+        "base": "9010",
+        "code": "0043",
+        "item_number": null,
+        "copy_number": null
+      },
+      "label_code": "0043",
+      "needs_label_code": false,
+      "place": {
+        "place": {
+          "key": "Yard 1",
+          "name": "Yard 1"
+        },
+        "inside": [
+          {
+            "key": "Oakland",
+            "name": "Oakland"
+          }
+        ]
+      },
+      "location_unknown": false,
+      "role": "storage",
+      "shop": null,
+      "out_of_service": false,
+      "owner": "",
+      "color": "Gray",
+      "comment": ""
+    }
+  ],
+  "unreadable": []
+}

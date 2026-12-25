@@ -64,6 +64,10 @@ const TYPING_PAUSE: Duration = Duration::from_millis(250);
 /// TODO: If the search box is empty, show the person's recent items above the
 /// list. Show the items that belong to the person there too. See UI-38 in
 /// docs/requirements/screens.md.
+///
+/// TODO: Give the shop a tab that shows each place and the items in it. People
+/// can then browse the places there, and the Find screen does not need to group
+/// its rows by place. If the search box is empty, the rows show every item.
 #[component]
 pub fn Find(
     list: ReadSignal<ItemSearch>,
