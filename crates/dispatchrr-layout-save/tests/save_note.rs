@@ -31,6 +31,7 @@ fn the_note_lists_every_file_and_can_be_read_back() {
         id,
         used: Vec::new(),
         steps: vec![replaced, created],
+        changes: serde_json::Value::Null,
     };
 
     let note = SaveNote::of(&job);
@@ -56,6 +57,22 @@ fn the_note_lists_every_file_and_can_be_read_back() {
     assert!(!engines.is_kept);
 }
 
+#[test]
+fn the_note_holds_the_changes_of_the_save() {
+    let changes = serde_json::json!([{ "car": "SP 1234", "track": "Team track" }]);
+    let job = SaveJob {
+        id: "2222222222222".parse().unwrap(),
+        used: Vec::new(),
+        steps: Vec::new(),
+        changes: changes.clone(),
+    };
+
+    let text = serde_json::to_string(&SaveNote::of(&job)).unwrap();
+
+    let read_back: SaveNote = serde_json::from_str(&text).unwrap();
+    assert_eq!(read_back.changes, changes);
+}
+
 /// The note of an unfinished save is read again later, so its keys must not
 /// change by accident.
 #[test]
@@ -70,6 +87,7 @@ fn the_note_of_a_new_file_has_these_keys_in_json() {
         id,
         used: Vec::new(),
         steps: vec![created],
+        changes: serde_json::Value::Null,
     };
 
     let note = serde_json::to_value(SaveNote::of(&job)).unwrap();
@@ -83,7 +101,11 @@ fn the_note_of_a_new_file_has_these_keys_in_json() {
         "copy": null,
         "is_kept": false,
     });
-    let expected = serde_json::json!({ "id": "2222222222222", "files": [file] });
+    let expected = serde_json::json!({
+        "id": "2222222222222",
+        "files": [file],
+        "changes": null,
+    });
     assert_eq!(note, expected);
 }
 
@@ -110,6 +132,7 @@ fn the_note_writes_one_slash_between_the_names_of_a_path() {
         id,
         used: Vec::new(),
         steps: vec![replaced, outside],
+        changes: serde_json::Value::Null,
     };
 
     let note = serde_json::to_value(SaveNote::of(&job)).unwrap();
