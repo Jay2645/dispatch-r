@@ -209,38 +209,36 @@ fn the_error_from_opening_a_file_is_returned_unchanged() {
     assert!(results.cars.unwrap_err().is::<io::Error>());
 }
 
+// If a file is missing, the module lists its folder. If the folder cannot be
+// listed, the module returns an error. The second case has a file where the
+// folder should be.
 #[test]
 fn a_folder_that_cannot_be_listed_after_a_missing_file_is_an_error() {
-    let results = read(&profile_with(CARS, None).with_unreadable("operations"));
-    assert!(results.cars.unwrap_err().is::<io::Error>());
-    assert!(matches!(results.places, Ok(Some(_))));
-}
-
-#[test]
-fn a_missing_roster_folder_gives_a_reason_for_the_roster_records() {
-    let [places, cars, locomotives, dcc] = reasons(read(&profile_with(ROSTER, None)));
-    assert_eq!([places, cars, locomotives], [None, None, None]);
-    assert!(dcc.unwrap().contains("shelf is missing"));
-}
-
-#[test]
-fn the_roster_is_read_even_if_the_user_files_folder_cannot_be_read() {
-    let settings = format!("{ON_SHELF}\njmri-implementation.user-files=profile:drive");
-    let missing = profile_with(SETTINGS, Some(&settings));
-    let unreadable = profile_with(SETTINGS, Some(&settings)).with_unreadable("drive");
-
-    for (files, problem) in [(missing, "is missing"), (unreadable, "is damaged")] {
+    for files in [
+        profile_with(CARS, None).with_unreadable("operations"),
+        profile_with(CARS, None).with_file("operations", ""),
+    ] {
         let results = read(&files);
-        let dcc = results.dcc.as_ref().unwrap().as_ref().unwrap();
-        assert_eq!(dcc[0].key, "Old 10");
-
-        let [places, cars, locomotives, _] = reasons(results);
-        let expected = format!("{} {problem}", shown("drive"));
-
-        for reason in [places, cars, locomotives] {
-            assert!(reason.unwrap().starts_with(&expected));
-        }
+        assert!(results.cars.unwrap_err().is::<io::Error>());
+        assert!(matches!(results.places, Ok(Some(_))));
     }
+}
+
+#[test]
+fn a_missing_roster_folder_has_no_roster_records() {
+    let results = read(&profile_with(ROSTER, None));
+    assert!(matches!(results.dcc, Ok(None)));
+    assert_eq!(reasons(results), [None, None, None, None]);
+}
+
+#[test]
+fn the_roster_is_read_even_if_the_user_files_folder_is_missing() {
+    let settings = format!("{ON_SHELF}\njmri-implementation.user-files=profile:drive");
+    let results = read(&profile_with(SETTINGS, Some(&settings)));
+    assert!(matches!(results.places, Ok(None)));
+    assert!(matches!(results.cars, Ok(None)));
+    assert!(matches!(results.locomotives, Ok(None)));
+    assert_eq!(results.dcc.unwrap().unwrap()[0].key, "Old 10");
 }
 
 #[test]

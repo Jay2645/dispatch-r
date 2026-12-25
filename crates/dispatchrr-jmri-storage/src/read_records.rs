@@ -10,7 +10,7 @@ use dispatchrr_equipment::{
 };
 use jmri_records::{RecordFileError, read_cars, read_locations, read_locomotives, read_roster};
 
-use crate::profile_files::{check_folder, read_nonempty};
+use crate::profile_files::read_nonempty;
 use crate::{JmriStorage, JmriStorageError, car_records, dcc_records, locomotive_records, places};
 
 impl EquipmentStorage for JmriStorage {
@@ -19,7 +19,7 @@ impl EquipmentStorage for JmriStorage {
     }
 
     fn read(&self, files: &dyn LayoutFiles) -> EquipmentResults {
-        let found = match self.find_folders(files) {
+        let found = match self.find_files(files) {
             Ok(found) => found,
             Err(reason) => {
                 return EquipmentResults {
@@ -31,21 +31,11 @@ impl EquipmentStorage for JmriStorage {
             }
         };
 
-        // The roster can be in another folder. Read it even if the user-files
-        // folder cannot be read.
-        let user_files_check = check_folder(files, &found.user_files);
-        let found = Self::name_files(files, found);
-
         // Read the locations after the cars and locomotives. Someone can add a
         // location and move a car there while we are reading.
-        let cars = user_files_check
-            .clone()
-            .and_then(|()| read_file(files, &found.cars, read_cars));
-        let locomotives = user_files_check
-            .clone()
-            .and_then(|()| read_file(files, &found.locomotives, read_locomotives));
-        let locations =
-            user_files_check.and_then(|()| read_file(files, &found.locations, read_locations));
+        let cars = read_file(files, &found.cars, read_cars);
+        let locomotives = read_file(files, &found.locomotives, read_locomotives);
+        let locations = read_file(files, &found.locations, read_locations);
         let roster = found.roster;
         let roster = roster.and_then(|roster| read_file(files, &roster, read_roster));
 
