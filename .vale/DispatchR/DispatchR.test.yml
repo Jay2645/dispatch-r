@@ -400,6 +400,58 @@
   input: |
     First, second and last cars are red.
   contains: DispatchR.SerialComma
+- name: a phrase that starts with a preposition
+  format: md
+  input: |
+    The tests pass, with 430 passed and 0 failed.
+
+    The checks build the image on two computers, on an x86_64 computer and on an
+    arm64 computer.
+
+    A dispatcher can issue a warrant that names another train to share the track
+    with, as a helper or a switching job needs.
+
+    Until that check exists, I looked at pictures of the button in each browser, in
+    light and dark.
+
+    The horn sounds at each crossing, regardless of the road and the hour.
+
+    The track holds a short train, up to 20 cars and 2 engines.
+
+    The yard stays open, apart from the north and south leads.
+
+    The crew sets out one car, together with the waybill and the card.
+
+    The signal stands on the main line, between the yard and the station.
+
+    The train stops at the signal, past the yard and the station.
+  want: ""
+- name: a phrase that starts with "plus" or "followed by"
+  format: md
+  input: |
+    The crew moves one car, plus the waybill and the card.
+
+    The engine leaves first, followed by the flat cars and the caboose.
+  want: ""
+- name: a phrase that starts with "both"
+  format: md
+  input: |
+    The clerk checks the tags, both the red ones and the green ones.
+  want: ""
+- name: a list with a hyphenated word that starts with a preposition
+  format: md
+  input: |
+    The yard has main, near-side and far-side tracks.
+  contains: DispatchR.SerialComma
+- name: a list of single words such as "off" and "between"
+  format: md
+  input: |
+    The switch has on, off and automatic positions.
+
+    The space can be before, between or after the cars.
+  want: |
+    1:18:DispatchR.SerialComma:Use a serial comma before the last item in ', off and automatic positions'.
+    3:24:DispatchR.SerialComma:Use a serial comma before the last item in ', between or after the cars'.
 - name: a list after a colon
   format: md
   input: |
