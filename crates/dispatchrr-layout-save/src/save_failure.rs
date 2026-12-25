@@ -39,6 +39,10 @@ pub enum FailureReason<E> {
     NewFileIncomplete(PathBuf),
     /// The note has a temporary name for this file that no save gives.
     WrongTemporaryName(PathBuf),
+    /// Dispatch-R could not delete this old file of a file that a save removes
+    /// from the extras. If the old file stayed, it could bring the removed file
+    /// back at the next start.
+    OlderFileNotDeleted(PathBuf, E),
     /// The file with this name could not be put in place or removed.
     NotInPlace(PathBuf, Outcome<E>),
 }

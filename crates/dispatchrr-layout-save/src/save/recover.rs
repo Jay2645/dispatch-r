@@ -38,9 +38,9 @@ pub struct RecoveryFailure<E> {
     pub unreadable: Vec<(PathBuf, E)>,
 }
 
-/// Recovers from a save that stopped partway. Call this function only if no
-/// other install holds the layout's in-use mark. If something interrupts the
-/// function, call the function again.
+/// Recovers from a stopped save. Call this only if no other install holds the
+/// in-use mark. Call [`put_extras_back`](super::put_extras_back) first. If
+/// something interrupts this function, call both functions again.
 ///
 /// # Errors
 ///
@@ -77,7 +77,7 @@ type NoteAndContents = (SaveNote, Vec<u8>);
 
 /// Looks for the note for a few seconds. A share can report the note as missing
 /// for a moment.
-fn read_note<S: FileSteps>(
+pub(super) fn read_note<S: FileSteps>(
     steps: &S,
     note_path: &Path,
 ) -> Result<Option<NoteAndContents>, FailureReason<S::Error>> {
@@ -97,10 +97,12 @@ fn read_note<S: FileSteps>(
     let wrong = note
         .files
         .iter()
-        .map(|file| &file.change)
-        .find(|&it| *it != change_with_temporary_names(&it.name, note.id, it.old, it.new));
+        .map(|file| (&file.change, file.is_kept))
+        .find(|&(it, is_kept)| {
+            *it != change_with_temporary_names(&it.name, note.id, it.old, it.new, is_kept)
+        });
 
-    if let Some(change) = wrong {
+    if let Some((change, _)) = wrong {
         return Err(FailureReason::WrongTemporaryName(change.name.clone()));
     }
 
@@ -174,6 +176,7 @@ impl<S: FileSteps> Save<'_, S> {
     fn recover(&mut self) -> Result<Recovered<S::Error>, FailureReason<S::Error>> {
         self.put_missing_files_back()?;
         let files = keep_trying(self.steps, || self.look_for_finishable())?;
+        self.delete_older_files()?;
         self.finish(&files)?;
         self.remove_temporary_files()?;
         Ok(Recovered::Finished(std::mem::take(&mut self.left_behind)))

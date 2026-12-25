@@ -3,7 +3,7 @@
 //! another program write a file between any two steps.
 
 use std::cell::{Cell, RefCell};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -73,6 +73,11 @@ pub struct Folder {
     /// missing, after the share once found no file there.
     pub late_old_names: Option<usize>,
     unreadable_until: Cell<usize>,
+    /// A path and a range of waits. During those waits, the share gives no
+    /// answer about that path.
+    pub silent: Option<(PathBuf, std::ops::Range<usize>)>,
+    /// The share refuses to remove these files.
+    pub stuck: BTreeSet<PathBuf>,
     /// Another program is still writing the target file. The file is complete
     /// after this number of waits.
     pub incomplete_until: usize,
@@ -292,6 +297,15 @@ impl Folder {
         Ok(())
     }
 
+    fn is_silent(&self, path: &Path) -> bool {
+        let waits = self.waits.get();
+        let is_unreadable = |(from, until)| self.steps_taken.get() >= from && waits < until;
+        let silent = self.silent.as_ref();
+        let is_silent =
+            silent.is_some_and(|(name, during)| name == path && during.contains(&waits));
+        is_silent || self.unreadable_from.is_some_and(is_unreadable)
+    }
+
     fn the_other_program_removed(&self, name: &Path) -> bool {
         let can_remove = matches!(self.write, Some((_, Write::RemoveTheName)));
         can_remove && name == self.target && !self.files.borrow().contains_key(name)
@@ -309,9 +323,7 @@ impl FileSteps for Folder {
             self.read_while_missing.set(true);
         }
 
-        let is_silent = |(from, until)| self.steps_taken.get() >= from && waits < until;
-
-        if self.unreadable_from.is_some_and(is_silent) {
+        if self.is_silent(name) {
             return Err("no answer");
         }
 
@@ -347,8 +359,17 @@ impl FileSteps for Folder {
     }
 
     fn list(&self, folder: &Path) -> Result<Option<Vec<PathBuf>>, Self::Error> {
+        if self.is_silent(folder) {
+            return Err("no answer");
+        }
+
         let files = self.files.borrow();
-        let inside = files.keys().filter(|name| name.parent() == Some(folder));
+        let waits = self.waits.get();
+        let missing_until = self.missing_until.borrow();
+        let is_late = |name: &PathBuf| missing_until.get(name).is_some_and(|until| waits < *until);
+        let inside = files
+            .keys()
+            .filter(|name| name.parent() == Some(folder) && !is_late(name));
         Ok(Some(inside.cloned().collect()))
     }
 
@@ -417,8 +438,16 @@ impl FileSteps for Folder {
 
     fn remove(&self, name: &Path) -> Result<(), Self::Error> {
         let text = format!("remove {}", name.display());
-        self.step(text, |_| self.files.borrow_mut().remove(name).is_some())
-            .map(drop)
+        let is_stuck = self.stuck.contains(name);
+        self.step(text, |_| {
+            !is_stuck && self.files.borrow_mut().remove(name).is_some()
+        })?;
+
+        if is_stuck {
+            return Err("refused");
+        }
+
+        Ok(())
     }
 
     fn wait(&self) {

@@ -6,20 +6,23 @@
 //! written to the file. The change log has to keep the fingerprints for this
 //! check. Until the TODO is done, the old files pile up in the folder.
 
+mod put_extras_back;
 mod recover;
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use dispatchrr_core::PermanentId;
 
 use crate::file_change::MOST_STEPS;
 use crate::save_note::change_with_temporary_names;
-use crate::temporary_name::{NEW, temporary_name};
+use crate::temporary_name::{NEW, OLD, TemporaryName, temporary_name};
 use crate::{
     CheckFailure, FailureReason, FileChange, FileFingerprint, FileSteps, LeftBehind, NotedFile,
     Outcome, SaveFailure, SaveJob, SaveNote, SaveStep, UsedPath, check_unchanged,
 };
 
+pub use put_extras_back::{MissingFile, PutBackFailure, put_extras_back};
 pub use recover::{Recovered, RecoveryFailure, recover};
 
 /// Saves all the files as one change, with its note at `note_path` in the
@@ -98,7 +101,10 @@ fn check_for_a_while<S: FileSteps>(
 
 /// Tries a step until it works or a few seconds pass. Give this function only a
 /// step that is safe to repeat.
-fn keep_trying<S: FileSteps, T, E>(steps: &S, step: impl Fn() -> Result<T, E>) -> Result<T, E> {
+fn keep_trying<S: FileSteps, T, E>(
+    steps: &S,
+    mut step: impl FnMut() -> Result<T, E>,
+) -> Result<T, E> {
     for _ in 1..MOST_STEPS {
         if let Ok(value) = step() {
             return Ok(value);
@@ -108,6 +114,51 @@ fn keep_trying<S: FileSteps, T, E>(steps: &S, step: impl Fn() -> Result<T, E>) -
     }
 
     step()
+}
+
+/// Calls `look` again and again for a few seconds. If `look` returns true, the
+/// calls stop at once. A share can answer that a file is missing although it is
+/// there. If the share gives no answer, the function asks again.
+fn look_for_a_while<S: FileSteps, E>(
+    steps: &S,
+    mut look: impl FnMut() -> Result<bool, E>,
+) -> Result<bool, E> {
+    for _ in 1..MOST_STEPS {
+        if keep_trying(steps, &mut look)? {
+            return Ok(true);
+        }
+
+        steps.wait();
+    }
+
+    keep_trying(steps, look)
+}
+
+/// Looks several times for temporary files and lists every file that turns up.
+/// The list is sorted by path.
+fn list_temporary_files<S: FileSteps>(
+    steps: &S,
+    folders: &BTreeSet<PathBuf>,
+) -> Result<Vec<TemporaryName>, FailureReason<S::Error>> {
+    let mut paths = BTreeSet::new();
+    let look = || {
+        for folder in folders {
+            let inside = steps.list(folder).map_err(|e| unreadable(folder, e))?;
+            paths.extend(inside.unwrap_or_default());
+        }
+
+        Ok(false)
+    };
+    look_for_a_while(steps, look).map_err(FailureReason::Check)?;
+    let files = paths.iter().filter_map(|path| TemporaryName::parse(path));
+    Ok(files.collect())
+}
+
+fn changed<E>(path: &Path) -> CheckFailure<E> {
+    CheckFailure {
+        changed: vec![path.to_owned()],
+        unreadable: Vec::new(),
+    }
 }
 
 fn unreadable<E>(path: &Path, error: E) -> CheckFailure<E> {
@@ -141,6 +192,8 @@ impl<S: FileSteps> Save<'_, S> {
             }
         }
 
+        self.delete_older_files()?;
+
         for file in &files {
             self.make(file)?;
             self.finished += 1;
@@ -151,6 +204,72 @@ impl<S: FileSteps> Save<'_, S> {
             .into_iter()
             .map(|file| UsedPath::File(file.change.name, file.change.new));
         check_for_a_while(self.steps, &saved.collect::<Vec<_>>())
+    }
+
+    /// If this save removes a file of the extras, deletes the old files that
+    /// earlier writes of that file left. If one stayed, Dispatch-R would bring
+    /// the removed file back the next time it starts.
+    fn delete_older_files(&self) -> Result<(), FailureReason<S::Error>> {
+        let extras = self.note.files.iter().filter(|file| !file.is_kept);
+        let removals: Vec<_> = extras
+            .filter(|file| file.change.old.is_some() && file.change.new.is_none())
+            .collect();
+        let folders = removals.iter().filter_map(|file| file.change.name.parent());
+        let folders: BTreeSet<_> = folders.map(Path::to_owned).collect();
+
+        if folders.is_empty() {
+            return Ok(());
+        }
+
+        let mut older_files = list_temporary_files(self.steps, &folders)?;
+        older_files.retain(|file| file.mark == OLD);
+
+        for older in older_files {
+            if let Some(file) = removals.iter().find(|file| file.change.name == older.name) {
+                keep_trying(self.steps, || self.delete_older_file(file, &older.path))?;
+            }
+        }
+
+        Ok(())
+    }
+
+    /// If the file that the save removes is lost or changed, an old file from
+    /// an earlier write may be the only good copy. The function then keeps that
+    /// old file and returns an error.
+    fn delete_older_file(
+        &self,
+        file: &NotedFile,
+        older: &Path,
+    ) -> Result<(), FailureReason<S::Error>> {
+        let change = &file.change;
+        let found = change
+            .find(self.steps)
+            .map_err(|error| FailureReason::Check(unreadable(&change.name, error)))?;
+        // A removal can have gone further in a save that stopped. The save
+        // copied the file before it moved it.
+        let is_removed = found.name.is_none()
+            && (found.kept_file == change.old
+                || found.kept_file.is_none() && self.has_copy(file)?);
+
+        if found.name != change.old && !is_removed {
+            return Err(FailureReason::Check(changed(&change.name)));
+        }
+
+        self.steps
+            .remove(older)
+            .map_err(|error| FailureReason::OlderFileNotDeleted(older.to_owned(), error))
+    }
+
+    /// Returns true if the save's copy of the old file holds the old contents.
+    fn has_copy(&self, file: &NotedFile) -> Result<bool, FailureReason<S::Error>> {
+        let Some(copy) = &file.copy else {
+            return Ok(false);
+        };
+        let contents = self
+            .steps
+            .read(copy)
+            .map_err(|error| FailureReason::Check(unreadable(copy, error)))?;
+        Ok(contents.as_deref().map(FileFingerprint::of) == file.change.old)
     }
 
     /// Copies the old file and puts the new file in place.
@@ -177,10 +296,7 @@ impl<S: FileSteps> Save<'_, S> {
             .map_err(|error| unreadable(&change.name, error))?;
 
         if contents.as_deref().map(FileFingerprint::of) != change.old {
-            return Err(CheckFailure {
-                changed: vec![change.name.clone()],
-                unreadable: Vec::new(),
-            });
+            return Err(changed(&change.name));
         }
 
         Ok(contents)
@@ -189,8 +305,8 @@ impl<S: FileSteps> Save<'_, S> {
     /// Creates a file that only Dispatch-R uses. If the computer crashes, the
     /// file under that name is whole or missing.
     fn create(&mut self, path: &Path, contents: &[u8]) -> Result<(), FailureReason<S::Error>> {
-        let change =
-            change_with_temporary_names(path, self.id, None, Some(FileFingerprint::of(contents)));
+        let new = Some(FileFingerprint::of(contents));
+        let change = change_with_temporary_names(path, self.id, None, new, false);
         self.write_in_full(&change.new_file, contents)?;
         self.put_in_place(&change, true)
     }
