@@ -13,25 +13,25 @@ use dispatchrr_layout_save::{
 
 use crate::folder::{FAULTS, Fault, Folder, NAME, Write};
 
-type SaveResult = Result<Vec<(PathBuf, &'static str)>, SaveFailure<&'static str>>;
+pub type SaveResult = Result<Vec<(PathBuf, &'static str)>, SaveFailure<&'static str>>;
 
-const ENGINES: &str = "engines.xml";
-const TRAINS: &str = "trains.xml";
-const LOG: &str = "extras/log.json";
-const NOTE: &str = "extras/saving/note.json";
+pub const ENGINES: &str = "engines.xml";
+pub const TRAINS: &str = "trains.xml";
+pub const LOG: &str = "extras/log.json";
+pub const NOTE: &str = "extras/saving/note.json";
 /// Each file with the old and the new contents, in the order of the save.
-const FILES: [(&str, Option<&str>, Option<&str>); 4] = [
+pub const FILES: [(&str, Option<&str>, Option<&str>); 4] = [
     (NAME, Some("old cars"), Some("new cars")),
     (TRAINS, None, Some("new trains")),
     (ENGINES, Some("old engines"), None),
     (LOG, Some("old log"), Some("new log")),
 ];
 
-fn layout(can_exchange: bool) -> Folder {
+pub fn layout(can_exchange: bool) -> Folder {
     layout_with_target(NAME, can_exchange)
 }
 
-fn layout_with_target(target: &str, can_exchange: bool) -> Folder {
+pub fn layout_with_target(target: &str, can_exchange: bool) -> Folder {
     let files: Vec<_> = FILES
         .iter()
         .filter_map(|(name, old, _)| Some((*name, (*old)?)))
@@ -39,7 +39,7 @@ fn layout_with_target(target: &str, can_exchange: bool) -> Folder {
     Folder::with_target(target, &files, can_exchange)
 }
 
-fn job() -> SaveJob {
+pub fn job() -> SaveJob {
     let steps = FILES.iter().map(|(name, old, new)| SaveStep {
         path: name.into(),
         old: old.map(|old| OldFile {
@@ -57,16 +57,16 @@ fn job() -> SaveJob {
     }
 }
 
-fn backup(name: &str) -> PathBuf {
+pub fn backup(name: &str) -> PathBuf {
     Path::new("extras/backups").join(Path::new(name).file_name().unwrap())
 }
 
-fn run(folder: &Folder) -> SaveResult {
+pub fn run(folder: &Folder) -> SaveResult {
     save(folder, Path::new(NOTE), &job())
 }
 
 /// Returns the names of the files that a save has to clean up.
-fn temporary_names(folder: &Folder) -> BTreeSet<PathBuf> {
+pub fn temporary_names(folder: &Folder) -> BTreeSet<PathBuf> {
     let is_clean = |name: &String| {
         let name = Path::new(name);
         FILES
@@ -77,12 +77,12 @@ fn temporary_names(folder: &Folder) -> BTreeSet<PathBuf> {
     names.map(PathBuf::from).collect()
 }
 
-fn paths(left: &[(PathBuf, &'static str)]) -> BTreeSet<PathBuf> {
+pub fn paths(left: &[(PathBuf, &'static str)]) -> BTreeSet<PathBuf> {
     left.iter().map(|(path, _)| path.clone()).collect()
 }
 
 /// Returns the temporary names of the home program's old files.
-fn kept_files(folder: &Folder) -> BTreeSet<PathBuf> {
+pub fn kept_files(folder: &Folder) -> BTreeSet<PathBuf> {
     let names = temporary_names(folder).into_iter();
     names
         .filter(|name| {
@@ -94,19 +94,19 @@ fn kept_files(folder: &Folder) -> BTreeSet<PathBuf> {
         .collect()
 }
 
-fn assert_all_new(folder: &Folder, case: &str) {
+pub fn assert_all_new(folder: &Folder, case: &str) {
     for (name, _, new) in FILES {
         assert_eq!(folder.contents(name).as_deref(), new, "{name}: {case}");
     }
 }
 
-fn assert_all_old(folder: &Folder, case: &str) {
+pub fn assert_all_old(folder: &Folder, case: &str) {
     for (name, old, _) in FILES {
         assert_eq!(folder.contents(name).as_deref(), old, "{name}: {case}");
     }
 }
 
-fn assert_note_lists_every_file(folder: &Folder, case: &str) {
+pub fn assert_note_lists_every_file(folder: &Folder, case: &str) {
     let text = folder.contents(NOTE).unwrap_or_else(|| panic!("{case}"));
     let note: SaveNote = serde_json::from_str(&text).unwrap();
     let fingerprint = |text: Option<&str>| text.map(|text| FileFingerprint::of(text.as_bytes()));
@@ -163,7 +163,7 @@ fn assert_failure_is_honest(folder: &Folder, failure: &SaveFailure<&'static str>
 }
 
 /// Returns the number of steps that a save takes if nothing goes wrong.
-fn step_count(can_exchange: bool) -> usize {
+pub fn step_count(can_exchange: bool) -> usize {
     let folder = layout(can_exchange);
     run(&folder).unwrap();
     assert_all_new(&folder, "nothing goes wrong");

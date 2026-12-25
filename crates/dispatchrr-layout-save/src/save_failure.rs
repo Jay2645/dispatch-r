@@ -30,11 +30,15 @@ pub enum FailureReason<E> {
     Check(CheckFailure<E>),
     /// An earlier save did not finish. Its note is still there.
     EarlierSaveUnfinished,
-    /// The note could not be written as JSON.
+    /// The note could not be written or read as JSON.
     Note(serde_json::Error),
     /// The file with this temporary name could not be written. It holds a new
     /// file, a copy of an old file, or the note.
     NotWritten(PathBuf, E),
+    /// The new file with this temporary name is missing or half written.
+    NewFileIncomplete(PathBuf),
+    /// The note has a temporary name for this file that no save gives.
+    WrongTemporaryName(PathBuf),
     /// The file with this name could not be put in place or removed.
     NotInPlace(PathBuf, Outcome<E>),
 }

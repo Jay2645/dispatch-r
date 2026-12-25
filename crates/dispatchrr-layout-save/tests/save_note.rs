@@ -37,6 +37,7 @@ fn the_note_lists_every_file_and_can_be_read_back() {
     let text = serde_json::to_string(&note).unwrap();
 
     assert_eq!(serde_json::from_str::<SaveNote>(&text).unwrap(), note);
+    assert_eq!(note.id, id);
     assert!(text.contains(OLD_CARS_HASH), "{text}");
     let [cars, engines] = note.files.as_slice() else {
         panic!("{text}");
@@ -49,8 +50,10 @@ fn the_note_lists_every_file_and_can_be_read_back() {
     assert_eq!(cars.change.old, Some(FileFingerprint::of(b"old cars")));
     assert_eq!(cars.change.new, Some(FileFingerprint::of(b"new cars")));
     assert_eq!(cars.copy, Some(PathBuf::from("extras/backups/cars.xml")));
+    assert!(cars.is_kept);
     assert_eq!(engines.change.old, None);
     assert_eq!(engines.copy, None);
+    assert!(!engines.is_kept);
 }
 
 /// The note of an unfinished save is read again later, so its keys must not
@@ -78,8 +81,10 @@ fn the_note_of_a_new_file_has_these_keys_in_json() {
         "old": null,
         "new": OLD_CARS_HASH,
         "copy": null,
+        "is_kept": false,
     });
-    assert_eq!(note, serde_json::json!({ "files": [file] }));
+    let expected = serde_json::json!({ "id": "2222222222222", "files": [file] });
+    assert_eq!(note, expected);
 }
 
 /// Windows joins two names with `\`, and Linux reads that as part of a name.

@@ -70,10 +70,10 @@ pub enum Outcome<E> {
 
 /// The current fingerprints of the files called `name`, `new_file`, and
 /// `kept_file`.
-struct Found {
-    name: Option<FileFingerprint>,
-    new_file: Option<FileFingerprint>,
-    kept_file: Option<FileFingerprint>,
+pub(crate) struct Found {
+    pub(crate) name: Option<FileFingerprint>,
+    pub(crate) new_file: Option<FileFingerprint>,
+    pub(crate) kept_file: Option<FileFingerprint>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -165,8 +165,12 @@ impl FileChange {
     /// Returns true if a temporary name has a file that is neither the old file
     /// nor the new file.
     fn has_another_file(&self, found: &Found) -> bool {
-        let mut files = [found.new_file, found.kept_file].into_iter().flatten();
-        files.any(|file| Some(file) != self.old && Some(file) != self.new)
+        self.is_unknown(found.new_file) || self.is_unknown(found.kept_file)
+    }
+
+    /// Returns true if `file` has unexpected contents.
+    pub(crate) fn is_unknown(&self, file: Option<FileFingerprint>) -> bool {
+        file.is_some() && file != self.old && file != self.new
     }
 
     /// Reads the files again. Returns true if a file under a temporary name has
@@ -179,7 +183,7 @@ impl FileChange {
         Ok(self.choose(&self.find(steps)?))
     }
 
-    fn find<S: FileSteps>(&self, steps: &S) -> Result<Found, S::Error> {
+    pub(crate) fn find<S: FileSteps>(&self, steps: &S) -> Result<Found, S::Error> {
         let fingerprint = |file: &Path| -> Result<Option<FileFingerprint>, S::Error> {
             Ok(steps.read(file)?.as_deref().map(FileFingerprint::of))
         };

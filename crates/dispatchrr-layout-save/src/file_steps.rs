@@ -3,8 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-/// Carries out one step on a layout's files. The reply of a network share can
-/// get lost. The step then reports an error even though it worked.
+/// Carries out one step on a layout's files. A step must refuse a path outside
+/// the folders that a person approved. A step can report an error although it
+/// worked, because the reply of a network share can get lost.
 pub trait FileSteps {
     /// The reason that a step failed.
     type Error;

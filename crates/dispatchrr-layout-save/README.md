@@ -15,8 +15,31 @@ The crate never opens a file. The caller hands over the functions that read and
 write files. An automatic check refuses code that opens a file in this crate. See
 `.ast-grep/rules/crate-does-io.yml` for the check.
 
-TODO: Finish a save that stopped partway, or put the old files back. Until then,
-the note of such a save blocks every later save.
+If a save stops partway, the note and the temporary files stay. The `recover`
+function reads the note and puts back each file that the save left missing. If
+another program changed a file, the function reports the change and stops.
+Otherwise, if every new file is complete, the function finishes the save.
+
+TODO: If a save cannot be finished, put the old files back from their copies and
+keep the changes of the save. Until then, such a save keeps the note and the
+temporary files. That note also blocks every later save.
+
+TODO: If another program changed an old file and the new file already has its
+name, give the old file its name back. Until then, the old file keeps its
+temporary name.
+
+TODO: If another program changed a file of a stopped save, end that save without
+losing either version. Until then, that save's note blocks every later save.
+
+TODO: If a crash left a temporary note behind, remove that file. A recovery gets
+every temporary name from the note. If the note was never completed, that file
+stays.
+
+TODO: If there is no note, put back any missing file that belongs in the extras.
+A write outside a save can also stop partway and leave a file missing.
+
+TODO: Hand the note's contents to the change log. If a recovery finishes a save,
+the log has to show what that save changed.
 
 TODO: When a save starts, remove the old files that the last save kept. Check
 each file against its old fingerprint first. Another program may have written to

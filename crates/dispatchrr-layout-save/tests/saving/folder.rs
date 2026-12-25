@@ -105,6 +105,54 @@ impl Folder {
         files.get(Path::new(name)).map(|file| file.borrow().clone())
     }
 
+    /// Changes a file after a save or a recovery has ended. `None` removes the
+    /// file. The share reports the change at once.
+    pub fn set(&self, name: &str, contents: Option<&str>) {
+        self.missing_until.borrow_mut().remove(Path::new(name));
+        let mut files = self.files.borrow_mut();
+
+        match contents {
+            Some(contents) => files.insert(name.into(), file(contents)),
+            None => files.remove(Path::new(name)),
+        };
+    }
+
+    /// Resets the folder for the next run after a crash. The step count starts
+    /// again at zero. Every step works again.
+    pub fn restart(&mut self) {
+        self.fails = None;
+        self.also_fails = None;
+        self.write = None;
+        self.steps_taken.set(0);
+        self.log.borrow_mut().clear();
+
+        // A late answer that is still due stays due for as many waits.
+        let waits = self.waits.replace(0);
+        let unreadable_until = self.unreadable_until.get().saturating_sub(waits);
+        self.unreadable_until.set(unreadable_until);
+        self.missing_until.borrow_mut().retain(|_, until| {
+            *until = until.saturating_sub(waits);
+            *until > 0
+        });
+    }
+
+    /// Sets up the folder to act as if the program stops at `step`. Every later
+    /// step fails. At `step`, the pretend share fails in the way that `fault`
+    /// names.
+    pub fn stop_at(&mut self, step: usize, fault: Fault) {
+        self.fails = Some((step + 1..usize::MAX, Fault::BeforeTheStep));
+        self.also_fails = Some((step, fault));
+    }
+
+    /// Returns the name and contents of every file in the folder.
+    pub fn all_contents(&self) -> BTreeMap<PathBuf, String> {
+        let files = self.files.borrow();
+        let contents = files.iter();
+        contents
+            .map(|(name, file)| (name.clone(), file.borrow().clone()))
+            .collect()
+    }
+
     pub fn names(&self) -> Vec<String> {
         let files = self.files.borrow();
         files
@@ -166,7 +214,7 @@ impl Folder {
         }
     }
 
-    fn let_the_other_program_write(&self, number: usize) {
+    pub fn let_the_other_program_write(&self, number: usize) {
         match (&self.write, &self.open_file) {
             (Some((at, Write::IntoTheOpenFile(contents))), Some(open)) if *at == number => {
                 open.replace((*contents).to_owned());
