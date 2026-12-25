@@ -67,8 +67,9 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
    A file must have the same contents, a missing file must still be missing, and
    a folder must hold the same names. The service ignores its own temporary
    files when it compares the names. If a file is suddenly missing or
-   incomplete, the service waits a moment and checks it again, because the other
-   program may be saving it. If something has changed, section 3 applies.
+   incomplete, the other program may be saving it. The service then keeps
+   checking the file for a few seconds. If something has changed, section 3
+   applies.
 2. The service writes a note in the extras. The note lists every file in the
    save, extras included, with the fingerprints of the old and new contents.
 3. Each new file is written in full under a temporary name, in the same folder
@@ -85,6 +86,10 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
    is now free. To remove a file, the service gives that file a temporary name.
    A file to be created must still be missing.
 5. The service reads the files back and compares them with the new fingerprints.
+   A step that gives a new file its name can leave the file with its temporary
+   name too. The service first removes the temporary name. A network share can
+   refuse a read for a moment after a file gets its name. If a read fails, the
+   service tries the read again for a few seconds.
 6. The copies become backups (section 6), and the note moves to the change log
    (section 5). People get the message that their changes are saved only after
    this step.
@@ -121,29 +126,34 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   gives up.
 - **If the service can swap the new file with the old file, a layout's file is
   never missing during a save.** Under Linux, the service tries the swap first
-  for every file. A network share refuses the swap. On Windows, the service has
-  no swap. On a network share and on Windows, the service first moves the old
+  for every file. A network share can refuse the swap. On Windows, the service
+  has no swap. If the service cannot swap the two files, it first moves the old
   file out of the way. Then the service moves the new file into the old file's
   place. The file is missing for the moment between the two moves. A program
   that has the old file open keeps reading the old contents to the end. If the
   home program opens the layout during that moment, the home program does not
-  find the file. If the server or the connection to the share stops in that
-  moment, the file stays missing until the service can reach the folder again.
+  find the file. A computer may look for the file during that moment. If so,
+  that computer may take about a second longer to find the file. If Dispatch-R
+  cannot find a file that should be there, Dispatch-R keeps looking for a few
+  seconds before it treats the file as missing. If the server or the connection
+  to the share stops between the two moves, the file stays missing until the
+  service can reach the folder again.
   TODO: compare the two moves with the step that Windows has for replacing a
   file (`ReplaceFileW`). That step may keep a file from being missing on a local
   disk under Windows.
 - **Each time an install starts on a layout or gets a lost connection back, the
   install first puts back each file that an interrupted write left missing.** An
   install does this only if no other install holds the in-use mark (section 4),
-  and before it reads `layout.json` or writes anything else. If the mark itself
-  is missing, the install looks again, as section 4 describes, and then treats
-  the layout as free. An interrupted write leaves the old file under a temporary
-  name. If the missing file is in the extras, the install gives the old file its
-  name back. If the missing file belongs to the home program, the install gives
-  the old file its name back only if the note of an unfinished save lists the
-  file. If the file has more than one old file, the fingerprints in the note
-  show which one belongs under the name. With no such note, a finished save
-  removed the file, or another program did.
+  and before it reads `layout.json` or writes anything else. If the install
+  cannot find the mark, the install keeps looking for a few seconds. If the mark
+  does not appear, the install treats the layout as free. An interrupted write
+  leaves the old file under a temporary name. If the missing file is in the
+  extras, the install gives the old file its name back. If the missing file
+  belongs to the home program, the install gives the old file its name back only
+  if the note of an unfinished save lists the file. If the file has more than
+  one old file, the fingerprints in the note show which one belongs under the
+  name. With no such note, a finished save removed the file, or another program
+  did.
 - **The service keeps each old file of the home program in the folder until the
   next save.** Another program can save a file after the service has copied it
   and before the service swaps or renames it. Another program can also write to
@@ -151,8 +161,10 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   A file that a save removed is kept as an old file too. Only Dispatch-R writes
   the extras, so the service deletes an old file in the extras right after the
   new file is in place. A temporary name is the name of the file with an ending
-  that is new for each write. The ending also marks the file as old or new.
-  Before a handover or a check-out (section 8), and before Dispatch-R quits, the
+  that is new for each write. The ending also marks the file as old or new. The
+  ending comes last in the name. A home program can take a file for one of its
+  own files by the end of the file's name. See section 9 for JMRI's rule. Before
+  a handover or a check-out (section 8), and before Dispatch-R quits, the
   service checks the old files once more and deletes them.
 - **The service checks each old file against the old fingerprint twice.** The
   first check comes right after the new file is in place. The second check comes
@@ -166,7 +178,10 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   name, the changed old file gets the name, and the new file becomes the old
   file of that name. If any other file has the original name, the service leaves
   every file as it is. If another program writes to the old file after the
-  second check, that write is lost.
+  second check, that write is lost. A write from another computer can also reach
+  the file server tens of seconds late. If the second check comes before such a
+  write arrives, that write is lost too. TODO: decide whether the service waits
+  a while before the second check. A late write would then have time to arrive.
 
 ## 3. When another program changes the files
 
@@ -218,8 +233,10 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 - **A second install that finds a fresh mark opens the layout read-only** and
   names the install that has it. A mark is fresh if it changes while the second
   install watches. The clocks of the two computers do not matter. If a second
-  install finds no mark or cannot read the mark, it looks again before it treats
-  the layout as free. The first install may be writing the mark at that moment.
+  install finds no mark or cannot read the mark, that install keeps looking for
+  a few seconds before it treats the layout as free. The first install may be
+  writing the mark at that moment. If a computer looks for the mark at that
+  moment, that computer may not see the mark for a second or two.
 - A person can move the layout to the second install. The first install finds
   the new mark before its next save and becomes read-only.
 - Quitting and handing over remove the mark.
@@ -348,6 +365,9 @@ What JMRI's files hold is described in
 - **Adding a locomotive** writes its own file before `roster.xml`, so the list
   never names a missing file. To remove a locomotive, Dispatch-R saves
   `roster.xml` first and then deletes the file for that locomotive.
+- **A temporary name never ends in `.xml`.** The ending of a temporary name
+  comes last (section 2). If JMRI rebuilds the roster's index, JMRI can take a
+  file in `roster/` whose name ends in `.xml` for a roster entry.
 - **JMRI's `.bak` files are kept up.** When Dispatch-R replaces a file, the old
   version also becomes the `.bak` file, where JMRI users look for it.
 - **The sign that JMRI has opened Operations** is a new folder in

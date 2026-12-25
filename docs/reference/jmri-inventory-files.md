@@ -278,6 +278,15 @@ both files carry is written to both, or JMRI shows the old value and may write
 it back over the change. After `roster`, `roster.xml` has a `rosterGroup`
 element listing the roster's groups.
 
+JMRI can rebuild the roster's index from the files in `roster/`. If a file
+there has a name that ends in `.xml`, a rebuild can make an entry of the file.
+`roster.xml` does not have to list the file. JMRI 5.2, 5.16, and 5.18 were
+each run on the made-up railroad in
+`crates/jmri-records/tests/layouts/sample.jmri`, with a copy of a locomotive's
+file beside the file. After a rebuild, a copy named `PHW_10.old-7f3k2m.xml`
+was a second roster entry with the same DCC address. A copy named
+`PHW_10.xml.old-7f3k2m` was not an entry.
+
 A `locomotive` has `id` (the roster name, unique in the roster),
 `fileName`, `roadName`, `roadNumber`, `mfg` (who made the model), `model`,
 `owner`, `comment`, `dccAddress`, `maxSpeed`, `imageFilePath` and
