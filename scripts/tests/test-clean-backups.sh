@@ -1,22 +1,35 @@
 #!/bin/sh
-# Tests scripts/clean-backups.sh on a throwaway repository with a remote and a
-# backups folder beside it holding one old and one recent backup. The clock is
-# moved forward with a stand-in "date", since a file's change time cannot be
-# set back. An old backup must survive:
+# Tests scripts/clean-backups.sh on a throwaway repository that has a remote.
+# The backups folder beside the repository holds one old backup and one recent
+# backup. The test cannot set a file's change time back, so it runs the script
+# with a stand-in for `date` that moves the clock forward. The script must keep
+# the old backup in each of these cases:
 #
-#   - a backed-up file overwritten and not committed;
-#   - a commit on a side branch, older than the backup, that is on no remote;
-#   - the same commit after a push the remote rejected;
-#   - a commit older than the backup made on a detached HEAD.
+#   - Someone overwrote a backed-up file and did not commit the change.
+#   - Someone made a commit on a side branch before the backup was made. The
+#     commit has not been pushed.
+#   - Someone tried to push that same commit, and the remote rejected the push.
+#   - Someone made a commit on a detached HEAD before the backup was made. The
+#     commit has not been pushed.
 #
-# An old file that lies loose in the backups folder is reported and never
-# removed.
+# If an old file lies loose in the backups folder, the script must report the
+# file and must never delete it.
 #
-# With a clean tree and every older commit pushed, a newer unpushed commit
-# does not hold it back: the old backup goes and the recent one stays. A plain
-# run only lists; --hook, as the post-commit hook runs it, removes, prints one
-# line, and always exits 0. The script needs GNU find, and prints an error if it
-# is missing. Run this test from the repository root:
+# The script must delete the old backup when both of these are true:
+#
+#   - No tracked file has an uncommitted change.
+#   - Every commit made before the old backup has been pushed.
+#
+# The script must keep the recent backup. The test also makes a commit that is
+# newer than the old backup and does not push that commit. The newer commit must
+# not stop the script from deleting the old backup.
+#
+# If the script runs with no option, it only lists the backups and deletes
+# nothing. The post-commit hook runs the script with --hook. With --hook, the
+# script deletes old backups, prints one line, and always exits with status 0.
+# The script needs GNU find. If GNU find is missing, the script prints an error.
+#
+# Run this test from the repository root:
 #
 #     sh scripts/tests/test-clean-backups.sh
 
@@ -50,8 +63,9 @@ mkdir -p "$backups/recent"
 cp file.txt "$backups/recent/file.txt"
 sleep 1
 
-# A "date" that reports the cutoff plus 14 days, so "old" is past it and
-# "recent" is not.
+# The time in `cutoff` is between the two backups. This stand-in for `date`
+# reports the time 14 days after `cutoff`. By then, the backup named "old" is
+# more than 14 days old, and the one named "recent" is not.
 mkdir "$work/bin"
 real_date=$(command -v date)
 cat >"$work/bin/date" <<SH

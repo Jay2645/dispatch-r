@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """Checks that no stand-alone crate depends on a Dispatch-R crate.
 
-A stand-alone crate is one without the `dispatchrr-` prefix: a protocol or file format that
-anyone can reuse, so it must have nothing in it about Dispatch-R (CONTRIBUTING.md, "Crates").
-Run it from the repository root (it needs cargo):
+A stand-alone crate has no `dispatchrr-` prefix in its name. It holds a protocol
+or a file format that anyone can reuse. For this reason, the crate must have
+nothing in it about Dispatch-R. See "Crates" in CONTRIBUTING.md. Run the script
+from the repository root (it needs cargo):
 
     python3 scripts/check-architecture.py
 
 Lists every found problem. If anything is wrong, the script exits with status 1.
 If cargo is missing or fails, the script prints cargo's error and exits with status 2.
 
-Similar tools: cargo-deny's [bans] can list the crates that may depend on another crate. The list
-for every Dispatch-R crate would be kept by hand, and a new crate that someone forgot to list would
-slip through. cargo-guppy is a library for querying the dependency graph, so using it means writing
-a Rust (https://www.rust-lang.org/) program that does what these few lines do. cargo-hakari builds
-workspace-hack crates, and cargo-modules draws the modules inside one crate. Those two have no rules
-about which crate may depend on which. This script reads `cargo metadata` and applies the rule by
-name, so a new crate is covered the moment it exists.
+Similar tools: cargo-deny's [bans] can list the crates that may depend on
+another crate. We would have to write that list by hand for every Dispatch-R
+crate. If someone added a crate and forgot to list it, cargo-deny would not
+catch the mistake. cargo-guppy is a library for querying the dependency graph.
+To use cargo-guppy, we would have to write a Rust (https://www.rust-lang.org/)
+program that does the same work as this script. cargo-hakari builds
+workspace-hack crates, and cargo-modules draws the modules inside one crate.
+Those two have no rules about which crate may depend on which. This script reads
+`cargo metadata` and applies the rule to each crate by its name. If someone adds
+a crate to the workspace, the script checks that crate too.
 """
 
 import json

@@ -93,7 +93,9 @@ class Lines(unittest.TestCase):
         )
 
     def test_the_report_places_a_crate_against_the_middle_half(self):
-        # The library middle half of other comments is 0.02 to 0.08, of all comments 0.17 to 0.50.
+        # In the library crates of the sample, the middle half of the ratios of
+        # all comments runs from 0.17 to 0.50. Without doc comments, the middle
+        # half runs from 0.02 to 0.08.
         _, table = density.report({"a": crate_with(1000, 250, 50), "b": crate_with(1000, 250, 120)}, SPREADS)
         self.assertIn("| a | library | 1000 | 0.25 | 0.05 | 0.30 | within, within | passes |", table)
         self.assertIn("| b | library | 1000 | 0.25 | 0.12 | 0.37 | above, within | passes |", table)
@@ -231,7 +233,11 @@ def protocol_source() -> str:
 
 
 def annotated_tests() -> str:
-    """Captured-message tests with a note on each byte group: far over the other line."""
+    """Returns the source of a captured-message test with a comment on each byte.
+
+    The test has 400 of these comments. If the check counts them, the crate is
+    far over the limit for comments other than doc comments.
+    """
     body = "".join(f"    // Byte {i}: opcode, then the address.\n" for i in range(400))
     return f"#[test]\nfn captured() {{\n{body}    assert_eq!(super::field_0(&[1]), Some(1));\n}}\n"
 
@@ -314,9 +320,10 @@ class RealFiles(unittest.TestCase):
         documented_crate(self.repo / "crates/frames", why_every=2)
         result = self.run_check()
         self.assertEqual(result.returncode, PASS, result.stdout + result.stderr)
-        # Counted by hand: 12 modules of 94 code lines (10 functions of 9, an
-        # enum of 4) and 12 `pub mod` lines; 55 doc lines a module, plus one;
-        # 5 "why" comments a module.
+        # These numbers were counted by hand. Each of the 12 modules has ten
+        # functions of 9 lines and an enum of 4 lines. Each module has 94 code
+        # lines. Each module also has 55 doc comment lines and 5 "why" comments.
+        # lib.rs has 12 `pub mod` lines and one doc comment line.
         self.assertIn("| frames | library | 1140 | 0.58 | 0.05 | 0.63 |", result.stdout)
 
     def test_a_screens_part_written_to_every_comment_rule_passes(self):

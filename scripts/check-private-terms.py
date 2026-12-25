@@ -95,8 +95,10 @@ class Matcher:
     def __init__(self, terms):
         is_word = re.compile(r"^[A-Za-z0-9](.*[A-Za-z0-9])?$")
         self.prefixes = [term.lower() for term in terms if not is_word.match(term)]
-        # Each word term is kept split both ways. A term of digits only is looked for in the
-        # plain split alone, so it is not found inside a hash such as `a1234b`.
+        # If a term starts and ends with a letter or a digit, the script splits
+        # the term in the same two ways as the text. If a term has only digits,
+        # the script looks for it only in the first split. The second split
+        # would find `1234` inside a hash such as `a1234b`.
         self.words = [
             (words(term, False), None if term.isdigit() else words(term, True)) for term in terms if is_word.match(term)
         ]

@@ -105,9 +105,11 @@ jobs:
       - run: cargo doc --workspace --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings
-      # The mutation jobs run only nightly or on a pull request, so a flag they
-      # use that cargo-mutants no longer accepts is caught here first. Listing
-      # the mutants builds nothing.
+      # The mutation jobs run only nightly or on a pull request. This step
+      # passes --cargo-arg and --cap-lints, as those jobs do. If cargo-mutants
+      # no longer accepts one of the two flags, this step finds the problem
+      # before the mutation jobs do. With --list, cargo-mutants prints the
+      # mutants and builds nothing.
       - name: Mutation testing flags are accepted
         run: cargo mutants --list --cargo-arg=--locked --cap-lints=true > /dev/null
       # A note for the reviewer: tests that got weaker next to a code change.
@@ -122,9 +124,10 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: sh scripts/check-protected-files.sh "origin/$BASE_REF"
-      # Every dependency's license has to be on the list in deny.toml; duplicate
-      # versions and odd sources are checked too. Known security problems are
-      # the advisories job's.
+      # This step fails if a dependency's license is not on the list in
+      # deny.toml. It also checks for duplicate versions of a crate, and for
+      # crates that do not come from crates.io. The advisories job looks for
+      # known security problems.
       - name: Dependencies (licenses, bans, sources)
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
@@ -283,8 +286,9 @@ jobs:
         run: >-
           sh scripts/fetch-tool.sh "$RUNNER_TEMP" "$RUSTLOC_URL" "$RUSTLOC_SHA256"
           rustloc-x86_64-unknown-linux-gnu/rustloc
-      # No crate far over comparable crates' comments (CODE_QUALITY.md,
-      # "Comments"); every crate's figures go in the job summary.
+      # This step fails if a crate has far more comments than comparable crates.
+      # See "Comments" in CODE_QUALITY.md. The job summary lists the figures for
+      # every crate.
       - name: Comment density
         run: >-
           python3 scripts/check-comment-density.py --rustloc "$RUNNER_TEMP/rustloc"
@@ -472,7 +476,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           jq -e '.score | numbers' "$report" > /dev/null
 
-  # No passwords, tokens, or keys in the repository or its history.
+  # This job fails if it finds a password, token, or key in the repository or
+  # its history.
   secrets:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -492,11 +497,12 @@ jobs:
       - name: Scan for secrets
         run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner .'
 
-  # Known security problems in dependencies. On a pull request they are
-  # reported without failing the run: a change that adds or updates a crate
-  # is exactly when an advisory concerns it, but a new advisory against a
-  # crate already in use is published at any time and must not hold up an
-  # unrelated change. The nightly run, and a manual one, fail on them.
+  # This job looks for known security problems in dependencies. On a pull
+  # request, the job reports them because the change may add or update a crate
+  # that has a known problem. The report does not fail the run. A new advisory
+  # for a crate already in use can come out at any time, and it must not hold up
+  # an unrelated change. The nightly run and a manual run fail if they find a
+  # problem.
   advisories:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
@@ -529,8 +535,8 @@ jobs:
         with:
           tool: ${{ env.CARGO_MUTANTS }}
           fallback: none
-      # --cap-lints=true: a mutant that only trips a warning (made an error by
-      # RUSTFLAGS) still gets built and tested.
+      # RUSTFLAGS turns every warning into an error. With --cap-lints=true, a
+      # mutant that causes only a warning still gets built and tested.
       - run: cargo mutants --workspace --cargo-arg=--locked --cap-lints=true
 
   # This job reads the saved files of a railroad as large as Miniatur
@@ -563,8 +569,8 @@ jobs:
       - name: Search 13,000 cars and 5,000 locomotives within the limits
         run: cargo bench -p dispatchrr-inventory-server --bench item_search --locked
 
-  # On a pull request, only the changed code is mutated, so every change is
-  # checked by tests that fail when it breaks.
+  # On a pull request, cargo-mutants breaks only the code that the pull request
+  # changed. This job checks that a test fails each time.
   mutants-diff:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
