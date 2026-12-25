@@ -20,7 +20,7 @@
     "licensee": "13.0.0",
     "lighthouse": "13.9.0",
     "odiff-bin": "4.5.1",
-    "playwright": "1.66.0",
+    "playwright": "1.66.1",
     "postcss-html": "2.0.1",
     "prettier": "3.10.3",
     "pseudo-localization": "3.1.3",
