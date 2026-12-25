@@ -376,7 +376,7 @@
     return this._hint.measureText(text).width <= room + 0.5;
   },
 
-  // Pseudo-localizes every text and placeholder with the pseudo-localization library's `strategy`. 'accented'
+  // Pseudo-localizes text and placeholders with the pseudo-localization library's `strategy`. 'accented'
   // also grows each text to its translated length (TRANSLATION_GROWTH); 'bidi' writes it right to left, with
   // the page mirrored. For the long-language pass; the library is loaded first (long_language.py).
   pseudoLocalize(strategy) {
@@ -385,8 +385,7 @@
       return strategy === 'accented' ? this.grownToTranslatedLength(done, text.trim().length) : done;
     };
     for (const n of this.pseudoTextNodes()) n.textContent = localize(n.textContent);
-    for (const e of document.querySelectorAll('[placeholder]'))
-      e.setAttribute('placeholder', localize(e.getAttribute('placeholder')));
+    for (const e of this.pseudoFields()) e.setAttribute('placeholder', localize(e.getAttribute('placeholder')));
     if (strategy === 'bidi') document.documentElement.dir = 'rtl';
   },
 
@@ -404,13 +403,12 @@
     return text.slice(0, cut) + pad + text.slice(cut);
   },
 
-  // Replaces every visible text and placeholder with two or three Chinese
+  // Replaces visible text and placeholders with two or three Chinese
   // characters. The long-language pass uses this to try short text.
   pseudoShortText() {
     const short = (text) => (text.trim().length > 12 ? '確認済' : '確認');
     for (const n of this.pseudoTextNodes()) n.textContent = short(n.textContent);
-    for (const e of document.querySelectorAll('[placeholder]'))
-      e.setAttribute('placeholder', short(e.getAttribute('placeholder')));
+    for (const e of this.pseudoFields()) e.setAttribute('placeholder', short(e.getAttribute('placeholder')));
   },
 
   // Makes the text as tall as Thai and many other scripts can be. Each word is followed by a Thai word
@@ -418,16 +416,27 @@
   pseudoTallText() {
     const tall = (text) => text.replace(/[A-Za-zÀ-ÿ0-9]+/g, (w) => w + 'ปู่ที่\u0301\u0302\u0303\u0323\u0324');
     for (const n of this.pseudoTextNodes()) n.textContent = tall(n.textContent);
-    for (const e of document.querySelectorAll('[placeholder]'))
-      e.setAttribute('placeholder', tall(e.getAttribute('placeholder')));
+    for (const e of this.pseudoFields()) e.setAttribute('placeholder', tall(e.getAttribute('placeholder')));
   },
 
-  // The visible text nodes of the page (not in scripts, styles, or drawings).
+  // Returns the elements whose placeholders a translator would change. The browser sets an element's `translate`
+  // property to false if the element, or a box around it, is marked translate="no".
+  pseudoFields() {
+    return [...document.querySelectorAll('[placeholder]')].filter((e) => e.translate !== false);
+  },
+
+  // Returns each text node that a translator would change. Text in scripts, styles, and drawings is left out.
   pseudoTextNodes() {
     const found = [],
       walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode())
-      if (n.textContent.trim() && n.parentElement && !n.parentElement.closest('script, style, svg')) found.push(n);
+      if (
+        n.textContent.trim() &&
+        n.parentElement &&
+        !n.parentElement.closest('script, style, svg') &&
+        n.parentElement.translate !== false
+      )
+        found.push(n);
     return found;
   },
 
