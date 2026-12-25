@@ -42,16 +42,46 @@
       .replace(/\s+/g, ' ');
   },
 
+  // True if the style clips a box to nothing. Nothing inside such a box can be seen.
+  clippedAway(c) {
+    return this.emptyRect(c) || this.emptyInset(c.clipPath);
+  },
+
+  // True if `clip` leaves no part of the box. `clip` works only on a box that is placed out of the flow.
+  emptyRect(c) {
+    const rect = /^rect\((.*)\)$/.exec(c.clip);
+    if (!rect || (c.position !== 'absolute' && c.position !== 'fixed')) return false;
+    const [top, right, bottom, left] = rect[1].split(', ').map(parseFloat);
+    return bottom <= top || right <= left;
+  },
+
+  // True if an `inset` path leaves no part of the box. If the insets of two opposite sides add up to the whole box, or
+  // to more, nothing is left.
+  emptyInset(path) {
+    const inset = /^inset\(([^()]*?)( round [^()]*)?\)$/.exec(path);
+    if (!inset) return false;
+    // A side that is left out equals the side across from it. If the right side is left out, it equals the top.
+    const [top, right = top, bottom = top, left = right] = inset[1].split(' ');
+    const share = (side) => (side.endsWith('%') ? parseFloat(side) : 0);
+    return share(top) + share(bottom) >= 100 || share(left) + share(right) >= 100;
+  },
+
+  // True if nothing inside the box can be seen: the box is clipped to nothing, or it is a placed box of 1px by 1px
+  // that cuts its contents off. A box that is not placed does not cut off a placed child, so it is not counted. A box
+  // that is only flat is not counted either, so that the text that it cuts off is reported.
+  hidesContents(e) {
+    const c = getComputedStyle(e);
+    if (this.clippedAway(c)) return true;
+    if (c.position === 'static' || c.overflow === 'visible' || c.display === 'contents') return false;
+    const box = e.getBoundingClientRect();
+    return box.width <= 1 && box.height <= 1;
+  },
+
   // A box nobody sees: fully transparent, or clipped to nothing (the "visually hidden" pattern).
   boxHidden(e) {
     const c = getComputedStyle(e),
       r = e.getBoundingClientRect();
-    return (
-      +c.opacity === 0 ||
-      c.clip === 'rect(0px, 0px, 0px, 0px)' ||
-      (c.clipPath || '').startsWith('inset(50%') ||
-      ((r.width <= 2 || r.height <= 2) && c.overflow !== 'visible')
-    );
+    return +c.opacity === 0 || this.clippedAway(c) || ((r.width <= 2 || r.height <= 2) && c.overflow !== 'visible');
   },
 
   // True if a person can see the element. The result is false for an element
@@ -71,12 +101,15 @@
   // Elements that hold text of their own, showing, outside drawings. Text hidden from screen readers
   // (aria-hidden) is still read by eye, so it is included.
   textElements() {
+    const memo = new Map();
+    const clipped = (e) => {
+      if (!e) return false;
+      if (!memo.has(e)) memo.set(e, this.hidesContents(e) || clipped(e.parentElement));
+      return memo.get(e);
+    };
     return [...document.body.querySelectorAll('*')].filter((e) => {
       if (!this.ownText(e) || e.closest('svg, script, style')) return false;
-      if (!this.visible(e)) return false;
-      const c = getComputedStyle(e),
-        r = e.getBoundingClientRect();
-      return !(r.width <= 2 || c.clip === 'rect(0px, 0px, 0px, 0px)' || (c.clipPath || '').startsWith('inset(50%'));
+      return this.visible(e) && e.getBoundingClientRect().width > 2 && !clipped(e);
     });
   },
 
