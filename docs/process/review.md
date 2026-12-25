@@ -574,6 +574,34 @@ In place of the one about the short paragraph, the owner wrote two sentences:
 - `Each Rust file opens with a short paragraph describing what that file does`
 - `Each Rust file opens with a short paragraph explaining what sorts of things the file handles`
 
+The owner rejected each sentence in the first column and wrote the sentence beside it:
+
+| Rejected | What the owner wrote |
+|---|---|
+| `The following day, the train leaves.` | `The train leaves the following day.` |
+| `The yard keeps the caboose, a car for the crew.` | `The yard keeps the caboose (a car for the crew).` |
+| `The save failed, and the only copy is the backup.` | `The save failed. The backup is the only copy.` |
+| `But if the power drops, stop the trains and wait.` | `But if the power drops, we stop the trains and wait.` |
+| `The tests pass, with 430 passed and 0 failed.` | `430 tests pass with no failures.` |
+
+An agent wrote the list below from many pairs like these. Use the list when you
+suggest a sentence:
+
+- If a sentence opens with a phrase about a time or a place, try the phrase at
+  the end. A condition with "if" stays first.
+- Put a short explanation of a word in parentheses.
+- Write two facts as two sentences.
+- Say who acts, such as "we stop the trains".
+- Delete the words that add nothing.
+
+If one of these changes makes a sentence easier to read, mark the sentence. The
+owner accepted the three sentences below. Do not mark a sentence only because it
+is built like one of them:
+
+- `The next day, the train leaves.`
+- `An hour into the session, the server makes a backup.`
+- `The switch moves the points, the two rails that guide the wheels.`
+
 A clumsy sentence is a finding here even when it is correct. Quote it, say what
 stopped you, and suggest a sentence built another way. Swapping one word for
 another is not a fix. Do not judge the code or the need for a comment.
