@@ -14,26 +14,26 @@ use crate::folder::{FAULTS, Fault, Folder, Write};
 use crate::missing_files::{id, temporary};
 use crate::save::{Files, LOG, NOTE, folder_before};
 
-type EndResult = Result<EndedSaves<&'static str>, RecoveryFailure<&'static str>>;
+pub type EndResult = Result<EndedSaves<&'static str>, RecoveryFailure<&'static str>>;
 
-const CARS: &str = "extras/cars.json";
+pub const CARS: &str = "extras/cars.json";
 const WAITING: &str = "extras/waiting.json";
 const TRASH: &str = "extras/trash.json";
 /// The old and new contents of each file, in the order of the save.
-const FILES: Files = [
+pub const FILES: Files = [
     (CARS, Some("old cars"), Some("new cars")),
     (WAITING, None, Some("new waiting")),
     (TRASH, Some("old trash"), None),
     (LOG, Some("old log"), Some("new log")),
 ];
 /// The ID of the stopped save is made from this digit.
-const SAVE: u8 = 7;
+pub const SAVE: u8 = 7;
 /// This number is larger than the step count of any call in these tests.
-const EVERY_STEP: usize = 100;
+pub const EVERY_STEP: usize = 100;
 /// This number is larger than the number of waits in any test.
 const FOREVER: usize = 100_000;
 
-fn copy_of(name: &str) -> String {
+pub fn copy_of(name: &str) -> String {
     name.replace("extras/", "extras/backups/")
 }
 
@@ -64,15 +64,15 @@ fn extras(target: &str, can_exchange: bool) -> Folder {
     folder_before(&FILES, target, can_exchange)
 }
 
-fn folders() -> BTreeSet<PathBuf> {
+pub fn folders() -> BTreeSet<PathBuf> {
     ["extras", "extras/backups"].map(PathBuf::from).into()
 }
 
-fn end(folder: &Folder) -> EndResult {
+pub fn end(folder: &Folder) -> EndResult {
     end_save(folder, &folders(), Path::new(NOTE))
 }
 
-fn renamed_note(digit: u8) -> String {
+pub fn renamed_note(digit: u8) -> String {
     temporary(NOTE, digit, "ended")
 }
 
@@ -86,17 +86,17 @@ fn ended<const N: usize>(digits: [u8; N]) -> BTreeMap<PathBuf, serde_json::Value
 
 /// The place where a save stops. `fault` is the problem with the last step.
 #[derive(Debug, Clone, Copy)]
-struct Stop {
+pub struct Stop {
     /// The file that another program writes to or removes.
-    target: &'static str,
-    can_exchange: bool,
-    step: usize,
-    fault: Fault,
+    pub target: &'static str,
+    pub can_exchange: bool,
+    pub step: usize,
+    pub fault: Fault,
 }
 
 impl Stop {
     /// Returns the folder as the stopped save left it.
-    fn folder(self) -> Folder {
+    pub fn folder(self) -> Folder {
         let mut folder = extras(self.target, self.can_exchange);
         folder.stop_at(self.step, self.fault);
         // If a save stops after its last step, the save has already succeeded.
@@ -108,7 +108,7 @@ impl Stop {
 
 /// Lists stopped saves that leave a note, each with its folder. Of the saves
 /// that leave the same files, only one is in the list.
-fn stopped_saves(target: &'static str) -> Vec<(Stop, Folder)> {
+pub fn stopped_saves(target: &'static str) -> Vec<(Stop, Folder)> {
     let mut stopped = Vec::new();
 
     for can_exchange in [true, false] {
@@ -137,19 +137,19 @@ fn stopped_saves(target: &'static str) -> Vec<(Stop, Folder)> {
 }
 
 /// Returns the first stopped save whose folder passes the check.
-fn stopped_save(check: impl Fn(&Folder) -> bool) -> Folder {
+pub fn stopped_save(check: impl Fn(&Folder) -> bool) -> Folder {
     let mut saves = stopped_saves(CARS).into_iter();
     saves.find(|(_, folder)| check(folder)).unwrap().1
 }
 
 /// A save that stopped after it moved every file except the change log.
-fn stopped_before_the_log() -> Folder {
+pub fn stopped_before_the_log() -> Folder {
     stopped_save(|folder| {
         folder.contents(&copy_of(LOG)).is_some() && folder.contents(LOG).unwrap() == "old log"
     })
 }
 
-fn is_logged(folder: &Folder) -> bool {
+pub fn is_logged(folder: &Folder) -> bool {
     folder.contents(LOG).as_deref() == Some("new log")
 }
 
@@ -223,7 +223,7 @@ fn assert_names_tell_old_from_new(folder: &Folder, case: &str) {
 }
 
 /// Starts Dispatch-R again and then saves another file.
-fn assert_next_save_works(folder: &Folder, case: &str) {
+pub fn assert_next_save_works(folder: &Folder, case: &str) {
     let before = folder.all_contents();
     let missing = put_extras_back(folder, &folders(), Path::new(NOTE)).unwrap();
     assert!(missing.iter().all(|file| file.put_back.is_none()), "{case}");

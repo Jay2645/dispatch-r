@@ -36,20 +36,32 @@ another program changed a file, the function reports the change and stops.
 Otherwise, if every new file is complete, the function finishes the save.
 
 If `recover` reports an incomplete new file or a change by another program, call
-`end_save`. After another failure, call `recover` again first. Call `end_save`
-only if no other install holds the in-use mark. The function ends a save that
-changes only files of the extras. If the save has already written its entry in
-the change log, the files stay as they are. Otherwise the function puts each old
-file back. It also removes each file that the save created, by giving it the
-temporary name of a removed file. If someone else changed a file, the function
-leaves that file alone and reports it. At the end, the function renames the
-note. The new name ends in `.dispatch-r-ended`, and the next save can start.
+`end_save`. If `recover` fails in another way, call it again before you call
+`end_save`. Call `end_save` only if no other install holds the in-use mark. The
+function ends a save that changes only files of the extras. If the save has
+already written its entry in the change log, the files stay as they are.
+Otherwise the function puts each old file back. It also removes each file that
+the save created, by giving it the temporary name of a removed file. If someone
+else changed a file, the function leaves that file alone and reports it. At the
+end, the function renames the note. The new name ends in `.dispatch-r-ended`,
+and the next save can start.
 
 If `recover` finds no note, call `end_save` too. Dispatch-R may have stopped
 right after it renamed a note. The function returns the changes of every renamed
 note that is still in the folder. It also lists each renamed note that it cannot
-read. The same note comes back at every call. The caller has to remember the path
-of each note whose changes it has kept, and skip that note from then on.
+read.
+
+Write the changes of a renamed note to disk first, for example as waiting
+changes. Then call `clean_up_ended_save` with the path of the note. Call
+`clean_up_ended_save` only if no other install holds the in-use mark. The
+function deletes each temporary file whose contents match a fingerprint in the
+note. The rest of the temporary files stay in place, and the function returns
+their names. If a matching file cannot be removed, the function keeps the
+renamed note. Otherwise the function deletes the note. Every call of `end_save`
+returns the changes of a renamed note until that note is deleted. The caller has
+to remember the path of each note whose changes it has stored, and skip that
+note from then on. If the renamed note is already gone, `clean_up_ended_save`
+does nothing.
 
 TODO: If a save of the home program's files cannot be finished, put the old
 files back from their copies. The changes of that save also have to be kept.
@@ -64,9 +76,9 @@ TODO: If another program changed a file of a stopped save that has files of the
 home program, end that save. Keep both the other program's version and the
 save's version. Until then, that save's note blocks every later save.
 
-TODO: When a save starts, delete the renamed notes and the temporary files of
-ended saves. Until then, the files pile up. Each call of `end_save` also returns
-the same changes again.
+TODO: When a later save starts, the storage service has to call
+`clean_up_ended_save`. Until it does, the renamed notes and temporary files of
+ended saves pile up.
 
 TODO: If a crash left a temporary note behind, remove that file. A recovery gets
 every temporary name from the note. If the note was never completed, that file
