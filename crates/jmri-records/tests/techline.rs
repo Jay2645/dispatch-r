@@ -2,7 +2,9 @@
 //! [JMRI](https://www.jmri.org/) 4.26 saved. The expected values were copied
 //! from the layout's XML files.
 
-use jmri_records::{Car, RollingStock, Track, TrackType, read_cars, read_locations};
+use jmri_records::{
+    Car, Place, RollingStock, Track, TrackType, TrainStatus, read_cars, read_locations,
+};
 
 const LOCATIONS: &[u8] =
     include_bytes!("layouts/techline.jmri/operations/OperationsLocationRoster.xml");
@@ -77,14 +79,18 @@ fn a_car_assigned_to_a_train_is_where_it_stands_not_where_it_is_going() {
             built: String::new(),
             owner: String::new(),
             comment: String::new(),
-            location_id: Some("1".to_owned()),
-            track_id: Some("1s2".to_owned()),
+            place: Some(Place {
+                location_id: "1".to_owned(),
+                track_id: Some("1s2".to_owned()),
+            }),
+            location_unknown: false,
+            out_of_service: false,
+        },
+        train: TrainStatus {
             train_id: Some("1".to_owned()),
             train_name: "Test Train".to_owned(),
             destination_id: Some("6".to_owned()),
             destination_track_id: Some("6s1".to_owned()),
-            location_unknown: false,
-            out_of_service: false,
         },
         weight: "2".to_owned(),
         load: "L".to_owned(),
@@ -99,15 +105,16 @@ fn every_car_stands_on_a_track_of_its_location() {
     let list = read_cars(CARS).unwrap();
 
     for car in &list.entries {
+        let place = car.common.place.as_ref().unwrap();
         let location = locations
             .iter()
-            .find(|location| Some(&location.id) == car.common.location_id.as_ref())
+            .find(|location| location.id == place.location_id)
             .unwrap();
         assert!(
             location
                 .tracks
                 .iter()
-                .any(|track| Some(&track.id) == car.common.track_id.as_ref()),
+                .any(|track| Some(&track.id) == place.track_id.as_ref()),
             "{} is on no track of {}",
             car.common.key(),
             location.name

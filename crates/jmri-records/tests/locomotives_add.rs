@@ -3,8 +3,8 @@
 //! and "Locomotives in Operations" in `docs/reference/jmri-inventory-files.md`.
 
 use jmri_records::{
-    CarPlace, EditError, LocomotiveEditError, LocomotiveFiles, NewLocomotive, add_locomotives,
-    read_locomotives,
+    EditError, LocomotiveEditError, LocomotiveFiles, NewLocomotive, Place, RollingStock,
+    add_locomotives, read_locomotives,
 };
 
 const ENGINE_FILE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -44,20 +44,14 @@ const NAMES_FILE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 /// A locomotive with only a road name, a road number, and a model.
 fn bare<'a>(road_number: &'a str, model: &'a str) -> NewLocomotive<'a> {
     NewLocomotive {
-        road_name: "PHW",
-        road_number,
+        common: RollingStock {
+            road_name: "PHW".to_owned(),
+            road_number: road_number.to_owned(),
+            owner: "Lee".to_owned(),
+            ..RollingStock::default()
+        },
         model,
-        type_name: "",
-        length: None,
-        horsepower: None,
-        weight_tons: None,
-        b_unit: None,
-        color: "",
-        built: "",
-        owner: "Lee",
-        comment: "",
-        place: None,
-        out_of_service: false,
+        ..NewLocomotive::default()
     }
 }
 
@@ -79,20 +73,23 @@ fn line<'a>(files: &'a LocomotiveFiles, id: &str) -> &'a str {
 #[test]
 fn a_new_locomotive_is_written_as_jmri_writes_it() {
     let electric = NewLocomotive {
-        type_name: "Electric",
-        length: Some(71),
+        common: RollingStock {
+            type_name: "Electric".to_owned(),
+            length: Some(71),
+            color: "Silver".to_owned(),
+            built: "1934".to_owned(),
+            owner: "Kim".to_owned(),
+            comment: "Runs well".to_owned(),
+            place: Some(Place {
+                location_id: "4".to_owned(),
+                track_id: Some("4s1".to_owned()),
+            }),
+            out_of_service: true,
+            ..bare("14", "GG1").common
+        },
         horsepower: Some(4620),
         weight_tons: Some(238),
         b_unit: Some(false),
-        color: "Silver",
-        built: "1934",
-        owner: "Kim",
-        comment: "Runs well",
-        place: Some(CarPlace {
-            location_id: "4",
-            track_id: Some("4s1"),
-        }),
-        out_of_service: true,
         ..bare("14", "GG1")
     };
 
@@ -108,11 +105,14 @@ fn a_new_locomotive_is_written_as_jmri_writes_it() {
 #[test]
 fn new_names_go_into_the_lists_of_both_files() {
     let electric = NewLocomotive {
-        road_name: "ABC",
-        type_name: "Electric",
-        length: Some(71),
-        color: "Silver",
-        owner: "",
+        common: RollingStock {
+            road_name: "ABC".to_owned(),
+            type_name: "Electric".to_owned(),
+            length: Some(71),
+            color: "Silver".to_owned(),
+            owner: String::new(),
+            ..bare("1", "GG1").common
+        },
         ..bare("1", "GG1")
     };
 
@@ -195,7 +195,7 @@ fn assert_changes_gp7(file: &str, new: NewLocomotive<'_>) {
 
     assert!(
         matches!(&result, Err(LocomotiveEditError::ChangesModel(model)) if model == "GP7"),
-        "{new:?} gave {result:?}"
+        "{result:?}"
     );
 }
 
@@ -205,24 +205,30 @@ fn a_value_that_would_change_the_model_in_the_file_is_refused() {
 
     for new in [
         NewLocomotive {
-            type_name: "Electric",
-            ..new
+            common: RollingStock {
+                type_name: "Electric".to_owned(),
+                ..new.common.clone()
+            },
+            ..new.clone()
         },
         NewLocomotive {
-            length: Some(57),
-            ..new
+            common: RollingStock {
+                length: Some(57),
+                ..new.common.clone()
+            },
+            ..new.clone()
         },
         NewLocomotive {
             horsepower: Some(1750),
-            ..new
+            ..new.clone()
         },
         NewLocomotive {
             weight_tons: Some(121),
-            ..new
+            ..new.clone()
         },
         NewLocomotive {
             b_unit: Some(true),
-            ..new
+            ..new.clone()
         },
     ] {
         assert_changes_gp7(ENGINE_FILE, new);
@@ -241,7 +247,7 @@ fn a_value_for_a_model_that_has_an_empty_value_or_none_is_refused() {
             .replace(" hp=\"900\"", unknown)
             .replace(" hp=\"1500\"", unknown);
 
-        assert_changes_gp7(&file, stronger);
+        assert_changes_gp7(&file, stronger.clone());
     }
 }
 
@@ -277,7 +283,10 @@ fn if_locomotives_of_a_model_disagree_only_the_last_value_is_accepted() {
 #[test]
 fn a_value_that_one_new_locomotive_gives_reaches_the_others_of_its_model() {
     let long = NewLocomotive {
-        length: Some(71),
+        common: RollingStock {
+            length: Some(71),
+            ..bare("15", "GG1").common
+        },
         ..bare("15", "GG1")
     };
 
@@ -366,8 +375,11 @@ fn a_file_without_a_list_is_refused() {
             .replace(&format!("<{list}"), "<other")
             .replace(&format!("</{list}>"), "</other>");
         let new = NewLocomotive {
-            type_name: "Diesel",
-            length: Some(1),
+            common: RollingStock {
+                type_name: "Diesel".to_owned(),
+                length: Some(1),
+                ..bare("14", "GG1").common
+            },
             ..bare("14", "GG1")
         };
         let result = add_locomotives(file.as_bytes(), NAMES_FILE.as_bytes(), &[new]);
@@ -380,7 +392,10 @@ fn a_file_without_a_list_is_refused() {
 
     let names = NAMES_FILE.replace("<colors />", "");
     let painted = NewLocomotive {
-        color: "Red",
+        common: RollingStock {
+            color: "Red".to_owned(),
+            ..bare("14", "GP7").common
+        },
         ..bare("14", "GP7")
     };
     let error = add_locomotives(ENGINE_FILE.as_bytes(), names.as_bytes(), &[painted]).unwrap_err();
@@ -394,7 +409,10 @@ fn a_file_without_a_list_is_refused() {
 #[test]
 fn a_character_that_xml_does_not_allow_is_refused() {
     let new = NewLocomotive {
-        comment: "\u{1}",
+        common: RollingStock {
+            comment: "\u{1}".to_owned(),
+            ..bare("14", "GP7").common
+        },
         ..bare("14", "GP7")
     };
 
@@ -458,4 +476,15 @@ fn adding_no_locomotives_leaves_saved_files_as_they_were() {
 
     assert_eq!(files.engine_file.as_bytes(), engines);
     assert_eq!(files.car_file.as_bytes(), cars);
+}
+
+#[test]
+fn a_new_locomotive_with_an_unknown_location_is_marked() {
+    let mut new = bare("14", "GP7");
+    new.common.location_unknown = true;
+    new.common.out_of_service = true;
+
+    let files = added(&[new]).unwrap();
+
+    assert!(line(&files, "PHW14").contains(r#"owner="Lee" locUnknown="true" outOfService="true""#));
 }

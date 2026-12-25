@@ -12,7 +12,7 @@ use roxmltree::Node;
 use crate::cars::CAR_FILE;
 use crate::edit::{EditError, Edits, NewElement};
 use crate::record_file::{RecordFileError, children};
-use crate::rolling_stock::joined_key;
+use crate::rolling_stock::{RollingStock, joined_key};
 
 mod change;
 pub(crate) mod name_lists;
@@ -20,42 +20,13 @@ pub(crate) mod name_lists;
 pub use change::{CarChange, CarValue, change_cars, delete_cars};
 use name_lists::{NameList, add_names};
 
-/// The location and the track where a car or a locomotive is.
-#[derive(Debug, Clone, Copy)]
-pub struct CarPlace<'a> {
-    /// JMRI's number for the location, such as `4`.
-    pub location_id: &'a str,
-    /// The ID of the track. If the car is on no track, this is `None`.
-    pub track_id: Option<&'a str>,
-}
-
-/// A car to add. If a field is empty text, the car has nothing recorded in that
-/// field.
-#[derive(Debug, Clone, Copy)]
+/// A car to add.
+#[derive(Debug, Clone, Default)]
 pub struct NewCar<'a> {
-    /// The road name, such as `ATSF`.
-    pub road_name: &'a str,
-    /// The road number. If the number has a suffix such as `-7`, include the
-    /// suffix.
-    pub road_number: &'a str,
-    /// The type, such as Boxcar.
-    pub type_name: &'a str,
-    /// The scale length, in the layout's length unit, or 0 if not known.
-    pub length: u32,
-    /// The name of a color, such as `Silver`.
-    pub color: &'a str,
+    /// The values that cars and locomotives have in common.
+    pub common: RollingStock,
     /// The weight of the model car in ounces, such as `2.5`.
     pub weight: &'a str,
-    /// When the car was built, such as `1957`.
-    pub built: &'a str,
-    /// The name of the person who owns the model car.
-    pub owner: &'a str,
-    /// Any note about the car.
-    pub comment: &'a str,
-    /// The car's location. If the car is at no location, this is `None`.
-    pub place: Option<CarPlace<'a>>,
-    /// Whether the car is out of service.
-    pub out_of_service: bool,
     /// Whether the car is a caboose.
     pub caboose: bool,
     /// Whether the car is a passenger car.
@@ -170,10 +141,7 @@ pub fn add_cars(contents: &[u8], scale: u32, cars: &[NewCar<'_>]) -> Result<Stri
 
     // JMRI sorts the cars by ID. If several new cars belong at the same spot in
     // the file, this order is the order they are written in.
-    let mut cars: Vec<_> = cars
-        .iter()
-        .map(|car| (joined_key(car.road_name, car.road_number), car))
-        .collect();
+    let mut cars: Vec<_> = cars.iter().map(|car| (car.common.key(), car)).collect();
     cars.sort_by(|(id, _), (other, _)| id.cmp(other));
 
     for (id, car) in cars {
@@ -184,7 +152,7 @@ pub fn add_cars(contents: &[u8], scale: u32, cars: &[NewCar<'_>]) -> Result<Stri
         let ounces =
             ounces(car.weight).ok_or_else(|| CarEditError::BadWeight(car.weight.to_owned()))?;
 
-        let length = car.length.to_string();
+        let length = car.common.length.unwrap_or_default().to_string();
         let tons = weight_tons(car, ounces, scale);
         let attributes = attributes(&id, car, &length, tons.as_deref(), load);
         let new = NewElement {
@@ -211,16 +179,19 @@ pub fn add_cars(contents: &[u8], scale: u32, cars: &[NewCar<'_>]) -> Result<Stri
 /// color.
 fn listed_names(car: &NewCar<'_>) -> impl Iterator<Item = (NameList, String)> {
     let named = [
-        (NameList::Roads, car.road_name.to_owned()),
-        (NameList::Types, car.type_name.to_owned()),
-        (NameList::Colors, car.color.to_owned()),
-        (NameList::Lengths, car.length.to_string()),
+        (NameList::Roads, car.common.road_name.clone()),
+        (NameList::Types, car.common.type_name.clone()),
+        (NameList::Colors, car.common.color.clone()),
+        (
+            NameList::Lengths,
+            car.common.length.unwrap_or_default().to_string(),
+        ),
     ];
 
     // If a new car has no owner, the list of owners gets an empty name. If the
     // list has no empty name, JMRI asks the person who edits the car whether to
     // add one.
-    let owner = (NameList::Owners, car.owner.to_owned());
+    let owner = (NameList::Owners, car.common.owner.clone());
     named
         .into_iter()
         .filter(|(_, value)| !value.is_empty())
@@ -257,38 +228,34 @@ pub(crate) fn flag(set: bool) -> &'static str {
 /// The attributes of a new car, in the order JMRI writes them.
 fn attributes<'a>(
     id: &'a str,
-    car: &NewCar<'a>,
+    car: &'a NewCar<'a>,
     length: &'a str,
     tons: Option<&'a str>,
     load: &'a str,
 ) -> Vec<(&'static str, &'a str)> {
-    let place = car.place;
-
     // JMRI writes these even if they are empty. The others in this function
     // that JMRI always writes are never empty.
     let always = ["id", "roadName", "roadNumber", "type", "date", "load"];
 
     let mut attributes = vec![
         ("id", id),
-        ("roadName", car.road_name),
-        ("roadNumber", car.road_number),
-        ("type", car.type_name),
+        ("roadName", &car.common.road_name),
+        ("roadNumber", &car.common.road_number),
+        ("type", &car.common.type_name),
         ("length", length),
-        ("color", car.color),
+        ("color", &car.common.color),
         ("weight", car.weight),
         ("weightTons", tons.unwrap_or_default()),
-        ("built", car.built),
-        ("locationId", place.map_or("", |place| place.location_id)),
-        (
-            "secLocationId",
-            place.and_then(|place| place.track_id).unwrap_or_default(),
-        ),
+        ("built", &car.common.built),
+        ("locationId", car.common.location_id()),
+        ("secLocationId", car.common.track_id()),
         ("moves", "0"),
         ("date", ""),
         ("selected", "false"),
-        ("owner", car.owner),
-        ("outOfService", flag(car.out_of_service)),
-        ("comment", car.comment),
+        ("owner", &car.common.owner),
+        ("locUnknown", flag(car.common.location_unknown)),
+        ("outOfService", flag(car.common.out_of_service)),
+        ("comment", &car.common.comment),
         ("passenger", flag(car.passenger)),
         ("caboose", flag(car.caboose)),
         ("load", load),
@@ -314,7 +281,7 @@ fn ounces(text: &str) -> Option<f64> {
 /// known, returns `None`, and the car is written without `weightTons`.
 fn weight_tons(car: &NewCar<'_>, ounces: f64, scale: u32) -> Option<String> {
     if car.caboose || car.passenger {
-        return Some((u64::from(car.length) * 9 / 10).to_string());
+        return Some((u64::from(car.common.length.unwrap_or_default()) * 9 / 10).to_string());
     }
 
     // A car with no weight is 0 tons even if the scale is unknown.
@@ -343,26 +310,30 @@ fn weight_tons(car: &NewCar<'_>, ounces: f64, scale: u32) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::rolling_stock::Place;
 
     // `change_cars` places a new attribute by `ATTRIBUTE_ORDER`, and `add_cars`
     // has a list of its own. Both lists have to agree.
     #[test]
     fn a_new_car_has_its_attributes_in_the_order_that_jmri_writes() {
         let car = NewCar {
-            road_name: "A",
-            road_number: "1",
-            type_name: "B",
-            length: 1,
-            color: "C",
+            common: RollingStock {
+                road_name: "A".to_owned(),
+                road_number: "1".to_owned(),
+                type_name: "B".to_owned(),
+                length: Some(1),
+                color: "C".to_owned(),
+                built: "1".to_owned(),
+                owner: "D".to_owned(),
+                comment: "E".to_owned(),
+                place: Some(Place {
+                    location_id: "1".to_owned(),
+                    track_id: Some("1s1".to_owned()),
+                }),
+                out_of_service: true,
+                location_unknown: true,
+            },
             weight: "1",
-            built: "1",
-            owner: "D",
-            comment: "E",
-            place: Some(CarPlace {
-                location_id: "1",
-                track_id: Some("1s1"),
-            }),
-            out_of_service: true,
             caboose: true,
             passenger: true,
         };

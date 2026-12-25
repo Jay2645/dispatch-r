@@ -3,8 +3,8 @@
 //! `make_railroad.py` in that folder. The expected values come from the script.
 
 use jmri_records::{
-    Car, Location, Locomotive, RollingStock, RosterAddress, RosterEntry, Track, TrackType,
-    read_cars, read_locations, read_locomotives, read_roster,
+    Car, Location, Locomotive, Place, RollingStock, RosterAddress, RosterEntry, Track, TrackType,
+    TrainStatus, read_cars, read_locations, read_locomotives, read_roster,
 };
 
 const LOCATIONS: &[u8] =
@@ -84,12 +84,10 @@ fn rolling_stock(
         built: String::new(),
         owner: String::new(),
         comment: String::new(),
-        location_id: place.map(|(location, _)| location.to_owned()),
-        track_id: place.map(|(_, track)| track.to_owned()),
-        train_id: None,
-        train_name: String::new(),
-        destination_id: None,
-        destination_track_id: None,
+        place: place.map(|(location, track)| Place {
+            location_id: location.to_owned(),
+            track_id: Some(track.to_owned()),
+        }),
         location_unknown: false,
         out_of_service: false,
     }
@@ -98,6 +96,7 @@ fn rolling_stock(
 fn car(road: &str, number: &str, type_name: &str, place: Option<(&str, &str)>) -> Car {
     Car {
         common: rolling_stock(road, number, type_name, 40, "Red", place),
+        train: TrainStatus::default(),
         weight: "3.5".to_owned(),
         load: "E".to_owned(),
         kernel: String::new(),
@@ -121,7 +120,10 @@ fn every_car_is_read_as_it_was_entered() {
     stored.common.comment = "Needs <b>new couplers</b>\nKeep below 20°".to_owned();
 
     let mut on_no_track = car("PHW", "200", "Boxcar", None);
-    on_no_track.common.location_id = Some("5".to_owned());
+    on_no_track.common.place = Some(Place {
+        location_id: "5".to_owned(),
+        track_id: None,
+    });
     let nowhere = car("PHW", "201", "Boxcar", None);
     let mut lost = car("PHW", "202", "Boxcar", yard);
     lost.common.location_unknown = true;
@@ -144,6 +146,7 @@ fn every_car_is_read_as_it_was_entered() {
 fn diesel(common: RollingStock, model: &str, horsepower: &str, weight_tons: &str) -> Locomotive {
     Locomotive {
         common,
+        train: TrainStatus::default(),
         model: model.to_owned(),
         horsepower: Some(horsepower.to_owned()),
         weight_tons: Some(weight_tons.to_owned()),
@@ -159,6 +162,7 @@ fn every_locomotive_is_read_as_it_was_entered() {
 
     let no_model = Locomotive {
         common: rolling_stock("C&E", "5", "", 40, "Green", None),
+        train: TrainStatus::default(),
         model: String::new(),
         horsepower: None,
         weight_tons: None,
@@ -198,7 +202,10 @@ fn every_locomotive_is_read_as_it_was_entered() {
         "1000",
         "120",
     );
-    same_model.common.location_id = Some("5".to_owned());
+    same_model.common.place = Some(Place {
+        location_id: "5".to_owned(),
+        track_id: None,
+    });
 
     let locomotives = read_locomotives(LOCOMOTIVES).unwrap();
     assert_eq!(

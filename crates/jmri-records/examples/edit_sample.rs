@@ -10,8 +10,8 @@ use std::error::Error;
 use std::path::PathBuf;
 
 use jmri_records::{
-    CarChange, CarPlace, CarValue, NewCar, NewLocomotive, add_cars, add_locomotives, change_cars,
-    delete_cars,
+    CarChange, CarValue, NewCar, NewLocomotive, Place, RollingStock, add_cars, add_locomotives,
+    change_cars, delete_cars,
 };
 
 /// The sample layout is in HO scale.
@@ -20,42 +20,43 @@ const SCALE: u32 = 6;
 /// A car with little in it, a car with most things, and a caboose.
 fn new_cars() -> [NewCar<'static>; 3] {
     let plain = NewCar {
-        road_name: "ZZX",
-        road_number: "1",
-        type_name: "Boxcar",
-        length: 40,
-        color: "",
-        weight: "",
-        built: "",
-        owner: "",
-        comment: "",
-        place: None,
-        out_of_service: false,
-        caboose: false,
-        passenger: false,
+        common: RollingStock {
+            road_name: "ZZX".to_owned(),
+            road_number: "1".to_owned(),
+            type_name: "Boxcar".to_owned(),
+            length: Some(40),
+            ..RollingStock::default()
+        },
+        ..NewCar::default()
     };
     let full = NewCar {
-        road_name: "ZZX9",
-        road_number: "0081",
-        length: 50,
-        color: "Tidewater Green",
+        common: RollingStock {
+            road_name: "ZZX9".to_owned(),
+            road_number: "0081".to_owned(),
+            length: Some(50),
+            color: "Tidewater Green".to_owned(),
+            built: "1954".to_owned(),
+            owner: "Sample Owner".to_owned(),
+            comment: "Added by a test.".to_owned(),
+            place: Some(Place {
+                location_id: "1".to_owned(),
+                track_id: Some("1s1".to_owned()),
+            }),
+            out_of_service: true,
+            ..plain.common.clone()
+        },
         weight: "4.5",
-        built: "1954",
-        owner: "Sample Owner",
-        comment: "Added by a test.",
-        place: Some(CarPlace {
-            location_id: "1",
-            track_id: Some("1s1"),
-        }),
-        out_of_service: true,
-        ..plain
+        ..plain.clone()
     };
     let caboose = NewCar {
-        road_number: "2",
-        type_name: "Caboose",
-        length: 30,
+        common: RollingStock {
+            road_number: "2".to_owned(),
+            type_name: "Caboose".to_owned(),
+            length: Some(30),
+            ..plain.common.clone()
+        },
         caboose: true,
-        ..plain
+        ..plain.clone()
     };
 
     [plain, full, caboose]
@@ -66,50 +67,51 @@ fn new_cars() -> [NewCar<'static>; 3] {
 /// model. The fourth has no model.
 fn new_locomotives() -> [NewLocomotive<'static>; 4] {
     let known = NewLocomotive {
-        road_name: "ZZX",
-        road_number: "500",
+        common: RollingStock {
+            road_name: "ZZX".to_owned(),
+            road_number: "500".to_owned(),
+            ..RollingStock::default()
+        },
         model: "RS-1",
-        type_name: "",
-        length: None,
-        horsepower: None,
-        weight_tons: None,
-        b_unit: None,
-        color: "",
-        built: "",
-        owner: "",
-        comment: "",
-        place: None,
-        out_of_service: false,
+        ..NewLocomotive::default()
     };
     let same_weight = NewLocomotive {
-        road_number: "501",
+        common: RollingStock {
+            road_number: "501".to_owned(),
+            ..known.common.clone()
+        },
         model: "SD45",
         weight_tons: Some(195),
-        ..known
+        ..known.clone()
     };
     let new_model = NewLocomotive {
-        road_number: "502",
+        common: RollingStock {
+            road_number: "502".to_owned(),
+            type_name: "Electric".to_owned(),
+            length: Some(71),
+            color: "Tidewater Green".to_owned(),
+            built: "1954".to_owned(),
+            owner: "Sample Owner".to_owned(),
+            comment: "Added by a test.".to_owned(),
+            place: Some(Place {
+                location_id: "1".to_owned(),
+                track_id: Some("1s1".to_owned()),
+            }),
+            out_of_service: true,
+            ..known.common.clone()
+        },
         model: "Test Model",
-        type_name: "Electric",
-        length: Some(71),
         horsepower: Some(4620),
         weight_tons: Some(238),
         b_unit: Some(false),
-        color: "Tidewater Green",
-        built: "1954",
-        owner: "Sample Owner",
-        comment: "Added by a test.",
-        place: Some(CarPlace {
-            location_id: "1",
-            track_id: Some("1s1"),
-        }),
-        out_of_service: true,
-        ..known
     };
     let no_model = NewLocomotive {
-        road_number: "503",
+        common: RollingStock {
+            road_number: "503".to_owned(),
+            ..known.common.clone()
+        },
         model: "",
-        ..known
+        ..known.clone()
     };
 
     [known, same_weight, new_model, no_model]

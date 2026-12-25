@@ -2,7 +2,10 @@
 //! See `docs/reference/jmri-inventory-files.md` for the format of the
 //! locomotive file.
 
-use jmri_records::{Locomotive, RecordFileError, RollingStock, RollingStockList, read_locomotives};
+use jmri_records::{
+    Locomotive, Place, RecordFileError, RollingStock, RollingStockList, TrainStatus,
+    read_locomotives,
+};
 
 fn read(engines: &str) -> Result<RollingStockList<Locomotive>, RecordFileError> {
     let file = format!(
@@ -42,14 +45,18 @@ fn a_locomotive_has_its_rolling_stock_values_model_values_and_consist() {
             built: "1953".to_owned(),
             owner: "Owner A".to_owned(),
             comment: "Engine <i>A</i>".to_owned(),
-            location_id: Some("3".to_owned()),
-            track_id: Some("3s2".to_owned()),
+            place: Some(Place {
+                location_id: "3".to_owned(),
+                track_id: Some("3s2".to_owned()),
+            }),
+            location_unknown: false,
+            out_of_service: true,
+        },
+        train: TrainStatus {
             train_id: Some("6".to_owned()),
             train_name: "Express".to_owned(),
             destination_id: Some("5".to_owned()),
             destination_track_id: Some("5s4".to_owned()),
-            location_unknown: false,
-            out_of_service: true,
         },
         model: "GP7".to_owned(),
         horsepower: Some("1500".to_owned()),

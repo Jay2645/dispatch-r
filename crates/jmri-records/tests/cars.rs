@@ -1,7 +1,9 @@
 //! Tests for reading the cars that [JMRI](https://www.jmri.org/) saves. See
 //! `docs/reference/jmri-inventory-files.md` for the format of the car file.
 
-use jmri_records::{Car, RecordFileError, RollingStock, RollingStockList, read_cars};
+use jmri_records::{
+    Car, Place, RecordFileError, RollingStock, RollingStockList, TrainStatus, read_cars,
+};
 
 fn read(cars: &str) -> Result<RollingStockList<Car>, RecordFileError> {
     let file = format!(
@@ -21,6 +23,17 @@ fn read(cars: &str) -> Result<RollingStockList<Car>, RecordFileError> {
 
 fn keys(list: &[Car]) -> Vec<String> {
     list.iter().map(|car| car.common.key()).collect()
+}
+
+fn location_id(common: &RollingStock) -> Option<&str> {
+    common
+        .place
+        .as_ref()
+        .map(|place| place.location_id.as_str())
+}
+
+fn track_id(common: &RollingStock) -> Option<&str> {
+    common.place.as_ref()?.track_id.as_deref()
 }
 
 #[test]
@@ -43,14 +56,18 @@ fn a_car_has_its_rolling_stock_values_weight_load_and_kernel() {
             built: "5-58".to_owned(),
             owner: "Owner A".to_owned(),
             comment: "Box <b>C</b>".to_owned(),
-            location_id: Some("7".to_owned()),
-            track_id: Some("7s1".to_owned()),
+            place: Some(Place {
+                location_id: "7".to_owned(),
+                track_id: Some("7s1".to_owned()),
+            }),
+            location_unknown: false,
+            out_of_service: true,
+        },
+        train: TrainStatus {
             train_id: Some("4".to_owned()),
             train_name: "Local".to_owned(),
             destination_id: Some("8".to_owned()),
             destination_track_id: Some("8s1".to_owned()),
-            location_unknown: false,
-            out_of_service: true,
         },
         weight: "1.4".to_owned(),
         load: "E".to_owned(),
@@ -84,8 +101,8 @@ fn the_first_of_two_cars_with_the_same_key_is_kept_and_the_other_reported() {
 fn a_car_at_a_location_with_no_track_has_no_track_id() {
     let list = read(r#"<car roadName="XYZ" roadNumber="2" locationId="7" />"#).unwrap();
     let common = &list.entries[0].common;
-    assert_eq!(common.location_id.as_deref(), Some("7"));
-    assert_eq!(common.track_id, None);
+    assert_eq!(location_id(common), Some("7"));
+    assert_eq!(track_id(common), None);
 }
 
 #[test]
@@ -93,8 +110,8 @@ fn an_empty_location_or_track_id_is_none() {
     let list =
         read(r#"<car roadName="XYZ" roadNumber="2" locationId="" secLocationId="" />"#).unwrap();
     let common = &list.entries[0].common;
-    assert_eq!(common.location_id, None);
-    assert_eq!(common.track_id, None);
+    assert_eq!(common.place, None);
+    assert_eq!(track_id(common), None);
 }
 
 #[test]
@@ -104,11 +121,11 @@ fn an_empty_train_or_destination_id_is_none() {
                 secDestinationId="" />"#,
     )
     .unwrap();
-    let common = &list.entries[0].common;
-    assert_eq!(common.train_id, None);
-    assert_eq!(common.train_name, "");
-    assert_eq!(common.destination_id, None);
-    assert_eq!(common.destination_track_id, None);
+    let train = &list.entries[0].train;
+    assert_eq!(train.train_id, None);
+    assert_eq!(train.train_name, "");
+    assert_eq!(train.destination_id, None);
+    assert_eq!(train.destination_track_id, None);
 }
 
 #[test]
@@ -116,11 +133,11 @@ fn a_car_on_no_train_can_have_a_destination() {
     let list =
         read(r#"<car roadName="XYZ" roadNumber="2" destinationId="8" secDestinationId="8s1" />"#)
             .unwrap();
-    let common = &list.entries[0].common;
-    assert_eq!(common.train_id, None);
-    assert_eq!(common.train_name, "");
-    assert_eq!(common.destination_id.as_deref(), Some("8"));
-    assert_eq!(common.destination_track_id.as_deref(), Some("8s1"));
+    let train = &list.entries[0].train;
+    assert_eq!(train.train_id, None);
+    assert_eq!(train.train_name, "");
+    assert_eq!(train.destination_id.as_deref(), Some("8"));
+    assert_eq!(train.destination_track_id.as_deref(), Some("8s1"));
 }
 
 #[test]
@@ -128,8 +145,8 @@ fn a_stored_track_id_is_returned_even_if_it_belongs_to_another_location() {
     let list = read(r#"<car roadName="XYZ" roadNumber="2" locationId="7" secLocationId="8s1" />"#)
         .unwrap();
     let common = &list.entries[0].common;
-    assert_eq!(common.location_id.as_deref(), Some("7"));
-    assert_eq!(common.track_id.as_deref(), Some("8s1"));
+    assert_eq!(location_id(common), Some("7"));
+    assert_eq!(track_id(common), Some("8s1"));
 }
 
 #[test]
@@ -152,10 +169,10 @@ fn loc_unknown_marks_a_car_whose_location_is_not_known() {
     .unwrap();
     let unknown = &list.entries[0].common;
     assert!(unknown.location_unknown);
-    assert_eq!(unknown.location_id, None);
+    assert_eq!(unknown.place, None);
     let nowhere = &list.entries[1].common;
     assert!(!nowhere.location_unknown);
-    assert_eq!(nowhere.location_id, None);
+    assert_eq!(nowhere.place, None);
 }
 
 #[test]
@@ -173,8 +190,8 @@ fn a_car_has_the_place_and_load_of_its_lowest_clone() {
     assert_eq!(keys(&list.entries), ["XYZ2"]);
     assert_eq!(list.duplicates, []);
     let car = &list.entries[0];
-    assert_eq!(car.common.location_id.as_deref(), Some("7"));
-    assert_eq!(car.common.track_id.as_deref(), Some("7s1"));
+    assert_eq!(location_id(&car.common), Some("7"));
+    assert_eq!(track_id(&car.common), Some("7s1"));
     assert_eq!(car.load, "E");
 }
 
@@ -189,11 +206,11 @@ fn a_car_has_the_train_and_destination_of_its_lowest_clone() {
                 train="Local" destinationId="8" secDestinationId="8s1" />"#,
     )
     .unwrap();
-    let common = &list.entries[0].common;
-    assert_eq!(common.train_id.as_deref(), Some("4"));
-    assert_eq!(common.train_name, "Local");
-    assert_eq!(common.destination_id.as_deref(), Some("8"));
-    assert_eq!(common.destination_track_id.as_deref(), Some("8s1"));
+    let train = &list.entries[0].train;
+    assert_eq!(train.train_id.as_deref(), Some("4"));
+    assert_eq!(train.train_name, "Local");
+    assert_eq!(train.destination_id.as_deref(), Some("8"));
+    assert_eq!(train.destination_track_id.as_deref(), Some("8s1"));
 }
 
 #[test]
@@ -204,11 +221,11 @@ fn a_car_whose_clone_has_no_train_or_destination_has_none() {
            <car roadName="XYZ" roadNumber="2-(Clone)0001" clone="true" />"#,
     )
     .unwrap();
-    let common = &list.entries[0].common;
-    assert_eq!(common.train_id, None);
-    assert_eq!(common.train_name, "");
-    assert_eq!(common.destination_id, None);
-    assert_eq!(common.destination_track_id, None);
+    let train = &list.entries[0].train;
+    assert_eq!(train.train_id, None);
+    assert_eq!(train.train_name, "");
+    assert_eq!(train.destination_id, None);
+    assert_eq!(train.destination_track_id, None);
 }
 
 #[test]
@@ -221,7 +238,7 @@ fn the_first_of_two_clones_with_the_same_key_gives_the_place() {
     .unwrap();
     assert_eq!(keys(&list.entries), ["XYZ2"]);
     assert_eq!(list.duplicates, []);
-    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("7"));
+    assert_eq!(location_id(&list.entries[0].common), Some("7"));
 }
 
 #[test]
@@ -232,7 +249,7 @@ fn a_clone_may_come_before_its_original() {
     )
     .unwrap();
     assert_eq!(keys(&list.entries), ["XYZ2"]);
-    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("7"));
+    assert_eq!(location_id(&list.entries[0].common), Some("7"));
 }
 
 #[test]
@@ -243,8 +260,8 @@ fn a_car_whose_clone_is_between_stops_is_on_no_track() {
     )
     .unwrap();
     let common = &list.entries[0].common;
-    assert_eq!(common.location_id.as_deref(), Some("7"));
-    assert_eq!(common.track_id, None);
+    assert_eq!(location_id(common), Some("7"));
+    assert_eq!(track_id(common), None);
 }
 
 #[test]
@@ -272,7 +289,7 @@ fn a_clone_whose_original_is_not_in_the_file_is_left_out() {
     .unwrap();
     assert_eq!(keys(&list.entries), ["XYZ2"]);
     assert_eq!(list.duplicates, []);
-    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("9"));
+    assert_eq!(location_id(&list.entries[0].common), Some("9"));
 }
 
 #[test]
@@ -283,7 +300,7 @@ fn a_car_numbered_like_a_clone_is_a_car_unless_marked_as_a_clone() {
     )
     .unwrap();
     assert_eq!(keys(&list.entries), ["XYZ7", "XYZ7-(Clone)0001"]);
-    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("9"));
+    assert_eq!(location_id(&list.entries[0].common), Some("9"));
 }
 
 #[test]
@@ -296,8 +313,8 @@ fn a_car_numbered_like_a_clone_can_have_a_clone() {
     )
     .unwrap();
     assert_eq!(keys(&list.entries), ["XYZ7", "XYZ7-(Clone)0001"]);
-    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("8"));
-    assert_eq!(list.entries[1].common.location_id.as_deref(), Some("7"));
+    assert_eq!(location_id(&list.entries[0].common), Some("8"));
+    assert_eq!(location_id(&list.entries[1].common), Some("7"));
 }
 
 #[test]
@@ -308,7 +325,7 @@ fn a_clone_does_not_move_a_car_with_the_same_key_but_another_road_name() {
     )
     .unwrap();
     assert_eq!(keys(&list.entries), ["AB12"]);
-    assert_eq!(list.entries[0].common.location_id.as_deref(), Some("9"));
+    assert_eq!(location_id(&list.entries[0].common), Some("9"));
 }
 
 #[test]
@@ -321,7 +338,7 @@ fn a_clone_without_a_whole_number_is_left_out() {
         .unwrap();
         assert_eq!(keys(&list.entries), ["XYZ2"], "{road_number}");
         assert_eq!(list.duplicates, [], "{road_number}");
-        assert_eq!(list.entries[0].common.location_id.as_deref(), Some("9"));
+        assert_eq!(location_id(&list.entries[0].common), Some("9"));
     }
 }
 
@@ -332,4 +349,10 @@ fn a_file_with_no_cars_element_is_an_error() {
         error.to_string(),
         "OperationsCarRoster.xml has no cars element"
     );
+}
+
+#[test]
+fn a_track_id_with_no_location_id_is_dropped() {
+    let list = read(r#"<car roadName="XYZ" roadNumber="2" secLocationId="7s1" />"#).unwrap();
+    assert_eq!(list.entries[0].common.place, None);
 }

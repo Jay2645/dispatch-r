@@ -30,7 +30,7 @@ mod roster;
 
 pub use cars::{Car, read_cars};
 pub use cars_edit::{
-    CarChange, CarEditError, CarPlace, CarValue, NewCar, add_cars, change_cars, delete_cars,
+    CarChange, CarEditError, CarValue, NewCar, add_cars, change_cars, delete_cars,
 };
 pub use edit::{EditError, Edits, NewElement};
 pub use locations::{Location, Track, TrackType, read_locations};
@@ -40,5 +40,5 @@ pub use profile::{
     JmriFolders, PathSetting, PathSettingError, Prefix, ProfileError, ProfileFolders,
 };
 pub use record_file::{RecordFileError, parse_xml};
-pub use rolling_stock::{RollingStock, RollingStockList};
+pub use rolling_stock::{Place, RollingStock, RollingStockList, TrainStatus};
 pub use roster::{RosterAddress, RosterEntry, read_roster};
