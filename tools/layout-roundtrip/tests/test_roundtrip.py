@@ -161,7 +161,8 @@ class Tests(unittest.TestCase):
                 started.assert_not_called()
 
     def test_a_train_file_that_starts_nothing_is_accepted(self):
-        # JMRI runs a shutdown script only when its Trains window closes.
+        # A shutdown script did not run when the tool opened a layout that
+        # names one.
         scripts = '<scripts><shutDown name="x.py" /></scripts>'
         trains = f'<c>{scripts}<automationOptions automationStartupId="" /></c>'
         # JMRI writes this line at the top of a train file.
