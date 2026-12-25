@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use crate::FileFingerprint;
+use crate::temporary_name::is_temporary;
 
 /// A file or folder that Dispatch-R read to prepare a change.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,9 +27,9 @@ pub struct CheckFailure<E> {
     pub unreadable: Vec<(PathBuf, E)>,
 }
 
-/// Checks that no file or folder has changed since Dispatch-R read it. `read`
-/// returns the contents of a file. `list` returns the paths directly inside a
-/// folder. If the file or folder does not exist, they return `None`.
+/// Checks that no file or folder has changed since Dispatch-R read it, apart
+/// from temporary names. `read` returns a file's contents and `list` returns
+/// the paths inside a folder. If nothing is at the path, both return `None`.
 ///
 /// # Errors
 ///
@@ -74,5 +75,11 @@ fn is_same_folder<E>(
     now: Result<Option<Vec<PathBuf>>, E>,
     before: Option<&BTreeSet<PathBuf>>,
 ) -> Result<bool, E> {
-    Ok(now?.map(BTreeSet::from_iter).as_ref() == before)
+    let now = now?.map(|paths| without_temporary_names(&paths));
+    Ok(now == before.map(without_temporary_names))
+}
+
+fn without_temporary_names<'a>(paths: impl IntoIterator<Item = &'a PathBuf>) -> BTreeSet<PathBuf> {
+    let paths = paths.into_iter().filter(|path| !is_temporary(path));
+    paths.cloned().collect()
 }

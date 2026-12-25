@@ -3,8 +3,10 @@
 Another program can change a layout's files after Dispatch-R reads them. This
 crate finds such a change. Dispatch-R can then leave the other program's work
 alone. The crate also puts a new file in place and keeps the old file beside it.
-See [record 0007](../../docs/architecture/0007-saving-changes-to-a-layout.md)
-for the rules of a save.
+The types for saving several files are in this crate. One of them is for the
+note that a save writes before it changes anything. See
+[record 0007](../../docs/architecture/0007-saving-changes-to-a-layout.md) for the
+rules of a save.
 
 The crate never opens a file. The caller hands over the functions that read and
 move files. An automatic check refuses code that opens a file in this crate. See
