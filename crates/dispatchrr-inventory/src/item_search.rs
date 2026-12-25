@@ -46,6 +46,17 @@ impl ItemSearch {
         Self { items, list }
     }
 
+    /// Returns true if the layout has no cars and no locomotives.
+    pub fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+
+    /// Returns how many items on the whole layout need a label code.
+    pub fn still_to_label(&self) -> usize {
+        let items = self.items.iter();
+        items.filter(|item| item.needs_label_code).count()
+    }
+
     /// Searches for `query` and returns one page of the items found. The first
     /// page is 1. An empty query finds every item. If `still_to_label` is true,
     /// only items that need a label code are found.

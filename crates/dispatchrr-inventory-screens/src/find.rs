@@ -7,7 +7,8 @@ use std::time::Duration;
 use dioxus::core::Task;
 use dioxus::prelude::*;
 use dispatchrr_core::{FluentArgs, MessageError};
-use dispatchrr_inventory::{ITEMS_PER_PAGE, InventoryResults, InventorySearch};
+use dispatchrr_equipment::InventoryItem;
+use dispatchrr_inventory::{ITEMS_PER_PAGE, InventorySearch, ItemSearch};
 use dispatchrr_web_shell::browser::show_from_top;
 use dispatchrr_web_shell::words::{message, message_with};
 use futures_timer::Delay;
@@ -16,21 +17,30 @@ use crate::EquipmentList;
 use crate::page_buttons::PageButtons;
 use crate::search_form::SearchForm;
 
-/// A search that the Find screen asks for.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SearchRequest {
-    /// The screen counts its requests, and the first request is number 1. The
-    /// results from before any request are number 0.
-    pub number: usize,
-    /// What the person searches for.
-    pub search: InventorySearch,
+// Holds what the screen shows after a search.
+#[derive(Debug, Clone, PartialEq)]
+struct Results {
+    search: InventorySearch,
+    items: Vec<InventoryItem>,
+    total: usize,
+    still_to_label: usize,
+    layout_is_empty: bool,
 }
 
-impl SearchRequest {
-    fn next(&self, search: InventorySearch) -> Self {
+impl Results {
+    fn new(list: &ItemSearch, search: InventorySearch) -> Self {
+        let found = list.find(&search.text, search.still_to_label, search.page);
         Self {
-            number: self.number.wrapping_add(1),
-            search,
+            items: found.items.into_iter().cloned().collect(),
+            total: found.total,
+            still_to_label: list.still_to_label(),
+            layout_is_empty: list.is_empty(),
+            // If the list has fewer pages than the person asked for, this is
+            // the last page.
+            search: InventorySearch {
+                page: found.page,
+                ..search
+            },
         }
     }
 }
@@ -44,120 +54,103 @@ impl SearchRequest {
 // Dioxus (https://dioxuslabs.com/), and the web page leaves those features out.
 const TYPING_PAUSE: Duration = Duration::from_millis(250);
 
-/// Draws the Find screen. It passes each new search to `on_search`, and the
-/// rows of the list turn gray. If `results` comes back with the `number` of the
-/// newest request, the rows are no longer gray.
+/// Draws the Find screen, which searches `list`. If the caller replaces the
+/// list, the person sees the new list after their next search. If the old list
+/// has no cars and no locomotives, the person sees the new list at once.
 ///
 /// TODO: If the server could not read part of the layout, show which part. The
 /// list can be out of date, and a person needs to know that.
 ///
-/// TODO: If the server is slow to answer a search, or the search fails, tell
-/// the person. Until the answer comes, the old rows stay on the screen in gray.
+/// TODO: While the browser downloads the list, or if the download fails, tell
+/// the person. Without a message, the person cannot tell why no list is there.
 ///
 /// TODO: If the search box is empty, show the person's recent items above the
 /// list. Show the items that belong to the person there too. See UI-38 in
 /// docs/requirements/screens.md.
 #[component]
-pub fn Find(
-    results: InventoryResults,
-    number: usize,
-    on_search: EventHandler<SearchRequest>,
-) -> Element {
-    // If a person types or clicks a button, the screen saves the new request in
-    // this signal. If the person types faster than the server answers,
-    // `results` still has the matches for an earlier request.
-    let mut wanted = use_signal(|| SearchRequest {
-        number,
-        search: results.search.clone(),
+pub fn Find(list: ReadSignal<ItemSearch>) -> Element {
+    let mut typed = use_signal(String::new);
+    // While this holds a task, the person may still be typing. The rows on the
+    // screen are then from an earlier search.
+    let mut typing = use_signal(|| None::<Task>);
+    // If rows moved by themselves, a person could press the wrong one. The
+    // screen keeps the results of the last search, and `peek` does not draw the
+    // screen again when a newer list arrives.
+    let mut results = use_signal(|| Results::new(&list.peek(), InventorySearch::default()));
+
+    use_effect(move || {
+        let list = list.read();
+        let shown = results.peek().clone();
+
+        if shown.layout_is_empty {
+            results.set(Results::new(&list, shown.search));
+        }
     });
 
-    // These are the results on the screen, and the number of the request that
-    // they answer. The screen takes one answer for each request. If it took
-    // more, the rows could move while a person reaches for one.
-    let mut shown = use_hook(|| CopyValue::new((number, results.clone())));
-    let wanted_number = wanted.read().number;
-
-    if number == wanted_number && shown.peek().0 != wanted_number {
-        shown.set((number, results));
-    }
-
-    let (shown_number, results) = shown.read().clone();
-    let is_old = shown_number != wanted_number;
-    let mut waiting = use_signal(|| None::<Task>);
+    // This line can return early. Dioxus needs the same signals and effects
+    // each time it draws the screen, so they are above this line.
     let title = message("inventory-find-title")?;
 
-    let search_after_typing = move |text| {
+    let mut search_now = move |still_to_label, page| {
+        if let Some(earlier) = typing.take() {
+            earlier.cancel();
+        }
+
         let search = InventorySearch {
-            text,
-            page: 1,
-            ..wanted().search
+            text: typed(),
+            still_to_label,
+            page,
         };
-        wanted.set(wanted().next(search));
+        results.set(Results::new(&list.peek(), search));
+    };
+    let search_after_typing = move |text| {
+        typed.set(text);
         let search = spawn(async move {
             Delay::new(TYPING_PAUSE).await;
-            on_search.call(wanted());
+            let still_to_label = results.peek().search.still_to_label;
+            search_now(still_to_label, 1);
         });
 
-        if let Some(earlier) = waiting.replace(Some(search)) {
+        if let Some(earlier) = typing.replace(Some(search)) {
             earlier.cancel();
         }
     };
-    let mut search_now = move |search| {
-        if let Some(earlier) = waiting.take() {
-            earlier.cancel();
-        }
-
-        wanted.set(wanted().next(search));
-        on_search.call(wanted());
-    };
-    let switch_still_to_label = move |still_to_label| {
-        search_now(InventorySearch {
-            still_to_label,
-            page: 1,
-            ..wanted().search
-        });
-    };
-    let listed = results.search.clone();
     let open_page = move |page| {
-        // `page` is the number of the page that the person asks for. The person
-        // picks it from the list on the screen. If that list is from an earlier
-        // search, the new search shows its page 1.
-        let search = wanted().search;
-        let is_same_search = InventorySearch {
-            page: listed.page,
-            ..search.clone()
-        } == listed;
-        let page = if is_same_search { page } else { 1 };
-        search_now(InventorySearch { page, ..search });
+        // The person picks `page` from the list on the screen. If they have
+        // typed something new since then, the new search shows its page 1.
+        let shown = results.peek().search.clone();
+        let page = if typed() == shown.text { page } else { 1 };
+        search_now(shown.still_to_label, page);
 
-        // The page buttons are below the list. If a person clicks a page
-        // button, the screen scrolls to the top of the list. The rows of the
-        // new page appear there when the answer comes.
+        // The page buttons are below the list. The screen scrolls up, so that
+        // the person sees the first row of the new page.
         show_from_top(".equipment-list");
     };
+    let results = results();
 
     rsx! {
         document::Title { {title} }
         SearchForm {
-            text: wanted.read().search.text.clone(),
-            only_unlabeled: wanted.read().search.still_to_label,
+            text: typed(),
+            only_unlabeled: results.search.still_to_label,
             still_to_label: results.still_to_label,
             on_type: search_after_typing,
-            on_switch: switch_still_to_label,
+            on_switch: move |still_to_label| search_now(still_to_label, 1),
         }
-        Results { results, is_old, on_page: open_page }
+        ResultList { results, is_old: typing.read().is_some(), on_page: open_page }
     }
 }
 
-// `is_old` is true while the list waits for the results of a new search. The
-// rows are gray during that time.
+// `is_old` is true while the person types a new search. The rows are gray
+// during that time.
 //
-// TODO: The rows have no buttons or links yet. If you add one, turn it off
-// while the row is gray, so that nobody presses it just before the row changes.
+// TODO: The rows have no buttons or links yet. If you add a button or a link,
+// turn it off while the row is gray. Then nobody can press it just before the
+// row changes.
 #[component]
-fn Results(results: InventoryResults, is_old: bool, on_page: EventHandler<usize>) -> Element {
+fn ResultList(results: Results, is_old: bool, on_page: EventHandler<usize>) -> Element {
     let status = describe(&results)?;
-    let InventoryResults {
+    let Results {
         search,
         items,
         total,
@@ -185,7 +178,7 @@ fn Results(results: InventoryResults, is_old: bool, on_page: EventHandler<usize>
     }
 }
 
-fn describe(results: &InventoryResults) -> Result<String, MessageError> {
+fn describe(results: &Results) -> Result<String, MessageError> {
     let text = results.search.text.trim();
     let mut args = FluentArgs::new();
     args.set("count", results.total);
