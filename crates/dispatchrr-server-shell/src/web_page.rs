@@ -1,10 +1,11 @@
 //! Dispatch-R's web page is built into the server program. This module finds
 //! the file that a browser asks for.
 //!
+//! TODO: compare this module with
 //! [memory-serve](https://github.com/tweedegolf/memory-serve) and
-//! [static-serve](https://github.com/M4SS-Code/static-serve) can do this job,
-//! but their newest versions need [Rust](https://www.rust-lang.org/) 1.88.
-//! Dispatch-R supports Rust 1.85.
+//! [static-serve](https://github.com/M4SS-Code/static-serve). If one of them
+//! does the whole job, use that crate and delete the code here that does the
+//! same work. Dispatch-R then has less code to look after.
 
 use axum::Router;
 use axum::response::{IntoResponse, Response};
