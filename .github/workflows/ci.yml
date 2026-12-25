@@ -624,9 +624,9 @@ jobs:
   # scripts/check-container.sh starts the image and makes two pretend devices.
   # One device is on a home network, and the other is on the internet. The job
   # fails if the home device cannot get the web page. The job also fails if the
-  # internet device can get the page. The job runs on an x86_64 computer and on
-  # an arm64 computer, because a Raspberry Pi (https://www.raspberrypi.com/) has
-  # an arm64 processor.
+  # internet device can get the page, or if the server cannot read the sample
+  # layout. The job runs on an x86_64 computer and on an arm64 computer, because
+  # a Raspberry Pi (https://www.raspberrypi.com/) has an arm64 processor.
   container:
     if: github.event_name != 'schedule'
     strategy:

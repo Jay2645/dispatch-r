@@ -8,7 +8,8 @@
 # first device is at home, and the second device is on the internet. RFC 5737
 # and RFC 3849 set aside some addresses for use in examples. Both devices use
 # those addresses. The script writes a settings file for the server. The
-# settings file lists the home device's network as a local network.
+# settings file lists the home device's network as a local network. The script
+# also copies the sample layout from our tests. The server must read the copy.
 #
 # Tools such as Testcontainers (https://testcontainers.com/) and dgoss
 # (https://github.com/goss-org/goss) check a container from the same computer or
@@ -17,7 +18,7 @@
 # send such a request.
 #
 # Run the script as the system administrator. When the script ends, it removes
-# the container, the pretend devices, and the settings file. With --dry-run, the
+# the container, the pretend devices, and the files it made. With --dry-run, the
 # script only prints the commands that would set up the network and start the
 # container. Usage:
 #
@@ -51,6 +52,7 @@ if [ -z "$publish" ]; then
     exit 1
 fi
 data=$(mktemp -d)
+layout=$(mktemp -d)
 
 # ShellCheck reports this function as unused, but the trap below calls it.
 # shellcheck disable=SC2329
@@ -64,7 +66,7 @@ clean_up() {
         $run ip link delete "dr-$name" 2>/dev/null || true
         $run ip netns delete "dr-$name" 2>/dev/null || true
     done
-    rm -r "$data"
+    rm -r "$data" "$layout"
 }
 trap clean_up EXIT
 
@@ -91,12 +93,20 @@ cat >"$data/install.toml" <<SETTINGS
 port = $port
 own_addresses = ["198.51.100.1", "203.0.113.1", "2001:db8::1"]
 local_networks = ["198.51.100.0/24"]
+layout_folder = "/layout"
 SETTINGS
 chmod 755 "$data"
 chmod 644 "$data/install.toml"
 
+# The sample layout has no settings from JMRI (https://www.jmri.org), so the
+# script adds them to the copy.
+cp -R "$(dirname "$0")/../crates/jmri-records/tests/layouts/sample.jmri/." "$layout"
+mkdir "$layout/profile"
+echo 'jmri-implementation.user-files=profile:' >"$layout/profile/profile.properties"
+chmod -R a+rX "$layout"
+
 $run "$tool" run --detach --name "$container" --publish "$publish" \
-    --volume "$data:/data:ro" "$image"
+    --volume "$data:/data:ro" --volume "$layout:/layout:ro" "$image"
 
 if [ -n "$run" ]; then
     exit 0
@@ -136,6 +146,17 @@ ip netns exec dr-away ping -6 -c 1 -W 2 2001:db8::1 >/dev/null || {
 expect "a device at home" home 198.51.100.1 200
 expect "a device on the internet that uses IPv4" away 203.0.113.1 403
 expect "a device on the internet that uses IPv6" away "[2001:db8::1]" 000
+
+tries=0
+until "$tool" logs "$container" 2>&1 | grep -q 'read 6 cars' || [ "$tries" -ge 20 ]; do
+    tries=$((tries + 1))
+    sleep 0.5
+done
+
+if ! "$tool" logs "$container" 2>&1 | grep -q 'read 6 cars'; then
+    echo "check-container: The server did not read the 6 cars of the sample layout." >&2
+    failed=1
+fi
 
 if [ "$failed" -ne 0 ]; then
     "$tool" logs "$container" >&2

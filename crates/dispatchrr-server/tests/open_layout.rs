@@ -1,6 +1,7 @@
 //! These tests open a copy of a sample layout. Some tests also change files in
-//! the copy. Each copy keeps its files in a folder named `drive`. We treat that
-//! folder as a drive that someone can unplug.
+//! the copy.
+
+mod common;
 
 use std::error::Error;
 use std::num::NonZeroU8;
@@ -9,6 +10,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{fs, io};
 
+use common::{FILES, ON_DRIVE, SETTINGS};
 use dispatchrr_equipment::{
     CopyForm, EquipmentFolders, EquipmentResults, EquipmentStorage, InventoryItem, ItemKeys,
     ItemPlace, LabelCodes, LayoutFiles, LayoutSettings, NamedPlace, PlaceSettings, Role,
@@ -18,16 +20,6 @@ use dispatchrr_server::open_layout::{MissingFolder, OpenLayout};
 use dispatchrr_server_shell::last_good_copy::{LastGoodCopy, UnknownFolder};
 use dispatchrr_server_shell::layout_access::{AccessError, LayoutAccess};
 use tempfile::TempDir;
-
-const LAYOUTS: &str = "../jmri-records/tests/layouts";
-const SETTINGS: &str = "profile/profile.properties";
-const ON_DRIVE: &str = "jmri-implementation.user-files=profile:drive";
-const FILES: [&str; 4] = [
-    "operations/OperationsLocationRoster.xml",
-    "operations/OperationsCarRoster.xml",
-    "operations/OperationsEngineRoster.xml",
-    "roster.xml",
-];
 
 // One pair for each file in FILES. The first value is the number of records
 // from that file. The second value is true if the records have an error.
@@ -48,18 +40,9 @@ fn copy_sample() -> io::Result<(TempDir, OpenLayout)> {
 }
 
 fn copy_layout(name: &str) -> io::Result<(TempDir, OpenLayout)> {
-    let original = Path::new(LAYOUTS).join(name);
     let folder = tempfile::tempdir()?;
-    let profile = folder.path();
-    fs::create_dir_all(profile.join("drive").join("operations"))?;
-    fs::create_dir(profile.join("profile"))?;
-    fs::write(profile.join(SETTINGS), ON_DRIVE)?;
-
-    for name in FILES {
-        fs::copy(original.join(name), profile.join("drive").join(name))?;
-    }
-
-    let layout = open(profile);
+    common::copy_layout(name, folder.path())?;
+    let layout = open(folder.path());
     Ok((folder, layout))
 }
 

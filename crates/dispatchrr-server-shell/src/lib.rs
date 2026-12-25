@@ -1,13 +1,13 @@
 //! This crate has the parts of the Dispatch-R server that open files and send
 //! web pages. [`last_good_copy`] keeps a copy of a file that the server reads.
 //! If a later read fails, the server uses that copy. [`layout_access`] opens
-//! the files in a layout's folders and refuses all others. [`network_share`]
-//! finds out if a path leads to another computer.
+//! the files in a layout's folders and refuses any file outside them.
+//! [`network_share`] finds out if a path leads to another computer.
 //!
 //! [`web_page`] finds the file that a browser asks for. [`web_server`] sends
 //! Dispatch-R's web pages to browsers. [`entry_point`] refuses requests that
-//! come from outside the local network. [`install_settings`] reads the port and
-//! the addresses that the server uses.
+//! come from outside the local network. [`install_settings`] reads the server's
+//! port, its addresses, and the path of the layout's folder.
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
 // Cargo.toml stops using the workspace lints.

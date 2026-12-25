@@ -48,6 +48,9 @@ port = 8080
 
 # The names and IPv4 addresses that people type to reach this computer.
 own_addresses = ["localhost", "trains.example"]
+
+# The folder of your layout. Keep the single quotes around a Windows path.
+layout_folder = 'D:\Trains\Pine Hollow'
 ```
 
 Replace `trains.example` with the name or the IPv4 address of this computer. Leave
@@ -60,6 +63,24 @@ through a VPN, add the VPN's IPv4 addresses:
 local_networks = ["198.51.100.0/24"]
 ```
 
+The layout's folder is the folder of your [JMRI](https://www.jmri.org/) profile.
+Write the full path of the folder. JMRI can keep the user files and the roster in
+other folders. Dispatch-R reads those folders too. If JMRI saved different folders
+for each of your computers, Dispatch-R uses the folders in the shared settings.
+JMRI keeps the shared settings in `profile/profile.properties`.
+
+Dispatch-R never changes a file in these folders. If you still use the folders in
+JMRI, give Dispatch-R read-only access to them. You can mount the folders
+read-only. You can also use file permissions. If the folders are on a network
+share, you can make the share read-only. If Dispatch-R ever tries to change a
+file by mistake, the computer blocks the change.
+
+The layout's folder can be on another computer. Dispatch-R opens the network
+share that `layout_folder` is on. JMRI's settings can name a folder on a
+different share. A symbolic link in the layout's folder can lead to a different
+share too. If a folder is on a different share, Dispatch-R skips that folder and
+prints the reason.
+
 ## Start the server
 
 Give the program the name of the data folder:
@@ -68,8 +89,12 @@ Give the program the name of the data folder:
 target/release/dispatchrr-server path/to/the/data/folder
 ```
 
-The program prints each address that you can open in a browser. To stop the
-server, press Ctrl+C.
+The program prints each address that you can open in a browser. It then reads
+the layout and prints how many cars, locomotives, and DCC records it read. If it
+cannot read something, it prints the reason and keeps trying. If `install.toml` is
+not valid, the program prints the line with the mistake and stops.
+
+To stop the server, press Ctrl+C.
 
 ## Run Dispatch-R in a container
 
@@ -94,15 +119,23 @@ docker run --detach --name dispatchrr --restart always \
   --publish 0.0.0.0:8080:8080 \
   --user "$(id -u):$(id -g)" \
   --volume /path/to/the/data/folder:/data:ro \
+  --volume /path/to/the/layout/folder:/layout:ro \
   dispatchrr
 ```
 
 - Replace `/path/to/the/data/folder` with the full path of your data folder.
+- Replace `/path/to/the/layout/folder` with the full path of your layout's
+  folder. In `install.toml`, write `layout_folder = '/layout'`. The `:ro` lets the
+  container read the folder but not change it.
+- If JMRI keeps the user files or the roster in another folder, add a `--volume`
+  line for that folder. Use the same path twice, as in
+  `--volume /srv/trains/roster:/srv/trains/roster:ro`.
 - If you chose another port in `install.toml`, write that port in place of both
   `8080`s.
-- The `--user` line lets the server read your data folder.
+- The `--user` line lets the server read the data folder and the layout's
+  folders.
 - If your computer uses [SELinux](https://github.com/SELinuxProject/selinux),
-  write `:ro,z` in place of `:ro`.
+  write `:ro,z` in place of each `:ro`.
 - With Podman, also run `sudo systemctl enable podman-restart.service`. Without
   it, the server does not start again after the computer restarts.
 

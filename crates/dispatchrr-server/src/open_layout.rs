@@ -154,6 +154,9 @@ impl OpenLayout {
             .set_other_folders(named.iter().cloned().collect());
 
         let failed = FailedFolders::find(&self.access, &named);
+        // TODO: Save the size and modification time of each file. If both are
+        // the same at the next read, skip the file. A large layout on a network
+        // drive can take a long time to read.
         let results = self.storage.read(&OpenedFiles(&self.access));
         let places = folders.places.as_deref();
         self.places

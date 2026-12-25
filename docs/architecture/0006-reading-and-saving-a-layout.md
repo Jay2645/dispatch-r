@@ -160,9 +160,6 @@ A copy or a check-out of the folder would leave that data behind.
 TODO: delete `LastGoodCopy::read`. The storage module for JMRI reads the files
 now.
 
-TODO: include the storage module for JMRI in the server program. Only the
-server program's tests include it so far.
-
 TODO: have [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) refuse the
 two JMRI crates, the XML library, and the properties library in any crate that
 the table above does not allow to use them. Otherwise a later change could bring
