@@ -160,7 +160,6 @@ mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
 
-    use axum::body::Body;
     use dispatchrr_equipment::{EquipmentFolders, EquipmentResults, EquipmentStorage, LayoutFiles};
     use dispatchrr_equipment_server::read_settings;
     use dispatchrr_jmri_storage::JmriStorage;
@@ -259,7 +258,7 @@ mod tests {
         let layout = OpenLayout::new(Box::new(SilentDrive), access);
         start_refreshing(layout, None, items).unwrap();
 
-        let request = Request::get("/items").body(Body::empty()).unwrap();
+        let request = Request::get("/items").body(String::new()).unwrap();
         let answer = timeout(Duration::from_secs(15), pages.oneshot(request));
         let status = answer.await.unwrap().unwrap().status();
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
