@@ -8,6 +8,7 @@ They start a browser, so they need the tool's requirements installed.
 import math
 import unittest
 from pathlib import Path
+from urllib.parse import quote
 
 from playwright.sync_api import sync_playwright
 from run_tool import BROWSER, of_check, run_tool
@@ -15,6 +16,9 @@ from screencheck import pixel
 from screencheck.session import js
 
 CHECK = Path(__file__).resolve().parent.parent / "check.py"
+DARK_PICTURE = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><path d="M0 0h400v200H0z" fill="#203040"/></svg>'
+)
 PAGE_SVG = '<svg width="300" height="60"><text x="10" y="40" fill="#fff" font-size="22">Mark</text></svg>'
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>
 body {{ margin: 0; font: 18px sans-serif }}
@@ -33,6 +37,12 @@ def pixel_lines(html):
         html, "--widths", "1280", "--themes", "light", "--looks", "a", "--checks", "pixel-contrast", "--jobs", "1"
     )
     return of_check(lines, "pixel-contrast")
+
+
+def found_in(html):
+    """Runs the tool on a page. Returns the contrast problems and the messages about text that was not measured."""
+    lines = run_tool(html, "--widths", "1280", "--themes", "light", "--looks", "a", "--checks", "pixel-contrast")
+    return of_check(lines, "pixel-contrast") + of_check(lines, "cut-short")
 
 
 class PixelContrast(unittest.TestCase):
@@ -117,8 +127,53 @@ class TextInsideAScrollArea(unittest.TestCase):
         self.assertIn("7 texts", cut[0])  # rows 4 to 10 lie below the list's fold
 
 
+class TwoPanelsThatOpenOverOnePage(unittest.TestCase):
+    """The Size button and the Spacing button open panels that cover the heading and a drawing."""
+
+    HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>
+body {{margin: 0; font: 16px sans-serif}} .openers {{position: absolute; top: 200px}} p {{margin: 0; height: 60px}}
+.panel {{position: absolute; top: 0; left: 0; width: 300px; height: 180px; color: #fff;
+background: linear-gradient(#203040, #283850)}} #spacing .last {{color: {last}}}</style></head><body><main>
+<div class="panel" id="size" role="group" hidden><p>Size <button data-control="larger">Larger</button></p>
+<p>Arrivals</p><p class="last">None</p></div>
+<div class="panel" id="spacing" role="group" hidden><p>Spacing <button data-control="wider">Wider</button></p>
+<p>Arrivals</p><p class="last">None</p></div>
+<h1>Arrivals</h1><p>Due</p><svg width="200" height="40"><path d="M0 0h200v40H0z" fill="#203040"/>
+<text x="10" y="25" fill="#fff">Main line</text></svg><div class="openers">
+<button data-control="open-size" aria-expanded="false" onclick="size.hidden = false">Size</button>
+<button data-control="open-spacing" aria-expanded="false" onclick="spacing.hidden = false">Spacing</button></div>
+</main></body></html>"""
+
+    def lines_for(self, last):
+        return self.found_in(self.HTML.format(last=last))
+
+    def found_in(self, html):
+        # The tool opens panels only if it runs a layout check. `clipped` is a layout check.
+        options = ("--widths", "1280", "--themes", "light", "--looks", "a", "--checks", "pixel-contrast,clipped")
+        lines = run_tool(html, *options, "--simulated")
+        return of_check(lines, "pixel-contrast") + of_check(lines, "cut-short")
+
+    def test_text_that_was_checked_before_the_panel_opened_passes(self):
+        self.assertEqual(self.lines_for("#fff"), [])
+
+    def test_a_faint_line_is_flagged_when_another_panel_has_the_same_words(self):
+        self.assertIn('p.last "None"', "".join(self.lines_for("#24344a")))
+
+    def test_a_drawn_label_that_a_panel_reveals_out_of_sight_is_reported(self):
+        label = (
+            '<div style="height: 20px; overflow: auto"><p></p><svg width="200" height="40">'
+            '<text x="10" y="25" fill="#fff">Siding</text></svg></div></div>'
+        )
+        html = self.HTML.format(last="#fff").replace(
+            '<p class="last">None</p></div>', '<p class="last">None</p>' + label, 1
+        )
+        found = self.found_in(html)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn('"Siding"', found[0])
+
+
 class TextUnderAnOverlay(unittest.TestCase):
-    def test_text_under_a_link_stretched_over_its_card_is_said_to_be_unmeasured(self):
+    def test_faint_text_under_a_link_stretched_over_its_card_is_flagged(self):
         html = (
             '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>'
             "body {margin: 0; font: 16px sans-serif} .card {position: relative; padding: 12px; color: #2a3a50;"
@@ -127,7 +182,7 @@ class TextUnderAnOverlay(unittest.TestCase):
             "</main></body></html>"
         )
         lines = run_tool(html, "--widths", "1280", "--themes", "light", "--looks", "a", "--checks", "pixel-contrast")
-        found = of_check(lines, "pixel-contrast") + of_check(lines, "cut-short")
+        found = of_check(lines, "pixel-contrast")
         self.assertTrue([line for line in found if "Faint words" in line], lines)
 
 
@@ -144,13 +199,55 @@ background: linear-gradient(#203040, #283850)}} .panel button {{position: static
 <button data-control="open-size" aria-expanded="false" onclick="size.hidden = false">Size</button></main></body></html>"""
 
     def lines_for(self, inside, html=None):
+        return self.found_on((html or self.HTML).format(inside=inside))
+
+    def found_on(self, page):
         # The tool opens panels only if it runs a layout check. `clipped` is a layout check.
         options = ("--widths", "1280", "--themes", "light", "--looks", "a", "--checks", "pixel-contrast,clipped")
-        lines = run_tool((html or self.HTML).format(inside=inside), *options, "--simulated")
+        lines = run_tool(page, *options, "--simulated")
         return of_check(lines, "pixel-contrast") + of_check(lines, "cut-short")
 
     def test_text_that_was_on_the_page_before_the_panel_covered_it_passes(self):
         self.assertEqual(self.lines_for(""), [])
+
+    def test_covered_text_that_the_browser_cannot_point_at_is_not_measured(self):
+        # elementsFromPoint returns the elements at a point of the window. A page can keep covered text out of that list
+        # in three ways: the `inert` attribute, a modal dialog, and `pointer-events: none`. When a person presses Tab in
+        # an open panel, many pages move the focus only to controls in that panel. To do this, a page can make
+        # everything outside the panel inert. A page can also open the panel as a modal dialog.
+        html = (
+            '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>body {{margin: 0; font: 16px'
+            " sans-serif}} main {{height: 400px; color: #fff; background: linear-gradient(#203040, #283850)}} h1 {{margin: 0;"
+            " width: 200px; {css}}} .panel {{position: absolute; top: 0; left: 0; width: 300px; height: 180px; margin: 0;"
+            " padding: 0; border: 0; background: #fff}} ::backdrop {{opacity: 0}} #open {{position: absolute; top: 200px}}"
+            '</style></head><body><main><h1>Arrivals</h1></main><{tag} class="panel" id="size" role="group" {hidden}>'
+            '<button data-control="larger">Larger</button></{tag}><button id="open" data-control="open-size"'
+            ' aria-expanded="false" onclick="{click}">Size</button></body></html>'
+        )
+        inert = "size.hidden = false; document.querySelector('main').inert = true"
+        pages = {
+            "inert": html.format(css="", tag="div", hidden="hidden", click=inert),
+            "modal dialog": html.format(css="", tag="dialog", hidden="", click="size.showModal()"),
+            "no pointer": html.format(
+                css="pointer-events: none !important", tag="div", hidden="hidden", click="size.hidden = false"
+            ),
+        }
+        for name, page in pages.items():
+            with self.subTest(name):
+                self.assertEqual(self.found_on(page), [])
+
+    def test_measuring_leaves_no_style_attribute_behind(self):
+        with sync_playwright() as playwright:
+            browser = playwright[BROWSER].launch()
+            page = browser.new_page()
+            page.set_content(
+                "<style>main {background: linear-gradient(#fff, #eee)} div {position: absolute; top: 0; left: 0; width:"
+                " 20px; height: 20px; background: #000}</style><main><p>Yard limit</p><div></div></main>"
+            )
+            js(page, "pixelCandidates([])")
+            styled = page.evaluate("document.querySelectorAll('[style]').length")
+            browser.close()
+        self.assertEqual(styled, 0)
 
     def test_text_that_the_panel_shows_already_covered_is_reported(self):
         found = self.lines_for('<p>Departures</p><div class="cover"></div>')
@@ -169,6 +266,246 @@ background: linear-gradient(#203040, #283850)}} .panel button {{position: static
         found = [line for line in lines if "after open-size" in line]
         self.assertEqual(len(found), 1, lines)
         self.assertIn('"Departures"', found[0])
+
+
+class TextInABoxOverAPicture(unittest.TestCase):
+    """A page with a gradient background and one element on top of the gradient."""
+
+    def lines_for(self, css, content, *options):
+        html = (
+            '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>body {margin: 0; font: 16px'
+            " sans-serif} .board {position: relative; height: 200px; color: #fff; background: linear-gradient(#203040,"
+            f' #283850)}} {css}</style></head><body><main><h1>T</h1><div class="board">{content}</div></main></body></html>'
+        )
+        settings = ("--widths", "1280", "--themes", "light", "--looks", "a", "--checks", "pixel-contrast,clipped")
+        lines = run_tool(html, *settings, *options)
+        return of_check(lines, "pixel-contrast") + of_check(lines, "cut-short")
+
+    def test_faint_text_that_leaves_a_box_with_hidden_overflow_is_flagged(self):
+        css = ".box {height: 20px; overflow: hidden} .out {position: %s; top: 120px; color: #24344a}"
+        for position in ("absolute", "fixed"):
+            with self.subTest(position=position):
+                found = self.lines_for(css % position, '<div class="box"><p class="out">Departures</p></div>')
+                self.assertEqual(len(found), 1, found)
+                self.assertIn('p.out "Departures"', found[0])
+
+    def test_text_under_a_transparent_shape_is_measured(self):
+        css = "svg {position: absolute; inset: 0}"
+        for color, count in (("#fff", 0), ("#24344a", 1)):
+            with self.subTest(color=color):
+                shapes = (
+                    f'<text x="10" y="40" fill="{color}">Main line</text><path d="M0 0h200v60H0z" fill="transparent"/>'
+                )
+                found = self.lines_for(css, f'<svg width="200" height="60">{shapes}</svg>')
+                self.assertEqual(len(found), count, found)
+
+    def test_a_label_inside_an_outline_is_measured(self):
+        outline = '<rect width="200" height="60" fill="transparent" stroke="#fff"/>'
+        for color, count in (("#fff", 0), ("#24344a", 1)):
+            with self.subTest(color=color):
+                label = f'<text x="10" y="40" fill="{color}">Main line</text>'
+                found = self.lines_for("", f'<svg width="200" height="60">{label}{outline}</svg>')
+                self.assertEqual(len(found), count, found)
+
+    def test_a_marker_over_a_drawn_label_is_not_taken_for_its_background(self):
+        # Labels on a track diagram often ignore the pointer. If a person clicks such a label, the click goes to the
+        # track under the label.
+        for color, count in (("#fff", 0), ("#24344a", 1)):
+            for css in ("", "text {pointer-events: none}"):
+                with self.subTest(color=color, css=css):
+                    label = f'<text x="10" y="40" font-size="22" fill="{color}">Main line track two</text>'
+                    drawing = (
+                        '<svg width="300" height="100"><rect width="300" height="100" fill="#203040"/>'
+                        f'{label}<circle cx="105" cy="33" r="9" fill="#fff"/></svg>'
+                    )
+                    found = self.lines_for(css, drawing)
+                    self.assertEqual(len(found), count, found)
+
+    def test_a_colon_in_a_span_of_its_own_is_not_called_covered(self):
+        for color, count in (("#fff", 0), ("#24344a", 1)):
+            with self.subTest(color=color):
+                clock = f'<p style="margin: 0; font-size: 14px">12<span style="color: {color}">:</span>30</p>'
+                found = self.lines_for("", clock)
+                self.assertEqual(len(found), count, found)
+                self.assertEqual([line for line in found if "under something" in line], [])
+
+    def test_text_crossed_by_a_border_is_measured_beside_the_border(self):
+        css = (
+            "p {width: 200px; margin: 0; line-height: 20px} i {position: absolute; top: 0; left: 0; width: 30px;"
+            " height: 7px; border-bottom: 6px solid #fff}"
+        )
+        for color, count in (("#fff", 0), ("#24344a", 1)):
+            with self.subTest(color=color):
+                found = self.lines_for(css, f'<p style="color: {color}">Yard limit</p><i></i>')
+                self.assertEqual(len(found), count, found)
+
+    def test_text_inside_an_empty_frame_is_measured(self):
+        css = "p {margin: 0; padding: 30px 20px} i {position: absolute; top: 0; left: 0; width: 300px; height: 90px; border: 4px solid #fff}"
+        for color, count in (("#fff", 0), ("#24344a", 1)):
+            with self.subTest(color=color):
+                found = self.lines_for(css, f'<p style="color: {color}">Yard limit</p><i></i>')
+                self.assertEqual(len(found), count, found)
+                self.assertEqual([line for line in found if "(needs" not in line], [])
+
+    def test_turned_text_is_measured(self):
+        css = "img, span {position: absolute; inset: 0} span {inset: 60px; width: 100px; height: 24px; rotate: -3deg}"
+        image = f'<img alt="" src="data:image/svg+xml,{quote(DARK_PICTURE)}">'
+        for color, count in (("#fff", 0), ("#24344a", 1)):
+            caption = f'{image}<span style="color: {color}">Yard limit</span>'
+            label = f'<text x="60" y="60" transform="rotate(10 60 60)" fill="{color}">Yard limit</text>'
+            drawing = f'<svg width="300" height="200"><rect width="300" height="200" fill="#203040"/>{label}</svg>'
+            for content in (caption, drawing):
+                with self.subTest(color=color, content=content):
+                    found = self.lines_for(css, content)
+                    self.assertEqual(len(found), count, found)
+                    self.assertEqual([line for line in found if "(needs" not in line], [])
+
+    def test_readable_text_with_a_badge_over_its_corner_passes(self):
+        css = (
+            ".number {position: absolute; left: 20px; top: 20px; font-size: 18px; line-height: 20px}"
+            " i {position: absolute; right: -8px; bottom: -8px; width: 16px; height: 16px; background: #fff}"
+        )
+        self.assertEqual(self.lines_for(css, '<div class="number">12<i></i></div>'), [])
+
+    def test_a_caption_that_ignores_the_pointer_is_measured(self):
+        css = "img, span {{position: absolute; inset: 0}} span {{pointer-events: none; color: {color}}}"
+        content = f'<img alt="" src="data:image/svg+xml,{quote(DARK_PICTURE)}"><span>Yard limit</span>'
+        self.assertEqual(self.lines_for(css.format(color="#fff"), content), [])
+        found = self.lines_for(css.format(color="#24344a"), content)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn('needs 4.5): span "Yard limit"', found[0])
+
+    def test_a_picture_that_a_box_draws_behind_its_own_text_is_measured(self):
+        # A negative `z-index` draws a child behind the words of its box. The browser still lists such a child before
+        # the box.
+        css = (
+            ".hero {{isolation: isolate; position: relative; width: 200px; height: 40px; color: {color}}} .back,"
+            " .hero > img {{position: absolute; inset: 0; z-index: -1}} img {{width: 200px; height: 40px}}"
+        )
+        picture = f'<img alt="" src="data:image/svg+xml,{quote(DARK_PICTURE)}">'
+        for back in (picture, f'<div class="back">{picture}</div>'):
+            content = f'<div class="hero">Yard limit{back}</div>'
+            with self.subTest(content=content[:40] + back[:20]):
+                self.assertEqual(self.lines_for(css.format(color="#fff"), content), [])
+                found = self.lines_for(css.format(color="#24344a"), content)
+                self.assertEqual(len(found), 1, found)
+                self.assertIn('needs 4.5): div.hero "Yard limit"', found[0])
+
+    def test_a_solid_tip_that_ignores_the_pointer_is_not_taken_for_the_background(self):
+        css = "p {margin: 0} .tip {position: absolute; top: 0; left: 0; width: 40px; height: 20px; background: #fff;"
+        css += " pointer-events: none}"
+        self.assertEqual(self.lines_for(css, '<p>Yard limit</p><div class="tip"></div>'), [])
+
+    def test_a_see_through_layer_that_ignores_the_pointer_does_not_hide_faint_text(self):
+        # A page can lay a grain or a shade over a whole panel. The text under the layer is still there to read.
+        css = "p {color: #24344a} .grain {position: absolute; inset: 0; pointer-events: none; "
+        css += "background-image: linear-gradient(#ffffff10, #ffffff10)}"
+        found = self.lines_for(css, '<p>Departures</p><div class="grain"></div>')
+        self.assertEqual(len(found), 1, found)
+        self.assertIn('needs 4.5): p "Departures"', found[0])
+
+    def test_text_that_leaves_a_box_with_hidden_overflow_is_checked_against_the_window_edge(self):
+        # The box does not cut off an absolute child, because the box itself has no `position`.
+        content = '<div style="height: 20px; overflow: hidden"><p style="position: absolute; top: 120px; right: 2px; '
+        content += 'margin: 0">Yard</p></div>'
+        html = (
+            f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body><main>{content}'
+        )
+        html += "</main></body></html>"
+        lines = run_tool(html, "--widths", "1280", "--themes", "light", "--looks", "a", "--checks", "edge")
+        self.assertTrue(any('p "Yard"' in line for line in of_check(lines, "edge")), lines)
+
+    def test_a_button_that_turns_faint_under_the_edge_of_its_menu_is_flagged(self):
+        css = """button {border: 0; color: #fff; background: linear-gradient(#203040, #283850)}
+#open {position: absolute; top: 0; left: 0; width: 200px; height: 44px} #open[aria-expanded=true] {color: #24344a}
+#menu {position: absolute; top: 0; left: 150px; background: #fff}"""
+        content = """<button id="open" data-control="open" aria-expanded="false" onclick="menu.hidden = false;
+this.setAttribute('aria-expanded', true)">Size of the letters</button><div id="menu" role="group" hidden>
+<button data-control="larger">Larger</button></div>"""
+        found = self.lines_for(css, content, "--simulated")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn('needs 4.5): #open "Size of the letters"', found[0])
+
+    def test_a_thick_line_drawn_over_part_of_a_text_is_not_taken_for_the_background(self):
+        # The box that the browser gives for a drawn line does not include the width of the line.
+        # The drawing is tall enough for the whole line. WebKit (https://webkit.org/) does not name a line at a point
+        # outside an absolute drawing.
+        css = "p, svg {position: absolute; left: 0; margin: 0} p {top: 40px} svg {top: 28px}"
+        line = '<svg width="90" height="40"><path d="M0 8h90" stroke="#fff" stroke-width="16"/></svg>'
+        for color, count in (("#fff", 0), ("#24344a", 1)):
+            with self.subTest(color=color):
+                found = self.lines_for(css, f'<p style="color: {color}">Yard limit</p>{line}')
+                self.assertEqual(len(found), count, found)
+
+    def test_a_static_box_with_a_negative_z_index_still_covers_the_text(self):
+        # `z-index` does nothing on a static box that is not in a flex or grid box.
+        cover = "z-index: -1; display: inline-block; width: 80px; height: 20px; margin-left: -80px; background: #fff"
+        found = self.lines_for("p {margin: 0}", f'<p>Yard limit<b style="{cover}"></b></p>')
+        self.assertEqual([line for line in found if "(needs" in line], [])
+
+    def test_a_solid_box_that_is_faded_with_the_box_around_it_is_not_taken_for_a_cover(self):
+        css = "p {margin: 0; color: #24344a} .faded {position: absolute; top: 0; left: 0; opacity: .1}"
+        css += " .tip {width: 200px; height: 40px; pointer-events: none; background: #fff}"
+        found = self.lines_for(css, '<p>Yard limit</p><div class="faded"><div class="tip"></div></div>')
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("(needs 4.5)", found[0])
+
+    def test_a_part_that_is_drawn_away_from_its_element_covers_the_text_that_it_lies_on(self):
+        part = "content: ''; background: #fff; width: 60px"
+        pages = {
+            "placed from a box around the element": (
+                f".host::after {{{part}; height: 20px; position: absolute; top: 40px; left: 0}} .host {{display: inline-block}}",
+                (
+                    '<p style="top: 40px">Yard</p><div style="position: relative; padding: 90px 0 0 300px">'
+                    '<span class="host">x</span></div>'
+                ),
+            ),
+            "standing high above its line": (
+                f".host::before {{{part}; height: 90px; display: inline-block}}",
+                '<p style="top: 100px">Yard</p><div style="position: absolute; top: 80px"><span class="host">x</span></div>',
+            ),
+        }
+        for name, (css, content) in pages.items():
+            with self.subTest(name):
+                found = self.lines_for("p {position: absolute; left: 0; margin: 0} " + css, content)
+                self.assertEqual([line for line in found if "(needs" in line], [])
+
+
+class LinesSetCloseTogether(unittest.TestCase):
+    """A heading with two lines of text. The boxes around the lines overlap, and every letter can still be seen."""
+
+    def lines_for(self, color):
+        html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>
+h1 {{margin: 0; padding: 20px; font: 40px/1 sans-serif; color: #fff; background: linear-gradient(#203040, #283850)}}
+</style></head>
+<body><main><h1><span style="color: {color}">Main line</span><br><em>Yard limit</em></h1></main></body></html>"""
+        return found_in(html)
+
+    def test_readable_lines_pass(self):
+        self.assertEqual(self.lines_for("#fff"), [])
+
+    def test_a_faint_line_is_flagged(self):
+        found = self.lines_for("#24344a")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn('needs 3.0): span "Main line"', found[0])
+
+    def test_a_line_above_a_highlighted_line_is_measured(self):
+        html = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>
+h1 {margin: 0; padding: 20px; font: 40px/1 sans-serif; color: #fff; background: linear-gradient(#203040, #283850)}
+mark {color: #000; background: #fff}</style></head><body><main><h1>Main line<br><mark>Yard limit</mark></h1></main></body></html>"""
+        self.assertEqual(found_in(html), [])
+
+    def test_lines_in_a_drawing_are_measured(self):
+        for color, count in (("#fff", 0), ("#24344a", 1)):
+            with self.subTest(color=color):
+                found = found_in(
+                    '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body><main><h1>T</h1>'
+                    '<svg width="300" height="100"><rect width="300" height="100" fill="#203040"/><g font-size="22">'
+                    f'<text x="10" y="40" fill="{color}">Main line</text><text x="10" y="60" fill="#fff">Yard limit</text>'
+                    "</g></svg></main></body></html>"
+                )
+                self.assertEqual(len(found), count, found)
+                self.assertEqual([line for line in found if "(needs" not in line], [])
 
 
 class SameWordsOnTwoBackgrounds(unittest.TestCase):
@@ -198,6 +535,61 @@ class TextFields(unittest.TestCase):
 
     def test_a_readable_value_passes(self):
         self.assertEqual(pixel_lines(FIELD_PAGE.format(hint="#c8c2b0", attrs='value="50"')), [])
+
+
+class LongPage(unittest.TestCase):
+    def test_the_page_scrolls_about_once_for_each_window_of_text(self):
+        rows = "".join(f"<p>Car {n}</p>" for n in range(400))
+        style = "p {margin: 0; height: 20px} main {background: linear-gradient(#fff, #eee)}"
+        with sync_playwright() as playwright:
+            browser = playwright[BROWSER].launch()
+            page = browser.new_page(viewport={"width": 1280, "height": 800})
+            page.set_content(f"<style>{style}</style><main>{rows}</main>")
+            page.evaluate(
+                "window.moves = 0; for (const name of ['scrollTo', 'scrollBy']) { const move = window[name].bind(window);"
+                " window[name] = (...to) => { window.moves += 1; move(...to); }; }"
+            )
+            found = js(page, "pixelCandidates([])")
+            moves, top = page.evaluate("[window.moves, window.scrollY]")
+            browser.close()
+        self.assertEqual(len(found["candidates"]), 400)
+        self.assertLess(moves, 30)  # the page is 10 windows tall
+        self.assertEqual(top, 0)
+
+    def test_a_long_list_that_nothing_covers_is_measured_without_probing_it(self):
+        # Asking the browser what lies at a point takes longer as a page grows. A grain over the whole list ignores the
+        # pointer, so the browser never names the grain. A bullet on each row and a pin beside the list cover no text.
+        rows = "".join(f"<p>Box car {n} waits in the yard</p>" for n in range(1000))
+        style = "p {margin: 0} main {position: relative; background: linear-gradient(#fff, #eee)} .grain {position:"
+        style += " absolute; inset: 0; pointer-events: none; background-image: linear-gradient(#0001, #0001)}"
+        style += (
+            " p::before, .pin::before {content: ''; display: inline-block; width: 5px; height: 5px; background: #000}"
+        )
+        style += " .pin::before {position: absolute; top: 0; right: 0}"
+        with sync_playwright() as playwright:
+            browser = playwright[BROWSER].launch()
+            page = browser.new_page(viewport={"width": 1280, "height": 800})
+            page.set_content(f'<style>{style}</style><main>{rows}<div class="grain"></div></main><i class="pin"></i>')
+            page.evaluate(
+                "window.asked = 0; for (const name of ['elementFromPoint', 'elementsFromPoint']) {"
+                " const ask = document[name].bind(document);"
+                " document[name] = (x, y) => { window.asked += 1; return ask(x, y); }; } 0"
+            )
+            found = js(page, "pixelCandidates([])")
+            asked = page.evaluate("window.asked")
+            browser.close()
+        self.assertEqual(len(found["candidates"]), 1000)
+        self.assertEqual(asked, 0)
+
+
+class StickyHeadings(unittest.TestCase):
+    def test_a_readable_heading_far_down_the_page_is_not_flagged(self):
+        rows = "<p>Car</p>" * 60
+        html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>
+body {{margin: 0; font: 16px sans-serif; background: linear-gradient(#fff, #eee)}} p {{margin: 0; height: 20px}}
+h2 {{position: sticky; top: 0; margin: 0; color: #fff; background: linear-gradient(#203040, #283850)}}</style></head>
+<body><main><h1>T</h1><section><h2>One</h2>{rows}</section><section><h2>Two</h2>{rows}</section></main></body></html>"""
+        self.assertEqual(pixel_lines(html), [])
 
 
 def edge_lines(html):
