@@ -1,0 +1,16 @@
+# Dispatch-R keeps the words for its screens in Fluent
+# (https://projectfluent.org/) files. Vale (https://vale.sh/) cannot read a
+# Fluent file by itself. This rule finds the comments and messages in a Fluent
+# file and prints them.
+#
+# A Fluent parser, such as the one that the translation check uses, would add a
+# second program to the hook. A short rule is enough, because the hook only
+# prints text for a person to read.
+extends: existence
+message: "%s"
+level: suggestion
+scope: raw
+nonword: true
+tokens:
+  - '(?m:^#.*(?:\r?\n#.*)*)'
+  - '(?m:^[^#\s].*(?:(?:\r?\n[ \t]*)*\r?\n[ \t]+\S.*)*)'

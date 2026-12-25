@@ -86,8 +86,12 @@ repos:
         alias: comments-only
         name: the comments and messages of the staged code
         args: [--config=.vale/comments-only.ini, --output=line]
-        types_or: [rust, python, shell, javascript, yaml, toml, ini, gitignore, gitattributes, editorconfig]
-        exclude: \.lock$
+        # The hook reads all text files except documents, data files, and
+        # license files. If Vale (https://vale.sh/) has no format for a new type
+        # of file, the hook prints the whole file. To print only the comments,
+        # add the type to .vale/comments-only.ini. To review a document, the
+        # reviewer reads its diff.
+        exclude: \.(md|json|xml|csv|omrif|lock)$|(^|/)LICENSE[^/]*$
         stages: [manual]
         require_serial: true
         verbose: true
@@ -406,7 +410,8 @@ repos:
         entry: sh -c 'status=0; for test in scripts/tests/test-*.sh; do sh "$test" || status=1; done; exit $status'
         language: unsupported
         pass_filenames: false
-        files: ^scripts/
+        # Some of these tests read this file or the files in .vale.
+        files: ^(scripts/|\.vale/|\.pre-commit-config\.yaml$)
 
       # Deletes old backups after an LLM agent commits. See
       # scripts/clean-backups.sh for the rules about which backups are deleted.

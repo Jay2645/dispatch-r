@@ -73,3 +73,53 @@
     cars = 3
   want: |
     1:1:CommentsOnly.Text:# Reads the `cars` list.
+- name: CSS
+  format: css
+  input: |
+    /* Sets the color of the `cars` list,
+       and of its heading. */
+    .cars { color: black; } /* One line here. */
+  want: |
+    1:4:CommentsOnly.Text:Sets the color of the `cars` list, and of its heading.
+    3:28:CommentsOnly.Text:One line here.
+- name: a Fluent file
+  format: ftl
+  input: |
+    # Shown above the list,
+    # beside the count.
+    cars-heading = Cars { $count } # here
+    cars-empty =
+        No cars yet.
+    cars-help =
+        Add a car.
+
+        Then save.
+  want: |
+    1:1:CommentsOnly.Fluent:# Shown above the list, # beside the count.
+    3:1:CommentsOnly.Fluent:cars-heading = Cars { $count } # here
+    4:1:CommentsOnly.Fluent:cars-empty = No cars yet.
+    6:1:CommentsOnly.Fluent:cars-help = Add a car. Then save.
+- name: an HTML page
+  format: html
+  input: |
+    <!-- Loads the `cars` page. -->
+    <p>No cars yet.</p><input accept="image/*">
+    <style>
+      /* Hides the list. */
+    </style>
+    <script>
+      // Draws the list.
+      let cars = 0;// Counts the cars.
+    </script>
+  want: |
+    1:1:CommentsOnly.Html:<!-- Loads the `cars` page. -->
+    4:3:CommentsOnly.Html:/* Hides the list. */
+    7:2:CommentsOnly.Html: // Draws the list.
+    8:15:CommentsOnly.Html:;// Counts the cars.
+- name: a list in a text file
+  format: txt
+  input: |
+    # Each line names one `car`.
+    boxcar
+  want: |
+    1:1:CommentsOnly.Text:# Each line names one `car`.

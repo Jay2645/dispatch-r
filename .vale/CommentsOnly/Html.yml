@@ -1,0 +1,15 @@
+# Vale (https://vale.sh/) reads the words of an HTML page and skips its
+# comments. This rule prints those comments. If the page has styles or scripts,
+# the rule prints their comments too. An HTML parser would add a second program
+# to the hook.
+extends: existence
+message: "%s"
+level: suggestion
+scope: raw
+nonword: true
+tokens:
+  - '(?s:<!--.*?-->)'
+  # If a letter or a quote comes right before a "/*", the rule skips that "/*".
+  # A value such as "image/*" then stays out of the output.
+  - '(?s:(?<![\w"''])/\*.*?\*/)'
+  - '(?m:(?:^|[ \t;{}])//.*)'
