@@ -235,7 +235,10 @@ train it is and can report the block clear beside that reason (UI-30).
 
 **Track with no detection stays with the train until someone reports it clear.**
 A tap or a route counts as that report from anyone who may give it (0010,
-section 5). The track diagram shows the train there (UI-28).
+section 5). If a train runs itself, a route for that train does not count as the
+report that another train is clear. The train waits until the track is reported
+clear ([0014](0014-dispatching.md), section 6). The track diagram shows the
+train there (UI-28).
 
 ### After a restart
 
@@ -258,7 +261,8 @@ a route, clears a signal, issues a warrant, or picks a track uses that test.
 - For a block with no detection, the answer is that nobody can tell. The answer
   also names any train last followed there. HW-18 sets who may then report the
   block clear. A piece that belongs to no block gets this answer too. On track
-  with no detection, a signal that works by itself follows the switches
+  with no detection, a signal that works by itself follows the switches. If
+  trains share that track by a track warrant, the signal stays at stop
   ([0013](0013-track-diagrams-and-signals.md), section 3).
 - **A train never blocks itself.** The track under its cars is no reason to hold
   it. The exception is a route that leads back onto that track, such as a short
@@ -271,6 +275,9 @@ a route, clears a signal, issues a warrant, or picks a track uses that test.
 their blocks, and every switch that a way names, each with its position. Routes
 for different trains conflict if they share a piece or a block. A route also
 conflicts with another train's warrant that shares a piece or a block with it.
+If two trains share track by a warrant, the warrant of one train does not
+conflict with a route of the other train there ([0014](0014-dispatching.md),
+section 3).
 
 A change to the track in layout setup is refused while a locked route or a track
 warrant uses the pieces, blocks, or devices it touches. If the change is to a

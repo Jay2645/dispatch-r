@@ -291,8 +291,9 @@ A switch moves only if:
 
 - the blocks over it are free;
 - no route holds it, or the route is being set for the same request;
-- no track warrant in force covers it, or the crew that holds the warrant is
-  asking;
+- no track warrant in force covers it, or the request comes from the crew that
+  holds the warrant or from a crew that shares that track
+  ([0014](0014-dispatching.md), section 4);
 - the requester holds its area or may work in it (UI-27).
 
 A switch that is on no track diagram has no block, so it counts as track with no
@@ -334,7 +335,8 @@ train waits until someone allowed to dispatch confirms that the track is clear.
 If a camera shows the track, the live picture appears beside the Confirm button.
 If the pictures stop arriving, the screen shows when the last picture arrived.
 
-On track with no detection, a signal that works by itself follows the switches
+On track with no detection, a signal that works by itself follows the switches.
+If trains share that track by a track warrant, the signal stays at stop
 ([0013](0013-track-diagrams-and-signals.md), section 3).
 
 ### Routes and signals
