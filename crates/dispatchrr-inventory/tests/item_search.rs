@@ -385,6 +385,24 @@ fn still_to_label_lists_only_the_items_that_need_a_label_code() {
     assert_eq!(found.total, 1);
 }
 
+#[test]
+fn every_item_that_needs_a_label_code_is_counted() {
+    let mut items = numbered(ITEMS_PER_PAGE * 2, "PHW");
+
+    for item in items.iter_mut().skip(1) {
+        item.needs_label_code = true;
+    }
+
+    let search = ItemSearch::new(items, &[]);
+    assert_eq!(search.still_to_label(), ITEMS_PER_PAGE * 2 - 1);
+}
+
+#[test]
+fn only_a_list_without_items_is_empty() {
+    assert!(ItemSearch::new(Vec::new(), &[]).is_empty());
+    assert!(!a_page_and_three_more().is_empty());
+}
+
 // See ARCH-8 in `docs/REQUIREMENTS.md` for the size of the largest layout.
 #[test]
 fn the_largest_layout_is_searched_and_paged() {

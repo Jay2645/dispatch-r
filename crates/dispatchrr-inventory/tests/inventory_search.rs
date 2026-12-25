@@ -1,18 +1,13 @@
 //! The server sends cars and locomotives to the browser as JSON. These tests
-//! turn the results of a search into JSON and read the JSON again. If a field
-//! is lost or gets a new name in the JSON, these tests fail.
+//! turn a list of items into JSON and read the JSON again. If a field is lost
+//! or gets a new name in the JSON, these tests fail.
 
 use dispatchrr_equipment::{
     InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, Role, ShopState,
 };
-use dispatchrr_inventory::{InventoryResults, InventorySearch, LayoutPart};
+use dispatchrr_inventory::{ItemList, LayoutPart};
 
-const RESULTS_JSON: &str = r#"{
-  "search": {
-    "text": "switcher",
-    "still_to_label": true,
-    "page": 2
-  },
+const LIST_JSON: &str = r#"{
   "items": [
     {
       "keys": {
@@ -58,8 +53,6 @@ const RESULTS_JSON: &str = r#"{
       "comment": "Runs well"
     }
   ],
-  "total": 21,
-  "still_to_label": 30,
   "unreadable": [
     "folder",
     "places",
@@ -117,16 +110,9 @@ fn switcher() -> InventoryItem {
     }
 }
 
-fn results(items: Vec<InventoryItem>) -> InventoryResults {
-    InventoryResults {
-        search: InventorySearch {
-            text: "switcher".to_owned(),
-            still_to_label: true,
-            page: 2,
-        },
-        items,
-        total: 21,
-        still_to_label: 30,
+fn list(items: Vec<InventoryItem>) -> ItemList {
+    ItemList {
+        items: Some(items),
         unreadable: vec![
             LayoutPart::Folder,
             LayoutPart::Places,
@@ -174,43 +160,15 @@ fn the_browser_gets_every_item_as_the_server_sent_it() {
         },
         ..switcher()
     });
-    let sent = results(items);
+    let sent = list(items);
 
     let json = serde_json::to_string(&sent).unwrap();
-    let received: InventoryResults = serde_json::from_str(&json).unwrap();
+    let received: ItemList = serde_json::from_str(&json).unwrap();
     assert_eq!(received, sent);
 }
 
 #[test]
 fn the_format_of_the_json_stays_the_same() {
-    let json = serde_json::to_string_pretty(&results(vec![switcher()])).unwrap();
-    assert_eq!(json, RESULTS_JSON);
-}
-
-#[test]
-fn a_missing_field_gets_its_default_value() {
-    let search = |text: &str, still_to_label, page| InventorySearch {
-        text: text.to_owned(),
-        still_to_label,
-        page,
-    };
-    let cases = [
-        ("{}", search("", false, 1)),
-        (r#"{"text": "PHW"}"#, search("PHW", false, 1)),
-        (r#"{"still_to_label": true}"#, search("", true, 1)),
-        (r#"{"page": 3}"#, search("", false, 3)),
-    ];
-
-    assert_eq!(InventorySearch::default(), cases[0].1);
-
-    for (json, expected) in cases {
-        let received: InventorySearch = serde_json::from_str(json).unwrap();
-        assert_eq!(received, expected);
-    }
-}
-
-#[test]
-fn a_misspelled_field_is_an_error() {
-    let received: Result<InventorySearch, _> = serde_json::from_str(r#"{"texts": "PHW"}"#);
-    assert!(received.is_err());
+    let json = serde_json::to_string_pretty(&list(vec![switcher()])).unwrap();
+    assert_eq!(json, LIST_JSON);
 }

@@ -8,8 +8,8 @@ use dioxus::prelude::*;
 use dispatchrr_equipment::{
     InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, ShopState,
 };
-use dispatchrr_inventory::{ITEMS_PER_PAGE, InventoryResults, InventorySearch};
-use dispatchrr_inventory_screens::{Find, STYLE_SHEET, SearchRequest, TEXT_FILES};
+use dispatchrr_inventory::ItemSearch;
+use dispatchrr_inventory_screens::{Find, STYLE_SHEET, TEXT_FILES};
 use dispatchrr_web_shell::browser::show_page;
 use dispatchrr_web_shell::words;
 
@@ -28,39 +28,9 @@ fn page() -> Element {
 
 #[component]
 fn Example() -> Element {
-    let items = use_hook(make_up_items);
-    let mut request = use_signal(SearchRequest::default);
+    let list = use_signal(|| ItemSearch::new(make_up_items(), &[]));
 
-    rsx! {
-        Find {
-            results: find(&items, request().search),
-            number: request().number,
-            on_search: move |next| request.set(next),
-        }
-    }
-}
-
-// This example has no server. This function searches the made-up items instead.
-fn find(items: &[InventoryItem], mut search: InventorySearch) -> InventoryResults {
-    let text = search.text.trim().to_lowercase();
-    let matches = |item: &&InventoryItem| {
-        let words = [&item.road_name, &item.full_road_number, &item.type_name];
-        let mut words = words.into_iter().chain(&item.label_code);
-        let has_text = words.any(|word| word.to_lowercase().contains(&text));
-        has_text && (!search.still_to_label || item.needs_label_code)
-    };
-    let found: Vec<_> = items.iter().filter(matches).cloned().collect();
-    let mut pages = found.chunks(ITEMS_PER_PAGE);
-    search.page = search.page.clamp(1, pages.len().max(1));
-    let page = pages.nth(search.page - 1).unwrap_or_default();
-
-    InventoryResults {
-        items: page.to_vec(),
-        total: found.len(),
-        still_to_label: items.iter().filter(|item| item.needs_label_code).count(),
-        unreadable: Vec::new(),
-        search,
-    }
+    rsx! { Find { list } }
 }
 
 fn make_up_items() -> Vec<InventoryItem> {
