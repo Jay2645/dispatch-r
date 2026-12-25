@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use dioxus::core::{ElementId, Mutation, NoOpMutations};
+use dioxus::core::{ElementId, Mutation, NoOpMutations, ScopeId};
 use dioxus::prelude::*;
 use dioxus_html::{
     PlatformEventData, SerializedFormData, SerializedHtmlEventConverter, SerializedMouseData,
@@ -14,7 +14,7 @@ use dioxus_html::{
 use dispatchrr_core::TextFile;
 use dispatchrr_equipment::{InventoryItem, ItemPlace, ShopState};
 use dispatchrr_inventory::{InventoryResults, InventorySearch};
-use dispatchrr_inventory_screens::{Find, TEXT_FILES};
+use dispatchrr_inventory_screens::{Find, SearchRequest, TEXT_FILES};
 use dispatchrr_web_shell::words::Words;
 use futures_timer::Delay;
 use gibberish::untranslated_text;
@@ -24,18 +24,26 @@ use made_up_items::{boxcar, in_a_case, named};
 mod gibberish;
 mod made_up_items;
 
-type Searches = Rc<RefCell<Vec<(Instant, InventorySearch)>>>;
+type Searches = Rc<RefCell<Vec<(Instant, SearchRequest)>>>;
+
+// The results that the server sent last, with the number of the request that
+// they answer. To make the server answer, a test changes them.
+type Answer = Rc<RefCell<(usize, InventoryResults)>>;
 
 #[component]
-fn Page(results: InventoryResults, files: Vec<TextFile>, language: String) -> Element {
+fn Page(files: Vec<TextFile>, language: String) -> Element {
     let words = Words::new(&files, &[language])?;
     use_context_provider(|| words);
     let searches: Searches = use_context();
+    let answer: Answer = use_context();
+
+    let (number, results) = answer.borrow().clone();
 
     rsx! {
         Find {
             results,
-            on_search: move |search| searches.borrow_mut().push((Instant::now(), search)),
+            number,
+            on_search: move |request| searches.borrow_mut().push((Instant::now(), request)),
         }
     }
 }
@@ -63,6 +71,7 @@ fn results(search: InventorySearch, total: usize) -> InventoryResults {
 struct Screen {
     page: VirtualDom,
     searches: Searches,
+    answer: Answer,
     text_boxes: Vec<ElementId>,
     buttons: Vec<ElementId>,
 }
@@ -75,13 +84,15 @@ impl Screen {
     fn open_in(language: &str, files: Vec<TextFile>, results: InventoryResults) -> Self {
         set_event_converter(Box::new(SerializedHtmlEventConverter));
         let searches = Searches::default();
+        let answer = Answer::new(RefCell::new((0, results)));
         let props = PageProps {
-            results,
             files,
             language: language.to_owned(),
         };
         let page = VirtualDom::new_with_props(Page, props);
-        let mut page = page.with_root_context(searches.clone());
+        let mut page = page
+            .with_root_context(searches.clone())
+            .with_root_context(answer.clone());
         let changes = page.rebuild_to_vec();
         let listeners = |wanted: &str| {
             let ids = changes.edits.iter().filter_map(|change| match change {
@@ -96,7 +107,15 @@ impl Screen {
             buttons: listeners("click"),
             page,
             searches,
+            answer,
         }
+    }
+
+    // Plays the server's answer to the request that has this number.
+    fn receive(&mut self, number: usize, results: InventoryResults) {
+        *self.answer.borrow_mut() = (number, results);
+        self.page.mark_dirty(ScopeId::APP);
+        self.page.render_immediate(&mut NoOpMutations);
     }
 
     fn html(&self) -> String {
@@ -135,7 +154,15 @@ impl Screen {
 
     fn searches(&self) -> Vec<InventorySearch> {
         let searches = self.searches.borrow();
-        searches.iter().map(|(_, search)| search.clone()).collect()
+        searches
+            .iter()
+            .map(|(_, request)| request.search.clone())
+            .collect()
+    }
+
+    fn numbers(&self) -> Vec<usize> {
+        let searches = self.searches.borrow();
+        searches.iter().map(|(_, request)| request.number).collect()
     }
 }
 
@@ -265,6 +292,109 @@ fn a_message_takes_the_place_of_an_empty_list() {
         assert!(page.contains(&status("nothing-found", text)), "{page}");
         assert!(!page.contains("<table"), "{page}");
     }
+}
+
+// Draws the box around the list. If `is_old` is true, the rows are gray.
+fn list_box(is_old: bool) -> String {
+    format!(r#"<div class="results" data-stale={is_old} aria-busy={is_old}>"#)
+}
+
+// Makes search results that hold one item. The caller chooses the type of the
+// item.
+fn one_item(text: &str, type_name: &str) -> InventoryResults {
+    let item = InventoryItem {
+        type_name: type_name.to_owned(),
+        ..boxcar()
+    };
+
+    InventoryResults {
+        items: vec![item],
+        ..results(search(text, false, 1), 1)
+    }
+}
+
+#[test]
+fn old_rows_are_gray_until_the_answer_to_the_new_request_arrives() {
+    let mut screen = Screen::open(one_item("", "[Hopper]"));
+    assert!(screen.html().contains(&list_box(false)));
+
+    screen.type_text(screen.text_boxes[0], "box");
+    let page = screen.html();
+    assert!(page.contains(&list_box(true)), "{page}");
+    assert!(page.contains("[Hopper]"), "{page}");
+
+    screen.receive(1, one_item("box", "[Caboose]"));
+    let page = screen.html();
+    assert!(page.contains(&list_box(false)), "{page}");
+    assert!(page.contains("[Caboose]"), "{page}");
+}
+
+// A person types "box". The server's answer for the earlier text "bo" comes
+// late.
+#[test]
+fn the_answer_to_an_earlier_request_does_not_change_the_rows() {
+    let mut screen = Screen::open(one_item("", "[Hopper]"));
+    screen.type_text(screen.text_boxes[0], "bo");
+    screen.type_text(screen.text_boxes[0], "box");
+
+    screen.receive(1, one_item("bo", "[Caboose]"));
+    let page = screen.html();
+    assert!(page.contains("[Hopper]"), "{page}");
+    assert!(!page.contains("[Caboose]"), "{page}");
+    assert!(page.contains(&list_box(true)), "{page}");
+}
+
+// The text is the same as at the start, but the request for it is new.
+#[test]
+fn the_rows_stay_gray_if_a_person_erases_the_new_text() {
+    let mut screen = Screen::open(one_item("", "[Hopper]"));
+    screen.type_text(screen.text_boxes[0], "box");
+    screen.type_text(screen.text_boxes[0], "");
+    let page = screen.html();
+    assert!(page.contains(&list_box(true)), "{page}");
+
+    screen.receive(2, one_item("", "[Caboose]"));
+    let page = screen.html();
+    assert!(page.contains(&list_box(false)), "{page}");
+    assert!(page.contains("[Caboose]"), "{page}");
+}
+
+#[test]
+fn rows_stay_put_until_a_person_asks_for_something_new() {
+    let mut screen = Screen::open(one_item("", "[Hopper]"));
+    screen.receive(0, one_item("", "[Caboose]"));
+    assert!(screen.html().contains("[Hopper]"));
+
+    screen.type_text(screen.text_boxes[0], "box");
+    screen.receive(1, one_item("box", "[Gondola]"));
+    screen.receive(1, one_item("box", "[Tank car]"));
+    let page = screen.html();
+    assert!(page.contains("[Gondola]"), "{page}");
+    assert!(!page.contains("[Tank car]"), "{page}");
+}
+
+#[tokio::test]
+async fn each_request_has_the_next_number() {
+    let mut screen = Screen::open(InventoryResults {
+        still_to_label: 8,
+        ..results(search("", false, 1), 1)
+    });
+    screen.click(screen.buttons[0]);
+    screen.type_text(screen.text_boxes[0], "b");
+    screen.type_text(screen.text_boxes[0], "bo");
+    screen.wait(LONG_PAUSE).await;
+    assert_eq!(screen.numbers(), [1, 3]);
+}
+
+#[test]
+fn the_still_to_label_button_turns_the_rows_gray() {
+    let mut screen = Screen::open(InventoryResults {
+        still_to_label: 8,
+        ..results(search("", false, 1), 1)
+    });
+    screen.click(screen.buttons[0]);
+    let page = screen.html();
+    assert!(page.contains(&list_box(true)), "{page}");
 }
 
 #[test]

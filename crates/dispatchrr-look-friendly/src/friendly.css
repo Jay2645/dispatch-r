@@ -247,6 +247,23 @@ main:focus-visible {
   font-size: 0.875rem;
 }
 
+/* The rows are gray while the list waits for the results of a new search. Some
+   people cannot see that the rows turned gray. For them, a dashed border also
+   marks the old rows. */
+.results[data-stale="true"] .equipment {
+  border-style: dashed;
+  border-color: var(--quiet-text);
+  background: var(--raised);
+  color: var(--quiet-text);
+}
+
+.results[data-stale="true"] .equipment .plate,
+.results[data-stale="true"] .equipment .label-code {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--quiet-text);
+}
+
 /* Some people choose a few colors for everything on their screen. The browser
    then ignores most of the colors in this file. `Highlight` is one of the
    colors that the person chose. */
