@@ -372,6 +372,65 @@ class FieldHint(unittest.TestCase):
         self.assertIn("far too long", found[0])
 
 
+class TextInAHiddenBox(unittest.TestCase):
+    # A page can hide a heading from sight and still let a screen reader read it. To do that, pages usually put the
+    # heading in a box only 1 px wide. The box is too narrow to show the words.
+    HIDDEN = "main {padding: 16px} .sr {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}"
+    BODY = (
+        '<h2 class="sr"><label for="find">Search the whole roster</label></h2><input id="find">'
+        '<table><thead class="sr"><tr><th>Road number of the car</th></tr></thead><tbody><tr><td>12</td></tr></tbody></table>'
+    )
+
+    def test_text_inside_a_hidden_box_is_not_reported(self):
+        for check in ("clipped", "reflow", "long-language"):
+            with self.subTest(check):
+                self.assertEqual(problems(check, self.HIDDEN, self.BODY), [])
+
+    def test_every_way_to_clip_a_box_to_nothing_hides_its_text(self):
+        css = ".cut {width: 40px; overflow: hidden; white-space: nowrap; clip-path: %s}"
+        body = '<div class="cut"><span>Search the whole roster</span></div>'
+        for clip in ("inset(50% 0)", "inset(60%)", "inset(0 50%)", "inset(100% 0 0)"):
+            with self.subTest(clip):
+                self.assertEqual(problems("clipped", css % clip, body), [])
+
+        for clip in ("inset(10%)", "inset(50% 0 0 0)"):
+            with self.subTest(clip):
+                self.assertTrue(problems("clipped", css % clip, body))
+
+    def test_the_other_usual_ways_to_hide_a_box_hide_its_text_too(self):
+        body = '<div class="sr"><span>Search the whole roster</span></div>'
+        base = ".sr {position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; %s}"
+        with self.subTest("a box of 1px"):
+            self.assertEqual(problems("clipped", base % "clip: auto", body), [])
+
+    def test_clip_hides_the_text_of_a_placed_box_of_any_size(self):
+        body = '<div class="sr"><span>Search the whole roster</span></div>'
+        css = (
+            ".sr {width: 40px; height: 20px; overflow: hidden; white-space: nowrap; clip: rect(1px, 1px, 1px, 1px); %s}"
+        )
+        self.assertEqual(problems("clipped", css % "position: absolute", body), [])
+        self.assertTrue(problems("clipped", css % "position: static", body))
+
+    def test_a_small_box_that_is_not_placed_or_has_no_box_of_its_own_is_still_reported(self):
+        cases = {
+            ".c {width: 1px; height: 1px; overflow: hidden}": "<span>Search the whole roster</span>",
+            "main {width: 40px; overflow: hidden} p {white-space: nowrap} .c {display: contents; position: relative; overflow: hidden}": "<p>Search the whole roster</p>",
+        }
+        for css, text in cases.items():
+            with self.subTest(css):
+                self.assertTrue(problems("clipped", css, f'<div class="c">{text}</div>'))
+
+    def test_a_flat_box_that_cuts_off_its_text_is_still_reported(self):
+        body = '<div class="c"><p>Search the whole roster</p></div>'
+        for css in (".c {height: 0; overflow: hidden}", ".c {position: relative; height: 0; overflow: hidden}"):
+            with self.subTest(css):
+                self.assertTrue(problems("clipped", css, body))
+
+    def test_a_box_that_a_person_can_see_and_that_cuts_off_its_text_is_still_reported(self):
+        css = ".cut {width: 40px; overflow: hidden; white-space: nowrap}"
+        self.assertTrue(problems("clipped", css, '<div class="cut"><span>Search the whole roster</span></div>'))
+
+
 class BrokenWordDigits(unittest.TestCase):
     def test_a_wheel_arrangement_split_at_its_hyphens_is_flagged(self):
         css = "p {width: 36px; font: 18px sans-serif; overflow-wrap: anywhere}"
