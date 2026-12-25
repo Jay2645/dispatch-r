@@ -99,6 +99,7 @@ it, and this file changes with it.
 
 | Piece | Status |
 |---|---|
+| How track diagrams, signals, dispatching, and trains that run themselves work ([record 0013](architecture/0013-track-diagrams-and-signals.md) and [record 0014](architecture/0014-dispatching.md)) | done |
 | A track diagram, signals that follow occupancy, the dispatcher's desk, the radio between crews, the dispatcher, and automated trains (HW-13), the reason a train is held (UI-30), a check that a train fits its track (HW-22), sending a train to a yard (HW-23), track with overhead wire (HW-24), and a track plan brought in from [AnyRail](https://www.anyrail.com/) (HW-25) | later |
 
 ## Automation

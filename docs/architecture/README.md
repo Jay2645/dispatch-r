@@ -27,3 +27,5 @@ what follows from it.
 | 0009 | [The track model](0009-track-model.md) | Accepted |
 | 0010 | [Train safety and permissions](0010-train-safety.md) | Accepted |
 | 0012 | [The public interface](0012-the-public-interface.md) | Accepted |
+| 0013 | [Track diagrams and signals](0013-track-diagrams-and-signals.md) | Accepted |
+| 0014 | [Dispatching and trains that run themselves](0014-dispatching.md) | Accepted |
