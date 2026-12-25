@@ -18,7 +18,11 @@ icu_locale_core = "2.1.1"
 # This feature lets two threads share one `DecimalFormatter`.
 icu_provider = { version = "2.1.1", features = ["sync"] }
 intl-memoizer = "0.5.3"
+serde = { version = "1.0.229", features = ["derive"] }
 unic-langid = "0.9.6"
+
+[dev-dependencies]
+serde_json = "1.0.157"
 
 [package.metadata.cargo-machete]
 # We list `icu_provider` only to turn on its `sync` feature.

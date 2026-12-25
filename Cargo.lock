@@ -1188,6 +1188,8 @@ dependencies = [
  "icu_locale_core",
  "icu_provider",
  "intl-memoizer",
+ "serde",
+ "serde_json",
  "unic-langid",
 ]
 
