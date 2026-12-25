@@ -1,14 +1,18 @@
 //! Connects Dispatch-R's page to the browser. The page asks the browser for the
 //! web address, the languages that the person reads, and the colors that the
-//! person prefers.
+//! person prefers. The page also downloads files through the browser.
 
-use dioxus::core::queue_effect;
+use std::fmt;
+use std::pin::Pin;
+
+use dioxus::core::{anyhow, queue_effect};
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
-use web_sys::js_sys::Function;
+use gloo_net::http::Request;
+use web_sys::js_sys::{Date, Function};
 use web_sys::wasm_bindgen::JsCast;
 use web_sys::wasm_bindgen::prelude::Closure;
-use web_sys::{FocusOptions, HtmlElement, MediaQueryList, Storage};
+use web_sys::{AbortController, FocusOptions, HtmlElement, MediaQueryList, Storage};
 
 use crate::frame::{Job, STYLE_SHEET, show_frame};
 use crate::settings::{Settings, THEME_SETTING, Theme, saved_as};
@@ -173,6 +177,76 @@ pub fn show_from_top(selector: &str) {
 
     if let Some(element) = find(selector) {
         element.scroll_into_view();
+    }
+}
+
+/// The page keeps working while this task waits for the browser.
+pub type BrowserTask<T> = Pin<Box<dyn Future<Output = T>>>;
+
+/// Downloads the file at a web address. If no server answers, the result is the
+/// browser's error. If the caller drops the task, the browser stops the
+/// download.
+pub type Download = fn(&'static str) -> BrowserTask<Result<Answer>>;
+
+/// Holds the first part of the server's answer to a download. The rest of the
+/// answer is the file.
+pub struct Answer {
+    /// This number is the answer's [HTTP status]. If the server sends the file,
+    /// the status is 200.
+    ///
+    /// [HTTP status]: https://developer.mozilla.org/docs/Web/HTTP/Status
+    pub status: u16,
+    /// This text is the answer's `ETag`. Dispatch-R's server sends a different
+    /// `ETag` for each new version of a file.
+    pub etag: Option<String>,
+    /// The answer came at this time. The number counts the milliseconds since
+    /// the start of 1970.
+    pub time: f64,
+    /// Reads the file. If the connection breaks, the result is the browser's
+    /// error.
+    pub text: BrowserTask<Result<String>>,
+}
+
+// Rust (https://rust-lang.org/) cannot print the task in `text`.
+impl fmt::Debug for Answer {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Answer")
+            .field("status", &self.status)
+            .field("etag", &self.etag)
+            .field("time", &self.time)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Downloads a file with the browser. See [`Download`].
+pub fn download(address: &'static str) -> BrowserTask<Result<Answer>> {
+    Box::pin(async move {
+        let controller = AbortController::new().map_err(|problem| anyhow!("{problem:?}"))?;
+        let running = RunningDownload(controller);
+        let request = Request::get(address).abort_signal(Some(&running.0.signal()));
+        let response = request.send().await?;
+
+        Ok(Answer {
+            status: response.status(),
+            etag: response.headers().get("etag"),
+            time: Date::now(),
+            text: Box::pin(async move {
+                let text = response.text().await?;
+                drop(running);
+                Ok(text)
+            }),
+        })
+    })
+}
+
+// Stops a download when the page no longer waits for it. Without this type, the
+// browser keeps downloading the file. If the page then starts a new download,
+// both downloads run together.
+struct RunningDownload(AbortController);
+
+impl Drop for RunningDownload {
+    fn drop(&mut self) {
+        self.0.abort();
     }
 }
 
