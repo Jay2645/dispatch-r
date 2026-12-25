@@ -2,10 +2,14 @@
 
 use std::rc::Rc;
 
+use dioxus::Result;
+use dioxus::core::anyhow;
 use dioxus::prelude::try_consume_context;
 use dispatchrr_core::{
     FluentArgs, LanguageIdentifier, MessageError, TextFile, TextFileError, TextLookup,
 };
+
+use crate::browser::date_and_time_in;
 
 /// The text files of this crate.
 pub const TEXT_FILES: &[TextFile] = &[
@@ -77,4 +81,25 @@ pub fn message_with(key: &str, args: &FluentArgs<'_>) -> Result<String, MessageE
     let words: Words =
         try_consume_context().ok_or_else(|| MessageError::Missing(key.to_owned()))?;
     words.texts.message(&words.languages, key, args)
+}
+
+/// Has the type of [`date_and_time`]. A screen should take the function as a
+/// value of this type. A test without a browser can then use another function.
+pub type DateAndTime = fn(f64) -> Result<(String, String)>;
+
+/// Turns a time into two texts, such as "Wednesday, November 25" and "8:15 PM".
+/// `milliseconds` counts from the start of 1970. This function works only in a
+/// browser.
+///
+/// # Errors
+///
+/// If the page does not provide the [`Words`], this function returns an error.
+pub fn date_and_time(milliseconds: f64) -> Result<(String, String)> {
+    let words = try_consume_context::<Words>();
+    let language = words.as_ref().and_then(Words::language);
+    let language = language.ok_or_else(|| anyhow!("the page has no language"))?;
+
+    // The first call takes about 50 milliseconds on a slow phone. Call this
+    // function only if a person needs to see the date.
+    Ok(date_and_time_in(&language.to_string(), milliseconds))
 }

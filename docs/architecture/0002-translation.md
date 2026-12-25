@@ -311,12 +311,19 @@ crates/dispatchrr-web-shell/
 
 ### Numbers, dates, and units
 
-- Numbers, dates, times, the fast clock, lengths, and speeds go through one
-  formatting step in Dispatch-R's text lookup, which follows the language.
+- Each type of value goes through one formatting step, which follows the
+  language. No screen formats a value by itself.
+- The text lookup formats numbers, lengths, speeds, and the date and time of the
+  fast clock. It also formats real dates that are not on the web page, such as
+  the date on a printed switch list.
   `fluent-bundle` does not format numbers by language itself. The crate offers
   a hook for this (`set_formatter`), and the lookup uses it. The
   [`icu_decimal`](https://crates.io/crates/icu_decimal) crate writes each
   number. An English reader sees `12,345`, and a German reader sees `12.345`.
+- On the web page, the browser formats real dates and times of day. A screen gets
+  the text from the function `date_and_time` of the web shell. The browser
+  already has the date formats of each language, and it uses the time zone of the
+  person's device.
 - Fluent's `NUMBER()` function is used inside messages only to choose plural
   and ordinal forms. The lookup turns Fluent's built-in functions on.
 

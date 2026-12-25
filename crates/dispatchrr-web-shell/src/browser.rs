@@ -9,6 +9,9 @@ use dioxus::core::{anyhow, queue_effect};
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
 use gloo_net::http::Request;
+use web_sys::js_sys::Intl::{
+    DateTimeFormatOptions, DayFormat, MonthFormat, NumericFormat, WeekdayFormat,
+};
 use web_sys::js_sys::{Date, Function};
 use web_sys::wasm_bindgen::JsCast;
 use web_sys::wasm_bindgen::prelude::Closure;
@@ -200,7 +203,7 @@ pub struct Answer {
     /// `ETag` for each new version of a file.
     pub etag: Option<String>,
     /// The answer came at this time. The number counts the milliseconds since
-    /// the start of 1970.
+    /// the start of 1970. See [`date_and_time`](crate::words::date_and_time).
     pub time: f64,
     /// Reads the file. If the connection breaks, the result is the browser's
     /// error.
@@ -248,6 +251,24 @@ impl Drop for RunningDownload {
     fn drop(&mut self) {
         self.0.abort();
     }
+}
+
+/// Writes a date and a time of day in `language`, such as `en-US`. The times
+/// are in the time zone of the person's device. See
+/// [`date_and_time`](crate::words::date_and_time).
+pub(crate) fn date_and_time_in(language: &str, milliseconds: f64) -> (String, String) {
+    let date_format = DateTimeFormatOptions::new();
+    date_format.set_weekday(WeekdayFormat::Long);
+    date_format.set_month(MonthFormat::Long);
+    date_format.set_day(DayFormat::Numeric);
+    let time_format = DateTimeFormatOptions::new();
+    time_format.set_hour(NumericFormat::Numeric);
+    time_format.set_minute(NumericFormat::TwoDigit);
+
+    let moment = Date::new(&milliseconds.into());
+    let date = moment.to_locale_date_string(language, &date_format);
+    let time = moment.to_locale_time_string_with_options(language, &time_format);
+    (date.into(), time.into())
 }
 
 fn find(selector: &str) -> Option<HtmlElement> {
