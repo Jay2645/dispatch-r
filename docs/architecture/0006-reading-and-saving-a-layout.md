@@ -116,8 +116,10 @@ TODO: have the server program ask for the approval and save it.
 
 - **A change is saved whole, or the person is told what was not saved.** One
   change can touch records from several modules, such as a new locomotive's
-  equipment and roster records. If the home program has changed one of the
-  files to be written, nothing is written (0007, section 3).
+  equipment and roster records. If the home program has changed one of the files
+  to be written, none of the home program's files is written, and the change
+  waits (0007, section 3). The parts of a change that waits can reach the home
+  program's files at different times (0007, section 7).
 - **The home program may act on a change.** For example, moving a car can change
   what JMRI's trains do with it. The person is told about such an effect and
   agrees before anything is saved.

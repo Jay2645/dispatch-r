@@ -219,7 +219,8 @@ These decisions follow the standing rules below:
 ### Types of request
 
 **Layout changes** alter what is saved: move a car, raise a bad order, add a
-locomotive. They must never be lost and are safe to send twice.
+locomotive. They must never be lost and are safe to send twice. See 0007,
+section 7, for the one way to lose a change that waits.
 
 - A layout change is **answered only when it is on disk.** The web page on a
   phone, once told "saved", can forget the request.
@@ -229,22 +230,21 @@ locomotive. They must never be lost and are safe to send twice.
   same request twice leaves the layout exactly as carrying it out once.
 - **Safe to send twice is not the same as safe to send late.** A phone's queue
   can wait for days, so a change to something that already exists also carries
-  what the sender last saw ("it was on shelf 2"). If another person or
-  JMRI has changed one of those values since, the request is not carried out. The
-  person is shown the request and decides what to do. A late request never
-  quietly puts back what someone else changed. Requests that only add something,
-  such as logging a new bad order, have nothing to collide with and, if the
-  sender is allowed to make them, go through whenever the area
-  they belong to can be written. If the area cannot be written,
-  the type of request decides whether it is held or refused
-  (0004, section 12). Issuing or releasing a track warrant is
-  the exception (section 5): it is done at once or refused, never queued or
-  held. A held request is answered as held, never as saved, and the sender keeps
-  it queued until it is answered as saved. Every record that a request creates
-  carries its own ID. Every entry that a request adds to a thing's history also
-  carries an ID. A repeat that arrives after the record of request IDs has moved
-  on still finds the entry there under its ID and adds nothing. The repeat is
-  answered as done and never overwrites what has been changed since.
+  what the sender last saw ("it was on shelf 2"). If another person or JMRI has
+  changed one of those values since, the request is not carried out. The person
+  is shown the request and decides what to do. A late request never quietly puts
+  back what someone else changed. Requests that only add something, such as
+  logging a new bad order, have nothing to collide with. If the sender is
+  allowed to make them, they go through. If the home program's files cannot be
+  written now, Dispatch-R saves the change in files that only Dispatch-R uses.
+  The change waits there (0004, section 12). The answer is `saved`, so the
+  sender can forget the request. A track warrant never waits. Dispatch-R issues
+  or releases the warrant at once, or refuses the request (section 5). Every
+  record that a request creates carries its own ID. Every entry that a request
+  adds to a thing's history also carries an ID. A repeat that arrives after the
+  record of request IDs has moved on still finds the entry there under its ID
+  and adds nothing. The repeat is answered as done and never overwrites what has
+  been changed since.
 - **A new label code can collide, so it is treated as a change.** A device
   that creates things while offline may only use item and container codes
   that the layout has set aside for it beforehand, each scheme counted on its
@@ -312,8 +312,8 @@ locomotive. They must never be lost and are safe to send twice.
   or undone: it is a case for the write guard in 0004, section 12, and the user
   is shown what was left unapplied. If neither can be done, the user is shown
   exactly which parts were saved and which were not, never a blanket "not
-  saved". Any change that had been worked out on top of the failed one fails
-  with it. Record [0007](0007-saving-changes-to-a-layout.md) designs this.
+  saved". A change that such a save could not write waits (0004, section 12).
+  Record [0007](0007-saving-changes-to-a-layout.md) designs this.
 - The IDs of requests already carried out are **kept with the layout**, in
   the extras, and are written only after the change itself is on disk. They
   survive a restart and travel with a check-out, for at least as long as a
@@ -420,9 +420,10 @@ other way it is the opposite.
   hands it to be saved, and only when the save has succeeded does the finished
   copy that screens read change and the event go out. If the save fails, it is
   finished or undone as section 1 describes, the layout in memory is brought
-  back in line with what is on disk, and each request is told what became of
-  it. For a change that was requested, memory never shows anyone something the
-  disk does not have.
+  back in line with what is on disk, and each request is told what became of it.
+  For a change that was requested, memory never shows anyone something the disk
+  does not have. If a change waits for the home program's files, the change is
+  already on disk in the files that only Dispatch-R uses.
 - The logic that decides things has no clock and makes no random numbers of its
   own. The time and any new ID are handed in from outside, so the same code runs
   in the server, in the browser, and in tests. Time limits in seconds or minutes
@@ -434,7 +435,7 @@ other way it is the opposite.
 | | Contents | Location | Survives a restart? |
 |---|---|---|---|
 | **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
-| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer or container. The data folder is never inside the layout's folder or on a network share that other computers can read | Yes |
+| **The install** | Everyone's sign-ins, the install's owner's first; sessions, paired devices, invites, the one-time setup code, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, where the layout's folder is, and what waits to be written to that folder (0007, section 7) | A data folder belonging to this computer or container. The data folder is never inside the layout's folder or on a network share that other computers can read | Yes |
 | **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory. Dispatch-R also saves a few of these facts in files. The list under this table names them | Only the facts that Dispatch-R saves in files |
 
 - The layout's folder can be copied, checked out to a show laptop, or handed
@@ -442,15 +443,16 @@ other way it is the opposite.
   settings that JMRI saves can hold a password, such as one for an MQTT broker;
   those are JMRI's, they stay where JMRI put them, and what a check-out does
   with them is in 0007, section 9.
-- A person's name on a car or a crew list is layout data. That person's
-  password or paired phone is install data. A sign-in is linked to the person
-  it is for by that person's ID in the layout, which is also what the record
-  of requests holds as the sender, so the two still match after a check-out. A
-  sign-in can exist before that link does, as it must on a folder that cannot
-  be written yet. The link is made when the folder can next be written, and
-  until then the sign-in can make no layout change, which a folder that
-  cannot be written would not take anyway. Sign-ins are install data: a
-  show laptop starts with the layout and none of the home sign-ins.
+- A person's name on a car or a crew list is layout data. That person's password
+  or paired phone is install data. A sign-in is linked to the person it is for
+  by that person's ID in the layout, which is also what the record of requests
+  holds as the sender, so the two still match after a check-out. A sign-in can
+  exist before that link does, as it must on a folder that nobody has set up in
+  Dispatch-R yet. Until the link is made, the sign-in can make no layout change.
+  If Dispatch-R cannot write in a folder that is already set up, the link waits
+  like any other change (0007, section 7), and the sign-in can make changes.
+  Sign-ins are install data: a show laptop starts with the layout and none of
+  the home sign-ins.
 - **Each computer has its own choice of hardware connections, which is never
   part of the layout.** The address of a network bridge or the name of a serial
   port differs from one computer to the next, so a layout arriving on a show
@@ -465,35 +467,37 @@ other way it is the opposite.
 - **One scrap of live state is written down: which locomotives Dispatch-R last
   commanded and has not since brought to a stop.** The list is kept in the
   install's data folder. A locomotive is added, and the list is on disk, before
-  the first command that gives it a speed is sent. It comes off when it is next
-  seen at zero, however it came to stop, or when Dispatch-R can see that a
-  handheld throttle has taken it over, since it is then no longer Dispatch-R's
-  to stop. While the locomotive runs, a change of speed does not touch the list.
-  Switching track power on through Dispatch-R counts as driving too, because a
-  command station can start trains again when it powers up: a mark that
-  Dispatch-R switched power on goes on the list before that command is sent. It
-  comes off once Dispatch-R has seen what that power-up set moving. Each train
-  that started goes on the list in its own right. The mark itself is cleared, so
-  that power switched on for a session in which Dispatch-R drives nothing leaves
-  the list empty. The list goes by what a locomotive was last told, whoever
-  holds a lease on it. A container can restart the program within seconds of a
-  crash. If the list is not empty when the program comes back, the program makes
-  an emergency stop before doing anything else. The emergency stop covers every
-  train on the layout, even a train that is not on the list (0004, section 11).
-  With an empty list it does nothing. Without the list, a crash would leave a
-  train running with nobody holding it and a fresh server with no record of it.
-  This only helps if the program comes back. It does not replace a stop that
-  works without Dispatch-R (a button on the command station, a handheld
-  throttle, the power switch), which every layout should have within reach. The
-  stopping is done as each hardware connection comes up, before that connection
-  accepts any request. A mark that an emergency stop is standing is kept beside
-  the list. The mark does not count as a train being driven, and it keeps
-  programs from driving after a restart until someone clears the stop. If a
-  program loses its train, Dispatch-R stops that train and the trains that could
-  reach it ([0010](0010-train-safety.md), section 3). A mark for that stop is
-  kept beside the list too. The trains that programs have to wait for, because a
-  person stopped them, are kept there too and do not count as being driven
-  ([0010](0010-train-safety.md), section 3).
+  the first command that gives it a speed is sent. The list records the DCC
+  address that each command was sent to. Someone may change the locomotive's
+  address while the locomotive runs (0010, section 2). The locomotive comes off
+  the list when it is next seen at zero, however it came to stop, or when
+  Dispatch-R can see that a handheld throttle has taken it over, since it is
+  then no longer Dispatch-R's to stop. While the locomotive runs, a change of
+  speed does not touch the list. Switching track power on through Dispatch-R
+  counts as driving too, because a command station can start trains again when
+  it powers up: a mark that Dispatch-R switched power on goes on the list before
+  that command is sent. It comes off once Dispatch-R has seen what that power-up
+  set moving. Each train that started goes on the list in its own right. The
+  mark itself is cleared, so that power switched on for a session in which
+  Dispatch-R drives nothing leaves the list empty. The list goes by what a
+  locomotive was last told, whoever holds a lease on it. A container can restart
+  the program within seconds of a crash. If the list is not empty when the
+  program comes back, the program makes an emergency stop before doing anything
+  else. The emergency stop covers every train on the layout, even a train that
+  is not on the list (0004, section 11). With an empty list it does nothing.
+  Without the list, a crash would leave a train running with nobody holding it
+  and a fresh server with no record of it. This only helps if the program comes
+  back. It does not replace a stop that works without Dispatch-R (a button on
+  the command station, a handheld throttle, the power switch), which every
+  layout should have within reach. The stopping is done as each hardware
+  connection comes up, before that connection accepts any request. A mark that
+  an emergency stop is standing is kept beside the list. The mark does not count
+  as a train being driven, and it keeps programs from driving after a restart
+  until someone clears the stop. If a program loses its train, Dispatch-R stops
+  that train and the trains that could reach it ([0010](0010-train-safety.md),
+  section 3). A mark for that stop is kept beside the list too. The trains that
+  programs have to wait for, because a person stopped them, are kept there too
+  and do not count as being driven ([0010](0010-train-safety.md), section 3).
 - **If Dispatch-R cannot read one of these notes after a restart, it assumes
   that it was driving trains and that an emergency stop is standing.** The notes
   are the list of trains being driven, the marks for stops, and the list of
@@ -616,10 +620,10 @@ other way it is the opposite.
   Assistant entity.
 - **Something new in JMRI simply gets an ID.** A car, a locomotive, a location,
   a track, a train, or a route can appear in JMRI's files. If no ID has gone
-  missing in the same load, it is new, and it is given an ID with no fuss.
-  If the folder cannot be written at that moment, the new thing is shown by
-  its JMRI identifier, is sent to no integration, and gets its ID when the
-  folder can next be written.
+  missing in the same load, it is new, and it is given an ID with no fuss. If
+  the folder cannot be written at that moment, Dispatch-R keeps the new ID in
+  the install's data folder. Until Dispatch-R has written the ID to the layout's
+  folder, the new thing is sent to no integration.
 - **A match that fails is never patched up silently.** If an ID has lost its
   JMRI entry and an unfamiliar entry has appeared in the same load (a
   renumbering, a relabel, or a thing deleted and added again), Dispatch-R does

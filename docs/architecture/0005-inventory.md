@@ -187,6 +187,20 @@ proposal already filled in, costs the person a minute.
   number, and type come from that list. Details such as its DCC address,
   decoder, and function names come from the roster. Dispatch-R keeps its own
   link between the Operations entry and the roster entry (0001 section 5).
+- **A person can add, change, or delete a locomotive while the roster cannot be
+  written.** The change waits ([0007](0007-saving-changes-to-a-layout.md),
+  section 7). A changed value, such as a DCC address, is shown with the roster's
+  value beside it. A deleted locomotive goes to the trash. The roster may still
+  have an entry for that locomotive. Dispatch-R does not show that entry as a
+  new locomotive.
+- **If a new DCC address waits for the roster, a throttle uses the new address
+  right away.** After Dispatch-R has written the address to the roster, the
+  address in the roster counts as usual. A throttle that works through JMRI uses
+  the address in the roster. If the roster gets a different address in the
+  meantime, the throttle asks which one to use until a person has picked one. If
+  another locomotive has the address that a person enters, the form shows a
+  warning. See [0010](0010-train-safety.md), section 2, for a change while the
+  locomotive is being driven.
 - A locomotive in the roster and not in Operations is still a piece of
   equipment: it is shown, found, and listed like any other, with no place. The
   locomotive is entered in Operations when the person gives it a place or puts
