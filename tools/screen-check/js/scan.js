@@ -28,7 +28,9 @@
   },
 
   // The structure, naming, and look checks that need no click or scroll.
-  // first: the screen as loaded; checks of a filter's default value are made only then, not after clicks chose values.
+  // `first` is false if the click pass has already used a control on the
+  // screen. A click can change the value of a filter, so the check of a
+  // filter's default value runs only if `first` is true.
   extra(phone, first) {
     return [].concat(
       this.surfaceProblems(),

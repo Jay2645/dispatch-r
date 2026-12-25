@@ -43,7 +43,8 @@ INVISIBLE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title
 ALWAYS_SQUEEZED = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title>
 <style>body {margin: 0; font: 18px sans-serif} p {margin: 0; width: 60px}</style></head>
 <body><main><h1>T</h1>%s<p>alpha bravo charlie delta</p></main></body></html>"""
-# A column a tenth of the window wide: two words a line on a desktop, one word a line at 200% zoom.
+# This column takes up a tenth of the window's width. On a desktop, two words
+# fit on each line. At 200% zoom, only one word fits.
 SQUEEZED_WHEN_ZOOMED = ALWAYS_SQUEEZED.replace("width: 60px", "width: 10vw") % ""
 CONTROL = '<button data-control="a" data-setting="dr-text=100">Standard</button><button data-control="b" data-setting="dr-text=300">Largest</button>'
 

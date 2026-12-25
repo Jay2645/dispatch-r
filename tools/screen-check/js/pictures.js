@@ -29,8 +29,16 @@
     return sum / (d.length / 4);
   },
 
-  // For each text, the contrast of its color against the background pixels in its rectangles. The pictures
-  // are strips of the page, each with the y it starts at; the ratio `worst` of the way up from the worst is taken.
+  // Measures how well each text stands out from its background. The result is a
+  // list with one contrast ratio for each text. The caller passes in pictures
+  // of the page. Each picture shows one strip of the page. The caller also
+  // gives the y position where each strip starts. For each text, the caller
+  // gives the color of the text and a list of rectangles on the page. The
+  // function compares the color with every background pixel inside those
+  // rectangles.
+  // `worst` is the share of the pixels to ignore. If `worst` is 0.03, the
+  // function ignores the 3% of the pixels with the lowest contrast. The result
+  // for the text is the lowest contrast ratio among the remaining pixels.
   async worstAroundText([strips, items, worst]) {
     const pictures = [];
     for (const [b64, top] of strips) {

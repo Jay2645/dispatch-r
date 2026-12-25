@@ -131,11 +131,16 @@ def causes_of(problems):
 
 
 def new_in_states(defaults, changed):
-    """{state: [(check, text)]}: what a view or opened state has under settings that it did not have at the defaults.
+    """Finds the problems that appear only after the settings change.
 
-    An opened state is compared with the same state at the defaults. Some states open only under the
-    changed settings. Each of those is compared with its view at the default settings. Sometimes a view and its
-    opened state have the same problem under the changed settings. The report then lists the problem once, for the view.
+    The result is {state: [(check, text)]}. Each state is either a view or an
+    opened state. An opened state is a view after a click on a control that
+    opens something, such as a menu or a picker.
+
+    An opened state is compared with the same state at the defaults. Some states open only under the changed
+    settings. If a state does not open at the default settings, the function compares that state with the view that
+    the click started from, at the default settings. Sometimes a view and its opened state have the same problem
+    under the changed settings. The report then lists the problem once, for the view.
     """
     found = {}
     for state, problems in changed.items():
@@ -148,10 +153,14 @@ def new_in_states(defaults, changed):
 
 
 def new_under_settings(run, target, views, place, combinations, largest):
-    """{cause: [first place, text, times seen]} for the problems the defaults do not have, over every combination.
+    """Finds the problems that appear only after the settings change.
 
-    Opened states are compared only at the largest combination (each key's last value). They cost a click and a
-    scan each. The largest settings squeeze them most.
+    The function tries every combination of settings. The result is {cause:
+    [first place, text, times seen]}.
+
+    Each opened state costs a click and a scan. `largest` holds the last value of each key. To save time, the check
+    looks at opened states only at the default settings and at `largest`. The largest settings squeeze an opened
+    state the most.
     """
     defaults, stored = problems_by_view(run, target, views, place, None, opened=True)
     causes = {}

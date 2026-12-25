@@ -365,14 +365,20 @@ class TargetSizeUnderPinnedChrome(unittest.TestCase):
         self.assertTrue(self.target_size(css))
 
     def test_a_small_control_partly_under_a_pinned_bar_is_still_a_small_target(self):
-        """Only a control big enough on its own is let off; a tiny one under the bar is small at any scroll."""
+        """The check ignores a size failure under a bar only if the control is large enough.
+
+        The tiny controls under the bar are too small at any scroll position.
+        """
         css = ".bar {position: fixed; left: 0; right: 0; bottom: 0; height: 60px} .row {position: absolute; bottom: 52px; left: 10px; display: flex} .row button {width: 14px; height: 14px; padding: 0}"
         body = '<div class="row"><button>A</button><button>B</button></div><div class="bar"><button style="width:100%;height:60px">Stop</button></div>'
         lines = run_tool(HEAD % (css, body), *options_for("axe", "412"))
         self.assertTrue(of_check(lines, "axe:target-size"))
 
     def test_tiny_controls_inside_a_pinned_bar_are_still_small_targets(self):
-        """Only a control scrolled under a bar is let off; crowded controls in the bar itself are judged."""
+        """The check ignores size failures only for controls that scrolled under a bar.
+
+        The check still reports small, crowded controls in the bar itself.
+        """
         body = '<div class="bar"><button style="width:14px;height:14px">a</button><button style="width:14px;height:14px">b</button></div>'
         lines = run_tool(
             HEAD % (".bar {position: fixed; top: 0; left: 0; display: flex}", body), *options_for("axe", "412")
@@ -471,7 +477,12 @@ class AlignConsistent(unittest.TestCase):
     BODY = '<div class="grid"><button class="b">Short</button><button class="b">A much longer label that wraps</button></div>'
 
     def test_one_line_label_at_the_start_beside_a_wrapped_centered_one_is_flagged(self):
-        """The reason buttons: text-align center in a flex button with justify-content flex-start."""
+        """The flex buttons set justify-content: flex-start and text-align: center.
+
+        They are like the buttons where a person picks the reason for a bad
+        order. A short label then sits on the left, and a wrapped label is
+        centered.
+        """
         css = self.CSS % "display: flex; justify-content: flex-start; text-align: center"
         self.assertTrue(problems("align-consistent", css, self.BODY))
 
@@ -484,7 +495,11 @@ class AlignConsistent(unittest.TestCase):
 
 
 class AlignConsistentInList(unittest.TestCase):
-    """Each button is alone in its own list item, so the list is the group (the bad-order reasons)."""
+    """Each button is alone in its own list item.
+
+    The check has to compare the buttons across the whole list. A person picks
+    the reason for a bad order from a list like this one.
+    """
 
     CSS = "ul {list-style: none; padding: 0; display: grid; grid-template-columns: 140px 140px; gap: 12px} .b {width: 140px; padding: 8px; font: 16px sans-serif; display: flex; justify-content: %s; text-align: center}"
 

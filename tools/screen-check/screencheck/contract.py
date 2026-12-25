@@ -40,11 +40,13 @@ def union_ids(data, look):
 
 
 def wanted_ids(entries, look, restrictions):
-    """The ids a look must have on a view.
+    """Returns the IDs of the controls that a view must have in one look.
 
-    An entry is an id, or {"id", "looks", "reason"} for a control only some looks
-    have. `restrictions` is the contract's top-level "controls" map, id -> {"looks",
-    "reason"}, which does the same for an id listed as plain text.
+    An entry can be just an ID. If only some looks have a control, its entry can
+    be {"id", "looks", "reason"}. `restrictions` is the "controls" map at the
+    top level of the contract. Each key is an ID, and each value is {"looks",
+    "reason"}. If an entry is just an ID, the function looks for that ID in the
+    map. If the map has the ID, only the looks listed there have that control.
     """
     wanted = set()
     for entry in entries:

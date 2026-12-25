@@ -41,9 +41,12 @@ RULES = (
 # R65 never fails by itself: when it finds no style that changes on focus, it asks a person. That question
 # is the finding.
 ASKED_MEANS_FAIL = ("sia-r65",)
-# A target big enough on its own but partly under pinned chrome (the top bar, the job bar, the emergency stop
-# strip) is normal scrolling, not a small target: these rules, by the size each asks, get the same exemption as
-# axe's target-size (axe.under_chrome_only).
+# When a person scrolls, part of a control can end up under pinned chrome (the
+# top bar, the job bar, or the emergency stop strip). One of these rules can
+# then report the control as too small. If the whole control is large enough,
+# the screen check ignores that failure. The number beside each rule is the size
+# that the rule asks for. axe.under_chrome_only does the same for axe's
+# target-size.
 CHROME_EXEMPT = {"sia-r111": 44, "sia-r113": 24}
 SIZES = ("412", "1280")
 TIMEOUT_SECONDS = 900

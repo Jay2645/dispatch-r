@@ -1,13 +1,15 @@
-"""[help-text]: the help a control gives in the tour and in "What's this?", held in its `data-help`.
+"""[help-text]: checks the help text in the `data-help` of each control.
 
-The rules are in docs/design/ux-foundation.md, section 7, "Help text". A signal showing a quoted
-aspect ('The signal shows "Stop"') is let through only so that a rulebook name is not flagged.
-Nothing excuses an entry: one the rules catch is reworded.
+A person sees this text in the tour and in "What's this?". The rules are in
+docs/design/ux-foundation.md, section 7, "Help text". A sentence such as 'The
+signal shows "Stop"' passes for one reason only. The quoted word is the name of
+an aspect in the rulebook. If a rule catches an entry, always reword the entry.
 
-Similar tools: Vale (https://vale.sh/) reads the text of a page, but not its `data-help`
-attributes. Once the help lives in translation files, a linter run on those files is worth weighing
-again.
-Add a line to RULES to catch another.
+Similar tools: Vale (https://vale.sh/) checks the text of a page and skips the
+`data-help` attributes. Once the help is in the translation files, consider
+again whether to run a linter on those files.
+
+To catch other wording, add a line to RULES.
 """
 
 import re

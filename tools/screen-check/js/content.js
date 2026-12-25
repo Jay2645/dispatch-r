@@ -35,9 +35,14 @@
     return act ? 'do:' + act + ':' + (e.getAttribute('data-v') || e.getAttribute('data-id') || '') : null;
   },
 
-  // [duplicate-action]: two controls in one view with the same name (outside rows) or the same target.
-  // The persistent job navigation is not content: a control that goes where a job entry goes is not a
-  // duplicate of it (two places in the navigation are [nav-once]'s concern).
+  // [duplicate-action]: two controls in one view that have the same name or the
+  // same target. If a control is in a list item, a table row, or a card, the
+  // check ignores the name of that control. The check looks at the content of
+  // the view. The content does not include the job navigation, which every view
+  // shows. A control in the content can go to the same place as an entry in the
+  // job navigation. The check does not count those two as duplicates. If two
+  // navigation groups of the same level both link to one place, [nav-once]
+  // reports that.
   duplicateActionProblems() {
     const byName = new Map(),
       byTarget = new Map(),
@@ -278,8 +283,10 @@
     return out;
   },
 
-  // [part-over-text]: a painted part (a toggle, a bar, a picture) that is not around the text but lies
-  // over a text in the same control.
+  // [part-over-text]: some controls contain a painted part, such as a toggle, a
+  // bar, or a picture. If that part lies over text in the same control, the
+  // check reports the part. If the part contains the text, the check does not
+  // report it.
   partOverTextProblems() {
     const out = [];
     for (const control of this.showing('[data-component], [data-card], button, [role=button], label')) {
@@ -383,8 +390,11 @@
     if (strategy === 'bidi') document.documentElement.dir = 'rtl';
   },
 
-  // A pseudo-localized text lengthened to `length` times the translation growth, inside its last word (after
-  // its last letter, so trailing punctuation such as a hint's ellipsis stays at the end).
+  // Lengthens a pseudo-localized text. `length` is the length of the original
+  // text. The new length is `length` times a factor. The function takes that
+  // factor from the TRANSLATION_GROWTH entry for `length`. The added letters go
+  // into the last word, after its last letter. Trailing punctuation, such as a
+  // hint's ellipsis, then stays at the end.
   grownToTranslatedLength(text, length) {
     const factor = this.TRANSLATION_GROWTH.find(([most]) => length <= most)[1];
     const letters = text.replace(/[^\p{L}]/gu, '') || 'ȧ';
@@ -421,9 +431,11 @@
     return found;
   },
 
-  // [ink-clipped]: the letters' ink (the glyphs' real height above and below the line box, as stacked
-  // marks stand) reaches past a box that clips it (overflow other than visible), or past its own line box
-  // when that clips.
+  // [ink-clipped]: letters whose top or bottom is cut off. Some letters, such
+  // as those with stacked marks, are taller than their line box. The element
+  // that holds the text, or an element around it, can hide everything outside
+  // its own box. If the letters reach past that box, the check reports the
+  // text.
   inkClippedProblems() {
     const out = [],
       range = document.createRange();
@@ -457,15 +469,17 @@
     return out;
   },
 
-  // The nearest box that clips this element's text vertically: the element itself or an ancestor with overflow
-  // hidden or clip. A box that scrolls hides nothing for good: scrolling reaches it.
+  // The nearest box that clips this element's text vertically: the element
+  // itself or an ancestor with overflow hidden or clip. If a box scrolls, a
+  // person can still reach the text that it hides. The function skips that box.
   clipperOf(e) {
     for (let x = e; x && x !== document.body; x = x.parentElement)
       if (/^(hidden|clip)$/.test(getComputedStyle(x).overflowY)) return x;
     return null;
   },
 
-  // True if CJK text would draw as empty boxes: a CJK character looks the same as a character no font has.
+  // True if CJK text would draw as empty boxes. The function checks if a CJK
+  // character looks the same as a character that no font has.
   cjkShowsAsBoxes() {
     const g = document.createElement('canvas').getContext('2d');
     g.font = getComputedStyle(document.body).font;

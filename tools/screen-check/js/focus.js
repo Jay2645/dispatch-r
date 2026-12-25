@@ -171,8 +171,10 @@
     (window.__scSeen = window.__scSeen || new Set()).add(e);
     const same = window.__scBase.get(e) === this.styleSig(e);
     const r = e.getBoundingClientRect();
-    // Positions in content coordinates: add what the window and each scrolled container have scrolled, so a
-    // list that scrolls while Tab moves down it does not look like the focus jumping up.
+    // If a list scrolls while Tab moves down it, the focus can seem to jump up
+    // in the window. To prevent that, this function adds up how far the
+    // window and each container around the control have scrolled. It adds that
+    // distance to the position of the control.
     let scrolledY = window.scrollY,
       scrolledX = window.scrollX;
     for (let a = e.parentElement; a; a = a.parentElement) {

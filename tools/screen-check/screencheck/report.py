@@ -76,8 +76,13 @@ class Report:
         return any(n not in self.skip and (not self.only or n in self.only) for n in bases)
 
     def add(self, place, check, msg):
-        """Records a problem. Work the tool could not do or finish is recorded whatever --checks names, so a
-        narrow run never reads clean when it was not done; only --skip leaves it out."""
+        """Records a problem.
+
+        If the tool cannot finish part of its work, the report records that
+        problem even if --checks does not name it. Otherwise, a run of only a
+        few checks could look clean when the work was not done. Only --skip
+        leaves such a problem out.
+        """
         reported_anyway = check in ALWAYS_REPORTED and check not in self.skip
         if not reported_anyway and not self.wants(check):
             return

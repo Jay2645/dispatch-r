@@ -7,8 +7,11 @@
   NARROW_MIN_AVERAGE: 8,
   // A box that holds this many average characters or more is wide enough: short lines there come from long words.
   NARROW_WIDE_ENOUGH: 12,
-  // With the largest text, the widest spacing, and the dyslexia font, even a full-width line on a 320px phone holds
-  // about ten characters, so the bar for "wide enough" is also this share of a full-width line.
+  // On a 320px phone with the largest text, the widest spacing, and the
+  // dyslexia font, even a full-width line holds only about ten characters. For
+  // that reason, the check also compares the room for text in a box with a
+  // full-width line. If a box has at least this share of that line, the box
+  // counts as wide enough.
   NARROW_PAGE_SHARE: 0.7,
   // The page keeps this much room beside a full-width line (px).
   NARROW_PAGE_MARGIN: 32,

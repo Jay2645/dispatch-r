@@ -40,8 +40,9 @@
         out.push(['attached', this.name(part) + ' belongs to ' + selector + ', which is not showing']);
         continue;
       }
-      // Parts in a strip that scrolls sideways: the strip is what must touch the sheet; a tab scrolled
-      // out of view is not judged on its own.
+      // If a part is in a strip that scrolls sideways, the check measures
+      // whether the strip touches the sheet. The check does not measure a tab
+      // on its own, because the tab can be scrolled out of view.
       const subject = this.scrollStripOf(part, owner) || part;
       if (judged.has(subject)) continue;
       judged.add(subject);
@@ -57,7 +58,9 @@
     return out;
   },
 
-  // An element's box grown by its outer box-shadows (a stack of sheets is drawn with them), as it looks.
+  // Returns one box that is big enough to hold an element and its outer
+  // box-shadows. A page can use these shadows to make an element look like a
+  // stack of paper sheets.
   paintedRect(e) {
     const r = e.getBoundingClientRect(),
       grow = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -97,10 +100,12 @@
     return rect.top + this._ruler.measureText('x').fontBoundingBoxAscent;
   },
 
-  // [ruled-align]: on a ruled surface (data-ruled="<pitch in px>") the baseline of each
-  // line of text must fall within a few pixels of a rule. Rules are at the surface's
-  // data-ruled-offset (px from its top edge), or else its top padding plus its CSS
-  // background position, then every pitch after that.
+  // [ruled-align]: on a ruled surface, the baseline of each line of text must
+  // fall within a few pixels of a ruled line. data-ruled is the distance from
+  // each ruled line to the next (px). data-ruled-offset is the distance from
+  // the top edge of the surface to the first ruled line (px). If a surface has
+  // no data-ruled-offset, that distance is its top padding plus its CSS
+  // background position.
   ruledAlignProblems() {
     const out = [];
     for (const surface of this.showing('[data-ruled]')) {
