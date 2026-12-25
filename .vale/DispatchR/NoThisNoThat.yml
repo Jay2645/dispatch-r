@@ -1,0 +1,31 @@
+# This rule catches a sentence that lists the things something lacks. One
+# example is "The panel is plain, with no labels, no colors, and no sounds."
+# Another is "The server saves the numbers of the cars, no owners." To fix the
+# second example, say what the server does: "The server saves the numbers of the
+# cars. It leaves out their owners."
+#
+# The rule ai-tells.ContrastiveNegation (https://github.com/tbhb/vale-ai-tells)
+# also looks for these lists. But that rule also refuses good sentences. One of
+# them is "When the power drops, no train moves." A statement such as "no train
+# moves" has at least two words after "no". This rule looks for the end of a
+# list, and the last item must have only one word after "no". The rule also
+# looks for a run of three items, and those items can be longer. The rule misses
+# a sentence such as "The server saves the numbers of the cars, no owner names."
+extends: existence
+message: "'%s' lists what is missing. Say what is there, or say what the program does."
+level: error
+ignorecase: true
+nonword: true
+scope: sentence
+tokens:
+  # "No labels, no colors." A phrase such as "no problem" lists nothing that is
+  # missing, so this pattern and the last one leave out those phrases.
+  - '\bno\s[^,.;:!?]{2,},\sno\s(?!(?:doubt|exceptions?|less|longer|matter|more|need|problem|question|sooner|wonder)\b)[\w''’-]+(?=[,.;:!?)]|\s(?:and|or)\sno\b|\s*\Z)'
+  # "No old code, no dead code, and no copies." The pattern skips a sentence
+  # that has a word such as "when" before the first "no". An example is "When
+  # the yard has no cars, no train moves, and no crew works." The pattern also
+  # skips a sentence that opens with "as" or "with".
+  - '(?<!(?:\A\W*(?:as|with)|\b(?:because|if|once|since|unless|until|when|where|while))\b[\s\S]*)\bno\s[\w''’-]+(?:\s[\w''’-]+){0,3},\sno\s[\w''’-]+(?:\s[\w''’-]+){1,3},?\s(?:(?:and|or)\s)?no\b'
+  # "The numbers of the cars, no owners." The pattern skips "no" after "if not"
+  # and after "i.e.", as in "If not, no change."
+  - '(?<!\bif\s(?:not|so)|\b[ie]\.[eg]\.),\sno\s(?!(?:doubt|exceptions?|less|longer|matter|more|need|problem|question|sooner|wonder)\b)[\w''’-]+(?=[.!?)]*\s*\Z)'

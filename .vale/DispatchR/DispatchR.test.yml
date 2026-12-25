@@ -873,7 +873,7 @@
   format: md
   input: |
     The panel is plain, with no labels, no colors, and no sounds.
-  contains: ai-tells.ContrastiveNegation
+  contains: DispatchR.NoThisNoThat
 - name: what a thing is, set against what it is not
   format: md
   input: |
@@ -935,7 +935,7 @@
   format: md
   input: |
     Three things decide the route.
-  contains: ai-tells.CataphoricForecasting
+  contains: DispatchR.AnnouncedCount
 - name: an idiom
   format: md
   input: |
@@ -2788,3 +2788,99 @@
   input: |
     echo "the second driver assisted the first"
   contains: PlainLanguage.SimpleWords
+- name: a comma before a plural word and two numbers
+  format: md
+  input: |
+    See record 0011, sections 4 and 6, for the rules.
+  want: ""
+- name: a comma before "first ... and then" or "one for ... and one for"
+  format: md
+  input: |
+    The page changes the sign-ins, first in the file and then in memory. The server
+    writes two files, one for the cars and one for the crews. The crew checks the
+    train, once in the yard and once at the station. The clerk moves the cars, some
+    to the yard and some to the shop. The server has two timers, one that starts the
+    clock and one that stops the clock.
+  want: ""
+- name: a comma before "no matter"
+  format: md
+  input: |
+    A person can stop a train, no matter which crew or clerk runs the train.
+  want: ""
+- name: a list whose items end in a number
+  format: md
+  input: |
+    The page sets CV 1, CV 2 and CV 3.
+  contains: DispatchR.SerialComma
+- name: a list whose last item starts with "one"
+  format: md
+  input: |
+    The crew moves cars, tags and one caboose.
+  contains: DispatchR.SerialComma
+- name: a number that the reader needs to know
+  format: md
+  input: |
+    The two new files are in the same folder. Two keyboards can send a stop. Two
+    names match even if they differ in capitals. Four passwords are checked at once
+    at most.
+
+    Four cars wait here: two are empty, one is loaded, and one is broken. Ten things
+    on the list are cars. Two walls separate the yards. These are the two lists that
+    the clerk printed. We have two types of switch. These
+    two types of car are rare.
+  want: ""
+- name: a number and then a list
+  format: md
+  input: |
+    The page allows three colors.
+
+    Three colors are allowed: red, green, and blue.
+  contains: DispatchR.AnnouncedCount
+- name: how many groups something has
+  format: md
+  input: |
+    The work falls into three groups.
+  contains: DispatchR.AnnouncedCount
+- name: a number after "here are"
+  format: md
+  input: |
+    Here are the four rules.
+  contains: DispatchR.AnnouncedCount
+- name: a number of kinds
+  format: md
+  input: |
+    There are two kinds, a fixed one and a moving one.
+  contains: DispatchR.AnnouncedCount
+- name: '"no" after an opening phrase'
+  format: md
+  input: |
+    When the first person signs in, no layout has a record of that person yet. At
+    night, no train runs. A sign warns that if the power drops, no train moves.
+    If no car is on the list, no train moves. The switch is locked, so no train
+    moves. The yard is quiet: at night, no train runs. The light is red, and in that
+    case, no train moves. Also, no other change is needed. Each time, no train moves.
+    When the yard has no cars, no train moves, and no crew works. With no signal, no
+    train moves, and no crew works.
+  want: ""
+- name: an answer of "no"
+  format: md
+  input: |
+    The answer can be yes, no, or unknown. A person can stop a train, no matter who
+    runs the train. The switch works, no problem. If the list has a car, print the
+    list. If not, no change.
+  want: ""
+- name: a list of missing things after "as built"
+  format: md
+  input: |
+    The panel, as built, has no labels, no colors, and no sounds.
+  contains: DispatchR.NoThisNoThat
+- name: a list of missing things with two words each
+  format: md
+  input: |
+    The panel is plain, with no loose wires, no bare metal, and no sounds.
+  contains: DispatchR.NoThisNoThat
+- name: a sentence that ends with one "no" phrase
+  format: md
+  input: |
+    The server saves the numbers of the cars, no owners.
+  contains: DispatchR.NoThisNoThat

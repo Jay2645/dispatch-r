@@ -1,0 +1,37 @@
+# This rule catches a sentence that says how many things there are before the
+# text names them. An example is "Three things decide the route." To fix the
+# example, name the things: "The switches, the signals, and the timetable decide
+# the route."
+#
+# The rule ai-tells.CataphoricForecasting
+# (https://github.com/tbhb/vale-ai-tells) also looks for these sentences. But
+# that rule refuses every sentence that opens with a number. Often the number is
+# what the reader needs to know, as in "Four passwords are checked at once at
+# most." This rule reports a number only if one of these is true:
+#
+# - A word from the first two patterns below follows the number. Examples are
+#   "things" and "reasons".
+# - The words "here are" or "below are" come before the number.
+# - The sentence says how many groups or steps something has.
+# - A colon and a list follow the number.
+extends: existence
+message: "'%s' counts things that the text has not named yet. Name the things instead."
+level: error
+ignorecase: true
+nonword: true
+scope: sentence
+tokens:
+  # "Three things decide the route." The pattern skips a sentence that goes on
+  # with "of", "on", or a similar word. An example is "Three things on the list
+  # are cars."
+  - '(?:\A|\b(?:these|there) are |\b(?:we|you) have )(?:the (?:following )?)?(?:two|three|four|five|six|seven|eight|nine|ten) (?:\w+ )?(?:things|reasons|ways|factors|aspects|considerations|benefits|advantages|lessons|takeaways|themes|principles|pillars)\b(?! (?:on|in|at|from|of|that)\b)'
+  # "There are two kinds, a fixed one and a moving one."
+  - '\b(?:there are|(?:we|you) have) (?:the )?(?:two|three|four|five|six|seven|eight|nine|ten) (?:\w+ )?(?:kinds|types)\b(?! (?:on|in|at|from|of|that)\b)'
+  # "Here are the four rules."
+  - '\b(?:here|below) are (?:the )?(?:two|three|four|five|six|seven|eight|nine|ten)\b'
+  # "The work falls into three groups."
+  - '\b(?:falls? into|(?:breaks?|broken) down into) (?:two|three|four|five|six|seven|eight|nine|ten) (?:\w+ )?(?:categories|groups|kinds|types|classes|phases|stages|steps|parts)\b'
+  # "Three colors are allowed: red, green, and blue." If whole statements follow
+  # the colon, the rule reports nothing. An example is "Four cars wait here: two
+  # are empty, one is loaded, and one is broken."
+  - '\A(?:the (?:following )?)?(?:two|three|four|five|six|seven|eight|nine|ten) [^.!?:]{1,60}:(?=\s*\Z|(?:\s(?:(?!(?:is|are|was|were|has|have|can|will)\b)[\w''’-]+\s?){1,4},)+\s(?:and|or)\s)'
