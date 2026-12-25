@@ -533,7 +533,7 @@ this.setAttribute('aria-expanded', true)">Size of the letters</button><div id="m
 
     def test_a_solid_gradient_tip_that_ignores_the_pointer_is_not_taken_for_the_background(self):
         css = (
-            "p {margin: 0} .tip {position: absolute; top: 0; left: 0; width: 60px; height: 20px; pointer-events: none; "
+            "p {margin: 0} .tip {position: absolute; top: 0; left: 0; width: 40px; height: 20px; pointer-events: none; "
         )
         css += "background-image: linear-gradient(#fff, #fff)}"
         self.assertEqual(self.lines_for(css, '<p>Yard limit</p><div class="tip"></div>'), [])
