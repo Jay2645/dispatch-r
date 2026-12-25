@@ -14,6 +14,25 @@ use futures_timer::Delay;
 use crate::EquipmentList;
 use crate::search_form::SearchForm;
 
+/// A search that the Find screen asks for.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SearchRequest {
+    /// The screen counts its requests, and the first request is number 1. The
+    /// results from before any request are number 0.
+    pub number: usize,
+    /// What the person searches for.
+    pub search: InventorySearch,
+}
+
+impl SearchRequest {
+    fn next(&self, search: InventorySearch) -> Self {
+        Self {
+            number: self.number.wrapping_add(1),
+            search,
+        }
+    }
+}
+
 // The list changes when a person stops typing for this long. If the list
 // changed after every letter, the rows would flicker while the person types.
 //
@@ -23,37 +42,58 @@ use crate::search_form::SearchForm;
 // Dioxus (https://dioxuslabs.com/), and the web page leaves those features out.
 const TYPING_PAUSE: Duration = Duration::from_millis(250);
 
-/// Draws the Find screen. If the person types in the search box or clicks a
-/// button, the screen calls `on_search`. The caller then does the search and
-/// draws the screen again with the new `results`.
+/// Draws the Find screen. It passes each new search to `on_search`, and the
+/// rows of the list turn gray. When the caller passes in the `results` with the
+/// `number` of that request, the rows are no longer gray.
 ///
 /// TODO: If the server could not read part of the layout, show which part. The
 /// list can be out of date, and a person needs to know that.
 ///
-/// TODO: If the answer takes a long time or never comes, tell the person. Until
-/// the answer comes, the list has the matches for the earlier search.
+/// TODO: If the server is slow to answer a search, or the search fails, tell
+/// the person. Until the answer comes, the old rows stay on the screen in gray.
 ///
-/// TODO: If the search box is empty, start with a shorter list. The list of
-/// every car and locomotive can have hundreds of pages. See UI-38 in
-/// docs/requirements/screens.md for what comes first in a long list.
+/// TODO: If the search box is empty, show the person's recent items above the
+/// list. Show the items that belong to the person there too. See UI-38 in
+/// docs/requirements/screens.md.
 ///
 /// TODO: Add buttons that open the other pages of the list. Without them, a
 /// person sees only the first page.
 #[component]
-pub fn Find(results: InventoryResults, on_search: EventHandler<InventorySearch>) -> Element {
-    // If a person types or clicks a button, the screen saves the new search in
+pub fn Find(
+    results: InventoryResults,
+    number: usize,
+    on_search: EventHandler<SearchRequest>,
+) -> Element {
+    // If a person types or clicks a button, the screen saves the new request in
     // this signal. If the person types faster than the server answers,
-    // `results` still has the matches for an earlier search.
-    let mut wanted = use_signal(|| results.search.clone());
+    // `results` still has the matches for an earlier request.
+    let mut wanted = use_signal(|| SearchRequest {
+        number,
+        search: results.search.clone(),
+    });
+
+    // These are the results on the screen, and the number of the request that
+    // they answer. The screen takes one answer for each request. If it took
+    // more, the rows could move while a person reaches for one.
+    let mut shown = use_hook(|| CopyValue::new((number, results.clone())));
+    let wanted_number = wanted.read().number;
+
+    if number == wanted_number && shown.peek().0 != wanted_number {
+        shown.set((number, results));
+    }
+
+    let (shown_number, results) = shown.read().clone();
+    let is_old = shown_number != wanted_number;
     let mut waiting = use_signal(|| None::<Task>);
     let title = message("inventory-find-title")?;
 
     let search_after_typing = move |text| {
-        wanted.set(InventorySearch {
+        let search = InventorySearch {
             text,
             page: 1,
-            ..wanted()
-        });
+            ..wanted().search
+        };
+        wanted.set(wanted().next(search));
         let search = spawn(async move {
             Delay::new(TYPING_PAUSE).await;
             on_search.call(wanted());
@@ -68,29 +108,35 @@ pub fn Find(results: InventoryResults, on_search: EventHandler<InventorySearch>)
             earlier.cancel();
         }
 
-        wanted.set(InventorySearch {
+        let search = InventorySearch {
             still_to_label,
             page: 1,
-            ..wanted()
-        });
+            ..wanted().search
+        };
+        wanted.set(wanted().next(search));
         on_search.call(wanted());
     };
 
     rsx! {
         document::Title { {title} }
         SearchForm {
-            text: wanted.read().text.clone(),
-            only_unlabeled: wanted.read().still_to_label,
+            text: wanted.read().search.text.clone(),
+            only_unlabeled: wanted.read().search.still_to_label,
             still_to_label: results.still_to_label,
             on_type: search_after_typing,
             on_switch: switch_still_to_label,
         }
-        Results { results }
+        Results { results, is_old }
     }
 }
 
+// `is_old` is true while the list waits for the results of a new search. The
+// rows are gray during that time.
+//
+// TODO: The rows have no buttons or links yet. If you add one, turn it off
+// while the row is gray, so that nobody presses it just before the row changes.
 #[component]
-fn Results(results: InventoryResults) -> Element {
+fn Results(results: InventoryResults, is_old: bool) -> Element {
     let status = describe(&results)?;
     let InventoryResults {
         search,
@@ -112,7 +158,9 @@ fn Results(results: InventoryResults) -> Element {
         p { role: "status", class: status_class, "data-announce": "", {status} }
 
         if total > 0 {
-            EquipmentList { items }
+            div { class: "results", "data-stale": is_old, aria_busy: is_old,
+                EquipmentList { items }
+            }
         }
     }
 }

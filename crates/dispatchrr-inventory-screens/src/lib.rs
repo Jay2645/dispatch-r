@@ -12,7 +12,7 @@ mod search_form;
 use dispatchrr_core::TextFile;
 
 pub use equipment_list::EquipmentList;
-pub use find::Find;
+pub use find::{Find, SearchRequest};
 
 /// Sets where each part of the screens goes on the page. Each look adds its own
 /// colors, font, and borders.

@@ -9,7 +9,7 @@ use dispatchrr_equipment::{
     InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, ShopState,
 };
 use dispatchrr_inventory::{ITEMS_PER_PAGE, InventoryResults, InventorySearch};
-use dispatchrr_inventory_screens::{Find, STYLE_SHEET, TEXT_FILES};
+use dispatchrr_inventory_screens::{Find, STYLE_SHEET, SearchRequest, TEXT_FILES};
 use dispatchrr_web_shell::browser::show_page;
 use dispatchrr_web_shell::words;
 
@@ -29,12 +29,13 @@ fn page() -> Element {
 #[component]
 fn Example() -> Element {
     let items = use_hook(make_up_items);
-    let mut search = use_signal(InventorySearch::default);
+    let mut request = use_signal(SearchRequest::default);
 
     rsx! {
         Find {
-            results: find(&items, search()),
-            on_search: move |next| search.set(next),
+            results: find(&items, request().search),
+            number: request().number,
+            on_search: move |next| request.set(next),
         }
     }
 }
