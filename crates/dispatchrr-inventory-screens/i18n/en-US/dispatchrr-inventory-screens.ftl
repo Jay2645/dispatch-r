@@ -1,6 +1,14 @@
 ### This file has the text for the Find screen. The screen lists the layout's
 ### cars and locomotives.
 
+# This name is in the list of jobs. In the shop, a person looks after the
+# layout's cars and locomotives. The bar along the bottom of a phone's screen
+# shows this name too. Only one short word fits there.
+inventory-shop = Shop
+
+# Dispatch-R's first page shows this text below the name of the job.
+inventory-shop-summary = Find, fix, and store equipment
+
 # The browser's tab shows this title.
 inventory-find-title = Find - Dispatch-R
 

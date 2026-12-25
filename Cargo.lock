@@ -1394,6 +1394,7 @@ name = "dispatchrr-web"
 version = "0.0.1"
 dependencies = [
  "dioxus",
+ "dispatchrr-inventory-screens",
  "dispatchrr-look-friendly",
  "dispatchrr-web-shell",
 ]

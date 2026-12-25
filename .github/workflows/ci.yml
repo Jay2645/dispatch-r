@@ -726,13 +726,15 @@ jobs:
         with:
           name: web-page
           path: web-page
-      # The checker refuses a web address unless --simulated is given, because
-      # pressing the buttons on a real server could move trains. The server below
-      # only hands out files.
+      # If --simulated is missing, the checker refuses a web address. Pressing
+      # the buttons on a real server could move trains. The server below only
+      # hands out files. One of the files is a short list of made-up cars and
+      # locomotives for the Find page.
       # TODO: leave out "--skip reading-settings" when the page lets a person
       # choose the text size, font, and spacing.
       - name: Check every screen
         run: |
+          install -D crates/dispatchrr-inventory/tests/made-up-list.json web-page/api/v0/equipment/items
           python -m http.server 8080 --bind 127.0.0.1 --directory web-page &
           curl --silent --show-error --retry 10 --retry-connrefused --output /dev/null http://127.0.0.1:8080/
           python tools/screen-check/check.py http://127.0.0.1:8080/ --browser "$BROWSER" --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings

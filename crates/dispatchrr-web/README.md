@@ -15,8 +15,8 @@ To open the page, run this command from the top folder of the repository:
 dx serve --package dispatchrr-web
 ```
 
-The page has no jobs yet. To see a page with a full list of jobs, run this
-command:
+The shop is the only job on the page. To see a page with a full list of jobs, run
+this command:
 
 ```sh
 dx serve --web --package dispatchrr-web-shell --example every_job

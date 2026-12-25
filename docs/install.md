@@ -1,9 +1,8 @@
 # Install Dispatch-R
 
 This guide builds the Dispatch-R server and opens its web page from a phone or a
-computer on the same network. The page shows a heading and a line of
-text. The page also shows a list of jobs. The only link in the list is named
-Home.
+computer on the same network. The page has a job named Shop. The shop lists the
+layout's cars and locomotives, and a person can search the list.
 
 You can also run the server in a container. For that, follow
 [Write the settings](#write-the-settings),
