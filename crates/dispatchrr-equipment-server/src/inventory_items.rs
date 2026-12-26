@@ -8,8 +8,8 @@ use std::mem;
 
 use dispatchrr_equipment::{
     DccRecord, EquipmentRecord, InventoryItem, ItemEntry, ItemKeys, ItemPlace, ItemReading,
-    LabelCodes, LayoutSettings, LinkEntry, Place, PlaceLookup, RecordKeys, RoadNumber,
-    SuggestedCodes, link_records, suggest_codes,
+    LabelCodes, LayoutSettings, LinkEntry, ModelDetails, Place, PlaceLookup, RecordKeys,
+    RoadNumber, SuggestedCodes, link_records, suggest_codes,
 };
 
 /// The records that the list of cars and locomotives is built from.
@@ -174,8 +174,8 @@ fn link_entries<'a>(
 ) -> Vec<LinkEntry<'a>> {
     let entries = items.iter().zip(dcc_keys);
     let entries = entries.map(|(item, dcc_key)| LinkEntry {
-        road: &item.road_name,
-        number: &item.full_road_number,
+        road: &item.details.road_name,
+        number: &item.details.full_road_number,
         parts: &item.road_number,
         dcc_key,
         is_car: matches!(item.keys, ItemKeys::Car(_)),
@@ -209,20 +209,13 @@ fn equipment_item(
     InventoryItem {
         keys: keys(RecordKeys::Equipment(record.key)),
         dcc_unreadable: false,
-        road_name: record.road_name,
-        full_road_number: record.road_number,
-        type_name: record.type_name,
         needs_label_code: reading.needs_label_code(),
         road_number: reading.road_number,
         label_code: reading.label_code,
         place,
-        location_unknown: record.location_unknown,
         role: reading.role,
         shop,
-        out_of_service: record.out_of_service,
-        owner: record.owner,
-        color: record.color,
-        comment: record.comment,
+        details: record.details,
     }
 }
 
@@ -230,19 +223,21 @@ fn dcc_item((record, reading): (DccRecord, ItemReading)) -> InventoryItem {
     InventoryItem {
         keys: ItemKeys::Locomotive(RecordKeys::Dcc(record.key)),
         dcc_unreadable: false,
-        road_name: record.road_name,
-        full_road_number: record.road_number,
-        type_name: String::new(),
         needs_label_code: reading.needs_label_code(),
         road_number: reading.road_number,
         label_code: reading.label_code,
         place: None,
-        location_unknown: false,
         role: reading.role,
         shop: None,
-        out_of_service: false,
-        owner: record.owner,
-        color: String::new(),
-        comment: record.comment,
+        details: ModelDetails {
+            road_name: record.road_name,
+            full_road_number: record.road_number,
+            type_name: String::new(),
+            location_unknown: false,
+            out_of_service: false,
+            owner: record.owner,
+            color: String::new(),
+            comment: record.comment,
+        },
     }
 }

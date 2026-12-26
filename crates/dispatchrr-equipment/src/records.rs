@@ -2,39 +2,54 @@
 //! fields for every railroad program. The rules are in
 //! `docs/architecture/0006-reading-and-saving-a-layout.md`, section 1.
 
+use serde::{Deserialize, Serialize};
+
 use crate::ItemEntry;
 
-/// A car or locomotive. Its DCC details are in a separate record. Each text
-/// field holds exactly what a person typed.
+/// A car or locomotive. Its DCC details are in a separate record.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EquipmentRecord {
     /// The key that the layout's program gives the car or locomotive. Every car
     /// has a different key, and every locomotive has a different key. A car can
     /// still have the same key as a locomotive.
     pub key: String,
-    /// The road name, such as `ATSF`.
-    pub road_name: String,
-    /// The full road number, such as `12345-0042`.
-    pub road_number: String,
-    /// The type, such as Boxcar or Diesel.
-    pub type_name: String,
+    /// This field holds the road name, color, and other facts about the car or
+    /// locomotive. An [`InventoryItem`](crate::InventoryItem) holds the same
+    /// facts for the Find screen.
+    pub details: ModelDetails,
     /// The key of the DCC record. The value is `None` if the equipment record
     /// does not name a DCC record.
     pub dcc_key: Option<String>,
     /// The key of the place where the car or locomotive is, such as a track or
     /// a shelf. The value is `None` if the program did not record a place.
     pub place: Option<String>,
-    /// True if the program marks the location as unknown. `place` is then the
-    /// last place that the program recorded.
-    pub location_unknown: bool,
-    /// True if the program marks the car or locomotive as out of service.
-    pub out_of_service: bool,
+}
+
+/// This type holds the road name, color, and other facts about a car or
+/// locomotive from a layout's program. Each text field holds exactly what a
+/// person typed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ModelDetails {
+    /// The road name, such as `ATSF`.
+    pub road_name: String,
+    /// The full road number, such as `12345-0042`.
+    pub full_road_number: String,
+    /// The type of car or locomotive, such as Boxcar or Diesel.
+    pub type_name: String,
     /// The person who owns the model.
     pub owner: String,
     /// The color, such as Red.
     pub color: String,
-    /// The comment. It can start with a label code.
+    /// The comment on the car or locomotive. It can start with a label code.
+    /// Some comments have simple HTML formatting.
     pub comment: String,
+    /// True if the layout's program marks the location as unknown. The last
+    /// recorded place is then in `place`. If an item on the Find screen is in
+    /// the shop, the last recorded place is in `shop`.
+    pub location_unknown: bool,
+    /// True if the layout's program marks the car or locomotive as out of
+    /// service.
+    pub out_of_service: bool,
 }
 
 // TODO: Let a DCC record say that it belongs to a car. The list of DCC records
@@ -61,8 +76,8 @@ impl<'a> From<&'a EquipmentRecord> for ItemEntry<'a> {
     fn from(record: &'a EquipmentRecord) -> Self {
         Self {
             place: record.place.as_deref(),
-            road_number: &record.road_number,
-            comment: &record.comment,
+            road_number: &record.details.full_road_number,
+            comment: &record.details.comment,
         }
     }
 }

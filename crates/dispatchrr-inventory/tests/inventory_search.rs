@@ -3,7 +3,8 @@
 //! or gets a new name in the JSON, these tests fail.
 
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, Role, ShopState,
+    InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys, RoadNumber, Role,
+    ShopState,
 };
 use dispatchrr_inventory::{ItemList, LayoutPart};
 
@@ -19,9 +20,16 @@ const LIST_JSON: &str = r#"{
         }
       },
       "dcc_unreadable": true,
-      "road_name": "PHW",
-      "full_road_number": "10-0042-1",
-      "type_name": "Diesel",
+      "details": {
+        "road_name": "PHW",
+        "full_road_number": "10-0042-1",
+        "type_name": "Diesel",
+        "owner": "Sam",
+        "color": "Red",
+        "comment": "Runs well",
+        "location_unknown": true,
+        "out_of_service": true
+      },
       "road_number": {
         "base": "10",
         "code": "0042",
@@ -31,7 +39,6 @@ const LIST_JSON: &str = r#"{
       "label_code": "0042",
       "needs_label_code": true,
       "place": null,
-      "location_unknown": true,
       "role": "shop",
       "shop": {
         "other": {
@@ -46,11 +53,7 @@ const LIST_JSON: &str = r#"{
             }
           ]
         }
-      },
-      "out_of_service": true,
-      "owner": "Sam",
-      "color": "Red",
-      "comment": "Runs well"
+      }
     }
   ],
   "unreadable": [
@@ -89,9 +92,6 @@ fn switcher() -> InventoryItem {
     InventoryItem {
         keys: ItemKeys::Locomotive(both_records()),
         dcc_unreadable: true,
-        road_name: "PHW".to_owned(),
-        full_road_number: "10-0042-1".to_owned(),
-        type_name: "Diesel".to_owned(),
         road_number: RoadNumber {
             code: Some("0042".to_owned()),
             item_number: Some("1".to_owned()),
@@ -100,13 +100,18 @@ fn switcher() -> InventoryItem {
         label_code: Some("0042".to_owned()),
         needs_label_code: true,
         place: None,
-        location_unknown: true,
         role: Some(Role::Shop),
         shop: Some(ShopState::Other(bench())),
-        out_of_service: true,
-        owner: "Sam".to_owned(),
-        color: "Red".to_owned(),
-        comment: "Runs well".to_owned(),
+        details: ModelDetails {
+            road_name: "PHW".to_owned(),
+            full_road_number: "10-0042-1".to_owned(),
+            type_name: "Diesel".to_owned(),
+            location_unknown: true,
+            out_of_service: true,
+            owner: "Sam".to_owned(),
+            color: "Red".to_owned(),
+            comment: "Runs well".to_owned(),
+        },
     }
 }
 
@@ -152,14 +157,13 @@ fn the_browser_gets_every_item_as_the_server_sent_it() {
         place: Some(town),
         ..switcher()
     });
-    items.push(InventoryItem {
-        full_road_number: "3150-1".to_owned(),
-        road_number: RoadNumber {
-            copy_number: Some("1".to_owned()),
-            ..RoadNumber::with_base("3150")
-        },
-        ..switcher()
-    });
+    let mut copy = switcher();
+    copy.details.full_road_number = String::from("3150-1");
+    copy.road_number = RoadNumber {
+        copy_number: Some("1".to_owned()),
+        ..RoadNumber::with_base("3150")
+    };
+    items.push(copy);
     let sent = list(items);
 
     let json = serde_json::to_string(&sent).unwrap();

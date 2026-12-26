@@ -1,16 +1,13 @@
 //! Makes up the cars that the tests of this crate use.
 
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber,
+    InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys, RoadNumber,
 };
 
 pub fn boxcar() -> InventoryItem {
     InventoryItem {
         keys: ItemKeys::Car(RecordKeys::Equipment("ATSF12345-0042".to_owned())),
         dcc_unreadable: false,
-        road_name: "ATSF".to_owned(),
-        full_road_number: "12345-0042".to_owned(),
-        type_name: "Boxcar".to_owned(),
         road_number: RoadNumber {
             code: Some("0042".to_owned()),
             ..RoadNumber::with_base("12345")
@@ -18,13 +15,14 @@ pub fn boxcar() -> InventoryItem {
         label_code: Some("0042".to_owned()),
         needs_label_code: false,
         place: Some(in_a_case()),
-        location_unknown: false,
         role: None,
         shop: None,
-        out_of_service: false,
-        owner: String::new(),
-        color: String::new(),
-        comment: String::new(),
+        details: ModelDetails {
+            road_name: "ATSF".to_owned(),
+            full_road_number: "12345-0042".to_owned(),
+            type_name: "Boxcar".to_owned(),
+            ..ModelDetails::default()
+        },
     }
 }
 

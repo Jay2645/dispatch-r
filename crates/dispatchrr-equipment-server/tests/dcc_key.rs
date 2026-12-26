@@ -118,7 +118,7 @@ fn a_locomotive_with_no_road_name_is_paired_by_key() {
     assert_eq!(items.len(), 1);
     assert_eq!(items[0].keys, ItemKeys::Locomotive(record_keys));
     assert!(!items[0].dcc_unreadable);
-    assert_eq!(items[0].full_road_number, "10");
+    assert_eq!(items[0].details.full_road_number, "10");
     assert_eq!(items[0].label_code.as_deref(), Some("0042"));
     assert!(!items[0].needs_label_code);
 }

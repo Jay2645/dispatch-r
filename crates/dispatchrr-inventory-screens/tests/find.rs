@@ -36,10 +36,8 @@ fn Page(files: Vec<TextFile>, language: String) -> Element {
 }
 
 fn cars(count: usize, type_name: &str) -> Vec<InventoryItem> {
-    let car = InventoryItem {
-        type_name: type_name.to_owned(),
-        ..boxcar()
-    };
+    let mut car = boxcar();
+    car.details.type_name = String::from(type_name);
     vec![car; count]
 }
 
@@ -392,17 +390,15 @@ async fn every_word_on_the_screen_comes_from_a_text_file() {
         language: "tlh",
         ..TEXT_FILES[1]
     };
-    let item = InventoryItem {
-        road_name: "[ATSF]".to_owned(),
-        type_name: "[Boxcar]".to_owned(),
-        label_code: None,
-        needs_label_code: true,
-        place: Some(ItemPlace {
-            place: named("[Case A1]"),
-            inside: Vec::new(),
-        }),
-        ..boxcar()
-    };
+    let mut item = boxcar();
+    item.details.road_name = String::from("[ATSF]");
+    item.details.type_name = String::from("[Boxcar]");
+    item.label_code = None;
+    item.needs_label_code = true;
+    item.place = Some(ItemPlace {
+        place: named("[Case A1]"),
+        inside: Vec::new(),
+    });
     let open = |items| Screen::open_in("en-US", vec![klingon], items);
     let assert_translated = |screen: &Screen| {
         assert_eq!(untranslated_text(&screen.html()), [""; 0]);

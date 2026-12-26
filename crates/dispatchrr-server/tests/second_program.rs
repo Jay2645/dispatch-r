@@ -10,7 +10,7 @@ use std::{fs, io, str};
 
 use dispatchrr_equipment::{
     DccRecord, EquipmentFolders, EquipmentRecord, EquipmentResults, EquipmentStorage, ItemKeys,
-    ItemPlace, LayoutFiles, NamedPlace, Place, ReadError, ReadResult, RecordKeys,
+    ItemPlace, LayoutFiles, ModelDetails, NamedPlace, Place, ReadError, ReadResult, RecordKeys,
 };
 use dispatchrr_server::open_layout::{MissingFolder, OpenLayout};
 use dispatchrr_server_shell::last_good_copy::NoLongerThere;
@@ -138,16 +138,14 @@ fn equipment([type_name, key, name, place, _]: &Line) -> EquipmentRecord {
     let (road_name, road_number) = name.split_once(' ').unwrap_or_default();
     EquipmentRecord {
         key: key.clone(),
-        road_name: road_name.to_owned(),
-        road_number: road_number.to_owned(),
-        type_name: type_name.clone(),
         dcc_key: None,
         place: Some(place.clone()),
-        location_unknown: false,
-        out_of_service: false,
-        owner: String::new(),
-        color: String::new(),
-        comment: String::new(),
+        details: ModelDetails {
+            road_name: road_name.to_owned(),
+            full_road_number: road_number.to_owned(),
+            type_name: type_name.clone(),
+            ..ModelDetails::default()
+        },
     }
 }
 
