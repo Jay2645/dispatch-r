@@ -115,6 +115,11 @@ on its own from the repository root:
   (`.vale/DispatchR/OldBehavior.yml`).
 - Spacing: `pre-commit run check-blank-lines --all-files` fails a multi-line
   `if`, `match`, or loop with no blank line before or after it.
+- Repeated names: `pre-commit run check-repeated-names --all-files` fails if two
+  types share too many field or variant names. The comment at the top of
+  `scripts/check-repeated-names.py` gives the limits. If the types have to be
+  separate, add an entry to `scripts/separate-types.toml` and give the reason in
+  the entry.
 - Code structure: ast-grep refuses a Rust test whose
   only assertions are `is_ok()`, `is_some()`, or `!is_empty()`, and a Rust file
   that does not open with a `//!` comment. ast-grep refuses an `assert!` in library
@@ -328,6 +333,7 @@ on its own from the repository root:
   `python3 scripts/tests/test-check-commit-wording.py` (needs Vale),
   `python3 scripts/tests/test-check-agent-wording.py` (needs Vale),
   `pre-commit run blank-lines-tests --all-files`,
+  `pre-commit run repeated-names-tests --all-files`,
   `pre-commit run changed-assertions-tests --all-files`,
   `python3 scripts/tests/test-check-change-size.py`,
   `python3 tools/layout-roundtrip/tests/test_roundtrip.py`,

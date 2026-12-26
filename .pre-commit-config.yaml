@@ -339,6 +339,22 @@ repos:
         pass_filenames: false
         files: ^scripts/(check-blank-lines\.py|tests/test-check-blank-lines\.py)$
 
+      - id: check-repeated-names
+        name: no two types share too many field names
+        entry: python scripts/check-repeated-names.py
+        language: python
+        additional_dependencies: &repeated-names [tree-sitter==0.27.0, tree-sitter-rust==0.24.2, tomli==2.5.0]
+        pass_filenames: false
+        files: ^(crates/.*(\.rs|Cargo\.toml)|scripts/separate-types\.toml|scripts/check-repeated-names\.py)$
+
+      - id: repeated-names-tests
+        name: the tests of check-repeated-names.py
+        entry: python scripts/tests/test-check-repeated-names.py
+        language: python
+        additional_dependencies: *repeated-names
+        pass_filenames: false
+        files: ^scripts/(check-repeated-names\.py|tests/test-check-repeated-names\.py)$
+
       - id: changed-assertions-tests
         name: the changed-assertions script's tests
         entry: python scripts/tests/test-changed-assertions.py
