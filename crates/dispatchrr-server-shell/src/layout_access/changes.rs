@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use super::free_name::{exchange, move_to_free_name};
 use super::{AccessError, LayoutAccess, has_name_windows_trims, if_present, is_inside};
 
-const EXTRAS_FOLDER: &str = "dispatch-r";
+pub(crate) const EXTRAS_FOLDER: &str = "dispatch-r";
 
 impl LayoutAccess {
     /// Writes a new file and flushes it to the disk. If a folder between the

@@ -387,7 +387,8 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
 
 - With one file for each type of record, 18,000 cars and locomotives load
   quickly from a few files. With one history file for each day, a save rewrites
-  only today's file. Modules add folders of their own, such as one for scripts.
+  only today's file. A new day starts at midnight UTC. Modules add folders of
+  their own, such as one for scripts.
 - **An older Dispatch-R opens newer extras read-only.** A value it cannot read
   is never dropped.
 - **A home program may keep files in folders outside the layout's folder.**

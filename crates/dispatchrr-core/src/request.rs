@@ -23,6 +23,7 @@ const FIRST_UNSAFE_NUMBER: f64 = 9_007_199_254_740_992.0;
 /// a repeated ID if the fingerprint differs or the sender differs. The sender
 /// is not part of this type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct RequestStamp {
     /// The ID that the sender chose.
     pub id: PermanentId,
