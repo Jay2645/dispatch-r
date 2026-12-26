@@ -389,8 +389,7 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
 - **A change waits if the home program's files cannot take it now.** For
   example, another program owns the roster, the layout is handed over, the write
   guard has tripped, or the folder's drive is not connected. The change is
-  saved, and every screen shows the new value. A mark on the item shows that the
-  home program does not have the value yet. The office lists every waiting
+  saved, and every screen shows the new value. The office lists every waiting
   change.
 - **Only the areas that cannot be written wait** (0004, section 12). For
   example, a new locomotive belongs in JMRI's Operations and in its roster. If
