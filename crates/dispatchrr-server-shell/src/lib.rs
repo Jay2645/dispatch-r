@@ -4,7 +4,8 @@
 //! folders and refuses any file outside them. It writes only in the layout's
 //! `dispatch-r` folder. [`layout_files`] reads and writes a layout's files
 //! during a save. [`network_share`] finds out if a path leads to another
-//! computer.
+//! computer. [`extras`] reads and writes the contents of the files that
+//! Dispatch-R keeps in the `dispatch-r` folder.
 //!
 //! [`prepared_answer`] sends the browser an answer that a module prepared.
 //! [`web_page`] finds the file that a browser asks for. [`web_server`] sends
