@@ -177,6 +177,7 @@ fn boxcar() -> InventoryItem {
             full_road_number: "100-0042-1".to_owned(),
             type_name: "Boxcar".to_owned(),
             common_type: None,
+            model: String::new(),
             location_unknown: false,
             out_of_service: false,
             owner: "Sam".to_owned(),
@@ -346,6 +347,37 @@ fn a_locomotive_with_only_a_dcc_record_has_the_values_from_that_record() {
     expected.place = None;
     expected.role = None;
     assert_eq!(items[5], expected);
+}
+
+#[test]
+fn a_model_from_the_dcc_record_fills_in_only_a_missing_model() {
+    let cases = [
+        ("", "RS-1", "RS-1"),
+        ("GP38-2", "", "GP38-2"),
+        ("GP38-2", "RS-1", "GP38-2"),
+    ];
+
+    for (equipment_model, dcc_model, expected) in cases {
+        let mut locomotive = equipment("PHW10", "PHW", "10");
+        locomotive.details.model = String::from(equipment_model);
+        let dcc = DccRecord {
+            model: dcc_model.to_owned(),
+            ..dcc("Old 10", "PHW", "10")
+        };
+        let items = records(vec![], vec![locomotive], vec![dcc]).items(None);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].details.model, expected);
+    }
+}
+
+#[test]
+fn a_locomotive_with_only_a_dcc_record_has_the_model_from_that_record() {
+    let dcc = DccRecord {
+        model: "RS-1".to_owned(),
+        ..dcc("Old 10", "PHW", "10")
+    };
+    let items = records(vec![], vec![], vec![dcc]).items(None);
+    assert_eq!(items[0].details.model, "RS-1");
 }
 
 // PHW 11 has two different label codes in this test. The code in its equipment

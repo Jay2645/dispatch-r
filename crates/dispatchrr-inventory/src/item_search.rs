@@ -259,6 +259,7 @@ fn searched_texts(item: &InventoryItem, road: &RoadTexts) -> Vec<String> {
         .collect();
     texts.extend([
         item.details.type_name.clone(),
+        item.details.model.clone(),
         item.details.owner.clone(),
         item.details.color.clone(),
         // TODO: Leave out the HTML tags that a comment can have. A search for

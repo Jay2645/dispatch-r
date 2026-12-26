@@ -6,10 +6,15 @@ use dispatchrr_core::MessageError;
 use dispatchrr_equipment::{CommonType, InventoryItem};
 use dispatchrr_web_shell::words::message;
 
-/// Returns the name of the item's type, such as `Coal Hopper`. A type that a
+/// If the item has a model, such as `GP38-2`, this returns the model. If the
+/// item has no model, this returns the name of the item's type. A type that a
 /// person made up stays as the person typed it.
-pub(crate) fn type_name(item: &InventoryItem) -> Result<String, MessageError> {
+pub(crate) fn model_or_type(item: &InventoryItem) -> Result<String, MessageError> {
     let details = &item.details;
+
+    if !details.model.is_empty() {
+        return Ok(details.model.clone());
+    }
 
     match details.common_type {
         Some(common_type) => type_text(common_type),

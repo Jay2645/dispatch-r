@@ -267,6 +267,18 @@ fn a_car_is_found_by_the_readable_name_and_the_short_name_of_its_type() {
     }
 }
 
+#[test]
+fn a_locomotive_is_found_by_its_model_and_its_type() {
+    let mut diesel = item("PHW", "10");
+    diesel.details.type_name = String::from("Diesel");
+    diesel.details.model = String::from("GP38-2");
+    let search = ItemSearch::new(vec![diesel, item("UP", "4014")], &[]);
+
+    for query in ["GP38-2", "gp38", "diesel"] {
+        assert_eq!(numbers(&search, query), ["10"], "{query}");
+    }
+}
+
 // The key of the DCC record is the name of the locomotive, `Old Smoky`.
 #[test]
 fn a_locomotive_with_only_a_dcc_record_is_found_by_road_or_name() {

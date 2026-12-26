@@ -144,7 +144,8 @@ fn mark_dcc_unreadable(item: &mut InventoryItem) {
 }
 
 // Some items have a label code only in the DCC record. If the equipment record
-// has no label code, we use the code from the DCC record.
+// has no label code, we use the code from the DCC record. If the equipment
+// record of a locomotive has no model, we use the model from the DCC record.
 fn add_dcc_details(item: &mut InventoryItem, entry: &InventoryItem) {
     if let Some(dcc) = entry.dcc_key() {
         add_dcc_key(item, dcc);
@@ -152,6 +153,12 @@ fn add_dcc_details(item: &mut InventoryItem, entry: &InventoryItem) {
 
     if item.label_code.is_none() {
         item.label_code.clone_from(&entry.label_code);
+    }
+
+    let is_locomotive = matches!(item.keys, ItemKeys::Locomotive(_));
+
+    if is_locomotive && item.details.model.is_empty() {
+        item.details.model.clone_from(&entry.details.model);
     }
 
     item.needs_label_code &= item.label_code.is_none();
@@ -234,6 +241,7 @@ fn dcc_item((record, reading): (DccRecord, ItemReading)) -> InventoryItem {
             full_road_number: record.road_number,
             type_name: String::new(),
             common_type: None,
+            model: record.model,
             location_unknown: false,
             out_of_service: false,
             owner: record.owner,

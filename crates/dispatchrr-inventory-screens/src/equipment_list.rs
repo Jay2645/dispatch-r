@@ -5,7 +5,7 @@ use dispatchrr_equipment::InventoryItem;
 use dispatchrr_web_shell::words::message;
 
 use crate::item_text::{label_code, name, place, remarks};
-use crate::type_text::type_name;
+use crate::type_text::model_or_type;
 
 /// Draws one page of the list. The page is a table, and each car or locomotive
 /// has a row. If there are no items, the caller shows a message instead.
@@ -13,7 +13,7 @@ use crate::type_text::type_name;
 pub fn EquipmentList(items: Vec<InventoryItem>) -> Element {
     let caption = message("inventory-list")?;
     let columns = [
-        message("inventory-road-number-and-type")?,
+        message("inventory-road-number-and-model")?,
         message("inventory-label")?,
         message("inventory-kept-at")?,
         message("inventory-remarks")?,
@@ -40,7 +40,7 @@ pub fn EquipmentList(items: Vec<InventoryItem>) -> Element {
 fn draw_row(item: &InventoryItem) -> Element {
     let place = place(item)?;
     let remarks = remarks(item)?;
-    let type_name = type_name(item)?;
+    let model_or_type = model_or_type(item)?;
     let label = label_code(item);
     let no_label = message("inventory-no-label")?;
 
@@ -48,7 +48,7 @@ fn draw_row(item: &InventoryItem) -> Element {
         tr { class: "equipment", role: "row",
             th { class: "item", scope: "row", role: "rowheader",
                 span { class: "plate", translate: "no", "data-value": "road-number", {name(item)} }
-                span { class: "type", {type_name} }
+                span { class: "type", {model_or_type} }
             }
             td { class: "label", role: "cell",
                 if let Some(label) = label {

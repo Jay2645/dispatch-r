@@ -78,6 +78,17 @@ fn a_car_shows_the_readable_name_of_its_type() {
     assert_eq!(row(hopper)[0], "ATSF 12345\nCement Hopper");
 }
 
+#[test]
+fn a_locomotive_shows_its_model_in_place_of_its_type() {
+    let mut diesel = locomotive(RecordKeys::Equipment("ATSF12345".to_owned()));
+    diesel.details.type_name = String::from("Diesel");
+    diesel.details.common_type = Some(CommonType::Diesel);
+    assert_eq!(row(diesel.clone())[0], "ATSF 12345\nDiesel");
+
+    diesel.details.model = String::from("GP38-2");
+    assert_eq!(row(diesel)[0], "ATSF 12345\nGP38-2");
+}
+
 // A key in the text file, such as `equipment-type-coal-hopper`, has the same
 // words as the type in the server's answer, `coal_hopper`.
 #[test]
@@ -102,7 +113,12 @@ fn each_common_type_shows_its_own_name() {
 fn each_column_has_a_heading() {
     let page = draw(vec![boxcar()]);
     let (headings, _) = page.split_once("</thead>").unwrap();
-    let expected = ["Road number and type", "Label", "Kept at", "Remarks"];
+    let expected = [
+        "Road number with model or type",
+        "Label",
+        "Kept at",
+        "Remarks",
+    ];
     let headings = headings.split_once("</caption>").unwrap().1;
     assert_eq!(cells(headings), expected);
 }

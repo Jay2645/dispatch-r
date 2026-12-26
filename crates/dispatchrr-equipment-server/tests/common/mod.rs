@@ -21,6 +21,7 @@ pub fn dcc(key: &str, road: &str, number: &str) -> DccRecord {
         key: key.to_owned(),
         road_name: road.to_owned(),
         road_number: number.to_owned(),
+        model: String::new(),
         owner: String::new(),
         comment: String::new(),
     }

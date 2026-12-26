@@ -67,6 +67,7 @@ fn make_up_items() -> Vec<InventoryItem> {
         engine.keys = ItemKeys::Locomotive(RecordKeys::Equipment("engine".to_owned()));
         "Diesel".clone_into(&mut engine.details.type_name);
         engine.details.common_type = Some(CommonType::Diesel);
+        "GP38-2".clone_into(&mut engine.details.model);
     }
 
     items

@@ -40,6 +40,9 @@ pub struct ModelDetails {
     /// The [`CommonType`] that matches `type_name`. If no common type matches,
     /// the value is `None`.
     pub common_type: Option<CommonType>,
+    /// The model of a locomotive, such as `GP38-2`. If a locomotive has no
+    /// recorded model, the text is empty. For a car, the text is always empty.
+    pub model: String,
     /// The person who owns the model.
     pub owner: String,
     /// The color, such as Red.
@@ -70,6 +73,8 @@ pub struct DccRecord {
     pub road_name: String,
     /// The full road number, such as `2650-0042`.
     pub road_number: String,
+    /// The model of the car or locomotive, such as `GP38-2`.
+    pub model: String,
     /// The person who owns the model.
     pub owner: String,
     /// The comment. It can start with a label code.
