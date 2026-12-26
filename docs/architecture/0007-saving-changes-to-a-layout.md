@@ -9,8 +9,8 @@
    files into records, and changes to those records into new contents. The
    safety rules below are built once, and every home program gets them.
 2. **Dispatch-R saves each change in its own database first.** The database is a
-   file on the computer that Dispatch-R runs on. Dispatch-R then puts a copy of
-   the database in the layout's folder and saves the home program's files. If
+   file in the data folder of Dispatch-R. Dispatch-R then puts a copy of the
+   database in the layout's folder and saves the home program's files. If
    Dispatch-R stops partway, it finishes that work at the next start. Every old
    file is copied before it is replaced.
 3. **A person decides when two programs change the same file.** If another
@@ -67,9 +67,9 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 
 ## 2. How a save works
 
-Dispatch-R keeps a database for each layout on the computer that it runs on. The
-database is an [SQLite](https://sqlite.org/) file. It holds the facts that the
-home program has no place for. Section 7 lists its contents.
+Dispatch-R keeps a database for each layout in its data folder. The database is
+an [SQLite](https://sqlite.org/) file. It holds the facts that the home program
+has no place for. Section 7 lists its contents.
 
 1. The service saves the change in the database in one transaction. The
    transaction saves the new values, the history, the entry in the change log
@@ -348,12 +348,22 @@ home program has no place for. Section 7 lists its contents.
   checks the whole file and its tables before it uses any of it.
 - **Dispatch-R never works in the copy.** It only writes the copy as a whole new
   file and reads it. The copy then needs no lock on a network share.
-- **The data folder has to be on a disk of the computer that runs Dispatch-R,**
+- **The data folder belongs on a disk of the computer that runs Dispatch-R,**
   because SQLite cannot keep a database safe on a network share. A USB stick in
   that computer is fine too. If the data folder is on a network share,
-  Dispatch-R does not start. A message then asks the person to pick a folder on
-  this computer. TODO: find out how Dispatch-R can tell that an ordinary path
-  leads to a mounted share. This check is needed on Linux and in a container.
+  Dispatch-R still runs. Dispatch-R then warns at every start. If the operating
+  system does not show whether the folder is on another computer, Dispatch-R
+  writes a warning in its log.
+- **If the database is damaged, Dispatch-R goes back to the last copy.**
+  Dispatch-R does not work with a damaged database. It asks a person first. If
+  the person agrees, Dispatch-R moves the damaged database, and the files that
+  SQLite keeps beside it, to a backup folder in its data folder. Dispatch-R then
+  starts with the newest whole copy from the layout's folder (section 8). The
+  changes after that copy are lost, and Dispatch-R shows the time of the copy.
+  Dispatch-R writes a copy into the layout's folder a few seconds after a
+  change. While the layout's folder is out of reach or the layout is handed
+  over, Dispatch-R writes no copy. The changes made during that time are then
+  lost too.
 - **A person can open a copy without Dispatch-R.** Free programs, such as [DB
   Browser for SQLite](https://sqlitebrowser.org/), show the tables in it.
 - **An older Dispatch-R cannot open the database of a newer one.** It shows what
@@ -587,7 +597,9 @@ What JMRI's files hold is described in
   databases. Every change is there once. If both installs changed the same
   value, the office lists both versions.
 - A test starts Dispatch-R with a data folder on a network share. Dispatch-R
-  does not start.
+  starts and writes the warning.
+- A test damages the database. Dispatch-R asks, and then starts with the newest
+  copy. The damaged database is still there.
 - A test issues a track warrant while the layout's folder cannot be written.
   Dispatch-R refuses it. After each warrant that Dispatch-R does issue, a second
   install that opens the folder finds the warrant.

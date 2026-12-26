@@ -63,8 +63,8 @@ Words used here:
   records and changes into files ([0006](0006-reading-and-saving-a-layout.md)).
 - **The office:** the screens where Dispatch-R is set up.
 - **Extras:** what Dispatch-R adds to a layout, to hold what the home program
-  has no place for. The extras are the layout's database, on the computer that
-  Dispatch-R runs on, and the subfolder `dispatch-r` in the layout's folder. The
+  has no place for. The extras are the layout's database, in the data folder of
+  Dispatch-R, and the subfolder `dispatch-r` in the layout's folder. The
   subfolder holds a copy of the database, the backups, and other files (0007,
   section 7). JMRI ignores the subfolder.
 - **Lease:** a controller's standing claim on the trains it is driving, which
@@ -456,8 +456,8 @@ other way it is the opposite.
 
 | | Contents | Location | Survives a restart? |
 |---|---|---|---|
-| **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | JMRI's files in the layout's folder, and the layout's database on this computer. A copy of the database is in the layout's folder | Yes |
-| **The install** | Everyone's sign-ins; sessions, paired devices, invites, the one-time setup code, the one-time code for a forgotten password, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer, container, or USB stick. The folder on a stick moves with the stick from one computer to the next. The data folder is never inside the layout's folder or on a network share | Yes |
+| **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | JMRI's files in the layout's folder, and the layout's database in the install's data folder. A copy of the database is in the layout's folder | Yes |
+| **The install** | Everyone's sign-ins; sessions, paired devices, invites, the one-time setup code, the one-time code for a forgotten password, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer, container, or USB stick. The folder on a stick moves with the stick from one computer to the next. The data folder is never inside the layout's folder. If it is on a network share, Dispatch-R warns at every start | Yes |
 | **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory. Dispatch-R also saves a few of these facts in files. The list under this table names them | Only the facts that Dispatch-R saves in files |
 
 - The layout's folder can be copied, checked out to a show laptop, or handed
@@ -539,6 +539,11 @@ other way it is the opposite.
   locomotive. Someone can then give back one locomotive, or give them all back
   in one step. If Dispatch-R cannot write the mark for a stop, every screen
   warns that a restart would clear the stop.
+
+  TODO: Decide where these notes and the route locks are kept if the data folder
+  is on a network share. A file server that loses its power can bring back an
+  older version of a file. An older list can leave out a train that is running,
+  and that train then gets no emergency stop.
 - **The emergency stop after a crash has a time limit of five minutes.** After
   five minutes, people have usually dealt with the trains. A stop would then
   surprise whoever is driving.

@@ -491,6 +491,14 @@ symbolic links that some tests need. In WSL, the tests run on Linux.
 cargo test --locked --no-fail-fast -p dispatchrr-server-shell -p dispatchrr-server -p dispatchrr-jmri-storage -p jmri-records
 ```
 
+One more test opens a network share on the same computer. Only an administrator
+can open that share. Open the terminal with "Run as administrator", then run
+this command:
+
+```sh
+cargo test --locked -p dispatchrr-server --test program -- --ignored
+```
+
 (`cargo fmt --all`, without `--check`, fixes the formatting for you. The
 `cargo deny` check needs [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), which
 `cargo install --locked cargo-deny` installs. The commands are written for a POSIX

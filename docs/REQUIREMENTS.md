@@ -135,8 +135,9 @@ design and every change is measured against this file.
 - **JMRI-3.** Someone can open an existing JMRI folder and it works.
 - **JMRI-4.** How the internals achieve that is open. Dispatch-R may keep
   extra data that JMRI does not read.
-- **JMRI-5.** Dispatch-R runs from a folder hosted on a network share (SMB)
-  without issues.
+- **JMRI-5.** Dispatch-R works with a layout whose folder is on a network share
+  (SMB) without issues. If the data folder of Dispatch-R is on a network share,
+  Dispatch-R still runs, and warns at every start.
 - **JMRI-6.** JMRI's decoder library should be usable with as little friction
   as possible, including at a show with no internet. The definitions can
   always be brought up to date: Dispatch-R ships a converted set under the
@@ -861,7 +862,7 @@ change any of them, but nobody reopens one without asking.
 - A layout kept for JMRI is always a folder that JMRI can open. A new layout is
   kept for JMRI unless someone picks another program. A layout kept for another
   program follows that program instead (ARCH-9). What only Dispatch-R keeps is
-  in a database on the computer that it runs on. The layout's folder has a
+  in a database in the data folder of Dispatch-R. The layout's folder has a
   subfolder that JMRI ignores. A copy of the database is in that subfolder.
 - Dispatch-R keeps rolling backups of every file it writes. A person can undo a
   saved change.

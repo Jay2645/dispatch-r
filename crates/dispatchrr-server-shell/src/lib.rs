@@ -4,7 +4,7 @@
 //! folders and refuses any file outside them. It writes only in the layout's
 //! `dispatch-r` folder. [`layout_files`] reads and writes a layout's files
 //! during a save. [`network_share`] finds out if a path leads to another
-//! computer.
+//! computer. [`data_folder`] warns about a data folder on another computer.
 //!
 //! [`prepared_answer`] sends the browser an answer that a module prepared.
 //! [`web_page`] finds the file that a browser asks for. [`web_server`] sends
@@ -19,6 +19,7 @@
 // Cargo.toml stops using the workspace lints.
 #![forbid(unsafe_code)]
 
+pub mod data_folder;
 pub mod entry_point;
 pub mod extras;
 pub mod install_settings;
