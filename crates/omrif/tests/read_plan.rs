@@ -4,8 +4,8 @@
 use std::error::Error;
 
 use omrif::{
-    Crossingpoint, Endpoint, EndpointId, Leg, Part, PartId, PartType, Plan, PlanError, Point,
-    Route, Section, SectionId, Switchpoint, Travel, Unit, read_plan,
+    Crossingpoint, Endpoint, EndpointId, Leg, Part, PartAttributes, PartId, PartType, Plan,
+    PlanError, Point, Route, Section, SectionId, Switchpoint, Travel, Unit, read_plan,
 };
 
 const SIDING: &str = include_str!("plans/siding.omrif");
@@ -33,8 +33,8 @@ fn route(from: u64, to: u64, direction_of_travel: Travel, length: f64) -> Route 
 #[test]
 fn a_plan_has_its_work_area_joins_and_sections() {
     let plan = read_plan(SIDING.as_bytes()).unwrap();
-    assert_eq!(plan.unit, Unit::Inch);
-    assert_eq!([plan.length, plan.width], [48.0, 12.0]);
+    assert_eq!(plan.work_area.unit, Unit::Inch);
+    assert_eq!([plan.work_area.length, plan.work_area.width], [48.0, 12.0]);
     assert_eq!(plan.connections, [[EndpointId(1), EndpointId(3)]]);
     let main = Section {
         id: SectionId(0),
@@ -77,12 +77,14 @@ fn a_switch_has_its_label_routes_and_legs() {
         leg,
     };
     let switch = Part {
-        id: PartId(10),
-        guid: Some("00000000-0000-4000-8000-000000000001".to_owned()),
-        part_type: PartType::TurnoutLeft,
-        label: Some("East switch".to_owned()),
-        on_bridge: false,
-        hidden: false,
+        attributes: PartAttributes {
+            id: PartId(10),
+            guid: Some("00000000-0000-4000-8000-000000000001".to_owned()),
+            part_type: PartType::TurnoutLeft,
+            label: Some("East switch".to_owned()),
+            on_bridge: false,
+            hidden: false,
+        },
         endpoints: vec![EndpointId(0), EndpointId(1), EndpointId(2)],
         routes: vec![
             route(0, 1, Travel::Both, 6.0),
@@ -98,12 +100,14 @@ fn a_switch_has_its_label_routes_and_legs() {
 fn a_piece_can_leave_out_everything_optional() {
     let plan = read_plan(SIDING.as_bytes()).unwrap();
     let flex = Part {
-        id: PartId(11),
-        guid: None,
-        part_type: PartType::Flex,
-        label: None,
-        on_bridge: true,
-        hidden: true,
+        attributes: PartAttributes {
+            id: PartId(11),
+            guid: None,
+            part_type: PartType::Flex,
+            label: None,
+            on_bridge: true,
+            hidden: true,
+        },
         endpoints: vec![EndpointId(3), EndpointId(4)],
         routes: vec![Route {
             section: None,
@@ -163,7 +167,7 @@ fn every_part_type_and_leg_in_the_format_is_read() {
 
     for (name, part_type) in types {
         let plan = read_changed("\"flex\"", &format!("\"{name}\"")).unwrap();
-        assert_eq!(plan.parts[1].part_type, part_type, "{name}");
+        assert_eq!(plan.parts[1].attributes.part_type, part_type, "{name}");
     }
 
     for (name, leg) in [
@@ -187,7 +191,7 @@ fn every_unit_in_the_format_is_read() {
 
     for (name, unit) in units {
         let plan = read_changed("\"inch\"", &format!("\"{name}\"")).unwrap();
-        assert_eq!(plan.unit, unit, "{name}");
+        assert_eq!(plan.work_area.unit, unit, "{name}");
     }
 }
 

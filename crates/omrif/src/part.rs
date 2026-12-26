@@ -11,28 +11,40 @@ pub struct PartId(pub i64);
 
 /// A piece of track.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(from = "PartInFile")]
 pub struct Part {
+    /// Holds facts about the piece, such as its number and type of track.
+    pub attributes: PartAttributes,
+    /// The ends of the piece.
+    #[serde(rename = "endpoint-ids")]
+    pub endpoints: Vec<EndpointId>,
+    /// The routes through the piece.
+    pub routes: Vec<Route>,
+    /// The ways that a train can go through the switches in the piece.
+    #[serde(default)]
+    pub switchpoints: Vec<Switchpoint>,
+    /// The places where one route crosses another at the same level.
+    #[serde(default)]
+    pub crossingpoints: Vec<Crossingpoint>,
+}
+
+/// Facts about a [`Part`], such as its type of track, its label, and whether
+/// the track is on a bridge.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct PartAttributes {
     /// The number of this piece.
     pub id: PartId,
     /// An ID that stays the same each time the plan is exported.
     pub guid: Option<String>,
     /// The type of track.
+    #[serde(rename = "type")]
     pub part_type: PartType,
     /// The label that someone gave the piece.
     pub label: Option<String>,
     /// Whether the track is on a bridge.
+    #[serde(rename = "bridge")]
     pub on_bridge: bool,
     /// Whether the track is in a tunnel or under the layout.
     pub hidden: bool,
-    /// The ends of the piece.
-    pub endpoints: Vec<EndpointId>,
-    /// The routes through the piece.
-    pub routes: Vec<Route>,
-    /// The ways that a train can go through the switches in the piece.
-    pub switchpoints: Vec<Switchpoint>,
-    /// The places where one route crosses another at the same level.
-    pub crossingpoints: Vec<Crossingpoint>,
 }
 
 /// The type of a piece of track.
@@ -146,44 +158,4 @@ pub enum Leg {
     /// Some switches have two legs on the right. This leg is the outer one.
     #[serde(rename = "RR")]
     FarRight,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "kebab-case")]
-struct PartInFile {
-    attributes: PartAttributes,
-    endpoint_ids: Vec<EndpointId>,
-    routes: Vec<Route>,
-    #[serde(default)]
-    switchpoints: Vec<Switchpoint>,
-    #[serde(default)]
-    crossingpoints: Vec<Crossingpoint>,
-}
-
-#[derive(Deserialize)]
-struct PartAttributes {
-    id: PartId,
-    guid: Option<String>,
-    #[serde(rename = "type")]
-    part_type: PartType,
-    label: Option<String>,
-    bridge: bool,
-    hidden: bool,
-}
-
-impl From<PartInFile> for Part {
-    fn from(part: PartInFile) -> Self {
-        Part {
-            id: part.attributes.id,
-            guid: part.attributes.guid,
-            part_type: part.attributes.part_type,
-            label: part.attributes.label,
-            on_bridge: part.attributes.bridge,
-            hidden: part.attributes.hidden,
-            endpoints: part.endpoint_ids,
-            routes: part.routes,
-            switchpoints: part.switchpoints,
-            crossingpoints: part.crossingpoints,
-        }
-    }
 }

@@ -28,14 +28,16 @@ fn assert_close(exported: f64, shown: f64, unit: f64) {
 }
 
 fn first(plan: &Plan, part_type: PartType) -> Option<&Part> {
-    plan.parts.iter().find(|part| part.part_type == part_type)
+    plan.parts
+        .iter()
+        .find(|part| part.attributes.part_type == part_type)
 }
 
 fn types_at(plan: &Plan, ends: [EndpointId; 2]) -> Vec<PartType> {
     plan.parts
         .iter()
         .filter(|part| ends.iter().any(|end| part.endpoints.contains(end)))
-        .map(|part| part.part_type)
+        .map(|part| part.attributes.part_type)
         .collect()
 }
 
@@ -44,7 +46,7 @@ fn types_in(plan: &Plan, section: &Section) -> Vec<PartType> {
     plan.parts
         .iter()
         .filter(|part| part.routes.iter().any(in_section))
-        .map(|part| part.part_type)
+        .map(|part| part.attributes.part_type)
         .collect()
 }
 
@@ -60,9 +62,9 @@ fn sorted_names(types: impl IntoIterator<Item = PartType>) -> Vec<String> {
 #[test]
 fn the_work_area_is_72_by_54_inches() {
     let plan = anyrail_plan().unwrap();
-    assert_eq!(plan.unit, Unit::Centimeter);
-    assert_close(plan.length, 72.0, INCH);
-    assert_close(plan.width, 54.0, INCH);
+    assert_eq!(plan.work_area.unit, Unit::Centimeter);
+    assert_close(plan.work_area.length, 72.0, INCH);
+    assert_close(plan.work_area.width, 54.0, INCH);
 }
 
 #[test]
@@ -70,7 +72,7 @@ fn every_piece_has_the_type_drawn() {
     let mut counts = HashMap::new();
 
     for part in anyrail_plan().unwrap().parts {
-        *counts.entry(part.part_type).or_insert(0) += 1;
+        *counts.entry(part.attributes.part_type).or_insert(0) += 1;
     }
 
     let drawn = HashMap::from([
@@ -167,21 +169,30 @@ fn a_setting_is_only_on_the_piece_that_has_it() {
     let labels: Vec<_> = plan
         .parts
         .iter()
-        .filter_map(|part| part.label.as_ref())
+        .filter_map(|part| part.attributes.label.as_ref())
         .collect();
     assert_eq!(labels, ["Test switch"]);
     assert!(
         first(&plan, PartType::TurnoutRight)
             .unwrap()
+            .attributes
             .label
             .is_some()
     );
 
-    let bridges: Vec<_> = plan.parts.iter().filter(|part| part.on_bridge).collect();
+    let bridges: Vec<_> = plan
+        .parts
+        .iter()
+        .filter(|part| part.attributes.on_bridge)
+        .collect();
     assert_eq!(bridges.len(), 1);
-    assert_eq!(bridges[0].part_type, PartType::Straight);
+    assert_eq!(bridges[0].attributes.part_type, PartType::Straight);
 
-    let hidden: Vec<_> = plan.parts.iter().filter(|part| part.hidden).collect();
+    let hidden: Vec<_> = plan
+        .parts
+        .iter()
+        .filter(|part| part.attributes.hidden)
+        .collect();
     assert_eq!(hidden, [first(&plan, PartType::Flex).unwrap()]);
 
     let raised: Vec<_> = plan

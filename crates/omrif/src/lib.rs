@@ -8,5 +8,9 @@
 mod part;
 mod plan;
 
-pub use part::{Crossingpoint, Leg, Part, PartId, PartType, Route, Switchpoint, Travel};
-pub use plan::{Endpoint, EndpointId, Plan, PlanError, Point, Section, SectionId, Unit, read_plan};
+pub use part::{
+    Crossingpoint, Leg, Part, PartAttributes, PartId, PartType, Route, Switchpoint, Travel,
+};
+pub use plan::{
+    Endpoint, EndpointId, Plan, PlanError, Point, Section, SectionId, Unit, WorkArea, read_plan,
+};
