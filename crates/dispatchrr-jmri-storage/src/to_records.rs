@@ -56,6 +56,7 @@ pub fn car_records(cars: &[Car], locations: Option<&[Location]>) -> Vec<Equipmen
     let cars = cars.iter().map(|car| JmriEquipment {
         common: &car.common,
         common_type: car_type(&car.common.type_name),
+        model: "",
     });
     equipment(cars, locations)
 }
@@ -70,13 +71,16 @@ pub fn locomotive_records(
     let locomotives = locomotives.iter().map(|locomotive| JmriEquipment {
         common: &locomotive.common,
         common_type: locomotive_type(&locomotive.common.type_name),
+        model: &locomotive.model,
     });
     equipment(locomotives, locations)
 }
 
+// Holds a car or a locomotive. The text in `model` is empty for a car.
 struct JmriEquipment<'a> {
     common: &'a RollingStock,
     common_type: Option<CommonType>,
+    model: &'a str,
 }
 
 fn equipment<'a>(
@@ -110,6 +114,7 @@ fn equipment_record(
             full_road_number: item.road_number.clone(),
             type_name: item.type_name.clone(),
             common_type: equipment.common_type,
+            model: equipment.model.to_owned(),
             location_unknown: item.location_unknown,
             out_of_service: item.out_of_service,
             owner: item.owner.clone(),
@@ -151,6 +156,7 @@ pub fn dcc_records(roster: &[RosterEntry]) -> Vec<DccRecord> {
         key: entry.id.clone(),
         road_name: entry.road_name.clone(),
         road_number: entry.road_number.clone(),
+        model: entry.model.clone(),
         owner: entry.owner.clone(),
         comment: entry.comment.clone(),
     });

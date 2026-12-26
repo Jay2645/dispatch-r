@@ -321,6 +321,19 @@ fn two_cars_with_the_same_key_are_not_paired() {
 }
 
 #[test]
+fn a_car_gets_no_model_from_its_dcc_record() {
+    let cars = vec![record("A", "PHW", "300", Some("Caboose"))];
+    let dcc = DccRecord {
+        model: "Lighted caboose".to_owned(),
+        ..dcc("Caboose", "", "3")
+    };
+    let items = with_cars(cars, read(vec![], vec![dcc])).items(None);
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0].dcc_key(), Some("Caboose"));
+    assert_eq!(items[0].details.model, "");
+}
+
+#[test]
 fn a_car_gets_the_label_code_of_its_dcc_record() {
     let cars = vec![
         record("A", "PHW", "300", Some("Caboose")),

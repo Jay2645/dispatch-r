@@ -168,6 +168,7 @@ fn dcc([_, key, name, ..]: &Line) -> DccRecord {
     DccRecord {
         key: key.clone(),
         road_name: road_name.to_owned(),
+        model: String::new(),
         road_number: road_number.to_owned(),
         owner: String::new(),
         comment: String::new(),

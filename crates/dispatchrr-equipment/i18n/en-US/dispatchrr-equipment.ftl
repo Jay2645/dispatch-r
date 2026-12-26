@@ -37,7 +37,8 @@ equipment-type-kerosene-tank-car = Kerosene Tank Car
 equipment-type-oil-tank-car = Oil Tank Car
 equipment-type-vegetable-oil-tank-car = Vegetable Oil Tank Car
 
-# Types of locomotives
+# Types of locomotives. The list shows one of these names only if a locomotive
+# has no model.
 equipment-type-diesel = Diesel
 equipment-type-electric = Electric
 equipment-type-locomotive = Locomotive

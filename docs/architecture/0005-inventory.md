@@ -213,6 +213,10 @@ proposal already filled in, costs the person a minute.
   number, and type come from that list. Details such as its DCC address,
   decoder, and function names come from the roster. Dispatch-R keeps its own
   link between the Operations entry and the roster entry (0001 section 5).
+- Both lists can have a model for a locomotive. Dispatch-R uses the model from
+  Operations. If Operations has no model, Dispatch-R uses the model from the
+  roster. The list of rolling stock shows the model in place of the type. If a
+  locomotive has no model, the list shows the type.
 - **A person can add, change, or delete a locomotive while the roster cannot be
   written.** The change waits ([0007](0007-saving-changes-to-a-layout.md),
   section 7). A changed value, such as a DCC address, is shown with the roster's

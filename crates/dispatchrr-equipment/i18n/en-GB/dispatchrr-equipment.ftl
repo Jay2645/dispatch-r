@@ -40,7 +40,8 @@ equipment-type-kerosene-tank-car = Paraffin Tank Wagon
 equipment-type-oil-tank-car = Oil Tank Wagon
 equipment-type-vegetable-oil-tank-car = Vegetable Oil Tank Wagon
 
-# Types of locomotives
+# Types of locomotives. The list shows one of these names only if a locomotive
+# has no model.
 equipment-type-diesel = Diesel
 equipment-type-electric = Electric
 equipment-type-locomotive = Locomotive

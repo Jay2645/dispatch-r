@@ -46,7 +46,7 @@ fn every_car_and_locomotive_becomes_a_record() {
     )
     .unwrap();
     let locomotives = locomotives(
-        r#"<engine roadName="PHW" roadNumber="10" type="Steam-pass"
+        r#"<engine roadName="PHW" roadNumber="10" type="Steam-pass" model="4-6-2"
             locationId="2" locUnknown="true"/>"#,
     )
     .unwrap();
@@ -60,6 +60,7 @@ fn every_car_and_locomotive_becomes_a_record() {
             full_road_number: "300-0042".to_owned(),
             type_name: "Boxcar".to_owned(),
             common_type: Some(CommonType::Boxcar),
+            model: String::new(),
             location_unknown: false,
             out_of_service: true,
             owner: "Sam".to_owned(),
@@ -76,6 +77,7 @@ fn every_car_and_locomotive_becomes_a_record() {
             full_road_number: "10".to_owned(),
             type_name: "Steam-pass".to_owned(),
             common_type: Some(CommonType::PassengerSteam),
+            model: "4-6-2".to_owned(),
             location_unknown: true,
             out_of_service: false,
             owner: String::new(),
@@ -91,7 +93,7 @@ fn every_car_and_locomotive_becomes_a_record() {
 #[test]
 fn every_roster_entry_becomes_a_dcc_record() {
     let roster = br#"<roster-config><roster>
-        <locomotive id="Old 10" roadName="PHW" roadNumber="10" owner="Club"
+        <locomotive id="Old 10" roadName="PHW" roadNumber="10" model="RS-1" owner="Club"
             comment="Runs warm"/>
     </roster></roster-config>"#;
     let roster = read_roster(roster).unwrap();
@@ -99,6 +101,7 @@ fn every_roster_entry_becomes_a_dcc_record() {
         key: "Old 10".to_owned(),
         road_name: "PHW".to_owned(),
         road_number: "10".to_owned(),
+        model: "RS-1".to_owned(),
         owner: "Club".to_owned(),
         comment: "Runs warm".to_owned(),
     };
