@@ -191,6 +191,17 @@ repository's code, look it up. For code, read it and run whatever checks you
 can without changing anything. Reference material and anyone's layout folder
 are read-only: do not change, create, or delete anything anywhere.
 
+**Keep JMRI's source out of your reply.** Our code is written with JMRI's source
+closed. The person who writes the code may read your reply. If you review a
+description of JMRI, you may read JMRI's source to check it. If the description
+is wrong, write in plain words what JMRI does instead. Do not write how JMRI's
+code is arranged. Never quote that code. Never name a class, a method, or a
+variable from it. If a name is also in a file that JMRI saves, such as a roster
+file, you may quote the name. If you review our code, check it against the
+description in `docs/reference/`. Open JMRI's source only to find out whether
+our code copies the structure of JMRI's code. If our code copies the structure,
+name only the place in our code.
+
 **Keeping personal details out is your job.** No file that is committed, or
 about to be, may name the owner or carry anything personal: a name, an e-mail
 address, a network address, a host name, a path from someone's computer,
