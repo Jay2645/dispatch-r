@@ -12,6 +12,8 @@
 //! follows a link before checking it. Following a link can contact another
 //! computer.
 
+mod changes;
+
 use std::error::Error;
 use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
@@ -34,7 +36,7 @@ pub struct LayoutAccess {
     approved: Vec<NetworkShare>,
 }
 
-/// Why a file or folder was not opened.
+/// Why a file or folder was not opened or changed.
 #[derive(Debug)]
 pub enum AccessError {
     /// This path is outside the layout's folders.
@@ -45,6 +47,11 @@ pub enum AccessError {
     NotApproved(PathBuf, Option<NetworkShare>),
     /// This file or folder could not be read.
     Unreadable(PathBuf, io::Error),
+    /// This path does not lead to a file inside the layout's `dispatch-r`
+    /// folder. Dispatch-R changes files only inside that folder.
+    NotOurs(PathBuf),
+    /// This file could not be written or removed.
+    Unwritable(PathBuf, io::Error),
 }
 
 impl LayoutAccess {
@@ -367,6 +374,14 @@ impl fmt::Display for AccessError {
             AccessError::Unreadable(path, error) => {
                 write!(f, "{} could not be read: {error}", path.display())
             }
+            AccessError::NotOurs(path) => write!(
+                f,
+                "{} was not changed. Dispatch-R changes files only inside the layout's `dispatch-r` folder",
+                path.display()
+            ),
+            AccessError::Unwritable(path, error) => {
+                write!(f, "{} could not be changed: {error}", path.display())
+            }
         }
     }
 }
@@ -374,8 +389,10 @@ impl fmt::Display for AccessError {
 impl Error for AccessError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            AccessError::Outside(_) | AccessError::NotApproved(..) => None,
-            AccessError::Unreadable(_, error) => Some(error),
+            AccessError::Outside(_) | AccessError::NotApproved(..) | AccessError::NotOurs(_) => {
+                None
+            }
+            AccessError::Unreadable(_, error) | AccessError::Unwritable(_, error) => Some(error),
         }
     }
 }
