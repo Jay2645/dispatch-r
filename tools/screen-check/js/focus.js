@@ -164,6 +164,12 @@
       .map((e) => this.label(e));
   },
 
+  // Returns true when Tab went past the last control. The focus is then outside
+  // the page.
+  focusLeftPage() {
+    return !document.activeElement || document.activeElement === document.body;
+  },
+
   // After a Tab press: does the focused control look different?
   focusNow() {
     const e = document.activeElement;
