@@ -60,6 +60,11 @@ def build_parser(description):
     ap.add_argument("--looks", help="looks the page offers (default: the page's data-looks, else real,friendly)")
     ap.add_argument("--checks", default="", help="run only these checks (comma-separated names)")
     ap.add_argument("--skip", default="", help="leave these checks out")
+    ap.add_argument(
+        "--times",
+        action="store_true",
+        help="with the slow check, print every load time and how long a speed test of this computer took",
+    )
     ap.add_argument("--list-checks", action="store_true", help="print the checks and exit")
     ap.add_argument(
         "--summary",

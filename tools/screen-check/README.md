@@ -95,7 +95,7 @@ and one summary. Before calling a page clean, run the full sweep as well as `--q
 A run prints one line per problem per place it happens, which can be thousands
 of lines. A line has seven tab-separated fields: page, sizes, theme, look, view (with what
 was done on it, such as `after a > b` or `state:empty`), check, text. `--from-output` reads them
-back and stops with an error on a line that does not have seven fields. `--summary <file>` also writes the problems deduped into one group per
+back. It skips the count and the notes, and stops with an error on any other line that does not have seven fields. `--summary <file>` also writes the problems deduped into one group per
 (check, view, element), with the sizes, themes, and looks where each occurs and
 a count per check at the top; `--from-output <files...> --summary <file>` builds
 the same summary from saved output (several files are merged, so runs split by
@@ -109,7 +109,7 @@ it finds, taps some twice on purpose, and would drive real trains through a serv
 station. Give it only for a server running against a simulated command station.
 
 Options: `--browser`, `--jobs`, `--widths` (sizes, `WIDTH` or `WIDTHxHEIGHT`), `--quick`, `--simulated`, `--themes`,
-`--looks`, `--checks` (only these), `--skip`, `--reading-keys` (the reading settings' storage keys), `--sheet <folder>` (a contact sheet
+`--looks`, `--checks` (only these), `--skip`, `--times`, `--reading-keys` (the reading settings' storage keys), `--sheet <folder>` (a contact sheet
 of every view at 320, 412, 768, and 1280, as reg-cli's HTML report, written
 outside the repository), `--deep-widths`, `--summary`, `--from-output`, and the storage keys in the page
 contract below.
@@ -329,7 +329,7 @@ criterion the check covers.
 | `narrow` | text squeezed into a column so narrow that it reads one or two words per line: its lines average under 8 characters and its box holds under 12, or under 70% of what a full-width line holds at these settings, whichever is less (two words on two lines are allowed when the box holds at least 8 characters, or at least 70% of a full-width line if that is fewer) | 1.4.4, 1.4.10, 1.4.12 |
 | `reading-settings` | a layout problem that appears once a reader changes the text size, font, or spacing in the settings on the page. The tool runs every layout check at phone and desktop sizes, along with `truncate`, `part-over-text`, and `decoration-over-text`. The tool tries every combination of those settings. When every setting is at its largest, it also clicks the openers on each view. Each problem is shown as `[check] text`, with the first combination that caused it | 1.4.4, 1.4.10, 1.4.12 (UI-39, the reading settings) |
 | `decoration-over-text` | a decoration (a pseudo-element with content, or an aria-hidden or `data-decoration` element) painted over text in the same card | 1.4.3 |
-| `slow` | on a slow phone (CPU 4 times slower, 412 wide): a view that takes over 300ms to settle, a task over 100ms while a fling decays over 1.5s, any frame over 33ms during that fling, or a tap on a button, link, tab, menu item, or field that takes over 200ms to show (the emergency stop over 50ms); budgets are at the top of `screencheck/speed.py`; always run alone, after everything else, with one worker | 2.2.2 (project rule) |
+| `slow` | on a slow phone (CPU 4 times slower, 412 wide): a view that takes over 300ms to settle, a task over 100ms while a fling decays over 1.5s, any frame over 33ms during that fling, or a tap on a button, link, tab, menu item, or field that takes over 200ms to show (the emergency stop over 50ms); budgets are at the top of `screencheck/speed.py`; always run alone, after everything else, with one worker. To see how close a passing view is to the budget, add `--times` | 2.2.2 (project rule) |
 | `align-consistent` | neighboring buttons of the same type that align their text differently. Buttons are the same type if they share a `data-component`, or a tag and classes. The check compares where the text is drawn, and allows a difference of 2px | 3.2.4 (project rule) |
 | `dead-filter-option` | a choice in a filter (`data-filter`, not `data-filter-new`) that leaves the results empty; results are marked with `data-result-count` or `data-results` | (project rule) |
 | `phone-font` | layout problems (cut off, overlapping, past the edge, broken words) that appear on a 360 or 412 phone once system fonts are replaced by Roboto, at 100%, 130%, and 200% text; the font (SIL Open Font License) is downloaded once into the user's cache, checked by hash, and never stored in the repository | 1.4.4, 1.4.10 |

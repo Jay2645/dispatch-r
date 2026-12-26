@@ -8,6 +8,7 @@ machine would slow the page and make every number worse.
 import json
 from statistics import median
 
+from .output import say
 from .report import Place
 from .session import bool_js, js, js_with, wait_for_text
 
@@ -28,6 +29,22 @@ FLING_FRAMES = 90  # about a second and a half
 FRAME_BUDGET_MS = 33
 SETTLE_LIMIT_MS = 5000
 FRAMES_SKIPPED = 3  # the first frames of any run are slow while the page warms up
+# This script does work that is like loading a page. It makes elements, lays them out, and does arithmetic. A slower
+# computer takes longer to finish the work. The work is the same for every page that we check. The result is in
+# milliseconds. Lighthouse (https://github.com/GoogleChrome/lighthouse) has a measure of computer speed too. The slow
+# check does not use it, because Lighthouse takes it once for a page, with the CPU at full speed.
+SPEED_TEST = """() => {
+  const start = performance.now();
+  const box = document.body.appendChild(document.createElement('div'));
+  // The browser skips work whose result is never used. The return line uses `sum`, so the loops run.
+  let sum = 0;
+  for (let i = 0; i < 1500; i++) {
+    box.appendChild(document.createElement('p')).textContent = 'Row ' + i;
+    if (i % 100 === 0) sum += box.offsetHeight;
+  }
+  for (let i = 0; i < 3e6; i++) sum += Math.sqrt(i);
+  return sum && performance.now() - start;
+}"""
 # The tool taps one button, one link, and so on in each view. A few taps are enough to find a slow handler.
 # Each entry is (name, selector, budget in milliseconds).
 TAPS = (
@@ -66,10 +83,43 @@ def cold_load(run, target, place):
         return js_with(slow_page(ctx, target, place), "settled", SETTLE_LIMIT_MS)
 
 
+def speed_test_time(run, place):
+    """Returns how long SPEED_TEST takes on this computer with the CPU slowed down."""
+    with run.browsing("412", "light", place.look) as ctx:
+        page = ctx.new_page()
+        ctx.new_cdp_session(page).send("Emulation.setCPUThrottlingRate", {"rate": THROTTLE})
+        return page.evaluate(SPEED_TEST)
+
+
+def timed_settling(run, target, place):
+    """Returns how many milliseconds the view takes to stop changing.
+
+    The check reports only the views that fail. With the option --times, this function prints every load time. The
+    times show how close a passing view is to the budget.
+    """
+    times = []
+
+    def load():
+        times.append(cold_load(run, target, place))
+        return times[-1]
+
+    settled = settling_time(load)
+    if not run.args.times:
+        return settled
+
+    *first, last = (f"{time:.0f}" for time in times)
+    each = f"load times of {', '.join(first)}, and {last}" if first else f"a load time of {last}"
+    took = speed_test_time(run, place)
+    say(
+        f"note: {place.page} {place.label()} in look {place.look} had {each} ms. A speed test of this computer took {took:.0f} ms."
+    )
+    return settled
+
+
 def check_render_and_scroll(run, ctx, target, place):
     """Reports a view that is slow to settle or that is busy for too long while it is scrolled."""
     report = run.report
-    settled = settling_time(lambda: cold_load(run, target, place))
+    settled = timed_settling(run, target, place)
     if settled > RENDER_BUDGET_MS:
         report.add(
             place,

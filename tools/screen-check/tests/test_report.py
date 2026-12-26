@@ -27,6 +27,12 @@ def round_trip(places_and_problems):
 
 
 class RoundTrip(unittest.TestCase):
+    def test_a_note_in_saved_output_is_not_a_problem(self):
+        with tempfile.TemporaryDirectory() as folder:
+            saved = Path(folder) / "out.txt"
+            saved.write_text("note: a.html #start in look a had a load time of 54 ms.\n0 problems\n", encoding="utf-8")
+            self.assertEqual(Report.from_output([saved]).lines(), [])
+
     def check_same(self, place, msg):
         before, after = round_trip([(place, "clipped", msg)])
         self.assertEqual(after.lines(), before.lines())

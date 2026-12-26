@@ -738,7 +738,7 @@ jobs:
           install -D crates/dispatchrr-inventory/tests/made-up-list.json web-page/api/v0/equipment/items
           python -m http.server 8080 --bind 127.0.0.1 --directory web-page &
           curl --silent --show-error --retry 10 --retry-connrefused --output /dev/null http://127.0.0.1:8080/
-          python tools/screen-check/check.py http://127.0.0.1:8080/ --browser "$BROWSER" --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings
+          python tools/screen-check/check.py http://127.0.0.1:8080/ --browser "$BROWSER" --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings --times
         env:
           BROWSER: ${{ matrix.browser }}
 
