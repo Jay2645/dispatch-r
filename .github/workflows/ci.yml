@@ -688,22 +688,21 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # This job opens every screen of the web page in three browsers and looks for
-  # problems. The job runs in a container image from Playwright
-  # (https://playwright.dev/), and the image already holds the browsers. When you
-  # change the version of Playwright in tools/screen-check/requirements.txt,
-  # change the version and the digest of the image here and in
-  # screen-check-tests.yml.
-  #
-  # If the page does not build, GitHub (https://github.com/) would normally skip
-  # this job and still let someone merge the pull request. The line with
-  # `cancelled` makes the job run anyway. The job then fails, and the failure
-  # blocks the merge.
-  web-page:
+  # This job opens every screen of the web page and looks for problems. Each
+  # browser runs in a separate job, side by side with the others. The job runs in
+  # a container image from Playwright (https://playwright.dev/). The image already
+  # holds the browsers. When you change the version of Playwright in
+  # tools/screen-check/requirements.txt, change the image to match. Change its
+  # version and digest in this job and in screen-check-tests.yml.
+  web-page-browser:
     needs: web-page-build
-    if: ${{ !cancelled() && github.event_name != 'schedule' }}
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     container:
       image: mcr.microsoft.com/playwright/python:v1.66.1-noble@sha256:1d5f6a9023d01cfbde83df74ac04bd7993bdde2ca3533ae78d1d06db8a2bc9f2
       options: --user 1001 --ipc=host
@@ -736,9 +735,23 @@ jobs:
         run: |
           python -m http.server 8080 --bind 127.0.0.1 --directory web-page &
           curl --silent --show-error --retry 10 --retry-connrefused --output /dev/null http://127.0.0.1:8080/
-          failed=0
-          for browser in chromium firefox webkit; do
-            echo "Checking every screen in $browser"
-            python tools/screen-check/check.py http://127.0.0.1:8080/ --browser "$browser" --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings || failed=1
-          done
-          exit "$failed"
+          python tools/screen-check/check.py http://127.0.0.1:8080/ --browser "$BROWSER" --simulated --contract crates/dispatchrr-web/screens.json --skip reading-settings
+        env:
+          BROWSER: ${{ matrix.browser }}
+
+  # GitHub (https://github.com/) blocks a merge until this job passes. If the
+  # page does not build, GitHub skips the job web-page-browser. Without the word
+  # `always` below, GitHub would also skip this job. GitHub counts a skipped job
+  # as passed. If every browser passed, this job passes. If a browser failed, was
+  # cancelled, or was skipped, this job fails. The nightly run does not check the
+  # web page.
+  web-page:
+    needs: web-page-browser
+    if: ${{ always() && github.event_name != 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refuse the page unless every browser passed
+        run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.web-page-browser.result }}
