@@ -15,6 +15,17 @@ things: folders, the results of a read, records, and the last good copies.
 """
 
 [[separate]]
+types = [
+  "dispatchrr-equipment::DccRecord",
+  "dispatchrr-equipment::ModelDetails",
+]
+reason = """
+ModelDetails has more fields, such as type_name and color. A DCC record has no
+values for them. If DccRecord used ModelDetails, those fields would always be
+empty.
+"""
+
+[[separate]]
 types = ["dispatchrr-equipment::MatchingWords", "dispatchrr-equipment::Role"]
 reason = "Role lists the choices. MatchingWords holds the words that stand for each choice."
 
