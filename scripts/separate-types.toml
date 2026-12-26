@@ -1,0 +1,38 @@
+# These types share many names and still have to be separate types. If two types
+# are in the same entry, scripts/check-repeated-names.py does not report them.
+# Each entry needs a reason.
+
+[[separate]]
+types = [
+  "dispatchrr-equipment::EquipmentFolders",
+  "dispatchrr-equipment::EquipmentResults",
+  "dispatchrr-equipment-server::InventoryRecords",
+  "dispatchrr-server::OpenLayout",
+]
+reason = """
+Each type has one field for each type of record, but the fields hold different
+things: folders, the results of a read, records, and the last good copies.
+"""
+
+[[separate]]
+types = ["dispatchrr-equipment::MatchingWords", "dispatchrr-equipment::Role"]
+reason = "Role lists the choices. MatchingWords holds the words that stand for each choice."
+
+[[separate]]
+types = ["jmri-records::JmriFolders", "jmri-records::Prefix"]
+reason = "Prefix lists the choices. JmriFolders holds the folder for each choice."
+
+[[separate]]
+types = ["jmri-records::Locomotive", "jmri-records::NewLocomotive"]
+reason = """
+In NewLocomotive, `None` means that the locomotive uses the model's value. In
+Locomotive, `None` means that the file has no value.
+"""
+
+[[separate]]
+types = ["omrif::Part", "omrif::PartAttributes"]
+reason = "PartAttributes has the shape of the file. Part has a simpler shape for the caller."
+
+[[separate]]
+types = ["omrif::Layout", "omrif::Plan"]
+reason = "Layout has the shape of the file. Plan has a simpler shape for the caller."
