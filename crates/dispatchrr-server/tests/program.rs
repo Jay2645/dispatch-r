@@ -5,6 +5,7 @@ mod common;
 
 use std::error::Error;
 use std::fs;
+use std::net::{Ipv4Addr, TcpListener};
 use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
@@ -316,5 +317,28 @@ async fn the_server_finds_a_layout_that_appears_later() -> TestResult {
         .wait_at_most(TIME_BETWEEN_READS + LONGEST_WAIT, &solved)
         .await?;
     server.wait_for("read 6 cars").await?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_server_stops_if_another_program_has_its_port() -> TestResult {
+    let other_program = TcpListener::bind((Ipv4Addr::UNSPECIFIED, 0))?;
+    let port = other_program.local_addr()?.port();
+    let folder = tempfile::tempdir()?;
+    write_install_settings(folder.path())?;
+    let file = folder.path().join("install.toml");
+    let settings = fs::read_to_string(&file)?;
+    fs::write(
+        file,
+        settings.replace("port = 0", &format!("port = {port}")),
+    )?;
+
+    let mut server = start(folder.path())?;
+
+    server
+        .wait_for(&format!("Dispatch-R cannot use port {port}"))
+        .await?;
+    let status = timeout(LONGEST_WAIT, server.program.wait()).await??;
+    assert!(!status.success());
     Ok(())
 }
