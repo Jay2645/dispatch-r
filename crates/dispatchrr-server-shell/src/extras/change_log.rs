@@ -50,7 +50,7 @@ pub enum LoggedSender {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LoggedChange {
-    /// The name of the change, such as `equipment/change-item`.
+    /// The name of the change, such as `equipment/change_item`.
     #[serde(rename = "type")]
     pub kind: String,
     /// The ID of the changed thing.

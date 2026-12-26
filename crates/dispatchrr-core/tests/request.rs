@@ -11,9 +11,9 @@ const EXAMPLE: &str = r#"{
   "layout": "3lzy4tq2wsk2b",
   "changes": [
     {
-      "type": "equipment/change-item",
+      "type": "equipment/change_item",
       "record": "3m2vhd6pcfs2e",
-      "was": { "place": "3m2vhcx4n7k2e", "shopTrack": null },
+      "was": { "place": "3m2vhcx4n7k2e", "shop_track": null },
       "now": { "place": "3m2vhcz6r2s2e" }
     }
   ]
@@ -21,12 +21,12 @@ const EXAMPLE: &str = r#"{
 /// The example request as RFC 8785 writes it, without any line break.
 const CANONICAL: &str = concat!(
     r#"{"changes":[{"now":{"place":"3m2vhcz6r2s2e"},"#,
-    r#""record":"3m2vhd6pcfs2e","type":"equipment/change-item","#,
-    r#""was":{"place":"3m2vhcx4n7k2e","shopTrack":null}}],"#,
+    r#""record":"3m2vhd6pcfs2e","type":"equipment/change_item","#,
+    r#""was":{"place":"3m2vhcx4n7k2e","shop_track":null}}],"#,
     r#""id":"3mbq2x5kz7c2a","layout":"3lzy4tq2wsk2b"}"#,
 );
 const EXAMPLE_FINGERPRINT: &str =
-    "8d3a5afdc40e8400183a96b141da8ddaf783760c9b9741d6984138771cdac5af";
+    "a35078f4d4a55e6beae6b9b134ed669383c844133fba7edcd61ce60bfa34873f";
 
 /// Reads the example request. If `EXAMPLE` is not JSON, the test that calls
 /// this function fails.
@@ -62,7 +62,7 @@ fn a_damaged_saved_fingerprint_is_refused() {
 #[test]
 fn order_white_space_and_the_agreed_field_do_not_count() -> Result<(), serde_json::Error> {
     let reordered: Value = serde_json::from_str(
-        r#"{"changes":[{"now":{"place":"3m2vhcz6r2s2e"},"was":{"shopTrack":null,"place":"3m2vhcx4n7k2e"},"record":"3m2vhd6pcfs2e","type":"equipment/change-item"}],"layout":"3lzy4tq2wsk2b","id":"3mbq2x5kz7c2a"}"#,
+        r#"{"changes":[{"now":{"place":"3m2vhcz6r2s2e"},"was":{"shop_track":null,"place":"3m2vhcx4n7k2e"},"record":"3m2vhd6pcfs2e","type":"equipment/change_item"}],"layout":"3lzy4tq2wsk2b","id":"3mbq2x5kz7c2a"}"#,
     )?;
     let mut agreed = example();
     agreed["agreed"] = json!(["a train would no longer pick up a car"]);
@@ -99,7 +99,7 @@ fn any_other_difference_changes_the_fingerprint() {
         ("/id", json!("3mbq2x5kz7c2b")),
         ("/layout", json!("3lzy4tq2wsk2c")),
         ("/changes/0/now/place", json!("3m2vhcz6r2s2f")),
-        ("/changes/0/type", json!("equipment/delete-item")),
+        ("/changes/0/type", json!("equipment/delete_item")),
         // The fingerprint leaves out `agreed` only at the top level of a
         // request.
         (

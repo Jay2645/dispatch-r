@@ -18,16 +18,16 @@ const LATER: &str = "2026-12-24T19:00:00Z";
 
 /// The request and its fingerprint are the same as in the tests of the crate
 /// dispatchrr-core. The `sha256sum` program printed the fingerprint.
-const FINGERPRINT: &str = "8d3a5afdc40e8400183a96b141da8ddaf783760c9b9741d6984138771cdac5af";
+const FINGERPRINT: &str = "a35078f4d4a55e6beae6b9b134ed669383c844133fba7edcd61ce60bfa34873f";
 
 fn request() -> Value {
     json!({
         "id": "3mbq2x5kz7c2a",
         "layout": "3lzy4tq2wsk2b",
         "changes": [{
-            "type": "equipment/change-item",
+            "type": "equipment/change_item",
             "record": "3m2vhd6pcfs2e",
-            "was": { "place": "3m2vhcx4n7k2e", "shopTrack": null },
+            "was": { "place": "3m2vhcx4n7k2e", "shop_track": null },
             "now": { "place": "3m2vhcz6r2s2e" }
         }]
     })
@@ -43,7 +43,7 @@ fn saved(at: &str) -> LoggedRequest {
         request: RequestStamp::of(&request).unwrap(),
         sender: LoggedSender::Person("3m2vhb7w5jq2e".parse().unwrap()),
         changes: vec![LoggedChange {
-            kind: "equipment/change-item".to_owned(),
+            kind: "equipment/change_item".to_owned(),
             record: "3m2vhd6pcfs2e".parse().unwrap(),
             was: Some(change["was"].clone()),
             now: Some(change["now"].clone()),
