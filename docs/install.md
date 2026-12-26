@@ -93,7 +93,7 @@ them. Each location and each track can also have a role, such as "shop" or
 such as `12345-0042`:
 
 ```toml
-label_codes = { after-road-number = 4 } # or { in-comment = 4 }, or "none"
+label_codes = { after_road_number = 4 } # or { in_comment = 4 }, or "none"
 copy_numbers = "plain" # for 3150-1, or "parentheses" for 3150-(1)
 
 [places.2] # a location

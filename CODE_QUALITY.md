@@ -89,6 +89,14 @@ documentation, and even our source code. The checklist is in
   we already have a search helper; don't add a new way of making a button
   if we already have a button library. Follow this rule in mockups and in the
   finished program.
+- **Use `snake_case` for the names of fields and values in our own data
+  formats** (for example, `after_road_number`). Our data formats are the
+  settings files, the saved files, and the JSON that the server sends and
+  receives. If a standard or another program sets a name, keep that spelling.
+  HTTP header names are one example. The `omrif` crate keeps the names of the
+  [OMRIF](https://www.omrif.com/) format. Message names in the translation files
+  use hyphens, which is the usual style for
+  [Fluent](https://projectfluent.org/) files.
 - **Every abstraction earns its place.** Leave out a trait with one
   implementation, a layer that only passes calls along, an option nobody
   asked for, and a branch for a case that cannot happen.

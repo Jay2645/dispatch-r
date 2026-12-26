@@ -130,6 +130,11 @@ on its own from the repository root:
   `--dry-run`. If a GitHub workflow starts again when someone edits or labels a
   pull request, ast-grep refuses a `concurrency` setting that can cancel a run.
   `pre-commit run ast-grep --all-files` runs it on its own.
+- Names: ast-grep reads the serde attributes in Rust. If an attribute spells a
+  name in some other way than `snake_case`, ast-grep refuses it. If serde reads
+  or writes the variant names of an enum that has no `rename_all`, ast-grep
+  refuses the enum. ast-grep skips the `omrif` crate. The rule is in
+  `CODE_QUALITY.md`, under "Shape".
 - Words in page code: `cargo test -p dispatchrr-web-shell` reads the `rsx!` code
   in `crates/*/src`. If the text on a page is typed into the `rsx!` code, the test
   fails. People see or hear the words in attributes such as `aria_label`. If those

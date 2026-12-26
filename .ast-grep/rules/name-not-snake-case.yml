@@ -1,0 +1,43 @@
+# If a serde attribute in Rust (https://www.rust-lang.org/) spells a name of a
+# field or value in some other way than snake_case, this rule refuses it. The
+# rule is in CODE_QUALITY.md, under "Shape". The rule skips the omrif crate
+# because that crate reads OMRIF (https://www.omrif.com/) files and keeps the
+# names that the format defines.
+id: name-not-snake-case
+language: rust
+severity: error
+ignores: ['crates/omrif/**']
+message: >-
+  Spell this name in snake_case. If the rule points at an enum, add
+  `rename_all = "snake_case"` to the enum. See CODE_QUALITY.md, under "Shape".
+rule:
+  any:
+    # This part checks the value of rename_all. Only "snake_case" passes.
+    - kind: attribute_item
+      regex: '\bserde\b[\s\S]*\brename_all(_fields)?\s*(=|\([^)]*=)\s*"([^s]|s[^n]|snake_case[^"])'
+    # This part matches a rename, a tag, or a content name that has a capital
+    # letter, a hyphen, or a space.
+    - kind: attribute_item
+      regex: '\bserde\b[\s\S]*\b(rename\s*(=|\([^)]*=)|tag\s*=|content\s*=)\s*"[^"]*[A-Z -]'
+    # This part matches an enum that serde reads or writes and that has no
+    # rename_all. An enum that serde never names by its variants is left alone.
+    - kind: enum_item
+      follows:
+        kind: attribute_item
+        regex: 'derive\([\s\S]*\b(Serialize|Deserialize)\b'
+        stopBy:
+          not:
+            any:
+              - kind: attribute_item
+              - kind: line_comment
+              - kind: block_comment
+      not:
+        follows:
+          kind: attribute_item
+          regex: '\bserde\b[\s\S]*\b(rename_all|untagged|try_from|from|into)\b'
+          stopBy:
+            not:
+              any:
+                - kind: attribute_item
+                - kind: line_comment
+                - kind: block_comment

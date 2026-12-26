@@ -382,7 +382,7 @@ In this example, a label code is the last four digits of a road number such as
 `12345-0042`:
 
 ```toml
-label_codes = { after-road-number = 4 } # or { in-comment = 4 }, or "none"
+label_codes = { after_road_number = 4 } # or { in_comment = 4 }, or "none"
 copy_numbers = "plain" # "plain" is 3150-1, and "parentheses" is 3150-(1)
 
 [places.2] # a location
