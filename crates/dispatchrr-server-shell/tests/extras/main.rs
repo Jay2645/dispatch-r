@@ -5,6 +5,8 @@
 // If a module is marked `#[cfg(test)]`, Clippy
 // (https://github.com/rust-lang/rust-clippy) lets its helpers call `unwrap`.
 #[cfg(test)]
+mod backups;
+#[cfg(test)]
 mod change_log;
 #[cfg(test)]
 mod layout_file;

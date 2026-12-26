@@ -27,6 +27,7 @@ tower-http = { version = "0.7.1", features = ["compression-gzip"] }
 serde = { version = "1", default-features = false, features = ["derive"] }
 time = { version = "0.3.55", default-features = false, features = [
   "formatting",
+  "macros",
   "parsing",
   "serde",
 ] }

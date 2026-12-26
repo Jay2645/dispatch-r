@@ -4,6 +4,7 @@
 
 use serde::Serialize;
 
+pub mod backups;
 pub mod change_log;
 pub mod layout_file;
 pub mod record_file;
