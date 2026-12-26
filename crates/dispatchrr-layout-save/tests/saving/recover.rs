@@ -822,3 +822,25 @@ fn a_recovery_keeps_the_note_until_every_folder_is_flushed() {
         assert_all_new(&folder, "a second recovery");
     }
 }
+
+#[test]
+fn a_recovery_uses_a_new_file_only_after_it_is_on_the_disk() {
+    let folders = finishable_saves().filter(has_log_to_move);
+
+    for folder in folders {
+        let note = folder.contents(NOTE);
+        folder.failed_writes_again.set(usize::MAX);
+        let failure = run_recovery(&folder).unwrap_err();
+        let reason = failure.reason;
+        assert!(
+            matches!(reason, FailureReason::NotWritten(..)),
+            "{reason:?}"
+        );
+        assert_eq!(folder.contents(NOTE), note);
+        assert!(has_log_to_move(&folder));
+
+        folder.failed_writes_again.set(1);
+        run_recovery(&folder).unwrap();
+        assert_all_new(&folder, "a second recovery");
+    }
+}

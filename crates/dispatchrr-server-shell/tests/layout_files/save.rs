@@ -112,6 +112,10 @@ impl FileSteps for StopsAt {
         self.step(|| self.files.remove(file))
     }
 
+    fn write_again(&self, file: &Path, contents: &[u8]) -> Result<(), String> {
+        self.step(|| self.files.write_again(file, contents))
+    }
+
     fn flush_folder_of(&self, file: &Path) -> Result<(), String> {
         self.step(|| self.files.flush_folder_of(file))
     }

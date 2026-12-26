@@ -89,6 +89,22 @@ fn a_move_takes_the_old_name_away() {
 }
 
 #[test]
+fn a_file_is_written_again_only_if_it_is_there() {
+    let folder = layout();
+    let files = files_of(&folder);
+    let cars = Path::new(CARS);
+    let before = files.read(cars).unwrap().unwrap();
+    let other = vec![b'x'; before.len()];
+    files.write_again(cars, &other).unwrap();
+    assert_eq!(files.read(cars).unwrap(), Some(other));
+
+    let missing = Path::new(PLACES);
+    let result = files.write_again(missing, b"places");
+    assert!(matches!(result, Err(AccessError::Unwritable(..))));
+    assert_eq!(files.read(missing).unwrap(), None);
+}
+
+#[test]
 fn a_flush_works_even_if_the_folder_is_missing() {
     let folder = layout();
     let files = files_of(&folder);
@@ -131,6 +147,7 @@ fn no_step_changes_a_file_of_the_home_program() {
         files.put_at_free_name(cars, free),
         files.write_new(free, b"new"),
         files.remove(roster),
+        files.write_again(roster, b"roster"),
         files.flush_folder_of(roster),
     ] {
         assert!(matches!(result, Err(AccessError::NotOurs(_))), "{result:?}");

@@ -74,6 +74,10 @@ impl FileSteps for LayoutFiles {
         self.access.remove(&self.full_path(file))
     }
 
+    fn write_again(&self, file: &Path, contents: &[u8]) -> Result<(), AccessError> {
+        self.access.write_again(&self.full_path(file), contents)
+    }
+
     fn flush_folder_of(&self, file: &Path) -> Result<(), AccessError> {
         self.access.flush_folder_of(&self.full_path(file))
     }

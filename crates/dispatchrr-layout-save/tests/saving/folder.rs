@@ -89,9 +89,14 @@ pub struct Folder {
     stops_after: Option<usize>,
     /// The number of flushes that fail before the next flush works.
     pub failed_flushes: Cell<usize>,
+    /// The number of times that writing a file again fails before it works.
+    pub failed_writes_again: Cell<usize>,
     /// The folders in which a file moved, but the move was not flushed to the
     /// disk.
     unflushed: RefCell<BTreeSet<PathBuf>>,
+    /// This list holds each file that was written but not yet flushed to the
+    /// disk.
+    unwritten: RefCell<BTreeSet<PathBuf>>,
     /// Every read and every step, in order.
     pub log: RefCell<Vec<String>>,
 }
@@ -191,16 +196,36 @@ impl Folder {
         assert!(unflushed.is_empty(), "{unflushed:?}: {case}");
     }
 
-    /// A step that gives no answer moved a file and did not flush the folder.
-    fn note_flush<T>(&self, file: &Path, result: &Result<T, &str>) {
+    /// A step that gives no answer may have moved a file, so its folder counts
+    /// as not flushed.
+    fn note_flush(&self, file: &Path, result: Result<bool, &str>) {
         let folder = file.parent().unwrap_or(file).to_owned();
         let mut unflushed = self.unflushed.borrow_mut();
 
         match result {
-            Ok(_) => unflushed.remove(&folder),
+            Ok(true) => unflushed.remove(&folder),
             Err("no answer") => unflushed.insert(folder),
-            Err(_) => false,
+            Ok(false) | Err(_) => false,
         };
+    }
+
+    /// After a power cut, a file that was not flushed can hold anything.
+    fn assert_is_flushed(&self, name: &Path) {
+        let is_unwritten = self.unwritten.borrow().contains(name);
+        assert!(!is_unwritten, "{} was not flushed", name.display());
+    }
+
+    fn flush(&self, failures_left: &Cell<usize>) -> Result<(), &'static str> {
+        let steps_taken = self.steps_taken.get();
+        let has_stopped = self.stops_after.is_some_and(|step| steps_taken > step);
+        let failures = failures_left.get();
+        failures_left.set(failures.saturating_sub(1));
+
+        if has_stopped || failures > 0 {
+            return Err("not flushed");
+        }
+
+        Ok(())
     }
 
     /// Returns false if the file that was under the target name at the start is
@@ -316,7 +341,7 @@ impl Folder {
             in_use.set(self.files.borrow().contains_key(to));
             !in_use.get() && self.rename(from, to, fault.filter(|_| can_fail_halfway))
         });
-        self.note_flush(to, &moved);
+        self.note_flush(to, moved);
         moved?;
 
         if is_gone.get() {
@@ -430,6 +455,10 @@ impl FileSteps for Folder {
                 files.insert(name.to_owned(), file(written));
             }
 
+            if fault.is_some() && !in_use.get() {
+                self.unwritten.borrow_mut().insert(name.to_owned());
+            }
+
             true
         })?;
 
@@ -454,13 +483,15 @@ impl FileSteps for Folder {
             }
 
             let mut files = self.files.borrow_mut();
+            self.assert_is_flushed(one);
+            self.assert_is_flushed(other);
             let first = existing_file(&files, one);
             let second = existing_file(&files, other);
             files.insert(one.to_owned(), second);
             files.insert(other.to_owned(), first);
             true
         });
-        self.note_flush(one, &is_swapped);
+        self.note_flush(one, is_swapped);
         let is_swapped = is_swapped?;
 
         if is_gone.get() {
@@ -476,6 +507,7 @@ impl FileSteps for Folder {
     }
 
     fn put_at_free_name(&self, from: &Path, to: &Path) -> Result<(), Self::Error> {
+        self.assert_is_flushed(from);
         self.rename_to_free_name(from, to, true)
     }
 
@@ -483,7 +515,12 @@ impl FileSteps for Folder {
         let text = format!("remove {}", name.display());
         let is_stuck = self.stuck.contains(name);
         self.step(text, |_| {
-            !is_stuck && self.files.borrow_mut().remove(name).is_some()
+            if is_stuck {
+                return false;
+            }
+
+            self.unwritten.borrow_mut().remove(name);
+            self.files.borrow_mut().remove(name).is_some()
         })?;
 
         if is_stuck {
@@ -493,18 +530,17 @@ impl FileSteps for Folder {
         Ok(())
     }
 
+    fn write_again(&self, name: &Path, contents: &[u8]) -> Result<(), Self::Error> {
+        let file = existing_file(&self.files.borrow(), name);
+        assert_eq!(file.borrow().as_bytes(), contents, "{}", name.display());
+        self.flush(&self.failed_writes_again)?;
+        self.unwritten.borrow_mut().remove(name);
+        Ok(())
+    }
+
     fn flush_folder_of(&self, file: &Path) -> Result<(), Self::Error> {
-        let has_stopped = self
-            .stops_after
-            .is_some_and(|step| self.steps_taken.get() > step);
-        let failures = self.failed_flushes.get();
-        self.failed_flushes.set(failures.saturating_sub(1));
-
-        if has_stopped || failures > 0 {
-            return Err("not flushed");
-        }
-
-        self.note_flush(file, &Ok(()));
+        self.flush(&self.failed_flushes)?;
+        self.note_flush(file, Ok(true));
         Ok(())
     }
 
