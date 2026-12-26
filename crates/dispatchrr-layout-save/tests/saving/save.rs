@@ -71,7 +71,13 @@ pub fn backup(name: &str) -> PathBuf {
 }
 
 pub fn run(folder: &Folder) -> SaveResult {
-    save(folder, Path::new(NOTE), &job())
+    let result = save(folder, Path::new(NOTE), &job());
+
+    if result.is_ok() {
+        folder.assert_every_move_is_flushed("a finished save");
+    }
+
+    result
 }
 
 /// Returns the names of the files that a save has to clean up.

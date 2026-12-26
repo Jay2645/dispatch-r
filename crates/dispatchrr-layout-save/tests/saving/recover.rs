@@ -31,7 +31,13 @@ const TRIES: usize = 6;
 const FOREVER: usize = 100_000;
 
 fn run_recovery(folder: &Folder) -> RecoveryResult {
-    recover(folder, Path::new(NOTE))
+    let result = recover(folder, Path::new(NOTE));
+
+    if result.is_ok() {
+        folder.assert_every_move_is_flushed("a finished recovery");
+    }
+
+    result
 }
 
 fn new_file(name: &str) -> String {
@@ -799,5 +805,20 @@ fn a_note_with_a_temporary_name_that_no_save_gives_is_refused() {
         assert_eq!(path, Path::new(LOG));
         assert_eq!(folder.steps_taken.get(), steps);
         assert_eq!(folder.names(), names);
+    }
+}
+
+#[test]
+fn a_recovery_keeps_the_note_until_every_folder_is_flushed() {
+    for folder in finishable_saves() {
+        let note = folder.contents(NOTE);
+        folder.failed_flushes.set(usize::MAX);
+        assert!(run_recovery(&folder).is_err());
+        assert_eq!(folder.contents(NOTE), note);
+
+        folder.failed_flushes.set(0);
+        run_recovery(&folder).unwrap();
+        assert_eq!(folder.contents(NOTE), None);
+        assert_all_new(&folder, "a second recovery");
     }
 }

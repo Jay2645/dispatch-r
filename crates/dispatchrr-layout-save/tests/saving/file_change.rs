@@ -444,3 +444,50 @@ fn every_write() -> impl Iterator<Item = (Write, usize)> {
         .into_iter()
         .flat_map(|write| (0..EVERY_STEP).map(move |step| (write, step)))
 }
+
+/// Returns a change that swaps two files, one that moves two files, one that
+/// creates a file, and one that removes a file.
+fn each_kind_of_change() -> [(FileChange, Folder); 4] {
+    [
+        (replace(), both_files(true)),
+        (replace(), both_files(false)),
+        (
+            change(None, Some("new")),
+            Folder::new(&[(NEW_FILE, "new")], true),
+        ),
+        (
+            change(Some("old"), None),
+            Folder::new(&[(NAME, "old")], true),
+        ),
+    ]
+}
+
+#[test]
+fn a_change_is_done_only_after_its_folder_is_flushed() {
+    for (change, folder) in each_kind_of_change() {
+        folder.failed_flushes.set(2);
+
+        assert_eq!(change.make(&folder), Outcome::Done);
+        assert_eq!(folder.failed_flushes.get(), 0);
+    }
+}
+
+#[test]
+fn a_change_is_not_done_if_its_folder_cannot_be_flushed() {
+    for (change, folder) in each_kind_of_change() {
+        folder.failed_flushes.set(usize::MAX);
+
+        assert_eq!(change.make(&folder), Outcome::StateUnknown("not flushed"));
+    }
+}
+
+#[test]
+fn a_leftover_file_does_not_hide_that_the_folder_cannot_be_flushed() {
+    let mut folder = both_files(true);
+    folder.fails = Some((1..usize::MAX, Fault::BeforeTheStep));
+    folder.failed_flushes.set(usize::MAX);
+
+    let outcome = replace().make(&folder);
+
+    assert_eq!(outcome, Outcome::StateUnknown("not flushed"));
+}

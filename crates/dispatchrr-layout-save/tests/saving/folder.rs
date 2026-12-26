@@ -85,6 +85,13 @@ pub struct Folder {
     /// Another program is still writing the target file. The file is complete
     /// after this number of waits.
     pub incomplete_until: usize,
+    /// The program stops after this step, so it flushes nothing from then on.
+    stops_after: Option<usize>,
+    /// The number of flushes that fail before the next flush works.
+    pub failed_flushes: Cell<usize>,
+    /// The folders in which a file moved, but the move was not flushed to the
+    /// disk.
+    unflushed: RefCell<BTreeSet<PathBuf>>,
     /// Every read and every step, in order.
     pub log: RefCell<Vec<String>>,
 }
@@ -131,6 +138,7 @@ impl Folder {
     pub fn restart(&mut self) {
         self.fails = None;
         self.also_fails = None;
+        self.stops_after = None;
         self.write = None;
         self.steps_taken.set(0);
         self.log.borrow_mut().clear();
@@ -151,6 +159,7 @@ impl Folder {
     pub fn stop_at(&mut self, step: usize, fault: Fault) {
         self.fails = Some((step + 1..usize::MAX, Fault::BeforeTheStep));
         self.also_fails = Some((step, fault));
+        self.stops_after = Some(step);
     }
 
     /// Returns the name and contents of every file in the folder.
@@ -174,6 +183,24 @@ impl Folder {
     pub fn holds(&self, contents: &str) -> bool {
         let files = self.files.borrow();
         files.values().any(|file| *file.borrow() == contents)
+    }
+
+    /// A finished save, write, or recovery must have flushed every move.
+    pub fn assert_every_move_is_flushed(&self, case: &str) {
+        let unflushed = self.unflushed.borrow();
+        assert!(unflushed.is_empty(), "{unflushed:?}: {case}");
+    }
+
+    /// A step that gives no answer moved a file and did not flush the folder.
+    fn note_flush<T>(&self, file: &Path, result: &Result<T, &str>) {
+        let folder = file.parent().unwrap_or(file).to_owned();
+        let mut unflushed = self.unflushed.borrow_mut();
+
+        match result {
+            Ok(_) => unflushed.remove(&folder),
+            Err("no answer") => unflushed.insert(folder),
+            Err(_) => false,
+        };
     }
 
     /// Returns false if the file that was under the target name at the start is
@@ -279,7 +306,7 @@ impl Folder {
         let in_use = Cell::new(false);
         let text = format!("move {} to {}", from.display(), to.display());
         let is_gone = Cell::new(false);
-        self.step(text, |fault| {
+        let moved = self.step(text, |fault| {
             is_gone.set(self.the_other_program_removed(from));
 
             if is_gone.get() {
@@ -288,7 +315,9 @@ impl Folder {
 
             in_use.set(self.files.borrow().contains_key(to));
             !in_use.get() && self.rename(from, to, fault.filter(|_| can_fail_halfway))
-        })?;
+        });
+        self.note_flush(to, &moved);
+        moved?;
 
         if is_gone.get() {
             return Err("the file is missing");
@@ -430,7 +459,9 @@ impl FileSteps for Folder {
             files.insert(one.to_owned(), second);
             files.insert(other.to_owned(), first);
             true
-        })?;
+        });
+        self.note_flush(one, &is_swapped);
+        let is_swapped = is_swapped?;
 
         if is_gone.get() {
             return Err("the file is missing");
@@ -459,6 +490,21 @@ impl FileSteps for Folder {
             return Err("refused");
         }
 
+        Ok(())
+    }
+
+    fn flush_folder_of(&self, file: &Path) -> Result<(), Self::Error> {
+        let has_stopped = self
+            .stops_after
+            .is_some_and(|step| self.steps_taken.get() > step);
+        let failures = self.failed_flushes.get();
+        self.failed_flushes.set(failures.saturating_sub(1));
+
+        if has_stopped || failures > 0 {
+            return Err("not flushed");
+        }
+
+        self.note_flush(file, &Ok(()));
         Ok(())
     }
 

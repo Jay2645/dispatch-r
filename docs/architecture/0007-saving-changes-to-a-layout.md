@@ -184,6 +184,26 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   TODO: compare the two moves with the step that Windows has for replacing a
   file (`ReplaceFileW`). That step may keep a file from being missing on a local
   disk under Windows.
+- **After a file is created, renamed, or removed, the service flushes its folder
+  too.** Under Linux and macOS, a disk in the same computer then keeps the
+  change after a power cut. If a flush fails, the service tries again for a few
+  seconds. If the flush still fails, the save stops, and its note stays. A
+  recovery flushes the folders again before it removes the note. On Windows, the
+  service does not flush folders. Some network shares have no way to flush a
+  folder. A share can also report that the folder is flushed although the file
+  server has not written it to its disk. The service saves in each of these
+  cases, and it flushes the contents of each file. If the power fails shortly
+  after a save in such a case, a created or removed file can be back in its
+  earlier state, and a renamed file can have its old name again. If the note and
+  the files in the note are still there, the recovery repairs the save. The
+  recovery cannot repair these cases:
+  - The save was finished, and people got the message that their changes are
+    saved. Some files can then have their old contents again. If the change log
+    has its old contents too, nobody can see that a change was lost.
+  - The save was not finished, and its note is lost. Some files can then have the
+    new contents while others have the old contents.
+  - A backup is lost. If the server also lost the new file and kept the removal
+    of the old file, the folder has no copy of that file.
 - **Each time an install starts on a layout or gets a lost connection back, the
   install first puts back each file that an interrupted write left missing.** An
   install does this only if no other install holds the in-use mark (section 4),

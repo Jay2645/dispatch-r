@@ -10,7 +10,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use super::{Seen, read_note};
+use super::{Seen, flush_folder_of, read_note};
 use crate::save::{
     Save, Writer, changed, keep_trying, list_temporary_files, look_for_a_while, unreadable,
 };
@@ -76,6 +76,8 @@ pub fn end_save<S: FileSteps>(
         left_behind = save.writer.left_behind;
     }
 
+    // An earlier call may have renamed the note and stopped before the flush.
+    flush_folder_of(steps, note_path).map_err(fail)?;
     let (ended, unread) = find_ended_saves(steps, note_path).map_err(fail)?;
     Ok(EndedSaves {
         ended,
@@ -122,6 +124,7 @@ impl<S: FileSteps> Save<'_, S> {
         }
 
         self.put_missing_files_back()?;
+        self.flush_folders()?;
         let mut files = self.look_for_files()?;
         // The change log is the last file of a save.
         let is_logged = files.last().is_some_and(Seen::is_saved);

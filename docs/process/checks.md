@@ -121,6 +121,10 @@ on its own from the repository root:
   code. A failed assertion would crash the program. Only the crates listed in
   `.ast-grep/rules/crate-does-io.yml` may open files or network connections.
   ast-grep refuses code that does so in any other crate.
+  In `crates/dispatchrr-server-shell/src`, ast-grep also refuses `fs::rename`
+  and the `persist` function of the tempfile crate. Each of them can replace
+  another program's file. Only the module that first checks the new name may
+  call `fs::rename`.
   ast-grep also looks in `scripts/` for the common commands that delete, move, or
   overwrite files. It refuses a script that uses one of them and does not offer
   `--dry-run`. If a GitHub workflow starts again when someone edits or labels a

@@ -62,9 +62,9 @@ pub enum Outcome<E> {
     /// its name back kept failing. The changed file is still at `new_file` or
     /// `kept_file`, so the caller must not remove either file.
     ChangedFileNotReturned(E),
-    /// The files could not be read at the end. The change may be made, and
-    /// `new_file` or `kept_file` may hold the old file or another program's
-    /// file, so the caller must not remove either file before reading it.
+    /// The files could not be read at the end, or their folder could not be
+    /// flushed to the disk. The change may be made. Read `new_file` and
+    /// `kept_file` before you remove them. They may hold files that are needed.
     StateUnknown(E),
 }
 
@@ -111,7 +111,11 @@ impl FileChange {
             let giving_up = tries >= MOST_STEPS;
 
             let result = match self.next(steps) {
-                Ok(Next::StopDone) => return Outcome::Done,
+                // A step can move a file and then fail to flush its folder.
+                Ok(Next::StopDone) => match steps.flush_folder_of(&self.name) {
+                    Ok(()) => return Outcome::Done,
+                    Err(error) => Err(error),
+                },
                 Ok(Next::StopChanged) => return Outcome::ChangedByAnotherProgram,
                 Ok(Next::StopKeptNameInUse) => return Outcome::KeptNameInUse,
                 Ok(Next::PutNewFile) if giving_up && self.old.is_some() => {
@@ -151,10 +155,18 @@ impl FileChange {
         };
 
         match self.choose(&found) {
-            Next::StopDone => Outcome::Done,
+            Next::StopDone => match steps.flush_folder_of(&self.name) {
+                Ok(()) => Outcome::Done,
+                Err(error) => Outcome::StateUnknown(error),
+            },
             Next::StopKeptNameInUse => Outcome::KeptNameInUse,
             Next::StopChanged | Next::LookAgain => Outcome::ChangedByAnotherProgram,
-            Next::RemoveSpareNewName | Next::NameOldFile => Outcome::DoneWithoutCleanup(error),
+            Next::RemoveSpareNewName | Next::NameOldFile => {
+                match steps.flush_folder_of(&self.name) {
+                    Ok(()) => Outcome::DoneWithoutCleanup(error),
+                    Err(error) => Outcome::StateUnknown(error),
+                }
+            }
             // A changed file has its name back and also still has `kept_file`.
             Next::RemoveSpareKeptName if found.name != self.old => Outcome::ChangedByAnotherProgram,
             _ if self.has_another_file(&found) => Outcome::ChangedFileNotReturned(error),

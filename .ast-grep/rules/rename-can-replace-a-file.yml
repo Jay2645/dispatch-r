@@ -1,0 +1,31 @@
+# An ordinary rename replaces a file that already has the new name. The file can
+# belong to another program. See section 2 of
+# docs/architecture/0007-saving-changes-to-a-layout.md for the rule.
+id: rename-can-replace-a-file
+language: rust
+severity: error
+message: This rename can replace another file. Call `LayoutAccess::rename`.
+files: ['crates/dispatchrr-server-shell/src/**']
+ignores:
+  # This module checks that the new name is free first.
+  - 'crates/dispatchrr-server-shell/src/layout_access/free_name/unix.rs'
+rule:
+  any:
+    # The next line finds `fs::rename` in a call and in a `use` line.
+    - kind: scoped_identifier
+      regex: '^((::)?(std|tokio|rustix)::)?fs::rename(at)?$'
+    # `persist` in the tempfile crate (https://github.com/Stebalien/tempfile)
+    # replaces a file too.
+    - kind: field_identifier
+      regex: '^persist$'
+    # The next lines find `rename` in `use std::fs::{self, rename};`.
+    - kind: identifier
+      regex: '^rename$'
+      inside:
+        stopBy: end
+        kind: scoped_use_list
+        has:
+          field: path
+          regex: '(^|::)fs$'
+  not:
+    matches: test-code

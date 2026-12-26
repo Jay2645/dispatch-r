@@ -1,0 +1,30 @@
+id: rename-can-replace-a-file
+invalid:
+  - |
+    fn save(from: &Path, to: &Path) -> io::Result<()> { fs::rename(from, to) }
+  - |
+    fn save(from: &Path, to: &Path) -> io::Result<()> { std::fs::rename(from, to) }
+  - |
+    use std::fs::rename;
+  - |
+    use std::fs::{self, rename};
+  - |
+    async fn save(from: &Path, to: &Path) -> io::Result<()> { tokio::fs::rename(from, to).await }
+  - |
+    fn save(from: &Path, to: &Path) -> io::Result<()> { Ok(rustix::fs::rename(from, to)?) }
+  - |
+    fn save(file: NamedTempFile, to: &Path) -> io::Result<()> { file.persist(to)?; Ok(()) }
+valid:
+  - |
+    fn save(access: &LayoutAccess) -> Result<(), AccessError> { access.rename(from, to) }
+  - |
+    pub fn rename(&self, file: &Path, free_name: &Path) -> Result<(), AccessError> { Ok(()) }
+  - |
+    fn save(file: TempPath, to: &Path) -> io::Result<()> { Ok(file.persist_noclobber(to)?) }
+  - |
+    use std::fs::{self, File};
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn unplug() { std::fs::rename("layout", "unplugged").unwrap() }
+    }
