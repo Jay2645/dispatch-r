@@ -236,7 +236,7 @@ async fn the_server_checks_the_layouts_settings_and_uses_them() -> TestResult {
     let folder = tempfile::tempdir()?;
     write_install_settings(folder.path())?;
     copy_layout("sample.jmri", &folder.path().join("layout"))?;
-    let settings = "label_codes = { after-road-number = 4 }\ncopy_numbers = 'plain'\n[places.9s9]";
+    let settings = "label_codes = { after_road_number = 4 }\ncopy_numbers = 'plain'\n[places.9s9]";
     fs::write(folder.path().join("layout.toml"), settings)?;
     let mut server = start(folder.path())?;
     let port = server.port().await?;

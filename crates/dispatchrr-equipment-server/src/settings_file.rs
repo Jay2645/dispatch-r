@@ -33,13 +33,13 @@ struct SettingsFile {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct PlaceInFile {
-    role: Option<RoleInFile>,
+    role: Option<Role>,
     label_codes: Option<CodesInFile>,
 }
 
 // `InComment(4)` is for label codes with four digits.
 #[derive(Deserialize)]
-#[serde(rename_all = "kebab-case")]
+#[serde(rename_all = "snake_case")]
 enum CodesInFile {
     None,
     AfterRoadNumber(NonZeroU8),
@@ -47,20 +47,10 @@ enum CodesInFile {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "kebab-case")]
+#[serde(rename_all = "snake_case")]
 enum CopiesInFile {
     Plain,
     Parentheses,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "kebab-case")]
-enum RoleInFile {
-    Layout,
-    Storage,
-    Shop,
-    Fault,
-    Stage,
 }
 
 /// Reads the text of a settings file. The caller then has to compare the
@@ -95,7 +85,7 @@ fn settings_error(text: &str, error: &toml::de::Error) -> SettingsError {
 fn place_settings(places: BTreeMap<String, PlaceInFile>) -> BTreeMap<String, PlaceSettings> {
     let places = places.into_iter().map(|(id, place)| {
         let settings = PlaceSettings {
-            role: place.role.map(Into::into),
+            role: place.role,
             label_codes: place.label_codes.map(Into::into),
         };
         (id, settings)
@@ -109,18 +99,6 @@ impl From<CodesInFile> for LabelCodes {
             CodesInFile::None => LabelCodes::Unused,
             CodesInFile::AfterRoadNumber(digits) => LabelCodes::AfterRoadNumber(digits),
             CodesInFile::InComment(digits) => LabelCodes::InComment(digits),
-        }
-    }
-}
-
-impl From<RoleInFile> for Role {
-    fn from(role: RoleInFile) -> Self {
-        match role {
-            RoleInFile::Layout => Role::Layout,
-            RoleInFile::Storage => Role::Storage,
-            RoleInFile::Shop => Role::Shop,
-            RoleInFile::Fault => Role::Fault,
-            RoleInFile::Stage => Role::Stage,
         }
     }
 }

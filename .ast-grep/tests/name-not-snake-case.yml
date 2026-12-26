@@ -1,0 +1,87 @@
+id: name-not-snake-case
+invalid:
+  - |
+    #[derive(Deserialize)]
+    #[serde(rename_all = "kebab-case")]
+    enum Codes { AfterRoadNumber }
+  - |
+    #[serde(rename_all = "camelCase")]
+    struct Car { road_name: String }
+  - |
+    #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+    enum Codes { InComment }
+  - |
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields, rename_all = "PascalCase")]
+    struct Car { road_name: String }
+  - |
+    struct Car {
+        #[serde(rename = "road-name")]
+        road_name: String,
+    }
+  - |
+    struct Car {
+        #[serde(default, rename = "roadName")]
+        road_name: String,
+    }
+  - |
+    #[derive(Debug, Serialize)]
+    enum Codes { AfterRoadNumber }
+  - |
+    /// Where a label code is.
+    #[derive(Debug, Deserialize)]
+    // The file uses these names.
+    #[serde(deny_unknown_fields)]
+    enum Codes { AfterRoadNumber }
+  - |
+    #[serde(rename(serialize = "roadName"))]
+    struct Car;
+  - |
+    #[serde(rename_all(serialize = "camelCase"))]
+    struct Car { road_name: String }
+  - |
+    #[serde(tag = "item-type", rename_all = "snake_case")]
+    struct Car { road_name: String }
+  - |
+    #[derive(Serialize)]
+    /** Where a label code is. */
+    enum Codes { AfterRoadNumber }
+valid:
+  - |
+    #[derive(Deserialize)]
+    #[serde(rename_all = "snake_case")]
+    enum Codes { AfterRoadNumber }
+  - |
+    #[serde(rename_all = "snake_case", deny_unknown_fields)]
+    #[derive(Deserialize)]
+    enum Codes { AfterRoadNumber }
+  - |
+    #[derive(Serialize)]
+    #[serde(rename_all = "snake_case")]
+    /// Where a label code is.
+    enum Codes { AfterRoadNumber }
+  - |
+    struct Change {
+        #[serde(rename = "type")]
+        kind: String,
+    }
+  - |
+    #[derive(Debug, Clone)]
+    enum Codes { AfterRoadNumber }
+  - |
+    #[derive(Serialize, Deserialize)]
+    struct Car { road_name: String }
+  - |
+    #[derive(Serialize)]
+    #[serde(untagged)]
+    enum Codes { Number(u8) }
+  - |
+    #[derive(Serialize, Deserialize)]
+    #[serde(try_from = "String", into = "String")]
+    enum Codes { AfterRoadNumber }
+  - |
+    #[serde(bound(serialize = "T: Serialize"))]
+    struct Car<T> { road: T }
+  - |
+    #[serde(rename(serialize = "road_name", deserialize = "road"))]
+    struct Car;

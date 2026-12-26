@@ -13,13 +13,13 @@ const NO_CODES: &str = "label_codes = 'none'\ncopy_numbers = 'plain'\n";
 #[test]
 fn every_setting_is_read() {
     let text = r#"
-        label_codes = { after-road-number = 4 } # A comment
+        label_codes = { after_road_number = 4 } # A comment
         copy_numbers = "parentheses"
         [places.1]
         role = "layout"
         [places.2]
         role = "storage"
-        label_codes = { in-comment = 5 }
+        label_codes = { in_comment = 5 }
         [places.3]
         role = "shop"
         label_codes = "none"
@@ -74,16 +74,36 @@ fn a_mistake_gives_its_line_and_the_problem() {
 }
 
 #[test]
+fn a_value_spelled_with_hyphens_is_refused_and_the_spelling_to_use_is_given() {
+    let cases = [
+        (
+            "{ after-road-number = 4 }",
+            "`after-road-number`",
+            "`after_road_number`",
+        ),
+        ("{ in-comment = 4 }", "`in-comment`", "`in_comment`"),
+    ];
+
+    for (codes, typed, spelling) in cases {
+        let text = format!("copy_numbers = 'plain'\nlabel_codes = {codes}");
+        let error = read_settings(&text).unwrap_err();
+        assert_eq!(error.line, 2, "{error}");
+        assert!(error.problem.contains(typed), "{error}");
+        assert!(error.problem.contains(spelling), "{error}");
+    }
+}
+
+#[test]
 fn label_codes_need_one_place_and_a_number_of_digits() {
     let cases = [
-        ("{ in-comment = 0 }", "invalid value: integer `0`"),
-        ("{ in-comment = 256 }", "invalid value: integer `256`"),
-        ("{ in-comments = 4 }", "unknown variant `in-comments`"),
+        ("{ in_comment = 0 }", "invalid value: integer `0`"),
+        ("{ in_comment = 256 }", "invalid value: integer `256`"),
+        ("{ in_comments = 4 }", "unknown variant `in_comments`"),
         (
-            "{ in-comment = 4, after-road-number = 4 }",
+            "{ in_comment = 4, after_road_number = 4 }",
             "wanted exactly 1",
         ),
-        ("'in-comment'", "invalid type"),
+        ("'in_comment'", "invalid type"),
     ];
 
     for (codes, problem) in cases {
