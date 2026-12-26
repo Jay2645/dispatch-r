@@ -12,8 +12,8 @@ use dispatchrr_web_shell::words::message;
 pub(crate) fn model_or_type(item: &InventoryItem) -> Result<String, MessageError> {
     let details = &item.details;
 
-    if !details.model.is_empty() {
-        return Ok(details.model.clone());
+    if !details.common.model.is_empty() {
+        return Ok(details.common.model.clone());
     }
 
     match details.common_type {

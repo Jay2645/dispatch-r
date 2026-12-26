@@ -5,7 +5,7 @@ use std::error::Error;
 use std::fs;
 
 use dispatchrr_equipment::{
-    CommonType, DccRecord, EquipmentRecord, ModelDetails, Place, TrackType,
+    CommonDetails, CommonType, DccRecord, EquipmentRecord, ModelDetails, Place, TrackType,
 };
 use dispatchrr_jmri_storage::{car_records, dcc_records, locomotive_records, places};
 use jmri_records::{
@@ -56,16 +56,18 @@ fn every_car_and_locomotive_becomes_a_record() {
         dcc_key: None,
         place: Some("1s2".to_owned()),
         details: ModelDetails {
-            road_name: "PHW".to_owned(),
-            full_road_number: "300-0042".to_owned(),
+            common: CommonDetails {
+                road_name: "PHW".to_owned(),
+                full_road_number: "300-0042".to_owned(),
+                model: String::new(),
+                owner: "Sam".to_owned(),
+                comment: "Runs well".to_owned(),
+            },
             type_name: "Boxcar".to_owned(),
             common_type: Some(CommonType::Boxcar),
-            model: String::new(),
             location_unknown: false,
             out_of_service: true,
-            owner: "Sam".to_owned(),
             color: "Red".to_owned(),
-            comment: "Runs well".to_owned(),
         },
     };
     let locomotive = EquipmentRecord {
@@ -73,16 +75,18 @@ fn every_car_and_locomotive_becomes_a_record() {
         dcc_key: None,
         place: Some("2".to_owned()),
         details: ModelDetails {
-            road_name: "PHW".to_owned(),
-            full_road_number: "10".to_owned(),
+            common: CommonDetails {
+                road_name: "PHW".to_owned(),
+                full_road_number: "10".to_owned(),
+                model: "4-6-2".to_owned(),
+                owner: String::new(),
+                comment: String::new(),
+            },
             type_name: "Steam-pass".to_owned(),
             common_type: Some(CommonType::PassengerSteam),
-            model: "4-6-2".to_owned(),
             location_unknown: true,
             out_of_service: false,
-            owner: String::new(),
             color: String::new(),
-            comment: String::new(),
         },
     };
     assert_eq!(car_records(&cars, Some(&locations)), [car]);
@@ -99,11 +103,13 @@ fn every_roster_entry_becomes_a_dcc_record() {
     let roster = read_roster(roster).unwrap();
     let dcc = DccRecord {
         key: "Old 10".to_owned(),
-        road_name: "PHW".to_owned(),
-        road_number: "10".to_owned(),
-        model: "RS-1".to_owned(),
-        owner: "Club".to_owned(),
-        comment: "Runs warm".to_owned(),
+        common: CommonDetails {
+            road_name: "PHW".to_owned(),
+            full_road_number: "10".to_owned(),
+            model: "RS-1".to_owned(),
+            owner: "Club".to_owned(),
+            comment: "Runs warm".to_owned(),
+        },
     };
     assert_eq!(dcc_records(&roster), [dcc]);
 }

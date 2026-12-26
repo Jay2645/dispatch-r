@@ -9,14 +9,14 @@ pub(crate) fn name(item: &InventoryItem) -> String {
     // Leave out the label code here. The Label column shows the code.
     let number = match item.road_number.code {
         Some(_) => &item.road_number.base,
-        None => &item.details.full_road_number,
+        None => &item.details.common.full_road_number,
     };
 
     match (number.as_str(), item.dcc_key()) {
         // If a person left the number out, show the key of the DCC record. No
         // two DCC records have the same key.
         ("", Some(dcc_key)) => dcc_key.to_owned(),
-        _ => format!("{} {number}", item.details.road_name)
+        _ => format!("{} {number}", item.details.common.road_name)
             .trim()
             .to_owned(),
     }

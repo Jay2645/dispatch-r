@@ -157,8 +157,10 @@ fn add_dcc_details(item: &mut InventoryItem, entry: &InventoryItem) {
 
     let is_locomotive = matches!(item.keys, ItemKeys::Locomotive(_));
 
-    if is_locomotive && item.details.model.is_empty() {
-        item.details.model.clone_from(&entry.details.model);
+    let model = &mut item.details.common.model;
+
+    if is_locomotive && model.is_empty() {
+        model.clone_from(&entry.details.common.model);
     }
 
     item.needs_label_code &= item.label_code.is_none();
@@ -181,8 +183,8 @@ fn link_entries<'a>(
 ) -> Vec<LinkEntry<'a>> {
     let entries = items.iter().zip(dcc_keys);
     let entries = entries.map(|(item, dcc_key)| LinkEntry {
-        road: &item.details.road_name,
-        number: &item.details.full_road_number,
+        road: &item.details.common.road_name,
+        number: &item.details.common.full_road_number,
         parts: &item.road_number,
         dcc_key,
         is_car: matches!(item.keys, ItemKeys::Car(_)),
@@ -237,16 +239,8 @@ fn dcc_item((record, reading): (DccRecord, ItemReading)) -> InventoryItem {
         role: reading.role,
         shop: None,
         details: ModelDetails {
-            road_name: record.road_name,
-            full_road_number: record.road_number,
-            type_name: String::new(),
-            common_type: None,
-            model: record.model,
-            location_unknown: false,
-            out_of_service: false,
-            owner: record.owner,
-            color: String::new(),
-            comment: record.comment,
+            common: record.common,
+            ..ModelDetails::default()
         },
     }
 }

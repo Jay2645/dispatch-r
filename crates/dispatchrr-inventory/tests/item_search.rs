@@ -4,8 +4,8 @@
 use std::collections::HashMap;
 
 use dispatchrr_equipment::{
-    CommonType, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys,
-    RoadNumber, ShopState,
+    CommonDetails, CommonType, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace,
+    RecordKeys, RoadNumber, ShopState,
 };
 use dispatchrr_inventory::{ITEMS_PER_PAGE, ItemSearch};
 
@@ -20,8 +20,11 @@ fn item(road: &str, number: &str) -> InventoryItem {
         role: None,
         shop: None,
         details: ModelDetails {
-            road_name: road.to_owned(),
-            full_road_number: number.to_owned(),
+            common: CommonDetails {
+                road_name: road.to_owned(),
+                full_road_number: number.to_owned(),
+                ..CommonDetails::default()
+            },
             ..ModelDetails::default()
         },
     }
@@ -52,7 +55,7 @@ fn numbers(search: &ItemSearch, query: &str) -> Vec<String> {
     let found = search.find(query, false, 1);
     let numbers = found.items.iter();
     numbers
-        .map(|item| item.details.full_road_number.clone())
+        .map(|item| item.details.common.full_road_number.clone())
         .collect()
 }
 
@@ -235,9 +238,9 @@ fn road_and_number_are_found_however_they_are_typed() {
 fn each_detail_of_an_item_is_searched() {
     let mut boxcar = item("PHW", "100");
     boxcar.details.type_name = String::from("Boxcar");
-    boxcar.details.owner = String::from("Sam");
+    boxcar.details.common.owner = String::from("Sam");
     boxcar.details.color = String::from("Red");
-    boxcar.details.comment = String::from("Runs well");
+    boxcar.details.common.comment = String::from("Runs well");
     boxcar.place = Some(track("Team track", "Pine Hollow"));
     let search = ItemSearch::new(vec![boxcar, item("UP", "4014")], &[]);
     let queries = [
@@ -271,7 +274,7 @@ fn a_car_is_found_by_the_readable_name_and_the_short_name_of_its_type() {
 fn a_locomotive_is_found_by_its_model_and_its_type() {
     let mut diesel = item("PHW", "10");
     diesel.details.type_name = String::from("Diesel");
-    diesel.details.model = String::from("GP38-2");
+    diesel.details.common.model = String::from("GP38-2");
     let search = ItemSearch::new(vec![diesel, item("UP", "4014")], &[]);
 
     for query in ["GP38-2", "gp38", "diesel"] {
@@ -352,7 +355,7 @@ fn a_long_list_comes_one_page_at_a_time() {
     assert_eq!(first.items.len(), ITEMS_PER_PAGE);
     assert_eq!(second.items.len(), 3);
     assert_eq!(
-        second.items[0].details.full_road_number,
+        second.items[0].details.common.full_road_number,
         ITEMS_PER_PAGE.to_string()
     );
     assert_eq!([first.page, second.page], [1, 2]);
@@ -376,7 +379,7 @@ fn page_zero_gives_the_first_page() {
     let found = search.find("phw", false, 0);
 
     assert_eq!(found.page, 1);
-    assert_eq!(found.items[0].details.full_road_number, "0");
+    assert_eq!(found.items[0].details.common.full_road_number, "0");
 }
 
 #[test]
@@ -412,7 +415,7 @@ fn still_to_label_lists_only_the_items_that_need_a_label_code() {
     let numbers = found
         .items
         .iter()
-        .map(|item| &item.details.full_road_number);
+        .map(|item| &item.details.common.full_road_number);
     assert_eq!(numbers.collect::<Vec<_>>(), ["999"]);
     assert_eq!(found.total, 1);
 }

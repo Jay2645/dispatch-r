@@ -7,7 +7,7 @@ use std::iter;
 
 use crate::type_names::{car_type, locomotive_type};
 use dispatchrr_equipment::{
-    CommonType, DccRecord, EquipmentRecord, ModelDetails, Place, TrackType,
+    CommonDetails, CommonType, DccRecord, EquipmentRecord, ModelDetails, Place, TrackType,
 };
 use jmri_records::{Car, Location, Locomotive, RollingStock, RosterEntry, Track};
 
@@ -110,16 +110,18 @@ fn equipment_record(
         dcc_key: None,
         place: place_key(item, locations),
         details: ModelDetails {
-            road_name: item.road_name.clone(),
-            full_road_number: item.road_number.clone(),
+            common: CommonDetails {
+                road_name: item.road_name.clone(),
+                full_road_number: item.road_number.clone(),
+                model: equipment.model.to_owned(),
+                owner: item.owner.clone(),
+                comment: item.comment.clone(),
+            },
             type_name: item.type_name.clone(),
             common_type: equipment.common_type,
-            model: equipment.model.to_owned(),
             location_unknown: item.location_unknown,
             out_of_service: item.out_of_service,
-            owner: item.owner.clone(),
             color: item.color.clone(),
-            comment: item.comment.clone(),
         },
     }
 }
@@ -154,11 +156,13 @@ fn place_key(item: &RollingStock, locations: Option<&HashMap<&str, &Location>>) 
 pub fn dcc_records(roster: &[RosterEntry]) -> Vec<DccRecord> {
     let records = roster.iter().map(|entry| DccRecord {
         key: entry.id.clone(),
-        road_name: entry.road_name.clone(),
-        road_number: entry.road_number.clone(),
-        model: entry.model.clone(),
-        owner: entry.owner.clone(),
-        comment: entry.comment.clone(),
+        common: CommonDetails {
+            road_name: entry.road_name.clone(),
+            full_road_number: entry.road_number.clone(),
+            model: entry.model.clone(),
+            owner: entry.owner.clone(),
+            comment: entry.comment.clone(),
+        },
     });
     records.collect()
 }

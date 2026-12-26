@@ -6,8 +6,8 @@
 
 use dioxus::prelude::*;
 use dispatchrr_equipment::{
-    CommonType, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys,
-    RoadNumber, ShopState,
+    CommonDetails, CommonType, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace,
+    RecordKeys, RoadNumber, ShopState,
 };
 use dispatchrr_inventory::ItemSearch;
 use dispatchrr_inventory_screens::{Find, STYLE_SHEET, TEXT_FILES};
@@ -67,7 +67,7 @@ fn make_up_items() -> Vec<InventoryItem> {
         engine.keys = ItemKeys::Locomotive(RecordKeys::Equipment("engine".to_owned()));
         "Diesel".clone_into(&mut engine.details.type_name);
         engine.details.common_type = Some(CommonType::Diesel);
-        "GP38-2".clone_into(&mut engine.details.model);
+        "GP38-2".clone_into(&mut engine.details.common.model);
     }
 
     items
@@ -95,8 +95,11 @@ fn make_up_item(road: &str, car_type: (&str, CommonType), index: usize) -> Inven
         role: None,
         shop: None,
         details: ModelDetails {
-            road_name: road.to_owned(),
-            full_road_number: number.clone(),
+            common: CommonDetails {
+                road_name: road.to_owned(),
+                full_road_number: number.clone(),
+                ..CommonDetails::default()
+            },
             type_name: type_name.to_owned(),
             common_type: Some(common_type),
             ..ModelDetails::default()

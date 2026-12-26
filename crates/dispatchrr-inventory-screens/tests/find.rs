@@ -391,7 +391,7 @@ async fn every_word_on_the_screen_comes_from_a_text_file() {
         ..TEXT_FILES[1]
     };
     let mut item = boxcar();
-    item.details.road_name = String::from("[ATSF]");
+    item.details.common.road_name = String::from("[ATSF]");
     item.details.type_name = String::from("[Boxcar]");
     item.label_code = None;
     item.needs_label_code = true;
