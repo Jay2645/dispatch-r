@@ -655,6 +655,22 @@ class TabOrderInAScrolledList(unittest.TestCase):
         self.assertEqual([m for m in found if "jumps up" in m], [])
 
 
+class TabOrderDownThePage(unittest.TestCase):
+    LINKS = '<nav><a href="#home">Home</a> <a href="#shop">Shop</a></nav>'
+    FORM = '<div id="form"><p><input aria-label="Find" data-control="find"></p><p><button data-control="label">Label</button></p></div>'
+
+    def test_tab_can_start_again_at_any_control_after_it_leaves_the_page(self):
+        """On this page, Tab goes past the last control.
+
+        In Firefox (https://www.firefox.com/), the next Tab press lands on the search box. That press skips both links.
+        """
+        self.assertEqual(problems("keyboard", "", self.LINKS + self.FORM), [])
+
+    def test_a_tab_order_that_goes_up_the_page_is_flagged(self):
+        found = problems("keyboard", "#form {display: flex; flex-direction: column-reverse}", self.LINKS + self.FORM)
+        self.assertTrue([m for m in found if "jumps up from" in m])
+
+
 class OnOffMeansSettingsOnly(unittest.TestCase):
     def test_radio_groups_and_filter_chips_are_choices_not_toggles(self):
         body = (

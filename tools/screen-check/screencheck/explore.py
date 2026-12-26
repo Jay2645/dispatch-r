@@ -340,6 +340,9 @@ class Explorer:
         walk = TabWalk(self.report, self.place)
         for _ in range(count + 3):
             page.keyboard.press("Tab")
+            if js(page, "focusLeftPage()"):
+                walk.start_again()
+                continue
             focus = js(page, "focusNow()")
             if focus and not walk.step(focus):
                 break
@@ -355,6 +358,11 @@ class TabWalk:
         self.first = self.last = None
         self.stuck = 0
         self.reported = set()
+
+    def start_again(self):
+        """Clears the last control of the walk. When Tab leaves the page, a browser can come back in at any control."""
+        self.last = None
+        self.stuck = 0
 
     def step(self, focus):
         """Checks one focus position. Returns False when the walk should end."""
