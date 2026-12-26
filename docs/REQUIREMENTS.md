@@ -857,14 +857,15 @@ change any of them, but nobody reopens one without asking.
 
 - A layout kept for JMRI is always a folder that JMRI can open. A new layout is
   kept for JMRI unless someone picks another program. A layout kept for another
-  program follows that program instead (ARCH-9). The extras that only Dispatch-R
-  keeps sit in a subfolder that JMRI ignores.
+  program follows that program instead (ARCH-9). What only Dispatch-R keeps is
+  in a database on the computer that it runs on. The layout's folder has a
+  subfolder that JMRI ignores. A copy of the database is in that subfolder.
 - Dispatch-R keeps rolling backups of every file it writes. A person can undo a
   saved change.
-- Dispatch-R saves every change in files that only Dispatch-R uses. When the
-  home program's files can take the change, Dispatch-R writes the change there
-  too. Dispatch-R never refuses a change only because the home program's files
-  cannot take it now.
+- Dispatch-R saves every change in its own database first. When the home
+  program's files can take the change, Dispatch-R writes the change there too.
+  Dispatch-R never refuses a change only because the home program's files cannot
+  take it now.
 - If another program changes a file that Dispatch-R was about to save,
   Dispatch-R does not write any of that program's files until that program has
   stopped using the files and a person confirms which version is accurate. If a

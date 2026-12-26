@@ -145,7 +145,7 @@ This request moves a car from one shelf to another:
 | `conflict` | A value in `was` is out of date. The answer has the values that the layout has now | 409 |
 | `needs_agreement` | Saving this change would make the home program act. For example, a train would no longer pick up a car. The answer lists what the home program would do | 409 |
 | `refused` | The change cannot be made. The answer has the reason | 403 if the sender lacks the permission, and 422 for any other reason |
-| `not_saved` | The save failed, and Dispatch-R could not save the change as a waiting change either. If Dispatch-R cannot undo a part of the save, that part stays on disk and the answer lists it | 500 |
+| `not_saved` | The save failed. Nothing of the change is on disk | 500 |
 
 - **If the HTTP status is not in the table, the answer has no name.** For
   example, the server answers 400 if it cannot read the request. It answers 401

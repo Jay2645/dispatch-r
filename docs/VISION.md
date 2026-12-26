@@ -253,8 +253,9 @@ can also come earlier if wanted.
   are coming from JMRI"). If JMRI's files cannot take a change now, for example
   because JMRI is using them, Dispatch-R still saves your change. Dispatch-R
   writes the change to JMRI's files when they can take it. Until then, JMRI
-  shows the old value. Dispatch-R's extras live in a subfolder JMRI ignores.
-  Anything in the files that Dispatch-R does not use is left alone.
+  shows the old value. A copy of what only Dispatch-R keeps is in a subfolder
+  JMRI ignores. Anything in the files that Dispatch-R does not use is left
+  alone.
 - The folder can sit on a network share.
 - JMRI's decoder and signal definitions are converted into formats made for
   Dispatch-R and shipped with it under the project's license, so they are there
@@ -285,11 +286,22 @@ can also come earlier if wanted.
     changes that were made on the laptop. JMRI has no record of a check-out, so
     if the home copy was changed in JMRI while the layout was away, Dispatch-R
     warns before the check-in replaces it.
-  - Making a change while Dispatch-R cannot write in the layout's folder, for
-    example because a network share is down or because you handed the layout to
-    JMRI. Dispatch-R keeps that change on the disk of the computer that it runs
-    on. If that disk fails before Dispatch-R can write in the folder again, the
-    change is lost.
+  - Losing the disk of the computer that Dispatch-R runs on. Dispatch-R saves
+    each change on that disk first, and copies it to the layout's folder a few
+    seconds later. If the disk fails before that, the change is lost. If
+    Dispatch-R cannot write in the folder, for example because a network share
+    is down or because you handed the layout to JMRI, the copy of the change
+    waits. Dispatch-R writes that copy when the folder can be written again.
+  - Losing power on a file server that holds the layout's folder, right after a
+    save. Dispatch-R keeps your changes on the computer that it runs on. When
+    Dispatch-R starts or gets a lost connection back, it checks the saves from
+    the 10 minutes before it lost touch with the file server. If a file is
+    exactly as it was before one of those saves, Dispatch-R saves the change
+    again. If the file holds something else, for example a newer change from
+    JMRI, Dispatch-R leaves the file alone. Then you see both versions and pick
+    one. If the file server lost older changes, Dispatch-R lists them. You can
+    apply them again. You lose changes for good only if the computer that
+    Dispatch-R runs on lost them too.
 
 ## Hardware
 
