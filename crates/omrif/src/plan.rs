@@ -8,14 +8,11 @@ use serde::Deserialize;
 use crate::part::Part;
 
 /// A track plan.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct Plan {
-    /// The unit of every length and coordinate in the plan.
-    pub unit: Unit,
-    /// The size of the work area from left to right.
-    pub length: f64,
-    /// The size of the work area from top to bottom.
-    pub width: f64,
+    /// The work area that the plan was drawn in.
+    #[serde(rename = "attributes")]
+    pub work_area: WorkArea,
     /// The ends of every piece of track.
     pub endpoints: Vec<Endpoint>,
     /// Which end of one piece of track connects to which end of another.
@@ -24,6 +21,18 @@ pub struct Plan {
     pub parts: Vec<Part>,
     /// The electrical sections of the track.
     pub sections: Vec<Section>,
+}
+
+/// Gives the size of the work area and the unit that the plan uses.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct WorkArea {
+    /// The unit of every length and coordinate in the plan.
+    #[serde(rename = "units")]
+    pub unit: Unit,
+    /// The size of the work area from left to right.
+    pub length: f64,
+    /// The size of the work area from top to bottom.
+    pub width: f64,
 }
 
 /// A unit of length.
@@ -147,24 +156,7 @@ struct VersionOnly {
 
 #[derive(Deserialize)]
 struct Document {
-    layout: Layout,
-}
-
-#[derive(Deserialize)]
-struct Layout {
-    attributes: WorkArea,
-    endpoints: Vec<Endpoint>,
-    connections: Vec<[EndpointId; 2]>,
-    parts: Vec<Part>,
-    sections: Vec<Section>,
-}
-
-#[derive(Deserialize)]
-struct WorkArea {
-    #[serde(rename = "units")]
-    unit: Unit,
-    length: f64,
-    width: f64,
+    layout: Plan,
 }
 
 /// Reads a track plan from the contents of an OMRIF file.
@@ -177,15 +169,7 @@ struct WorkArea {
 pub fn read_plan(contents: &[u8]) -> Result<Plan, PlanError> {
     let Document { layout } =
         serde_json::from_slice(contents).map_err(|error| explain(error, contents))?;
-    Ok(Plan {
-        unit: layout.attributes.unit,
-        length: layout.attributes.length,
-        width: layout.attributes.width,
-        endpoints: layout.endpoints,
-        connections: layout.connections,
-        parts: layout.parts,
-        sections: layout.sections,
-    })
+    Ok(layout)
 }
 
 fn explain(error: serde_json::Error, contents: &[u8]) -> PlanError {

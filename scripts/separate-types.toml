@@ -28,11 +28,3 @@ reason = """
 In NewLocomotive, `None` means that the locomotive uses the model's value. In
 Locomotive, `None` means that the file has no value.
 """
-
-[[separate]]
-types = ["omrif::Part", "omrif::PartAttributes"]
-reason = "PartAttributes has the shape of the file. Part has a simpler shape for the caller."
-
-[[separate]]
-types = ["omrif::Layout", "omrif::Plan"]
-reason = "Layout has the shape of the file. Plan has a simpler shape for the caller."
