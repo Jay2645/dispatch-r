@@ -117,9 +117,8 @@ on its own from the repository root:
   `if`, `match`, or loop with no blank line before or after it.
 - Repeated names: `pre-commit run check-repeated-names --all-files` fails if two
   types share too many field or variant names. The comment at the top of
-  `scripts/check-repeated-names.py` gives the limits. If the types have to be
-  separate, add an entry to `scripts/separate-types.toml` and give the reason in
-  the entry.
+  `scripts/check-repeated-names.py` gives the limits. If the check reports two
+  types, see the comment at the top of `scripts/separate-types.toml`.
 - Code structure: ast-grep refuses a Rust test whose
   only assertions are `is_ok()`, `is_some()`, or `!is_empty()`, and a Rust file
   that does not open with a `//!` comment. ast-grep refuses an `assert!` in library

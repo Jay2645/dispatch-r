@@ -112,7 +112,7 @@ class RepeatedNames(unittest.TestCase):
             " (crates/records/src/lib.rs:14) share 4 names: road_name, owner, color, built"
         )
         self.assertEqual(self.findings(), [expected])
-        self.assertIn("add an entry", self.advice)
+        self.assertIn("Name that problem in the entry", self.advice)
 
     def test_an_entry_without_a_reason_is_reported(self):
         self.add_crate("records", CAR + CAR_VALUE)
@@ -133,7 +133,7 @@ class RepeatedNames(unittest.TestCase):
         )
         expected = (
             "scripts/separate-types.toml: records::Car and records::Load do not share enough names to be in one entry."
-            " Remove the type that no longer belongs there."
+            " Take one of the two out of the entry, or delete the whole entry."
         )
         self.assertEqual(self.findings(), [expected])
         self.assertEqual(self.advice, "")

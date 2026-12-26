@@ -36,7 +36,7 @@ lacks() { if grep -qF -e "$1" "$out/$2"; then fail "$2 has \"$1\""; fi; }
 
 # Fails if the brief still holds a blank from docs/process/review.md.
 no_blank() {
-    for blank in "[the files" "[the tree's" "[one line" "[the result" "[the path" "[any further" "[If the" "[what the" "[If no"; do
+    for blank in "[the files" "[the tree's" "[one line" "[the result" "[the path" "[any further" "[If the" "[The git" "[what the" "[If no"; do
         lacks "$blank" brief.md
     done
 }
@@ -69,6 +69,7 @@ has "every sentence passes (tree $tree), with the report in \`$out/passed\`" bri
 has "names a report" brief.md
 lacks "$by_agent" brief.md
 lacks "treat the work as an AI agent's" brief.md
+lacks "Question every entry" brief.md
 has "$opening" brief.md
 has "git diff $base $tree" brief.md
 has "$out/commit" brief.md
@@ -94,6 +95,19 @@ brief change --type "a note" --comment-read "$out/passed" --base "$tree" --index
 has "git diff $tree $stacked" brief.md
 has "GIT_INDEX_FILE=$out/index git" brief.md
 
+mkdir scripts
+echo '[[separate]]' >scripts/separate-types.toml
+cp .git/index "$out/index"
+GIT_INDEX_FILE="$out/index" git add scripts/separate-types.toml
+listed=$(GIT_INDEX_FILE="$out/index" git write-tree)
+brief change --type "a list" --comment-read "$out/passed" --index "$out/index"
+no_blank
+has "Question every entry" brief.md
+has "git diff $base $listed -- scripts/separate-types.toml" brief.md
+
+brief change --type "a note" --comment-read "$out/passed" --base "$listed" --index "$out/index"
+lacks "Question every entry" brief.md
+
 brief change --type "a note" --comment-read "$out/passed" --after-third "$out/report" "$base" "$out/call"
 has "the check after the third round" brief.md
 has "$out/report" brief.md
@@ -106,6 +120,7 @@ no_blank
 has "$opening" brief.md
 has "never committed" brief.md
 lacks "Comment read" brief.md
+lacks "Question every entry" brief.md
 lacks "names a report" brief.md
 has '"Escalate: REASON"' brief.md
 has "Do not write a gate line (item 5)." brief.md

@@ -13,8 +13,8 @@ in the same crate. If two crates are both Dispatch-R crates, or if one depends
 on the other, the script also compares types across the two crates. The script
 skips code that only tests use.
 
-Some types look alike and still have to be separate. If you have such types, add
-an entry to `scripts/separate-types.toml` and give the reason in the entry.
+If two types are listed together in `scripts/separate-types.toml`, the script
+does not report them. See the comment at the top of that file.
 
 The script reads the code with tree-sitter (https://tree-sitter.github.io/) and
 its Rust grammar. `.pre-commit-config.yaml` sets the version of both. Run the
@@ -129,7 +129,7 @@ def list_problems(entry, found):
         if (one, other) not in found and (other, one) not in found:
             yield (
                 f"{SEPARATE_TYPES}: {one} and {other} do not share enough names to be in one entry."
-                " Remove the type that no longer belongs there."
+                " Take one of the two out of the entry, or delete the whole entry."
             )
 
 
@@ -153,9 +153,11 @@ def main():
     for problem in repeated + wrong_entries:
         print(problem)
     if repeated:
-        print("Write the shared fields in one type, and use that type in both places.", file=sys.stderr)
         print(
-            f"If the types have to be separate, add an entry to {SEPARATE_TYPES} and give the reason in the entry.",
+            "Write the shared fields in one type, and use that type in both places."
+            " If the values have different types, try a generic type."
+            f" If a shared type would cause a problem, add an entry to {SEPARATE_TYPES}."
+            " Name that problem in the entry.",
             file=sys.stderr,
         )
     return 1 if repeated or wrong_entries else 0
