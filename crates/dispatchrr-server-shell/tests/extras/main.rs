@@ -8,3 +8,5 @@
 mod change_log;
 #[cfg(test)]
 mod layout_file;
+#[cfg(test)]
+mod record_file;

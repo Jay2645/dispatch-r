@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use dispatchrr_core::PermanentId;
 use serde::{Deserialize, Serialize};
 
+use super::json_file;
 use crate::layout_access::EXTRAS_FOLDER;
 
 /// This program reads and writes this version of the files in `dispatch-r`.
@@ -92,9 +93,7 @@ impl LayoutFile {
             id: self.id,
             save_mark: self.save_mark,
         };
-        let mut json = serde_json::to_vec_pretty(&written).map_err(LayoutFileError::Json)?;
-        json.push(b'\n');
-        Ok(json)
+        json_file(&written).map_err(LayoutFileError::Json)
     }
 }
 
