@@ -21,6 +21,10 @@ pub const STILL_TO_LABEL: &str = "still-to-label";
 /// changes, the name is not in the list of changes to the page.
 pub const LAST_BUTTON: &str = "last-button";
 
+// If the screen is broken, many tests wait this long. The check `mutants-diff`
+// breaks the code on purpose, and it stops the tests after about 30 seconds.
+const LONGEST_WAIT: Duration = Duration::from_secs(3);
+
 pub struct Screen<T: 'static> {
     page: VirtualDom,
     state: Signal<T>,
@@ -128,13 +132,14 @@ impl<T> Screen<T> {
         }
     }
 
-    /// Runs the screen until `is_done` returns true.
+    /// Runs the screen until `is_done` returns true. If that takes too long,
+    /// the test fails.
     pub async fn run_until(&mut self, wanted: &str, is_done: impl Fn(&Self) -> bool) {
         let start = Instant::now();
 
         while !is_done(self) {
             assert!(
-                start.elapsed() < Duration::from_secs(10),
+                start.elapsed() < LONGEST_WAIT,
                 "waited for {wanted}: {}",
                 self.html()
             );
