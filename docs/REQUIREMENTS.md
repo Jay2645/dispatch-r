@@ -776,8 +776,11 @@ The inventory and shop requirements, INV-1 onward, are in
     a person in the loop: someone has followed the work and reacted to it,
     corrected it, or steered it. A person need not approve each commit.
   - A person's change is reviewed by at least one other person. A change sent
-    in from outside is reviewed that way by the owner, who reviews and merges
-    every pull request.
+    in from outside is reviewed that way by the owner. The owner reviews and
+    merges every pull request, with one exception. If every commit in a pull
+    request is from
+    [Dependabot](https://docs.github.com/code-security/dependabot), an AI agent
+    that works for the owner may review and merge it.
 - **PROJ-7. Nothing committed depends on something outside the repository.** A
   committed file never points at a plan, a phase number, a work-package ID, or
   the contents of any other private working note. When a committed file mentions

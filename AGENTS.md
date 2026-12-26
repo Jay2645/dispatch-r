@@ -134,12 +134,15 @@ What follows from the difference:
   size limit in CONTRIBUTING.md, split it. Never waive the limit yourself. Do
   not skip `check-change-size`, and do not add the "large change" label. Pull
   requests may be stacked, each on the branch of the pull request before it.
-  Never push to the main branch on GitHub, never merge a pull request, and never
-  force a push. If the automatic checks fail on your pull request, fix it with a
-  new commit on its branch. If auto-merge is on for the pull request, turn it
-  off before you push. Then tell the person in a comment on the pull request.
-  Push only to a repository whose owner has said you may; otherwise leave the
-  branch ready for the person you are working for to publish.
+  Never push to the main branch on GitHub, and never force a push. Never merge a
+  pull request, with one exception. If you work for the project's owner, and
+  every commit in a pull request is from
+  [Dependabot](https://docs.github.com/code-security/dependabot), you may merge
+  that pull request. If the automatic checks fail on your pull request, fix it
+  with a new commit on its branch. If auto-merge is on for the pull request,
+  turn it off before you push. Then tell the person in a comment on the pull
+  request. Push only to a repository whose owner has said you may; otherwise
+  leave the branch ready for the person you are working for to publish.
 - **If you work for the project's owner, keep the
   [Tangled](https://tangled.org/) mirror up to date.** When no agent is at work,
   the person who merges a pull request updates the mirror. When you are at work,
