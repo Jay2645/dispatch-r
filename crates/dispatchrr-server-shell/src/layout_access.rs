@@ -21,6 +21,8 @@ use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
 use std::{fmt, fs, io, path};
 
+pub(crate) use changes::EXTRAS_FOLDER;
+
 use crate::network_share::{NetworkShare, PathTarget};
 
 // Windows gives these errors if it cannot find a server or a share.
