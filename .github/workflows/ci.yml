@@ -207,6 +207,11 @@ jobs:
           cargo test --locked --no-fail-fast -p dispatchrr-server-shell
           -p dispatchrr-server -p dispatchrr-jmri-storage -p jmri-records
           -p dispatchrr-layout-save
+      # Only an administrator can open the network share in this test. GitHub
+      # (https://github.com/) runs the job as an administrator.
+      - run: >-
+          cargo test --locked -p dispatchrr-server --test program
+          -- --ignored
 
   # This job looks for unused Python (https://www.python.org/) code. The screen
   # checker's JavaScript and settings files must be formatted and linted. No

@@ -39,8 +39,10 @@ page again, delete `crates/dispatchrr-web/dist` and `target/dx`.
 ## Write the settings
 
 Make a data folder for Dispatch-R, outside your layout's folder. Keep the data
-folder on a disk of this computer and not on a network share. In the data
-folder, make a text file named `install.toml`:
+folder on a disk of this computer. Dispatch-R also works if the folder is on a
+network share. You can lose changes there, and Dispatch-R writes a warning in
+its log at every start. In the data folder, make a text file named
+`install.toml`:
 
 ```toml
 # The number after the colon in the web address.

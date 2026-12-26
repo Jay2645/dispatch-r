@@ -293,15 +293,24 @@ can also come earlier if wanted.
     is down or because you handed the layout to JMRI, the copy of the change
     waits. Dispatch-R writes that copy when the folder can be written again.
   - Losing power on a file server that holds the layout's folder, right after a
-    save. Dispatch-R keeps your changes on the computer that it runs on. When
-    Dispatch-R starts or gets a lost connection back, it checks the saves from
-    the 10 minutes before it lost touch with the file server. If a file is
-    exactly as it was before one of those saves, Dispatch-R saves the change
-    again. If the file holds something else, for example a newer change from
-    JMRI, Dispatch-R leaves the file alone. Then you see both versions and pick
-    one. If the file server lost older changes, Dispatch-R lists them. You can
-    apply them again. You lose changes for good only if the computer that
-    Dispatch-R runs on lost them too.
+    save. Dispatch-R also keeps your changes in its data folder. When Dispatch-R
+    starts or gets a lost connection back, it checks the saves from the 10
+    minutes before it lost touch with the file server. If a file is exactly as
+    it was before one of those saves, Dispatch-R saves the change again. If the
+    file holds something else, for example a newer change from JMRI, Dispatch-R
+    leaves the file alone. Then you see both versions and pick one. If the file
+    server lost older changes, Dispatch-R lists them. You can apply them again.
+    You lose changes for good only if the file server and the database of
+    Dispatch-R both lost them.
+  - Keeping the data folder of Dispatch-R on a network share. Dispatch-R warns
+    you at every start. If the connection or the file server fails at the wrong
+    moment, the data can be damaged. Dispatch-R then offers to go back to the
+    last copy in the layout's folder. You lose the changes that you made after
+    that copy. Sign-ins have no copy there. If they are damaged, you need your
+    own backup of the data folder, or you set up Dispatch-R again. If the
+    layout's folder is on the same file server, one failure can damage the data
+    and the copy. If two running copies of Dispatch-R share one data folder,
+    changes can also be lost.
 
 ## Hardware
 

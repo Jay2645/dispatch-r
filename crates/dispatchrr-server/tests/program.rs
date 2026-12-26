@@ -164,6 +164,32 @@ async fn the_server_stops_if_a_settings_file_has_a_mistake() -> TestResult {
     Ok(())
 }
 
+#[tokio::test]
+async fn the_server_warns_if_it_cannot_tell_where_its_data_folder_is() -> TestResult {
+    let missing = tempfile::tempdir()?.path().join("missing");
+    let mut server = start(&missing)?;
+    let warning = format!("cannot tell if {} is on this computer", missing.display());
+    server.wait_for(&warning).await?;
+    Ok(())
+}
+
+// Windows shares each drive under a name such as `C$`. Only an administrator
+// can open that share.
+#[cfg(windows)]
+#[tokio::test]
+#[ignore = "to run this test, open the terminal as an administrator"]
+async fn the_server_starts_and_warns_if_its_data_is_on_a_network_share() -> TestResult {
+    let folder = tempfile::tempdir()?;
+    write_install_settings(folder.path())?;
+    let path = folder.path().to_str().ok_or("the path is not text")?;
+    let share = format!(r"\\localhost\{}", path.replacen(':', "$", 1));
+
+    let mut server = start(Path::new(&share))?;
+    server.wait_for("that folder is on a network share").await?;
+    server.port().await?;
+    Ok(())
+}
+
 // See ARCH-8 in `docs/REQUIREMENTS.md` for the size of the largest layout.
 #[tokio::test]
 async fn the_server_logs_and_sends_the_records_of_the_largest_layout() -> TestResult {

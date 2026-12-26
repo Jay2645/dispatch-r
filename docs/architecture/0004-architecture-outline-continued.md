@@ -520,9 +520,9 @@ detail:
   is told, and the change waits. If Dispatch-R cannot save the waiting change
   either, the change is listed as not saved. No screen shows a layout change as
   done until the change is on disk.
-- The facts that only Dispatch-R keeps go in a database on the computer that
-  Dispatch-R runs on. Dispatch-R puts a copy of the database in the layout's
-  folder a few seconds after a change (0007, section 7).
+- The facts that only Dispatch-R keeps go in a database in the data folder of
+  Dispatch-R. Dispatch-R puts a copy of the database in the layout's folder a
+  few seconds after a change (0007, section 7).
 - **A folder stays in the version of JMRI's file formats it was found in.**
   Dispatch-R never upgrades one silently. The JMRI that was using the
   folder can still open it.
@@ -555,9 +555,8 @@ detail:
   that is still running, Dispatch-R writes only the areas it has been given.
 - The whole layout is small enough to hold in memory: tens of thousands of items
   at the largest (ARCH-8). The database makes sure that a change is saved whole.
-  Dispatch-R opens it only on its own computer, because a database that is in
-  use needs locks. The copy in the folder needs no lock, because Dispatch-R
-  never works in that copy.
+  Dispatch-R works only in the database in its data folder. The copy in the
+  layout's folder needs no lock, because Dispatch-R never works in that copy.
 
 ## 13. The no-unsafe rule in the structure
 
@@ -624,8 +623,8 @@ detail:
   quits Dispatch-R.
 - In a container, the layout's folder and the data folder are both mounted from
   outside, so the container can be replaced without losing either. The data
-  folder holds the install's secrets and the layout's database, so it is not put
-  on a network share (0007, section 7).
+  folder holds the install's secrets and the layout's database. Keep the data
+  folder on a disk of the computer that runs the container (0007, section 7).
 - **A settings file that a person edits by hand is a [TOML](https://toml.io/)
   file.** TOML is easy to read, and people can write comments in the file. JSON
   has no comments.

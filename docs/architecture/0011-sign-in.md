@@ -740,9 +740,10 @@ the change in the database first. Dispatch-R then makes the change in memory,
 and answers the request. If the save fails, Dispatch-R does not make the change,
 and the answer reports the failure.
 
-The data folder is never inside the layout's folder, or on a network share
-(0001, section 4). The install guide gives the same rule. The layout's folder
-may be on a network share (JMRI-5).
+The data folder is never inside the layout's folder (0001, section 4). If the
+data folder is on a network share, Dispatch-R warns at every start. Everyone who
+can open that share can do everything in Dispatch-R (section 8). The layout's
+folder may be on a network share (JMRI-5).
 
 ## 10. How this is tested
 

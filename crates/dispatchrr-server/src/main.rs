@@ -20,6 +20,7 @@ use dispatchrr_equipment_server::read_settings;
 use dispatchrr_jmri_storage::JmriStorage;
 use dispatchrr_server::layout_refresh::start_refreshing;
 use dispatchrr_server::open_layout::OpenLayout;
+use dispatchrr_server_shell::data_folder::{DataFolderPlace, data_folder_warning};
 use dispatchrr_server_shell::install_settings::read_install_settings;
 use dispatchrr_server_shell::layout_access::LayoutAccess;
 use dispatchrr_server_shell::prepared_answer::prepared_answer;
@@ -49,6 +50,14 @@ async fn run() -> Result<(), Box<dyn Error>> {
         .nth(1)
         .ok_or("usage: dispatchrr-server DATA_FOLDER")?;
     let data_folder = PathBuf::from(data_folder);
+
+    // TODO: Show this warning on the screen too, with its words in the
+    // translation files. A person who opens Dispatch-R from an icon does not
+    // read the log.
+    if let Some(warning) = data_folder_warning(&data_folder, DataFolderPlace::of(&data_folder)) {
+        tracing::warn!("{warning}");
+    }
+
     let settings = read_file(&data_folder.join("install.toml"), read_install_settings)?;
     let layout_settings = read_layout_settings(&data_folder.join("layout.toml"))?;
 
