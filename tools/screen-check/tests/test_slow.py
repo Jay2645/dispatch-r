@@ -10,8 +10,14 @@ arithmetic to be slow on a fast computer too.
 """
 
 import unittest
+from contextlib import contextmanager
+from types import SimpleNamespace
+from unittest import mock
 
+from playwright.sync_api import sync_playwright
 from run_tool import needs, of_check, run_tool
+from screencheck import speed
+from screencheck.report import Place
 from screencheck.speed import RENDER_BUDGET_MS, settling_time
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title><style>
@@ -72,6 +78,49 @@ class SlowLoads(unittest.TestCase):
 
     def test_two_slow_loads_of_three_are_reported(self):
         self.assertGreater(self.settled_after(1000, 100, 900), RENDER_BUDGET_MS)
+
+
+@needs("slow")
+class LoadTimes(unittest.TestCase):
+    """The option --times prints how long each view took to load, also when the view passes."""
+
+    def printed(self, *times):
+        run = SimpleNamespace(args=SimpleNamespace(times=True))
+        place = Place("a.html", "412", "light", "a", "#shop")
+        parts = {"cold_load": mock.Mock(side_effect=times), "speed_test_time": mock.Mock(return_value=80)}
+        with mock.patch.multiple(speed, **parts), mock.patch.object(speed, "say") as say:
+            speed.timed_settling(run, None, place)
+
+        return say.call_args.args[0]
+
+    def test_every_load_time_of_a_view_is_printed(self):
+        self.assertEqual(
+            self.printed(400, 200, 250),
+            "note: a.html #shop in look a had load times of 400, 200, and 250 ms. A speed test of this computer took 80 ms.",
+        )
+
+    def test_a_view_that_was_loaded_once_has_one_load_time(self):
+        self.assertIn("had a load time of 200 ms.", self.printed(200))
+
+    def test_the_speed_test_runs_with_the_cpu_slowed_down(self):
+        def speed_test_at(rate):
+            with mock.patch.object(speed, "THROTTLE", rate), sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                run = SimpleNamespace(browsing=lambda *_: contextmanager(lambda: (yield browser.new_context()))())
+                try:
+                    return speed.speed_test_time(run, Place("a.html", "412", "light", "a"))
+                finally:
+                    browser.close()
+
+        self.assertGreater(speed_test_at(4), 1.5 * speed_test_at(1))
+
+    def test_a_real_run_prints_the_times_only_when_asked(self):
+        page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>s</title></head><body><h1>S</h1></body></html>'
+        options = ("--widths", "412", "--themes", "light", "--looks", "a", "--checks", "slow", "--jobs", "1")
+        asked = [line for line in run_tool(page, *options, "--times") if line.startswith("note:")]
+        self.assertRegex("".join(asked), r"^note: t\.html #start in look a had")
+        self.assertRegex("".join(asked), r"A speed test of this computer took [1-9]\d* ms\.")
+        self.assertEqual([line for line in run_tool(page, *options) if line.startswith("note:")], [])
 
 
 @needs("slow")

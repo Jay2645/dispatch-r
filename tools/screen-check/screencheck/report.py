@@ -160,7 +160,7 @@ class Report:
         report = cls([], [])
         for name in files:
             for line in Path(name).read_text(encoding="utf-8").splitlines():
-                if not line.strip() or COUNT_LINE.match(line):
+                if not line.strip() or COUNT_LINE.match(line) or line.startswith("note: "):
                     continue
                 page, sizes, theme, look, label, check, msg = parse_line(line)
                 view, _, note = label.partition(" ")
