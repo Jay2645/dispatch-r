@@ -118,7 +118,7 @@ fn a_locomotive_with_no_road_name_is_paired_by_key() {
     assert_eq!(items.len(), 1);
     assert_eq!(items[0].keys, ItemKeys::Locomotive(record_keys));
     assert!(!items[0].dcc_unreadable);
-    assert_eq!(items[0].details.full_road_number, "10");
+    assert_eq!(items[0].details.common.full_road_number, "10");
     assert_eq!(items[0].label_code.as_deref(), Some("0042"));
     assert!(!items[0].needs_label_code);
 }
@@ -323,14 +323,12 @@ fn two_cars_with_the_same_key_are_not_paired() {
 #[test]
 fn a_car_gets_no_model_from_its_dcc_record() {
     let cars = vec![record("A", "PHW", "300", Some("Caboose"))];
-    let dcc = DccRecord {
-        model: "Lighted caboose".to_owned(),
-        ..dcc("Caboose", "", "3")
-    };
+    let mut dcc = dcc("Caboose", "", "3");
+    dcc.common.model = String::from("Lighted caboose");
     let items = with_cars(cars, read(vec![], vec![dcc])).items(None);
     assert_eq!(items.len(), 1);
     assert_eq!(items[0].dcc_key(), Some("Caboose"));
-    assert_eq!(items[0].details.model, "");
+    assert_eq!(items[0].details.common.model, "");
 }
 
 #[test]

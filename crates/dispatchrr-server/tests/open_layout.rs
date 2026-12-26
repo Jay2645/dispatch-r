@@ -581,12 +581,12 @@ fn the_sample_layout_has_a_car_in_a_box_and_two_items_on_the_workbench() {
     let in_box = &items[2];
     assert_eq!(in_box.place, Some(box_a1));
     assert_eq!(in_box.road_number.copy_number.as_deref(), Some("7"));
-    assert_eq!(in_box.details.owner, "Sam");
+    assert_eq!(in_box.details.common.owner, "Sam");
     assert!(in_box.details.out_of_service);
 
     let in_shop = items.iter().filter(|item| item.shop.is_some());
     let road_numbers: Vec<_> = in_shop
-        .map(|item| item.details.full_road_number.as_str())
+        .map(|item| item.details.common.full_road_number.as_str())
         .collect();
     assert_eq!(road_numbers, ["200", "11"]);
 }
@@ -601,7 +601,7 @@ fn the_sample_layout_has_six_unpaired_locomotives() {
     let items = layout.inventory_items(None).unwrap();
     let unpaired = items.iter().filter(|item| item.is_unpaired());
     let road_numbers: Vec<_> = unpaired
-        .map(|item| item.details.full_road_number.as_str())
+        .map(|item| item.details.common.full_road_number.as_str())
         .collect();
     assert_eq!(road_numbers, ["5", "6", "10B", "11", "1701", ""]);
 }

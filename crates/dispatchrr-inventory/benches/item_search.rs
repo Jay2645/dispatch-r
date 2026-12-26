@@ -9,7 +9,8 @@
 )]
 
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys, RoadNumber,
+    CommonDetails, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys,
+    RoadNumber,
 };
 use dispatchrr_inventory::ItemSearch;
 use gungraun::prelude::*;
@@ -58,19 +59,21 @@ fn made_up_item(number: usize, keys: fn(RecordKeys) -> ItemKeys) -> InventoryIte
         role: None,
         shop: None,
         details: ModelDetails {
-            road_name: pick(ROADS, number),
-            full_road_number,
+            common: CommonDetails {
+                road_name: pick(ROADS, number),
+                full_road_number,
+                model: String::new(),
+                owner: "Sam".to_owned(),
+                comment: format!(
+                    "Weathered, bought at show {} with metal wheels",
+                    number % 500
+                ),
+            },
             type_name: pick(TYPES, number),
             common_type: None,
-            model: String::new(),
             location_unknown: false,
             out_of_service: false,
-            owner: "Sam".to_owned(),
             color: pick(COLORS, number),
-            comment: format!(
-                "Weathered, bought at show {} with metal wheels",
-                number % 500
-            ),
         },
     }
 }

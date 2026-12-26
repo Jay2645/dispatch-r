@@ -3,8 +3,8 @@
 //! or gets a new name in the JSON, these tests fail.
 
 use dispatchrr_equipment::{
-    CommonType, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys,
-    RoadNumber, Role, ShopState,
+    CommonDetails, CommonType, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace,
+    RecordKeys, RoadNumber, Role, ShopState,
 };
 use dispatchrr_inventory::{ItemList, LayoutPart};
 
@@ -23,12 +23,12 @@ const LIST_JSON: &str = r#"{
       "details": {
         "road_name": "PHW",
         "full_road_number": "10-0042-1",
-        "type_name": "Diesel",
-        "common_type": "diesel",
         "model": "GP38-2",
         "owner": "Sam",
-        "color": "Red",
         "comment": "Runs well",
+        "type_name": "Diesel",
+        "common_type": "diesel",
+        "color": "Red",
         "location_unknown": true,
         "out_of_service": true
       },
@@ -105,16 +105,18 @@ fn switcher() -> InventoryItem {
         role: Some(Role::Shop),
         shop: Some(ShopState::Other(bench())),
         details: ModelDetails {
-            road_name: "PHW".to_owned(),
-            full_road_number: "10-0042-1".to_owned(),
+            common: CommonDetails {
+                road_name: "PHW".to_owned(),
+                full_road_number: "10-0042-1".to_owned(),
+                model: "GP38-2".to_owned(),
+                owner: "Sam".to_owned(),
+                comment: "Runs well".to_owned(),
+            },
             type_name: "Diesel".to_owned(),
             common_type: Some(CommonType::Diesel),
-            model: "GP38-2".to_owned(),
             location_unknown: true,
             out_of_service: true,
-            owner: "Sam".to_owned(),
             color: "Red".to_owned(),
-            comment: "Runs well".to_owned(),
         },
     }
 }
@@ -162,7 +164,7 @@ fn the_browser_gets_every_item_as_the_server_sent_it() {
         ..switcher()
     });
     let mut copy = switcher();
-    copy.details.full_road_number = String::from("3150-1");
+    copy.details.common.full_road_number = String::from("3150-1");
     copy.road_number = RoadNumber {
         copy_number: Some("1".to_owned()),
         ..RoadNumber::with_base("3150")

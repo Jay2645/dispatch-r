@@ -25,31 +25,40 @@ pub struct EquipmentRecord {
     pub place: Option<String>,
 }
 
+/// An equipment record and a DCC record both have these fields. Each text field
+/// holds exactly what a person typed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CommonDetails {
+    /// The road name, such as `ATSF`.
+    pub road_name: String,
+    /// The full road number, such as `12345-0042`.
+    pub full_road_number: String,
+    /// The model, such as `GP38-2`. If a record has no model, the text is
+    /// empty. The text is always empty in the equipment record of a car.
+    pub model: String,
+    /// The person who owns the car or locomotive.
+    pub owner: String,
+    /// The comment. It can start with a label code. Some comments have simple
+    /// HTML formatting.
+    pub comment: String,
+}
+
 /// This type holds the road name, color, and other facts about a car or
 /// locomotive from a layout's program. Each text field holds exactly what a
 /// person typed.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModelDetails {
-    /// The road name, such as `ATSF`.
-    pub road_name: String,
-    /// The full road number, such as `12345-0042`.
-    pub full_road_number: String,
+    /// This field holds the road name, road number, model, owner, and comment.
+    #[serde(flatten)]
+    pub common: CommonDetails,
     /// The type of car or locomotive, such as `HopCoal`. The text comes
     /// straight from the layout's program.
     pub type_name: String,
     /// The [`CommonType`] that matches `type_name`. If no common type matches,
     /// the value is `None`.
     pub common_type: Option<CommonType>,
-    /// The model of a locomotive, such as `GP38-2`. If a locomotive has no
-    /// recorded model, the text is empty. For a car, the text is always empty.
-    pub model: String,
-    /// The person who owns the model.
-    pub owner: String,
     /// The color, such as Red.
     pub color: String,
-    /// The comment on the car or locomotive. It can start with a label code.
-    /// Some comments have simple HTML formatting.
-    pub comment: String,
     /// True if the layout's program marks the location as unknown. The last
     /// recorded place is then in `place`. If an item on the Find screen is in
     /// the shop, the last recorded place is in `shop`.
@@ -62,31 +71,22 @@ pub struct ModelDetails {
 // TODO: Let a DCC record say that it belongs to a car. The list of DCC records
 // can be older than the list of cars. If the car was deleted or no longer names
 // the record, we show the record as a locomotive.
-/// The part of a DCC record that this crate uses. Each text field holds exactly
-/// what a person typed.
+/// This crate reads only the fields below from a DCC record.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DccRecord {
     /// The key that the layout's program gives the DCC record. Every DCC record
     /// has a different key.
     pub key: String,
-    /// The road name, such as `ATSF`.
-    pub road_name: String,
-    /// The full road number, such as `2650-0042`.
-    pub road_number: String,
-    /// The model of the car or locomotive, such as `GP38-2`.
-    pub model: String,
-    /// The person who owns the model.
-    pub owner: String,
-    /// The comment. It can start with a label code.
-    pub comment: String,
+    /// This field holds the road name, road number, model, owner, and comment.
+    pub common: CommonDetails,
 }
 
 impl<'a> From<&'a EquipmentRecord> for ItemEntry<'a> {
     fn from(record: &'a EquipmentRecord) -> Self {
         Self {
             place: record.place.as_deref(),
-            road_number: &record.details.full_road_number,
-            comment: &record.details.comment,
+            road_number: &record.details.common.full_road_number,
+            comment: &record.details.common.comment,
         }
     }
 }
@@ -96,8 +96,8 @@ impl<'a> From<&'a DccRecord> for ItemEntry<'a> {
     fn from(record: &'a DccRecord) -> Self {
         Self {
             place: None,
-            road_number: &record.road_number,
-            comment: &record.comment,
+            road_number: &record.common.full_road_number,
+            comment: &record.common.comment,
         }
     }
 }

@@ -7,9 +7,9 @@ use std::num::NonZeroU8;
 
 use common::{dcc, equipment};
 use dispatchrr_equipment::{
-    CopyForm, DccRecord, EquipmentRecord, InventoryItem, ItemKeys, ItemPlace, LabelCodes,
-    LayoutSettings, ModelDetails, NamedPlace, Place, PlaceSettings, RecordKeys, RoadNumber, Role,
-    ShopState,
+    CommonDetails, CopyForm, DccRecord, EquipmentRecord, InventoryItem, ItemKeys, ItemPlace,
+    LabelCodes, LayoutSettings, ModelDetails, NamedPlace, Place, PlaceSettings, RecordKeys,
+    RoadNumber, Role, ShopState,
 };
 use dispatchrr_equipment_server::InventoryRecords;
 
@@ -58,8 +58,8 @@ fn made_up() -> InventoryRecords {
     let mut boxcar = at("1s1", equipment("PHW100-0042-1", "PHW", "100-0042-1"));
     boxcar.details.type_name = String::from("Boxcar");
     boxcar.details.color = String::from("Red");
-    boxcar.details.owner = String::from("Sam");
-    boxcar.details.comment = String::from("Runs well");
+    boxcar.details.common.owner = String::from("Sam");
+    boxcar.details.common.comment = String::from("Runs well");
     let mut stored = at("2s1", equipment("200", "", "200"));
     stored.details.out_of_service = true;
     let cars = vec![
@@ -83,28 +83,25 @@ fn made_up() -> InventoryRecords {
 fn with_dcc() -> InventoryRecords {
     let mut diesel = at("1", equipment("PHW10", "PHW", "10"));
     diesel.details.type_name = String::from("Diesel");
-    diesel.details.owner = String::from("Sam");
+    diesel.details.common.owner = String::from("Sam");
     let locomotives = vec![
         diesel,
         equipment("PHW11-0042", "PHW", "11-0042"),
         equipment("PHW12", "PHW", "12"),
         equipment("PHW14", "PHW", "14"),
     ];
+    let mut old_13 = dcc("Old 13", "PHW", "13-0043");
+    old_13.common.owner = String::from("Club");
+    old_13.common.comment = String::from("Runs warm");
+    let mut old_11 = dcc("Old 11", "PHW", "11");
+    old_11.common.comment = String::from("0099");
+    let mut old_10 = dcc("Old 10", "PHW", "10");
+    old_10.common.owner = String::from("Club");
     let dcc = vec![
-        DccRecord {
-            owner: "Club".to_owned(),
-            comment: "Runs warm".to_owned(),
-            ..dcc("Old 13", "PHW", "13-0043")
-        },
-        DccRecord {
-            comment: "0099".to_owned(),
-            ..dcc("Old 11", "PHW", "11")
-        },
+        old_13,
+        old_11,
         dcc("Old 14", "PHW", "14-0044"),
-        DccRecord {
-            owner: "Club".to_owned(),
-            ..dcc("Old 10", "PHW", "10")
-        },
+        old_10,
         dcc("Display model", "PHW", ""),
     ];
     records(vec![equipment("PHW13", "PHW", "13")], locomotives, dcc)
@@ -173,16 +170,18 @@ fn boxcar() -> InventoryItem {
         role: Some(Role::Layout),
         shop: None,
         details: ModelDetails {
-            road_name: "PHW".to_owned(),
-            full_road_number: "100-0042-1".to_owned(),
+            common: CommonDetails {
+                road_name: "PHW".to_owned(),
+                full_road_number: "100-0042-1".to_owned(),
+                model: String::new(),
+                owner: "Sam".to_owned(),
+                comment: "Runs well".to_owned(),
+            },
             type_name: "Boxcar".to_owned(),
             common_type: None,
-            model: String::new(),
             location_unknown: false,
             out_of_service: false,
-            owner: "Sam".to_owned(),
             color: "Red".to_owned(),
-            comment: "Runs well".to_owned(),
         },
     }
 }
@@ -245,7 +244,7 @@ fn an_item_in_the_shop_has_a_fault_or_a_stage() {
             item.place,
             Some(shop_location),
             "{}",
-            item.details.full_road_number
+            item.details.common.full_road_number
         );
         assert_eq!(item.role, Some(role));
         assert_eq!(item.shop, Some(shop));
@@ -295,7 +294,7 @@ fn pairs(items: &[InventoryItem]) -> Vec<(&str, Option<&str>, bool)> {
     items
         .map(|item| {
             (
-                item.details.full_road_number.as_str(),
+                item.details.common.full_road_number.as_str(),
                 item.dcc_key(),
                 item.is_unpaired(),
             )
@@ -325,7 +324,7 @@ fn locomotives_with_only_a_dcc_record_come_last() {
     assert_eq!(linked.keys, ItemKeys::Locomotive(record_keys));
     assert!(!linked.dcc_unreadable);
     assert_eq!(linked.details.type_name, "Diesel");
-    assert_eq!(linked.details.owner, "Sam");
+    assert_eq!(linked.details.common.owner, "Sam");
     assert_eq!(linked.place, Some(place(("1", "Pine Hollow"), None)));
 }
 
@@ -333,11 +332,11 @@ fn locomotives_with_only_a_dcc_record_come_last() {
 fn a_locomotive_with_only_a_dcc_record_has_the_values_from_that_record() {
     let items = with_dcc().items(Some(&confirmed()));
     let mut expected = boxcar();
-    expected.details.full_road_number = String::from("13-0043");
+    expected.details.common.full_road_number = String::from("13-0043");
     expected.details.type_name = String::new();
-    expected.details.owner = String::from("Club");
+    expected.details.common.owner = String::from("Club");
     expected.details.color = String::new();
-    expected.details.comment = String::from("Runs warm");
+    expected.details.common.comment = String::from("Runs warm");
     expected.keys = ItemKeys::Locomotive(RecordKeys::Dcc("Old 13".to_owned()));
     expected.road_number = RoadNumber {
         code: Some("0043".to_owned()),
@@ -359,25 +358,21 @@ fn a_model_from_the_dcc_record_fills_in_only_a_missing_model() {
 
     for (equipment_model, dcc_model, expected) in cases {
         let mut locomotive = equipment("PHW10", "PHW", "10");
-        locomotive.details.model = String::from(equipment_model);
-        let dcc = DccRecord {
-            model: dcc_model.to_owned(),
-            ..dcc("Old 10", "PHW", "10")
-        };
+        locomotive.details.common.model = String::from(equipment_model);
+        let mut dcc = dcc("Old 10", "PHW", "10");
+        dcc.common.model = String::from(dcc_model);
         let items = records(vec![], vec![locomotive], vec![dcc]).items(None);
         assert_eq!(items.len(), 1);
-        assert_eq!(items[0].details.model, expected);
+        assert_eq!(items[0].details.common.model, expected);
     }
 }
 
 #[test]
 fn a_locomotive_with_only_a_dcc_record_has_the_model_from_that_record() {
-    let dcc = DccRecord {
-        model: "RS-1".to_owned(),
-        ..dcc("Old 10", "PHW", "10")
-    };
+    let mut dcc = dcc("Old 10", "PHW", "10");
+    dcc.common.model = String::from("RS-1");
     let items = records(vec![], vec![], vec![dcc]).items(None);
-    assert_eq!(items[0].details.model, "RS-1");
+    assert_eq!(items[0].details.common.model, "RS-1");
 }
 
 // PHW 11 has two different label codes in this test. The code in its equipment
@@ -412,11 +407,9 @@ fn a_label_code_can_be_in_the_comment_of_an_equipment_or_dcc_record() {
     let four_digits = NonZeroU8::MIN.saturating_add(3);
     let settings = settings(LabelCodes::InComment(four_digits), &[]);
     let mut car = equipment("PHW20", "PHW", "20");
-    car.details.comment = String::from("0042");
-    let decoder = DccRecord {
-        comment: "0043".to_owned(),
-        ..dcc("Old 10", "PHW", "10")
-    };
+    car.details.common.comment = String::from("0042");
+    let mut decoder = dcc("Old 10", "PHW", "10");
+    decoder.common.comment = String::from("0043");
     let cars = vec![car, equipment("PHW21", "PHW", "21")];
     let locomotives = vec![equipment("PHW10", "PHW", "10")];
     let items = records(cars, locomotives, vec![decoder]).items(Some(&settings));

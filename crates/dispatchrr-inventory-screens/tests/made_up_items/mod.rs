@@ -1,7 +1,8 @@
 //! Makes up the cars that the tests of this crate use.
 
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys, RoadNumber,
+    CommonDetails, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys,
+    RoadNumber,
 };
 
 pub fn boxcar() -> InventoryItem {
@@ -18,8 +19,11 @@ pub fn boxcar() -> InventoryItem {
         role: None,
         shop: None,
         details: ModelDetails {
-            road_name: "ATSF".to_owned(),
-            full_road_number: "12345-0042".to_owned(),
+            common: CommonDetails {
+                road_name: "ATSF".to_owned(),
+                full_road_number: "12345-0042".to_owned(),
+                ..CommonDetails::default()
+            },
             type_name: "Boxcar".to_owned(),
             ..ModelDetails::default()
         },

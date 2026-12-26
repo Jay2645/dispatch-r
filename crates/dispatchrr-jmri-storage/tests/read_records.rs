@@ -138,7 +138,7 @@ fn a_whole_file_gives_its_records() {
     assert_eq!(places, ["1", "1s1"]);
     let cars: Vec<_> = cars.iter().map(|car| car.place.as_deref()).collect();
     assert_eq!(cars, [Some("1s1"), Some("1"), None, None, Some("1")]);
-    assert_eq!(locomotives[0].details.full_road_number, "10");
+    assert_eq!(locomotives[0].details.common.full_road_number, "10");
     assert_eq!(locomotives[0].place.as_deref(), Some("1s1"));
     assert_eq!(locomotives[1].place, None);
     assert_eq!(dcc[0].key, "Old 10");

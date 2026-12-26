@@ -9,8 +9,9 @@ use std::sync::Arc;
 use std::{fs, io, str};
 
 use dispatchrr_equipment::{
-    DccRecord, EquipmentFolders, EquipmentRecord, EquipmentResults, EquipmentStorage, ItemKeys,
-    ItemPlace, LayoutFiles, ModelDetails, NamedPlace, Place, ReadError, ReadResult, RecordKeys,
+    CommonDetails, DccRecord, EquipmentFolders, EquipmentRecord, EquipmentResults,
+    EquipmentStorage, ItemKeys, ItemPlace, LayoutFiles, ModelDetails, NamedPlace, Place, ReadError,
+    ReadResult, RecordKeys,
 };
 use dispatchrr_server::open_layout::{MissingFolder, OpenLayout};
 use dispatchrr_server_shell::last_good_copy::NoLongerThere;
@@ -141,8 +142,11 @@ fn equipment([type_name, key, name, place, _]: &Line) -> EquipmentRecord {
         dcc_key: None,
         place: Some(place.clone()),
         details: ModelDetails {
-            road_name: road_name.to_owned(),
-            full_road_number: road_number.to_owned(),
+            common: CommonDetails {
+                road_name: road_name.to_owned(),
+                full_road_number: road_number.to_owned(),
+                ..CommonDetails::default()
+            },
             type_name: type_name.clone(),
             ..ModelDetails::default()
         },
@@ -167,11 +171,11 @@ fn dcc([_, key, name, ..]: &Line) -> DccRecord {
     let (road_name, road_number) = name.split_once(' ').unwrap_or_default();
     DccRecord {
         key: key.clone(),
-        road_name: road_name.to_owned(),
-        model: String::new(),
-        road_number: road_number.to_owned(),
-        owner: String::new(),
-        comment: String::new(),
+        common: CommonDetails {
+            road_name: road_name.to_owned(),
+            full_road_number: road_number.to_owned(),
+            ..CommonDetails::default()
+        },
     }
 }
 
