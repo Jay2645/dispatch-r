@@ -1,6 +1,10 @@
-# These types share many names and still have to be separate types. If two types
-# are in the same entry, scripts/check-repeated-names.py does not report them.
-# Each entry needs a reason.
+# If two types are in the same entry, scripts/check-repeated-names.py does not
+# report them. Before you add an entry, try to write a shared type that holds
+# only the fields that repeat. Each type gets a field with the shared type and
+# keeps its other fields. If the values have different types, try a generic
+# type. If a shared type would cause a problem, add an entry. Name that problem
+# in the reason. If the reason only lists how the types differ, make a shared
+# type instead.
 
 [[separate]]
 types = [

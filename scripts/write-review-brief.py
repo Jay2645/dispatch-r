@@ -27,6 +27,7 @@ import sys
 from pathlib import Path
 
 GUIDE = "docs/process/review.md"
+SEPARATE_TYPES = "scripts/separate-types.toml"
 BY_A_PERSON = "a person made this change without an LLM"
 OPENING = "You are reviewing work for the Dispatch-R project."
 
@@ -81,6 +82,7 @@ def review_brief(args):
         work = f"the file `{args.path}`."
         tree = "none. The work is a file that is never committed."
         comment_read = ""
+        entries = ""
     else:
         base = git("rev-parse", args.base)
         staged = git("write-tree", index=args.index)
@@ -88,6 +90,8 @@ def review_brief(args):
         work += f", and the commit message in `{args.message}`." if args.message else "."
         tree = f"{staged}. To print this hash, run `{command(args.index, 'write-tree')}`. The change is compared with {base}."
         comment_read = "; ".join(args.comment_read)
+        show_entries = f"diff {base} {staged} -- {SEPARATE_TYPES}"
+        entries = f"To see the entries, run `git {show_entries}`." if git(*show_entries.split()) else ""
 
     work += who_did_it()
     texts = [Path(source).read_text(encoding="utf-8").strip() for source in args.source]
@@ -98,13 +102,15 @@ def review_brief(args):
     brief = fill(brief, "the tree's hash", tree)
     brief = fill(brief, "one line, for example", args.type)
     brief = fill(brief, "the result of each comment read", comment_read)
+    brief = fill(brief, "The git command that shows the entries", entries)
     brief = fill(brief, "the path of each private note", "")
     brief = fill(brief, "any further primary sources", "")
     brief = fill(brief, "If the owner keeps a private list", terms)
     brief = brief.replace("- \n- \n", notes + sources)
+    unused = [] if entries else ["**Question every entry"]
     if args.review == "file":
-        unused = ("**Comment read:**", "If the line above names a report")
-        brief = "\n\n".join(p for p in brief.split("\n\n") if not p.startswith(unused))
+        unused += ["**Comment read:**", "If the line above names a report"]
+    brief = "\n\n".join(p for p in brief.split("\n\n") if not p.startswith(tuple(unused)))
 
     if args.review == "change" and args.after_third:
         report, reviewed, decision = args.after_third

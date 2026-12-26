@@ -202,6 +202,21 @@ description in `docs/reference/`. Open JMRI's source only to find out whether
 our code copies the structure of JMRI's code. If our code copies the structure,
 name only the place in our code.
 
+**Question every entry that this change adds or edits in
+`scripts/separate-types.toml`.** [The git command that shows the entries. If the
+change does not touch that file, leave out this paragraph.] If two types are in
+one entry, the check for repeated names does not report them. Assume that the
+entry is wrong. First, list every fact that both types hold. Look for the same
+fact under another name. For example, `road_number` in one type and
+`full_road_number` in the other can hold the same number. Then try to write a
+shared type that holds only those facts. Each type gets a field with the shared
+type and keeps its other fields. If the values have different types, try a
+generic type. If the shared type works, the entry is a finding that matters. If
+the shared type saves only a few lines, the entry is still wrong. Put the code
+of the shared type in your reply. The reason in the entry has to name the
+problem that a shared type would cause. If the reason only describes how the
+types differ, report that too.
+
 **Keeping personal details out is your job.** No file that is committed, or
 about to be, may name the owner or carry anything personal: a name, an e-mail
 address, a network address, a host name, a path from someone's computer,
