@@ -1,6 +1,12 @@
 //! These tests turn a made-up layout into records for `dispatchrr-equipment`.
 
-use dispatchrr_equipment::{DccRecord, EquipmentRecord, ModelDetails, Place, TrackType};
+use std::collections::HashSet;
+use std::error::Error;
+use std::fs;
+
+use dispatchrr_equipment::{
+    CommonType, DccRecord, EquipmentRecord, ModelDetails, Place, TrackType,
+};
 use dispatchrr_jmri_storage::{car_records, dcc_records, locomotive_records, places};
 use jmri_records::{
     Car, Location, Locomotive, RecordFileError, read_cars, read_locations, read_locomotives,
@@ -33,19 +39,17 @@ fn locations() -> Result<Vec<Location>, RecordFileError> {
 
 #[test]
 fn every_car_and_locomotive_becomes_a_record() {
-    let roster = br#"<roster-config><roster>
-        <locomotive id="Old 10" roadName="PHW" roadNumber="10" owner="Club" comment="Runs warm"/>
-    </roster></roster-config>"#;
     let locations = locations().unwrap();
     let cars = cars(
         r#"<car roadName="PHW" roadNumber="300-0042" type="Boxcar" color="Red" owner="Sam"
             comment="Runs well" locationId="1" secLocationId="1s2" outOfService="true"/>"#,
     )
     .unwrap();
-    let locomotives =
-        locomotives(r#"<engine roadName="PHW" roadNumber="10" locationId="2" locUnknown="true"/>"#)
-            .unwrap();
-    let roster = read_roster(roster).unwrap();
+    let locomotives = locomotives(
+        r#"<engine roadName="PHW" roadNumber="10" type="Steam-pass"
+            locationId="2" locUnknown="true"/>"#,
+    )
+    .unwrap();
 
     let car = EquipmentRecord {
         key: "PHW300-0042".to_owned(),
@@ -55,6 +59,7 @@ fn every_car_and_locomotive_becomes_a_record() {
             road_name: "PHW".to_owned(),
             full_road_number: "300-0042".to_owned(),
             type_name: "Boxcar".to_owned(),
+            common_type: Some(CommonType::Boxcar),
             location_unknown: false,
             out_of_service: true,
             owner: "Sam".to_owned(),
@@ -69,7 +74,8 @@ fn every_car_and_locomotive_becomes_a_record() {
         details: ModelDetails {
             road_name: "PHW".to_owned(),
             full_road_number: "10".to_owned(),
-            type_name: String::new(),
+            type_name: "Steam-pass".to_owned(),
+            common_type: Some(CommonType::PassengerSteam),
             location_unknown: true,
             out_of_service: false,
             owner: String::new(),
@@ -77,6 +83,18 @@ fn every_car_and_locomotive_becomes_a_record() {
             comment: String::new(),
         },
     };
+    assert_eq!(car_records(&cars, Some(&locations)), [car]);
+    let records = locomotive_records(&locomotives, Some(&locations));
+    assert_eq!(records, [locomotive]);
+}
+
+#[test]
+fn every_roster_entry_becomes_a_dcc_record() {
+    let roster = br#"<roster-config><roster>
+        <locomotive id="Old 10" roadName="PHW" roadNumber="10" owner="Club"
+            comment="Runs warm"/>
+    </roster></roster-config>"#;
+    let roster = read_roster(roster).unwrap();
     let dcc = DccRecord {
         key: "Old 10".to_owned(),
         road_name: "PHW".to_owned(),
@@ -84,10 +102,71 @@ fn every_car_and_locomotive_becomes_a_record() {
         owner: "Club".to_owned(),
         comment: "Runs warm".to_owned(),
     };
-    assert_eq!(car_records(&cars, Some(&locations)), [car]);
-    let records = locomotive_records(&locomotives, Some(&locations));
-    assert_eq!(records, [locomotive]);
     assert_eq!(dcc_records(&roster), [dcc]);
+}
+
+fn common_type_of_car(name: &str) -> Result<Option<CommonType>, RecordFileError> {
+    let cars = cars(&format!(r#"<car type="{name}"/>"#))?;
+    let records = car_records(&cars, None);
+    Ok(records
+        .first()
+        .and_then(|record| record.details.common_type))
+}
+
+fn common_type_of_locomotive(name: &str) -> Result<Option<CommonType>, RecordFileError> {
+    let locomotives = locomotives(&format!(r#"<engine type="{name}"/>"#))?;
+    let records = locomotive_records(&locomotives, None);
+    Ok(records
+        .first()
+        .and_then(|record| record.details.common_type))
+}
+
+#[test]
+fn a_short_name_in_jmri_stands_for_a_common_type() {
+    let cases = [
+        ("HopCmnt", CommonType::CementHopper),
+        ("HopCoal", CommonType::CoalHopper),
+        ("HopCoal-Ety", CommonType::EmptyCoalHopper),
+        ("Tank Veg", CommonType::VegetableOilTankCar),
+        ("MOWBox", CommonType::MaintenanceOfWayBoxcar),
+    ];
+
+    for (name, expected) in cases {
+        assert_eq!(common_type_of_car(name).unwrap(), Some(expected));
+    }
+}
+
+#[test]
+fn a_made_up_type_is_not_a_common_type() {
+    for name in ["Pickle car", "hopcoal", "Diesel", ""] {
+        assert_eq!(common_type_of_car(name).unwrap(), None, "{name}");
+    }
+}
+
+// The TechLine layout has every type that comes with
+// [JMRI](https://www.jmri.org/).
+#[test]
+fn every_type_that_comes_with_jmri_is_a_different_common_type() -> Result<(), Box<dyn Error>> {
+    let file =
+        "../jmri-records/tests/layouts/techline.jmri/operations/OperationsLocationRoster.xml";
+    let saved = fs::read_to_string(file)?;
+    let mut car_types = HashSet::new();
+    let mut locomotive_types = HashSet::new();
+
+    for element in saved.split('<') {
+        let name = element.split('"').nth(1).unwrap_or_default();
+
+        if element.starts_with("carType ") {
+            car_types.insert(common_type_of_car(name)?);
+        } else if element.starts_with("locoType ") {
+            locomotive_types.insert(common_type_of_locomotive(name)?);
+        }
+    }
+
+    assert_eq!((car_types.len(), locomotive_types.len()), (33, 10));
+    assert!(!car_types.contains(&None));
+    assert!(!locomotive_types.contains(&None));
+    Ok(())
 }
 
 #[test]
@@ -110,9 +189,9 @@ fn an_item_is_on_its_track_only_if_its_location_has_the_track() {
 }
 
 // This test passes `None` for the locations. We do that if the locations file
-// cannot be read. In [JMRI](https://www.jmri.org/), track `12s1` is at location
-// `12`. If a car's location ID is `1` and its track ID is `12s1`, we ignore the
-// track. If someone deleted a car's location, the car still keeps it.
+// cannot be read. In JMRI, track `12s1` is at location `12`. If a car's
+// location ID is `1` and its track ID is `12s1`, we ignore the track. If
+// someone deleted a car's location, the car still keeps it.
 #[test]
 fn an_item_keeps_its_saved_place_if_the_locations_cannot_be_read() {
     let cases = [

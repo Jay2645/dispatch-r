@@ -12,6 +12,7 @@ mod layout_items;
 mod page_buttons;
 mod search_form;
 mod shop;
+mod type_text;
 
 use dispatchrr_core::TextFile;
 

@@ -6,7 +6,8 @@
 
 use dioxus::prelude::*;
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys, RoadNumber, ShopState,
+    CommonType, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys,
+    RoadNumber, ShopState,
 };
 use dispatchrr_inventory::ItemSearch;
 use dispatchrr_inventory_screens::{Find, STYLE_SHEET, TEXT_FILES};
@@ -14,14 +15,25 @@ use dispatchrr_web_shell::browser::show_page;
 use dispatchrr_web_shell::words;
 
 const ROADS: [&str; 6] = ["ATSF", "SP", "CNW", "GN", "NP", "CH&W"];
-const TYPES: [&str; 5] = ["Boxcar", "Covered hopper", "Gondola", "Caboose", "Tank car"];
+const TYPES: [(&str, CommonType); 5] = [
+    ("Boxcar", CommonType::Boxcar),
+    ("HopCmnt", CommonType::CementHopper),
+    ("FlatBHWood", CommonType::LumberBulkheadFlatcar),
+    ("Caboose", CommonType::Caboose),
+    ("MOWBox", CommonType::MaintenanceOfWayBoxcar),
+];
 
 fn main() {
     dioxus::launch(page);
 }
 
 fn page() -> Element {
-    let files = [words::TEXT_FILES, TEXT_FILES].concat();
+    let files = [
+        words::TEXT_FILES,
+        dispatchrr_equipment::TEXT_FILES,
+        TEXT_FILES,
+    ]
+    .concat();
     let style = [STYLE_SHEET, dispatchrr_look_friendly::STYLE_SHEET].concat();
     show_page(&files, &style, || rsx! { Example {} }, &[])
 }
@@ -39,7 +51,7 @@ fn make_up_items() -> Vec<InventoryItem> {
     let models = ROADS.into_iter().cycle().zip(TYPES.into_iter().cycle());
     let items = models.zip(1..=70);
     let mut items: Vec<_> = items
-        .map(|((road, type_name), index)| make_up_item(road, type_name, index))
+        .map(|((road, car_type), index)| make_up_item(road, car_type, index))
         .collect();
 
     if let [_, broken, in_shop, lost, lost_in_shop, unused, engine, ..] = items.as_mut_slice() {
@@ -54,12 +66,14 @@ fn make_up_items() -> Vec<InventoryItem> {
         unused.details.out_of_service = true;
         engine.keys = ItemKeys::Locomotive(RecordKeys::Equipment("engine".to_owned()));
         "Diesel".clone_into(&mut engine.details.type_name);
+        engine.details.common_type = Some(CommonType::Diesel);
     }
 
     items
 }
 
-fn make_up_item(road: &str, type_name: &str, index: usize) -> InventoryItem {
+fn make_up_item(road: &str, car_type: (&str, CommonType), index: usize) -> InventoryItem {
+    let (type_name, common_type) = car_type;
     let number = (12045 + 317 * index).to_string();
     let code = (index % 7 != 6).then(|| format!("{index:04}"));
 
@@ -83,11 +97,8 @@ fn make_up_item(road: &str, type_name: &str, index: usize) -> InventoryItem {
             road_name: road.to_owned(),
             full_road_number: number.clone(),
             type_name: type_name.to_owned(),
-            location_unknown: false,
-            out_of_service: false,
-            owner: String::new(),
-            color: String::new(),
-            comment: String::new(),
+            common_type: Some(common_type),
+            ..ModelDetails::default()
         },
     }
 }

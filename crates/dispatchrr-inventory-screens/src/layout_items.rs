@@ -13,6 +13,8 @@ use dispatchrr_web_shell::words::DateAndTime;
 use futures_timer::Delay;
 use futures_util::future::{Either, select};
 
+use crate::type_text::type_names;
+
 const ADDRESS: &str = "/api/v0/equipment/items";
 
 // The browser needs a moment to draw a new list. If the page prepared the
@@ -203,7 +205,9 @@ impl LayoutItems {
                 return Ok(reason_for_no_list(&list.unreadable));
             };
 
-            self.list.set(ItemSearch::new(items, &[]));
+            let type_names = type_names(&items)?;
+            let list = ItemSearch::new(items, &[]).with_type_names(type_names);
+            self.list.set(list);
         }
 
         self.held.set(Some(HeldList {

@@ -3,8 +3,8 @@
 //! or gets a new name in the JSON, these tests fail.
 
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys, RoadNumber, Role,
-    ShopState,
+    CommonType, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys,
+    RoadNumber, Role, ShopState,
 };
 use dispatchrr_inventory::{ItemList, LayoutPart};
 
@@ -24,6 +24,7 @@ const LIST_JSON: &str = r#"{
         "road_name": "PHW",
         "full_road_number": "10-0042-1",
         "type_name": "Diesel",
+        "common_type": "diesel",
         "owner": "Sam",
         "color": "Red",
         "comment": "Runs well",
@@ -106,6 +107,7 @@ fn switcher() -> InventoryItem {
             road_name: "PHW".to_owned(),
             full_road_number: "10-0042-1".to_owned(),
             type_name: "Diesel".to_owned(),
+            common_type: Some(CommonType::Diesel),
             location_unknown: true,
             out_of_service: true,
             owner: "Sam".to_owned(),

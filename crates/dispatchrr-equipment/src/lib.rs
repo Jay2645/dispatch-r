@@ -16,6 +16,7 @@
 // Cargo.toml stops using the workspace lints.
 #![forbid(unsafe_code)]
 
+mod common_type;
 mod dcc_key_link;
 mod inventory_item;
 mod locomotive_count;
@@ -31,6 +32,7 @@ mod storage;
 mod suggested_codes;
 mod suggested_roles;
 
+pub use common_type::CommonType;
 pub use dcc_key_link::RecordLinks;
 pub use inventory_item::{InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, ShopState};
 pub use locomotive_count::count_locomotives;

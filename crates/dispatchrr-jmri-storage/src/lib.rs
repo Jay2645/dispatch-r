@@ -11,6 +11,7 @@
 mod profile_files;
 mod read_records;
 mod to_records;
+mod type_names;
 
 pub use profile_files::{JmriStorage, JmriStorageError, ProfileFiles};
 pub use to_records::{car_records, dcc_records, locomotive_records, places};

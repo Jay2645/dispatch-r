@@ -3,7 +3,7 @@
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, RecordKeys, RoadNumber, Role, ShopState,
+    CommonType, InventoryItem, ItemKeys, ItemPlace, RecordKeys, RoadNumber, Role, ShopState,
 };
 use dispatchrr_inventory_screens::{EquipmentList, TEXT_FILES};
 use dispatchrr_web_shell::words::Words;
@@ -42,7 +42,7 @@ fn row(item: InventoryItem) -> Vec<String> {
 }
 
 fn draw(items: Vec<InventoryItem>) -> String {
-    let files = TEXT_FILES.to_vec();
+    let files = [dispatchrr_equipment::TEXT_FILES, TEXT_FILES].concat();
     let page = dioxus_ssr::render_element(rsx! { Page { items, files } });
     // Fluent puts these two marks around a value. People cannot see them.
     page.replace(['\u{2068}', '\u{2069}'], "")
@@ -68,6 +68,34 @@ const PLACE: &str = "Bookcase › Shelf 2 › Case A1";
 fn a_row_shows_the_number_type_label_and_place_of_a_car() {
     let expected = ["ATSF 12345\nBoxcar", "0042", PLACE, ""];
     assert_eq!(row(boxcar()), expected);
+}
+
+#[test]
+fn a_car_shows_the_readable_name_of_its_type() {
+    let mut hopper = boxcar();
+    hopper.details.type_name = String::from("HopCmnt");
+    hopper.details.common_type = Some(CommonType::CementHopper);
+    assert_eq!(row(hopper)[0], "ATSF 12345\nCement Hopper");
+}
+
+// A key in the text file, such as `equipment-type-coal-hopper`, has the same
+// words as the type in the server's answer, `coal_hopper`.
+#[test]
+fn each_common_type_shows_its_own_name() {
+    let files = dispatchrr_equipment::TEXT_FILES.iter();
+    let mut american = files.filter(|file| file.language == "en-US");
+    let lines = american.find(|file| file.text.contains("equipment-type-"));
+    let lines = lines.unwrap().text.lines();
+    let names = lines.filter_map(|line| line.strip_prefix("equipment-type-"));
+    let names: Vec<_> = names.filter_map(|line| line.split_once(" = ")).collect();
+    assert_eq!(names.len(), 43);
+
+    for (key, name) in names {
+        let mut item = boxcar();
+        let common_type = serde_json::from_value(key.replace('-', "_").into());
+        item.details.common_type = Some(common_type.unwrap());
+        assert_eq!(row(item)[0], format!("ATSF 12345\n{name}"));
+    }
 }
 
 #[test]
@@ -264,10 +292,16 @@ fn every_word_in_the_list_comes_from_a_text_file() {
         dcc_unreadable: true,
         ..no_dcc_record.clone()
     };
-    let cars = [on_the_bench, broken, lost, nowhere, never_placed];
+    let mut hopper = nowhere.clone();
+    hopper.details.common_type = Some(CommonType::CoalHopper);
+    let cars = [on_the_bench, broken, lost, nowhere, never_placed, hopper];
     let locomotives = [only_dcc_record, no_dcc_record, unread];
     let items = [&cars[..], &locomotives[..]].concat();
-    let files = vec![klingon];
+    let klingon_types = TextFile {
+        language: "tlh",
+        ..dispatchrr_equipment::TEXT_FILES[1]
+    };
+    let files = vec![klingon, klingon_types];
     let page = dioxus_ssr::render_element(rsx! { Page { items, files } });
     assert!(page.contains("[Broken coupler]"), "{page}");
     assert_eq!(untranslated_text(&page), [""; 0]);

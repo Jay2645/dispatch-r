@@ -176,6 +176,7 @@ fn boxcar() -> InventoryItem {
             road_name: "PHW".to_owned(),
             full_road_number: "100-0042-1".to_owned(),
             type_name: "Boxcar".to_owned(),
+            common_type: None,
             location_unknown: false,
             out_of_service: false,
             owner: "Sam".to_owned(),

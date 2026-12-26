@@ -9,6 +9,16 @@ use dispatchrr_core::{LanguageIdentifier, MessageError, TextFile, TextLookup};
 pub const TEXT_FILES: &[TextFile] = &[
     TextFile {
         language: "en-GB",
+        path: "crates/dispatchrr-equipment/i18n/en-GB/dispatchrr-equipment.ftl",
+        text: include_str!("../i18n/en-GB/dispatchrr-equipment.ftl"),
+    },
+    TextFile {
+        language: "en-US",
+        path: "crates/dispatchrr-equipment/i18n/en-US/dispatchrr-equipment.ftl",
+        text: include_str!("../i18n/en-US/dispatchrr-equipment.ftl"),
+    },
+    TextFile {
+        language: "en-GB",
         path: "crates/dispatchrr-equipment/i18n/en-GB/matching-words.ftl",
         text: include_str!("../i18n/en-GB/matching-words.ftl"),
     },

@@ -4,11 +4,11 @@
 //! names of real railroads, such as "ATSF" and "Santa Fe".
 
 use std::cmp::Reverse;
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::OnceLock;
 
 use alias_search::{OtherNames, SearchList, words};
-use dispatchrr_equipment::{InventoryItem, NamedPlace, ShopState};
+use dispatchrr_equipment::{CommonType, InventoryItem, NamedPlace, ShopState};
 use railroad_names::spellings;
 
 use crate::inventory_search::ITEMS_PER_PAGE;
@@ -19,6 +19,7 @@ use crate::inventory_search::ITEMS_PER_PAGE;
 pub struct ItemSearch {
     items: Vec<InventoryItem>,
     layout_railroads: Vec<Vec<String>>,
+    type_names: HashMap<CommonType, String>,
     // `prepare` builds this search list, or the first search with a query does.
     // The work takes a while for the largest layouts. To show every item, a
     // screen does not need the search list.
@@ -50,8 +51,17 @@ impl ItemSearch {
         Self {
             items,
             layout_railroads: layout_railroads.to_vec(),
+            type_names: HashMap::new(),
             list: OnceLock::new(),
         }
+    }
+
+    /// Lets a search find an item by the name of its type in the person's
+    /// language. If a type is named `Coal Hopper`, a search for "coal" finds
+    /// the cars of that type.
+    #[must_use]
+    pub fn with_type_names(self, type_names: HashMap<CommonType, String>) -> Self {
+        Self { type_names, ..self }
     }
 
     /// Builds the search list. For the largest layouts, this can take a second.
@@ -101,7 +111,7 @@ impl ItemSearch {
 
     fn list(&self) -> &SearchList {
         self.list
-            .get_or_init(|| search_list(&self.items, &self.layout_railroads))
+            .get_or_init(|| search_list(&self.items, &self.layout_railroads, &self.type_names))
     }
 }
 
@@ -223,14 +233,22 @@ fn spaced_words(name: &str) -> String {
 }
 
 // If several items have the same road, the road's names are looked up once.
-fn search_list(items: &[InventoryItem], layout_railroads: &[Vec<String>]) -> SearchList {
+fn search_list(
+    items: &[InventoryItem],
+    layout_railroads: &[Vec<String>],
+    type_names: &HashMap<CommonType, String>,
+) -> SearchList {
     let railroads = Railroads::new(layout_railroads);
     let mut roads = BTreeMap::new();
     SearchList::new(items.iter().map(|item| {
         let road = roads
             .entry(item.details.road_name.as_str())
             .or_insert_with(|| RoadTexts::new(&item.details.road_name, &railroads));
-        searched_texts(item, road)
+        let common_type = item.details.common_type;
+        let type_name = common_type.and_then(|common_type| type_names.get(&common_type));
+        let mut texts = searched_texts(item, road);
+        texts.extend(type_name.cloned());
+        texts
     }))
 }
 

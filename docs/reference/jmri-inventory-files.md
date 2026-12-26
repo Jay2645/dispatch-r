@@ -428,6 +428,34 @@ loaded the entries and saved them again without a change.
   asks whether to change the locations and the trains too. No location or track
   accepts the new type until someone adds the type to its `types` list.
 
+### The types that come with JMRI
+
+These lists come from running JMRI 5.2 and 5.18 with empty settings. Both
+versions have the same lists. The layout in
+`crates/jmri-records/tests/layouts/techline.jmri` has the same types. JMRI 4.26
+saved that layout.
+
+- A new layout starts with 33 car types: `Baggage`, `Boxcar`, `Caboose`, `Coal`,
+  `Coilcar`, `FlatBulkHead`, `FlatBHPaper`, `FlatBHWood`, `FlatTimber`,
+  `FlatTrailer`, `FlatWood`, `Flatcar`, `Gon-scrap`, `Gondola`, `HopChem`,
+  `HopCmnt`, `HopCoal`, `HopCoal-Ety`, `HopGrain`, `HopSand`, `Hopper`, `MOW`,
+  `MOWBox`, `Passenger`, `ReefMech`, `Reefer`, `ReeferIce`, `Stock`,
+  `Tank Food`, `Tank Gas`, `Tank Kero`, `Tank Oil`, and `Tank Veg`.
+- A new layout starts with 10 locomotive types: `Diesel`, `Electric`, `Engine`,
+  `Gas Turbine`, `Steam`, `Steam-heavy`, `Steam-light`, `Steam-mixed`,
+  `Steam-pass`, and `Switcher`.
+- A person can choose AAR (Association of American Railroads) codes for the car
+  types in JMRI's settings. The list of car types then has 92 codes, such as
+  `XM` for a boxcar. If a car has one of the 33 types, JMRI also changes that
+  type to a code. For example, `HopCoal` becomes `HF-coal`. `Coal` and `Hopper`
+  both become `HT`.
+- The language of the computer decides which types a new layout starts with. If
+  the computer is set to British English, a new layout starts with 10 car types
+  in place of the 33. `Brake van` is one of the 10. If a person then chooses AAR
+  codes, the layout still has those 10 types. If the computer is set to German,
+  the 33 car types are the same as above, and the locomotive types have German
+  names.
+
 ### A new car
 
 Here is a made-up car:

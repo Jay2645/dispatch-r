@@ -233,6 +233,7 @@ fn dcc_item((record, reading): (DccRecord, ItemReading)) -> InventoryItem {
             road_name: record.road_name,
             full_road_number: record.road_number,
             type_name: String::new(),
+            common_type: None,
             location_unknown: false,
             out_of_service: false,
             owner: record.owner,

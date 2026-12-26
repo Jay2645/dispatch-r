@@ -5,7 +5,10 @@
 use std::collections::HashMap;
 use std::iter;
 
-use dispatchrr_equipment::{DccRecord, EquipmentRecord, ModelDetails, Place, TrackType};
+use crate::type_names::{car_type, locomotive_type};
+use dispatchrr_equipment::{
+    CommonType, DccRecord, EquipmentRecord, ModelDetails, Place, TrackType,
+};
 use jmri_records::{Car, Location, Locomotive, RollingStock, RosterEntry, Track};
 
 /// Turns each location into a place. The tracks at that location become places
@@ -50,7 +53,11 @@ fn track_type(written: jmri_records::TrackType) -> TrackType {
 /// can be. If the locations file cannot be read, pass `None`. Each car then
 /// keeps its saved place. Someone may have deleted that place since.
 pub fn car_records(cars: &[Car], locations: Option<&[Location]>) -> Vec<EquipmentRecord> {
-    equipment(cars.iter().map(|car| &car.common), locations)
+    let cars = cars.iter().map(|car| JmriEquipment {
+        common: &car.common,
+        common_type: car_type(&car.common.type_name),
+    });
+    equipment(cars, locations)
 }
 
 /// Turns each locomotive in Operations into a record. `locations` holds the
@@ -60,12 +67,20 @@ pub fn locomotive_records(
     locomotives: &[Locomotive],
     locations: Option<&[Location]>,
 ) -> Vec<EquipmentRecord> {
-    let locomotives = locomotives.iter().map(|locomotive| &locomotive.common);
+    let locomotives = locomotives.iter().map(|locomotive| JmriEquipment {
+        common: &locomotive.common,
+        common_type: locomotive_type(&locomotive.common.type_name),
+    });
     equipment(locomotives, locations)
 }
 
+struct JmriEquipment<'a> {
+    common: &'a RollingStock,
+    common_type: Option<CommonType>,
+}
+
 fn equipment<'a>(
-    items: impl Iterator<Item = &'a RollingStock>,
+    items: impl Iterator<Item = JmriEquipment<'a>>,
     locations: Option<&'a [Location]>,
 ) -> Vec<EquipmentRecord> {
     let locations = locations.map(|locations| {
@@ -75,14 +90,16 @@ fn equipment<'a>(
             .collect()
     });
     items
-        .map(|item| equipment_record(item, locations.as_ref()))
+        .map(|item| equipment_record(&item, locations.as_ref()))
         .collect()
 }
 
 fn equipment_record(
-    item: &RollingStock,
+    equipment: &JmriEquipment<'_>,
     locations: Option<&HashMap<&str, &Location>>,
 ) -> EquipmentRecord {
+    let item = equipment.common;
+
     EquipmentRecord {
         key: item.key(),
         // JMRI does not record which roster entry a car or locomotive uses.
@@ -92,6 +109,7 @@ fn equipment_record(
             road_name: item.road_name.clone(),
             full_road_number: item.road_number.clone(),
             type_name: item.type_name.clone(),
+            common_type: equipment.common_type,
             location_unknown: item.location_unknown,
             out_of_service: item.out_of_service,
             owner: item.owner.clone(),
