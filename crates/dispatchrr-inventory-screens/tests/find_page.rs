@@ -454,6 +454,17 @@ async fn an_answer_that_takes_too_long_is_no_answer() {
     }
 }
 
+#[tokio::test]
+async fn the_page_waits_before_it_asks_again() {
+    reply_with_list(Some("1"), "Boxcar");
+    let mut screen = Screen::open(ONCE);
+    screen.run_until_shown("Boxcar").await;
+
+    screen.run_for(Duration::from_millis(500)).await;
+
+    assert_eq!(server(|server| server.requests), 1);
+}
+
 #[test]
 fn the_page_asks_every_ten_seconds_and_waits_for_thirty() {
     let times = RequestTimes::default();

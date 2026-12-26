@@ -436,10 +436,10 @@ versions have the same lists. The layout in
 saved that layout.
 
 - A new layout starts with 33 car types: `Baggage`, `Boxcar`, `Caboose`, `Coal`,
-  `Coilcar`, `FlatBulkHead`, `FlatBHPaper`, `FlatBHWood`, `FlatTimber`,
-  `FlatTrailer`, `FlatWood`, `Flatcar`, `Gon-scrap`, `Gondola`, `HopChem`,
-  `HopCmnt`, `HopCoal`, `HopCoal-Ety`, `HopGrain`, `HopSand`, `Hopper`, `MOW`,
-  `MOWBox`, `Passenger`, `ReefMech`, `Reefer`, `ReeferIce`, `Stock`,
+  `Coilcar`, `FlatBHPaper`, `FlatBHWood`, `FlatBulkHead`, `Flatcar`,
+  `FlatTimber`, `FlatTrailer`, `FlatWood`, `Gon-scrap`, `Gondola`, `HopChem`,
+  `HopCmnt`, `HopCoal`, `HopCoal-Ety`, `HopGrain`, `Hopper`, `HopSand`, `MOW`,
+  `MOWBox`, `Passenger`, `Reefer`, `ReeferIce`, `ReefMech`, `Stock`,
   `Tank Food`, `Tank Gas`, `Tank Kero`, `Tank Oil`, and `Tank Veg`.
 - A new layout starts with 10 locomotive types: `Diesel`, `Electric`, `Engine`,
   `Gas Turbine`, `Steam`, `Steam-heavy`, `Steam-light`, `Steam-mixed`,
