@@ -35,7 +35,8 @@
    number that JMRI's pairing will match to the locomotive's roster entry.
 6. **The type of a car or a locomotive is its JMRI type.** A layout
    can also put types into wider groups (cabooses, maintenance of way).
-   Types are never renamed.
+   Dispatch-R shows a readable name for a common type and never renames the
+   type in JMRI's files.
 7. **A load is an item whose place may be a car.** It moves with that car.
    The load field that JMRI keeps on the car belongs to operations, and
    inventory does not change it.
@@ -307,6 +308,10 @@ proposal already filled in, costs the person a minute.
 
 - The type of a car or a locomotive is its JMRI type (Boxcar, Hopper, Diesel).
   JMRI's train builder and Dispatch-R's pick lists then use the same types.
+- Dispatch-R shows the name of a common type in the person's language. For
+  example, the type `HopCoal` is shown as Coal Hopper. JMRI's files keep
+  `HopCoal`. If a type is not one of the common types, Dispatch-R shows the type
+  as JMRI has it. The search finds a car by either name.
 - For pick lists and summaries, a layout can put types into groups, such as
   cabooses or maintenance-of-way equipment. The groups live in the extras, and
   the types themselves are left as JMRI has them.

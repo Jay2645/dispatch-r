@@ -61,6 +61,7 @@ fn made_up_item(number: usize, keys: fn(RecordKeys) -> ItemKeys) -> InventoryIte
             road_name: pick(ROADS, number),
             full_road_number,
             type_name: pick(TYPES, number),
+            common_type: None,
             location_unknown: false,
             out_of_service: false,
             owner: "Sam".to_owned(),

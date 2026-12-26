@@ -9,7 +9,7 @@ use std::time::Duration;
 use dioxus::core::anyhow;
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
-use dispatchrr_equipment::InventoryItem;
+use dispatchrr_equipment::{CommonType, InventoryItem};
 use dispatchrr_inventory::{ItemList, LayoutPart};
 use dispatchrr_inventory_screens::{FindPage, LayoutItems, RequestTimes, TEXT_FILES};
 use dispatchrr_web_shell::browser::{Answer, BrowserTask};
@@ -193,7 +193,8 @@ type Screen = screen::Screen<bool>;
 
 impl Screen {
     fn open(times: RequestTimes) -> Self {
-        Self::open_in(TEXT_FILES.to_vec(), times)
+        let files = [dispatchrr_equipment::TEXT_FILES, TEXT_FILES].concat();
+        Self::open_in(files, times)
     }
 
     fn open_in(files: Vec<TextFile>, times: RequestTimes) -> Self {
@@ -534,6 +535,23 @@ fn above_the_search_box(screen: &Screen) -> String {
     let page = screen.html();
     assert!(page.contains(SEARCH_BOX), "{page}");
     page.split(SEARCH_BOX).take(1).collect()
+}
+
+#[tokio::test]
+async fn a_search_finds_a_car_by_the_readable_name_of_its_type() {
+    let mut hopper = boxcar();
+    hopper.details.type_name = String::from("HopCoal");
+    hopper.details.common_type = Some(CommonType::CoalHopper);
+    let mut caboose = boxcar();
+    caboose.details.type_name = String::from("Caboose");
+    reply_with(None, Some(vec![hopper, caboose]), Vec::new());
+    let mut screen = Screen::open(ONCE);
+    screen.run_until_shown("Coal Hopper").await;
+
+    screen.type_text("coal hopper");
+    let found_one = |screen: &Screen| !screen.html().contains("Caboose");
+    screen.run_until("the search", found_one).await;
+    screen.assert_shows(&["Coal Hopper"], &["HopCoal"]);
 }
 
 #[tokio::test]

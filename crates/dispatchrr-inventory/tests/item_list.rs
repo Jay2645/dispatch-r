@@ -1,5 +1,6 @@
 //! Tests the list of cars and locomotives that the server sends to the browser.
 
+use dispatchrr_equipment::CommonType;
 use dispatchrr_inventory::{ItemList, LayoutPart};
 
 #[test]
@@ -14,7 +15,10 @@ fn a_field_that_the_browser_does_not_know_is_ignored() {
 #[test]
 fn the_list_for_the_screen_check_can_be_read() {
     let list: ItemList = serde_json::from_str(include_str!("made-up-list.json")).unwrap();
-    assert_eq!(list.items.map(|items| items.len()), Some(3));
+    let items = list.items.unwrap();
+    let types: Vec<_> = items.iter().map(|item| item.details.common_type).collect();
+    let expected = [CommonType::Boxcar, CommonType::Hopper, CommonType::Diesel];
+    assert_eq!(types, expected.map(Some));
 }
 
 #[test]

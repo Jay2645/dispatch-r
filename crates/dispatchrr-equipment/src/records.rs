@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::ItemEntry;
+use crate::{CommonType, ItemEntry};
 
 /// A car or locomotive. Its DCC details are in a separate record.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,8 +34,12 @@ pub struct ModelDetails {
     pub road_name: String,
     /// The full road number, such as `12345-0042`.
     pub full_road_number: String,
-    /// The type of car or locomotive, such as Boxcar or Diesel.
+    /// The type of car or locomotive, such as `HopCoal`. The text comes
+    /// straight from the layout's program.
     pub type_name: String,
+    /// The [`CommonType`] that matches `type_name`. If no common type matches,
+    /// the value is `None`.
+    pub common_type: Option<CommonType>,
     /// The person who owns the model.
     pub owner: String,
     /// The color, such as Red.

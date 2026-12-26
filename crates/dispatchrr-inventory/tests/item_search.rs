@@ -1,8 +1,11 @@
 //! These tests search made-up cars and locomotives. See UI-19 and UI-38 in
 //! `docs/requirements/screens.md` for the rules of a search.
 
+use std::collections::HashMap;
+
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys, RoadNumber, ShopState,
+    CommonType, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys,
+    RoadNumber, ShopState,
 };
 use dispatchrr_inventory::{ITEMS_PER_PAGE, ItemSearch};
 
@@ -247,6 +250,19 @@ fn each_detail_of_an_item_is_searched() {
     ];
 
     for query in queries {
+        assert_eq!(numbers(&search, query), ["100"], "{query}");
+    }
+}
+
+#[test]
+fn a_car_is_found_by_the_readable_name_and_the_short_name_of_its_type() {
+    let mut hopper = item("PHW", "100");
+    hopper.details.type_name = String::from("HopCoal");
+    hopper.details.common_type = Some(CommonType::CoalHopper);
+    let names = HashMap::from([(CommonType::CoalHopper, "Coal Hopper".to_owned())]);
+    let search = ItemSearch::new(vec![hopper, item("UP", "4014")], &[]).with_type_names(names);
+
+    for query in ["coal hopper", "coal", "HopCoal"] {
         assert_eq!(numbers(&search, query), ["100"], "{query}");
     }
 }
