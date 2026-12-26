@@ -7,7 +7,8 @@
 exclude_globs = [
   "crates/dispatchrr-web/**",
   "crates/dispatchrr-web-shell/src/browser.rs",
-  # This file is compiled only on Windows. The mutation test runs on Linux.
+  # These files are compiled only on Windows. The mutation test runs on Linux.
+  "crates/dispatchrr-server-shell/src/layout_access/flush/windows.rs",
   "crates/dispatchrr-server-shell/src/layout_access/free_name/windows.rs",
 ]
 

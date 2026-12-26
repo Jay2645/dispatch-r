@@ -13,6 +13,7 @@
 //! computer.
 
 mod changes;
+mod flush;
 mod free_name;
 
 use std::error::Error;
