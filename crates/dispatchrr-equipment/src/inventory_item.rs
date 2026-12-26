@@ -25,13 +25,13 @@ pub struct InventoryItem {
     /// True if the item should have a label code and does not have one. If
     /// `dcc_unreadable` is true, the value is always false.
     pub needs_label_code: bool,
-    /// Where a person can find the item. If the item is on a shop track, this
-    /// field has the first place around the track with the role `Layout` or
-    /// `Storage`. The value is `None` if no such place is known.
-    // TODO: An item in the shop may be somewhere else, such as in a drawer. If
-    // a person recorded that place, use it, and let the search find it. If no
-    // place is known, show where the item was before someone put it in the
-    // shop. See section 3 of `docs/architecture/0005-inventory.md`.
+    /// The place where a person can find the item. For an item on a shop track,
+    /// this is the layout or storage place around the track. If there is none,
+    /// it is the repair shop. An item with no recorded place has `None`.
+    // TODO: A person may move an item in the shop to another spot, such as a
+    // drawer. If a person recorded that spot, show it, and let the search find
+    // the item by it. Also keep the place where the item goes back to when the
+    // work is done. See section 3 of `docs/architecture/0005-inventory.md`.
     pub place: Option<ItemPlace>,
     /// A car on a track gets the role of the track. If the track has no role,
     /// the car gets the role of the yard around it. If the yard has no role,

@@ -35,9 +35,8 @@ pub(crate) fn label_code(item: &InventoryItem) -> Option<String> {
 
 /// Describes where the item is, such as `Storage bin 1 › Case A1`.
 ///
-/// TODO: If a person puts a car in the shop and does not enter where the car is
-/// now, show its earlier place as the place before the shop. People can then
-/// look for the car there. The server has to save the earlier place first.
+/// TODO: For an item in the shop, also show where the item goes back to when
+/// the work is done. The server has to save that place first.
 pub(crate) fn place(item: &InventoryItem) -> Result<String, MessageError> {
     let place = match &item.place {
         Some(place) => path(place)?,
