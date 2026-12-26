@@ -229,10 +229,9 @@ fn nothing_is_removed_if_the_renamed_note_cannot_be_read() {
     assert_eq!(folder.all_contents(), before);
 }
 
-#[test]
-fn nothing_is_removed_if_a_folder_cannot_be_listed() {
+fn assert_nothing_is_removed_if_unreadable(silent: &str) {
     let mut folder = ended_before_the_log();
-    folder.silent = Some(("extras/backups".into(), 0..usize::MAX));
+    folder.silent = Some((silent.into(), 0..usize::MAX));
     let before = folder.all_contents();
 
     let failure = clean_up(&folder).unwrap_err();
@@ -242,15 +241,13 @@ fn nothing_is_removed_if_a_folder_cannot_be_listed() {
 }
 
 #[test]
+fn nothing_is_removed_if_a_folder_cannot_be_listed() {
+    assert_nothing_is_removed_if_unreadable("extras/backups");
+}
+
+#[test]
 fn nothing_is_removed_if_a_temporary_file_cannot_be_read() {
-    let mut folder = ended_before_the_log();
-    folder.silent = Some((new_cars().into(), 0..usize::MAX));
-    let before = folder.all_contents();
-
-    let failure = clean_up(&folder).unwrap_err();
-
-    assert!(matches!(failure, FailureReason::Check(_)));
-    assert_eq!(folder.all_contents(), before);
+    assert_nothing_is_removed_if_unreadable(&new_cars());
 }
 
 #[test]

@@ -97,13 +97,26 @@ pub struct Stop {
 impl Stop {
     /// Returns the folder as the stopped save left it.
     pub fn folder(self) -> Folder {
-        let mut folder = extras(self.target, self.can_exchange);
-        folder.stop_at(self.step, self.fault);
-        // If a save stops after its last step, the save has already succeeded.
-        drop(save(&folder, Path::new(NOTE), &job_of(&FILES)));
-        folder.restart();
-        folder
+        let folder = extras(self.target, self.can_exchange);
+        save_stopped_at(&FILES, folder, self.step, self.fault)
     }
+}
+
+fn save_stopped_at(files: &Files, mut folder: Folder, step: usize, fault: Fault) -> Folder {
+    folder.stop_at(step, fault);
+    // If a save stops after its last step, the save has already succeeded.
+    drop(save(&folder, Path::new(NOTE), &job_of(files)));
+    folder.restart();
+    folder
+}
+
+/// Stops a save of `files` before each of its steps in turn. Returns the folder
+/// from each try.
+fn stopped_at_each_step(files: &Files) -> impl Iterator<Item = Folder> {
+    (0..EVERY_STEP).map(|step| {
+        let folder = folder_before(files, CARS, true);
+        save_stopped_at(files, folder, step, Fault::BeforeTheStep)
+    })
 }
 
 /// Lists stopped saves that leave a note, each with its folder. Of the saves
@@ -696,14 +709,7 @@ fn a_lost_copy_keeps_the_note_and_is_reported() {
 fn a_lost_copy_of_a_file_that_the_save_removed_keeps_the_note() {
     // The save removes `TRASH` first, and then replaces `CARS`.
     let files = [FILES[2], FILES[0], FILES[1], FILES[3]];
-    let folder = (0..EVERY_STEP)
-        .map(|step| {
-            let mut folder = folder_before(&files, CARS, true);
-            folder.stop_at(step, Fault::BeforeTheStep);
-            drop(save(&folder, Path::new(NOTE), &job_of(&files)));
-            folder.restart();
-            folder
-        })
+    let folder = stopped_at_each_step(&files)
         .find(|folder| is(folder, CARS, Some("new cars")) && !is_logged(folder))
         .unwrap();
     folder.set(&copy_of(TRASH), None);
@@ -773,11 +779,7 @@ fn a_person_can_delete_two_files_that_the_save_was_going_to_remove() {
     let names = [TRASH, second.0];
     let mut cases = 0;
 
-    for step in 0..EVERY_STEP {
-        let mut folder = folder_before(&files, CARS, true);
-        folder.stop_at(step, Fault::BeforeTheStep);
-        drop(save(&folder, Path::new(NOTE), &job_of(&files)));
-        folder.restart();
+    for (step, folder) in stopped_at_each_step(&files).enumerate() {
         let has_copy = |name| folder.contents(&copy_of(name)).is_some();
 
         // The test needs a save that left its note and has not copied either
@@ -818,14 +820,7 @@ fn stopped_after_two_removals() -> Folder {
         let removed = temporary(NOTES, SAVE, "removed");
         is(folder, NOTES, None) && is(folder, &removed, None)
     };
-    (0..EVERY_STEP)
-        .map(|step| {
-            let mut folder = folder_before(&files, CARS, true);
-            folder.stop_at(step, Fault::BeforeTheStep);
-            drop(save(&folder, Path::new(NOTE), &job_of(&files)));
-            folder.restart();
-            folder
-        })
+    stopped_at_each_step(&files)
         .find(|folder| is_gone(folder) && !is_logged(folder))
         .unwrap()
 }
