@@ -6,7 +6,7 @@ use dispatchrr_equipment::{
     CommonDetails, CommonType, InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace,
     RecordKeys, RoadNumber, Role, ShopState,
 };
-use dispatchrr_inventory::{ItemList, LayoutPart};
+use dispatchrr_inventory::{ItemList, LayoutPart, UnreadablePart};
 
 const LIST_JSON: &str = r#"{
   "items": [
@@ -59,11 +59,31 @@ const LIST_JSON: &str = r#"{
     }
   ],
   "unreadable": [
-    "folder",
-    "places",
-    "cars",
-    "locomotives",
-    "dcc_records"
+    {
+      "part": "folder",
+      "file": null,
+      "has_older_copy": false
+    },
+    {
+      "part": "places",
+      "file": "places.txt",
+      "has_older_copy": false
+    },
+    {
+      "part": "cars",
+      "file": null,
+      "has_older_copy": true
+    },
+    {
+      "part": "locomotives",
+      "file": "locomotives.txt",
+      "has_older_copy": false
+    },
+    {
+      "part": "dcc_records",
+      "file": null,
+      "has_older_copy": false
+    }
   ]
 }"#;
 
@@ -122,15 +142,26 @@ fn switcher() -> InventoryItem {
 }
 
 fn list(items: Vec<InventoryItem>) -> ItemList {
+    let files = [
+        (LayoutPart::Folder, None),
+        (LayoutPart::Places, Some("places.txt")),
+        (LayoutPart::Cars, None),
+        (LayoutPart::Locomotives, Some("locomotives.txt")),
+        (LayoutPart::DccRecords, None),
+    ];
+    let unreadable = files.map(|(part, file)| {
+        let file = file.map(str::to_owned);
+        let has_older_copy = part == LayoutPart::Cars;
+        UnreadablePart {
+            part,
+            file,
+            has_older_copy,
+        }
+    });
+
     ItemList {
         items: Some(items),
-        unreadable: vec![
-            LayoutPart::Folder,
-            LayoutPart::Places,
-            LayoutPart::Cars,
-            LayoutPart::Locomotives,
-            LayoutPart::DccRecords,
-        ],
+        unreadable: unreadable.to_vec(),
     }
 }
 

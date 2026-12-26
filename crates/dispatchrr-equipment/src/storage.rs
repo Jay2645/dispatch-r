@@ -44,6 +44,11 @@ pub trait EquipmentStorage: Debug + Send + Sync {
     /// Reads the places, cars, locomotives, and DCC records. If one type of
     /// record cannot be read, the module must still read the other types.
     fn read(&self, files: &dyn LayoutFiles) -> EquipmentResults;
+
+    /// Names the file that caused `error`, such as `cars.txt`. If Dispatch-R
+    /// could not read the file twice in a row, a person sees this name. If the
+    /// module cannot name the file, use `None`.
+    fn file_name(&self, records: RecordType, error: &ReadError) -> Option<String>;
 }
 
 /// Opens a layout's files for a storage module. If a file cannot be read, the
@@ -86,6 +91,19 @@ pub struct EquipmentFolders {
     /// program does not save DCC records, use `None` here and an empty list in
     /// [`EquipmentResults`].
     pub dcc: Option<PathBuf>,
+}
+
+/// The types of record in a layout.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RecordType {
+    /// The places on the layout.
+    Place,
+    /// The equipment records of the cars.
+    Car,
+    /// The equipment records of the locomotives.
+    Locomotive,
+    /// The DCC records of the cars and locomotives.
+    Dcc,
 }
 
 /// The records of a layout. If the file for one type of record is missing, use

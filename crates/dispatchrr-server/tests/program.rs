@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use common::copy_layout;
 use dispatchrr_equipment::ItemKeys;
-use dispatchrr_inventory::{ItemList, LayoutPart};
+use dispatchrr_inventory::{ItemList, LayoutPart, UnreadablePart};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader, Lines};
 use tokio::net::TcpStream;
 use tokio::process::{Child, ChildStdout, Command};
@@ -118,6 +118,16 @@ async fn check_first_page(port: u16) -> TestResult {
     );
 
     Ok(())
+}
+
+// If the server could not read a file twice in a row, it names the file. Here
+// it has read the file only once.
+fn unnamed(part: LayoutPart) -> UnreadablePart {
+    UnreadablePart {
+        part,
+        file: None,
+        has_older_copy: false,
+    }
 }
 
 #[tokio::test]
@@ -268,7 +278,7 @@ async fn the_server_answers_if_the_layouts_folder_is_missing() -> TestResult {
 
     let list = item_list(port).await?;
     assert_eq!(list.items, None);
-    assert_eq!(list.unreadable, [LayoutPart::Folder]);
+    assert_eq!(list.unreadable, [unnamed(LayoutPart::Folder)]);
 
     Ok(())
 }
@@ -285,7 +295,7 @@ async fn the_list_names_the_part_that_cannot_be_read() -> TestResult {
     server.wait_for("read 6 cars").await?;
 
     let list = item_list(port).await?;
-    assert_eq!(list.unreadable, [LayoutPart::DccRecords]);
+    assert_eq!(list.unreadable, [unnamed(LayoutPart::DccRecords)]);
 
     Ok(())
 }

@@ -10,7 +10,7 @@ use dioxus::core::anyhow;
 use dioxus::prelude::*;
 use dispatchrr_core::TextFile;
 use dispatchrr_equipment::{CommonType, InventoryItem};
-use dispatchrr_inventory::{ItemList, LayoutPart};
+use dispatchrr_inventory::{ItemList, LayoutPart, UnreadablePart};
 use dispatchrr_inventory_screens::{FindPage, LayoutItems, RequestTimes, TEXT_FILES};
 use dispatchrr_web_shell::browser::{Answer, BrowserTask};
 use dispatchrr_web_shell::words::Words;
@@ -156,13 +156,18 @@ fn reply_with_list(etag: Option<&'static str>, type_name: &str) {
 }
 
 fn reply_with_nothing(etag: Option<&'static str>, unreadable: Vec<LayoutPart>) {
-    reply_with(etag, None, unreadable);
+    let unreadable = unreadable.into_iter().map(|part| UnreadablePart {
+        part,
+        file: None,
+        has_older_copy: false,
+    });
+    reply_with(etag, None, unreadable.collect());
 }
 
 fn reply_with(
     etag: Option<&'static str>,
     items: Option<Vec<InventoryItem>>,
-    unreadable: Vec<LayoutPart>,
+    unreadable: Vec<UnreadablePart>,
 ) {
     let json = serde_json::to_string(&ItemList { items, unreadable }).unwrap_or_default();
     reply(Reply::File { etag, json });
