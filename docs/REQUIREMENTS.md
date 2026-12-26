@@ -908,7 +908,8 @@ change any of them, but nobody reopens one without asking.
   container codes) counts on its own.
 - Labels and label codes are optional (INV-6, INV-14, INV-25). A collection can
   have several models with the same road and number. See INV-14 for the ways to
-  tell them apart. Amounts are kept in one currency per layout (INV-31).
+  tell them apart. A price is kept as it was paid, and totals are in one
+  currency per layout (INV-31).
 - Whether stored equipment is marked out of service (INV-15) is a setting for
   each layout. The setting is offered, never assumed: some layouts keep cars in
   off-layout staging that trains are meant to pull from.

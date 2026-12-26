@@ -233,8 +233,9 @@ can also come earlier if wanted.
   target size on the wish list ("autoracks: 25").
 - **Nothing is lost by accident.** Every move is kept as history. A deleted
   record waits in a trash until you empty it. You can copy everything in one
-  step, to keep elsewhere. Spare parts are counted too, and prices are kept
-  in the currency your layout uses, as you paid them.
+  step, to keep elsewhere. Spare parts are counted too, and you type a price as
+  you paid it, in any currency. Dispatch-R shows about what it was worth in your
+  own currency when you bought it.
 - **Search accepts other names.** Searching for "Santa Fe" finds ATSF. You can
   add your own aliases. Every list uses this one search.
 - **Away from home,** your phone can still log what you buy and mark

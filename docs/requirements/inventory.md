@@ -273,12 +273,21 @@ this file" there covers this file too.
   each type, from each maker, of each road, or by any other field, as simple
   charts, counts, and shares, with totals where a field holds an amount (such
   as what was paid), the way people use pivot tables on their spreadsheets
-  today. Records with no value in a field are counted too, not left out.
-  Amounts are kept in the currency the layout uses. The price paid for an
-  item is kept as the amount that was paid, and a note can keep the
-  original price in another currency ("£85") for reference. Prices and
-  values in tables, totals, charts, prints, and exports are left out for
-  people who may not see them, as in INV-27.
+  today. Records with no value in a field are counted too, not left out. A price
+  is typed once, as it was paid, in any currency ("£85"). Dispatch-R keeps that
+  price and also shows about what it was worth in the currency the layout uses
+  on the day the item was bought. Totals add up those amounts. Other amounts,
+  such as what an item is worth now, are in the currency the layout uses. The
+  rates come from a table of past rates that is part of Dispatch-R, so this
+  never needs the internet. An item bought after the table ends uses the newest
+  rate in it. When Dispatch-R gets the rate for that day, from an update or from
+  the internet, it corrects the amount once, and the amount then stays the same.
+  With no rate for a currency, the price shows only as it was paid, and a total
+  shows how many items it leaves out. If a price is in another currency,
+  Dispatch-R needs the day the item was bought. If nobody entered that day, the
+  price shows only as it was paid, and totals leave it out. Prices and values in
+  tables, totals, charts, prints, and exports are left out for people who may
+  not see them, as in INV-27.
 - **INV-32.** Things beside the trains can be kept too, such as reference
   books, timetables, and railroad documents, with their own simple fields
   (title, author, year, publisher, type, price) and a place, like anything else.
