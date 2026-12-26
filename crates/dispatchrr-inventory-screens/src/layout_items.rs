@@ -7,7 +7,7 @@ use std::time::Duration;
 use dioxus::CapturedError;
 use dioxus::core::anyhow;
 use dioxus::prelude::*;
-use dispatchrr_inventory::{ItemList, ItemSearch, LayoutPart};
+use dispatchrr_inventory::{ItemList, ItemSearch, LayoutPart, UnreadablePart};
 use dispatchrr_web_shell::browser::{Answer, Download, warn};
 use dispatchrr_web_shell::words::DateAndTime;
 use futures_timer::Delay;
@@ -218,8 +218,10 @@ impl LayoutItems {
     }
 }
 
-fn reason_for_no_list(unreadable: &[LayoutPart]) -> Status {
-    if unreadable == [LayoutPart::Folder] {
+fn reason_for_no_list(unreadable: &[UnreadablePart]) -> Status {
+    if let [only] = unreadable
+        && only.part == LayoutPart::Folder
+    {
         return Status::NoFolder;
     }
 

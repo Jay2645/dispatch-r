@@ -13,6 +13,11 @@ use std::sync::Arc;
 use dispatchrr_equipment::{EquipmentFolders, LayoutFiles, ReadError, ReadResult};
 use jmri_records::{JmriFolders, PathSettingError, ProfileError, ProfileFolders, RecordFileError};
 
+pub(crate) const LOCATIONS_FILE: &str = "OperationsLocationRoster.xml";
+pub(crate) const CARS_FILE: &str = "OperationsCarRoster.xml";
+pub(crate) const LOCOMOTIVES_FILE: &str = "OperationsEngineRoster.xml";
+pub(crate) const ROSTER_FILE: &str = "roster.xml";
+
 /// The storage module for JMRI. A profile can use several folders on this
 /// computer. If a folder is `None` here, Dispatch-R cannot use a setting that
 /// starts with the prefix of that folder, such as `home:`.
@@ -108,12 +113,12 @@ impl JmriStorage {
     pub fn find_files(&self, files: &dyn LayoutFiles) -> Result<ProfileFiles, ReadError> {
         let found = self.find_folders(files)?;
         let operations = found.user_files.join("operations");
-        let roster = found.roster.map(|folder| folder.join("roster.xml"));
+        let roster = found.roster.map(|folder| folder.join(ROSTER_FILE));
 
         Ok(ProfileFiles {
-            locations: operations.join("OperationsLocationRoster.xml"),
-            cars: operations.join("OperationsCarRoster.xml"),
-            locomotives: operations.join("OperationsEngineRoster.xml"),
+            locations: operations.join(LOCATIONS_FILE),
+            cars: operations.join(CARS_FILE),
+            locomotives: operations.join(LOCOMOTIVES_FILE),
             roster,
         })
     }

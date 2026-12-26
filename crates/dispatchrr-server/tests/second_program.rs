@@ -6,13 +6,14 @@
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::{fs, io, str};
+use std::{fmt, fs, io, str};
 
 use dispatchrr_equipment::{
     CommonDetails, DccRecord, EquipmentFolders, EquipmentRecord, EquipmentResults,
     EquipmentStorage, ItemKeys, ItemPlace, LayoutFiles, ModelDetails, NamedPlace, Place, ReadError,
-    ReadResult, RecordKeys,
+    ReadResult, RecordKeys, RecordType,
 };
+use dispatchrr_inventory::LayoutPart;
 use dispatchrr_server::open_layout::{MissingFolder, OpenLayout};
 use dispatchrr_server_shell::last_good_copy::NoLongerThere;
 use dispatchrr_server_shell::layout_access::{AccessError, LayoutAccess};
@@ -67,6 +68,22 @@ impl EquipmentStorage for Collection {
             dcc: dcc_records(&decoders, &cars, &locomotives),
         }
     }
+
+    // The DCC records come from three files, so the error names the file.
+    fn file_name(&self, records: RecordType, error: &ReadError) -> Option<String> {
+        if let Some(DamagedLines(file)) = error.downcast_ref() {
+            return Some(file.clone());
+        }
+
+        let name = match records {
+            RecordType::Place => "places.txt",
+            RecordType::Car => "cars.txt",
+            RecordType::Locomotive => "locomotives.txt",
+            RecordType::Dcc => return None,
+        };
+
+        Some(name.to_owned())
+    }
 }
 
 fn read_lines(files: &dyn LayoutFiles, folder: &Path, name: &str) -> ReadResult<Vec<Line>> {
@@ -78,10 +95,22 @@ fn read_lines(files: &dyn LayoutFiles, folder: &Path, name: &str) -> ReadResult<
     let lines = text.lines().map(|line| {
         let parts: Vec<_> = line.split('|').map(str::to_owned).collect();
         let line = parts.try_into().ok();
-        line.ok_or_else(|| reason("a line is cut short"))
+        line.ok_or_else(|| Arc::new(DamagedLines(name.to_owned())) as ReadError)
     });
     lines.collect::<Result<_, _>>().map(Some)
 }
+
+// A line of this file is cut short.
+#[derive(Debug)]
+struct DamagedLines(String);
+
+impl fmt::Display for DamagedLines {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "a line is cut short")
+    }
+}
+
+impl Error for DamagedLines {}
 
 fn reason(error: impl Into<Box<dyn Error + Send + Sync>>) -> ReadError {
     Arc::new(io::Error::other(error))
@@ -322,6 +351,33 @@ fn the_other_records_are_still_read_if_the_decoder_file_cannot_be_read() {
     assert_eq!(keys_and_unreadable(&layout), Some(readable()));
 }
 
+// The DCC records come from three files. If two files fail one after the other,
+// each file failed only once.
+#[test]
+fn a_type_with_several_files_names_the_file_that_failed_twice() {
+    let folder = make_layout().unwrap();
+    let mut layout = open(folder.path());
+    let cars = folder.path().join("cars/cars.txt");
+    let decoders = folder.path().join("decoders/decoders.txt");
+    let dcc_file = |layout: &OpenLayout| {
+        let mut parts = layout.unreadable_parts().into_iter();
+        let dcc = parts.find(|unreadable| unreadable.part == LayoutPart::DccRecords);
+        dcc.and_then(|unreadable| unreadable.file)
+    };
+
+    fs::write(&decoders, "decoder|d1").unwrap();
+    layout.refresh();
+    assert_eq!(dcc_file(&layout), None);
+
+    fs::write(&decoders, DECODERS).unwrap();
+    fs::write(&cars, "car|c1").unwrap();
+    layout.refresh();
+    assert_eq!(dcc_file(&layout), None);
+
+    layout.refresh();
+    assert_eq!(dcc_file(&layout), Some("cars.txt".to_owned()));
+}
+
 // The server read the decoder file once, before the locomotive was added. The
 // new DCC record was not in the file yet.
 #[test]
@@ -352,6 +408,10 @@ impl EquipmentStorage for WithoutDccFolder {
 
     fn read(&self, files: &dyn LayoutFiles) -> EquipmentResults {
         self.0.read(files)
+    }
+
+    fn file_name(&self, records: RecordType, error: &ReadError) -> Option<String> {
+        self.0.file_name(records, error)
     }
 }
 
@@ -384,6 +444,10 @@ impl EquipmentStorage for WithoutDcc {
             dcc: Ok(None),
             ..self.0.read(files)
         }
+    }
+
+    fn file_name(&self, records: RecordType, error: &ReadError) -> Option<String> {
+        self.0.file_name(records, error)
     }
 }
 
@@ -486,6 +550,10 @@ impl EquipmentStorage for WithoutPlaces {
             places: Ok(Some(vec![])),
             ..self.0.read(files)
         }
+    }
+
+    fn file_name(&self, records: RecordType, error: &ReadError) -> Option<String> {
+        self.0.file_name(records, error)
     }
 }
 

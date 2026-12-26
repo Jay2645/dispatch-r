@@ -13,9 +13,10 @@ use std::{fs, io};
 use common::{FILES, ON_DRIVE, SETTINGS};
 use dispatchrr_equipment::{
     CopyForm, EquipmentFolders, EquipmentResults, EquipmentStorage, InventoryItem, ItemKeys,
-    ItemPlace, LabelCodes, LayoutFiles, LayoutSettings, NamedPlace, PlaceSettings, Role,
+    ItemPlace, LabelCodes, LayoutFiles, LayoutSettings, NamedPlace, PlaceSettings, ReadError,
+    RecordType, Role,
 };
-use dispatchrr_inventory::LayoutPart;
+use dispatchrr_inventory::{LayoutPart, UnreadablePart};
 use dispatchrr_jmri_storage::{JmriStorage, JmriStorageError};
 use dispatchrr_server::open_layout::{MissingFolder, OpenLayout};
 use dispatchrr_server_shell::last_good_copy::{LastGoodCopy, UnknownFolder};
@@ -54,6 +55,11 @@ fn open(profile: &Path) -> OpenLayout {
 
 fn entries<T>(copy: &LastGoodCopy<Vec<T>>) -> (Option<usize>, bool) {
     (copy.contents().map(Vec::len), copy.error().is_some())
+}
+
+fn unreadable_parts(layout: &OpenLayout) -> Vec<LayoutPart> {
+    let parts = layout.unreadable_parts().into_iter();
+    parts.map(|unreadable| unreadable.part).collect()
 }
 
 fn seen(layout: &OpenLayout) -> Seen {
@@ -200,6 +206,10 @@ impl EquipmentStorage for UnpluggedDrive {
             dcc: Ok(None),
         }
     }
+
+    fn file_name(&self, records: RecordType, error: &ReadError) -> Option<String> {
+        JmriStorage::default().file_name(records, error)
+    }
 }
 
 #[test]
@@ -230,6 +240,10 @@ impl EquipmentStorage for EmptyAtFirst {
 
     fn read(&self, files: &dyn LayoutFiles) -> EquipmentResults {
         self.0.read(files)
+    }
+
+    fn file_name(&self, records: RecordType, error: &ReadError) -> Option<String> {
+        self.0.file_name(records, error)
     }
 }
 
@@ -301,6 +315,10 @@ impl EquipmentStorage for MovesItsDrive {
             dcc: Ok(None),
         }
     }
+
+    fn file_name(&self, records: RecordType, error: &ReadError) -> Option<String> {
+        JmriStorage::default().file_name(records, error)
+    }
 }
 
 // Reads a layout once. During the read, the folder `from` is renamed to `to`.
@@ -348,7 +366,7 @@ fn a_layout_folder_that_goes_away_during_a_read_gives_an_error_for_each_type() {
 fn each_part_that_cannot_be_read_is_named() {
     let (folder, mut layout) = copy_sample().unwrap();
     layout.refresh();
-    assert_eq!(layout.unreadable_parts(), []);
+    assert_eq!(unreadable_parts(&layout), []);
 
     let parts = [
         LayoutPart::Places,
@@ -362,8 +380,105 @@ fn each_part_that_cannot_be_read_is_named() {
     for (index, file) in FILES.iter().enumerate() {
         fs::write(folder.path().join("drive").join(file), "").unwrap();
         layout.refresh();
-        assert_eq!(layout.unreadable_parts(), parts[..=index]);
+        assert_eq!(unreadable_parts(&layout), parts[..=index]);
     }
+}
+
+fn named_files(layout: &OpenLayout) -> Vec<Option<String>> {
+    let parts = layout.unreadable_parts().into_iter();
+    parts.map(|unreadable| unreadable.file).collect()
+}
+
+// Another program can take a moment to save a file. If the server could not
+// read a file twice in a row, it names the file.
+#[test]
+fn a_file_is_named_after_two_failed_reads_in_a_row() {
+    for file in FILES {
+        let (folder, mut layout) = copy_sample().unwrap();
+        let path = folder.path().join("drive").join(file);
+        let whole = fs::read(&path).unwrap();
+        let name = Path::new(file).file_name().unwrap().to_str().unwrap();
+        let named = [Some(name.to_owned())];
+
+        for _ in 0..2 {
+            fs::write(&path, "").unwrap();
+            layout.refresh();
+            assert_eq!(named_files(&layout), [None]);
+            layout.refresh();
+            assert_eq!(named_files(&layout), named);
+            layout.refresh();
+            assert_eq!(named_files(&layout), named);
+
+            fs::write(&path, &whole).unwrap();
+            layout.refresh();
+            assert_eq!(layout.unreadable_parts(), []);
+        }
+    }
+}
+
+// If the settings name another folder, the first failure there does not name
+// the file.
+#[test]
+fn a_new_folder_starts_a_new_count_of_failed_reads() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    let profile = folder.path();
+    fs::write(profile.join("drive").join(FILES[1]), "").unwrap();
+    layout.refresh();
+    layout.refresh();
+    assert_ne!(named_files(&layout), [None]);
+
+    fs::rename(profile.join("drive"), profile.join("other")).unwrap();
+    let settings = ON_DRIVE.replace("drive", "other");
+    fs::write(profile.join(SETTINGS), settings).unwrap();
+    layout.refresh();
+    assert_eq!(named_files(&layout), [None]);
+}
+
+fn has_older_copy(layout: &OpenLayout) -> Vec<bool> {
+    let parts = layout.unreadable_parts().into_iter();
+    parts.map(|part| part.has_older_copy).collect()
+}
+
+#[test]
+fn a_part_that_was_read_before_has_an_older_copy() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    let path = folder.path().join("drive").join(FILES[3]);
+    let whole = fs::read(&path).unwrap();
+
+    fs::write(&path, "").unwrap();
+    layout.refresh();
+    assert_eq!(has_older_copy(&layout), [false]);
+
+    fs::write(&path, whole).unwrap();
+    layout.refresh();
+    fs::write(&path, "").unwrap();
+    layout.refresh();
+    assert_eq!(has_older_copy(&layout), [true]);
+}
+
+#[test]
+fn a_deleted_file_is_named_but_a_missing_folder_is_not() {
+    let (folder, mut layout) = copy_sample().unwrap();
+    layout.refresh();
+
+    // These settings name a folder for the roster, and that folder is missing.
+    let settings = format!("{ON_DRIVE}\njmri-jmrit-roster.directory=profile:shelf");
+    fs::write(folder.path().join(SETTINGS), settings).unwrap();
+    fs::remove_file(folder.path().join("drive").join(FILES[1])).unwrap();
+    layout.refresh();
+    layout.refresh();
+
+    let cars = UnreadablePart {
+        part: LayoutPart::Cars,
+        file: Some("OperationsCarRoster.xml".to_owned()),
+        has_older_copy: true,
+    };
+    let dcc = UnreadablePart {
+        part: LayoutPart::DccRecords,
+        file: None,
+        has_older_copy: false,
+    };
+    assert_eq!(layout.unreadable_parts(), [cars, dcc]);
 }
 
 #[test]
@@ -379,7 +494,13 @@ fn there_is_no_list_without_the_places_the_cars_or_the_locomotives() {
         fs::write(folder.path().join("drive").join(file), "").unwrap();
         layout.refresh();
         assert_eq!(count_items(&layout), None);
-        assert_eq!(layout.unreadable_parts(), [part]);
+        assert_eq!(unreadable_parts(&layout), [part]);
+
+        // The drive goes away, and the server still has no list.
+        fs::remove_dir_all(folder.path().join("drive")).unwrap();
+        layout.refresh();
+        assert_eq!(unreadable_parts(&layout), [LayoutPart::Folder]);
+        assert_eq!(has_older_copy(&layout), [false]);
     }
 }
 
@@ -390,18 +511,19 @@ fn one_problem_with_every_part_names_only_the_folder() {
 
     fs::write(folder.path().join(SETTINGS), "").unwrap();
     layout.refresh();
-    assert_eq!(layout.unreadable_parts(), [LayoutPart::Folder]);
+    assert_eq!(unreadable_parts(&layout), [LayoutPart::Folder]);
 
     fs::write(folder.path().join(SETTINGS), ON_DRIVE).unwrap();
     fs::remove_dir_all(folder.path().join("drive")).unwrap();
     layout.refresh();
-    assert_eq!(layout.unreadable_parts(), [LayoutPart::Folder]);
+    assert_eq!(unreadable_parts(&layout), [LayoutPart::Folder]);
+    assert_eq!(has_older_copy(&layout), [true]);
 
     let access = LayoutAccess::new(folder.path().to_owned(), vec![]);
     let mut layout = OpenLayout::new(Box::new(EmptyAtFirst(JmriStorage::default())), access);
     fs::create_dir(folder.path().join("drive")).unwrap();
     layout.refresh();
-    assert_eq!(layout.unreadable_parts(), [LayoutPart::Folder]);
+    assert_eq!(unreadable_parts(&layout), [LayoutPart::Folder]);
 }
 
 // In this test, someone unplugged the drive with the places, cars, and
@@ -421,7 +543,7 @@ fn a_problem_with_three_parts_names_all_three() {
         LayoutPart::Cars,
         LayoutPart::Locomotives,
     ];
-    assert_eq!(layout.unreadable_parts(), parts);
+    assert_eq!(unreadable_parts(&layout), parts);
 }
 
 // At first, the layout has no file for its cars. The server lists only the
@@ -438,7 +560,7 @@ fn a_first_file_of_cars_that_cannot_be_read_takes_the_list_away() {
     fs::write(&cars, "").unwrap();
     layout.refresh();
     assert_eq!(count_items(&layout), None);
-    assert_eq!(layout.unreadable_parts(), [LayoutPart::Cars]);
+    assert_eq!(unreadable_parts(&layout), [LayoutPart::Cars]);
 }
 
 #[test]
@@ -674,6 +796,10 @@ impl EquipmentStorage for ChangingDcc {
             _ => Err(Arc::new(io::Error::other("the read failed"))),
         };
         results
+    }
+
+    fn file_name(&self, records: RecordType, error: &ReadError) -> Option<String> {
+        JmriStorage::default().file_name(records, error)
     }
 }
 

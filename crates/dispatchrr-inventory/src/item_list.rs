@@ -19,5 +19,20 @@ pub struct ItemList {
     /// If the layout has no items, the list is empty.
     pub items: Option<Vec<InventoryItem>>,
     /// When the server last read the layout, it could not read these parts.
-    pub unreadable: Vec<LayoutPart>,
+    pub unreadable: Vec<UnreadablePart>,
+}
+
+/// The server could not read this part of the layout.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UnreadablePart {
+    /// The part is one type of record or the layout's folder.
+    pub part: LayoutPart,
+    /// The name of the file, such as `cars.txt`. If the file failed only once,
+    /// the name is `None`. Another program may be saving the file. If the
+    /// server cannot name the file, the name is also `None`.
+    pub file: Option<String>,
+    /// If this is true, the server has older records of this part. For the
+    /// folder, this is true only if the server has an older list. If `items` is
+    /// `None`, the answer leaves out the older records.
+    pub has_older_copy: bool,
 }

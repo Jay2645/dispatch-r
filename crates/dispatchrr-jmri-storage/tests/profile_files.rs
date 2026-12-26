@@ -5,9 +5,10 @@ mod common;
 
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use common::{LAYOUT, MemoryFiles};
-use dispatchrr_equipment::{EquipmentFolders, EquipmentStorage, ReadError};
+use dispatchrr_equipment::{EquipmentFolders, EquipmentStorage, ReadError, RecordType};
 use dispatchrr_jmri_storage::{JmriStorage, JmriStorageError};
 
 const SHARED: &str = "profile/profile.properties";
@@ -115,6 +116,20 @@ fn the_named_computers_settings_are_used() {
         };
         assert_eq!(found(&storage, &files).unwrap(), files_in(folder, folder));
     }
+}
+
+#[test]
+fn each_type_of_record_has_the_name_of_its_file() {
+    let error: ReadError = Arc::new(io::Error::other("a problem"));
+    let types = [
+        RecordType::Place,
+        RecordType::Car,
+        RecordType::Locomotive,
+        RecordType::Dcc,
+    ];
+    let names = types.map(|records| storage().file_name(records, &error));
+    let files = files_in("", "").map(|file| file.file_name().unwrap().to_owned());
+    assert_eq!(names, files.map(|name| name.into_string().ok()));
 }
 
 #[test]

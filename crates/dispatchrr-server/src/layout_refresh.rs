@@ -127,7 +127,7 @@ fn prepare_items(items: &AnswerSource, layout: &OpenLayout, settings: Option<&La
 // locomotives, or the DCC records. Also lists each mistake in `layout.toml`. If
 // the same reason applies to the cars and the locomotives, it is listed once.
 fn problems(layout: &OpenLayout, settings: Option<&LayoutSettings>) -> BTreeSet<String> {
-    let errors = layout.errors().into_iter().filter_map(|(_, error)| error);
+    let errors = layout.errors().into_iter().flatten();
     let errors = errors.map(ToString::to_string);
     let mistakes = settings.map_or_else(Vec::new, |settings| settings_mistakes(layout, settings));
     errors.chain(mistakes).collect()
@@ -154,7 +154,9 @@ mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
 
-    use dispatchrr_equipment::{EquipmentFolders, EquipmentResults, EquipmentStorage, LayoutFiles};
+    use dispatchrr_equipment::{
+        EquipmentFolders, EquipmentResults, EquipmentStorage, LayoutFiles, ReadError, RecordType,
+    };
     use dispatchrr_equipment_server::read_settings;
     use dispatchrr_inventory::LayoutPart;
     use dispatchrr_jmri_storage::JmriStorage;
@@ -249,7 +251,14 @@ mod tests {
             assert_eq!(answer.status(), StatusCode::OK);
             let json = answer.into_body().collect().await.unwrap().to_bytes();
             let list: ItemList = serde_json::from_slice(&json).unwrap();
-            (list.items.map(|items| items.len()), list.unreadable)
+            let parts = list
+                .unreadable
+                .into_iter()
+                .map(|unreadable| unreadable.part);
+            (
+                list.items.map(|items| items.len()),
+                parts.collect::<Vec<_>>(),
+            )
         };
         assert_eq!(read_and_ask().await, (Some(0), vec![]));
 
@@ -280,6 +289,10 @@ mod tests {
         }
 
         fn read(&self, _: &dyn LayoutFiles) -> EquipmentResults {
+            wait_forever()
+        }
+
+        fn file_name(&self, _: RecordType, _: &ReadError) -> Option<String> {
             wait_forever()
         }
     }

@@ -289,7 +289,10 @@ never wait for a save. The rules are in 0001, section 1, and in
   and marks it ([0006](0006-reading-and-saving-a-layout.md), section 2). If
   Dispatch-R has no copy of the places, the cars, or the locomotives, `items` in
   the answer is `null`. The answer names the parts of the layout that cannot be
-  read. A program can then tell a missing drive from an empty layout.
+  read. For each part, it also gives whether Dispatch-R has an older copy. A
+  program can then tell a missing drive from an empty layout. If a file could
+  not be read twice in a row, the answer also gives the file's name. The answer
+  never gives the file's folder.
 - **If a program asks for the items or the places, the answer has the whole
   list.** Our web page searches and sorts the list in the browser. A person can
   then search the list on a phone that has no connection.

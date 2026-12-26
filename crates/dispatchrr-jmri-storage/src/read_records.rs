@@ -7,10 +7,13 @@ use std::path::Path;
 
 use dispatchrr_equipment::{
     EquipmentFolders, EquipmentResults, EquipmentStorage, LayoutFiles, ReadError, ReadResult,
+    RecordType,
 };
 use jmri_records::{RecordFileError, read_cars, read_locations, read_locomotives, read_roster};
 
-use crate::profile_files::read_nonempty;
+use crate::profile_files::{
+    CARS_FILE, LOCATIONS_FILE, LOCOMOTIVES_FILE, ROSTER_FILE, read_nonempty,
+};
 use crate::{JmriStorage, JmriStorageError, car_records, dcc_records, locomotive_records, places};
 
 impl EquipmentStorage for JmriStorage {
@@ -50,6 +53,18 @@ impl EquipmentStorage for JmriStorage {
             dcc: map_records(roster, |roster| dcc_records(&roster)),
             places: map_records(locations, |locations| places(&locations)),
         }
+    }
+
+    // We read one of JMRI's files for each type of record.
+    fn file_name(&self, records: RecordType, _: &ReadError) -> Option<String> {
+        let name = match records {
+            RecordType::Place => LOCATIONS_FILE,
+            RecordType::Car => CARS_FILE,
+            RecordType::Locomotive => LOCOMOTIVES_FILE,
+            RecordType::Dcc => ROSTER_FILE,
+        };
+
+        Some(name.to_owned())
     }
 }
 

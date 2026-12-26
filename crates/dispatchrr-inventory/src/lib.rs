@@ -13,5 +13,5 @@ mod item_list;
 mod item_search;
 
 pub use inventory_search::{ITEMS_PER_PAGE, InventorySearch, LayoutPart};
-pub use item_list::ItemList;
+pub use item_list::{ItemList, UnreadablePart};
 pub use item_search::{FoundItems, ItemSearch};

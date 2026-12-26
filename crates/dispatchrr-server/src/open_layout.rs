@@ -10,10 +10,10 @@ use std::sync::Arc;
 
 use dispatchrr_equipment::{
     DccRecord, EquipmentFolders, EquipmentRecord, EquipmentStorage, InventoryItem, LayoutFiles,
-    LayoutSettings, Place, ReadError, ReadResult,
+    LayoutSettings, Place, ReadError, ReadResult, RecordType,
 };
 use dispatchrr_equipment_server::InventoryRecords;
-use dispatchrr_inventory::LayoutPart;
+use dispatchrr_inventory::{LayoutPart, UnreadablePart};
 use dispatchrr_server_shell::last_good_copy::LastGoodCopy;
 use dispatchrr_server_shell::layout_access::LayoutAccess;
 
@@ -85,16 +85,15 @@ impl FailedFolders {
     // Returns `result` if both `folder` and the layout's folder could be read.
     // If either folder could not be read, returns the reason as an error.
     fn result<T>(&self, folder: Option<&Path>, result: ReadResult<T>) -> ReadResult<T> {
-        if let Some(reason) = &self.opened_folder {
-            return Err(Arc::clone(reason));
-        }
-
-        let reason = folder.and_then(|folder| self.other_folders.get(folder));
-
-        match reason {
+        match self.reason(folder) {
             Some(reason) => Err(Arc::clone(reason)),
             None => result,
         }
+    }
+
+    fn reason(&self, folder: Option<&Path>) -> Option<&ReadError> {
+        let other = || self.other_folders.get(folder?);
+        self.opened_folder.as_ref().or_else(other)
     }
 }
 
@@ -118,16 +117,63 @@ fn named_folders(folders: &EquipmentFolders) -> BTreeSet<PathBuf> {
     named.into_iter().flatten().cloned().collect()
 }
 
+// Holds one type of record.
+#[derive(Debug, Default)]
+struct FileRecords<T> {
+    copy: LastGoodCopy<T>,
+    // The newest read could not read this file. If the read worked or if we
+    // cannot name the file, this is `None`.
+    failed_file: Option<PathBuf>,
+    // If this is true, two reads in a row could not read the file.
+    failed_twice: bool,
+}
+
+impl<T: Default> FileRecords<T> {
+    fn update(
+        &mut self,
+        records: RecordType,
+        folder: Option<&Path>,
+        failed: &FailedFolders,
+        result: ReadResult<T>,
+        storage: &dyn EquipmentStorage,
+    ) {
+        self.copy.update(folder, failed.result(folder, result));
+
+        // If the folder is the problem, the file may be fine.
+        let folder = folder.filter(|folder| failed.reason(Some(folder)).is_none());
+        let error = self.copy.error();
+        let file = error.and_then(|error| storage.file_name(records, error));
+        let file = folder.zip(file).map(|(folder, file)| folder.join(file));
+        self.failed_twice = file.is_some() && file == self.failed_file;
+        self.failed_file = file;
+    }
+
+    // If the last read failed, returns the problem. Another program may have
+    // been saving the file. If the file failed twice in a row, the problem has
+    // the file's name.
+    fn problem(&self, part: LayoutPart) -> Option<UnreadablePart> {
+        self.copy.error()?;
+        let file = self.failed_file.as_ref().filter(|_| self.failed_twice);
+        let name = file.and_then(|file| file.file_name());
+
+        Some(UnreadablePart {
+            part,
+            file: name.map(|name| name.to_string_lossy().into_owned()),
+            has_older_copy: self.copy.contents().is_some(),
+        })
+    }
+}
+
 /// The places, cars, locomotives, and DCC records of a layout. If one type of
 /// record cannot be read, the layout keeps the last good copy.
 #[derive(Debug)]
 pub struct OpenLayout {
     storage: Box<dyn EquipmentStorage>,
     access: LayoutAccess,
-    places: LastGoodCopy<Vec<Place>>,
-    cars: LastGoodCopy<Vec<EquipmentRecord>>,
-    locomotives: LastGoodCopy<Vec<EquipmentRecord>>,
-    dcc: LastGoodCopy<Vec<DccRecord>>,
+    places: FileRecords<Vec<Place>>,
+    cars: FileRecords<Vec<EquipmentRecord>>,
+    locomotives: FileRecords<Vec<EquipmentRecord>>,
+    dcc: FileRecords<Vec<DccRecord>>,
 }
 
 impl OpenLayout {
@@ -137,10 +183,10 @@ impl OpenLayout {
         OpenLayout {
             storage,
             access,
-            places: LastGoodCopy::default(),
-            cars: LastGoodCopy::default(),
-            locomotives: LastGoodCopy::default(),
-            dcc: LastGoodCopy::default(),
+            places: FileRecords::default(),
+            cars: FileRecords::default(),
+            locomotives: FileRecords::default(),
+            dcc: FileRecords::default(),
         }
     }
 
@@ -166,16 +212,25 @@ impl OpenLayout {
         // drive can take a long time to read.
         let results = self.storage.read(&OpenedFiles(&self.access));
         failed.check(&self.access, &named);
-        let places = folders.places.as_deref();
+        let storage = self.storage.as_ref();
+        let folder = folders.places.as_deref();
         self.places
-            .update(places, failed.result(places, results.places));
-        let cars = folders.cars.as_deref();
-        self.cars.update(cars, failed.result(cars, results.cars));
-        let locomotives = folders.locomotives.as_deref();
-        let locomotive_result = failed.result(locomotives, results.locomotives);
-        self.locomotives.update(locomotives, locomotive_result);
-        let dcc = folders.dcc.as_deref();
-        self.dcc.update(dcc, failed.result(dcc, results.dcc));
+            .update(RecordType::Place, folder, &failed, results.places, storage);
+        let folder = folders.cars.as_deref();
+        self.cars
+            .update(RecordType::Car, folder, &failed, results.cars, storage);
+        let folder = folders.locomotives.as_deref();
+        let locomotives = results.locomotives;
+        self.locomotives.update(
+            RecordType::Locomotive,
+            folder,
+            &failed,
+            locomotives,
+            storage,
+        );
+        let folder = folders.dcc.as_deref();
+        self.dcc
+            .update(RecordType::Dcc, folder, &failed, results.dcc, storage);
     }
 
     /// Lists the cars and locomotives. Pass `None` if nobody has confirmed the
@@ -183,10 +238,10 @@ impl OpenLayout {
     /// read. Until the DCC records are read, it lists only equipment records.
     pub fn inventory_items(&self, settings: Option<&LayoutSettings>) -> Option<Vec<InventoryItem>> {
         let records = InventoryRecords {
-            places: self.places.contents()?.clone(),
-            cars: self.cars.contents()?.clone(),
-            locomotives: self.locomotives.contents()?.clone(),
-            dcc: self.dcc.contents().cloned(),
+            places: self.places().contents()?.clone(),
+            cars: self.cars().contents()?.clone(),
+            locomotives: self.locomotives().contents()?.clone(),
+            dcc: self.dcc().contents().cloned(),
             dcc_was_read: self.dcc_was_read(),
         };
         Some(records.items(settings))
@@ -195,29 +250,40 @@ impl OpenLayout {
     /// Lists the parts of the layout that the last refresh could not read. If
     /// one problem kept the server from reading any records, the list has only
     /// [`LayoutPart::Folder`].
-    pub fn unreadable_parts(&self) -> Vec<LayoutPart> {
-        let errors = self.errors();
+    pub fn unreadable_parts(&self) -> Vec<UnreadablePart> {
         // If a drive is unplugged, each type of record has a separate error,
         // and all the errors have the same text. If the texts match, we list
         // only the folder.
-        let [first, others @ ..] = errors.map(|(_, error)| error.map(ToString::to_string));
+        let [first, others @ ..] = self.errors().map(|error| error.map(ToString::to_string));
 
         if first.is_some() && others.iter().all(|other| *other == first) {
-            return vec![LayoutPart::Folder];
+            let has_older_list = self.places().contents().is_some()
+                && self.cars().contents().is_some()
+                && self.locomotives().contents().is_some();
+            return vec![UnreadablePart {
+                part: LayoutPart::Folder,
+                file: None,
+                has_older_copy: has_older_list,
+            }];
         }
 
-        let unreadable = errors.into_iter().filter(|(_, error)| error.is_some());
-        unreadable.map(|(part, _)| part).collect()
+        let problems = [
+            self.places.problem(LayoutPart::Places),
+            self.cars.problem(LayoutPart::Cars),
+            self.locomotives.problem(LayoutPart::Locomotives),
+            self.dcc.problem(LayoutPart::DccRecords),
+        ];
+        problems.into_iter().flatten().collect()
     }
 
     // For each type of record, returns the error from the last refresh. If the
     // refresh could read the records of that type, the error is `None`.
-    pub(crate) fn errors(&self) -> [(LayoutPart, Option<&ReadError>); 4] {
+    pub(crate) fn errors(&self) -> [Option<&ReadError>; 4] {
         [
-            (LayoutPart::Places, self.places.error()),
-            (LayoutPart::Cars, self.cars.error()),
-            (LayoutPart::Locomotives, self.locomotives.error()),
-            (LayoutPart::DccRecords, self.dcc.error()),
+            self.places().error(),
+            self.cars().error(),
+            self.locomotives().error(),
+            self.dcc().error(),
         ]
     }
 
@@ -226,26 +292,26 @@ impl OpenLayout {
     // cars and locomotives have a saved link to a DCC record. The caller uses
     // this answer only for those.
     fn dcc_was_read(&self) -> bool {
-        !self.dcc.has_no_file() && self.dcc.error().is_none()
+        !self.dcc().has_no_file() && self.dcc().error().is_none()
     }
 
     /// The places on the layout.
     pub fn places(&self) -> &LastGoodCopy<Vec<Place>> {
-        &self.places
+        &self.places.copy
     }
 
     /// Every car, including cabooses and passenger cars.
     pub fn cars(&self) -> &LastGoodCopy<Vec<EquipmentRecord>> {
-        &self.cars
+        &self.cars.copy
     }
 
     /// The equipment records of the locomotives.
     pub fn locomotives(&self) -> &LastGoodCopy<Vec<EquipmentRecord>> {
-        &self.locomotives
+        &self.locomotives.copy
     }
 
     /// The DCC records of the cars and locomotives.
     pub fn dcc(&self) -> &LastGoodCopy<Vec<DccRecord>> {
-        &self.dcc
+        &self.dcc.copy
     }
 }
