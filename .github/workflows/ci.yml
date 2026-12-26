@@ -106,12 +106,12 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
       # The mutation jobs run only nightly or on a pull request. This step
-      # passes --cargo-arg and --cap-lints, as those jobs do. If cargo-mutants
-      # no longer accepts one of the two flags, this step finds the problem
-      # before the mutation jobs do. With --list, cargo-mutants prints the
-      # mutants and builds nothing.
+      # passes the flags that the nightly job passes. If cargo-mutants no longer
+      # accepts one of them, this step finds the problem before the mutation
+      # jobs do. With --list, cargo-mutants prints the mutants and builds
+      # nothing.
       - name: Mutation testing flags are accepted
-        run: cargo mutants --list --cargo-arg=--locked --cap-lints=true > /dev/null
+        run: cargo mutants --list --cargo-arg=--locked --cap-lints=true --shard 0/8 --sharding round-robin > /dev/null
       # A note for the reviewer: tests that got weaker next to a code change.
       - name: Changed test assertions
         if: github.event_name == 'pull_request'
@@ -537,7 +537,13 @@ jobs:
   mutants:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
+    # If one job tested all the mutants, it would need more than three hours.
+    # The mutants are shared among eight jobs, and each job tests its own part.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -552,7 +558,11 @@ jobs:
           fallback: none
       # RUSTFLAGS turns every warning into an error. With --cap-lints=true, a
       # mutant that causes only a warning still gets built and tested.
-      - run: cargo mutants --workspace --cargo-arg=--locked --cap-lints=true
+      # Round-robin spreads each crate's slow mutants over the jobs.
+      - run: cargo mutants --workspace --cargo-arg=--locked --cap-lints=true --shard "$SHARD/$SHARDS" --sharding round-robin
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
 
   # This job reads the saved files of a railroad as large as Miniatur
   # Wunderland. Then it makes a list of 18,000 made-up entries for the
