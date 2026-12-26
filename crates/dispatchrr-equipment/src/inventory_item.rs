@@ -4,14 +4,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{RoadNumber, Role};
+use crate::{ModelDetails, RoadNumber, Role};
 
 /// A car or locomotive on the Find screen.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "an item can be out of service and also have an unknown location"
-)]
 pub struct InventoryItem {
     /// The type of the item and the keys of its records.
     pub keys: ItemKeys,
@@ -19,12 +15,9 @@ pub struct InventoryItem {
     /// earlier copy of it. Until Dispatch-R has read the DCC records once, the
     /// value is true for each locomotive.
     pub dcc_unreadable: bool,
-    /// The road name, such as `ATSF`.
-    pub road_name: String,
-    /// The road number as the layout's program has it, such as `12345-0042`.
-    pub full_road_number: String,
-    /// The type of car or locomotive, such as Boxcar or Diesel.
-    pub type_name: String,
+    /// This field holds the road name, color, and other facts from the layout's
+    /// program.
+    pub details: ModelDetails,
     /// The parts of the road number.
     pub road_number: RoadNumber,
     /// The label code from the road number or the comment.
@@ -40,9 +33,6 @@ pub struct InventoryItem {
     // place is known, show where the item was before someone put it in the
     // shop. See section 3 of `docs/architecture/0005-inventory.md`.
     pub place: Option<ItemPlace>,
-    /// True if the layout's program marks the location as unknown. `place` or
-    /// `shop` then has the last place that the program recorded.
-    pub location_unknown: bool,
     /// A car on a track gets the role of the track. If the track has no role,
     /// the car gets the role of the yard around it. If the yard has no role,
     /// the value is `None`.
@@ -50,14 +40,6 @@ pub struct InventoryItem {
     /// The reason that the item is in the shop. The value is `None` if the item
     /// is not in the shop.
     pub shop: Option<ShopState>,
-    /// True if the layout's program marks the item as out of service.
-    pub out_of_service: bool,
-    /// The person who owns the model.
-    pub owner: String,
-    /// The color, such as Red.
-    pub color: String,
-    /// The comment on the item. Some comments have simple HTML formatting.
-    pub comment: String,
 }
 
 impl InventoryItem {

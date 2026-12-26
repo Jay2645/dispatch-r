@@ -6,7 +6,7 @@
 
 use dioxus::prelude::*;
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, ShopState,
+    InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys, RoadNumber, ShopState,
 };
 use dispatchrr_inventory::ItemSearch;
 use dispatchrr_inventory_screens::{Find, STYLE_SHEET, TEXT_FILES};
@@ -45,15 +45,15 @@ fn make_up_items() -> Vec<InventoryItem> {
     if let [_, broken, in_shop, lost, lost_in_shop, unused, engine, ..] = items.as_mut_slice() {
         broken.shop = Some(ShopState::Fault(shop_track("Broken coupler")));
         broken.place = None;
-        broken.out_of_service = true;
+        broken.details.out_of_service = true;
         in_shop.shop = Some(ShopState::Other(shop_track("Workbench")));
-        lost.location_unknown = true;
+        lost.details.location_unknown = true;
         lost_in_shop.shop = Some(ShopState::Stage(shop_track("Needs paint")));
         lost_in_shop.place = None;
-        lost_in_shop.location_unknown = true;
-        unused.out_of_service = true;
+        lost_in_shop.details.location_unknown = true;
+        unused.details.out_of_service = true;
         engine.keys = ItemKeys::Locomotive(RecordKeys::Equipment("engine".to_owned()));
-        "Diesel".clone_into(&mut engine.type_name);
+        "Diesel".clone_into(&mut engine.details.type_name);
     }
 
     items
@@ -66,9 +66,6 @@ fn make_up_item(road: &str, type_name: &str, index: usize) -> InventoryItem {
     InventoryItem {
         keys: ItemKeys::Car(RecordKeys::Equipment(index.to_string())),
         dcc_unreadable: false,
-        road_name: road.to_owned(),
-        full_road_number: number.clone(),
-        type_name: type_name.to_owned(),
         road_number: RoadNumber {
             code: code.clone(),
             item_number: (index % 9 == 0).then(|| "2".to_owned()),
@@ -80,13 +77,18 @@ fn make_up_item(road: &str, type_name: &str, index: usize) -> InventoryItem {
             place: named(&format!("Case A{}", index % 4 + 1)),
             inside: vec![named("Storage bin 1")],
         }),
-        location_unknown: false,
         role: None,
         shop: None,
-        out_of_service: false,
-        owner: String::new(),
-        color: String::new(),
-        comment: String::new(),
+        details: ModelDetails {
+            road_name: road.to_owned(),
+            full_road_number: number.clone(),
+            type_name: type_name.to_owned(),
+            location_unknown: false,
+            out_of_service: false,
+            owner: String::new(),
+            color: String::new(),
+            comment: String::new(),
+        },
     }
 }
 

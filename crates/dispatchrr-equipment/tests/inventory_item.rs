@@ -1,26 +1,19 @@
 //! Some locomotives have only an equipment record. Others have only a DCC
 //! record. These tests check that we can find both types of locomotive.
 
-use dispatchrr_equipment::{InventoryItem, ItemKeys, RecordKeys, RoadNumber};
+use dispatchrr_equipment::{InventoryItem, ItemKeys, ModelDetails, RecordKeys, RoadNumber};
 
 fn item(keys: ItemKeys) -> InventoryItem {
     InventoryItem {
         keys,
         dcc_unreadable: false,
-        road_name: String::new(),
-        full_road_number: String::new(),
-        type_name: String::new(),
         road_number: RoadNumber::with_base(""),
         label_code: None,
         needs_label_code: false,
         place: None,
-        location_unknown: false,
         role: None,
         shop: None,
-        out_of_service: false,
-        owner: String::new(),
-        color: String::new(),
-        comment: String::new(),
+        details: ModelDetails::default(),
     }
 }
 

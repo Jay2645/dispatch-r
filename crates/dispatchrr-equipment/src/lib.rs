@@ -40,7 +40,7 @@ pub use place_settings::{
     ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role, SettingsMistake,
 };
 pub use places::{Place, PlaceLookup, TrackType};
-pub use records::{DccRecord, EquipmentRecord};
+pub use records::{DccRecord, EquipmentRecord, ModelDetails};
 pub use road_number::{CopyForm, RoadNumber, RoadNumberSettings, code_in_comment};
 pub use storage::{
     EquipmentFolders, EquipmentResults, EquipmentStorage, LayoutFiles, ReadError, ReadResult,

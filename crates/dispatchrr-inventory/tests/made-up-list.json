@@ -7,9 +7,16 @@
         }
       },
       "dcc_unreadable": false,
-      "road_name": "ATSF",
-      "full_road_number": "12345-0042",
-      "type_name": "Boxcar",
+      "details": {
+        "road_name": "ATSF",
+        "full_road_number": "12345-0042",
+        "type_name": "Boxcar",
+        "owner": "",
+        "color": "Red",
+        "comment": "",
+        "location_unknown": false,
+        "out_of_service": false
+      },
       "road_number": {
         "base": "12345",
         "code": "0042",
@@ -34,13 +41,8 @@
           }
         ]
       },
-      "location_unknown": false,
       "role": "storage",
-      "shop": null,
-      "out_of_service": false,
-      "owner": "",
-      "color": "Red",
-      "comment": ""
+      "shop": null
     },
     {
       "keys": {
@@ -49,9 +51,16 @@
         }
       },
       "dcc_unreadable": false,
-      "road_name": "SP",
-      "full_road_number": "4567",
-      "type_name": "Hopper",
+      "details": {
+        "road_name": "SP",
+        "full_road_number": "4567",
+        "type_name": "Hopper",
+        "owner": "",
+        "color": "Gray",
+        "comment": "",
+        "location_unknown": false,
+        "out_of_service": false
+      },
       "road_number": {
         "base": "4567",
         "code": null,
@@ -72,13 +81,8 @@
           }
         ]
       },
-      "location_unknown": false,
       "role": "storage",
-      "shop": null,
-      "out_of_service": false,
-      "owner": "",
-      "color": "Gray",
-      "comment": ""
+      "shop": null
     },
     {
       "keys": {
@@ -90,9 +94,16 @@
         }
       },
       "dcc_unreadable": false,
-      "road_name": "SP",
-      "full_road_number": "9010-0043",
-      "type_name": "Diesel",
+      "details": {
+        "road_name": "SP",
+        "full_road_number": "9010-0043",
+        "type_name": "Diesel",
+        "owner": "",
+        "color": "Gray",
+        "comment": "",
+        "location_unknown": false,
+        "out_of_service": false
+      },
       "road_number": {
         "base": "9010",
         "code": "0043",
@@ -113,13 +124,8 @@
           }
         ]
       },
-      "location_unknown": false,
       "role": "storage",
-      "shop": null,
-      "out_of_service": false,
-      "owner": "",
-      "color": "Gray",
-      "comment": ""
+      "shop": null
     }
   ],
   "unreadable": []

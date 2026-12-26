@@ -228,8 +228,8 @@ fn search_list(items: &[InventoryItem], layout_railroads: &[Vec<String>]) -> Sea
     let mut roads = BTreeMap::new();
     SearchList::new(items.iter().map(|item| {
         let road = roads
-            .entry(item.road_name.as_str())
-            .or_insert_with(|| RoadTexts::new(&item.road_name, &railroads));
+            .entry(item.details.road_name.as_str())
+            .or_insert_with(|| RoadTexts::new(&item.details.road_name, &railroads));
         searched_texts(item, road)
     }))
 }
@@ -237,15 +237,15 @@ fn search_list(items: &[InventoryItem], layout_railroads: &[Vec<String>]) -> Sea
 fn searched_texts(item: &InventoryItem, road: &RoadTexts) -> Vec<String> {
     let names = road.numbered.iter();
     let mut texts: Vec<_> = names
-        .map(|name| format!("{name} {}", item.full_road_number))
+        .map(|name| format!("{name} {}", item.details.full_road_number))
         .collect();
     texts.extend([
-        item.type_name.clone(),
-        item.owner.clone(),
-        item.color.clone(),
+        item.details.type_name.clone(),
+        item.details.owner.clone(),
+        item.details.color.clone(),
         // TODO: Leave out the HTML tags that a comment can have. A search for
         // "br" now finds every comment with a line break tag.
-        item.comment.clone(),
+        item.details.comment.clone(),
     ]);
     texts.extend(road.longer.iter().cloned());
     texts.extend(item.label_code.clone());

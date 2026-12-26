@@ -9,14 +9,16 @@ pub(crate) fn name(item: &InventoryItem) -> String {
     // Leave out the label code here. The Label column shows the code.
     let number = match item.road_number.code {
         Some(_) => &item.road_number.base,
-        None => &item.full_road_number,
+        None => &item.details.full_road_number,
     };
 
     match (number.as_str(), item.dcc_key()) {
         // If a person left the number out, show the key of the DCC record. No
         // two DCC records have the same key.
         ("", Some(dcc_key)) => dcc_key.to_owned(),
-        _ => format!("{} {number}", item.road_name).trim().to_owned(),
+        _ => format!("{} {number}", item.details.road_name)
+            .trim()
+            .to_owned(),
     }
 }
 
@@ -39,11 +41,11 @@ pub(crate) fn label_code(item: &InventoryItem) -> Option<String> {
 pub(crate) fn place(item: &InventoryItem) -> Result<String, MessageError> {
     let place = match &item.place {
         Some(place) => path(place)?,
-        None if item.location_unknown => return message("inventory-place-unknown"),
+        None if item.details.location_unknown => return message("inventory-place-unknown"),
         None => return message("inventory-no-place"),
     };
 
-    if !item.location_unknown {
+    if !item.details.location_unknown {
         return Ok(place);
     }
 
@@ -74,7 +76,7 @@ pub(crate) fn remarks(item: &InventoryItem) -> Result<Vec<String>, MessageError>
             let mut args = FluentArgs::new();
             args.set("shop", shop.place.name.as_str());
 
-            let remark = if item.location_unknown {
+            let remark = if item.details.location_unknown {
                 message_with("inventory-last-in-the-shop", &args)?
             } else {
                 message_with("inventory-in-the-shop", &args)?
@@ -85,7 +87,7 @@ pub(crate) fn remarks(item: &InventoryItem) -> Result<Vec<String>, MessageError>
         // Some people mark every item in storage as out of service. A remark on
         // each of those items would hide the remarks that need attention.
         None if item.role == Some(Role::Storage) => {}
-        None if item.out_of_service => remarks.push(message("inventory-out-of-service")?),
+        None if item.details.out_of_service => remarks.push(message("inventory-out-of-service")?),
         None => {}
     }
 

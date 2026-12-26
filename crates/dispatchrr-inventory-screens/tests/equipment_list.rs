@@ -81,28 +81,22 @@ fn each_column_has_a_heading() {
 
 #[test]
 fn a_road_number_without_a_label_code_is_shown_in_full() {
-    let copy = InventoryItem {
-        full_road_number: "3150-1".to_owned(),
-        road_number: RoadNumber {
-            copy_number: Some("1".to_owned()),
-            ..RoadNumber::with_base("3150")
-        },
-        ..boxcar()
+    let mut copy = boxcar();
+    copy.details.full_road_number = String::from("3150-1");
+    copy.road_number = RoadNumber {
+        copy_number: Some("1".to_owned()),
+        ..RoadNumber::with_base("3150")
     };
     assert_eq!(row(copy)[0], "ATSF 3150-1\nBoxcar");
 }
 
 #[test]
 fn a_locomotive_without_a_number_has_the_name_of_its_dcc_record() {
-    let with_road_name = InventoryItem {
-        full_road_number: String::new(),
-        road_number: RoadNumber::with_base(""),
-        ..locomotive(RecordKeys::Dcc("Big Boy".to_owned()))
-    };
-    let without = InventoryItem {
-        road_name: String::new(),
-        ..with_road_name.clone()
-    };
+    let mut with_road_name = locomotive(RecordKeys::Dcc("Big Boy".to_owned()));
+    with_road_name.details.full_road_number = String::new();
+    with_road_name.road_number = RoadNumber::with_base("");
+    let mut without = with_road_name.clone();
+    without.details.road_name = String::new();
 
     for locomotive in [with_road_name, without] {
         assert_eq!(row(locomotive)[0], "Big Boy\nBoxcar");
@@ -149,13 +143,11 @@ fn a_row_shows_where_an_item_is_and_what_is_wrong_with_it() {
     ];
 
     for (shop, name) in cases {
-        let not_placed = InventoryItem {
-            shop: Some(shop),
-            // If a car in the shop is also out of service, the Remarks column
-            // still shows only the shop track.
-            out_of_service: true,
-            ..nowhere.clone()
-        };
+        let mut not_placed = nowhere.clone();
+        // If a car in the shop is also out of service, the Remarks column still
+        // shows only the shop track.
+        not_placed.details.out_of_service = true;
+        not_placed.shop = Some(shop);
         let placed = InventoryItem {
             place: Some(in_a_case()),
             ..not_placed.clone()
@@ -168,10 +160,8 @@ fn a_row_shows_where_an_item_is_and_what_is_wrong_with_it() {
 
 #[test]
 fn a_lost_item_shows_the_last_place_that_was_recorded() {
-    let lost = InventoryItem {
-        location_unknown: true,
-        ..boxcar()
-    };
+    let mut lost = boxcar();
+    lost.details.location_unknown = true;
     let last_place = format!("Place unknown. Last recorded place: {PLACE}");
     assert_eq!(row(lost.clone())[2], last_place);
 
@@ -193,10 +183,11 @@ fn a_lost_item_shows_the_last_place_that_was_recorded() {
 // that is out of service.
 #[test]
 fn an_item_out_of_service_has_a_remark_unless_it_is_in_storage() {
-    let on_a_track_with = |role| InventoryItem {
-        out_of_service: true,
-        role,
-        ..boxcar()
+    let on_a_track_with = |role| {
+        let mut car = boxcar();
+        car.role = role;
+        car.details.out_of_service = true;
+        car
     };
     assert_eq!(
         row(on_a_track_with(Some(Role::Layout)))[3],
@@ -240,33 +231,27 @@ fn every_word_in_the_list_comes_from_a_text_file() {
         place: named(name),
         inside: vec![named("[Shop]")],
     };
-    let on_the_bench = InventoryItem {
-        road_name: "[ATSF]".to_owned(),
-        type_name: "[Boxcar]".to_owned(),
-        place: Some(place("[Case A1]")),
-        label_code: None,
-        needs_label_code: true,
-        out_of_service: true,
-        shop: Some(ShopState::Other(place("[Workbench]"))),
-        ..boxcar()
-    };
+    let mut on_the_bench = boxcar();
+    on_the_bench.details.road_name = String::from("[ATSF]");
+    on_the_bench.details.type_name = String::from("[Boxcar]");
+    on_the_bench.details.out_of_service = true;
+    on_the_bench.place = Some(place("[Case A1]"));
+    on_the_bench.label_code = None;
+    on_the_bench.needs_label_code = true;
+    on_the_bench.shop = Some(ShopState::Other(place("[Workbench]")));
     let broken = InventoryItem {
         shop: Some(ShopState::Fault(place("[Broken coupler]"))),
         ..on_the_bench.clone()
     };
-    let lost = InventoryItem {
-        location_unknown: true,
-        ..on_the_bench.clone()
-    };
+    let mut lost = on_the_bench.clone();
+    lost.details.location_unknown = true;
     let nowhere = InventoryItem {
         shop: None,
         place: None,
         ..on_the_bench.clone()
     };
-    let never_placed = InventoryItem {
-        location_unknown: true,
-        ..nowhere.clone()
-    };
+    let mut never_placed = nowhere.clone();
+    never_placed.details.location_unknown = true;
     let only_dcc_record = InventoryItem {
         keys: ItemKeys::Locomotive(RecordKeys::Dcc("[Big Boy]".to_owned())),
         ..nowhere.clone()

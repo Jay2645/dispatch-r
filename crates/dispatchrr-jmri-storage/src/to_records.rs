@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::iter;
 
-use dispatchrr_equipment::{DccRecord, EquipmentRecord, Place, TrackType};
+use dispatchrr_equipment::{DccRecord, EquipmentRecord, ModelDetails, Place, TrackType};
 use jmri_records::{Car, Location, Locomotive, RollingStock, RosterEntry, Track};
 
 /// Turns each location into a place. The tracks at that location become places
@@ -85,17 +85,19 @@ fn equipment_record(
 ) -> EquipmentRecord {
     EquipmentRecord {
         key: item.key(),
-        road_name: item.road_name.clone(),
-        road_number: item.road_number.clone(),
-        type_name: item.type_name.clone(),
         // JMRI does not record which roster entry a car or locomotive uses.
         dcc_key: None,
         place: place_key(item, locations),
-        location_unknown: item.location_unknown,
-        out_of_service: item.out_of_service,
-        owner: item.owner.clone(),
-        color: item.color.clone(),
-        comment: item.comment.clone(),
+        details: ModelDetails {
+            road_name: item.road_name.clone(),
+            full_road_number: item.road_number.clone(),
+            type_name: item.type_name.clone(),
+            location_unknown: item.location_unknown,
+            out_of_service: item.out_of_service,
+            owner: item.owner.clone(),
+            color: item.color.clone(),
+            comment: item.comment.clone(),
+        },
     }
 }
 

@@ -8,7 +8,8 @@ use std::num::NonZeroU8;
 use common::{dcc, equipment};
 use dispatchrr_equipment::{
     CopyForm, DccRecord, EquipmentRecord, InventoryItem, ItemKeys, ItemPlace, LabelCodes,
-    LayoutSettings, NamedPlace, Place, PlaceSettings, RecordKeys, RoadNumber, Role, ShopState,
+    LayoutSettings, ModelDetails, NamedPlace, Place, PlaceSettings, RecordKeys, RoadNumber, Role,
+    ShopState,
 };
 use dispatchrr_equipment_server::InventoryRecords;
 
@@ -54,17 +55,13 @@ fn at(place: &str, record: EquipmentRecord) -> EquipmentRecord {
 }
 
 fn made_up() -> InventoryRecords {
-    let boxcar = EquipmentRecord {
-        type_name: "Boxcar".to_owned(),
-        color: "Red".to_owned(),
-        owner: "Sam".to_owned(),
-        comment: "Runs well".to_owned(),
-        ..at("1s1", equipment("PHW100-0042-1", "PHW", "100-0042-1"))
-    };
-    let stored = EquipmentRecord {
-        out_of_service: true,
-        ..at("2s1", equipment("200", "", "200"))
-    };
+    let mut boxcar = at("1s1", equipment("PHW100-0042-1", "PHW", "100-0042-1"));
+    boxcar.details.type_name = String::from("Boxcar");
+    boxcar.details.color = String::from("Red");
+    boxcar.details.owner = String::from("Sam");
+    boxcar.details.comment = String::from("Runs well");
+    let mut stored = at("2s1", equipment("200", "", "200"));
+    stored.details.out_of_service = true;
     let cars = vec![
         boxcar,
         stored,
@@ -74,11 +71,9 @@ fn made_up() -> InventoryRecords {
         at("3", equipment("304", "", "304")),
         equipment("400", "", "400"),
     ];
-    let locomotive = EquipmentRecord {
-        type_name: "Diesel".to_owned(),
-        location_unknown: true,
-        ..at("1", equipment("C&E10-1", "C&E", "10-1"))
-    };
+    let mut locomotive = at("1", equipment("C&E10-1", "C&E", "10-1"));
+    locomotive.details.type_name = String::from("Diesel");
+    locomotive.details.location_unknown = true;
     records(cars, vec![locomotive], vec![])
 }
 
@@ -86,11 +81,9 @@ fn made_up() -> InventoryRecords {
 // `Display model` have no equipment record. The other locomotives have both
 // records.
 fn with_dcc() -> InventoryRecords {
-    let diesel = EquipmentRecord {
-        type_name: "Diesel".to_owned(),
-        owner: "Sam".to_owned(),
-        ..at("1", equipment("PHW10", "PHW", "10"))
-    };
+    let mut diesel = at("1", equipment("PHW10", "PHW", "10"));
+    diesel.details.type_name = String::from("Diesel");
+    diesel.details.owner = String::from("Sam");
     let locomotives = vec![
         diesel,
         equipment("PHW11-0042", "PHW", "11-0042"),
@@ -169,9 +162,6 @@ fn boxcar() -> InventoryItem {
     InventoryItem {
         keys: ItemKeys::Car(RecordKeys::Equipment("PHW100-0042-1".to_owned())),
         dcc_unreadable: false,
-        road_name: "PHW".to_owned(),
-        full_road_number: "100-0042-1".to_owned(),
-        type_name: "Boxcar".to_owned(),
         road_number: RoadNumber {
             code: Some("0042".to_owned()),
             item_number: Some("1".to_owned()),
@@ -180,13 +170,18 @@ fn boxcar() -> InventoryItem {
         label_code: Some("0042".to_owned()),
         needs_label_code: false,
         place: Some(place(("1", "Pine Hollow"), Some(("1s1", "Main yard")))),
-        location_unknown: false,
         role: Some(Role::Layout),
         shop: None,
-        out_of_service: false,
-        owner: "Sam".to_owned(),
-        color: "Red".to_owned(),
-        comment: "Runs well".to_owned(),
+        details: ModelDetails {
+            road_name: "PHW".to_owned(),
+            full_road_number: "100-0042-1".to_owned(),
+            type_name: "Boxcar".to_owned(),
+            location_unknown: false,
+            out_of_service: false,
+            owner: "Sam".to_owned(),
+            color: "Red".to_owned(),
+            comment: "Runs well".to_owned(),
+        },
     }
 }
 
@@ -199,7 +194,7 @@ fn an_item_has_the_values_from_its_record_and_the_parts_of_its_road_number() {
     let locomotive = items.last().unwrap();
     let record_keys = RecordKeys::Equipment("C&E10-1".to_owned());
     assert_eq!(locomotive.keys, ItemKeys::Locomotive(record_keys));
-    assert_eq!(locomotive.type_name, "Diesel");
+    assert_eq!(locomotive.details.type_name, "Diesel");
     assert!(locomotive.needs_label_code);
     assert_eq!(locomotive.road_number.copy_number.as_deref(), Some("1"));
 }
@@ -241,7 +236,7 @@ fn an_item_in_the_shop_has_a_fault_or_a_stage() {
     ];
 
     for (item, (role, shop)) in items[2..6].iter().zip(expected) {
-        assert_eq!(item.place, None, "{}", item.full_road_number);
+        assert_eq!(item.place, None, "{}", item.details.full_road_number);
         assert_eq!(item.role, Some(role));
         assert_eq!(item.shop, Some(shop));
     }
@@ -275,11 +270,11 @@ fn a_place_is_a_track_or_a_location() {
 
     assert_eq!(items[1].place, Some(drawer));
     assert_eq!(items[1].role, Some(Role::Storage));
-    assert!(items[1].out_of_service);
+    assert!(items[1].details.out_of_service);
     assert_eq!(items[6].place, None);
     assert_eq!(items[6].role, None);
     assert_eq!(locomotive.place, Some(place(("1", "Pine Hollow"), None)));
-    assert!(locomotive.location_unknown);
+    assert!(locomotive.details.location_unknown);
 }
 
 // Returns three values for each item. The first two are the road number and the
@@ -290,7 +285,7 @@ fn pairs(items: &[InventoryItem]) -> Vec<(&str, Option<&str>, bool)> {
     items
         .map(|item| {
             (
-                item.full_road_number.as_str(),
+                item.details.full_road_number.as_str(),
                 item.dcc_key(),
                 item.is_unpaired(),
             )
@@ -319,30 +314,28 @@ fn locomotives_with_only_a_dcc_record_come_last() {
     };
     assert_eq!(linked.keys, ItemKeys::Locomotive(record_keys));
     assert!(!linked.dcc_unreadable);
-    assert_eq!(linked.type_name, "Diesel");
-    assert_eq!(linked.owner, "Sam");
+    assert_eq!(linked.details.type_name, "Diesel");
+    assert_eq!(linked.details.owner, "Sam");
     assert_eq!(linked.place, Some(place(("1", "Pine Hollow"), None)));
 }
 
 #[test]
 fn a_locomotive_with_only_a_dcc_record_has_the_values_from_that_record() {
     let items = with_dcc().items(Some(&confirmed()));
-    let expected = InventoryItem {
-        keys: ItemKeys::Locomotive(RecordKeys::Dcc("Old 13".to_owned())),
-        full_road_number: "13-0043".to_owned(),
-        type_name: String::new(),
-        road_number: RoadNumber {
-            code: Some("0043".to_owned()),
-            ..RoadNumber::with_base("13")
-        },
-        label_code: Some("0043".to_owned()),
-        place: None,
-        role: None,
-        owner: "Club".to_owned(),
-        color: String::new(),
-        comment: "Runs warm".to_owned(),
-        ..boxcar()
+    let mut expected = boxcar();
+    expected.details.full_road_number = String::from("13-0043");
+    expected.details.type_name = String::new();
+    expected.details.owner = String::from("Club");
+    expected.details.color = String::new();
+    expected.details.comment = String::from("Runs warm");
+    expected.keys = ItemKeys::Locomotive(RecordKeys::Dcc("Old 13".to_owned()));
+    expected.road_number = RoadNumber {
+        code: Some("0043".to_owned()),
+        ..RoadNumber::with_base("13")
     };
+    expected.label_code = Some("0043".to_owned());
+    expected.place = None;
+    expected.role = None;
     assert_eq!(items[5], expected);
 }
 
@@ -377,10 +370,8 @@ fn a_locomotive_without_a_label_code_gets_the_one_from_its_dcc_record() {
 fn a_label_code_can_be_in_the_comment_of_an_equipment_or_dcc_record() {
     let four_digits = NonZeroU8::MIN.saturating_add(3);
     let settings = settings(LabelCodes::InComment(four_digits), &[]);
-    let car = EquipmentRecord {
-        comment: "0042".to_owned(),
-        ..equipment("PHW20", "PHW", "20")
-    };
+    let mut car = equipment("PHW20", "PHW", "20");
+    car.details.comment = String::from("0042");
     let decoder = DccRecord {
         comment: "0043".to_owned(),
         ..dcc("Old 10", "PHW", "10")

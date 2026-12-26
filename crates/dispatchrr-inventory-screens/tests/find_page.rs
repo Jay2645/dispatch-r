@@ -150,10 +150,8 @@ fn reply(reply: Reply) {
 }
 
 fn reply_with_list(etag: Option<&'static str>, type_name: &str) {
-    let car = InventoryItem {
-        type_name: type_name.to_owned(),
-        ..boxcar()
-    };
+    let mut car = boxcar();
+    car.details.type_name = String::from(type_name);
     reply_with(etag, Some(vec![car]), Vec::new());
 }
 

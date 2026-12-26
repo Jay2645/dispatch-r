@@ -2,7 +2,7 @@
 //! `docs/requirements/screens.md` for the rules of a search.
 
 use dispatchrr_equipment::{
-    InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordKeys, RoadNumber, ShopState,
+    InventoryItem, ItemKeys, ItemPlace, ModelDetails, NamedPlace, RecordKeys, RoadNumber, ShopState,
 };
 use dispatchrr_inventory::{ITEMS_PER_PAGE, ItemSearch};
 
@@ -10,20 +10,17 @@ fn item(road: &str, number: &str) -> InventoryItem {
     InventoryItem {
         keys: ItemKeys::Car(RecordKeys::Equipment(String::new())),
         dcc_unreadable: false,
-        road_name: road.to_owned(),
-        full_road_number: number.to_owned(),
-        type_name: String::new(),
         road_number: RoadNumber::with_base(number),
         label_code: None,
         needs_label_code: false,
         place: None,
-        location_unknown: false,
         role: None,
         shop: None,
-        out_of_service: false,
-        owner: String::new(),
-        color: String::new(),
-        comment: String::new(),
+        details: ModelDetails {
+            road_name: road.to_owned(),
+            full_road_number: number.to_owned(),
+            ..ModelDetails::default()
+        },
     }
 }
 
@@ -51,7 +48,9 @@ fn a_page_and_three_more() -> ItemSearch {
 fn numbers(search: &ItemSearch, query: &str) -> Vec<String> {
     let found = search.find(query, false, 1);
     let numbers = found.items.iter();
-    numbers.map(|item| item.full_road_number.clone()).collect()
+    numbers
+        .map(|item| item.details.full_road_number.clone())
+        .collect()
 }
 
 fn cars_of(roads: &[&str], layout_railroads: &[Vec<String>]) -> ItemSearch {
@@ -231,14 +230,12 @@ fn road_and_number_are_found_however_they_are_typed() {
 
 #[test]
 fn each_detail_of_an_item_is_searched() {
-    let boxcar = InventoryItem {
-        type_name: "Boxcar".to_owned(),
-        place: Some(track("Team track", "Pine Hollow")),
-        owner: "Sam".to_owned(),
-        color: "Red".to_owned(),
-        comment: "Runs well".to_owned(),
-        ..item("PHW", "100")
-    };
+    let mut boxcar = item("PHW", "100");
+    boxcar.details.type_name = String::from("Boxcar");
+    boxcar.details.owner = String::from("Sam");
+    boxcar.details.color = String::from("Red");
+    boxcar.details.comment = String::from("Runs well");
+    boxcar.place = Some(track("Team track", "Pine Hollow"));
     let search = ItemSearch::new(vec![boxcar, item("UP", "4014")], &[]);
     let queries = [
         "boxcar",
@@ -326,7 +323,10 @@ fn a_long_list_comes_one_page_at_a_time() {
 
     assert_eq!(first.items.len(), ITEMS_PER_PAGE);
     assert_eq!(second.items.len(), 3);
-    assert_eq!(second.items[0].full_road_number, ITEMS_PER_PAGE.to_string());
+    assert_eq!(
+        second.items[0].details.full_road_number,
+        ITEMS_PER_PAGE.to_string()
+    );
     assert_eq!([first.page, second.page], [1, 2]);
     assert_eq!([first.total, second.total], [ITEMS_PER_PAGE + 3; 2]);
 }
@@ -348,7 +348,7 @@ fn page_zero_gives_the_first_page() {
     let found = search.find("phw", false, 0);
 
     assert_eq!(found.page, 1);
-    assert_eq!(found.items[0].full_road_number, "0");
+    assert_eq!(found.items[0].details.full_road_number, "0");
 }
 
 #[test]
@@ -381,7 +381,10 @@ fn still_to_label_lists_only_the_items_that_need_a_label_code() {
 
     let found = search.find("phw", true, 1);
 
-    let numbers = found.items.iter().map(|item| &item.full_road_number);
+    let numbers = found
+        .items
+        .iter()
+        .map(|item| &item.details.full_road_number);
     assert_eq!(numbers.collect::<Vec<_>>(), ["999"]);
     assert_eq!(found.total, 1);
 }

@@ -46,7 +46,7 @@ fn draw_row(item: &InventoryItem) -> Element {
         tr { class: "equipment", role: "row",
             th { class: "item", scope: "row", role: "rowheader",
                 span { class: "plate", translate: "no", "data-value": "road-number", {name(item)} }
-                span { class: "type", {item.type_name.clone()} }
+                span { class: "type", {item.details.type_name.clone()} }
             }
             td { class: "label", role: "cell",
                 if let Some(label) = label {

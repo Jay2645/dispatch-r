@@ -1,21 +1,18 @@
 //! The tests in this folder use these functions to create made-up cars,
 //! locomotives, and DCC records.
 
-use dispatchrr_equipment::{DccRecord, EquipmentRecord};
+use dispatchrr_equipment::{DccRecord, EquipmentRecord, ModelDetails};
 
 pub fn equipment(key: &str, road: &str, number: &str) -> EquipmentRecord {
     EquipmentRecord {
         key: key.to_owned(),
-        road_name: road.to_owned(),
-        road_number: number.to_owned(),
-        type_name: String::new(),
         dcc_key: None,
         place: None,
-        location_unknown: false,
-        out_of_service: false,
-        owner: String::new(),
-        color: String::new(),
-        comment: String::new(),
+        details: ModelDetails {
+            road_name: road.to_owned(),
+            full_road_number: number.to_owned(),
+            ..ModelDetails::default()
+        },
     }
 }
 
