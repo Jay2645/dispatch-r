@@ -335,7 +335,10 @@ used to check files we write in JMRI's formats.
    - Work done directly in the project's repository is reviewed before it
      is committed.
    - A change sent in from outside is reviewed as a pull request by the
-     owner, who reviews and merges every pull request.
+     owner. The owner reviews and merges every pull request, with one exception.
+     If every commit in a pull request is from
+     [Dependabot](https://docs.github.com/code-security/dependabot), an agent
+     that works for the owner may review and merge it.
    - If nobody else can review it, the decision belongs to whoever owns the
      repository you are committing to, which is either the project's repository
      or your fork of it. If that is not you, do not commit it, and say so
