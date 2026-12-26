@@ -1,8 +1,9 @@
 //! This crate has the parts of the Dispatch-R server that open files, send web
 //! pages, and handle sign-ins. [`last_good_copy`] keeps the records from the
 //! last read that worked. [`layout_access`] opens the files in a layout's
-//! folders and refuses any file outside them. [`network_share`] finds out if a
-//! path leads to another computer.
+//! folders and refuses any file outside them. It writes only in the layout's
+//! `dispatch-r` folder. [`network_share`] finds out if a path leads to another
+//! computer.
 //!
 //! [`prepared_answer`] sends the browser an answer that a module prepared.
 //! [`web_page`] finds the file that a browser asks for. [`web_server`] sends
