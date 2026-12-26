@@ -10,17 +10,31 @@ types = [
   "dispatchrr-server::OpenLayout",
 ]
 reason = """
-Each type has one field for each type of record, but the fields hold different
-things: folders, the results of a read, records, and the last good copies.
+Each struct holds the records in a different way, so a shared type would need
+a type parameter for places, one for cars and locomotives, and one for DCC
+records. A reader would have to match each parameter to its field by
+position. The comment on each field could no longer say what the field holds.
+`InventoryRecords` would still need a struct of its own for `dcc_was_read`.
 """
 
 [[separate]]
 types = ["dispatchrr-equipment::MatchingWords", "dispatchrr-equipment::Role"]
-reason = "Role lists the choices. MatchingWords holds the words that stand for each choice."
+reason = """
+A map from `Role` to a list of words could replace four fields of
+`MatchingWords`. `Role::Layout` has no list of words, so code that reads the
+map would have to handle a missing list. `neutral` is not a role and would stay
+a field of its own.
+"""
 
 [[separate]]
 types = ["jmri-records::JmriFolders", "jmri-records::Prefix"]
-reason = "Prefix lists the choices. JmriFolders holds the folder for each choice."
+reason = """
+A map from `Prefix` to a folder could replace `JmriFolders`. A caller could
+leave the profile folder out of the map, although the profile folder is always
+known. If the profile folder had a field of its own beside the map, the map
+could still hold a second profile folder. The compiler also refuses a new
+`Prefix` until `JmriFolders::folder` says where its folder is.
+"""
 
 [[separate]]
 types = ["jmri-records::Locomotive", "jmri-records::NewLocomotive"]
