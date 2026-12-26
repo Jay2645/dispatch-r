@@ -13,6 +13,7 @@
 //! computer.
 
 mod changes;
+mod free_name;
 
 use std::error::Error;
 use std::ffi::OsStr;

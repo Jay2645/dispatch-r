@@ -57,14 +57,20 @@ fn every_case() -> impl Iterator<Item = Case> {
 /// Writes `new` to the layout file. The ID of the write is built from `digit`.
 fn write(folder: &Folder, digit: u8, old: Option<&str>, new: &str, backup: &str) -> WriteResult {
     let old = old.map(|old| FileFingerprint::of(old.as_bytes()));
-    write_file(
+    let result = write_file(
         folder,
         Path::new(LAYOUT),
         id(digit),
         old,
         new.as_bytes(),
         Path::new(backup),
-    )
+    );
+
+    if result.is_ok() {
+        folder.assert_every_move_is_flushed("a finished write");
+    }
+
+    result
 }
 
 /// Calls `check` for each step of each case.

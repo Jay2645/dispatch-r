@@ -69,7 +69,13 @@ pub fn folders() -> BTreeSet<PathBuf> {
 }
 
 pub fn end(folder: &Folder) -> EndResult {
-    end_save(folder, &folders(), Path::new(NOTE))
+    let result = end_save(folder, &folders(), Path::new(NOTE));
+
+    if result.is_ok() {
+        folder.assert_every_move_is_flushed("an ended save");
+    }
+
+    result
 }
 
 pub fn renamed_note(digit: u8) -> String {

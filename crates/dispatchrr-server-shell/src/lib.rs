@@ -2,7 +2,8 @@
 //! pages, and handle sign-ins. [`last_good_copy`] keeps the records from the
 //! last read that worked. [`layout_access`] opens the files in a layout's
 //! folders and refuses any file outside them. It writes only in the layout's
-//! `dispatch-r` folder. [`network_share`] finds out if a path leads to another
+//! `dispatch-r` folder. [`layout_files`] reads and writes a layout's files
+//! during a save. [`network_share`] finds out if a path leads to another
 //! computer.
 //!
 //! [`prepared_answer`] sends the browser an answer that a module prepared.
@@ -22,6 +23,7 @@ pub mod entry_point;
 pub mod install_settings;
 pub mod last_good_copy;
 pub mod layout_access;
+pub mod layout_files;
 pub mod network_share;
 pub mod password;
 pub mod prepared_answer;

@@ -12,6 +12,7 @@ use std::fs::{self, File};
 use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
 
+use super::free_name::{exchange, move_to_free_name};
 use super::{AccessError, LayoutAccess, has_name_windows_trims, if_present, is_inside};
 
 const EXTRAS_FOLDER: &str = "dispatch-r";
@@ -23,8 +24,8 @@ impl LayoutAccess {
     ///
     /// # Errors
     ///
-    /// Returns an [`AccessError`] if the file is outside `dispatch-r`, if
-    /// `dispatch-r` or a name after it is a link, if something already has that
+    /// Returns an [`AccessError`] if the file is outside `dispatch-r`, if there
+    /// is a link at `dispatch-r` or below it, if something already has that
     /// name, or if the write fails. If the write fails, part of the new file
     /// may be left on the disk.
     pub fn write_new(&self, file: &Path, contents: &[u8]) -> Result<(), AccessError> {
@@ -36,12 +37,52 @@ impl LayoutAccess {
     ///
     /// # Errors
     ///
-    /// Returns an [`AccessError`] if the file is outside `dispatch-r`, if
-    /// `dispatch-r` or a name after it is a link, or if the file cannot be
-    /// removed.
+    /// Returns an [`AccessError`] if the file is outside `dispatch-r`, if there
+    /// is a link at `dispatch-r` or below it, or if the file cannot be removed.
     pub fn remove(&self, file: &Path) -> Result<(), AccessError> {
         let found = self.find_to_change(file)?;
         remove_and_flush(&found.file).map_err(|error| unwritable(file, error))
+    }
+
+    /// Swaps two files in one step. If the disk or the share cannot swap files,
+    /// the result is `Ok(false)` and both files stay as they were.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`AccessError`] if a file is outside `dispatch-r`, if there
+    /// is a link at `dispatch-r` or below it, or if the swap fails.
+    pub fn exchange(&self, one: &Path, other: &Path) -> Result<bool, AccessError> {
+        let found_one = self.find_to_change(one)?.file;
+        let found_other = self.find_to_change(other)?.file;
+        exchange_and_flush(&found_one, &found_other).map_err(|error| unwritable(one, error))
+    }
+
+    /// Gives a file a new name. If another file already has the new name,
+    /// neither file changes.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`AccessError`] if a name is outside `dispatch-r`, if there
+    /// is a link at `dispatch-r` or below it, if another file has the new name,
+    /// or if the move fails. If the move fails halfway, the file can have both
+    /// the old name and the new name.
+    pub fn rename(&self, file: &Path, free_name: &Path) -> Result<(), AccessError> {
+        let from = self.find_to_change(file)?.file;
+        let to = self.find_to_change(free_name)?.file;
+        rename_and_flush(&from, &to).map_err(|error| unwritable(file, error))
+    }
+
+    /// Flushes the folder of a file to the disk. If there is no such folder, or
+    /// if the disk or the share cannot flush a folder, this function succeeds.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`AccessError`] if the file is outside `dispatch-r`, if there
+    /// is a link at `dispatch-r` or below it, or if the flush fails.
+    pub fn flush_folder_of(&self, file: &Path) -> Result<(), AccessError> {
+        let found = self.find_to_change(file)?.file;
+        let flushed = if_present(flush_folder_of(&found)).map(drop);
+        flushed.map_err(|error| unwritable(file, error))
     }
 
     // This function follows the links in the path of the layout's folder. A
@@ -147,6 +188,24 @@ fn remove_and_flush(file: &Path) -> io::Result<()> {
     if_present(flush_folder_of(file)).map(drop)
 }
 
+fn exchange_and_flush(one: &Path, other: &Path) -> io::Result<bool> {
+    if !exchange(one, other)? {
+        return Ok(false);
+    }
+
+    flush_folder_of(one)?;
+    flush_folder_of(other)?;
+    Ok(true)
+}
+
+fn rename_and_flush(from: &Path, to: &Path) -> io::Result<()> {
+    move_to_free_name(from, to)?;
+    // Flush the folder with the new name first. If the power fails before the
+    // other folder is flushed, the file still has at least one name.
+    flush_folder_of(to)?;
+    flush_folder_of(from)
+}
+
 // If the power fails before a folder is flushed, a new file in it can be gone
 // on Unix. A removed file can come back. We skip this step on Windows, because
 // `File::open` cannot open a folder there.
@@ -156,7 +215,25 @@ fn flush_folder_of(path: &Path) -> io::Result<()> {
     }
 
     let folder = path.parent().unwrap_or(path);
-    File::open(folder)?.sync_all()
+    skip_if_unsupported(File::open(folder)?.sync_all())
+}
+
+// Some network shares do not let a program flush a folder. Dispatch-R still
+// saves there. Section 2 of
+// docs/architecture/0007-saving-changes-to-a-layout.md lists what a power cut
+// can undo on such a share.
+fn skip_if_unsupported(flushed: io::Result<()>) -> io::Result<()> {
+    match flushed {
+        Err(error)
+            if matches!(
+                error.kind(),
+                ErrorKind::Unsupported | ErrorKind::InvalidInput
+            ) =>
+        {
+            Ok(())
+        }
+        result => result,
+    }
 }
 
 fn unwritable(path: &Path, error: io::Error) -> AccessError {
@@ -179,6 +256,32 @@ mod tests {
         let missing = folder.path().join("missing/layout.json");
         let error = flush_folder_of(&missing).unwrap_err();
         assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+    }
+
+    // The manual page of `fsync(2)` lists `EINVAL` for a file that cannot be
+    // flushed. In a trial on a share, a folder gave `EOPNOTSUPP`. The program
+    // rclone (https://rclone.org/) had connected that share.
+    #[cfg(unix)]
+    #[test]
+    fn only_a_share_that_cannot_flush_a_folder_is_not_an_error() {
+        use rustix::io::Errno;
+
+        use super::skip_if_unsupported;
+
+        for error in [Errno::INVAL, Errno::OPNOTSUPP] {
+            skip_if_unsupported(Err(error.into())).unwrap();
+        }
+
+        for other in [
+            Errno::IO,
+            Errno::NOSPC,
+            Errno::DQUOT,
+            Errno::STALE,
+            Errno::ACCESS,
+        ] {
+            let error = skip_if_unsupported(Err(other.into())).unwrap_err();
+            assert_eq!(error.raw_os_error(), Some(other.raw_os_error()));
+        }
     }
 
     #[test]

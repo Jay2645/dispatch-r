@@ -8,6 +8,7 @@
 mod clean_up;
 mod end_save;
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::{Save, Writer, keep_trying, unreadable};
@@ -77,6 +78,11 @@ pub fn recover<S: FileSteps>(
         finished: 0,
     };
     save.recover().map_err(|reason| save.report(reason))
+}
+
+fn flush_folder_of<S: FileSteps>(steps: &S, path: &Path) -> Result<(), FailureReason<S::Error>> {
+    keep_trying(steps, || steps.flush_folder_of(path))
+        .map_err(|error| FailureReason::NotInPlace(path.to_owned(), Outcome::StateUnknown(error)))
 }
 
 type NoteAndContents = (SaveNote, Vec<u8>);
@@ -197,6 +203,7 @@ impl Seen {
 impl<S: FileSteps> Save<'_, S> {
     fn recover(&mut self) -> Result<Recovered<S::Error>, FailureReason<S::Error>> {
         self.put_missing_files_back()?;
+        self.flush_folders()?;
         let files = keep_trying(self.steps, || self.look_for_finishable())?;
         self.delete_older_files()?;
         self.finish(&files)?;
@@ -293,6 +300,19 @@ impl<S: FileSteps> Save<'_, S> {
         }
 
         Ok(())
+    }
+
+    /// Flushes every folder of the save. The save may have moved a file and
+    /// stopped before it flushed the folder.
+    fn flush_folders(&self) -> Result<(), FailureReason<S::Error>> {
+        let files = self.note.files.iter();
+        let paths = files.flat_map(|file| [Some(&*file.change.name), file.copy.as_deref()]);
+        let paths = paths.flatten().chain([self.note_path]);
+        let folders: BTreeMap<_, _> = paths.map(|path| (path.parent(), path)).collect();
+
+        folders
+            .into_values()
+            .try_for_each(|path| flush_folder_of(self.steps, path))
     }
 
     /// Reads every file once more. Then removes the temporary files and the
