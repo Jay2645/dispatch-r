@@ -12,6 +12,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
 
+use super::flush::flush_folder_of;
 use super::free_name::{exchange, move_to_free_name};
 use super::{AccessError, LayoutAccess, has_name_windows_trims, if_present, is_inside};
 
@@ -227,36 +228,6 @@ fn rename_and_flush(from: &Path, to: &Path) -> io::Result<()> {
     flush_folder_of(from)
 }
 
-// If the power fails before a folder is flushed, a new file in it can be gone
-// on Unix. A removed file can come back. We skip this step on Windows, because
-// `File::open` cannot open a folder there.
-fn flush_folder_of(path: &Path) -> io::Result<()> {
-    if cfg!(windows) {
-        return Ok(());
-    }
-
-    let folder = path.parent().unwrap_or(path);
-    skip_if_unsupported(File::open(folder)?.sync_all())
-}
-
-// Some network shares do not let a program flush a folder. Dispatch-R still
-// saves there. Section 2 of
-// docs/architecture/0007-saving-changes-to-a-layout.md lists what a power cut
-// can undo on such a share.
-fn skip_if_unsupported(flushed: io::Result<()>) -> io::Result<()> {
-    match flushed {
-        Err(error)
-            if matches!(
-                error.kind(),
-                ErrorKind::Unsupported | ErrorKind::InvalidInput
-            ) =>
-        {
-            Ok(())
-        }
-        result => result,
-    }
-}
-
 fn unwritable(path: &Path, error: io::Error) -> AccessError {
     AccessError::Unwritable(path.to_owned(), error)
 }
@@ -266,44 +237,6 @@ mod tests {
     use std::path::Path;
 
     use super::windows_reads_differently;
-
-    #[cfg(unix)]
-    #[test]
-    fn a_folder_that_cannot_be_flushed_is_an_error() {
-        use super::flush_folder_of;
-
-        let folder = tempfile::tempdir().unwrap();
-        flush_folder_of(&folder.path().join("layout.json")).unwrap();
-        let missing = folder.path().join("missing/layout.json");
-        let error = flush_folder_of(&missing).unwrap_err();
-        assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
-    }
-
-    // The manual page of `fsync(2)` lists `EINVAL` for a file that cannot be
-    // flushed. In a trial on a share, a folder gave `EOPNOTSUPP`. The program
-    // rclone (https://rclone.org/) had connected that share.
-    #[cfg(unix)]
-    #[test]
-    fn only_a_share_that_cannot_flush_a_folder_is_not_an_error() {
-        use rustix::io::Errno;
-
-        use super::skip_if_unsupported;
-
-        for error in [Errno::INVAL, Errno::OPNOTSUPP] {
-            skip_if_unsupported(Err(error.into())).unwrap();
-        }
-
-        for other in [
-            Errno::IO,
-            Errno::NOSPC,
-            Errno::DQUOT,
-            Errno::STALE,
-            Errno::ACCESS,
-        ] {
-            let error = skip_if_unsupported(Err(other.into())).unwrap_err();
-            assert_eq!(error.raw_os_error(), Some(other.raw_os_error()));
-        }
-    }
 
     #[test]
     fn windows_changes_the_meaning_of_a_colon_and_of_a_dot_at_the_end() {

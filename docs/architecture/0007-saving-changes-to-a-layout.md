@@ -185,20 +185,20 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   file (`ReplaceFileW`). That step may keep a file from being missing on a local
   disk under Windows.
 - **After a file is created, renamed, or removed, the service flushes its folder
-  too.** Under Linux and macOS, a disk in the same computer then keeps the
-  change after a power cut. If a flush fails, the service tries again for a few
+  too.** If the disk is in the computer that runs the service, the change then
+  survives a power cut. Microsoft does not document whether this is also true
+  for a folder on Windows. If a flush fails, the service tries again for a few
   seconds. If the service has changed a file of the layout and still cannot
   flush the folder, the save stops. The save's note stays. A recovery flushes
   the folders again before it removes the note. If a new file is not in place
-  yet, the recovery first writes and flushes its contents again. On Windows, the
-  service does not flush folders. Some network shares have no way to flush a
-  folder. A share can also report that the folder is flushed although the file
-  server has not written it to its disk. The service saves in each of these
-  cases, and it flushes the contents of each file. If the power fails shortly
-  after a save in such a case, a created or removed file can be back in its
-  earlier state, and a renamed file can have its old name again. If the note and
-  the files in the note are still there, the recovery repairs the save. The
-  recovery cannot repair these cases:
+  yet, the recovery first writes and flushes its contents again. Some network
+  shares have no way to flush a folder. A share can also report that the folder
+  is flushed although the file server has not written it to its disk. The
+  service saves in each of these cases, and it flushes the contents of each
+  file. If the power fails shortly after a save in such a case, a created or
+  removed file can be back in its earlier state, and a renamed file can have its
+  old name again. If the note and the files in the note are still there, the
+  recovery repairs the save. The recovery cannot repair these cases:
   - The save was finished, and people got the message that their changes are
     saved. Some files can then have their old contents again. If the change log
     has its old contents too, nobody can see that a change was lost.
