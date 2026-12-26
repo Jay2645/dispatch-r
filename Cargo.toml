@@ -5,9 +5,8 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.0.1"
 edition = "2024"
-# The first version of the `time` crate that fixes the security advisory
-# RUSTSEC-2026-0009 needs Rust (https://www.rust-lang.org/) 1.88.
-rust-version = "1.88"
+# Each crate sets its own `rust-version`. That setting names the oldest Rust
+# (https://www.rust-lang.org/) that the crate builds with.
 authors = ["The Dispatch-R contributors"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Jay2645/dispatch-r"

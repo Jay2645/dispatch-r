@@ -3,13 +3,14 @@
 # its lint settings from the workspace. If a crate did not take them, it could
 # break the rule against `unsafe` without anyone noticing. The script also
 # checks that every crate takes its shared settings from the workspace. Those
-# are the settings under [workspace.package], such as the license.
+# are the settings under [workspace.package], such as the license. Each crate
+# also has to give a `rust-version` of its own.
 #
-# Similar tools: if a crate has a [lints] table of its own, cargo's
-# missing_lints_inheritance lint does not report the crate. cargo's
-# unused_workspace_package_fields lint reports a setting only if no crate takes
-# it. If one crate takes the setting and another does not, the lint reports
-# nothing. Run this script from the repository root:
+# Two of Cargo's lints check part of what this script checks. If a crate has a
+# [lints] table of its own, the missing_lints_inheritance lint does not report
+# the crate. The unused_workspace_package_fields lint reports a setting only if
+# no crate takes it. If one crate takes the setting and another does not, the
+# lint reports nothing. Run this script from the repository root:
 #
 #     sh scripts/check-crate-lints.sh
 #
@@ -55,6 +56,11 @@ for manifest in crates/*/Cargo.toml; do
         echo "$manifest: does not set \`$setting.workspace = true\`"
         status=1
     done
+
+    if ! grep -Eq '^rust-version[[:space:]]*=[[:space:]]*"[0-9.]+"' "$manifest"; then
+        echo "$manifest: does not give a \`rust-version\` of its own"
+        status=1
+    fi
 
     case "
 $exempt

@@ -165,8 +165,10 @@ on its own from the repository root:
   `python3 scripts/check-copied-text.py <clone of JMRI>` runs every night. The
   script fails if one of our files has ten or more words in a row that are also in
   JMRI's code, sample scripts, help pages, or screen text.
-- Crate settings: `sh scripts/check-crate-lints.sh` fails if a crate does not take
-  each setting under `[workspace.package]` in `Cargo.toml` from there.
+- Crate settings: `sh scripts/check-crate-lints.sh` checks the settings of each
+  crate. Every crate has to take each setting under `[workspace.package]` in
+  `Cargo.toml` from the workspace. Every crate also has to set its own
+  `rust-version`.
 - Crate direction: `python3 scripts/check-architecture.py` fails if a
   stand-alone crate depends on a `dispatchrr-` crate.
 - Wording: Vale checks text against our rules in `.vale/DispatchR` and against
@@ -420,20 +422,40 @@ be counted. If an established, maintained checker already does a job
 ruff for code), use it rather than writing our own. Our own checks cover only
 what is particular to this project.
 
-The workspace also promises to build with an older Rust: the version named by
-`rust-version` in `Cargo.toml`. These commands read the version from that file,
-install it with [rustup](https://rustup.rs/), and then build and test with it:
+Each crate also has to build with the Rust that the `rust-version` line in its
+`Cargo.toml` names.
+[cargo-hack](https://github.com/taiki-e/cargo-hack) reads the `rust-version` of
+each crate and installs that version of Rust with
+[rustup](https://rustup.rs/). Then it builds and tests the crate with that
+version:
 
 ```sh
-oldest=$(sed -n 's/^rust-version *= *"\(.*\)"/\1/p' Cargo.toml)
-rustup toolchain install "$oldest" --profile minimal
-cargo "+$oldest" build --workspace --all-targets --locked
-cargo "+$oldest" test --workspace --locked
+cargo install --locked cargo-hack
+cargo hack --rust-version build --workspace --all-targets --locked
+cargo hack --rust-version test --workspace --locked
+cargo hack --rust-version check --workspace --all-targets --target x86_64-pc-windows-msvc --locked
+cargo hack --rust-version check -p dispatchrr-web -p dispatchrr-equipment -p dispatchrr-inventory --target wasm32-unknown-unknown --locked
 ```
 
-If a change needs a newer Rust than that, raise `rust-version` in the same
-change and say why in the commit message. A fix for a security problem is always
-a good enough reason.
+The last two commands are for the dependencies that are compiled only for
+Windows or for the browser. The first two commands skip those dependencies on
+[Linux](https://kernel.org/).
+
+Set a crate's `rust-version` to the oldest Rust that all the crate's
+dependencies support. Count the dependencies of the crate's tests and benchmarks
+too. No crate can go below 1.85, because the workspace uses the 2024 edition of
+Rust.
+
+If a change makes a crate need a newer Rust, raise that crate's `rust-version`
+in the same change. Also raise `rust-version` in every crate that depends on
+that crate. Say why in the commit message. A fix for a security problem is
+always a good enough reason.
+
+If the newest release of a dependency is too new for a crate's `rust-version`,
+`cargo update` and [Dependabot](https://github.com/dependabot) still pick that
+release. The setting in `.cargo/config.toml` makes them do that. If a crate's
+`rust-version` is then too low, the commands above fail. Raise `rust-version` in
+the change that updates the dependency.
 
 The automatic checks also run some tests on Windows, because Windows reads paths
 and links in its own way. To run the same tests on a computer with Windows, turn

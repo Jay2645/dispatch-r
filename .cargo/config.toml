@@ -1,0 +1,10 @@
+# This file holds the settings for Cargo (https://doc.rust-lang.org/cargo/).
+
+[resolver]
+# If this setting is missing, Cargo picks versions of the dependencies that build
+# with the lowest `rust-version` in the workspace. If one crate then had a low
+# `rust-version`, all the crates would get old releases of their dependencies.
+# With this setting, Cargo may pick a dependency that needs a newer Rust
+# (https://www.rust-lang.org/) than a crate's `rust-version`. If it does, the
+# `oldest-rust` job fails.
+incompatible-rust-versions = "allow"
