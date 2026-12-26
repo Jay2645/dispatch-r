@@ -133,6 +133,16 @@ fn every_computer_uses_the_same_file_for_the_same_moment() {
     let late_evening_in_chicago = saved("2026-12-24T19:30:00-06:00");
     let same_moment_in_utc = saved("2026-12-25T01:30:00Z");
     let file = Path::new("dispatch-r/changes/2026-12-25.jsonl");
-    assert_eq!(late_evening_in_chicago.log_file(), file);
-    assert_eq!(same_moment_in_utc.log_file(), file);
+    assert_eq!(late_evening_in_chicago.log_file().unwrap(), file);
+    assert_eq!(same_moment_in_utc.log_file().unwrap(), file);
+}
+
+#[test]
+fn a_time_after_the_last_day_is_an_error() {
+    let after_the_last_day = saved("9999-12-31T23:30:00-01:00");
+    let error = after_the_last_day.log_file().unwrap_err();
+    assert!(matches!(error, ChangeLogError::NoSuchDay(_)));
+    assert!(error.source().is_none());
+    let message = error.to_string();
+    assert!(message.contains("9999-12-31"), "{message}");
 }

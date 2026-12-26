@@ -71,16 +71,27 @@ pub enum ChangeLogError {
     Unreadable(usize, serde_json::Error),
     /// The request could not be written as JSON.
     Unwritable(serde_json::Error),
+    /// The time of the save has no date in UTC. The `time` crate has no dates
+    /// after December 31, 9999.
+    NoSuchDay(OffsetDateTime),
 }
 
 impl LoggedRequest {
     /// Returns the path of the log file for the day of the save. A day starts
     /// at midnight UTC on every computer.
-    pub fn log_file(&self) -> PathBuf {
-        let day = self.saved_at.to_offset(UtcOffset::UTC).date();
-        Path::new(EXTRAS_FOLDER)
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ChangeLogError::NoSuchDay`] if the time has no date in UTC.
+    pub fn log_file(&self) -> Result<PathBuf, ChangeLogError> {
+        let in_utc = self
+            .saved_at
+            .checked_to_offset(UtcOffset::UTC)
+            .ok_or(ChangeLogError::NoSuchDay(self.saved_at))?;
+        let day = in_utc.date();
+        Ok(Path::new(EXTRAS_FOLDER)
             .join("changes")
-            .join(format!("{day}.jsonl"))
+            .join(format!("{day}.jsonl")))
     }
 
     /// Returns the new contents of a log file. `old` holds the contents before
@@ -103,7 +114,7 @@ impl LoggedRequest {
     }
 }
 
-/// Returns the requests in a log file in order from oldest to newest.
+/// Returns the requests in the same order as in the log file.
 ///
 /// # Errors
 ///
@@ -133,6 +144,7 @@ impl fmt::Display for ChangeLogError {
             Self::Unwritable(error) => {
                 write!(f, "the change log could not be written: {error}")
             }
+            Self::NoSuchDay(time) => write!(f, "the time {time} has no date in UTC"),
         }
     }
 }
@@ -141,6 +153,7 @@ impl std::error::Error for ChangeLogError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Unreadable(_, error) | Self::Unwritable(error) => Some(error),
+            Self::NoSuchDay(_) => None,
         }
     }
 }
