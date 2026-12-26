@@ -56,6 +56,8 @@ async fn run() -> Result<(), Box<dyn Error>> {
     let port = settings.port;
     let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, port))
         .map_err(|error| format!("Dispatch-R cannot use port {port}: {error}"))?;
+    // If the settings have port 0, the computer picks a free port.
+    let port = listener.local_addr()?.port();
 
     if Page::iter().next().is_none() {
         tracing::warn!(

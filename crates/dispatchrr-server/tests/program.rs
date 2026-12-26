@@ -5,7 +5,6 @@ mod common;
 
 use std::error::Error;
 use std::fs;
-use std::net::TcpListener;
 use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
@@ -32,15 +31,16 @@ struct Server {
     log: Lines<BufReader<ChildStdout>>,
 }
 
-fn write_install_settings(data_folder: &Path) -> TestResult<u16> {
-    let port = TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
+// If a test picked the port, another test could take it before the server
+// starts. With port 0, the server gets a free port.
+fn write_install_settings(data_folder: &Path) -> TestResult {
     let layout_folder = data_folder.join("layout");
     let settings = format!(
-        "port = {port}\nown_addresses = ['trains.example']\nlayout_folder = '{}'",
+        "port = 0\nown_addresses = ['trains.example']\nlayout_folder = '{}'",
         layout_folder.display()
     );
     fs::write(data_folder.join("install.toml"), settings)?;
-    Ok(port)
+    Ok(())
 }
 
 fn start(data_folder: &Path) -> TestResult<Server> {
@@ -55,18 +55,39 @@ fn start(data_folder: &Path) -> TestResult<Server> {
 }
 
 impl Server {
-    async fn wait_for(&mut self, words: &str) -> TestResult {
+    #[expect(
+        clippy::print_stdout,
+        reason = "if a test fails, Cargo shows what the server printed"
+    )]
+    async fn next_line(&mut self, longest_wait: Duration) -> TestResult<String> {
+        let line = timeout(longest_wait, self.log.next_line()).await??;
+        let line = line.ok_or("the server stopped")?;
+        println!("{line}");
+        Ok(line)
+    }
+
+    // The server prints its address before it reads the layout.
+    async fn port(&mut self) -> TestResult<u16> {
+        let prefix = "http://trains.example:";
+        let line = self.wait_for(prefix).await?;
+        let (_, end) = line.split_once(prefix).ok_or("the address is missing")?;
+        let (port, _) = end.split_once(' ').ok_or("the port is missing")?;
+        Ok(port.parse()?)
+    }
+
+    async fn wait_for(&mut self, words: &str) -> TestResult<String> {
         self.wait_at_most(LONGEST_WAIT, words).await
     }
 
-    async fn wait_at_most(&mut self, longest_wait: Duration, words: &str) -> TestResult {
-        while let Some(line) = timeout(longest_wait, self.log.next_line()).await?? {
+    async fn wait_at_most(&mut self, longest_wait: Duration, words: &str) -> TestResult<String> {
+        loop {
+            let line = self.next_line(longest_wait).await;
+            let line = line.map_err(|problem| format!("waited for {words:?}: {problem}"))?;
+
             if line.contains(words) {
-                return Ok(());
+                return Ok(line);
             }
         }
-
-        Err(format!("the server stopped before it printed {words:?}").into())
     }
 }
 
@@ -102,11 +123,9 @@ async fn check_first_page(port: u16) -> TestResult {
 #[tokio::test]
 async fn the_server_answers_at_its_own_address_only() -> TestResult {
     let folder = tempfile::tempdir()?;
-    let port = write_install_settings(folder.path())?;
+    write_install_settings(folder.path())?;
     let mut server = start(folder.path())?;
-    server
-        .wait_for(&format!("http://trains.example:{port}"))
-        .await?;
+    let port = server.port().await?;
     check_first_page(port).await?;
 
     for path in ["/", ITEMS] {
@@ -149,9 +168,10 @@ async fn the_server_stops_if_a_settings_file_has_a_mistake() -> TestResult {
 #[tokio::test]
 async fn the_server_logs_and_sends_the_records_of_the_largest_layout() -> TestResult {
     let folder = tempfile::tempdir()?;
-    let port = write_install_settings(folder.path())?;
+    write_install_settings(folder.path())?;
     copy_layout("mega.jmri", &folder.path().join("layout"))?;
     let mut server = start(folder.path())?;
+    let port = server.port().await?;
     server.wait_for("read 13000 cars").await?;
     server.wait_for("read 5000 locomotives").await?;
     server.wait_for("read 5000 DCC records").await?;
@@ -187,8 +207,7 @@ async fn the_log_names_each_file_that_cannot_be_read() -> TestResult {
     ];
 
     while !names.is_empty() {
-        let line = timeout(LONGEST_WAIT, server.log.next_line()).await??;
-        let line = line.ok_or("the server stopped")?;
+        let line = server.next_line(LONGEST_WAIT).await?;
         names.retain(|name| !line.contains(name));
     }
 
@@ -208,17 +227,19 @@ async fn the_log_names_a_folder_on_a_share_that_nobody_approved() -> TestResult 
     let mut server = start(folder.path())?;
     server
         .wait_for(r"//server.invalid/share/trains: the network folder \\server.invalid\share")
-        .await
+        .await?;
+    Ok(())
 }
 
 #[tokio::test]
 async fn the_server_checks_the_layouts_settings_and_uses_them() -> TestResult {
     let folder = tempfile::tempdir()?;
-    let port = write_install_settings(folder.path())?;
+    write_install_settings(folder.path())?;
     copy_layout("sample.jmri", &folder.path().join("layout"))?;
     let settings = "label_codes = { after-road-number = 4 }\ncopy_numbers = 'plain'\n[places.9s9]";
     fs::write(folder.path().join("layout.toml"), settings)?;
     let mut server = start(folder.path())?;
+    let port = server.port().await?;
     server
         .wait_for("check layout.toml: the layout has no place with the ID 9s9")
         .await?;
@@ -239,8 +260,9 @@ async fn the_server_checks_the_layouts_settings_and_uses_them() -> TestResult {
 #[tokio::test]
 async fn the_server_answers_if_the_layouts_folder_is_missing() -> TestResult {
     let folder = tempfile::tempdir()?;
-    let port = write_install_settings(folder.path())?;
+    write_install_settings(folder.path())?;
     let mut server = start(folder.path())?;
+    let port = server.port().await?;
     server.wait_for("layout is missing").await?;
     check_first_page(port).await?;
 
@@ -254,11 +276,12 @@ async fn the_server_answers_if_the_layouts_folder_is_missing() -> TestResult {
 #[tokio::test]
 async fn the_list_names_the_part_that_cannot_be_read() -> TestResult {
     let folder = tempfile::tempdir()?;
-    let port = write_install_settings(folder.path())?;
+    write_install_settings(folder.path())?;
     let layout = folder.path().join("layout");
     copy_layout("sample.jmri", &layout)?;
     fs::write(layout.join("drive").join(common::FILES[3]), "")?;
     let mut server = start(folder.path())?;
+    let port = server.port().await?;
     server.wait_for("read 6 cars").await?;
 
     let list = item_list(port).await?;
@@ -282,5 +305,6 @@ async fn the_server_finds_a_layout_that_appears_later() -> TestResult {
     server
         .wait_at_most(TIME_BETWEEN_READS + LONGEST_WAIT, &solved)
         .await?;
-    server.wait_for("read 6 cars").await
+    server.wait_for("read 6 cars").await?;
+    Ok(())
 }
