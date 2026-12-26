@@ -18,9 +18,12 @@ catch the mistake. cargo-guppy is a library for querying the dependency graph.
 To use cargo-guppy, we would have to write a Rust (https://www.rust-lang.org/)
 program that does the same work as this script. cargo-hakari builds
 workspace-hack crates, and cargo-modules draws the modules inside one crate.
-Those two have no rules about which crate may depend on which. This script reads
-`cargo metadata` and applies the rule to each crate by its name. If someone adds
-a crate to the workspace, the script checks that crate too.
+Those two have no rules about which crate may depend on which. cargo-strata
+(https://crates.io/crates/cargo-strata) does the same check as this script. In
+December 2026, cargo-strata was three months old and had few users. If this
+script ever needs a change, replace the script with cargo-strata. This script
+reads `cargo metadata` and applies the rule to each crate by its name. If
+someone adds a crate to the workspace, the script checks that crate too.
 """
 
 import json
