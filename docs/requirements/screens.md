@@ -168,8 +168,11 @@ this file" there covers this file too.
   search accepts both names.
 - **UI-19.** Every search in Dispatch-R works the same way and accepts the other
   names things go by. A railroad can be found by its reporting mark or by a name
-  (ATSF, Santa Fe). Any alias the user adds works as well. The search is built
-  once and used everywhere a list can be searched.
+  (ATSF, Santa Fe). Any alias the user adds works as well. If a railroad is not
+  on Dispatch-R's list, a person can add it with a reporting mark and names. A
+  person can also add another name to a railroad on the list. The layout keeps
+  both, and every search finds them. The search is built once and used
+  everywhere a list can be searched.
 - **UI-20.** The fast clock keeps a model date as well as a model time, and it
   need not be today: a layout set in another era runs on its own calendar. The
   layout has one fast clock and one model date, shared by every railroad it
