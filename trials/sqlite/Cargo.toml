@@ -1,0 +1,14 @@
+# This trial shows whether SQLite (https://www.sqlite.org/) builds and works on
+# Windows, on a Mac, and on an ARM computer. The trial is never merged.
+[package]
+name = "sqlite-trial"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite_migration = "2.9"
+tempfile = "3"
