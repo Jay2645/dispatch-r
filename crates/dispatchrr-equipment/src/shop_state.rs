@@ -27,9 +27,9 @@ impl From<&Place> for NamedPlace {
 }
 
 impl LayoutSettings {
-    /// Finds the place of an item from the key of its recorded place. If that
-    /// place is a shop track, the result is the first place around it with the
-    /// role `Layout` or `Storage`. If no place fits, the result is `None`.
+    /// Finds where an item is from the key of its recorded place. A shop track
+    /// gives the layout or storage place around it. If there is none, it gives
+    /// the repair shop. An unknown key gives `None`.
     pub fn item_place(&self, key: &str, places: &PlaceLookup<'_>) -> Option<ItemPlace> {
         if self.shop_state(key, places).is_none() {
             return ItemPlace::find(key, places);
@@ -41,8 +41,14 @@ impl LayoutSettings {
         let around_shop = path.iter().find(|place| {
             let role = self.innermost_role(&places.path(&place.key));
             matches!(role, Some(Role::Layout | Role::Storage))
-        })?;
-        ItemPlace::find(&around_shop.key, places)
+        });
+        let marked_shop = || {
+            path.iter().find(|place| {
+                self.places.get(&place.key).and_then(|own| own.role) == Some(Role::Shop)
+            })
+        };
+        let found = around_shop.or_else(marked_shop).or_else(|| path.last())?;
+        ItemPlace::find(&found.key, places)
     }
 
     /// Returns the reason that an item in this place is in the shop. The value

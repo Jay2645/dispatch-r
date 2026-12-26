@@ -115,7 +115,7 @@ fn a_place_at_the_top_can_name_a_fault() {
 // `paint` are only names for the work that an item needs. The attic has no
 // role.
 #[test]
-fn an_item_in_the_shop_is_in_the_layout_or_storage_place_around_the_shop() {
+fn an_item_in_the_shop_is_at_the_place_around_the_shop_or_at_the_shop() {
     let places = [
         place("town", None),
         place("repairs", Some("town")),
@@ -128,6 +128,9 @@ fn an_item_in_the_shop_is_in_the_layout_or_storage_place_around_the_shop() {
         place("couplers", Some("workbench")),
         place("attic", None),
         place("crate", Some("attic")),
+        place("barn", None),
+        place("repair room", Some("barn")),
+        place("wheel work", Some("repair room")),
     ];
     let settings = settings(&[
         ("town", Role::Layout),
@@ -139,6 +142,8 @@ fn an_item_in_the_shop_is_in_the_layout_or_storage_place_around_the_shop() {
         ("workbench", Role::Shop),
         ("couplers", Role::Fault),
         ("crate", Role::Fault),
+        ("repair room", Role::Shop),
+        ("wheel work", Role::Fault),
     ]);
     let cabinet = || Some(item_place("cabinet", &["basement"]));
     let cases = [
@@ -146,9 +151,15 @@ fn an_item_in_the_shop_is_in_the_layout_or_storage_place_around_the_shop() {
         ("drawer", cabinet()),
         ("paint", Some(item_place("basement", &[]))),
         ("workshop", Some(item_place("basement", &[]))),
-        ("couplers", None),
-        ("workbench", None),
-        ("crate", None),
+        // If no layout or storage place surrounds one of these tracks, an item
+        // on the track is at the repair shop. If a place marked as a shop is
+        // inside a place with no role, the marked place is still the repair
+        // shop. If no place is marked as a shop, the outermost place is the
+        // repair shop.
+        ("couplers", Some(item_place("workbench", &[]))),
+        ("workbench", Some(item_place("workbench", &[]))),
+        ("wheel work", Some(item_place("repair room", &["barn"]))),
+        ("crate", Some(item_place("attic", &[]))),
         // The cabinet and the attic are not in the shop.
         ("cabinet", cabinet()),
         ("attic", Some(item_place("attic", &[]))),

@@ -236,7 +236,15 @@ fn an_item_in_the_shop_has_a_fault_or_a_stage() {
     ];
 
     for (item, (role, shop)) in items[2..6].iter().zip(expected) {
-        assert_eq!(item.place, None, "{}", item.details.full_road_number);
+        // If no layout or storage place surrounds the shop, the item is at the
+        // shop.
+        let shop_location = place(("3", "Workshop"), None);
+        assert_eq!(
+            item.place,
+            Some(shop_location),
+            "{}",
+            item.details.full_road_number
+        );
         assert_eq!(item.role, Some(role));
         assert_eq!(item.shop, Some(shop));
     }

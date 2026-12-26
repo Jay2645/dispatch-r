@@ -144,21 +144,29 @@ proposal already filled in, costs the person a minute.
      place has no role of its own, it has the role of the next place around it.
      For example, an item on the repair track of Barstow yard is at Barstow
      yard.
-  2. If no place around the track has either role, Dispatch-R shows where the
-     item was before someone put it in the shop. Dispatch-R marks that place, as
-     in "Before the shop: Barstow yard, track 3". The item may have moved since
-     then.
-  3. If Dispatch-R never saved where the item was, it shows "No place recorded".
-     The place filter has "No place recorded" as a choice, so a person can list
-     these items.
+  2. If no place around the track has either role, the item is at the repair
+     shop. To find the repair shop, Dispatch-R starts at the track and works
+     outward. It stops at the first place that a person marked as a shop. If no
+     place is marked as a shop, the repair shop is the outermost place around
+     the track. For example, a car on the "Broken coupler" track of a Workshop
+     location is at Workshop.
+
 - If someone moved an item to a shop track in JMRI, Dispatch-R uses these steps
   too. Every list of items in the shop shows the place of each item.
 
-  TODO: Let a person record the new place. Also save the place from before the
-  shop. Until then, Dispatch-R uses only step 1, and some items have no place.
+- Dispatch-R also keeps the place where the item was before someone put it in
+  the shop. The item goes back to that place when the work is done. For example,
+  Dispatch-R may show that a car goes back to track 3 of Barstow yard. When a
+  person marks the fault repaired, Dispatch-R offers to move the item back there
+  (INV-53).
 
-  TODO: Build the place filter with "No place recorded" as a choice. A person
-  can then list the items that have no place.
+  TODO: Let a person record the new place. Also save the place from before the
+  shop. Until then, Dispatch-R saves neither of these places. With both, a person
+  can find a car that they set aside, and they can return it to its old place.
+
+  TODO: Build the place filter with "No place recorded" as a choice. An item
+  with no recorded place shows those words. A person can then list these
+  items.
 
 - Each shop track stands for one fault or stage. If someone moves an item off
   the track in JMRI, Dispatch-R clears that fault or stage from the item. If the
