@@ -166,6 +166,28 @@ jobs:
           -p dispatchrr-equipment -p dispatchrr-inventory
           --target wasm32-unknown-unknown --locked
 
+  # The `oldest-rust` job fails if a crate's `rust-version` is too low. This job
+  # fails if a `rust-version` is too high. A crate's number is too high if the
+  # crate still builds with an older Rust.
+  rust-version-not-too-high:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: rust-version-not-too-high
+      # install-action (https://github.com/taiki-e/install-action) does not
+      # offer cargo-msrv, so cargo builds it here. The cache above keeps the
+      # program for the next run.
+      - run: cargo install --locked cargo-msrv@0.19.6
+      - run: python3 scripts/check-rust-versions-needed.py
+      - name: The check's own tests
+        run: python3 scripts/tests/test-check-rust-versions-needed.py
+
   # Windows reads paths and links in its own way. This job runs the tests of
   # every crate that opens files or works with paths. Some of those tests run
   # only on Windows.
