@@ -27,8 +27,6 @@ members = ["crates/*"]
 
 [workspace.package]
 version = "0.0.1"
-# The oldest Rust that builds it.
-rust-version = "1.86"
 categories = [
     "games",
 ]
@@ -40,7 +38,8 @@ END
 [package]
 name = "roster"
 version.workspace = true
-rust-version.workspace = true
+# The oldest Rust that builds it.
+rust-version = "1.86"
 categories.workspace = true
 
 [lints]
@@ -63,7 +62,8 @@ write_manifests
 said=$(sh "$check" 2>&1) || fail "refuses a crate that follows the rules: $said"
 
 crate=crates/roster/Cargo.toml
-expect_refused $crate '^rust-version.*' 'rust-version = "1.90"' rust-version.workspace
+expect_refused $crate '^rust-version.*' '' rust-version
+expect_refused $crate '^rust-version.*' 'rust-version.workspace = true' rust-version
 expect_refused $crate '^version.*' '' version.workspace
 expect_refused $crate '^version.*' 'version.workspace = false' version.workspace
 expect_refused $crate '^categories.*' '' categories.workspace

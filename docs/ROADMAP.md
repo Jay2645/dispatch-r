@@ -16,7 +16,7 @@ it, and this file changes with it.
 |---|---|
 | Requirements, vision, contribution rules, and how work is reviewed | done |
 | Architecture outline ([record 0001](architecture/0001-architecture-outline.md) and [record 0004](architecture/0004-architecture-outline-continued.md)) | done |
-| Automatic checks: formatting, lints, tests, a browser build of the core, documentation, comment policy, private references, no `unsafe`, dependency licenses, the oldest supported [Rust](https://www.rust-lang.org/) | done |
+| Automatic checks: formatting, lints, tests, a browser build of the core, documentation, comment policy, private references, no `unsafe`, dependency licenses, each crate's oldest supported [Rust](https://www.rust-lang.org/) | done |
 | A mirror of the repository on [Tangled](https://tangled.org/) (PROJ-2) | done |
 | The choice of translation tool ([record 0002](architecture/0002-translation.md)) | done |
 | The rules for label codes, layouts, and licenses ([record 0003](architecture/0003-label-codes-layouts-and-licenses.md)) | done |

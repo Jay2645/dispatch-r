@@ -39,9 +39,9 @@ each of these.
   right.
 - **The crates are the reference implementation.** `fluent-bundle` and
   `fluent-pseudo` come from the Project Fluent organization and are licensed
-  `Apache-2.0 OR MIT`. They are pure Rust, build for the browser
-  (`wasm32-unknown-unknown`) and on the oldest Rust this workspace supports,
-  and are used widely. Using them follows the rule to lean on what already
+  `Apache-2.0 OR MIT`. They are pure Rust and are used widely. They build for
+  the browser (`wasm32-unknown-unknown`). They also build with the oldest Rust
+  that `dispatchrr-core` supports. Using them follows the rule to lean on what already
   exists.
 - **What they bring in passes the license check.** Their dependencies come
   from several authors, and each has a license on the list in `deny.toml`.

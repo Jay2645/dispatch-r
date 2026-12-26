@@ -133,10 +133,13 @@ jobs:
         with:
           command: check bans sources licenses
 
-  # `rust-version` in Cargo.toml is the oldest Rust (https://www.rust-lang.org/)
-  # that the workspace builds with. This job builds and tests the workspace with
-  # that version. If the code needs a newer Rust, the job fails. When a change
-  # needs a newer Rust, raise `rust-version` in the same change.
+  # `rust-version` in a crate's Cargo.toml is the oldest Rust
+  # (https://www.rust-lang.org/) that the crate builds with. This job builds and
+  # tests each crate with the Rust that the crate's `rust-version` names. If a
+  # crate or one of its dependencies needs a newer Rust, the job fails. If your
+  # change makes the job fail this way, raise `rust-version` in that change.
+  # cargo-hack (https://github.com/taiki-e/cargo-hack) reads the `rust-version`
+  # of each crate and installs that version of Rust.
   oldest-rust:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -144,26 +147,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Read the oldest supported Rust version
-        id: msrv
-        run: |
-          version=$(sed -n 's/^rust-version *= *"\(.*\)"/\1/p' Cargo.toml)
-          test -n "$version"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      # rust-toolchain.toml asks for the current stable, so the version is
-      # named on every cargo command with "+".
-      - env:
-          MSRV: ${{ steps.msrv.outputs.version }}
-        run: rustup toolchain install "$MSRV" --profile minimal
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: oldest-rust
-      - env:
-          MSRV: ${{ steps.msrv.outputs.version }}
-        run: cargo "+$MSRV" build --workspace --all-targets --locked
-      - env:
-          MSRV: ${{ steps.msrv.outputs.version }}
-        run: cargo "+$MSRV" test --workspace --locked
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-hack@0.6.46
+          fallback: none
+      - run: cargo hack --rust-version build --workspace --all-targets --locked
+      - run: cargo hack --rust-version test --workspace --locked
+      # Some dependencies are compiled only for Windows or for the browser. The
+      # commands above skip them.
+      - run: >-
+          cargo hack --rust-version check --workspace --all-targets
+          --target x86_64-pc-windows-msvc --locked
+      - run: >-
+          cargo hack --rust-version check -p dispatchrr-web
+          -p dispatchrr-equipment -p dispatchrr-inventory
+          --target wasm32-unknown-unknown --locked
 
   # Windows reads paths and links in its own way. This job runs the tests of
   # every crate that opens files or works with paths. Some of those tests run

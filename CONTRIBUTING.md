@@ -183,11 +183,15 @@ used to check files we write in JMRI's formats.
 ### Lean on what already exists
 
 - Before you write a crate, look for one. If a published crate already does
-  most of the job, and its license and upkeep are acceptable, use it. Put
-  whatever it lacks in a small helper crate on top. An exception is if a crate
-  has a known security flaw that would make it dangerous to use (temporary
-  mitigations away from such insecure crates are okay), or if it leans heavily
-  on `unsafe` for little gain compared to writing something ourselves.
+  most of the job, and its license and upkeep are acceptable, use it. A crate
+  that does 70% or more of the job is enough. Put whatever it lacks in a small
+  helper crate on top. An exception is if a crate has a known security flaw that
+  would make it dangerous to use (temporary mitigations away from such insecure
+  crates are okay), or if it leans heavily on `unsafe` for little gain compared
+  to writing something ourselves.
+- If a published crate needs a newer Rust than your crate's `rust-version`,
+  raise `rust-version` when you add the published crate. A newer Rust is never a
+  reason to turn a crate down.
 - If an existing program does a whole feature's job better than we would and has
   a workable interface, connect to it instead of building the feature. Leave
   visual automation to [Node-RED](https://nodered.org/), and leave photos to a
@@ -197,6 +201,8 @@ used to check files we write in JMRI's formats.
 
 - Every crate lives in `crates/<name>/`, takes its shared settings from the
   workspace (`*.workspace = true`), and sets `[lints] workspace = true`.
+- Every crate sets its own `rust-version`. Set it to the oldest Rust that
+  all the crate's dependencies support.
 - A crate that is specific to Dispatch-R is named `dispatchrr-<something>`.
 - A protocol or a file format gets a stand-alone crate of its own, which does
   not depend on Dispatch-R and does no I/O, so that anyone can reuse it. It has
