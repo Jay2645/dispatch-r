@@ -468,6 +468,20 @@ release. The setting in `.cargo/config.toml` makes them do that. If a crate's
 `rust-version` is then too low, the commands above fail. Raise `rust-version` in
 the change that updates the dependency.
 
+The commands above fail if a `rust-version` is too low. To find a `rust-version`
+that is too high, run these commands:
+
+```sh
+cargo install --locked cargo-msrv
+python3 scripts/check-rust-versions-needed.py
+```
+
+The script copies the workspace and lowers every `rust-version` in the copy.
+Then [cargo-msrv](https://github.com/foresterre/cargo-msrv) searches for the
+lowest version of Rust that builds each crate. GitHub runs this script in the job
+`rust-version-not-too-high`. To test the script itself, run
+`python3 scripts/tests/test-check-rust-versions-needed.py`.
+
 The automatic checks also run some tests on Windows, because Windows reads paths
 and links in its own way. To run the same tests on a computer with Windows, turn
 on Developer Mode in the Windows settings and run this command in PowerShell or
