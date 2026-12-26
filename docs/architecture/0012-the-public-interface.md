@@ -58,9 +58,9 @@ This request moves a car from one shelf to another:
   "layout": "3lzy4tq2wsk2b",
   "changes": [
     {
-      "type": "equipment/change-item",
+      "type": "equipment/change_item",
       "record": "3m2vhd6pcfs2e",
-      "was": { "place": "3m2vhcx4n7k2e", "shopTrack": null },
+      "was": { "place": "3m2vhcx4n7k2e", "shop_track": null },
       "now": { "place": "3m2vhcz6r2s2e" }
     }
   ]
@@ -95,12 +95,12 @@ This request moves a car from one shelf to another:
   `was`. If a change brings something back from the trash, `was` has the time of
   the deletion. If the thing was deleted again after that time, it stays in the
   trash.
-- **`madeBy`** names the sender who was signed in when the request was made. The
+- **`made_by`** names the sender who was signed in when the request was made. The
   field holds the same ID or fingerprint that the change log keeps for the
-  sender (0001, section 1). If `madeBy` is not the sender, Dispatch-R refuses
-  the request. Our web page puts `madeBy` in every request, because a request
+  sender (0001, section 1). If `made_by` is not the sender, Dispatch-R refuses
+  the request. Our web page puts `made_by` in every request, because a request
   can wait in the browser while somebody else signs in. Any other program can
-  leave `madeBy` out. Dispatch-R never uses `madeBy` to find out who the sender
+  leave `made_by` out. Dispatch-R never uses `made_by` to find out who the sender
   is.
 - **If a request has a field that the server does not recognize, the server
   refuses the request.** The sender then finds out about a misspelled field.
@@ -143,9 +143,9 @@ This request moves a car from one shelf to another:
 | `saved` | The change is on disk. The answer has the new values of each record that changed. If a value waits for the home program's files, the record has the field `waiting` ([0007](0007-saving-changes-to-a-layout.md), section 7) | 200 |
 | `done` | Dispatch-R carried out this request before, or the layout is already as the request asks | 200 |
 | `conflict` | A value in `was` is out of date. The answer has the values that the layout has now | 409 |
-| `needs-agreement` | Saving this change would make the home program act. For example, a train would no longer pick up a car. The answer lists what the home program would do | 409 |
+| `needs_agreement` | Saving this change would make the home program act. For example, a train would no longer pick up a car. The answer lists what the home program would do | 409 |
 | `refused` | The change cannot be made. The answer has the reason | 403 if the sender lacks the permission, and 422 for any other reason |
-| `not-saved` | The save failed, and Dispatch-R could not save the change as a waiting change either. If Dispatch-R cannot undo a part of the save, that part stays on disk and the answer lists it | 500 |
+| `not_saved` | The save failed, and Dispatch-R could not save the change as a waiting change either. If Dispatch-R cannot undo a part of the save, that part stays on disk and the answer lists it | 500 |
 
 - **If the HTTP status is not in the table, the answer has no name.** For
   example, the server answers 400 if it cannot read the request. It answers 401
@@ -153,7 +153,7 @@ This request moves a car from one shelf to another:
 - **A simple script needs to check only the status.** If the status is 200, the
   sender has nothing more to do.
 - **Each reason is a short name with some data.** For example, the reason
-  `code-in-use` comes with the ID of the item that has the code. The screen
+  `code_in_use` comes with the ID of the item that has the code. The screen
   shows a sentence from the translation files. The description of the interface
   explains each reason for people who write programs.
 - **Successful answers and errors have the same format.** [RFC
@@ -175,7 +175,7 @@ This request moves a car from one shelf to another:
   program's value.
 - **Dispatch-R records the ID of a request only when the change is saved.** If a
   request was refused, it can be sent again.
-- **If the answer is `not-saved`, the sender can send the request again.** If a
+- **If the answer is `not_saved`, the sender can send the request again.** If a
   change is already on disk, Dispatch-R skips it.
 - **Dispatch-R keeps these IDs for at least 30 days.** If a request on a phone
   is more than 30 days old, a person decides whether to send it (0001, section
@@ -193,11 +193,11 @@ This request moves a car from one shelf to another:
 - **`was` has every value that the change depends on.** If a change gives a
   field a new value, the change depends on the old value of that field. A move
   also depends on the shop track that the item is on. In the example,
-  `shopTrack` is `null` because the car is not on a shop track. Suppose that
+  `shop_track` is `null` because the car is not on a shop track. Suppose that
   someone puts the car on the "Broken coupler" track before a late move arrives.
   The answer is then `conflict`, and the car keeps its fault.
 - **To take an item off a shop track, the sender puts both `place` and
-  `"shopTrack": null` in `now`.** Dispatch-R then moves the item to the new
+  `"shop_track": null` in `now`.** Dispatch-R then moves the item to the new
   place. It also removes the fault or stage that the shop track gave the item.
 - **If a value that the change depends on is missing from `was`, Dispatch-R
   refuses the request.** The description of the interface lists these values for
@@ -232,7 +232,7 @@ type name the waiting change itself, by the ID of its request:
   values too.
 - **Agree to what the home program will do.** `record` is the ID of its request,
   and `was` has the list that the person saw. If the list is different by then,
-  the answer is `needs-agreement` with the new list. The field `agreed` is only
+  the answer is `needs_agreement` with the new list. The field `agreed` is only
   for a request that Dispatch-R has not saved yet. If the sender sent a waiting
   request again, the answer would be `done`, because Dispatch-R has saved it.
 
@@ -261,7 +261,7 @@ in `now`.
   - If no change is refused and at least one has a conflict, the answer is
     `conflict`.
   - If the only problem is that a person has to agree to what the home program
-    would do, the answer is `needs-agreement`.
+    would do, the answer is `needs_agreement`.
 - The description of the interface gives the largest number of changes in one
   request.
 - The request that sets a folder up creates the extras (0007, section 7). The
@@ -305,7 +305,7 @@ Each event looks like this:
   "run": "3mbpzt4fd2s2c",
   "number": 1841,
   "previous": 1838,
-  "type": "equipment/items-changed",
+  "type": "equipment/items_changed",
   "records": [{ "id": "3m2vhd6pcfs2e", "place": "3m2vhcz6r2s2e" }]
 }
 ```
@@ -381,7 +381,7 @@ Each event looks like this:
   copies the request that brought the thing back, gives the copy a new ID, and
   sends the copy. The thing has to stay in the trash.
 - A test sends a request under one sign-in and puts another sign-in's sender in
-  `madeBy`. The test checks that the answer is `refused` and that nothing has
+  `made_by`. The test checks that the answer is `refused` and that nothing has
   changed.
 - A test makes the home program's files read-only, changes a car, and cancels
   the change. The test checks that the car has the home program's value again.
@@ -390,7 +390,7 @@ Each event looks like this:
 - While a car's move waits, a test puts the car on one of the home program's
   trains. The test reads the list of what the train will do, changes the train,
   and agrees to the old list. The test checks that the answer is
-  `needs-agreement` and that no file has changed.
+  `needs_agreement` and that no file has changed.
 - A test makes a save fail partway and sends the request again. The test checks
   that no change is made twice.
 - A test makes a layout of the largest size in ARCH-8 and asks for all its
