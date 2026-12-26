@@ -8,9 +8,11 @@
    service in the server shell. A storage module only turns the contents of
    files into records, and changes to those records into new contents. The
    safety rules below are built once, and every home program gets them.
-2. **A save that stops partway is finished or taken back.** Before Dispatch-R
-   replaces a file, every new file is on the disk. Every old file is copied
-   before it is replaced.
+2. **Dispatch-R saves each change in its own database first.** The database is a
+   file on the computer that Dispatch-R runs on. Dispatch-R then puts a copy of
+   the database in the layout's folder and saves the home program's files. If
+   Dispatch-R stops partway, it finishes that work at the next start. Every old
+   file is copied before it is replaced.
 3. **A person decides when two programs change the same file.** If another
    program changes a file that Dispatch-R was about to save, Dispatch-R does not
    write any of that program's files until that program has stopped using the
@@ -26,8 +28,8 @@
 7. **Handing a layout to its home program stops all writing** in the layout's
    folder until a person takes the layout back.
 8. **If the home program's files cannot take a change now, Dispatch-R saves the
-   change in files that only Dispatch-R uses.** When the home program's files
-   can take the change, Dispatch-R writes it there (section 7).
+   change in its database.** When the home program's files can take the change,
+   Dispatch-R writes it there (section 7).
 
 The requirements this answers are JMRI-2 to JMRI-5, JMRI-8, INV-48, INV-57,
 ARCH-8, ARCH-9, and the folder and backup rules in section 17 of
@@ -65,213 +67,138 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 
 ## 2. How a save works
 
-1. The service checks every file and folder that the module used for its answer.
-   A file must have the same contents, a missing file must still be missing, and
-   a folder must hold the same names. The service ignores its own temporary
-   files when it compares the names. If a file is suddenly missing or
-   incomplete, the other program may be saving it. The service then keeps
-   checking the file for a few seconds. If something has changed, section 3
-   applies.
-2. The service writes a note in the extras. The note has the changes in the
-   save. The note also lists every file in the save, extras included, with the
-   fingerprints of the old and new contents.
-3. Each new file is written in full under a temporary name, in the same folder
-   as the file it replaces, and flushed to the disk.
-4. When every new file is written, the service goes through the save in order.
-   It copies the old file as it is at that moment, and checks the copy against
-   the old fingerprint. If the copy does not match the old fingerprint, another
-   program has just changed the file. The service then leaves that file in
-   place, and section 3 applies. If the copy matches, the new file takes the old
-   file's name, and the old file stays in the same folder under a temporary
-   name. If the operating system can swap the two files in one step, the service
-   swaps them. If the operating system cannot, the service takes two steps. It
-   gives the old file a temporary name. Then it gives the new file the name that
-   is now free. To remove a file, the service gives that file a temporary name.
-   A file to be created must still be missing.
-5. The service reads the files back and compares them with the new fingerprints.
-   A step that gives a new file its name can leave the file with its temporary
-   name too. The service first removes the temporary name. A network share can
-   refuse a read for a moment after a file gets its name. If a read fails, the
-   service tries the read again for a few seconds.
-6. The copies become backups (section 6), and the note moves to the change log
-   (section 5). People get the message that their changes are saved only after
-   this step.
+Dispatch-R keeps a database for each layout on the computer that it runs on. The
+database is an [SQLite](https://sqlite.org/) file. It holds the facts that the
+home program has no place for. Section 7 lists its contents.
 
-- Changes that arrive during a save go together in the next save.
+1. The service saves the change in the database in one transaction. The
+   transaction saves the new values, the history, the entry in the change log
+   with the ID of the request, and a new save mark (section 8). If the home
+   program's files need the change, the same transaction notes that those files
+   do not have the change yet. The database saves a transaction whole or not at
+   all, even if the power fails. People get the message that their changes are
+   saved after this step.
+2. If the home program's files can be written, the service gives those changes
+   to the storage module and gets the new files back. The service checks every
+   file and folder that the module used for its answer. A file must have the
+   same contents, a missing file must still be missing, and a folder must hold
+   the same names. The service ignores its own temporary files when it compares
+   the names. If a file is suddenly missing or incomplete, the other program may
+   be saving it. The service then keeps checking the file for a few seconds. If
+   something has changed, section 3 applies.
+3. The service saves a file list in the database. The list has the save mark of
+   the newest change in the save. For each file, the list has a fingerprint of
+   the old contents. The list also has the new contents in full.
+4. The service writes a copy of the database into the layout's folder (section
+   7). If someone moves the folder to another computer before the save is done,
+   Dispatch-R finds the list in the copy there and finishes the save.
+5. The service goes through the list in order, and does these steps for each
+   file:
+   1. It compares the file with the fingerprint of the old contents.
+   2. It copies the old contents to the backup folder of this save (section 6).
+   3. It writes the new contents under a temporary name in the same folder, and
+      flushes them to the disk.
+   4. It compares the file with the fingerprint again, right before the
+      replacement.
+   5. It puts the new file in the old file's place, in the way described below.
+   6. It reads the file back and compares it with the new contents.
+6. When every file is in place, one transaction ends the save. The transaction
+   removes the list and notes that the home program's files have the changes. A
+   file server can still lose the save. For that case, the service first puts
+   the new files and the old fingerprints in its data folder (see below). The
+   service then writes a new copy of the database.
+
+- Changes that arrive while a file list is under way wait for the next list.
+  They go into that list together.
 - **After a save that stopped partway,** the install that holds the in-use mark
-  (section 4) deals with the note before anything else. First, the install puts
-  back each file that the save left missing. The fingerprints then show which
-  files are old and which are new. If every new file is complete, the save is
-  finished. If one is incomplete or cannot be put in place, the old files are
-  put back from the copies. If a file has contents that are not in the note,
-  another program has changed it. The write guard then trips (section 3), and
-  the service ends the save as described below. If the save can be neither
-  finished nor put back, the person sees which parts were saved. The note stays,
-  and the service tries again regularly. Until the save has ended, new changes
-  wait in the install's data folder. If the old files are put back, the layout
-  becomes read-only (0004, section 12). Steps 3 to 5 below then turn the changes
-  in that save into waiting changes.
-- **If another program changed a file of an unfinished save, Dispatch-R ends
-  that save by itself.** Nobody has to clear the note. The service uses these
-  steps while Dispatch-R is running and after a restart:
-  1. The service leaves the home program's files as they are. Some of them may
-     already have the new contents. The rules below for a missing file and for an
-     old file still apply.
-  2. If this save has already written its entry in the change log, the extras
-     stay as they are. Otherwise the service puts the extras back as they were
-     before the save. It restores each changed file from its copy, and removes
-     each file that the save created. A change that was waiting before the save
-     then waits again. If a file in the extras has contents that are not in the
-     note, someone has changed the file by hand. That file stays, and the person
-     sees its name.
-  3. The service gives the note a new name. If something interrupted the service
-     before this step was done, the service starts again at step 1.
-  4. The service makes a save that changes only the extras. The save records
-     that the home program's files are read-only until a person ends that state
-     (section 3). The changes in the renamed note become waiting changes
-     (section 7), with the IDs of their requests. If the change log already has
-     a change, the save leaves that change out. A request to issue or release a
-     track warrant never waits. If the change log does not have such a request,
-     Dispatch-R refuses the request (0001, section 1). If the service stops
-     before this save is done, the service makes the save first after a restart.
-  5. When a later save starts, the service goes through the files that still
-     have a temporary name. If the name marks a file as old, the rules below for
-     old files apply. If the name marks a file as new, the service compares the
-     contents with the note:
-     - The service deletes a file that has the new contents.
-     - If a file has the old contents, a swap left an old file there. The rules
-       for old files apply.
-     - If a file has any other contents, the file stays, and the person sees its
-       name. Dispatch-R may have stopped in the middle of writing that file, or
-       another program may have written to it.
-
-     At the end, the service deletes the renamed note. The copies stay as
-     backups.
+  (section 4) goes through the file list again before it starts another save. A
+  file that already has the new contents is skipped. A file that still has the
+  old contents is replaced. A save can stop after the old file was moved aside.
+  The file is then missing, and its old version is still there under a temporary
+  name. In that case, the service puts the new file where the missing file
+  belongs. If a file has other contents, or is missing with no old version
+  beside it, another program has changed it. The next point applies to that
+  file.
+- **If another program changed a file in the list, Dispatch-R ends that save.**
+  The service leaves the home program's files as they are. Some of them may
+  already have the new contents. One transaction removes the list, records that
+  the home program's files are read-only (section 3), and leaves the changes
+  waiting. A value that the home program's files already have no longer waits.
+- **Dispatch-R saves each file as raw bytes.** It can then also replace a file
+  that is not in UTF-8.
 - **To replace a file, the service swaps the new file with the old file. If the
   service cannot swap the two files, the service moves the old file aside and
-  then gives the new file the old file's name.** The rule covers every file that
-  Dispatch-R writes in a layout's folder. A file written outside a save follows
-  the rule too. A network share can refuse to rename a new file onto an old file
-  while another program has the old file open. If the share refuses, the
-  computer that asked for the rename can end up deleting the old file. For that
-  reason, Dispatch-R never renames a new file onto an old file. Because an
-  ordinary rename replaces any file that already has the new name, the service
-  gives a file a new name by a step that the operating system carries out only
-  if the new name is free. On a network share, the file server has to make that
-  check, because the asking computer may not know of a file that another
-  computer has just saved. If the folder allows no such step, the service first
-  checks that the new name is free, and only then uses an ordinary rename. If
-  another program saves a file under the new name between the check and the
-  rename, that program's file is lost. A network share can report an error for a
-  step that it has carried out. After an error, the service reads the files to
-  see what happened. Then the service decides what to do next. If the share
-  refuses a step, the service keeps trying for a few seconds. Then the service
-  gives up.
-- **If the service can swap the new file with the old file, a layout's file is
-  never missing during a save.** Under Linux, the service tries the swap first
-  for every file. A network share can refuse the swap. On Windows, the service
-  has no swap. If the service cannot swap the two files, it first moves the old
-  file out of the way. Then the service moves the new file into the old file's
-  place. The file is missing for the moment between the two moves. A program
-  that has the old file open keeps reading the old contents to the end. If the
-  home program opens the layout during that moment, the home program does not
-  find the file. A computer may look for the file during that moment. If so,
-  that computer may take about a second longer to find the file. If Dispatch-R
-  cannot find a file that should be there, Dispatch-R keeps looking for a few
-  seconds before it treats the file as missing. If the server or the connection
-  to the share stops between the two moves, the file stays missing until the
-  service can reach the folder again.
-  TODO: compare the two moves with the step that Windows has for replacing a
-  file (`ReplaceFileW`). That step may keep a file from being missing on a local
-  disk under Windows.
+  then gives the new file the old file's name.** A network share can refuse to
+  rename a new file onto an old file while another program has the old file
+  open. If the share refuses, the computer that asked for the rename can end up
+  deleting the old file. For that reason, Dispatch-R never renames a new file
+  onto an old file. Because an ordinary rename replaces any file that already
+  has the new name, the service gives a file a new name by a step that the
+  operating system carries out only if the new name is free. If the folder
+  allows no such step, the service first checks that the new name is free, and
+  only then uses an ordinary rename. If another program saves a file under the
+  new name between the check and the rename, that program's file is lost.
+- **The service checks the old file once more after the swap or the move.** If
+  the old file no longer matches the old fingerprint, another program saved it
+  in the last moment. The service gives that program's file its name back, and
+  ends the save. To remove a file, the service moves the file aside and compares
+  it with the old fingerprint. A file to be created must still be missing.
+- **The service keeps each old file under its temporary name until the next
+  save.** Another program can still have the old file open and write to it. A
+  write from another computer can also reach the file server tens of seconds
+  late. Before the next save, before a hand-over or a check-out, and before
+  Dispatch-R quits, the service checks the old files again. If an old file still
+  matches the old fingerprint, the service deletes it, because the backup folder
+  has a copy. If it does not match, another program changed the file. The
+  service then moves its own new file to the backups and gives the other
+  program's file its name back. After that, section 3 applies. If the file under
+  the real name is not the file that the service wrote, the service leaves both
+  files as they are, and the person sees their names. If another program writes
+  to the old file after that check, that write is lost.
+- **If the service can swap the two files, a layout's file is never missing
+  during a save.** Under Linux, the service tries the swap first for every file.
+  A network share can refuse the swap. On Windows, the service has no swap.
+  Without a swap, the file is missing for the moment between the two moves. If
+  the home program opens the layout during that moment, the home program does
+  not find the file. If the server or the connection to the share stops between
+  the two moves, the file stays missing until the service can reach the folder
+  again. TODO: compare the two moves with the step that Windows has for
+  replacing a file (`ReplaceFileW`). That step may keep a file from being
+  missing on a local disk under Windows.
+- **A temporary name is the name of the file with an ending that is new for each
+  write.** The ending also marks the file as old or new. The ending comes last
+  in the name. A home program can take a file for one of its own files by the
+  end of the file's name. See section 9 for JMRI's rule.
+- **The service deletes a new file that was left under a temporary name only if
+  its contents match the list.** Any other new file stays, and the person sees
+  its name. Dispatch-R may have stopped in the middle of writing that file, or
+  another program may have written to it.
+- **The service tries a step again only if the error can pass by itself.** For
+  example, another program has the file open, or the connection to the share was
+  lost. The service tries for a few seconds. Then the save stops, and the
+  service goes through the list again later. If the disk is full or a permission
+  is missing, the person sees the reason at once, and the changes wait. A
+  network share can report an error for a step that it has carried out. After an
+  error, the service reads the files to see what happened before it decides what
+  to do next. If Dispatch-R cannot find a file that should be there, Dispatch-R
+  keeps looking for a few seconds before it treats the file as missing.
 - **After a file is created, renamed, or removed, the service flushes its folder
-  too.** If the disk is in the computer that runs the service, the change then
-  survives a power cut. Microsoft does not document whether this is also true
-  for a folder on Windows. If a flush fails, the service tries again for a few
-  seconds. If the service has changed a file of the layout and still cannot
-  flush the folder, the save stops. The save's note stays. A recovery flushes
-  the folders again before it removes the note. If a new file is not in place
-  yet, the recovery first writes and flushes its contents again. Some network
-  shares have no way to flush a folder. A share can also report that the folder
-  is flushed although the file server has not written it to its disk. The
-  service saves in each of these cases, and it flushes the contents of each
-  file. If the power fails shortly after a save in such a case, a created or
-  removed file can be back in its earlier state, and a renamed file can have its
-  old name again. If the note and the files in the note are still there, the
-  recovery repairs the save. The recovery cannot repair these cases:
-  - The save was finished, and people got the message that their changes are
-    saved. Some files can then have their old contents again. If the change log
-    has its old contents too, nobody can see that a change was lost.
-  - The save was not finished, and its note is lost. Some files can then have the
-    new contents while others have the old contents.
-  - A backup is lost. If the server also lost the new file and kept the removal
-    of the old file, the folder has no copy of that file.
-- **Each time an install starts on a layout or gets a lost connection back, the
-  install first puts back each file that an interrupted write left missing.** An
-  install does this only if no other install holds the in-use mark (section 4),
-  and before it reads `layout.json` or writes anything else. If the install
-  cannot find the mark, the install keeps looking for a few seconds. If the mark
-  does not appear, the install treats the layout as free. An interrupted write
-  leaves the old file under a temporary name. If the missing file is in the
-  extras and only one old file is left, the install gives the old file the name
-  of the missing file. The install does this even if no new file is beside the
-  old file. If several old files are left, the install looks beside each one for
-  a new file from the same write. If exactly one old file has such a new file,
-  the install gives that old file the name. Otherwise the install moves none of
-  them. The install reports the missing file. The report lists each old or new
-  temporary name of that file. The install never puts back a file that is marked
-  as removed. If the note of an unfinished save lists a file, the install leaves
-  that file to the recovery from the note. If the missing file belongs to the
-  home program, the install gives the old file its name back only if the note of
-  an unfinished save lists the file. If the file has more than one old file, the
-  fingerprints in the note show which one belongs under the name. With no such
-  note, a finished save removed the file, or another program did.
-- **The service keeps each old file of the home program in the folder until the
-  next save.** Another program can save a file after the service has copied it
-  and before the service swaps or renames it. Another program can also write to
-  a file during the save. In both cases, that program's work is in the old file.
-  A file of the home program that a save removed is kept as an old file too.
-  Only Dispatch-R writes the extras, so the service deletes an old file in the
-  extras right after the new file is in place. A temporary name is the name of
-  the file with an ending that is new for each write. The ending also marks the
-  file as old, new, or removed. If a save removes a file of the extras, that
-  file gets the mark for a removed file. The ending comes last in the name. A
-  home program can take a file for one of its own files by the end of the file's
-  name. See section 9 for JMRI's rule. Before a handover or a check-out (section
-  8), and before Dispatch-R quits, the service checks the old files once more
-  and deletes them.
-- **Before a save removes a file of the extras, the service deletes the old
-  files that earlier writes of that file left.** If one of those old files
-  stayed, Dispatch-R would bring the removed file back the next time it starts.
-  The service looks for these old files for a few seconds, because a network
-  share can list a file late. If the share lists an old file only after those
-  seconds, that file stays. A later start can then bring the removed file back.
-  The service deletes these old files before it moves the first file of the
-  save. If the service cannot delete one of them, the save stops before it moves
-  any file. The error names that old file. Before a recovery finishes removing a
-  file, the service also deletes that file's old files. The service does not
-  check what these old files hold, because only Dispatch-R writes the extras. In
-  a recovery, the file that the save removes may already be gone. The service
-  then deletes the old files only if the save's copy of the removed file is
-  complete. If a save replaces or creates a file, old files from earlier writes
-  stay.
-- **The service checks each old file against the old fingerprint twice.** The
-  first check comes right after the new file is in place. The second check comes
-  just before the service deletes the old file. The service deletes an old file
-  only after a check that could read it. The old files that are deleted before a
-  removal are the one exception. If a check finds that the old file does not
-  match the old fingerprint, another program changed the file after the service
-  copied it. Before section 3 applies, the service gives that program's file its
-  name back. If the save is already finished, the service first writes a note,
-  as for a save. If no file has the original name, the changed old file gets the
-  name. If the new file that the service wrote still has the original name, the
-  changed old file gets the name, and the new file becomes the old file of that
-  name. If any other file has the original name, the service leaves every file
-  as it is. If another program writes to the old file after the second check,
-  that write is lost. A write from another computer can also reach the file
-  server tens of seconds late. If the second check comes before such a write
-  arrives, that write is lost too. TODO: decide whether the service waits a
-  while before the second check. A late write would then have time to arrive.
+  too.** Some network shares have no way to flush a folder. A share can also
+  report that the folder is flushed although the file server has not written it
+  to its disk. In each of these cases, the service still saves the files. It
+  flushes the contents of each file too.
+- **If a file server loses a save, Dispatch-R saves the change again.** A file
+  server that loses its power shortly after a save can bring back the old
+  contents of a file. Dispatch-R keeps what it needs for that case in its data
+  folder, and never in the layout's folder. For each file saved in the last 10
+  minutes before Dispatch-R lost touch with the folder, it keeps the newest
+  contents. It also keeps the fingerprint of each version that those saves
+  replaced. When Dispatch-R starts or gets a lost connection back, it compares
+  the files with those fingerprints. If a file is exactly as it was before one
+  of those saves, Dispatch-R puts the newest contents there again. If the file
+  has any other contents, section 3 applies. Ten minutes is a guess. Nobody has
+  measured how long file servers take to write a save to their disks. The limit
+  is there because a person can put back an old file on purpose.
 
 ## 3. When another program changes the files
 
@@ -286,9 +213,6 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   section 1 compares the thing being changed, such as a car, and refuses a late
   request to move a car that has moved since. That check still applies when
   every file is unchanged.
-- A storage module can also list signs that the home program has just opened
-  files that Dispatch-R writes. Such a sign trips the guard too, because the
-  home program may later save an old copy from its memory.
 - **To end the read-only state, a person first confirms that the other program
   is closed.** In a layout shared by area (0004, section 12), the person instead
   confirms that the other program is not using the areas that Dispatch-R writes.
@@ -340,8 +264,8 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 
 - **The change log keeps each saved change:** who asked, the request (0001,
   section 1), the old values, the new values, and the save mark (section 8).
-  Dispatch-R keeps each change in the log for at least 30 days. A phone can send
-  a request that is 30 days old (0001, section 1).
+  Every change stays in the log, because Dispatch-R needs the changes to join
+  two databases (section 8).
 - **To undo a change, a person asks for the old values back.** The request goes
   through the permission check like any other. If someone has since
   changed a value that the undo depends on, the person who asked for the undo is
@@ -351,15 +275,22 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 - **A value that was written to a decoder cannot be undone,** because the file
   and the decoder would then disagree. A person writes the old value to the
   decoder instead (0001, section 1). Emptying the trash cannot be undone either.
-- The log is never replayed to rebuild the layout. The files are the record
-  (0001, section 2).
+- The log is never replayed to rebuild the layout. The database holds today's
+  values.
 
 ## 6. Backups
 
+- **Each save puts the old files in a new backup folder of its own.** The name
+  of the folder has the time and the ID of the save. Each file in it keeps its
+  path from the layout's folder. Dispatch-R never writes over a backup.
 - **Each file always has a backup of the version before.** The version replaced
   by the first save of each hour is kept too. When these hourly versions are
   more than a day old, Dispatch-R keeps only one for each day, and deletes that
   one after 30 days.
+- **The database has backups too.** When Dispatch-R replaces the copy of the
+  database in the folder, the old copy becomes a backup. The rule above for old
+  versions covers it too. Before a new version of Dispatch-R changes the format
+  of the database, it makes a backup of the database.
 - **Before its first save to a folder that already existed, Dispatch-R copies
   the whole folder.** An outside folder (section 7) is copied before the first
   save there. If there is no room for that copy, Dispatch-R writes nothing in
@@ -372,27 +303,62 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
   the copy of everything (INV-57) as one ZIP file, so that a person can keep a
   copy somewhere else.
 
-## 7. The folder and the extras
+## 7. The database, the folder, and the extras
 
-The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
-
-| Name | Contents |
+| Place | Contents |
 |---|---|
-| `layout.json` | the layout's ID, the version of the extras' format, the save mark (section 8), and whether the layout is handed over, checked out, or read-only (section 3) |
-| `in-use.json` | the in-use mark (section 4) |
-| `settings.toml` | the layout's settings |
-| `records/` | one file for each type of record, such as cars or people, with the values last read from the home program or written to it, and the facts that only Dispatch-R keeps |
-| `history/` and `changes/` | the history and the change log, with one file for each day |
-| `saving/` | the note for the save that is under way, and the renamed note of a save that ended early (section 2) |
-| `waiting/` | the changes that wait for the home program's files |
-| `trash/`, `documents/`, and `backups/` | deleted records, documents kept with a record (INV-55), and old versions of files |
+| `layouts/<layout ID>/layout.sqlite3` in the install's data folder | the database that Dispatch-R works with |
+| `layouts/<layout ID>/files/` in the install's data folder | a second copy of the documents and of the files that modules keep |
+| `layouts/<layout ID>/recent/` in the install's data folder | the files saved in the last 10 minutes (section 2) |
+| `dispatch-r/layout-<number>.sqlite3` in the layout's folder | the copy of the database |
+| `dispatch-r/in-use.json` | the in-use mark (section 4) |
+| `dispatch-r/backups/` | the full copy from before the first save, and old versions of files (section 6) |
+| `dispatch-r/documents/` | documents kept with a record (INV-55) |
+| other folders in `dispatch-r/` | files that a module keeps, such as scripts |
 
-- With one file for each type of record, 18,000 cars and locomotives load
-  quickly from a few files. With one history file for each day, a save rewrites
-  only today's file. A new day starts at midnight UTC. Modules add folders of
-  their own, such as one for scripts.
-- **An older Dispatch-R opens newer extras read-only.** A value it cannot read
-  is never dropped.
+- **The database holds the facts that the home program has no place for.** It
+  has the layout's ID, settings, history, trash, and change log. It also has the
+  waiting changes and the file list of the save under way. It records whether
+  the layout is handed over, checked out, or read-only (section 3). For each
+  record, it has the values last read from the home program or written to it.
+- **Documents and the files of modules are saved like the home program's
+  files.** Dispatch-R first saves the new file in its data folder. It then
+  writes the file to the layout's folder through the file list (section 2). If
+  the layout's folder cannot be reached, the file waits like any other change.
+  The database has the name and the fingerprint of each of these files.
+- **The database never holds a secret of the install,** because its copy travels
+  with the layout's folder. Passwords, sessions, and tokens are kept apart from
+  it (0001, section 4).
+- **Dispatch-R writes a new copy of the database into the layout's folder a few
+  seconds after a change.** Several changes can go into the same copy.
+  Dispatch-R also writes a copy before it saves the home program's files
+  (section 2), before a hand-over or a check-out, and when it quits. If the
+  folder cannot be written, Dispatch-R writes the copy when the folder can be
+  written again.
+- **Dispatch-R never writes over a copy.** It writes the new copy under a
+  temporary name, flushes it, and gives it a name with the next number. That
+  number is higher than every number in the folder and in the database, so the
+  number always goes up. Dispatch-R opens the new copy and checks it. Then it
+  moves the older copies to the backups. If Dispatch-R stops in the middle, the
+  next start deletes each file that still has a temporary name. If several
+  copies are left, the copy with the highest number is the newest.
+- **Dispatch-R does not trust a copy that it did not write.** A layout can come
+  from a stranger. Dispatch-R reads such a copy with the settings that SQLite
+  has for [files from an unknown source](https://sqlite.org/security.html), and
+  checks the whole file and its tables before it uses any of it.
+- **Dispatch-R never works in the copy.** It only writes the copy as a whole new
+  file and reads it. The copy then needs no lock on a network share.
+- **The data folder has to be on a disk of the computer that runs Dispatch-R,**
+  because SQLite cannot keep a database safe on a network share. A USB stick in
+  that computer is fine too. If the data folder is on a network share,
+  Dispatch-R does not start. A message then asks the person to pick a folder on
+  this computer. TODO: find out how Dispatch-R can tell that an ordinary path
+  leads to a mounted share. This check is needed on Linux and in a container.
+- **A person can open a copy without Dispatch-R.** Free programs, such as [DB
+  Browser for SQLite](https://sqlitebrowser.org/), show the tables in it.
+- **An older Dispatch-R cannot open the database of a newer one.** It shows what
+  the home program's files hold, writes nothing, and asks the person to install
+  the newer version.
 - **A home program may keep files in folders outside the layout's folder.**
   Several layouts can share such a folder, and a layout from someone else could
   name any folder on the computer. Someone with the permission sees the path and
@@ -403,9 +369,6 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   answers are kept with the install. Dispatch-R does not read a folder on another
   computer before someone approves it
   ([0006](0006-reading-and-saving-a-layout.md), section 2).
-- An observation that cannot be saved waits in the install's data folder (0001,
-  section 4) and goes into the history with the next save. Its ID keeps it from
-  being added twice.
 
 ### Changes that wait
 
@@ -418,20 +381,16 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   example, a new locomotive belongs in JMRI's Operations and in its roster. If
   only Operations can be written, Dispatch-R writes the locomotive there, and
   the roster entry waits. All files of one area are written together.
-- **Waiting changes are kept in `waiting/`.** Dispatch-R also writes there after
-  the write guard has tripped, because only Dispatch-R uses the extras. If
-  Dispatch-R cannot write in the layout's folder, Dispatch-R keeps the change in
-  the install's data folder (0001, section 4). While the layout is handed over
-  or checked out, Dispatch-R keeps the change in the install's data folder too.
-  If the server's disk fails before the change is written to the layout's
-  folder, the change is lost.
-- **The changes in `waiting/` belong to the layout's folder.** A check-out takes
-  them along, and they come back when the layout is checked in. A change in the
-  install's data folder stays with the install. When that install can write in
-  the folder again, it writes the change. If another install has the layout by
-  then, the office of the first install still lists the change, and nobody can
-  write it from there. A person can then make the change again in the other
-  install.
+- **Waiting changes are kept in the database.** Dispatch-R can save a change
+  there while the layout's folder cannot be reached, and while the layout is
+  handed over or checked out. If the disk of the computer that runs Dispatch-R
+  fails before a new copy of the database is in the layout's folder, the changes
+  since the last copy are lost.
+- **The waiting changes travel with the copy of the database.** A check-out
+  takes them along. If another install has the layout, the changes that are only
+  in the first install's database stay there. The office of the first install
+  lists them, and nobody can write them from there. When the first install has
+  the layout again, Dispatch-R joins the two databases (section 8).
 - **When the home program's files can be written again, Dispatch-R writes the
   waiting changes,** oldest first. Dispatch-R checks the permission for a change
   once, when it accepts the change. If the person who made the change loses the
@@ -460,15 +419,12 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   back from the trash, each of its values that the home program does not have
   waits again.
 - **A person can cancel a change or pick a version while the layout's folder
-  cannot be written.** Dispatch-R keeps that decision in the install's data
-  folder. When the folder can be written again, Dispatch-R carries out the
-  decision before it writes any waiting change.
-- **The install keeps a copy of the layout's records in its data folder.**
-  Dispatch-R updates the copy each time it reads or saves the layout. If
-  Dispatch-R starts while the layout's folder cannot be reached, Dispatch-R
-  shows the copy and its age. A person can still make changes, and those changes
-  wait. The copy also holds the changes from `waiting/`. A person can cancel
-  those changes too.
+  cannot be written.** Dispatch-R keeps that decision in the database. When the
+  folder can be written again, Dispatch-R carries out the decision before it
+  writes any waiting change.
+- **If the layout's folder cannot be reached, Dispatch-R works from the
+  database.** It shows the last values that it read, with their age. A person
+  can still make changes, and cancel changes that wait.
 - **A planned move in the home program is not a reason to wait.** Suppose that a
   car is on one of JMRI's trains. The screen shows what the train will do. If
   JMRI's files can be written, Dispatch-R writes the change when the person
@@ -478,15 +434,15 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
 - **In these cases, Dispatch-R refuses changes to the layout:**
   - Nobody has set the folder up in Dispatch-R yet.
   - Another install has the layout (section 4).
-  - A newer Dispatch-R wrote the extras.
+  - A newer Dispatch-R wrote the database.
   - Nobody has answered yet whether the folder is a copy (section 8).
 
 ## 8. Handing over, checking out, and copies
 
 - **Handing over:** Dispatch-R finishes the save under way. It writes each
   waiting change that the home program's files can take, and shows the changes
-  that still wait. Then it deletes the old files that it kept (section 2),
-  records in `layout.json` that the layout is handed over, and removes the
+  that still wait. Then it records in the database that the layout is handed
+  over, writes a last copy of the database into the folder, and removes the
   in-use mark. After that, Dispatch-R writes nothing at all in the layout's
   folder, not even in the extras. The layout stays handed over after a restart.
   When a person takes it back, Dispatch-R catches up. Quitting Dispatch-R also
@@ -494,13 +450,14 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
   extra step.
 - **Checking out** makes a full copy for another computer and gives the
   check-out an ID. The home copy keeps that ID with a fingerprint of every file
-  except `layout.json` and `in-use.json`. Files from outside the layout's folder
-  are placed inside the copy, which then works by itself. The copy has the ID
-  too, so the other computer recognizes it as a check-out.
+  except the extras. Files from outside the layout's folder are placed inside
+  the copy, which then works by itself. The copy has the ID too, so the other
+  computer recognizes it as a check-out.
 - **Checking in** compares the home copy with those fingerprints. In a layout
   shared by area, only the files that Dispatch-R may write at home are compared
   and replaced. If nothing has changed, the returned files replace the home copy
-  in one save, and the outside files go back to where they came from. If
+  in one save, and the outside files go back to where they came from. Dispatch-R
+  joins the returned database with the home database, as described below. If
   something has changed, the person sees the differences and chooses which copy
   to keep. The replaced files are kept for 30 days. If Dispatch-R may not write
   the roster at home, the person also sees the changes that someone made to the
@@ -509,15 +466,56 @@ The extras are always in the layout's folder, in a subfolder named `dispatch-r`:
 - **Taking a check-out back** cancels its ID and makes the home copy writable.
   If that copy is brought back later, Dispatch-R does not check it in. The copy
   can still be opened as a separate layout.
-- **A copy is told apart from the original by its save mark.** Each save puts a
-  new random save mark in the extras. The install keeps the newest one and the
-  folder's location. If either differs, or if the install has never opened the
-  layout, Dispatch-R asks whether the folder is a separate layout or the same
-  layout after it was moved or restored. If the location is the same and the
-  change log holds the save mark that the install kept, another install has
-  saved the same layout, and Dispatch-R does not ask. Until someone answers that
-  question, the layout is read-only and nothing about it is sent to other
-  programs. A separate layout gets new IDs throughout, in one save.
+- **A copy is told apart from the original by its save mark.** Each change puts
+  a new random save mark in the change log. The install keeps a note of the
+  folder's location and of the save mark in the last copy of the database that
+  it wrote there. In each of these cases, Dispatch-R asks the person to pick one
+  of three answers. The folder is a separate layout, the same layout in a new
+  place, or an older version that someone put back:
+  - The location is new to this install.
+  - This install has never opened the layout.
+  - The change log in the folder does not have the save mark in that note.
+
+  In one case, the save mark is missing and Dispatch-R still does not ask. A
+  file server that loses its power can bring back an older copy. Dispatch-R then
+  checks two things in its own change log. The log has every change that is in
+  the folder's copy. The log also shows that the copy lacks only changes from
+  the last 10 minutes before Dispatch-R lost touch with the folder. If both are
+  true, Dispatch-R writes a new copy without asking. If the location is the same
+  and the change log in the folder has the save mark in the note, any newer
+  changes came from another install. Dispatch-R does not ask in that case. Until
+  someone answers that question, the layout is read-only and nothing about it is
+  sent to other programs. A separate layout gets new IDs throughout, in one
+  save.
+- **If the folder is the same layout and nobody put an older version back,
+  Dispatch-R compares the change log in the folder with the change log in its
+  own database:**
+  - If this computer has no database for the layout, Dispatch-R starts with a
+    copy of the folder's database.
+  - If the two logs have the same changes, Dispatch-R uses the database that
+    made the copy with the higher number. For example, only the newer database
+    shows that the layout was handed over.
+  - If only one of them has changes that the other lacks, Dispatch-R goes on
+    with the database that has more changes.
+  - If each has changes that the other lacks, Dispatch-R joins the two
+    databases.
+- **A layout that is handed over or checked out stays that way.** An install can
+  be out of touch while another install hands the layout over. A file server
+  that loses its power can also bring back a copy from before the hand-over. For
+  that reason, the database with the higher copy number decides whether the
+  layout is handed over or checked out, whichever database Dispatch-R goes on
+  with. If the numbers are the same, the database on this computer decides. The
+  layout is read-only (section 3) if either database has it marked as read-only.
+- **Dispatch-R joins two databases change by change.** Each change has a
+  permanent ID, so no change is added twice. If only one side changed a value,
+  the joined database has that value. If both sides changed the same value in
+  different ways, the value from the folder stays. The office lists both
+  versions, and a person picks the version to keep. Before it joins them,
+  Dispatch-R makes a backup of both databases.
+- **If the folder is an older version that someone put back,** the folder's
+  database replaces the database on this computer. Dispatch-R first makes a
+  backup of its own database. It then lists the changes that were undone. The
+  person can apply them again.
 - Ending the read-only state, moving a layout to another install, restoring,
   handing over, checking out, checking in, and taking a layout back each need a
   permission. The first sign-in has it from the start, as it has every
@@ -540,17 +538,10 @@ What JMRI's files hold is described in
   file in `roster/` whose name ends in `.xml` for a roster entry.
 - **JMRI's `.bak` files are kept up.** When Dispatch-R replaces a file, the old
   version also becomes the `.bak` file, where JMRI users look for it.
-- **The sign that JMRI has opened Operations** is a new folder in
-  `operations/autoBackups/`. JMRI makes one when someone opens Operations,
-  before it saves any file there, if its [automatic
-  backups](https://www.jmri.org/help/en/package/jmri/jmrit/operations/Operations.shtml)
-  are on. Starting JMRI without opening Operations makes no folder (see the
-  reference description).
-- **JMRI can hold the cars in memory without that sign.** For example, a program
-  can ask JMRI's web server for the cars, or automatic backups can be off. If
-  JMRI then saves an old copy, the changed file trips the write guard. A person
-  confirms which version is accurate (section 3), and the values that JMRI
-  replaced are still in the change log. JMRI's [help
+- **A person closes JMRI before Dispatch-R writes.** JMRI holds the cars in
+  memory while it runs. If JMRI then saves an old copy, the changed file trips
+  the write guard. A person confirms which version is accurate (section 3), and
+  the values that JMRI replaced are still in the change log. JMRI's [help
   pages](https://www.jmri.org/help/en/html/setup/Dropbox.shtml) warn that its
   files are not made for two programs to change at once.
 - **A profile can keep its user files outside the profile folder.** Each
@@ -577,19 +568,52 @@ What JMRI's files hold is described in
 ## 10. How this is tested
 
 - Tests stop a save after every step, start the program again, and check that
-  the layout is either as it was or fully saved.
+  the change is either absent or fully saved.
 - The same tests run on a local disk and on a network share.
 - Another program is made to change, hold open, empty, and remove a file at each
   step. A test then changes a car without a restart. The new change waits, and
   the other program's file still has that program's contents.
-- The same tests stop Dispatch-R after each step that ends an unfinished save.
-  After a restart, each change in the note is carried out at most once. Each
-  value in those changes is in the home program's files, waits, or is in the
-  list of values with two versions. The tests also cover a save that writes
-  waiting changes, and a save of a new locomotive whose roster entry waits.
-- A test stops a save that releases a track warrant before the save writes its
-  entry in the change log. After a restart, the warrant is still in force, and
-  nothing about the warrant waits.
+- After each of these stops, each change is in the database exactly once or not
+  at all. Each value in a saved change is in the home program's files, is still
+  waiting, or is in the list of values with two versions. The tests also cover a
+  save of a new locomotive whose roster entry waits.
+- The same tests open the folder on a second install after each stop. The folder
+  has the file list whenever one of the home program's files has been replaced,
+  so the second install can finish the save.
+- A test puts back the old contents of a file, as a file server that lost its
+  power would. Dispatch-R saves the file again. If the file has any other
+  contents, Dispatch-R leaves it alone.
+- A test changes the same layout on two installs, and then joins the two
+  databases. Every change is there once. If both installs changed the same
+  value, the office lists both versions.
+- A test starts Dispatch-R with a data folder on a network share. Dispatch-R
+  does not start.
+- A test issues a track warrant while the layout's folder cannot be written.
+  Dispatch-R refuses it. After each warrant that Dispatch-R does issue, a second
+  install that opens the folder finds the warrant.
+- Another program writes to an old file that it opened before the save. Before
+  the next save, that program's file gets its name back, and the office lists
+  its values.
+- A test adds a document and stops Dispatch-R at every step. After a restart,
+  the record and the document are both there or both missing. The test then
+  removes the document from the folder, as a file server that lost its power
+  would. Dispatch-R writes the document again.
+- A test makes two copies of the database with no change between them. A second
+  install uses the newer one.
+- One install loses the share and saves a change. A second install then hands
+  the layout over. When the first install is back, it writes nothing in the
+  folder and shows the layout as handed over.
+- A test hands a layout over while a change waits. It then puts back the copy of
+  the database from before the hand-over. Dispatch-R writes nothing in the
+  folder and still shows the layout as handed over.
+- One install writes several copies. Another install then writes a copy and is
+  stopped before it moves the older copies. A third install opens the newest
+  copy.
+- A test saves 60 times in 10 minutes in a layout of the size in ARCH-8. The
+  copy in the folder is no larger than after the first save, apart from the
+  changes in the log.
+- A test puts an older folder back and picks that answer. A fact that only
+  Dispatch-R keeps has its older value again.
 - A test stops a save in the middle of writing a new roster file, starts
   Dispatch-R again, and makes another save. The folder has no roster file with
   partial contents under its real name.

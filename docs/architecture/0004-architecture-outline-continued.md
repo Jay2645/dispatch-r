@@ -483,13 +483,15 @@ detail:
   this section hold for every home program.
 - **An area set read-only is never written, whatever is asked.** If a change
   needs the home program's files and those files cannot be written now,
-  Dispatch-R saves the change in files that only Dispatch-R uses. The change
-  waits there until Dispatch-R can write it to the home program's files. An
-  addition, a change, and a deletion can all wait. Dispatch-R never refuses a
-  change only because the home program's files cannot take it now. A track
-  warrant never waits. If Dispatch-R cannot save it in the extras at once, the
-  warrant is refused (0001, section 5). Record 0007, section 7 has the rules for
-  a change that waits.
+  Dispatch-R saves the change in its own database. The change waits there until
+  Dispatch-R can write it to the home program's files. An addition, a change,
+  and a deletion can all wait. Dispatch-R never refuses a change only because
+  the home program's files cannot take it now. A track warrant never waits.
+  Dispatch-R issues or releases a warrant only after a copy of the database with
+  that change is in the layout's folder. A second Dispatch-R that opens the
+  folder then finds the warrant. If the copy cannot be written, Dispatch-R takes
+  the change back and refuses the request (0001, section 5). Record 0007,
+  section 7 has the rules for a change that waits.
 - **When a file changes outside Dispatch-R, what happens depends on what
   Dispatch-R was doing with it:**
   - If Dispatch-R only reads the file, Dispatch-R loads the new version.
@@ -518,8 +520,9 @@ detail:
   is told, and the change waits. If Dispatch-R cannot save the waiting change
   either, the change is listed as not saved. No screen shows a layout change as
   done until the change is on disk.
-- The facts that only Dispatch-R keeps go in the extras subfolder, as plain
-  files.
+- The facts that only Dispatch-R keeps go in a database on the computer that
+  Dispatch-R runs on. Dispatch-R puts a copy of the database in the layout's
+  folder a few seconds after a change (0007, section 7).
 - **A folder stays in the version of JMRI's file formats it was found in.**
   Dispatch-R never upgrades one silently. The JMRI that was using the
   folder can still open it.
@@ -547,12 +550,14 @@ detail:
   divides a layout into these areas itself, and they do not follow from how JMRI
   lays out its files. A file is written only when every area in it can be
   written. Record 0007, section 9 lists the files of each area in JMRI. The
-  extras are read-only only when the layout is handed over or checked out, or
-  when another Dispatch-R has it. To share a folder with a JMRI that is still
-  running, Dispatch-R writes only the areas it has been given.
-- The whole layout is small enough to hold in memory: tens of thousands of
-  items at the largest (ARCH-8). No database is needed, and a database file,
-  which needs locking, never appears in the folder.
+  subfolder `dispatch-r` is read-only only when the layout is handed over or
+  checked out, or when another Dispatch-R has it. To share a folder with a JMRI
+  that is still running, Dispatch-R writes only the areas it has been given.
+- The whole layout is small enough to hold in memory: tens of thousands of items
+  at the largest (ARCH-8). The database makes sure that a change is saved whole.
+  Dispatch-R opens it only on its own computer, because a database that is in
+  use needs locks. The copy in the folder needs no lock, because Dispatch-R
+  never works in that copy.
 
 ## 13. The no-unsafe rule in the structure
 
@@ -617,10 +622,10 @@ detail:
   window, Quit, and the same-computer entry point come later.
 - Closing the window closes the page in it. SETUP-10 lists when closing it also
   quits Dispatch-R.
-- In a container, the layout's folder and the data folder are both mounted
-  from outside, so the container can be replaced without losing either. The
-  data folder holds the install's secrets, so it is not put on a network share
-  that other computers can read.
+- In a container, the layout's folder and the data folder are both mounted from
+  outside, so the container can be replaced without losing either. The data
+  folder holds the install's secrets and the layout's database, so it is not put
+  on a network share (0007, section 7).
 - **A settings file that a person edits by hand is a [TOML](https://toml.io/)
   file.** TOML is easy to read, and people can write comments in the file. JSON
   has no comments.

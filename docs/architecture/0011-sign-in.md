@@ -38,11 +38,16 @@ record, and it fills in section 9 of
 - **The setup code.** If the install has no sign-in when Dispatch-R starts,
   Dispatch-R makes a one-time setup code. The code has 20 letters and digits,
   and none that look alike.
-- **If the file of sign-ins is there and cannot be read,** Dispatch-R makes no
-  setup code. Dispatch-R reports the fault in the log and on every page. A
-  damaged file then never opens setup to whoever reads the log. The person who
-  runs the computer puts the file back from a backup of the data folder. Without
-  a backup, that person deletes the file and sets up again.
+- **If the folder `sign-ins` holds any file and Dispatch-R cannot read the
+  sign-ins from the folder,** Dispatch-R makes no setup code. The folder is in
+  the data folder and holds the database of sign-ins (section 9). Dispatch-R
+  reports the fault in the log and on every page. A damaged database then never
+  opens setup to whoever reads the log. The person who runs the computer closes
+  Dispatch-R and puts the whole folder back from a backup of the data folder.
+  Without a backup, that person deletes the whole folder and sets up again.
+  SQLite can keep recent changes in a second file beside the database. If a
+  person deleted only the database, that second file could bring deleted
+  sign-ins back.
 - **The setup links.** Dispatch-R builds one link for each of its own addresses
   in `install.toml`, and puts the code after the `#`. A browser sends that part
   of a link to no server when it opens the page. A link to `localhost` works
@@ -86,8 +91,8 @@ record, and it fills in section 9 of
 - **The setup address answers on the local network only** (0004, section 9).
 - **Someone who can read the log could use a link first.** The code works once,
   so the person who installed Dispatch-R then finds that the link no longer
-  works. That person deletes the file of sign-ins, starts Dispatch-R again, and
-  sets up again.
+  works. That person closes Dispatch-R, deletes the folder `sign-ins`, starts
+  Dispatch-R again, and sets up again.
 - **Setting up again ends every session, invite, code, and token that is left
   from before.** Setting up again does not undo what was switched on before,
   such as a setting, a script, or a plugin. The person who sets up again then
@@ -211,16 +216,16 @@ record, and it fills in section 9 of
   calls to sign in (ACC-13).
 - **If a request carries an API token,** Dispatch-R ignores the request's
   cookie.
-- **On disk,** each session is one small file in the data folder. The file is
-  named after a hash of the session's ID. The file holds the session's data and
-  its end, and never the ID. A copy of the data folder then gives nobody a
-  working cookie.
-- **In memory.** Dispatch-R reads the session files and the file of sign-ins
-  when it starts, and then holds every session and every sign-in in memory.
-  Checking a session never waits for the disk ([0010](0010-train-safety.md),
-  section 3). Finding the sign-in of a session never waits for the disk either.
-  If a visit moves a session's end to a later day, Dispatch-R answers the
-  request without waiting for the file to be written.
+- **On disk,** each session is one row in the database of sign-ins (section 9).
+  The row holds a hash of the session's ID, the session's data, and its end. The
+  row never holds the ID. A copy of the data folder then gives nobody a working
+  cookie.
+- **In memory.** Dispatch-R reads the database of sign-ins when it starts, and
+  then holds every session and every sign-in in memory. Checking a session never
+  waits for the disk ([0010](0010-train-safety.md), section 3). Finding the
+  sign-in of a session never waits for the disk either. If a visit moves a
+  session's end to a later day, Dispatch-R answers the request without waiting
+  for the database.
 - **Signing in** first ends any session that the browser already has, and then
   gives the browser a new session ID. A shared computer's session is the
   exception. That session has a cookie with another name, and signing in leaves
@@ -237,31 +242,29 @@ record, and it fills in section 9 of
   people", and counts as a change to that person's sign-in (section 4).
 - **An ended session stays ended after a restart.** If a person or a rule of
   this record ends a session, Dispatch-R first ends it in memory, and closes its
-  WebSockets. Dispatch-R then deletes the session's file, and answers the
-  request only after that. If the file cannot be deleted, the answer reports the
-  failure.
+  WebSockets. Dispatch-R then deletes the session's row, and answers the request
+  only after the deletion is on the disk. If the row cannot be deleted, the
+  answer reports the failure.
 - **Sessions and sign-in for [axum](https://github.com/tokio-rs/axum)** come
   from [axum-login](https://crates.io/crates/axum-login) and
   [tower-sessions](https://crates.io/crates/tower-sessions). The store for the
-  session files is our own, for two reasons. Each file is named after a hash of
-  the session's ID, and Dispatch-R holds every session in memory.
-  [tower-sessions-file-store](https://crates.io/crates/tower-sessions-file-store)
-  names each file after the session's ID. Each of the other stores that
-  tower-sessions lists keeps sessions in a database, in memory only, or in the
-  cookie. Dispatch-R uses no database (0001, decision 1). A session has to
-  outlast a restart, and the office has to be able to end a session. Each file
-  is written whole with
-  [atomic-write-file](https://crates.io/crates/atomic-write-file).
+  sessions is our own, for two reasons. First, the database holds only a hash of
+  each session's ID. Second, Dispatch-R holds every session in memory.
+  [tower-sessions-rusqlite-store](https://crates.io/crates/tower-sessions-rusqlite-store)
+  and
+  [tower-sessions-sqlx-store](https://crates.io/crates/tower-sessions-sqlx-store)
+  both save the ID itself. Whoever copied the database would then have working
+  cookies.
 
 ## 4. People, roles, and permissions
 
-- **A person record** is in the layout's folder. The record holds a permanent ID
-  and a name, and it gives no permission (0001, section 5).
-- **A sign-in** is in the install's data folder. A person's sign-in holds the
-  name to sign in with, the password's hash, and that person's roles. It also
-  holds the permissions given to that person one by one, and the link to a
-  person record (section 6). A shared computer's sign-in holds a name, roles,
-  and permissions, and no password (section 5).
+- **A person record** is in the layout's database (0007, section 7). The record
+  holds a permanent ID and a name, and it gives no permission (0001, section 5).
+- **A sign-in** is in the database of sign-ins, in the install's data folder. A
+  person's sign-in holds the name to sign in with, the password's hash, and that
+  person's roles. It also holds the permissions given to that person one by one,
+  and the link to a person record (section 6). A shared computer's sign-in holds
+  a name, roles, and permissions, and no password (section 5).
 - **A permission** is a name that a module declares. Each module names the
   permission that each of its requests and questions needs (0001, section 6).
   Record 0010, section 1, lists the permissions for running trains.
@@ -703,9 +706,9 @@ record, and it fills in section 9 of
   install had HTTPS, the person sets a new one over HTTPS.
 - **Whoever can open the data folder of the computer that runs Dispatch-R can do
   everything.** That person can use the link of section 7, copy the folder, or
-  change the file of sign-ins. No rule inside Dispatch-R stops that. Keep that
-  computer where only trusted people reach its files. The setup page gives that
-  advice, and the install guide has to give it too.
+  change the database of sign-ins. No rule inside Dispatch-R stops that. Keep
+  that computer where only trusted people reach its files. The setup page gives
+  that advice, and the install guide has to give it too.
 - **Anyone who walks up to a shared computer can do what that computer may do**
   (section 5).
 
@@ -713,26 +716,33 @@ record, and it fills in section 9 of
 
 | Thing | Place |
 |---|---|
-| Sign-ins, with hashes, roles, and links | `sign-ins.json` in the install's data folder |
-| Invites that nobody has used yet | `sign-ins.json` |
-| Sessions, including the session of each paired device | One file each, in `sessions/` in the data folder |
+| Sign-ins, with hashes, roles, and links | The database of sign-ins, `sign-ins/sign-ins.sqlite3` in the install's data folder |
+| Invites that nobody has used yet | The database of sign-ins |
+| Sessions, including the session of each paired device | The database of sign-ins |
 | API tokens | In the install's data folder. TODO: name the file in the decision record on tokens |
 | Pairing codes | In memory only. A restart ends them |
 | The setup links | `setup-link.txt` in the data folder, and the log |
 | The links for a forgotten password | `reset-link.txt` in the data folder |
-| The notes that a link from the data folder was used | `sign-ins.json` |
-| Person records | `records/people.json` in the extras of the layout's folder (0007, section 7) |
+| The notes that a link from the data folder was used | The database of sign-ins |
+| Person records | The layout's database (0007, section 7) |
 
-Dispatch-R writes the file of sign-ins whole with atomic-write-file, as it
-writes a session's file (section 3). After a power cut, the file holds the
-sign-ins from before the change or from after it. For a change to a sign-in, a
-role, or an invite, Dispatch-R writes the file first. Dispatch-R then makes the
-change in memory, and answers the request. If the write fails, Dispatch-R does
-not make the change, and the answer reports the failure.
+The database of sign-ins is an [SQLite](https://sqlite.org/) file. The database
+of a layout is another file (0007, section 7). Dispatch-R puts a copy of the
+layout's database in the layout's folder. Dispatch-R never copies the database
+of sign-ins there. Dispatch-R makes the folder `sign-ins` itself. On Linux and
+on a Mac, it sets the folder's permissions so that only the user that runs
+Dispatch-R can open it. Dispatch-R checks those permissions at every start and
+repairs them. On Windows, the folder has the permissions of the data folder.
 
-The data folder is never inside the layout's folder, or on a network share that
-other computers can read (0001, section 4). The install guide gives the same
-rule. The layout's folder may be on a network share (JMRI-5).
+After a power cut, the database holds the sign-ins from before the change or
+from after it. For a change to a sign-in, a role, or an invite, Dispatch-R saves
+the change in the database first. Dispatch-R then makes the change in memory,
+and answers the request. If the save fails, Dispatch-R does not make the change,
+and the answer reports the failure.
+
+The data folder is never inside the layout's folder, or on a network share
+(0001, section 4). The install guide gives the same rule. The layout's folder
+may be on a network share (JMRI-5).
 
 ## 10. How this is tested
 
@@ -798,6 +808,20 @@ rule. The layout's folder may be on a network share (JMRI-5).
   sets up, deletes the sign-ins, and sets up again with the same person picked.
   The layout must then hold one person record, with the first ID. A cookie and a
   token from the first setup must no longer work.
+- **Secrets stay out of the layout's folder.** A test makes one of each secret
+  that the install keeps (0001, section 4), and saves a change. The test then
+  searches every file in the layout's folder. The test fails if it finds one of
+  those secrets, a hash of one, or a name to sign in with.
+- **Other users of the computer cannot open the sign-ins.** On Linux, a test
+  makes the first sign-in and reads the permissions of the folder `sign-ins`.
+  Only the user that runs Dispatch-R may open it.
+- **A deleted folder of sign-ins stays deleted.** A test kills Dispatch-R in the
+  middle of a change to a sign-in, deletes the folder `sign-ins`, and sets up
+  again. No sign-in, session, or token from before may work.
+- **A damaged database never opens setup.** A test tries two cases. In the
+  first, the database of sign-ins has damaged contents. In the second, the
+  database is gone and only SQLite's second file is left in the folder
+  `sign-ins`. Dispatch-R makes no setup code in either case.
 - **The first save.** A test starts from a made-up layout in a
   [JMRI](https://www.jmri.org/) folder with no extras, and from an empty data
   folder. The test sets up with "I am new" picked, and saves one change.
@@ -821,12 +845,12 @@ rule. The layout's folder may be on a network share (JMRI-5).
   limit.
 - **An ended session stays ended.** A test signs out, starts Dispatch-R again
   with the same data folder, and sends the old cookie. The request must be
-  refused. If the session's file cannot be deleted, the answer to the sign-out
+  refused. If the session's row cannot be deleted, the answer to the sign-out
   must report the failure.
 - **A change to a sign-in is on disk before it is answered.** A test makes the
-  write of the file of sign-ins fail. The answer must report the failure. The
+  save in the database of sign-ins fail. The answer must report the failure. The
   sign-ins in memory must be as they were, and a new start must read the old
-  file.
+  sign-ins.
 - **The notice reaches the person.** The only sign-in that holds "Everything" is
   signed in on one browser. A test uses a link from the data folder in a second
   browser, and loads a page there. The first browser must still show the notice.

@@ -62,26 +62,30 @@ Words used here:
 - **Storage module:** the module that turns one home program's files into
   records and changes into files ([0006](0006-reading-and-saving-a-layout.md)).
 - **The office:** the screens where Dispatch-R is set up.
-- **Extras:** a subfolder that Dispatch-R adds to the layout's folder, to
-  hold what the home program has no place for. JMRI ignores it.
+- **Extras:** what Dispatch-R adds to a layout, to hold what the home program
+  has no place for. The extras are the layout's database, on the computer that
+  Dispatch-R runs on, and the subfolder `dispatch-r` in the layout's folder. The
+  subfolder holds a copy of the database, the backups, and other files (0007,
+  section 7). JMRI ignores the subfolder.
 - **Lease:** a controller's standing claim on the trains it is driving, which
   ends when the controller goes away.
 
 ## The decisions, in one page
 
 1. **One server program holds the layout in memory, and nothing else in
-   Dispatch-R changes it.** No database is used. JMRI may change the same
+   Dispatch-R changes it.** Facts that the home program has no place for are
+   saved in an [SQLite](https://sqlite.org/) database. JMRI may change the same
    folder; how the two share it is settled in 0004, section 12.
 2. **Everything that changes the layout joins one orderly line.** A request
    passes one permission check. An observation is taken as fact. An order to
    stop trains goes straight to the hardware. Every other command to the
    hardware and every change to the files goes through the line.
    Section 1 covers scripts and the paths that lie outside Dispatch-R.
-3. **Different types of state are kept apart:** the layout (the folder), the
-   install (secrets and this computer's settings), and the live state of the
-   layout (in memory only, apart from the list of trains being driven, the
-   route locks in force, and the last known place of each train, which section 4
-   describes).
+3. **Different types of state are kept apart:** the layout (the folder and the
+   layout's database), the install (secrets and this computer's settings), and
+   the live state of the layout (in memory only, apart from the list of trains
+   being driven, the route locks in force, and the last known place of each
+   train, which section 4 describes).
 4. **Every thing has one permanent ID, in one format, used everywhere.** A thing
    never has a second key. The format is chosen for the strictest place an ID
    will ever be used.
@@ -241,15 +245,15 @@ section 7, for the one way to lose a change that waits.
   back what someone else changed. Requests that only add something, such as
   logging a new bad order, have nothing to collide with. If the sender is
   allowed to make them, they go through. If the home program's files cannot be
-  written now, Dispatch-R saves the change in files that only Dispatch-R uses.
-  The change waits there (0004, section 12). The answer is `saved`, so the
-  sender can forget the request. A track warrant never waits. Dispatch-R issues
-  or releases the warrant at once, or refuses the request (section 5). Every
-  record that a request creates carries its own ID. Every entry that a request
-  adds to a thing's history also carries an ID. A repeat that arrives after the
-  record of request IDs has moved on still finds the entry there under its ID
-  and adds nothing. The repeat is answered as done and never overwrites what has
-  been changed since.
+  written now, Dispatch-R saves the change in its database. The change waits
+  there (0004, section 12). The answer is `saved`, so the sender can forget the
+  request. A track warrant never waits. Dispatch-R issues or releases the
+  warrant at once, or refuses the request (section 5). Every record that a
+  request creates carries its own ID. Every entry that a request adds to a
+  thing's history also carries an ID. A repeat that arrives after the record of
+  request IDs has moved on still finds the entry there under its ID and adds
+  nothing. The repeat is answered as done and never overwrites what has been
+  changed since.
 - **A new label code can collide, so it is treated as a change.** A device
   that creates things while offline may only use item and container codes
   that the layout has set aside for it beforehand, each scheme counted on its
@@ -305,26 +309,21 @@ section 7, for the one way to lose a change that waits.
   asking. What a script itself goes on to start is its own affair. An automation
   also waits for approval when it has changed outside Dispatch-R or arrived in a
   folder from somewhere else.
-- **A change that touches several files cannot be saved in one stroke,** and no
-  network share offers a way to make it so. Before the first file is written, a
-  note of the whole change is written in the extras, and it is cleared when the
-  last file is done. Whenever a save stops partway, whether the program was cut
-  off or a file would not write while it was running, that note is used to
-  finish the change or to undo the part already written, before anything else
-  happens. First, though, the program looks for a file that the save left
-  missing. If the program finds one, it puts the old file back. Then each file
-  is compared with what the note expected. If another program has changed one in
-  the meantime (someone carried on in JMRI after a crash), the program leaves
-  the other program's files as they are. The write guard then trips (0004,
-  section 12). The user is shown which changes were not applied. If the change
-  can be neither finished nor undone, the user is shown exactly which parts were
-  saved and which were not, never a blanket "not saved". A change that such a
-  save could not write waits (0004, section 12). Record
+- **A change that touches several files of the home program cannot be saved in
+  one stroke,** and no network share offers a way to make it so. Dispatch-R's
+  database can save a change in one stroke, so every change is saved there
+  first. Before Dispatch-R replaces the first file of the home program, the
+  database has a list of the files with their new contents. If the save stops
+  partway, Dispatch-R goes through the list again before anything else happens.
+  If another program has changed a file in the meantime (someone carried on in
+  JMRI after a crash), Dispatch-R leaves that program's files as they are. The
+  write guard then trips (0004, section 12), and the change waits. The user is
+  shown which changes are not in the home program's files yet. Record
   [0007](0007-saving-changes-to-a-layout.md) designs this.
-- The IDs of requests already carried out are **kept with the layout**, in
-  the extras, and are written only after the change itself is on disk. They
-  survive a restart and travel with a check-out, for at least as long as a
-  phone's queue may wait.
+- The IDs of requests already carried out are **kept with the layout**, in the
+  extras. The ID of a request is saved in one step with its change. The IDs
+  survive a restart and travel with a check-out. Dispatch-R keeps them at least
+  as long as a request may wait in a phone's queue.
 - **A request's ID counts only together with who sent it and what it said.**
   The record holds the sender and a fingerprint of the request beside the ID.
   The sender here is the person, the token, or the shared computer, not the
@@ -338,16 +337,13 @@ section 7, for the one way to lose a change that waits.
   The same ID arriving from someone else, or with different contents, is
   refused, never skipped, so one sender cannot cancel another's change and a
   careless program cannot lose its own.
-- **A request that asks for what is already so is answered as done.** The
-  checks come in a fixed order. First the request's ID against the record
-  above: an exact repeat from the same sender is answered as done even if that
-  sender's permissions have since been reduced, which gives away nothing they
-  did not know. Then the permission check, then this one, and only then any
-  other reason to refuse it, so that a refusal gives a requester nothing they
-  were not allowed to see, beyond the bare fact that a request ID is already
-  taken. If the server stopped between saving a change and noting its ID, the
-  repeat finds the car already on the shelf it asks for, and that is success,
-  not a conflict.
+- **A request that asks for what is already so is answered as done.** The checks
+  come in a fixed order. First the request's ID against the record above: an
+  exact repeat from the same sender is answered as done even if that sender's
+  permissions have since been reduced, which gives away nothing they did not
+  know. Then the permission check, then this one, and only then any other reason
+  to refuse it, so that a refusal gives a requester nothing they were not
+  allowed to see, beyond the bare fact that a request ID is already taken.
 - The offline queue is a list of layout changes waiting to go through the same
   permission check. The web page keeps the queue in the browser. If the
   connection drops while a page is open, a person can keep making changes, and
@@ -442,12 +438,12 @@ other way it is the opposite.
   layout and never touch the one being worked on.
 - **For a layout change, disk comes first.** The task works out the change,
   hands it to be saved, and only when the save has succeeded does the finished
-  copy that screens read change and the event go out. If the save fails, it is
-  finished or undone as section 1 describes, the layout in memory is brought
-  back in line with what is on disk, and each request is told what became of it.
-  For a change that was requested, memory never shows anyone something the disk
-  does not have. If a change waits for the home program's files, the change is
-  already on disk in the files that only Dispatch-R uses.
+  copy that screens read change and the event go out. If the save fails, the
+  database has nothing of the change. The layout in memory is brought back in
+  line with what is on disk, and each request is told what became of it. For a
+  change that was requested, memory never shows anyone something the disk does
+  not have. If a change waits for the home program's files, the change is
+  already on disk in Dispatch-R's database.
 - The logic that decides things has no clock and makes no random numbers of its
   own. The time and any new ID are handed in from outside, so the same code runs
   in the server, in the browser, and in tests. Time limits in seconds or minutes
@@ -460,8 +456,8 @@ other way it is the opposite.
 
 | | Contents | Location | Survives a restart? |
 |---|---|---|---|
-| **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | The layout's folder: JMRI's files, plus Dispatch-R's extras subfolder | Yes |
-| **The install** | Everyone's sign-ins; sessions, paired devices, invites, the one-time setup code, the one-time code for a forgotten password, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, where the layout's folder is, and what waits to be written to that folder (0007, section 7) | A data folder belonging to this computer, container, or USB stick. The folder on a stick moves with the stick from one computer to the next. The data folder is never inside the layout's folder or on a network share that other computers can read | Yes |
+| **The layout** | Equipment, places, roster, operations, track, automations, scripts, people as names, history (repairs, sessions), and the IDs of requests already carried out | JMRI's files in the layout's folder, and the layout's database on this computer. A copy of the database is in the layout's folder | Yes |
+| **The install** | Everyone's sign-ins; sessions, paired devices, invites, the one-time setup code, the one-time code for a forgotten password, API tokens, the permissions given to each automation and script, which modules are switched on and who switched each on, which hardware connections this computer uses, keys for Home Assistant, MQTT, AT Protocol, and any mail server, which entry points are open, what starts with the program, and where the layout's folder is | A data folder belonging to this computer, container, or USB stick. The folder on a stick moves with the stick from one computer to the next. The data folder is never inside the layout's folder or on a network share | Yes |
 | **The live layout** | Speeds, directions, track power, occupancy, which devices are connected, route locks | Memory. Dispatch-R also saves a few of these facts in files. The list under this table names them | Only the facts that Dispatch-R saves in files |
 
 - The layout's folder can be copied, checked out to a show laptop, or handed
@@ -489,10 +485,10 @@ other way it is the opposite.
   its connection settings inside the folder too. Some are shared, and some are
   in a subfolder for each computer. What Dispatch-R reads from those and what it
   writes to them is in 0007, section 9.
-- **The install keeps a copy of the layout's records.** If the server starts
-  while the layout's folder cannot be reached, the server uses that copy (0007,
-  section 7). The files in the layout's folder are still the layout, and the
-  copy never replaces them.
+- **Secrets are never in the layout's database,** because a copy of that
+  database goes into the layout's folder. If the server starts while the
+  layout's folder cannot be reached, the server works from the database (0007,
+  section 7).
 - Live state is rebuilt by asking the hardware after a restart. Dispatch-R
   never restores a speed or turns track power back on from memory of what it
   was doing before.
@@ -603,12 +599,9 @@ other way it is the opposite.
   afterwards. Live control is not history. A train's run may be summed up in one
   entry but is never logged notch by notch. What JMRI changed while Dispatch-R
   was not running is entered when Dispatch-R catches up, as an observed change
-  with no exact time. History only grows, and the record of request IDs is long
-  and trimmed only by age, so both are kept in pieces by period, and adding to
-  them never rewrites a large file. An observed entry that cannot be written
-  because the folder is read-only is kept in the install's data folder, which
-  can always be written, and moved into the layout when the folder can be. The
-  office shows what is waiting. The details are in 0007, section 7.
+  with no exact time. The history and the record of request IDs are both in the
+  database. Adding an entry does not rewrite the older ones. The details are in
+  0007, section 7.
 
 ## 5. The model in outline
 
@@ -694,13 +687,11 @@ other way it is the opposite.
   Assistant entity.
 - **Something new in JMRI simply gets an ID.** A car, a locomotive, a location,
   a track, a train, or a route can appear in JMRI's files. If no ID has gone
-  missing in the same load, it is new, and it is given an ID with no fuss. If
-  the folder cannot be written at that moment, Dispatch-R keeps the new ID in
-  the install's data folder. Until Dispatch-R has written the ID to the layout's
-  folder, the new thing is sent to no integration. If two installs each gave the
-  thing an ID in that time, Dispatch-R keeps the ID that is written to the
-  layout's folder first. The other install then uses that ID in its waiting
-  changes.
+  missing in the same load, it is new, and it is given an ID with no fuss. Until
+  the copy of the database in the layout's folder holds the new ID, the new
+  thing is sent to no integration. If two installs each gave the thing an ID in
+  that time, Dispatch-R keeps the ID that is written to the layout's folder
+  first. The other install then uses that ID in its waiting changes.
 - **A match that fails is never patched up silently.** If an ID has lost its
   JMRI entry and an unfamiliar entry has appeared in the same load (a
   renumbering, a relabel, or a thing deleted and added again), Dispatch-R does
