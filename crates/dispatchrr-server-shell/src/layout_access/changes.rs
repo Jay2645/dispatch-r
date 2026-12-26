@@ -8,7 +8,7 @@
 //! files by name. If a name belonged to a link, the save could change the wrong
 //! file.
 
-use std::fs::{self, File};
+use std::fs::{self, File, OpenOptions};
 use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
 
@@ -31,6 +31,19 @@ impl LayoutAccess {
     pub fn write_new(&self, file: &Path, contents: &[u8]) -> Result<(), AccessError> {
         let found = self.find_to_change(file)?;
         write_and_flush(&found, contents).map_err(|error| unwritable(file, error))
+    }
+
+    /// Writes the contents of a file again and flushes them to the disk.
+    /// `contents` is what the file already holds.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`AccessError`] if the file is outside `dispatch-r`, if there
+    /// is a link at `dispatch-r` or below it, if the file is missing, or if the
+    /// write fails.
+    pub fn write_again(&self, file: &Path, contents: &[u8]) -> Result<(), AccessError> {
+        let found = self.find_to_change(file)?.file;
+        write_over(&found, contents).map_err(|error| unwritable(file, error))
     }
 
     /// Removes a file. If the file is already gone, this function succeeds.
@@ -196,6 +209,14 @@ fn exchange_and_flush(one: &Path, other: &Path) -> io::Result<bool> {
     flush_folder_of(one)?;
     flush_folder_of(other)?;
     Ok(true)
+}
+
+// The file keeps its length during the write. If the program stops partway, the
+// file still holds the same contents.
+fn write_over(file: &Path, contents: &[u8]) -> io::Result<()> {
+    let mut opened = OpenOptions::new().write(true).open(file)?;
+    opened.write_all(contents)?;
+    opened.sync_all()
 }
 
 fn rename_and_flush(from: &Path, to: &Path) -> io::Result<()> {

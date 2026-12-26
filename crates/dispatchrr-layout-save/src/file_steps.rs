@@ -72,6 +72,15 @@ pub trait FileSteps {
     /// Returns an error if the name is still there or if no reply came back.
     fn remove(&self, file: &Path) -> Result<(), Self::Error>;
 
+    /// Writes the contents of a file again and flushes them to the disk.
+    /// `contents` is what the file already holds.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if there is no such file, or if its contents may not be
+    /// on the disk.
+    fn write_again(&self, file: &Path, contents: &[u8]) -> Result<(), Self::Error>;
+
     /// Flushes the folder of a file to the disk. The names in the folder then
     /// survive a power cut. If there is no such folder, or if the disk or share
     /// cannot flush a folder, the step succeeds.

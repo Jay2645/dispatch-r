@@ -33,8 +33,9 @@ pub enum Recovered<E> {
     Finished(LeftBehind<E>),
 }
 
-/// A recovery or an [`end_save`] that failed. If `end_save` could not list the
-/// folder of the note, the note has its new name. Otherwise the note is there.
+/// Describes why a recovery or an [`end_save`] failed. The save's note is still
+/// in its folder. If `end_save` renamed the note before it failed, look for the
+/// new name.
 #[derive(Debug)]
 pub struct RecoveryFailure<E> {
     /// Why the recovery failed. If another program changed a file, the reason
@@ -291,6 +292,7 @@ impl<S: FileSteps> Save<'_, S> {
     fn finish(&mut self, files: &[Seen]) -> Result<(), FailureReason<S::Error>> {
         for seen in files {
             if !seen.is_new() {
+                self.write_new_file_again(&seen.file.change)?;
                 self.make(&seen.file)?;
             } else if seen.found.new_file.is_some() && seen.found.new_file == seen.file.change.old {
                 // After a swap, the old file still has the temporary name of
@@ -300,6 +302,23 @@ impl<S: FileSteps> Save<'_, S> {
         }
 
         Ok(())
+    }
+
+    /// Writes a new file again before the recovery uses it. The save may have
+    /// stopped before it flushed the file. After a disk error, a second flush
+    /// can succeed although the disk does not have the contents.
+    fn write_new_file_again(&self, change: &FileChange) -> Result<(), FailureReason<S::Error>> {
+        if change.new.is_none() {
+            return Ok(());
+        }
+
+        let new_file = &change.new_file;
+        let contents = read_existing(self.steps, new_file)?
+            .filter(|contents| Some(FileFingerprint::of(contents)) == change.new)
+            .ok_or_else(|| FailureReason::NewFileIncomplete(new_file.clone()))?;
+
+        keep_trying(self.steps, || self.steps.write_again(new_file, &contents))
+            .map_err(|error| FailureReason::NotWritten(new_file.clone(), error))
     }
 
     /// Flushes every folder of the save. The save may have moved a file and

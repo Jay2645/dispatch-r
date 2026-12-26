@@ -187,8 +187,10 @@ section 12. Section 9 is only about [JMRI](https://www.jmri.org/).
 - **After a file is created, renamed, or removed, the service flushes its folder
   too.** Under Linux and macOS, a disk in the same computer then keeps the
   change after a power cut. If a flush fails, the service tries again for a few
-  seconds. If the flush still fails, the save stops, and its note stays. A
-  recovery flushes the folders again before it removes the note. On Windows, the
+  seconds. If the service has changed a file of the layout and still cannot
+  flush the folder, the save stops. The save's note stays. A recovery flushes
+  the folders again before it removes the note. If a new file is not in place
+  yet, the recovery first writes and flushes its contents again. On Windows, the
   service does not flush folders. Some network shares have no way to flush a
   folder. A share can also report that the folder is flushed although the file
   server has not written it to its disk. The service saves in each of these
