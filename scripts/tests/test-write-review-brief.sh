@@ -484,6 +484,8 @@ brief change --type "a note" --comment-read "$out/passed" --passages none --base
 has "gets one round of review (requirement PROJ-6)" message
 has "$by_agent This change is only process work" brief.md
 has "Search the project's Markdown files yourself" brief.md
+brief change --type "a note" --comment-read "$out/passed" --passages none --report "$out/report-1" --after-last-round "$base" "$out/call"
+lacks "three rounds of review" message
 brief file notes.md --type "a plan" --passages none
 no_blank
 has "the file \`notes.md\`. Run every command from the folder \`$(pwd)\`. $by_agent" brief.md

@@ -627,7 +627,7 @@ def main():
         " the reviewer may run on the same model as you.",
         file=sys.stderr,
     )
-    if args.review == "change" and who_did_it():
+    if args.review == "change" and not args.after_last_round and who_did_it():
         print(f"\n{advice_about_rounds(args)}", file=sys.stderr)
 
     if advice:

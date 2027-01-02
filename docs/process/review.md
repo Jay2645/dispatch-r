@@ -669,11 +669,12 @@ reviewer is given this brief, the reports of all the rounds, the tree the
 last round reviewed, that written call, and the staged tree. It reads in
 full whatever changed since the last round, and looks for new problems there.
 It checks that the call answers every open finding and that nothing else
-changed; it does not judge the rest of the work again. Then it ends with "Review verdict: judgment call recorded
-(tree TREE, base BASE)". If the owner approved the change instead, the
-reviewer is given the owner's exact words and checks that they approve
-exactly this change, then ends with "Review verdict: owner approved as it
-stands (tree TREE, base BASE)".
+changed; it does not judge the rest of the work again. If it finds no problem
+that matters, it ends with "Review verdict: judgment call recorded (tree TREE,
+base BASE)". If it finds one, it describes the problem and gives no verdict. If
+the owner approved the change instead, the reviewer is given the owner's exact
+words and checks that they approve exactly this change, then ends with "Review
+verdict: owner approved as it stands (tree TREE, base BASE)".
 
 ---
 
