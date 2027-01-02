@@ -314,19 +314,31 @@ ran_again() {
     ran_in_full "$1"
 }
 
+# The function `runs_nothing` reports a failure if a check ran.
+runs_nothing() {
+    expect 0 'has already passed on the staged files' "$1" "${2:-}"
+    ! printf '%s\n' "$said" | grep -Eq '\.(Passed|Failed|Skipped)$' || fail "$1: a check ran"
+}
+
 mkdir -p crates docs/process
 echo 'fn load() {}' >crates/load.rs
 echo 'echo left' >scripts/switch.sh
 ran_again "a new file that the test reads"
 echo 'fn unload() {}' >>crates/load.rs
 reused "a change to a file that the test does not read"
-ran_again "a full run on files that have passed" --full
+runs_nothing "files that have passed"
+runs_nothing "a full run on files that have passed" --full
+expect 0 'switch\.*Passed' "a full dry run on files that have passed" --full --dry-run
+expect 0 'message.*Passed' "a good message and files that have passed" good.txt
+! did_run engine || fail "a good message and files that have passed: a slow test ran"
+expect 1 'message.*Failed' "a bad message and files that have passed" bad.txt
 echo 'echo right' >"scripts/switch old.sh"
 ran_again "a file name with a space"
 echo 'fn slow() {}' >>crates/load.rs
 reused "one more change to a file that the test does not read"
 sed -i.old '$d' crates/load.rs && rm crates/load.rs.old
-ran_again "a full run on files that passed before the last run" --full
+git add .
+runs_nothing "files that passed before the last run"
 echo 'fn couple() {}' >>crates/load.rs
 echo 'echo right' >>scripts/switch.sh
 ran_again "a change to two files, and the test reads one of them"
@@ -414,7 +426,7 @@ rust_skipped "a script with an edit that is not staged"
 git add .
 rust_skipped "a staged script"
 saved "a run without the checks of the Rust code"
-rust_checked "a full run on files that have passed" --full
+rust_checked "a full dry run on files that have passed" --full --dry-run
 echo 'fn steam() {}' >crates/steam.rs
 rust_checked "a new crate file that is not staged"
 git add crates
@@ -503,11 +515,11 @@ version=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
 use_python "$version"
 expect 0 "^python is in $(git rev-parse --absolute-git-dir)/python-$version\$" "the computer has the version of Python that GitHub uses"
 installed() { printf '%s\n' "$said" | grep -q "installs the packages"; }
-expect 0 '^python is in ' "a second run with the same packages"
+expect 0 '^python is in ' "a second run with the same packages" --dry-run
 ! installed || fail "a second run installed the same packages again"
 mv "$repo" "$repo-moved"
 cd "$repo-moved" || exit 2
-expect 0 "^python is in $(git rev-parse --absolute-git-dir)/python-$version\$" "someone moved the clone"
+expect 0 "^python is in $(git rev-parse --absolute-git-dir)/python-$version\$" "someone moved the clone" --dry-run
 installed || fail "someone moved the clone, and the script did not install the packages again"
 mv "$repo-moved" "$repo"
 cd "$repo" || exit 2

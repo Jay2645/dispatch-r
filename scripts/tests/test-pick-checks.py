@@ -343,6 +343,33 @@ class Changes(unittest.TestCase):
                 self.commit("Edit", "scripts/check-roadmap.py", file)
                 self.assertIn(f"because {file} changed", self.script_tests("HEAD^"))
 
+    def test_a_repair_starts_only_the_tests_that_name_a_changed_file(self):
+        files = [".github/workflows/ci.yml", "scripts/pick-checks.py", "scripts/run-checks.sh"]
+        self.commit("Edit", *files)
+        self.assertEqual(self.script_tests("HEAD^", "--repair"), files)
+
+    def test_a_repair_of_a_workflow_does_not_start_the_rust_steps(self):
+        for file, skipped in (
+            (".github/workflows/ci.yml", "true"),
+            ("scripts/check-opened-files.py", "true"),
+            ("scripts/check-comment-density.py", "false"),
+        ):
+            with self.subTest(file=file):
+                self.commit("Edit", file)
+                self.assertIn(f"skip_rust_steps={skipped}\n", self.run_script("HEAD^", "--repair").stdout)
+                self.assertIn("skip_rust_steps=false\n", self.run_script("HEAD^").stdout)
+
+    def test_some_files_start_every_test_after_a_repair_too(self):
+        for file in (
+            ".pre-commit-config.yaml",
+            ".github/pull_request_template.md",
+            "docs/process/review.md",
+            "tools/requirements-dev.txt",
+        ):
+            with self.subTest(file=file):
+                self.commit("Edit", file)
+                self.assertIn(f"because {file} changed", self.script_tests("HEAD^", "--repair"))
+
     def test_a_deleted_file_starts_every_test_of_our_scripts(self):
         self.git("rm", "-q", "crates/omrif/src/plan.rs")
         self.commit("Delete", "docs/VISION.md")
@@ -577,7 +604,7 @@ class ScriptTests(unittest.TestCase):
         settings = ".pre-commit-config.yaml"
         files = set(re.findall(r"\$root/([\w./-]+)", (ROOT / test).read_text(encoding="utf-8")))
         self.assertLess({settings, "scripts/run-checks.sh"}, files)
-        self.assertIn(settings, pick_checks.reason_for_every_script_test(settings))
+        self.assertIn(settings, pick_checks.reason_for_every_script_test(settings, repair=True))
         for file in (files - {settings}) | {test, "scripts/tests/run-shell-tests.sh"}:
             with self.subTest(file=file):
                 self.assertIn("run-checks-tests", self.started_by(file))
@@ -608,6 +635,7 @@ class ScriptTests(unittest.TestCase):
     def test_a_change_to_a_file_that_a_test_opens_starts_the_test(self):
         """GitHub skips a test if its hook does not name the changed file.
 
+        After a repair, scripts/run-checks.sh skips some tests that GitHub runs.
         After a change to only documents, scripts/run-checks.sh skips all these tests. They
         still run if one of the documents is in `READ_BY_A_TEST`.
         """
@@ -615,7 +643,7 @@ class ScriptTests(unittest.TestCase):
         for test, hooks, file in self.opened_files():
             found.add(file)
             with self.subTest(test=test, file=file):
-                if pick_checks.reason_for_every_script_test(file) is None:
+                if pick_checks.reason_for_every_script_test(file, repair=True) is None:
                     missing = hooks - self.started_by(file)
                     self.assertEqual(missing, set(), f"Add {file} to the `files` setting of these hooks.")
 

@@ -740,7 +740,7 @@ repos:
         entry: sh scripts/tests/run-shell-tests.sh
         language: unsupported
         pass_filenames: false
-        files: ^(scripts/|\.cargo/mutants\.toml$|\.github/dependabot\.yml$)
+        files: ^(scripts/|\.cargo/mutants\.toml$|\.github/(dependabot|workflows/(ci|mvp))\.yml$)
 
       - id: opened-files-tests
         alias: program-tests
@@ -766,6 +766,7 @@ repos:
           (?x)^scripts/(
             check-change-size\.py|
             compare-without-comments\.py|
+            find-shipping-files\.py|
             pick-checks\.py|
             run-checks\.sh|
             run-unless-mvp\.sh|

@@ -8,6 +8,9 @@ the change, the list decides how many rounds of review the change needs (require
 PROJ-6 in docs/REQUIREMENTS.md). If the script prints a file, the change needs three
 rounds. If the script prints nothing, one round is enough.
 scripts/write-review-brief.py asks this script before it writes a brief.
+scripts/run-checks.sh asks it too. After a check fails on GitHub
+(https://github.com/), the option --repair skips checks only if this script prints
+nothing.
 
 The script lists a changed file in each of these cases:
 

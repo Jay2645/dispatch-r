@@ -67,12 +67,17 @@ nothing else.
   `write-review-brief.py` finds no such record for the staged files, it does not
   write the brief. If you stage another edit, run the checks again. If only
   comments and documents changed since the last run in which every check passed,
-  the script skips the slowest tests. Between the last review and the push, run
-  `sh scripts/run-checks.sh --full`. Before `write-review-brief.py` writes a
-  brief, it runs the commit hooks on each commit message. If a hook refuses a
-  message, the script stops. [checks.md](checks.md) lists the checks that
-  `run-checks.sh` leaves out. If one of those checks tests something that you
-  changed, and your computer can run the check, run it before the review too.
+  the script skips the slowest tests. In that case, run
+  `sh scripts/run-checks.sh --full` between the last review and the push. If
+  every check has already passed on exactly the files that you are going to
+  push, do not run the checks again. If a check fails on
+  [GitHub](https://github.com/) after you push, and your branch changes only
+  tools and pages for working on the project, you can use the shorter run in
+  [checks.md](checks.md). Before `write-review-brief.py` writes a brief, it runs
+  the commit hooks on each commit message. If a hook refuses a message, the
+  script stops. [checks.md](checks.md) lists the checks that `run-checks.sh`
+  leaves out. If one of those checks tests something that you changed, and your
+  computer can run the check, run it before the review too.
   - If you stage a change on top of another staged change, run the checks for the
     new change in a separate folder. Prepare the folder once:
 

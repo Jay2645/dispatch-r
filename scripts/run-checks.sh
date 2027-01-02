@@ -44,10 +44,15 @@
 # If that script cannot find out, all these tests run. If the slowest tests were
 # skipped, the script saves its empty file in the folder
 # review-records/passed-without-slow-tests. You can then ask for a review.
-# Before you push, run the script with --full on the files that you are going to
-# push:
+# Before you push such files, run the script with --full:
 #
 #     sh scripts/run-checks.sh --full
+#
+# If every check has already passed on the staged files, the script prints that
+# and stops at once, even with --full. If you gave it a commit message, the
+# script still checks the message. To run every check again, use this command:
+#
+#     sh scripts/run-checks.sh --full --dry-run
 #
 # Even with --full, this script can skip some tests of our scripts. It skips
 # such a test if none of the files that the test reads changed since the last
@@ -59,7 +64,21 @@
 # - a check of our scripts that has no `files` setting
 # - a test that failed and has not passed since then
 #
-# If the staged files have already passed, --full runs every test again.
+# If a check failed on GitHub after you pushed, repair the problem, stage the
+# repair, and give the script the ID of the failed check:
+#
+#     sh scripts/run-checks.sh --repair CHECK
+#
+# The ID is in .pre-commit-config.yaml. If several checks failed, put commas
+# between their IDs. The script then runs the quick checks, the checks that
+# failed, and the slow checks that the repair can affect. It also runs the
+# checks that GitHub does not run. To find out what the repair changed, the
+# script looks for the newest commit that you pushed and that passed every
+# check. If there is no such commit, the script does a complete run as with
+# --full, and adds the checks that failed. It also does so if your branch
+# changes more than tools and pages for working on the project.
+# scripts/find-shipping-files.py decides that. The script saves the result of a
+# repair in the folder review-records/passed-after-repair.
 #
 # The hook `tests` runs the tests of our Rust (https://www.rust-lang.org/) code.
 # The hook has no `files` setting. If your change cannot affect that code, the
@@ -82,10 +101,11 @@
 #     sh scripts/run-checks.sh --has-passed HASH
 #
 # If the checks passed, the script prints nothing and exits with status 0. It
-# does the same if that run skipped the slowest tests. If the checks have not
-# passed, the script prints what to do and exits with status 1. Any other status
-# means that the script could not find out. Before scripts/write-review-brief.py
-# writes a brief, it asks this question.
+# does the same after a run with --repair, and after a run that skipped the
+# slowest tests. If the checks have not passed, the script prints what to do and
+# exits with status 1. Any other status means that the script could not find
+# out. Before scripts/write-review-brief.py writes a brief, it asks this
+# question.
 #
 # If an LLM agent pushes, pre-commit first runs this script with the option
 # --check-push. If the slowest tests were skipped on the pushed files, the
@@ -123,6 +143,7 @@ set -u
 records=$(git rev-parse --path-format=absolute --git-common-dir)/review-records || exit
 full_runs=$records/passed-checks
 short_runs=$records/passed-without-slow-tests
+repair_runs=$records/passed-after-repair
 if [ "${1:-}" = --has-passed ]; then
     tree=${2:-}
     if [ -z "$tree" ]; then
@@ -130,7 +151,7 @@ if [ "${1:-}" = --has-passed ]; then
         exit 2
     fi
 
-    if [ -f "$full_runs/$tree" ] || [ -f "$short_runs/$tree" ]; then
+    if [ -f "$full_runs/$tree" ] || [ -f "$short_runs/$tree" ] || [ -f "$repair_runs/$tree" ]; then
         exit 0
     fi
 
@@ -144,7 +165,7 @@ if [ "${1:-}" = --check-push ]; then
     # pre-commit puts the pushed commit in PRE_COMMIT_TO_REF. If you run the
     # command by hand, the script looks at your last commit.
     tree=$(git rev-parse --verify --quiet "${PRE_COMMIT_TO_REF:-HEAD}^{tree}") || exit
-    if [ -f "$short_runs/$tree" ] && [ ! -f "$full_runs/$tree" ]; then
+    if [ -f "$short_runs/$tree" ] && [ ! -f "$full_runs/$tree" ] && [ ! -f "$repair_runs/$tree" ]; then
         echo "The slowest tests have not run on the files that you want to push."
         echo "Run \`sh scripts/run-checks.sh --full\`. Then push again."
         exit 1
@@ -159,6 +180,7 @@ export EVERY_CHECK=yes
 status=0
 dry_run=no
 full=no
+failed_on_github=
 # The hooks check-untested-lines, check-branch-size, and mutants read
 # CHANGE_BASE. If CHANGE_BASE is not set, the hooks look at every line that your
 # branch changed.
@@ -167,6 +189,18 @@ while :; do
     case ${1:-} in
         --dry-run) dry_run=yes ;;
         --full) full=yes ;;
+        --repair)
+            failed_on_github=${2:-}
+            case $failed_on_github in
+                "" | -*)
+                    echo "Give the ID of the check that failed on GitHub after --repair."
+                    exit 2
+                    ;;
+            esac
+
+            full=yes
+            shift
+            ;;
         --base)
             branch=${2:-}
             if [ -n "$branch" ] && [ "$branch" = "$(git branch --show-current)" ]; then
@@ -268,18 +302,78 @@ unstaged_files() {
     git ls-files --others --exclude-standard
 }
 
+# Prints the commit where your branch left the main branch. If you gave --base,
+# prints the commit where your branch left that branch.
+start_of_branch() {
+    branch_start=${CHANGE_BASE:-$(git merge-base origin/main HEAD 2>/dev/null)}
+    echo "$branch_start"
+}
+
+# Prints the newest commit of your branch that you pushed and that passed every
+# check.
+newest_passed_push() {
+    pushed=refs/remotes/origin/$(git branch --show-current)
+    git log --format='%H %T' "$(start_of_branch)..$pushed" 2>/dev/null | while read -r commit files; do
+        if [ -f "$full_runs/$files" ]; then
+            echo "$commit"
+            break
+        fi
+    done
+}
+
+# Finds out whether --repair may skip checks. If it may, the function saves in
+# `repaired` the commit that `newest_passed_push` prints. If not, the function
+# prints the reason, and every check runs.
+prepare_repair() {
+    repaired=$(newest_passed_push)
+    if [ -z "$repaired" ]; then
+        reason="you have not pushed a commit on this branch that passed every check"
+    elif ! shipping=$(python3 scripts/find-shipping-files.py "$(start_of_branch)" "$tree"); then
+        reason="scripts/find-shipping-files.py failed"
+    elif [ -n "$shipping" ]; then
+        reason="your branch changes $(echo "$shipping" | head -n 1), and --repair is only for tools and pages for working on the project"
+    elif [ -n "$(unstaged_files)" ]; then
+        reason="some of your changes are not staged"
+    else
+        return
+    fi
+
+    repaired=
+    echo "This run is a complete run that also includes the failed checks, because $reason."
+}
+
+# Runs the checks that failed on GitHub. They run even if the repair changed
+# none of the files that they read.
+run_failed_checks() {
+    left_out=$SKIP
+    export SKIP="$skipped"
+    for check in $(echo "$failed_on_github" | tr ',' ' '); do
+        if grep -Eq "id: $check([,}]|\$)" .pre-commit-config.yaml; then
+            run "$check" --all-files --hook-stage manual
+            left_out=$check,$left_out
+        else
+            echo "This script does not run the check \"$check\". If your computer can run it, run it by hand." |
+                tee -a "$folder/by-hand.txt"
+        fi
+    done
+
+    # pre-commit does not need to run the same checks a second time.
+    export SKIP="$left_out"
+}
+
 # If the change cannot affect the Rust code, the function succeeds. The change
 # starts at the commit where your branch left the main branch. If you gave
-# --base, the change starts where your branch left that branch. If the script
-# cannot find that commit, the function fails. The function also fails if you
-# use --full on staged files that have already passed, because every check then
-# runs again.
+# --base, the change starts where your branch left that branch. After --repair,
+# the change starts at the newest commit that you pushed and that passed every
+# check. If the script cannot find that commit, the function fails. The function
+# also fails if you use --full --dry-run on staged files that have already
+# passed, because every check then runs again.
 rust_code_is_unaffected() {
     [ "$full" = no ] || [ ! -e "$full_runs/$tree" ] || return 1
-    start=${CHANGE_BASE:-$(git merge-base origin/main HEAD 2>/dev/null)}
+    start=${repaired:-$(start_of_branch)}
     [ -n "$start" ] || return 1
     git diff --quiet "$start" -- .pre-commit-config.yaml other-layouts || return 1
-    python3 scripts/pick-checks.py "$start" --with-uncommitted >"$folder/picked.txt" 2>/dev/null
+    python3 scripts/pick-checks.py "$start" --with-uncommitted ${repaired:+--repair} >"$folder/picked.txt" 2>/dev/null
     grep -qx 'skip_rust_steps=true' "$folder/picked.txt"
 }
 
@@ -311,8 +405,14 @@ only_comments_changed() {
 # If scripts/pick-checks.py cannot tell from these files which tests have to
 # run, the function fails, and every test runs. The rules for picking tests are
 # in that script, so that GitHub can use the same rules. If the staged files
-# have passed before, --full runs every test again.
+# have passed before, `--full --dry-run` runs every test again. After --repair,
+# the function lists the files that the repair changed.
 list_changed_files() {
+    if [ -n "$repaired" ]; then
+        python3 scripts/pick-checks.py "$repaired" --files-for-script-tests "$tree" --repair >"$folder/changed.txt"
+        return
+    fi
+
     [ -n "$last" ] && [ "$last" != "$tree" ] || return 1
     [ "$full" = no ] || [ ! -e "$full_runs/$tree" ] || return 1
     python3 scripts/pick-checks.py "$last" --files-for-script-tests "$tree" >"$folder/changed.txt"
@@ -337,11 +437,17 @@ run_tests_of_changed_files() {
     done <"$failed_tests"
 }
 
-# Prints the last result of the test with this name, such as `Passed`. If the
-# test did not run, the function prints an empty line.
+# Prints the last result of the test with this name, such as `Passed`. If
+# pre-commit later prints `Skipped` for a test that has already run, the
+# function prints the earlier result. If pre-commit never named the test, the
+# function prints an empty line.
 result_of() {
     awk -v name="$1" '
-        index($0, name "..") == 1 { result = substr($0, length(name) + 1); sub(/^\.*/, "", result) }
+        index($0, name "..") == 1 {
+            new = substr($0, length(name) + 1)
+            sub(/^\.*/, "", new)
+            if (new !~ /Skipped$/ || result !~ /^(Passed|Failed)$/) result = new
+        }
         END { print result }
     ' "$folder/tests.txt"
 }
@@ -370,15 +476,31 @@ tree=$(git write-tree) || exit 1
 # shellcheck disable=SC2012
 last=$(ls -t "$full_runs" 2>/dev/null | head -n 1)
 skipped=${SKIP:-}
+repaired=
+passed_before=no
+if [ -f "$full_runs/$tree" ] && [ "$dry_run" = no ] && [ -z "$(unstaged_files)" ]; then
+    passed_before=yes
+fi
 
 python_message=
-use_python_of_github
-echo "The quick checks run first."
+if [ "$passed_before" = no ] || [ $# -gt 0 ]; then
+    use_python_of_github
+    echo "The quick checks run first."
+fi
+
 if [ $# -gt 0 ]; then
     # Without --all-files, pre-commit moves your unstaged changes out of the way
     # until the run ends.
     run --all-files --hook-stage commit-msg --commit-msg-filename "$1"
 fi
+
+if [ "$passed_before" = yes ]; then
+    stop_after_a_failure ""
+    echo "Every check has already passed on the staged files, so no check of the files runs again."
+    exit 0
+fi
+
+[ -z "$failed_on_github" ] || prepare_repair
 
 # The script skips the comments-only hook, because that hook only prints
 # comments for a reviewer to read.
@@ -412,8 +534,9 @@ else
     pre-commit run --color never mutation-tests --all-files --hook-stage manual >"$folder/mutation-tests.txt" 2>&1 &
     mutation_tests=$!
     : >"$folder/tests.txt"
+    [ -z "$failed_on_github" ] || run_failed_checks
     if [ -z "$(unstaged_files)" ] && list_changed_files; then
-        echo "This run skips the tests that read none of the files that changed since the last run in which every check passed."
+        echo "This run skips the tests that read none of the files that changed since ${repaired:-the last run in which every check passed}."
         echo "Beside each skipped test, pre-commit prints \"no files to check\"."
         run_tests_of_changed_files
     else
@@ -429,6 +552,7 @@ fi
 stop_after_a_failure ""
 echo
 [ -z "$python_message" ] || echo "$python_message"
+[ ! -f "$folder/by-hand.txt" ] || cat "$folder/by-hand.txt"
 
 if [ -n "$skipped" ]; then
     echo "SKIP is set, so these checks did not run: $skipped"
@@ -464,6 +588,11 @@ if [ "$short" = yes ]; then
     results=$short_runs
     echo "The slowest tests did not run, because only comments or documents changed since the last run in which every check passed."
     echo "You can ask for a review now. Before you push, run \`sh scripts/run-checks.sh --full\`."
+fi
+
+if [ -n "$repaired" ]; then
+    results=$repair_runs
+    echo "After you push, GitHub runs the checks that this run skipped."
 fi
 
 if [ "$dry_run" = yes ]; then

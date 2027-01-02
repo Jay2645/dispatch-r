@@ -165,11 +165,38 @@ skips them if only comments and documents changed since the last run in which
 every check passed. `scripts/compare-without-comments.py` finds out whether
 anything else changed. If that script cannot find out, all these tests run. You
 can ask for a review after a run that skipped the slowest tests. Before you
-push, run the command with `--full` on the files that you are going to push:
+push those files, run the command with `--full`:
 
 ```sh
 sh scripts/run-checks.sh --full
 ```
+
+If every check has already passed on exactly the same files, you do not need
+another run. The command then prints that and stops at once, even with `--full`.
+If you gave it a commit message, it still checks the message. If you have
+installed a new version of a tool and want every check to run again, use
+`--full --dry-run`.
+
+A check can pass on your computer and fail on GitHub after you push. If your
+branch changes only tools and pages for working on the project, the repair needs
+only a short run. Stage the repair, and give the command the ID of the check that
+failed. The ID is in `.pre-commit-config.yaml`. If several checks failed, put
+commas between the IDs:
+
+```sh
+sh scripts/run-checks.sh --repair check-roadmap-tests
+```
+
+This run includes the quick checks, the checks that failed, the slow checks that
+the repair can affect, and the checks that GitHub does not run. GitHub runs its
+own checks again after you push. If you give the name of a check that the
+command does not have, such as `windows`, the command prints a message. If your
+computer can run that check, run it yourself. To find out what the repair
+changed, the command looks for the newest commit that you pushed and that passed
+every check. If there is no such commit, the command does a complete run as with
+`--full`, and adds the checks that failed. It also does so if your branch
+changes anything else, such as the program. `scripts/find-shipping-files.py`
+decides that.
 
 If your change cannot affect the Rust code, the command also skips the checks
 below, even with `--full`. An example is a change to only one of our scripts.
@@ -191,7 +218,7 @@ all these checks in each of these cases:
 - You changed `.pre-commit-config.yaml`, because that file holds the commands.
 - You changed a file in `other-layouts/`, because the tests of our programs read
   the layouts that you have downloaded there.
-- You used `--full`, and the staged files have already passed.
+- You used `--full --dry-run`, and the staged files have already passed.
 - git cannot find the commit where your branch started. For example, your clone
   does not have the main branch of `origin`.
 
@@ -206,8 +233,7 @@ until it passes, even if its files did not change. If no check fails, the
 command records that every check passed, even if it skipped some of these tests.
 The hook `every-check-ran` then lets an LLM agent push the files. The command
 looks only for changed files, so it can skip a test after you install a new
-version of a tool such as Python. If the staged files have already passed,
-`--full` runs every test again. If a `files` setting leaves out a file that a
+version of a tool such as Python. If a `files` setting leaves out a file that a
 test reads, GitHub can also skip the test by mistake on a pull request and in
 the merge queue. GitHub runs every test of our scripts on the main branch, so a
 failure would still show there.

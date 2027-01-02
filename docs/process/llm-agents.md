@@ -220,7 +220,10 @@ reviews and merges. Before you push, finish the review rounds, and make sure
 that every check that your change needs has passed on the files that you are
 going to push. The page `docs/process/checks.md` lists the checks. If the last
 run of `scripts/run-checks.sh` skipped the slowest tests, run it again with the
-option `--full`. Before you push, read each commit and each commit message. They
+option `--full`. If a check fails on GitHub after you push, and your branch
+changes only tools and pages for working on the project, you can use the shorter
+run in [checks.md](checks.md).
+Before you push, read each commit and each commit message. They
 must contain no personal details and no private references. Then push your own
 branch and open a pull request. Run each new test before you write the fix or
 the feature, and make sure that the test fails. Paste the output of the failed

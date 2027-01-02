@@ -3,8 +3,8 @@
 
     python3 scripts/pick-checks.py BASE
     python3 scripts/pick-checks.py BASE --pull-request
-    python3 scripts/pick-checks.py BASE --with-uncommitted
-    python3 scripts/pick-checks.py BASE --files-for-script-tests [NEW]
+    python3 scripts/pick-checks.py BASE --with-uncommitted [--repair]
+    python3 scripts/pick-checks.py BASE --files-for-script-tests [NEW] [--repair]
     python3 scripts/pick-checks.py --is-document FILE
 
 BASE is the commit that the change starts from. To see the answer for your
@@ -46,6 +46,12 @@ the files. If every test has to run, the script prints no file. It gives the rea
 and exits with status 1. The function `reason_for_every_script_test` decides whether a
 changed file starts every test. On GitHub, the script compares BASE with HEAD.
 scripts/run-checks.sh gives two hashes from `git write-tree` as BASE and NEW.
+
+With --repair, if the change edits a workflow, scripts/run-checks.sh, or this script,
+only the tests that name the changed file run. The steps that read Rust
+(https://www.rust-lang.org/) code do not run after such a change, or after a change to
+scripts/check-opened-files.py. scripts/run-checks.sh uses the option --repair after a
+check failed on GitHub. GitHub still runs all these tests and steps after such a change.
 
 To ask whether one file is a document, use --is-document. If the file is on the list
 of documents below, the script exits with status 0. If not, the script exits with
@@ -178,16 +184,20 @@ READERS = (
 
 # Tests of several scripts read the first two files, so a change to one of these files
 # starts every test on GitHub. The `files` settings do not name the two files. If they
-# did, a person would have to wait for slow tests before a commit. The next two files
-# decide which tests run. The last file has the versions of the tools that the tests
-# use.
+# did, a person would have to wait for slow tests before a commit. The last file has the
+# versions of the tools that the tests use.
 STARTS_EVERY_SCRIPT_TEST = {
     "docs/process/protected-files.txt",
     "docs/process/review.md",
-    "scripts/pick-checks.py",
-    "scripts/run-checks.sh",
     "tools/requirements-dev.txt",
 }
+# These files decide which tests run, so a change to one of them also starts every test.
+# After a repair, only the tests that name the changed file run.
+DECIDES_WHICH_TESTS_RUN = (
+    ".github/workflows/*",
+    "scripts/pick-checks.py",
+    "scripts/run-checks.sh",
+)
 # If a test of our scripts reads a file in one of these places, the test's `files`
 # setting names the file.
 NAMED_BY_THE_TESTS = (
@@ -204,6 +214,15 @@ NAMED_BY_THE_TESTS = (
     "LICENSE-*",
     "l10n.toml",
 )
+
+
+# GitHub runs the steps that read Rust code after a change to one of these files. On your
+# computer, those steps use none of the files, so a repair does not need the steps.
+USED_BY_RUST_STEPS_ONLY_ON_GITHUB = {
+    ".github/workflows/ci.yml",
+    "scripts/check-opened-files.py",
+    "scripts/pick-checks.py",
+}
 
 
 def git(*arguments):
@@ -349,8 +368,11 @@ class EveryTestRuns(Exception):
     """Raised if every test of our scripts has to run. The message of the exception gives the reason."""
 
 
-def reason_for_every_script_test(file):
-    """If a change to the file has to start every test of our scripts, returns the reason."""
+def reason_for_every_script_test(file, *, repair):
+    """If a change to the file has to start every test of our scripts, returns the reason.
+
+    `repair` is true if the change repairs a failure on GitHub.
+    """
     if file in STARTS_EVERY_SCRIPT_TEST:
         return f"{file} changed"
 
@@ -358,6 +380,9 @@ def reason_for_every_script_test(file):
     # that read the file.
     if not Path(file).exists():
         return f"{file} was deleted"
+
+    if any(fnmatchcase(file, pattern) for pattern in DECIDES_WHICH_TESTS_RUN):
+        return None if repair else f"{file} changed"
 
     if any(fnmatchcase(file, pattern) for pattern in NAMED_BY_THE_TESTS):
         return None
@@ -371,7 +396,7 @@ def reason_for_every_script_test(file):
     return f"{file} changed, and the `files` setting of a test that reads the file may not name it"
 
 
-def files_for_script_tests(base, new):
+def files_for_script_tests(base, new, *, repair):
     """Returns the changed files. If every test of our scripts has to run, raises `EveryTestRuns` with the reason."""
     if not base:
         raise EveryTestRuns("there is no commit to compare with")
@@ -390,14 +415,14 @@ def files_for_script_tests(base, new):
         raise EveryTestRuns("git lists no changed file")
 
     for file in files:
-        reason = reason_for_every_script_test(file)
+        reason = reason_for_every_script_test(file, repair=repair)
         if reason:
             raise EveryTestRuns(reason)
 
     return files
 
 
-def pick(base, *, pull_request, with_uncommitted):
+def pick(base, *, pull_request, with_uncommitted, repair):
     """Returns the checks that have to run, each with the reason."""
     if not base:
         return dict.fromkeys(CHECKS, "there is no commit to compare with")
@@ -424,6 +449,9 @@ def pick(base, *, pull_request, with_uncommitted):
         if pull_request:
             checks -= left_for_the_queue(file)
 
+        if repair and file in USED_BY_RUST_STEPS_ONLY_ON_GITHUB:
+            checks.discard("rust-steps")
+
         for check in checks:
             picked.setdefault(check, f"{file} changed")
 
@@ -442,6 +470,9 @@ def main():
         metavar="NEW",
         help="list the changed files for the tests of our scripts",
     )
+    parser.add_argument(
+        "--repair", action="store_true", help="the change repairs a failure on GitHub, so fewer checks have to run"
+    )
     parser.add_argument("--is-document", metavar="FILE", help="ask whether FILE is a document that no job needs")
     args = parser.parse_args()
     if args.is_document is not None:
@@ -449,14 +480,15 @@ def main():
 
     if args.files_for_script_tests is not None:
         try:
-            print("\n".join(files_for_script_tests(args.base, args.files_for_script_tests)))
+            files = files_for_script_tests(args.base, args.files_for_script_tests, repair=args.repair)
+            print("\n".join(files))
         except EveryTestRuns as reason:
             print(f"Every test of our scripts runs, because {reason}.", file=sys.stderr)
             return 1
 
         return 0
 
-    picked = pick(args.base, pull_request=args.pull_request, with_uncommitted=args.with_uncommitted)
+    picked = pick(args.base, pull_request=args.pull_request, with_uncommitted=args.with_uncommitted, repair=args.repair)
     for check in sorted(CHECKS):
         print(f"skip_{check.replace('-', '_')}={'false' if check in picked else 'true'}")
         if check in picked:
