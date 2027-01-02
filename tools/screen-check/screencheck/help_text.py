@@ -47,7 +47,8 @@ OBJECTS = {
     "key",
     "button",
 }
-OBJECTS |= {word + "s" for word in OBJECTS} | {"it", "this", "dispatch-r"}
+# TALKING reads only the last word of the app's name, so this list has "kitten" for Rail Kitten.
+OBJECTS |= {word + "s" for word in OBJECTS} | {"it", "this", "dispatch-r", "kitten"}
 # In "The person at the board decides", a person comes first. The object is only where they are.
 PERSON_AT = re.compile(
     r"\b(?:person|dispatcher|engineer|conductor|crew|yardmaster|operator|someone|whoever)\s+"

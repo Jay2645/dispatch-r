@@ -2620,6 +2620,11 @@
   input: |
     If the two programs disagree, Dispatch-R wins.
   contains: DispatchR.WhoWins
+- name: a program with a name of two words that wins
+  format: md
+  input: |
+    If the two programs disagree, Home Assistant wins.
+  contains: DispatchR.WhoWins
 - name: a condition with "if" after a comma
   format: rs
   input: |
