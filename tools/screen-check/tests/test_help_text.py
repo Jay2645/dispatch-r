@@ -115,6 +115,7 @@ BAD = {
     "The lamp on the panel shows which way the switch is set.": "talk or think",
     "The light by the switch tells the crew it is set.": "talk or think",
     "Dispatch-R knows which train is next.": "talk or think",
+    "Rail Kitten shows which train is next.": "talk or think",
     "The signal shows Stop.": "talk or think",
 }
 

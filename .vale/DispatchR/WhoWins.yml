@@ -12,4 +12,4 @@ ignorecase: true
 nonword: true
 tokens:
   - ', (?:and )?(?:(?:the|this|that) (?:[\w-]+ )?)?[\w-]+(?:''s|s'') (?:[\w-]+ ){0,2}(?!teams?\b)[\w-]+ wins?\b(?=[.,;:]| (?:and|for|over|unless)\b)'
-  - ', (?:and )?(?-i:[A-Z])[\w-]+ wins\b(?=[.,;:]| (?:and|for|over|unless)\b)'
+  - ', (?:and )?(?:(?-i:[A-Z])[\w-]+ ){1,2}wins\b(?=[.,;:]| (?:and|for|over|unless)\b)'
