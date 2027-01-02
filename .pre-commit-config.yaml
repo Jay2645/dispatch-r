@@ -646,6 +646,13 @@ repos:
         pass_filenames: false
         files: ^tools/screen-check/(README\.md|screencheck/checklist\.py|tests/test_readme\.py)$
 
+      - id: screen-check-workflow-tests
+        name: GitHub's workflow runs every test file of the screen checker
+        entry: python3 tools/screen-check/tests/test_workflow.py
+        language: unsupported
+        pass_filenames: false
+        files: ^(\.github/workflows/screen-check-tests\.yml|tools/screen-check/tests/test_[^/]*\.py)$
+
       - id: check-doc-paths
         name: named paths and headings exist
         entry: python3 scripts/check-doc-paths.py

@@ -739,9 +739,11 @@ on its own from the repository root:
   - `scripts/check-opened-files.py`
 
   The tests of the screen checker also run every night.
-  One of these tests compares the table in the README with the checks in the
-  code. That test runs
-  without a browser, so the commit hooks run it too.
+  The commit hooks run two of the test files too, because those two need no
+  browser. `tools/screen-check/tests/test_readme.py` compares the table in the
+  README with the checks in the code.
+  `tools/screen-check/tests/test_workflow.py` reads
+  `.github/workflows/screen-check-tests.yml`.
 - A pull request that changes the code that writes layout folders has real
   [JMRI](https://www.jmri.org/) load and save an edited copy of the sample
   layout. JMRI also does this if a pull request changes the version of Rust or of

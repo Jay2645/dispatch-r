@@ -5,12 +5,9 @@ These tests make sure that `check.py` uses that browser and skips the checks tha
 python -m unittest discover tools/screen-check/tests
 """
 
-import re
 import subprocess
 import sys
 import unittest
-from fnmatch import fnmatchcase
-from pathlib import Path
 
 from run_tool import BROWSER, CHECK, run_tool
 from screencheck.checklist import CANNOT_RUN
@@ -43,17 +40,6 @@ class Browsers(unittest.TestCase):
             names = {line.split()[0] for line in check_py("--list-checks", "--browser", browser).stdout.splitlines()}
             self.assertIn("clipped", names)
             self.assertEqual(names & left_out, set(), browser)
-
-    def test_github_runs_each_test_file_once(self):
-        # If a test file were named test_3d.py, neither of the two jobs would
-        # run it.
-        here = Path(__file__).resolve().parent
-        workflow = (here.parents[2] / ".github" / "workflows" / "screen-check-tests.yml").read_text(encoding="utf-8")
-        groups = re.search(r"^ +letters: \[(.*)\]$", workflow, re.MULTILINE)[1].split(", ")
-        self.assertIn('-p "test_[$LETTERS]*.py"', workflow)
-        for file in here.glob("test_*.py"):
-            with self.subTest(file.name):
-                self.assertEqual(sum(fnmatchcase(file.name, f"test_[{group}]*.py") for group in groups), 1)
 
 
 if __name__ == "__main__":
