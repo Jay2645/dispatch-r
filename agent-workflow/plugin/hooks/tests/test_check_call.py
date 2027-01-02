@@ -22,9 +22,8 @@ TITLE = "Find slow spots"
 START = "mcp__hearthbot__start_thread"
 CALL = {"title": TITLE, "model": "claude-large", "effort": "low", "instructions": "Look for slow spots."}
 NOTE = "handoffs/slow-spots.md"
-LINE = (
-    "You are reviewing work for the Dispatch-R project. Your whole brief is the file {}. Read it in full and follow it."
-)
+PROJECT = "You are reviewing work for the Dispatch-R project."
+LINE = f"{PROJECT} Your whole brief is the file {{}}. Read it in full and follow it."
 # This script takes the place of scripts/run-checks.sh in the made-up clone.
 SCRIPT = """[ "$1" = --has-passed ] || exit 3
 [ -e "$(git rev-parse --git-common-dir)/passed/$2" ] && exit 0

@@ -924,6 +924,14 @@ repos:
         pass_filenames: false
         files: ^(scripts/(find-shipping-files\.py|tests/test-find-shipping-files\.py)|\.dockerignore)$
 
+      - id: rename-tests
+        alias: program-tests
+        name: the tests of rename.py
+        entry: python3 scripts/tests/test-rename.py
+        language: unsupported
+        pass_filenames: false
+        files: ^scripts/(rename\.py|check-comment-wrap\.py|tests/test-rename\.py)$
+
       - id: open-pull-request-tests
         alias: program-tests
         name: the tests of open-pull-request.py
