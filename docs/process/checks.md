@@ -768,6 +768,7 @@ on its own from the repository root:
   `python3 scripts/tests/test-list-random-failures.py`,
   `python3 scripts/tests/test-name-models.py`,
   `python3 scripts/tests/test-open-pull-request.py`,
+  `python3 scripts/tests/test-rename.py`,
   `python3 scripts/tests/test-update-names.py`,
   `python3 scripts/tests/test-update-roadmap.py`,
   `python3 scripts/tests/test-vale-in-tests.py` (needs Vale),
