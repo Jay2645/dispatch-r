@@ -14,12 +14,14 @@ use dioxus_html::{
 };
 use futures_timer::Delay;
 
-const FIND: &str = "find";
+pub const FIND: &str = "find";
+const FORM: &str = "form";
 pub const STILL_TO_LABEL: &str = "still-to-label";
 
 /// Names the button that the page drew last. If the name of a button never
 /// changes, the name is not in the list of changes to the page.
 pub const LAST_BUTTON: &str = "last-button";
+pub const CANCEL: &str = "cancel";
 
 // If the screen is broken, many tests wait this long. The check `mutants-diff`
 // breaks the code on purpose, and it stops the tests after about 30 seconds.
@@ -64,6 +66,11 @@ impl<T> Screen<T> {
                 } => (name, value, id),
                 Mutation::NewEventListener { name, id } if name == "click" => {
                     self.controls.insert(LAST_BUTTON.to_owned(), id);
+                    self.remember_cancel(id);
+                    continue;
+                }
+                Mutation::NewEventListener { name, id } if name == "submit" => {
+                    self.controls.insert(FORM.to_owned(), id);
                     continue;
                 }
                 _ => continue,
@@ -77,6 +84,13 @@ impl<T> Screen<T> {
             };
 
             self.controls.insert(control, id);
+        }
+    }
+
+    // Cancel is the first button of a form that listens for clicks.
+    fn remember_cancel(&mut self, button: ElementId) {
+        if self.controls.contains_key(FORM) {
+            self.controls.entry(CANCEL.to_owned()).or_insert(button);
         }
     }
 
@@ -99,7 +113,7 @@ impl<T> Screen<T> {
             .replace("&#39;", "'")
     }
 
-    fn send(&mut self, control: &str, event: &str, data: PlatformEventData) {
+    pub fn send(&mut self, control: &str, event: &str, data: PlatformEventData) {
         let id = self.controls.get(control).copied();
         assert!(id.is_some(), "the page never had the control {control}");
         let data: Rc<dyn Any> = Rc::new(data);
@@ -115,9 +129,9 @@ impl<T> Screen<T> {
         self.send(button, "click", data);
     }
 
-    pub fn type_text(&mut self, text: &str) {
-        let data = SerializedFormData::new(text.to_owned(), Vec::new());
-        self.send(FIND, "input", PlatformEventData::new(Box::new(data)));
+    /// Replaces the text in a field.
+    pub fn type_in(&mut self, field: &str, text: &str) {
+        self.send(field, "input", form_data(text));
     }
 
     /// Lets the screen run for this long.
@@ -163,4 +177,10 @@ impl<T> Screen<T> {
             assert!(!page.contains(text), "{text} is on the page: {page}");
         }
     }
+}
+
+/// Makes the data for an event in a form. `text` is the new text of a field.
+pub fn form_data(text: &str) -> PlatformEventData {
+    let data = SerializedFormData::new(text.to_owned(), Vec::new());
+    PlatformEventData::new(Box::new(data))
 }

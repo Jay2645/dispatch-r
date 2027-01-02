@@ -18,7 +18,7 @@ use dispatchrr_web_shell::words::Words;
 use futures_timer::Delay;
 use gibberish::untranslated_text;
 use made_up_items::boxcar;
-use screen::LAST_BUTTON;
+use screen::{FIND, LAST_BUTTON};
 
 #[path = "../../dispatchrr-web-shell/tests/common/gibberish.rs"]
 mod gibberish;
@@ -335,7 +335,7 @@ async fn an_old_list_stays_with_the_time_of_the_last_answer() {
     let message = old_list("[8:15 PM]");
     screen.assert_shows(&[&message, "Boxcar"], &[TRY_AGAIN, CANNOT_GET]);
 
-    screen.type_text("caboose");
+    screen.type_in(FIND, "caboose");
     screen.run_until_shown("Nothing matches “caboose”.").await;
 
     reply_with_list(Some("1"), "Boxcar");
@@ -543,7 +543,7 @@ async fn the_page_reads_a_list_only_if_the_list_changed() {
 
     // Newer cars wait for the next search.
     screen.assert_shows(&["Boxcar"], &["Caboose"]);
-    screen.type_text("caboose");
+    screen.type_in(FIND, "caboose");
     screen.run_until_shown("Caboose").await;
 
     // This answer has no `ETag`. If an answer has no `ETag`, the page reads the
@@ -621,7 +621,7 @@ async fn the_list_and_the_search_are_still_there_when_a_person_comes_back() {
     reply_with_list(Some("1"), "Boxcar");
     let mut screen = Screen::open(ONCE);
     screen.run_until_shown("Boxcar").await;
-    screen.type_text("caboose");
+    screen.type_in(FIND, "caboose");
     screen.set_state(false);
     screen.assert_shows(&[], &[SEARCH_BOX]);
 
@@ -746,7 +746,7 @@ async fn a_search_finds_a_car_by_the_readable_name_of_its_type() {
     let mut screen = Screen::open(ONCE);
     screen.run_until_shown("Coal Hopper").await;
 
-    screen.type_text("coal hopper");
+    screen.type_in(FIND, "coal hopper");
     let found_one = |screen: &Screen| !screen.html().contains("Caboose");
     screen.run_until("the search", found_one).await;
     screen.assert_shows(&["Coal Hopper"], &["HopCoal"]);

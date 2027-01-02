@@ -79,7 +79,6 @@ pub fn FindPage() -> Element {
     }
 }
 
-// Returns the paragraphs of the message.
 fn describe(notice: &Notice, layout: &LayoutItems) -> Result<Vec<String>> {
     let paragraphs = match notice {
         Notice::GettingList => vec![message("inventory-getting-list")?],
@@ -109,7 +108,6 @@ fn describe_files(files: &[DamagedFile]) -> Result<Vec<String>> {
     files.iter().map(describe_file).collect()
 }
 
-// Writes the message about one damaged file.
 fn describe_file(file: &DamagedFile) -> Result<String> {
     let mut args = FluentArgs::new();
     args.set("file", file.name.as_str());

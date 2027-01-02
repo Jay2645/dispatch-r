@@ -17,7 +17,6 @@ use crate::EquipmentList;
 use crate::page_buttons::PageButtons;
 use crate::search_form::SearchForm;
 
-// Holds what the screen shows after a search.
 #[derive(Debug, Clone, PartialEq)]
 struct Results {
     search: InventorySearch,

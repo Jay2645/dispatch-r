@@ -43,7 +43,6 @@ pub struct LayoutItems {
     status: Signal<Status>,
 }
 
-// Describes the list that the page holds.
 #[derive(Debug, Clone)]
 struct HeldList {
     etag: Option<String>,
@@ -64,14 +63,12 @@ pub(crate) struct DamagedFile {
     pub(crate) shows_older_records: bool,
 }
 
-// Holds the result of the last request.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Status {
     // The page waits for the first answer since a person opened it.
     Waiting,
     // The server is still reading the layout for the first time.
     StillReading,
-    // The page has the server's newest list.
     Newest,
     // The server has no list, because it cannot open the layout's folder.
     NoFolder,

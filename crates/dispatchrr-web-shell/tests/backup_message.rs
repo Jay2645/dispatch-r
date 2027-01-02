@@ -253,7 +253,7 @@ async fn a_person_can_keep_typing_while_the_line_comes_and_goes() {
     server_has(None);
     let mut page = open_page();
     page.set_state("#shop");
-    page.type_text("Santa Fe");
+    page.type_in(screen::FIND, "Santa Fe");
     let text = r#"value="Santa Fe""#;
 
     server_fails(BackupProblem::FolderDiskFull, 2);

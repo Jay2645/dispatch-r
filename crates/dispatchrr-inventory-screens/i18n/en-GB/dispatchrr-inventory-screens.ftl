@@ -127,3 +127,42 @@ inventory-next = Next ›
 inventory-pages = Pages
 inventory-previous-page = Previous page
 inventory-next-page = Next page
+
+# A person adds a car in a form. These are the names of its fields. The field
+# "Type" uses inventory-type.
+inventory-road = Road
+inventory-number = Number
+inventory-name = Name
+inventory-description = Description
+inventory-paint = Colour
+inventory-weight = Weight in ounces
+inventory-built = Built
+inventory-owner = Owner
+
+# Each of these examples is inside an empty field. A name belongs to one car or
+# locomotive, such as a famous one. The field "Built" is for the year in which
+# the real car was built.
+inventory-road-example = ATSF…
+inventory-number-example = 48210…
+inventory-name-example = C.K. Holliday…
+inventory-description-example = Heritage unit…
+inventory-type-example = Boxcar…
+inventory-paint-example = Red…
+inventory-weight-example = 2.5…
+inventory-built-example = 1957…
+inventory-owner-example = Sam…
+
+# If the car cannot be saved, the form shows some of the messages below.
+inventory-fill-in-road = Fill in the road.
+inventory-fill-in-number = Fill in the number.
+inventory-fill-in-type = Fill in the type.
+inventory-number-refused = This number can't be saved. Use at most 10 letters and digits.
+inventory-weight-refused = Type the weight as a number of ounces, such as 2.5.
+inventory-text-refused = This text has a character that can't be saved. Type it again.
+# $item is the road and number of the other car or locomotive, such as ATSF 12045.
+inventory-number-in-use = { $item } already uses the same letters and digits. Change the road or the number.
+inventory-another-item = Another car or locomotive
+inventory-reads-as-label = The number or the description has digits that look like a label. Change these digits, or put a word in front of them.
+inventory-already-added = This car is already in your list. Cancel, and open it from the list.
+inventory-no-answer = Dispatch-R did not answer. Your car may be saved already. Press Save again to make sure.
+inventory-bad-request = The car was not saved because of a mistake in Dispatch-R.

@@ -5,9 +5,12 @@ use dispatchrr_equipment::{
     RoadNumber,
 };
 
+/// The permanent ID of the boxcar.
+pub const ID: &str = "2222222222223";
+
 pub fn boxcar() -> InventoryItem {
     InventoryItem {
-        id: None,
+        id: ID.parse().ok(),
         keys: ItemKeys::Car(RecordKeys::Equipment("ATSF12345-0042".to_owned())),
         dcc_unreadable: false,
         road_number: RoadNumber {

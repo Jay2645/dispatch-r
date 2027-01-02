@@ -1,9 +1,13 @@
-//! Draws the screens where a person finds a layout's cars and locomotives.
+//! Draws the screens where a person finds a layout's cars and locomotives, and
+//! the form that adds a car.
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
 // Cargo.toml stops using the workspace lints.
 #![forbid(unsafe_code)]
 
+mod car_draft;
+mod car_form;
+mod car_problems;
 mod equipment_list;
 mod find;
 mod find_page;
@@ -16,6 +20,7 @@ mod type_text;
 
 use dispatchrr_core::TextFile;
 
+pub use car_form::{CarForm, ChangeTask};
 pub use equipment_list::EquipmentList;
 pub use find::Find;
 pub use find_page::FindPage;

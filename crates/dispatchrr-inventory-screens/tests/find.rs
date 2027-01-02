@@ -11,7 +11,7 @@ use dispatchrr_web_shell::words::Words;
 use futures_timer::Delay;
 use gibberish::untranslated_text;
 use made_up_items::{boxcar, in_a_case, named};
-use screen::STILL_TO_LABEL;
+use screen::{FIND, STILL_TO_LABEL};
 
 #[path = "../../dispatchrr-web-shell/tests/common/gibberish.rs"]
 mod gibberish;
@@ -74,7 +74,7 @@ impl Screen {
 
     // Types the text and waits until the screen has searched for it.
     async fn search(&mut self, text: &str) {
-        self.type_text(text);
+        self.type_in(FIND, text);
         self.wait_for_search().await;
     }
 
@@ -97,7 +97,7 @@ async fn the_screen_searches_after_a_person_stops_typing() {
     let mut screen = Screen::open([cars(1, "Hopper"), cars(1, "Boxcar")].concat());
 
     for text in ["b", "bo"] {
-        screen.type_text(text);
+        screen.type_in(FIND, text);
 
         // The screen does not run during this pause. The timer of the screen
         // cannot finish between two letters, even on a slow computer.
@@ -105,7 +105,7 @@ async fn the_screen_searches_after_a_person_stops_typing() {
     }
 
     let last_letter = Instant::now();
-    screen.type_text("box");
+    screen.type_in(FIND, "box");
     screen
         .run_until("the search", |screen| !screen.html().contains("Hopper"))
         .await;
@@ -140,11 +140,11 @@ async fn old_rows_are_gray_until_the_new_search() {
     let mut screen = Screen::open(cars(1, "Hopper"));
     screen.assert_shows(&["Hopper", LIST], &[]);
 
-    screen.type_text("box");
+    screen.type_in(FIND, "box");
     screen.assert_shows(&["Hopper", GRAY_LIST], &[]);
 
     // The text is the same as at the start, but the person may type more.
-    screen.type_text("");
+    screen.type_in(FIND, "");
     screen.assert_shows(&["Hopper", GRAY_LIST], &[]);
 
     screen.wait_for_search().await;
@@ -169,7 +169,7 @@ async fn the_still_to_label_button_works_at_once_and_uses_the_typed_text() {
         cars(1, "Box motor"),
     ];
     let mut screen = Screen::open(cars.concat());
-    screen.type_text("box");
+    screen.type_in(FIND, "box");
     screen.click(STILL_TO_LABEL);
     let shown = ["Boxcar", "aria-pressed=true", LIST];
     let hidden = ["Hopper", "Box motor"];
@@ -318,7 +318,7 @@ async fn a_newer_list_waits_for_the_next_search() {
         screen.assert_shows(&["Hopper", &still_to_label("21"), LIST], &["Caboose"]);
     }
 
-    searched.type_text("caboose");
+    searched.type_in(FIND, "caboose");
     searched.assert_shows(&["Hopper", GRAY_LIST], &["Caboose"]);
     searched.wait_for_search().await;
     turned.click(NEXT);
@@ -410,7 +410,7 @@ fn a_page_button_opens_the_last_page_if_the_newer_list_is_shorter() {
 #[tokio::test]
 async fn a_page_button_opens_the_first_page_of_a_new_search() {
     let mut screen = Screen::open([cars(45, "Hopper"), cars(45, "Boxcar")].concat());
-    screen.type_text("box");
+    screen.type_in(FIND, "box");
     screen.click(NEXT);
     screen.assert_shows(&["Page 1", "Boxcar", LIST], &["Hopper"]);
 
