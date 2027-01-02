@@ -1434,6 +1434,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dispatchrr-model-lookup"
+version = "0.0.1"
+dependencies = [
+ "dispatchrr-equipment",
+ "railroad-names",
+ "serde",
+ "toml",
+]
+
+[[package]]
 name = "dispatchrr-server"
 version = "0.0.1"
 dependencies = [

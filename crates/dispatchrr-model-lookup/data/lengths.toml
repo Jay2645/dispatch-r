@@ -1,0 +1,3467 @@
+# This table has the lengths of models, real cars, and types of cars. The length
+# of a model is in scale feet. The table is under CC0 1.0. See LICENSE-CC0 in
+# this folder. The code of the program is under other licenses.
+#
+# Each row names the page that the length comes from. Write the length as the
+# page gives it, in decimal feet. If the page gives the size of a model in inches,
+# convert the inches to scale feet. If the page includes the couplers, `couplers`
+# is "included", and the program takes them off. If the page leaves them out,
+# `couplers` is "not_included". If the page does not mention them, it is
+# "not_stated".
+#
+# `describes` is "model", "real", or "type". Write the type of car first in
+# `type`, and then any details after a comma. "53 ft" in the name of a well car is
+# the size of the container. If the page gives the year in which the first car was
+# built, write the year in `built`. In `road`, write the reporting mark, such as
+# `ATSF`.
+
+[[length]]
+type = "Coil Car, transverse troughs"
+describes = "type"
+units = 1
+feet = 59.43
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/10-trough-transverse-coil-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 59’-5 1/8”\""
+
+[[length]]
+type = "Hopper, 1,150 cu ft"
+describes = "type"
+units = 1
+feet = 24.0
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/1150-open-top-hopper-railcar/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 24′\""
+
+[[length]]
+type = "Tank Car, 13,900 gal, sulfuric acid"
+describes = "type"
+units = 1
+feet = 42.46
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/13900-gallon-sulfuric-acid-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 42′-5.5″\""
+
+[[length]]
+type = "Tank Car, 15,000 gal, sulfuric acid"
+describes = "type"
+units = 1
+feet = 45.58
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/15000-gallon-sulfuric-acid-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 45′-7″\""
+
+[[length]]
+type = "Tank Car, 15,200 gal, sulfuric acid"
+describes = "type"
+units = 1
+feet = 45.75
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/15200-gallon-sulfuric-acid-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 45′-9″\""
+
+[[length]]
+type = "Tank Car, 15,700 gal, molten sulfur"
+describes = "type"
+units = 1
+feet = 44.83
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/15700-gallon-molten-sulfur-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 44′-10″\""
+
+[[length]]
+type = "Tank Car, 15,750 gal, stainless steel"
+describes = "type"
+units = 1
+feet = 42.09
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/15750-gallon-stainless-steel-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 42′-1.125″\""
+
+[[length]]
+type = "Tank Car, 18,000 gal, chlorine pressure"
+describes = "type"
+units = 1
+feet = 46.96
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/18000-gallon-chlorine-pressure-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 46′-11.5″\""
+
+[[length]]
+type = "Tank Car, 18,400 gal, sodium hydroxide"
+describes = "type"
+units = 1
+feet = 44.62
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/18400-gallon-sodium-hydroxide-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 44′-7.5″\""
+
+[[length]]
+type = "Tank Car, 19,600 gal, corn syrup"
+describes = "type"
+units = 1
+feet = 42.54
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/19600-gallon-corn-syrup-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 42′-6.5″\""
+
+[[length]]
+type = "Tank Car, 20,500 gal, fertilizer"
+describes = "type"
+units = 1
+feet = 49.29
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/20500-gallon-fertilizer-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 49′-3.5″\""
+
+[[length]]
+type = "Tank Car, 20,800 gal, hydrochloric acid"
+describes = "type"
+units = 1
+feet = 50.43
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/20800-gallon-hydrochloric-acid-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 50′-5.125″\""
+
+[[length]]
+type = "Tank Car, 21,000 gal, ethylene glycol"
+describes = "type"
+units = 1
+feet = 43.88
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/21000-gallon-ethylene-glycol-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 43′-10.5625″\""
+
+[[length]]
+type = "Tank Car, 22,000 gal, co2"
+describes = "type"
+units = 1
+feet = 55.0
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/22000-gallon-co2-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 55′\""
+
+[[length]]
+type = "Tank Car, 22,480 gal, hydrochloric acid"
+describes = "type"
+units = 1
+feet = 53.92
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/22480-gallon-hydrochloric-acid-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 53′-11″\""
+
+[[length]]
+type = "Tank Car, 23,500 gal, asphalt"
+describes = "type"
+units = 1
+feet = 55.42
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/23500-gallon-asphalt-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 55′-5″\""
+
+[[length]]
+type = "Tank Car, 23,500 gal, diesel exhaust fluid"
+describes = "type"
+units = 1
+feet = 55.42
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/23500-gallon-diesel-exhaust-fluid-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 55′-5″\""
+
+[[length]]
+type = "Tank Car, 23,500 gal, stainless steel"
+describes = "type"
+units = 1
+feet = 55.59
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/23500-gallon-stainless-steel-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 55′-7.125″\""
+
+[[length]]
+type = "Tank Car, 23,600 gal, flammable chemical"
+describes = "type"
+units = 1
+feet = 49.54
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/23600-gallon-general-service-flammable-chemical-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 49′-6.5″\""
+
+[[length]]
+type = "Tank Car, 25,390 gal, stainless steel"
+describes = "type"
+units = 1
+feet = 59.76
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/25390-gallon-stainless-steel-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 59′-9.125″\""
+
+[[length]]
+type = "Tank Car, 25,600 gal, flammable liquid"
+describes = "type"
+units = 1
+feet = 53.08
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/25600-gallon-general-service-flammable-chemical-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 53′-1″\""
+
+[[length]]
+type = "Tank Car, 25,800 gal, vcm pressure"
+describes = "type"
+units = 1
+feet = 53.21
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/25800-gallon-vcm-pressure-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 53′-2.5″\""
+
+[[length]]
+type = "Tank Car, 28,600 gal, crude oil"
+describes = "type"
+units = 1
+feet = 58.5
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/28600-gallon-crude-oil-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 58′-6″\""
+
+[[length]]
+type = "Gondola, 29 ft, ore"
+describes = "type"
+units = 1
+feet = 34.08
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/29-ore-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 34′-1″\""
+
+[[length]]
+type = "Hopper, 2900 cu ft"
+describes = "type"
+units = 1
+feet = 45.0
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/2900-open-top-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 45′\""
+
+[[length]]
+type = "Tank Car, 29,000 gal, general service"
+describes = "type"
+units = 1
+feet = 59.29
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/29000-gallon-general-service-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 59′-3.5″\""
+
+[[length]]
+type = "Tank Car, 29,300 gal, vegetable oil"
+describes = "type"
+units = 1
+feet = 59.83
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/29300-gallon-vegetable-oil-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 59′-10″\""
+
+[[length]]
+type = "Tank Car, 30,600 gal, ethanol"
+describes = "type"
+units = 1
+feet = 59.83
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/30600-gallon-ethanol-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 59′-10″\""
+
+[[length]]
+type = "Covered Hopper, 3,250 cu ft, pressure differential"
+describes = "type"
+units = 1
+feet = 44.44
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/3250-pressureaide-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 44′-5.3125″\""
+
+[[length]]
+type = "Covered Hopper, 3,250 cu ft"
+describes = "type"
+units = 1
+feet = 41.96
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/3250-sand-cement-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 41′-11.5″\""
+
+[[length]]
+type = "Covered Hopper, 3,258 cu ft"
+describes = "type"
+units = 1
+feet = 50.02
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/3258-rock-salt-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 50′-0.25″\""
+
+[[length]]
+type = "Tank Car, 33,600 gal, lpg"
+describes = "type"
+units = 1
+feet = 65.71
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/33600-gallon-lpg-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 65′-8.5″\""
+
+[[length]]
+type = "Tank Car, 33,600 gal, propylene"
+describes = "type"
+units = 1
+feet = 65.54
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/33600-gallon-propylene-gas-pressure-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 65′-6.5″\""
+
+[[length]]
+type = "Tank Car, 33,700 gal, lpg pressure"
+describes = "type"
+units = 1
+feet = 65.54
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/33700-gallon-lpg-pressure-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 65′-6.5″\""
+
+[[length]]
+type = "Tank Car, 34,311 gal, anhydrous ammonia"
+describes = "type"
+units = 1
+feet = 67.75
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/34311-gallon-anhydrous-ammonia-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 67′-9\""
+
+[[length]]
+type = "Covered Hopper, 3720 cu ft, pressure differential"
+describes = "type"
+units = 1
+feet = 46.19
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/3720-pressureaide-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 46′-2.3125″\""
+
+[[length]]
+type = "Covered Hopper, 4,250 cu ft"
+describes = "type"
+units = 1
+feet = 47.0
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/4250-corn-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 47′\""
+
+[[length]]
+type = "Covered Hopper, 4,250 cu ft"
+describes = "type"
+units = 1
+feet = 47.83
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/4250-soda-ash-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 47′-10″\""
+
+[[length]]
+type = "Covered Hopper, 4575 cu ft"
+describes = "type"
+units = 1
+feet = 51.62
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/4575-carbon-black-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 51′-7.5″\""
+
+[[length]]
+type = "Covered Hopper, 4,650 cu ft"
+describes = "type"
+units = 1
+feet = 54.54
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/4650-potash-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 54′-6.5″\""
+
+[[length]]
+type = "Covered Hopper, 4850 cu ft"
+describes = "type"
+units = 1
+feet = 55.62
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/4850-carbon-black-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 55′-7.5″\""
+
+[[length]]
+type = "Covered Hopper, 4910 cu ft"
+describes = "type"
+units = 1
+feet = 55.62
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/4910-agricultural-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 55′-7.5″\""
+
+[[length]]
+type = "Coil Car, transverse troughs"
+describes = "type"
+units = 1
+feet = 44.51
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5-trough-transverse-coil-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 44’-6 1/8”\""
+
+[[length]]
+type = "Boxcar, 50 ft, Plate F"
+describes = "type"
+units = 1
+feet = 58.17
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/50-plate-f-boxcar/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 58′-2″\""
+
+[[length]]
+type = "Covered Hopper, 5,185 cu ft"
+describes = "type"
+units = 1
+feet = 50.83
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5185-tsunami-gate-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 50′-10″\""
+
+[[length]]
+type = "Gondola, 52 ft, 2,791 cu ft, mill"
+describes = "type"
+units = 1
+feet = 57.79
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/52-2791-mill-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 57′-9.5″\""
+
+[[length]]
+type = "Gondola, 52 ft, mill"
+describes = "type"
+units = 1
+feet = 58.12
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/52-4014-mill-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 58’-1 ½’’\""
+
+[[length]]
+type = "Gondola, 52 ft, 3267 cu ft, mill"
+describes = "type"
+units = 1
+feet = 57.79
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/52-mill-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 57’-9 1/2”\""
+
+[[length]]
+type = "Covered Hopper, 5,200 cu ft, grain"
+describes = "type"
+units = 1
+feet = 56.0
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5200-grain-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 56′\""
+
+[[length]]
+type = "Covered Hopper, 5,201 cu ft, grain"
+describes = "type"
+units = 1
+feet = 54.92
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5201-grain-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 54′-11″\""
+
+[[length]]
+type = "Covered Hopper, 5,202 cu ft, grain"
+describes = "type"
+units = 1
+feet = 52.5
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5202-grain-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 52′-6″\""
+
+[[length]]
+type = "Well Car, 1 unit, 53 ft, all-purpose"
+describes = "type"
+units = 1
+feet = 76.77
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/53-all-purpose-double-stack-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 76′-9.25″\""
+
+[[length]]
+type = "Well Car, 1 unit, 53 ft, Husky Stack"
+describes = "type"
+units = 1
+feet = 76.73
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/53-husky-stack-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 76′-8.75″\""
+
+[[length]]
+type = "Covered Hopper, 5,400 cu ft, grain"
+describes = "type"
+units = 1
+feet = 58.67
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5400-grain-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 58′-8″\""
+
+[[length]]
+type = "Covered Hopper, 5,433 cu ft"
+describes = "type"
+units = 1
+feet = 56.0
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5433-wheat-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 56′\""
+
+[[length]]
+type = "Covered Hopper, 5,612 cu ft"
+describes = "type"
+units = 1
+feet = 61.08
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5612-corn-meal-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 61′-1″\""
+
+[[length]]
+type = "Covered Hopper, 5,660 cu ft, pressure differential"
+describes = "type"
+units = 1
+feet = 64.29
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5660-pressureaide-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Pulling Faces: 64′-3.5″\""
+
+[[length]]
+type = "Covered Hopper, 5800 cu ft"
+describes = "type"
+units = 1
+feet = 64.62
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5800-centerflow-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 64′-7.5″\""
+
+[[length]]
+type = "Covered Hopper, 5800 cu ft, plastic pellet"
+describes = "type"
+units = 1
+feet = 62.42
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/5800-plastic-pellet-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 62′-5″\""
+
+[[length]]
+type = "Boxcar, 60 ft, Plate F"
+describes = "type"
+units = 1
+feet = 67.88
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/60-plate-f-boxcar/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 67′-10.5″\""
+
+[[length]]
+type = "Gondola, 62 ft, waste"
+describes = "type"
+units = 1
+feet = 68.12
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/62-6374-waste-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 68’-1 ½’’\""
+
+[[length]]
+type = "Covered Hopper, 6,260 cu ft, plastic pellet"
+describes = "type"
+units = 1
+feet = 68.29
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/6260-plastic-pellet-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 68′-3.5″\""
+
+[[length]]
+type = "Covered Hopper, 6,352 cu ft"
+describes = "type"
+units = 1
+feet = 68.5
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/6352-ddg-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 68′-6″\""
+
+[[length]]
+type = "Covered Hopper, 6,580 cu ft"
+describes = "type"
+units = 1
+feet = 69.0
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/6580-ddg-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 69′\""
+
+[[length]]
+type = "Gondola, 66 ft, 3,564 cu ft, mill"
+describes = "type"
+units = 1
+feet = 71.29
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/66-3564-mill-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 71′-3.5″\""
+
+[[length]]
+type = "Boxcar, 68 ft, insulated"
+describes = "type"
+units = 1
+feet = 76.25
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/68-6-insulated-boxcar/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 76′-3″\""
+
+[[length]]
+type = "Gondola, 7,100 cu ft, woodchip"
+describes = "type"
+units = 1
+feet = 67.0
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/7100-woodchip-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 67′\""
+
+[[length]]
+type = "Mechanical Reefer, 72 ft 3 in"
+describes = "type"
+units = 1
+feet = 82.48
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/72-3-refrigerated-boxcar/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 82′-5.8125″\""
+
+[[length]]
+type = "Flatcar, 89 ft, low level, automotive"
+describes = "type"
+units = 1
+feet = 93.83
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/89-low-level-flatcar-for-automotive-service/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 93′-10″\""
+
+[[length]]
+type = "Autorack, 2 units, articulated"
+describes = "type"
+units = 2
+feet = 145.33
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/auto-max-ii/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 145′-4″\""
+
+[[length]]
+type = "Covered Hopper, Dura-Max"
+describes = "type"
+units = 1
+feet = 45.0
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/dura-max/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 45′\""
+
+[[length]]
+type = "Gondola, high side"
+describes = "type"
+units = 1
+feet = 57.96
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/high-sided-gondola-featuring-ultra-high-strength-steel/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 57’-11 1/2”\""
+
+[[length]]
+type = "Gondola, high side"
+describes = "type"
+units = 1
+feet = 57.79
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/high-strength-steel-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 57’-9 1/2”\""
+
+[[length]]
+type = "Coil Car, longitudinal troughs"
+describes = "type"
+units = 1
+feet = 52.83
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/longitudinal-coil-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 52’-10”\""
+
+[[length]]
+type = "Well Car, 5 units, 40 ft"
+describes = "type"
+units = 5
+feet = 265.29
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/maxi-stack-i-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 265′-3.5″\""
+
+[[length]]
+type = "Well Car, 3 units, 53 ft"
+describes = "type"
+units = 3
+feet = 203.81
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/maxi-stack-iv-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 203′-9.75″\""
+
+[[length]]
+type = "Autorack, bi-level, Multi-Max Plus"
+describes = "type"
+units = 1
+feet = 93.83
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/multi-max-plus/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 93′-10″\""
+
+[[length]]
+type = "Autorack, Multi-Max"
+describes = "type"
+units = 1
+feet = 93.83
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/multi-max/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 93′-10″\""
+
+[[length]]
+type = "Gondola, high side"
+describes = "type"
+units = 1
+feet = 57.96
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/railcars/ultra-high-strength-steel-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length, Over Couplers: 57’-11 1/2”\""
+
+[[length]]
+type = "Tank Car, 14,903 gal, sulfuric acid"
+describes = "type"
+units = 1
+feet = 44.9
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/14903-gallon-sulfuric-acid-tank-car-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 44′- 10 3/4″\""
+
+[[length]]
+type = "Tank Car, 18,063 gal, chlorine"
+describes = "type"
+units = 1
+feet = 46.96
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/18063-gallon-chlorine-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 46′ – 11.5″\""
+
+[[length]]
+type = "Tank Car, 18,528 gal, caustic soda"
+describes = "type"
+units = 1
+feet = 44.96
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/18528-gallon-caustic-soda-tank-car-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length over Coupler Pulling Faces: 44′-11.5″\""
+
+[[length]]
+type = "Tank Car, 19,636 gal, corn syrup"
+describes = "type"
+units = 1
+feet = 43.06
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/19636-gallon-corn-syrup-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 43′- 3/4″\""
+
+[[length]]
+type = "Tank Car, 20,413 General Service gal"
+describes = "type"
+units = 1
+feet = 48.85
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/20413-general-service-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 48′-10 1/4″\""
+
+[[length]]
+type = "Tank Car, 21,964 gal, co2"
+describes = "type"
+units = 1
+feet = 59.62
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/21964-gallon-co2-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 59′-7 1/2″\""
+
+[[length]]
+type = "Tank Car, 22,667 gal, hydrochloric acid"
+describes = "type"
+units = 1
+feet = 48.83
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/22667-gallon-hydrochloric-acid-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 48′-10″\""
+
+[[length]]
+type = "Tank Car, 23,589 gal, general service"
+describes = "type"
+units = 1
+feet = 55.35
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/23589-gallon-general-service-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 55′ – 4 ¼”\""
+
+[[length]]
+type = "Hopper, 2,403 cu ft, rapid discharge"
+describes = "type"
+units = 1
+feet = 44.5
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/2403-cubic-foot-rapid-discharge-triple-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 44′-6″\""
+
+[[length]]
+type = "Hopper, 2,480 cu ft, rapid discharge"
+describes = "type"
+units = 1
+feet = 44.96
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/2480-cubic-foot-rdl-a-longitudinal-rapid-discharge-open-top-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 44′-11.5″\""
+
+[[length]]
+type = "Tank Car, 25,498 gal, general service coiled and insulated"
+describes = "type"
+units = 1
+feet = 59.27
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/25498-gallon-general-service-coiled-and-insulated-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 59′-3.25″\""
+
+[[length]]
+type = "Tank Car, 30,300 gal, non-coiled, insulated"
+describes = "type"
+units = 1
+feet = 59.75
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/30300-gallon-non-coiled-insulated-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 59′-9″\""
+
+[[length]]
+type = "Covered Hopper, 3,230 cu ft, pressure differential"
+describes = "type"
+units = 1
+feet = 45.71
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/3230-pressure-differential-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 45′-8.5″\""
+
+[[length]]
+type = "Covered Hopper, 3,281 cu ft"
+describes = "type"
+units = 1
+feet = 41.88
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/3281-cubic-foot-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 41′-10.5″\""
+
+[[length]]
+type = "Tank Car, 33,560 gal, pressure"
+describes = "type"
+units = 1
+feet = 68.83
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/33560-gallon-pressure-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 68′- 10″\""
+
+[[length]]
+type = "Tank Car, 33,690 gal, pressure"
+describes = "type"
+units = 1
+feet = 68.83
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/33690-gallon-pressure-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 68′- 10″\""
+
+[[length]]
+type = "Tank Car, 34,302 gal, anhydrous ammonia"
+describes = "type"
+units = 1
+feet = 70.56
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/tank-cars/34302-gallon-anhydrous-ammonia-tank-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 70′ – 6.75″\""
+
+[[length]]
+type = "Coil Car, 42 ft"
+describes = "type"
+units = 1
+feet = 52.08
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/gondolas/42-coil-car/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Couplers: 52′ – 1″\""
+
+[[length]]
+type = "Hopper, 4,207 cu ft, rapid discharge"
+describes = "type"
+units = 1
+feet = 53.08
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/open-hoppers/4207-cubic-foot-aluminum-rd-vi-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 53′-1″\""
+
+[[length]]
+type = "Hopper, 4,252 cu ft, rapid discharge"
+describes = "type"
+units = 1
+feet = 53.08
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/open-hoppers/4252-cubic-foot-aluminum-rd-vii-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 53′-1″\""
+
+[[length]]
+type = "Hopper, 4,323 cu ft, rapid discharge"
+describes = "type"
+units = 1
+feet = 53.08
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/open-hoppers/4323-cubic-foot-aluminum-longitudinal-rapid-discharge-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 53′-1″\""
+
+[[length]]
+type = "Gondola, 4,402 cu ft, rotary, aluminum"
+describes = "type"
+units = 1
+feet = 53.08
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/open-hoppers/4402-cubic-foot-aluminum-rotary-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 53′-1″\""
+
+[[length]]
+type = "Gondola, 4,793 cu ft, rotary, aluminum"
+describes = "type"
+units = 1
+feet = 53.08
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/open-hoppers/4793-cubic-foot-aluminum-rotary-gondola/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 53′-1″\""
+
+[[length]]
+type = "Covered Hopper, 4,871 cu ft"
+describes = "type"
+units = 1
+feet = 55.12
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/4871-cubic-foot-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 55′-1.5″\""
+
+[[length]]
+type = "Covered Hopper, 5,161 cu ft"
+describes = "type"
+units = 1
+feet = 60.04
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/5161-cubic-foot-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 60′- 0.5″\""
+
+[[length]]
+type = "Covered Hopper, 5,211 cu ft"
+describes = "type"
+units = 1
+feet = 52.92
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/5211-cubic-foot-trinflo-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 52′-11″\""
+
+[[length]]
+type = "Covered Hopper, 5,239 cu ft"
+describes = "type"
+units = 1
+feet = 53.42
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/5239-cubic-foot-covered-hopper/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 53′-5″\""
+
+[[length]]
+type = "Covered Hopper, 5,251 cu ft"
+describes = "type"
+units = 1
+feet = 58.39
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/5251-cubic-foot-pneumatic-discharge-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 58′-4.625″\""
+
+[[length]]
+type = "Covered Hopper, 5,380 cu ft"
+describes = "type"
+units = 1
+feet = 60.04
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/5380-cubic-foot-aluminum-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 60′-.5″\""
+
+[[length]]
+type = "Covered Hopper, 5,461 cu ft"
+describes = "type"
+units = 1
+feet = 61.38
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/5461-cubic-foot-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 61′-4.5″\""
+
+[[length]]
+type = "Covered Hopper, 5,660 cu ft, pressure differential"
+describes = "type"
+units = 1
+feet = 66.04
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/5660-cubic-foot-pressure-differential-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 66′-.5″\""
+
+[[length]]
+type = "Covered Hopper, 5,791 cu ft"
+describes = "type"
+units = 1
+feet = 63.71
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/5791-cubic-foot-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 63′-8.5″\""
+
+[[length]]
+type = "Covered Hopper, 5,851 cu ft"
+describes = "type"
+units = 1
+feet = 64.88
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/5851-cubic-foot-pneumatic-discharge-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 64′-10.5″\""
+
+[[length]]
+type = "Covered Hopper, 6,241 cu ft"
+describes = "type"
+units = 1
+feet = 67.96
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/6241-cubic-foot-pneumatic-discharge-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 67′-11.5″\""
+
+[[length]]
+type = "Covered Hopper, 6,351 cu ft"
+describes = "type"
+units = 1
+feet = 69.96
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/6351-cubic-foot-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 69′-11.5″\""
+
+[[length]]
+type = "Covered Hopper, 6,541 cu ft"
+describes = "type"
+units = 1
+feet = 69.96
+couplers = "included"
+source = "TrinityRail"
+url = "https://www.trinityrail.com/railcars/covered-hoppers/6541-cubic-foot-covered-hopper-2/"
+read_on = "2026-12-31"
+checked = true
+note = "Page says \"Length Over Coupler Pulling Faces: 69′-11.5″\""
+
+[[length]]
+type = "Boxcar, 60 ft, plate F, double door"
+describes = "type"
+road = "NS"
+units = 1
+feet = 68.42
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 68'5\". The guide calls these sample figures."
+
+[[length]]
+type = "Coil Car, covered"
+describes = "type"
+road = "NS"
+units = 1
+feet = 51.92
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 51'11\", 286k cars. The guide calls these sample figures."
+
+[[length]]
+type = "Coil Car, open"
+describes = "type"
+road = "NS"
+units = 1
+feet = 57.83
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 57'10\", 286k cars. The guide calls these sample figures."
+
+[[length]]
+type = "Flatcar, 73 ft, center-beam"
+describes = "type"
+road = "NS"
+units = 1
+feet = 79.58
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 79'7\", 263k cars. The guide calls these sample figures."
+
+[[length]]
+type = "Flatcar, 73 ft, center-beam"
+describes = "type"
+road = "NS"
+units = 1
+feet = 80.0
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 80'0\", 286k cars. The guide calls these sample figures."
+
+[[length]]
+type = "Bulkhead Flatcar, 62 ft"
+describes = "type"
+road = "NS"
+units = 1
+feet = 73.33
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 73'4\", 263k cars. The guide calls these sample figures."
+
+[[length]]
+type = "Bulkhead Flatcar, 62 ft"
+describes = "type"
+road = "NS"
+units = 1
+feet = 73.5
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 73'6\", 286k cars. The guide calls these sample figures."
+
+[[length]]
+type = "Flatcar, 89 ft"
+describes = "type"
+road = "NS"
+units = 1
+feet = 94.67
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 94'8\". The guide calls these sample figures."
+
+[[length]]
+type = "Gondola, 52 ft"
+describes = "type"
+road = "NS"
+units = 1
+feet = 57.17
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 57'2\", 263k cars. The guide calls these sample figures."
+
+[[length]]
+type = "Gondola, 52 ft"
+describes = "type"
+road = "NS"
+units = 1
+feet = 57.58
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 57'7\", 286k cars. The guide calls these sample figures."
+
+[[length]]
+type = "Gondola, 65 ft"
+describes = "type"
+road = "NS"
+units = 1
+feet = 70.08
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 70'1\", 263k cars. The guide calls these sample figures."
+
+[[length]]
+type = "Gondola, 65 ft"
+describes = "type"
+road = "NS"
+units = 1
+feet = 71.08
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 71'1\", 286k cars. The guide calls these sample figures."
+
+[[length]]
+type = "Covered Hopper, jumbo"
+describes = "type"
+road = "NS"
+units = 1
+feet = 60.08
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://www.norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/railcar-guide"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 60'1\". The guide calls these sample figures."
+
+[[length]]
+type = "Autorack, uni-level"
+describes = "type"
+road = "NS"
+units = 1
+feet = 86.17
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/intermodal-automotive-equipment"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 86'2\"; inside length 81'6\". The guide calls these sample figures."
+
+[[length]]
+type = "Autorack, bi-level"
+describes = "type"
+road = "NS"
+units = 1
+feet = 93.83
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/intermodal-automotive-equipment"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 93'10\"; inside length 89'4\". The guide calls these sample figures."
+
+[[length]]
+type = "Autorack, tri-level"
+describes = "type"
+road = "NS"
+units = 1
+feet = 93.67
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/intermodal-automotive-equipment"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 93'8\"; inside length 89'4\". The guide calls these sample figures."
+
+[[length]]
+type = "Flatcar, 89 ft, frame, automotive"
+describes = "type"
+road = "NS"
+units = 1
+feet = 93.92
+couplers = "not_stated"
+source = "Norfolk Southern"
+url = "https://norfolksouthern.com/en/ship-by-rail/shipping-tools/equipment/intermodal-automotive-equipment"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 93'11\"; inside length 84'9\". The guide calls these sample figures."
+
+[[length]]
+type = "Boxcar, 50 ft, plate F, plug door"
+describes = "type"
+units = 1
+feet = 58.17
+couplers = "included"
+source = "Greenbrier"
+url = "https://www.gbrx.com/wp-content/uploads/2021/06/50-Boxcar.pdf"
+read_on = "2026-12-31"
+checked = true
+note = "Length, over couplers 58'-2\"; inside length 50'-6\". Sheet dated Oct. 2019."
+
+[[length]]
+type = "Boxcar, 40 ft, express"
+describes = "real"
+road = "UP"
+first_number = 9100
+last_number = 9199
+units = 1
+feet = 44.25
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/express-boxcars.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 44'-3\"; over end sills 40'-8\"; inside length 40'-6\"."
+built = 1939
+
+[[length]]
+type = "Boxcar, 40 ft, express"
+describes = "real"
+road = "UP"
+first_number = 9200
+last_number = 9229
+units = 1
+feet = 44.25
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/express-boxcars.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 44'-3\"; over end sills 40'-8\"; inside length 40'-6\". Built 1940-1941."
+built = 1940
+
+[[length]]
+type = "Passenger Car, 85 ft, streamlined chair"
+describes = "real"
+road = "UP"
+first_number = 5442
+last_number = 5449
+units = 1
+feet = 85.0
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-6.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 85'-0\"."
+
+[[length]]
+type = "Passenger Car, 85 ft, streamlined coach"
+describes = "real"
+road = "UP"
+first_number = 5508
+last_number = 5527
+units = 1
+feet = 85.0
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-6.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 85'-0\"."
+
+[[length]]
+type = "Boxcar, 50 ft, PS-1"
+describes = "real"
+road = "WP"
+first_number = 36011
+last_number = 36011
+units = 1
+feet = 51.83
+couplers = "not_included"
+source = "Western Pacific Railroad Museum"
+url = "https://www.wplives.org/audio_tour_files/audio_tour_book.html"
+read_on = "2026-12-31"
+checked = true
+note = "WP 36011, built 1955. Length Over Strikers 51 ft 10 in; interior length 50 ft 5 9/16 in."
+built = 1955
+
+[[length]]
+type = "Caboose, 8-wheel, wood"
+describes = "real"
+road = "NN"
+first_number = 1
+last_number = 2
+units = 1
+feet = 30.17
+couplers = "not_included"
+source = "Nevada Northern Railway roster"
+url = "https://archive.nnry.com/caboose/nncrummyroster.htm"
+read_on = "2026-12-31"
+checked = true
+note = "Built 1906 by ACF. Length over end sills 30 ft 2 in."
+built = 1906
+
+[[length]]
+type = "Caboose"
+describes = "real"
+road = "Downeast Scenic"
+first_number = 2608
+last_number = 2608
+units = 1
+feet = 34.0
+couplers = "included"
+source = "Downeast Scenic Railroad"
+url = "https://downeastscenicrail.org/railroad-equipment/"
+read_on = "2026-12-31"
+checked = true
+note = "Caboose 2608. Length: 34 Feet (over the couplers)."
+
+[[length]]
+type = "Steam 4-6-0, Baldwin"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "52207"
+scale = "HO"
+units = 1
+feet = 61.62
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8659"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 8.5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 4-6-2, USRA Light Pacific"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "52902"
+scale = "HO"
+units = 1
+feet = 81.92
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8574"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 11.3 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 4-8-4, N&W Class J"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "53203"
+scale = "HO"
+units = 1
+feet = 108.75
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8700"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 15 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 4-6-2, PRR K4"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "84408"
+scale = "HO"
+units = 1
+feet = 83.38
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8304"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 11.5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 0-6-0, USRA"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "53801"
+scale = "HO"
+units = 1
+feet = 68.88
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8911"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 9.5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 2-8-0, Baldwin"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "57907"
+scale = "HO"
+units = 1
+feet = 79.75
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8696"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 11 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 4-8-4, SP GS-4"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "52302"
+scale = "HO"
+units = 1
+feet = 116.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=9296"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 16 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 2-8-4, Berkshire"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "52405"
+scale = "HO"
+units = 1
+feet = 105.12
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6214"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 14.5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 2-6-2, Prairie"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "51513"
+scale = "HO"
+units = 1
+feet = 72.5
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8960"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 10 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 0-6-0, USRA, short tender"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "53702"
+scale = "HO"
+units = 1
+feet = 63.44
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8945"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 8.75 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 0-6-0, USRA, slope tender"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "50626"
+scale = "HO"
+units = 1
+feet = 63.44
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8416"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 8.75 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 2-8-2, light"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "54407"
+scale = "HO"
+units = 1
+feet = 79.75
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8774"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 11 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 4-4-0, American"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "52702"
+scale = "HO"
+units = 1
+feet = 54.38
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=5932"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 7.5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Siemens SC-44 Charger"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "67904"
+scale = "HO"
+units = 1
+feet = 65.25
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=7185"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 9 in."
+
+[[length]]
+type = "Siemens ALC-42 Charger"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "68304"
+scale = "HO"
+units = 1
+feet = 65.25
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8928"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 9 in."
+
+[[length]]
+type = "GE 44-Ton"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "68206"
+scale = "HO"
+units = 1
+feet = 35.52
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=2047"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 4.9 in."
+
+[[length]]
+type = "Caboose, 36 ft, wide vision"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "17701"
+scale = "HO"
+units = 1
+feet = 39.88
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=2329"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 5.5 in."
+
+[[length]]
+type = "Siemens SCV-42 Charger"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "69001"
+scale = "HO"
+units = 1
+feet = 65.25
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8770"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 9 in."
+
+[[length]]
+type = "GE Dash 8-40CW"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "68512"
+scale = "HO"
+units = 1
+feet = 71.05
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8888"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 9.8 in."
+
+[[length]]
+type = "EMD GP40"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "63522"
+scale = "HO"
+units = 1
+feet = 61.62
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=9493"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 8.5 in."
+
+[[length]]
+type = "EMD GP38-2"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "61723"
+scale = "HO"
+units = 1
+feet = 61.62
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8972"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 8.5 in."
+
+[[length]]
+type = "EMD GP7"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "69101"
+scale = "HO"
+units = 1
+feet = 58.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8534"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 8 in."
+
+[[length]]
+type = "EMD SD40-2"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "60916"
+scale = "HO"
+units = 1
+feet = 68.88
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6606"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 9.5 in."
+
+[[length]]
+type = "Steam 2-6-2, Prairie, with tender"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "51553"
+scale = "N"
+units = 1
+feet = 66.67
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6847"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 4-8-4, N&W Class J"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "53251"
+scale = "N"
+units = 1
+feet = 106.67
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=7141"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 8 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Siemens ACS-64"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "67410"
+scale = "HO"
+units = 1
+feet = 68.88
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8958"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 9.5 in."
+
+[[length]]
+type = "Baggage Car, 72 ft, smooth side"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "14407"
+scale = "HO"
+units = 1
+feet = 83.38
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8964"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 11.5 in."
+
+[[length]]
+type = "Passenger Car, 85 ft, smooth side coach"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "14216"
+scale = "HO"
+units = 1
+feet = 88.81
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8970"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 12.25 in."
+
+[[length]]
+type = "Passenger Car, 85 ft, smooth side diner"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "14809"
+scale = "HO"
+units = 1
+feet = 88.81
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8976"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 12.25 in."
+
+[[length]]
+type = "Passenger Car, Acela business class"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "89945"
+scale = "HO"
+units = 1
+feet = 83.38
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=7179"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 11.5 in."
+
+[[length]]
+type = "Passenger Car, Acela business quiet"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "89947"
+scale = "HO"
+units = 1
+feet = 83.38
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=7181"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 11.5 in."
+
+[[length]]
+type = "Passenger Car, Amfleet I cafe"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "13124"
+scale = "HO"
+units = 1
+feet = 87.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=7641"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 12 in."
+
+[[length]]
+type = "Passenger Car, Amfleet I coach"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "13103"
+scale = "HO"
+units = 1
+feet = 87.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=9497"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 12 in."
+
+[[length]]
+type = "Passenger Car, 85 ft, Budd full dome"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "13004"
+scale = "HO"
+units = 1
+feet = 88.81
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=7681"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 12.25 in."
+
+[[length]]
+type = "Passenger Car, open sided excursion"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "17432"
+scale = "HO"
+units = 1
+feet = 47.12
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=2104"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 6.5 in."
+
+[[length]]
+type = "Baggage Car, 1860-1880"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "15305"
+scale = "HO"
+units = 1
+feet = 50.75
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6960"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 7 in."
+
+[[length]]
+type = "Passenger Car, 1860-1880 coach"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "15105"
+scale = "HO"
+units = 1
+feet = 50.75
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6958"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 7 in."
+
+[[length]]
+type = "Passenger Car, 72 ft, heavyweight combine"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "13608"
+scale = "HO"
+units = 1
+feet = 83.38
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6270"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 11.5 in."
+
+[[length]]
+type = "Stock Car, poultry"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "15901"
+scale = "HO"
+units = 1
+feet = 47.12
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=7133"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 6.5 in."
+
+[[length]]
+type = "Coil Car, 55 ft, steel"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "71425"
+scale = "HO"
+units = 1
+feet = 58.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=9080"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 8 in."
+
+[[length]]
+type = "Boxcar, 50 ft, outside braced, with end-of-train device"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "14913"
+scale = "HO"
+units = 1
+feet = 54.38
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=9308"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 7.5 in."
+
+[[length]]
+type = "Boxcar, 50 ft, plug door"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "18024"
+scale = "HO"
+units = 1
+feet = 55.82
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=9310"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 7.7 in."
+
+[[length]]
+type = "Hopper, ore car"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "18602"
+scale = "HO"
+units = 1
+feet = 29.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=5994"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 4 in."
+
+[[length]]
+type = "PRR GG1"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "65255"
+scale = "N"
+units = 1
+feet = 80.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6451"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 6 in."
+
+[[length]]
+type = "Steam 4-8-2, Light Mountain"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "53456"
+scale = "N"
+units = 1
+feet = 89.33
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8522"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 6.7 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 4-6-4, NYC Hudson"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "53651"
+scale = "N"
+units = 1
+feet = 100.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=7670"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 7.5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 4-6-2, PRR K4 streamlined"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "53951"
+scale = "N"
+units = 1
+feet = 86.67
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8233"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 6.5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 0-6-0, USRA, slope tender"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "50555"
+scale = "N"
+units = 1
+feet = 66.67
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8411"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 0-6-0, USRA, with tender"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "50554"
+scale = "N"
+units = 1
+feet = 66.67
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8390"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 2-8-0, Baldwin"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "54151"
+scale = "N"
+units = 1
+feet = 86.67
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8562"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 6.5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "Steam 2-8-8-4, B&O EM-1"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "80853"
+scale = "N"
+units = 1
+feet = 126.67
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=7139"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 9.5 in. The page does not say if this counts the tender."
+
+[[length]]
+type = "EMD GP38-2"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "61751"
+scale = "N"
+units = 1
+feet = 63.33
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=9126"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 4.75 in."
+
+[[length]]
+type = "EMD GP40"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "63569"
+scale = "N"
+units = 1
+feet = 63.33
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=7035"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 4.75 in."
+
+[[length]]
+type = "Baggage Car, 72 ft, two door"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "14653"
+scale = "N"
+units = 1
+feet = 73.33
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6391"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 5.5 in."
+
+[[length]]
+type = "Passenger Car, 85 ft, coach"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "14753"
+scale = "N"
+units = 1
+feet = 80.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6394"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 6 in."
+
+[[length]]
+type = "Passenger Car, 85 ft, observation"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "14553"
+scale = "N"
+units = 1
+feet = 80.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6397"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 6 in."
+
+[[length]]
+type = "Baggage Car, 72 ft, smooth side"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "14453"
+scale = "N"
+units = 1
+feet = 73.33
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=6549"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 5.5 in."
+
+[[length]]
+type = "Passenger Car, Amfleet I"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "14168"
+scale = "N"
+units = 1
+feet = 80.0
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=8460"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 6 in."
+
+[[length]]
+type = "Tank Car, three dome"
+describes = "model"
+maker = "Bachmann"
+catalog_number = "17162"
+scale = "N"
+units = 1
+feet = 36.67
+couplers = "not_stated"
+source = "Bachmann"
+url = "https://shop.bachmanntrains.com/index.php?main_page=product_info&products_id=9328"
+read_on = "2026-12-31"
+checked = true
+note = "Product Measurements: L 2.75 in."
+
+[[length]]
+type = "Well Car, 5 units, 40 ft"
+describes = "model"
+maker = "Kato"
+scale = "N"
+units = 5
+feet = 273.3
+couplers = "included"
+source = "TheRailwire forum"
+url = "https://www.therailwire.net/forum/index.php?topic=49352.0"
+read_on = "2026-12-31"
+checked = true
+note = "Measured by a hobbyist: 20.5 in. coupler to coupler."
+
+[[length]]
+type = "Well Car, 5 units, 40 ft"
+describes = "model"
+maker = "N Scale Kits"
+catalog_number = "NS020-40"
+scale = "N"
+units = 5
+feet = 270.8
+couplers = "included"
+source = "TheRailwire forum"
+url = "https://www.therailwire.net/forum/index.php?topic=49352.0"
+read_on = "2026-12-31"
+checked = true
+note = "Measured by a hobbyist: 20 5/16 in. coupler to coupler. Another hobbyist's figure for this kit differs (264.5)."
+
+[[length]]
+type = "Well Car, 5 units, 40 ft"
+describes = "model"
+maker = "N Scale Kits"
+catalog_number = "NS020-40"
+scale = "N"
+units = 5
+feet = 264.5
+couplers = "included"
+source = "TheRailwire forum"
+url = "https://www.therailwire.net/forum/index.php?topic=49352.0"
+read_on = "2026-12-31"
+checked = true
+note = "Measured by a hobbyist on an assembled kit: 19.84 in. coupler to coupler. Another hobbyist's figure for this kit differs (270.8)."
+
+[[length]]
+type = "Ice Reefer, steel underframe"
+describes = "real"
+road = "RUT"
+first_number = 1875
+last_number = 1899
+units = 1
+feet = 41.42
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 41′-5″ (inside 33′-0″), equipment register 1937."
+
+[[length]]
+type = "Hopper, coal"
+describes = "real"
+road = "RUT"
+first_number = 1000
+last_number = 1499
+units = 1
+feet = 39.0
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 39′-0″ (inside 36′-0″), equipment register 1937."
+
+[[length]]
+type = "Maintenance-of-Way Car, ballast"
+describes = "real"
+road = "RUT"
+first_number = 1500
+last_number = 1599
+units = 1
+feet = 41.0
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 41′-0″ (inside 37′-9″), equipment register 1937, 1953."
+
+[[length]]
+type = "Hopper, coal"
+describes = "real"
+road = "RUT"
+first_number = 1600
+last_number = 1704
+units = 1
+feet = 39.0
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 39′-0″ (inside 36′-0″), equipment register 1937."
+
+[[length]]
+type = "Stock Car, single deck"
+describes = "real"
+road = "RUT"
+first_number = 1900
+last_number = 1930
+units = 1
+feet = 38.0
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 38′-0″ (inside 36′-0″), equipment register 1937."
+
+[[length]]
+type = "Stock Car, single deck"
+describes = "real"
+road = "RUT"
+first_number = 1940
+last_number = 1999
+units = 1
+feet = 37.5
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 37′-6″ (inside 35′-4″), equipment register 1937."
+
+[[length]]
+type = "Flatcar"
+describes = "real"
+road = "RUT"
+first_number = 2300
+last_number = 2375
+units = 1
+feet = 36.83
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 36′-10″ (inside 36′-0″), equipment register 1937."
+
+[[length]]
+type = "Flatcar"
+describes = "real"
+road = "RUT"
+first_number = 2700
+last_number = 2799
+units = 1
+feet = 41.17
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 41′-2″ (inside 40′-0″), equipment register 1937, 1953, 1961."
+
+[[length]]
+type = "Gondola, coal"
+describes = "real"
+road = "RUT"
+first_number = 3000
+last_number = 3059
+units = 1
+feet = 36.83
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 36′-10″ (inside 34′-4″), equipment register 1937."
+
+[[length]]
+type = "Boxcar"
+describes = "real"
+road = "RUT"
+first_number = 7000
+last_number = 7499
+units = 1
+feet = 38.08
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 38′-1″ (inside 36′-0″), equipment register 1937."
+
+[[length]]
+type = "Boxcar"
+describes = "real"
+road = "RUT"
+first_number = 7999
+last_number = 7999
+units = 1
+feet = 42.75
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 42′-9″ (inside 40′-6″), equipment register 1937, 1953, 1961."
+
+[[length]]
+type = "Boxcar"
+describes = "real"
+road = "RUT"
+first_number = 8000
+last_number = 8299
+units = 1
+feet = 42.25
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 42′-3″ (inside 40′-6″), equipment register 1937, 1953, 1961."
+
+[[length]]
+type = "Boxcar, automobile"
+describes = "real"
+road = "RUT"
+first_number = 9000
+last_number = 9199
+units = 1
+feet = 42.25
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 42′-3″ (inside 40′-6″), equipment register 1937."
+
+[[length]]
+type = "Hopper, coal, steel"
+describes = "real"
+road = "RUT"
+first_number = 10000
+last_number = 10099
+units = 1
+feet = 31.5
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 31′-6″ (inside 30′-0″), equipment register 1937, 1953."
+
+[[length]]
+type = "Gondola"
+describes = "real"
+road = "RUT"
+first_number = 4000
+last_number = 4034
+units = 1
+feet = 41.17
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 41′-2″ (inside 36′-0″), equipment register 1953, 1961."
+
+[[length]]
+type = "Gondola"
+describes = "real"
+road = "RUT"
+first_number = 4100
+last_number = 4108
+units = 1
+feet = 36.83
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 36′-10″ (inside 34′-4″), equipment register 1953."
+
+[[length]]
+type = "Gondola"
+describes = "real"
+road = "RUT"
+first_number = 4500
+last_number = 4505
+units = 1
+feet = 41.17
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 41′-2″ (inside 38′-0″), equipment register 1953."
+
+[[length]]
+type = "Boxcar"
+describes = "real"
+road = "RUT"
+first_number = 6000
+last_number = 6088
+units = 1
+feet = 42.25
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 42′-3″ (inside 40′-6″), equipment register 1953, 1961."
+
+[[length]]
+type = "Boxcar"
+describes = "real"
+road = "RUT"
+first_number = 9000
+last_number = 9199
+units = 1
+feet = 42.25
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 42′-3″ (inside 40′-6″), equipment register 1953, 1961."
+
+[[length]]
+type = "Boxcar"
+describes = "real"
+road = "RUT"
+first_number = 100
+last_number = 199
+units = 1
+feet = 41.83
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 41’10” (inside 40’6”), equipment register 1961."
+
+[[length]]
+type = "Boxcar"
+describes = "real"
+road = "RUT"
+first_number = 200
+last_number = 299
+units = 1
+feet = 41.83
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 41’10” (inside 40’6”), equipment register 1961."
+
+[[length]]
+type = "Boxcar"
+describes = "real"
+road = "RUT"
+first_number = 300
+last_number = 450
+units = 1
+feet = 41.83
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 41’10” (inside 40’6”), equipment register 1961."
+
+[[length]]
+type = "Covered Hopper"
+describes = "real"
+road = "RUT"
+first_number = 500
+last_number = 514
+units = 1
+feet = 34.25
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 34’3” (inside 29’3”), equipment register 1961."
+
+[[length]]
+type = "Hopper"
+describes = "real"
+road = "RUT"
+first_number = 750
+last_number = 764
+units = 1
+feet = 35.0
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 35′ (inside 34′), equipment register 1961."
+
+[[length]]
+type = "Gondola"
+describes = "real"
+road = "RUT"
+first_number = 1000
+last_number = 1024
+units = 1
+feet = 54.5
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 54’6” (inside 52’6”), equipment register 1961."
+
+[[length]]
+type = "Gondola"
+describes = "real"
+road = "RUT"
+first_number = 4105
+last_number = 4106
+units = 1
+feet = 36.83
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 36′-10″ (inside 34′-4″), equipment register 1961. Numbers 4105,4106."
+
+[[length]]
+type = "Gondola"
+describes = "real"
+road = "RUT"
+first_number = 4500
+last_number = 4509
+units = 1
+feet = 41.17
+couplers = "not_stated"
+source = "Rutland Railroad Historical Society"
+url = "https://www.rutlandrailroad.org/resources/freight-car-roster/"
+read_on = "2026-12-31"
+checked = true
+note = "Outside Length 41′-2″ (inside 38′-0″), equipment register 1961."
+
+[[length]]
+type = "Passenger Car, diner"
+describes = "real"
+road = "UP"
+first_number = 4043
+last_number = 4048
+units = 1
+feet = 80.42
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-1.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 80'-5\""
+
+[[length]]
+type = "Passenger Car, coach"
+describes = "real"
+road = "UP"
+first_number = 4200
+last_number = 4203
+units = 1
+feet = 82.5
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-1.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 82'-6\""
+
+[[length]]
+type = "Passenger Car, coach"
+describes = "real"
+road = "UP"
+first_number = 4204
+last_number = 4215
+units = 1
+feet = 82.5
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-1.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 82'-6\""
+
+[[length]]
+type = "Passenger Car, chair"
+describes = "real"
+road = "UP"
+first_number = 511
+last_number = 523
+units = 1
+feet = 82.5
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-1.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 82'-6\""
+
+[[length]]
+type = "Passenger Car, coach"
+describes = "real"
+road = "UP"
+first_number = 525
+last_number = 531
+units = 1
+feet = 78.75
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-1.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 78'-9\""
+
+[[length]]
+type = "Passenger Car, coach"
+describes = "real"
+road = "UP"
+first_number = 532
+last_number = 536
+units = 1
+feet = 78.67
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-1.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 78'-8\""
+
+[[length]]
+type = "Passenger Car, coach"
+describes = "real"
+road = "UP"
+first_number = 570
+last_number = 579
+units = 1
+feet = 82.42
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-1.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 82'-5\""
+built = 1931
+
+[[length]]
+type = "Passenger Car, chair"
+describes = "real"
+road = "UP"
+first_number = 1000
+last_number = 1006
+units = 1
+feet = 81.0
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-2.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 81'-0\""
+built = 1914
+
+[[length]]
+type = "Passenger Car, chair"
+describes = "real"
+road = "UP"
+first_number = 1050
+last_number = 1089
+units = 1
+feet = 67.75
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-2.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 67'-9\""
+
+[[length]]
+type = "Passenger Car, chair"
+describes = "real"
+road = "UP"
+first_number = 1090
+last_number = 1129
+units = 1
+feet = 67.75
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-2.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 67'-9\""
+
+[[length]]
+type = "Passenger Car, club dormitory"
+describes = "real"
+road = "UP"
+first_number = 1530
+last_number = 1538
+units = 1
+feet = 81.42
+couplers = "included"
+source = "UtahRails"
+url = "https://utahrails.net/pass/pass-numbered-3.html"
+read_on = "2026-12-31"
+checked = true
+note = "Length, Over Coupler Pulling Faces: 81'-5\""
+
+[[length]]
+type = "EMD SD40-2"
+describes = "type"
+units = 1
+feet = 68.83
+couplers = "included"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_SD40-2"
+read_on = "2026-12-31"
+checked = true
+note = "Over couplers 68 ft 10 in."
+
+[[length]]
+type = "EMD F3"
+describes = "type"
+units = 1
+feet = 50.67
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_F3"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 50 ft 8 in."
+
+[[length]]
+type = "EMD F7, A unit"
+describes = "type"
+units = 1
+feet = 50.67
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_F7"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 50 ft 8 in."
+
+[[length]]
+type = "EMD F7, B unit"
+describes = "type"
+units = 1
+feet = 50.0
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_F7"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 50 ft 0 in."
+
+[[length]]
+type = "EMD FP45"
+describes = "type"
+units = 1
+feet = 72.33
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_FP45"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 72 ft 4 in."
+
+[[length]]
+type = "EMD GP7"
+describes = "type"
+units = 1
+feet = 55.92
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_GP7"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 55 ft 11 in."
+
+[[length]]
+type = "EMD GP9"
+describes = "type"
+units = 1
+feet = 56.17
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_GP9"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 56 ft 2 in."
+
+[[length]]
+type = "EMD GP35"
+describes = "type"
+units = 1
+feet = 56.17
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_GP35"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 56 ft 2 in."
+
+[[length]]
+type = "EMD GP38-2"
+describes = "type"
+units = 1
+feet = 59.17
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_GP38-2"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 59 ft 2 in."
+
+[[length]]
+type = "EMD GP40-2"
+describes = "type"
+units = 1
+feet = 59.17
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_GP40-2"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 59 ft 2 in."
+
+[[length]]
+type = "EMD GP60"
+describes = "type"
+units = 1
+feet = 59.75
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_GP60"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 59 ft 9 in."
+
+[[length]]
+type = "EMD SD45"
+describes = "type"
+units = 1
+feet = 65.67
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/EMD_SD45"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 65 ft 8 in."
+
+[[length]]
+type = "GE AC4400CW"
+describes = "type"
+units = 1
+feet = 73.17
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/GE_AC4400CW"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 73 ft 2 in."
+
+[[length]]
+type = "GE AC6000CW"
+describes = "type"
+units = 1
+feet = 76.0
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/GE_AC6000CW"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 76 ft 0 in."
+
+[[length]]
+type = "GE Dash 8-40CW"
+describes = "type"
+units = 1
+feet = 70.67
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/GE_Dash_8-40CW"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 70 ft 8 in."
+
+[[length]]
+type = "GE ES44AC"
+describes = "type"
+units = 1
+feet = 73.17
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/GE_Evolution_Series"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 73 ft 2 in."
+
+[[length]]
+type = "GE ET44AC"
+describes = "type"
+units = 1
+feet = 74.5
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/GE_Evolution_Series"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 74 ft 6 in."
+
+[[length]]
+type = "GE P40DC or P42DC (Genesis)"
+describes = "type"
+units = 1
+feet = 69.0
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/GE_Genesis"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 69 ft 0 in."
+
+[[length]]
+type = "Steam 4-4-4-4, PRR T1"
+describes = "type"
+units = 1
+feet = 122.81
+couplers = "not_stated"
+source = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_class_T1"
+read_on = "2026-12-31"
+checked = true
+note = "Infobox Length 122 ft 9 3/4 in."

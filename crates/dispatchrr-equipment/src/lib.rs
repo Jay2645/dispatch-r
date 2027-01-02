@@ -12,6 +12,7 @@
 //! - link the equipment record of a car or locomotive to its DCC record
 //! - count the locomotives
 //! - read and write the name and the description in a car's comment
+//! - define the request that looks up a model, and the matches in the answer
 //! - define the requests that add a car or change the values of a car
 
 // The workspace sets this too. Repeating it here keeps the rule if this crate's
@@ -25,6 +26,7 @@ mod inventory_item;
 mod locomotive_count;
 mod locomotive_link;
 mod matching_words;
+mod model_lookup;
 mod name_in_comment;
 mod place_settings;
 mod places;
@@ -43,6 +45,7 @@ pub use inventory_item::{InventoryItem, ItemKeys, ItemPlace, NamedPlace, RecordK
 pub use locomotive_count::count_locomotives;
 pub use locomotive_link::{LinkEntry, RecordLink, link_records};
 pub use matching_words::{MatchingWords, TEXT_FILES};
+pub use model_lookup::{CarFacts, Couplers, Describes, ModelMatch, ModelToLookUp, SourcePage};
 pub use name_in_comment::NameAndDescription;
 pub use place_settings::{
     ItemEntry, ItemReading, LabelCodes, LayoutSettings, PlaceSettings, Role, SettingsMistake,
